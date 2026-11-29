@@ -17367,13 +17367,48 @@ function renderFlashcardDeckDetail() { const deck = flashcardDeck(flashcardsSele
                 const body = `<p class="small" style="margin-top:0">${escape(p.row.subject_name)} · ${p.row.card_count} cards · by <strong>${escape(p.row.owner_name)}</strong></p>${p.loading ? '<p class="empty">Loading cards…</p>' : p.error ? `<p class="empty">${escape(p.error)}</p>` : `<div class="list" style="max-height:340px;overflow:auto">${cards.slice(0, 30).map(c => `<div class="fc-listcard"><div class="fc-listtext">${badge(c)}<strong>${escape(c.front)}</strong><div class="small">${escape(String(c.back).slice(0, 160))}</div></div></div>`).join('')}${cards.length > 30 ? `<p class="small">…and ${cards.length - 30} more.</p>` : ''}</div>`}
           ${subs.length ? `<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px"><div class="field"><label>Add to subject</label><select id="comm-add-subject">${subs.map(s => `<option value="${s.id}" ${s.id === p.subjectId ? 'selected' : ''}>${escape(s.name)}</option>`).join('')}</select></div><div class="field"><label>Deck name</label><input type="text" id="comm-add-title" value="${escape(p.title)}"></div></div><p class="small">Your copy is private to you, and you can edit it freely.</p>` : '<p class="empty">Add a subject first to copy decks.</p>'}`;
                 return modalShell(escape(p.row.topic), body, `${p.row.owner_id === currentUser?.id ? '' : `<button type="button" class="button ghost danger" data-action="comm-report" data-id="${p.row.id}">🚩 Report</button>`}<span style="flex:1"></span>${close}<button type="button" class="button primary" data-action="comm-add" ${p.loading || p.error || !subs.length ? 'disabled' : ''}>${p.row.owner_id === currentUser?.id ? '↩ Restore to my decks' : '➕ Add to my decks'}</button>`, true); }
-            async function communityAddCopy() { const p = communityPreview; if (!p || !p.snapshot) return; const sid = (document.getElementById('comm-add-subject') || {}).value || p.subjectId, subj = subject(sid); if (!subj) { toast('Pick a subject first.'); return; }
-                let title = ((document.getElementById('comm-add-title') || {}).value || p.title).trim() || p.row.topic; if (fcFindDeck(sid, title)) title = `${title} (from ${p.row.owner_name})`; let n = 2, base = title; while (fcFindDeck(sid, title)) title = `${base} ${n++}`;
-                const deck = findOrCreateFlashcardDeck(sid, title); if (!deck) return; const idMap = {}; deck.sections = (p.snapshot.sections || []).map(s => { const id = uid(); idMap[s.id] = id; return { id, name: s.name, subs: (s.subs || []).map(u => { const uid2 = uid(); idMap[s.id + '|' + u.id] = uid2; return { id: uid2, name: u.name }; }) }; });
-                (p.snapshot.cards || []).forEach(c => { const front = String(c.front || '').trim(), back = String(c.back || '').trim(); if (!front || !back) return; const card = { id: uid(), front, back };
-                    if (c.type && c.type !== 'term' && FC_TYPES[c.type] && c.data) { card.type = c.type; card.data = c.data; } if (c.secId && idMap[c.secId]) { card.secId = idMap[c.secId]; if (c.subId && idMap[c.secId + '|' + c.subId]) card.subId = idMap[c.secId + '|' + c.subId]; } deck.cards.push(card); });
-                deck.isPrivate = true; save(); if (p.row.owner_id !== currentUser?.id) { try { await supabaseClient.rpc('increment_community_copies', { p_id: p.row.id }); } catch (e) {} }
-                toast(`${p.row.owner_id === currentUser?.id ? 'Restored' : 'Added'} "${title}" (${deck.cards.length} card${deck.cards.length === 1 ? '' : 's'}) to ${subj.name}.`); communityPreview = null; closeModal(); flashcardsTab = 'mine'; flashcardsFilterSubject = sid; flashcardsSelectedDeckId = deck.id; view = 'flashcards'; render(); }
+            async function communityAddCopy() {
+                const p = communityPreview; if (!p || !p.snapshot) return;
+                const sid = (document.getElementById('comm-add-subject') || {}).value || p.subjectId, subj = subject(sid);
+                if (!subj) { toast('Pick a subject first.'); return; }
+                const isOwn = p.row.owner_id === currentUser?.id;
+                let title = ((document.getElementById('comm-add-title') || {}).value || p.title).trim() || p.row.topic;
+                let deck = isOwn ? fcFindDeck(sid, title) : null;
+                if (!deck) {
+                    if (fcFindDeck(sid, title)) title = `${title} (from ${p.row.owner_name})`;
+                    let n = 2, base = title; while (fcFindDeck(sid, title)) title = `${base} ${n++}`;
+                    deck = findOrCreateFlashcardDeck(sid, title);
+                }
+                if (!deck) return;
+                const idMap = {}, existingSections = deck.sections || [];
+                (p.snapshot.sections || []).forEach(sec => {
+                    let target = isOwn ? existingSections.find(x => String(x.name).trim().toLowerCase() === String(sec.name).trim().toLowerCase()) : null;
+                    if (!target) { target = { id: uid(), name: sec.name, subs: [] }; existingSections.push(target); }
+                    idMap[sec.id] = target.id;
+                    (sec.subs || []).forEach(sub => {
+                        let targetSub = isOwn ? (target.subs || []).find(x => String(x.name).trim().toLowerCase() === String(sub.name).trim().toLowerCase()) : null;
+                        if (!targetSub) { targetSub = { id: uid(), name: sub.name }; (target.subs = target.subs || []).push(targetSub); }
+                        idMap[sec.id + '|' + sub.id] = targetSub.id;
+                    });
+                });
+                deck.sections = existingSections;
+                const cardKey = c => (String(c.front || '').trim().toLowerCase() + '\\u0000' + String(c.back || '').trim().toLowerCase());
+                const existingCards = new Set((deck.cards || []).map(cardKey));
+                let added = 0;
+                (p.snapshot.cards || []).forEach(c => {
+                    const front = String(c.front || '').trim(), back = String(c.back || '').trim();
+                    if (!front || !back) return;
+                    const key = cardKey({ front, back }); if (isOwn && existingCards.has(key)) return;
+                    const card = { id: uid(), front, back };
+                    if (c.type && c.type !== 'term' && FC_TYPES[c.type] && c.data) { card.type = c.type; card.data = c.data; }
+                    if (c.secId && idMap[c.secId]) { card.secId = idMap[c.secId]; if (c.subId && idMap[c.secId + '|' + c.subId]) card.subId = idMap[c.secId + '|' + c.subId]; }
+                    deck.cards.push(card); existingCards.add(key); added++;
+                });
+                deck.isPrivate = true; save();
+                if (!isOwn) { try { await supabaseClient.rpc('increment_community_copies', { p_id: p.row.id }); } catch (e) {} }
+                toast(isOwn ? `Restored ${added} missing card${added === 1 ? '' : 's'} to "${deck.topic}".` : `Added "${title}" (${added} cards) to ${subj.name}.`);
+                communityPreview = null; closeModal(); flashcardsTab = 'mine'; flashcardsFilterSubject = sid; flashcardsSelectedDeckId = deck.id; view = 'flashcards'; render();
+            }
             async function communityReport(id) { if (!currentUser) return; try { const { error } = await supabaseClient.from('community_reports').insert({ reporter_id: currentUser.id, deck_row_id: id }); if (error) throw error; toast('Thanks — we\'ll take a look.'); } catch (e) { toast('Couldn\'t send that report right now.'); } }
 
             // ---- Flashcards page: page state, library, routing ------------------------------------------
