@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     if (readError) throw readError;
 
     if (body.action === "get") {
-      return jsonResponse({ record: existing && existing.source_sha === sourceSha ? existing : null });
+      return jsonResponse({ record: existing && existing.source_sha === sourceSha && Number(existing.parser_version || 1) === Number(body.parserVersion || 1) ? existing : null });
     }
 
     if (body.action !== "save") return jsonResponse({ error: "Unknown cache action." }, 400);
@@ -68,9 +68,8 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     };
 
-    // First valid parse wins for a given SEC source SHA. If the underlying PDF changes,
-    // replace the older parsed row with the new source version.
-    if (existing && existing.source_sha === sourceSha) return jsonResponse({ record: existing, alreadyCached: true });
+    // A parser-version upgrade can refresh the structured cache even when the SEC PDF is unchanged.
+    if (existing && existing.source_sha === sourceSha && Number(existing.parser_version || 1) === row.parser_version) return jsonResponse({ record: existing, alreadyCached: true });
 
     const write = existing
       ? await admin.from("course_spec_cache").update(row).eq("spec_id", specId).select("*").single()
@@ -80,7 +79,7 @@ Deno.serve(async (req) => {
       if (write.error.code === "23505") {
         const { data: winner, error: winnerError } = await admin.from("course_spec_cache").select("*").eq("spec_id", specId).maybeSingle();
         if (winnerError) throw winnerError;
-        if (winner && winner.source_sha === sourceSha) return jsonResponse({ record: winner, alreadyCached: true });
+        if (winner && winner.source_sha === sourceSha && Number(winner.parser_version || 1) === row.parser_version) return jsonResponse({ record: winner, alreadyCached: true });
       }
       throw write.error;
     }
