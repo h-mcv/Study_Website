@@ -9162,6 +9162,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 if (!draft || !draft.subjectId) return;
                 try {
                     if (!draft._backupId) draft._backupId = String(draft.subjectId) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2);
+                    if (currentUser && currentUser.id) draft._backupUserId = currentUser.id;
                     const snapshot = JSON.parse(JSON.stringify(draft));
                     snapshot._backupSavedAt = Date.now();
                     fcOpenDraftBackupDb().then(db => new Promise((resolve, reject) => {
@@ -17331,20 +17332,193 @@ let flashcardReconcileState={busy:false,error:'',result:null};
 function fcRecNorm(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function fcRecKey(c){return JSON.stringify([fcRecNorm(c.front),fcRecNorm(c.back),c.type||'term',c.data||null])}
 function fcRecFind(row,used){return state.flashcardDecks.find(d=>d.id===row.deck_id&&!used.has(d.id))||state.flashcardDecks.find(d=>!used.has(d.id)&&fcRecNorm(d.topic)===fcRecNorm(row.topic)&&fcRecNorm((subject(d.subjectId)||{}).name)===fcRecNorm(row.subject_name))||null}
+function fcRecFindAny(row){
+ if(row.deck_id){const exact=state.flashcardDecks.find(d=>d.id===row.deck_id);if(exact)return exact}
+ const topic=fcRecNorm(row.topic),subjectName=fcRecNorm(row.subject_name);
+ if(!topic)return null;
+ return state.flashcardDecks.find(d=>fcRecNorm(d.topic)===topic&&(!subjectName||fcRecNorm((subject(d.subjectId)||{}).name)===subjectName))||null;
+}
+function fcRecSubjectId(source){
+ if(source.subjectId&&subject(source.subjectId))return source.subjectId;
+ const match=state.subjects.find(s=>s.active!==false&&fcRecNorm(s.name)===fcRecNorm(source.subject_name));
+ if(match)return match.id;
+ const fallback=state.subjects.find(s=>s.active!==false)||state.subjects[0];
+ return fallback?fallback.id:null;
+}
+function fcRecReadAllLocalDraftBackups(){
+ const prefix='fc-draft-backup:',found=[];
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);if(!key||!key.startsWith(prefix))continue;
+   try{const item=JSON.parse(localStorage.getItem(key)||'null');if(item&&typeof item==='object')found.push(item)}catch(e){}
+  }
+ }catch(e){}
+ return found;
+}
+async function fcRecReadDraftBackups(warnings){
+ const found=[];
+ try{
+  const db=await fcOpenDraftBackupDb();
+  const rows=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('drafts','readonly'),req=tx.objectStore('drafts').getAll();
+   req.onsuccess=()=>resolve(req.result||[]);
+   req.onerror=()=>reject(req.error||new Error('Could not read editor backups'));
+  });
+  found.push(...rows);
+ }catch(e){warnings.push('This browser’s IndexedDB editor backups could not be read; the localStorage fallback was still checked.')}
+ found.push(...fcRecReadAllLocalDraftBackups());
+ if(flashcardCreateDraft){
+  try{
+   const active=JSON.parse(JSON.stringify(flashcardCreateDraft));
+   active._backupSavedAt=Date.now();
+   if(!active._backupId)active._backupId='active-draft:'+(active.subjectId||'')+':'+active._backupSavedAt;
+   found.push(active);
+  }catch(e){}
+ }
+ const byId=new Map();
+ found.forEach((d,i)=>{
+  if(!d||typeof d!=='object')return;
+  const id=String(d._backupId||('draft:'+(d.subjectId||'')+':'+(d.topic||'')+':'+i));
+  const old=byId.get(id);
+  if(!old||(Number(d._backupSavedAt)||0)>(Number(old._backupSavedAt)||0))byId.set(id,d);
+ });
+ return Array.from(byId.values()).sort((a,b)=>(Number(b._backupSavedAt)||0)-(Number(a._backupSavedAt)||0));
+}
+function fcRecDraftSnapshot(draft){
+ const existing=draft.editing&&draft.editing.deckId?flashcardDeck(draft.editing.deckId):null;
+ const sections=Array.isArray(draft.sections)?JSON.parse(JSON.stringify(draft.sections)):(existing?JSON.parse(JSON.stringify(fcSecs(existing))):[]);
+ let rows=[];
+ if(Array.isArray(draft.reviewCards)&&draft.reviewCards.length){
+  rows=draft.reviewCards.filter(c=>c&&c.include&&String(c.front||'').trim()&&String(c.back||'').trim());
+ }else if(Array.isArray(draft.cards))rows=draft.cards;
+ if(!rows.length&&String(draft.pasteText||'').trim()){
+  try{rows=parsePastedFlashcards(draft.pasteText)}catch(e){}
+ }
+ const temp={sections},cards=[];
+ (rows||[]).forEach(row=>{
+  try{
+   const built=fcBuildCard(row||{});
+   if(!built||built.error||!built.card)return;
+   const card=Object.assign({},built.card);
+   if(row&&row.id)card._sourceCardId=String(row.id);
+   const sectionKey=String((row&&row.secKey)||((row&&row.secId)?String(row.secId)+(row.subId?'|'+row.subId:''):''));
+   if(sectionKey)fcApplyPlace(temp,card,sectionKey);
+   cards.push(card);
+  }catch(e){}
+ });
+ return {cards,sections};
+}
+function fcRecSourcesFromState(savedState,kind,updatedAt){
+ const out=[],decks=Array.isArray(savedState&&savedState.flashcardDecks)?savedState.flashcardDecks:[];
+ decks.forEach(deck=>{
+  if(!deck||!Array.isArray(deck.cards)||!deck.cards.length)return;
+  const oldSubject=(savedState.subjects||[]).find(s=>s.id===deck.subjectId);
+  out.push({
+   kind,deck_id:deck.id,subjectId:deck.subjectId,subject_name:oldSubject?oldSubject.name:'',
+   topic:deck.topic||'Recovered flashcards',sourceDeck:deck,
+   snapshot:{cards:deck.cards,sections:Array.isArray(deck.sections)?deck.sections:[]},
+   updated_at:updatedAt||''
+  });
+ });
+ return out;
+}
+function fcRecAdditionalCount(sources){
+ const seen=new Map();let count=0;
+ (sources||[]).forEach(source=>{
+  const deck=fcRecFindAny(source),group=deck?'deck:'+deck.id:'meta:'+fcRecNorm(source.subject_name)+'|'+fcRecNorm(source.topic);
+  if(!seen.has(group))seen.set(group,new Set(deck?(deck.cards||[]).map(fcRecKey):[]));
+  const keys=seen.get(group);
+  ((source.snapshot&&source.snapshot.cards)||[]).forEach(card=>{
+   if(!card||!String(card.front||'').trim()||!String(card.back||'').trim())return;
+   const key=fcRecKey(card);if(!keys.has(key)){keys.add(key);count++}
+  });
+ });
+ return count;
+}
 async function flashcardReconcileScan(){
  flashcardReconcileState={busy:true,error:'',result:null};renderModal();
  try{
   if(!currentUser)throw Error('Sign in before repairing your flashcards.');
-  const q=await supabaseClient.from('community_decks').select('id,deck_id,subject_name,topic,updated_at,snapshot').eq('owner_id',currentUser.id).order('updated_at',{ascending:false}).limit(1000);
-  if(q.error)throw q.error;
-  const rows=q.data||[],used=new Set(),pairs=[],remoteOnly=[];
+  const warnings=[];
+  let rows=[],communityAvailable=true;
+  try{
+   const q=await supabaseClient.from('community_decks').select('id,deck_id,subject_name,topic,updated_at,snapshot').eq('owner_id',currentUser.id).order('updated_at',{ascending:false}).limit(1000);
+   if(q.error)throw q.error;rows=q.data||[];
+  }catch(e){communityAvailable=false;warnings.push('Community copies could not be checked: '+(e.message||'the Community table is unavailable.'))}
+  let historyRows=[];
+  try{
+   const h=await supabaseClient.from('study_state_history').select('id,snapshotted_at,state').eq('user_id',currentUser.id).order('snapshotted_at',{ascending:false}).limit(1000);
+   if(h.error)throw h.error;historyRows=h.data||[];
+  }catch(e){warnings.push('Older cloud snapshots could not be checked: '+(e.message||'the history table is unavailable.'))}
+  let legacyRows=[];
+  try{
+   const l=await supabaseClient.from('shared_flashcard_sets').select('id,topic,subject_name,deck_snapshot,created_at').eq('owner_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
+   if(l.error)throw l.error;legacyRows=l.data||[];
+  }catch(e){warnings.push('Older shared-set copies could not be checked: '+(e.message||'the legacy sharing table is unavailable.'))}
+  const used=new Set(),pairs=[],remoteOnly=[];
   rows.forEach(row=>{const d=fcRecFind(row,used);if(d){used.add(d.id);pairs.push({row,deck:d})}else remoteOnly.push(row)});
   const localOnly=state.flashcardDecks.filter(d=>!used.has(d.id)&&!d.isPrivate);
   let conflicts=0,extras=0;
-  pairs.forEach(p=>{const local=p.deck.cards||[],remote=(p.row.snapshot&&p.row.snapshot.cards)||[],keys=new Set(local.map(fcRecKey));extras+=remote.filter(c=>!keys.has(fcRecKey(c))).length;const fronts=new Map(local.map(c=>[fcRecNorm(c.front),c]));remote.forEach(c=>{const old=fronts.get(fcRecNorm(c.front));if(old&&fcRecKey(old)!==fcRecKey(c))conflicts++})});
-  flashcardReconcileState={busy:false,error:'',result:{pairs,remoteOnly,localOnly,conflicts,extras}};
+  pairs.forEach(p=>{
+   const local=p.deck.cards||[],remote=(p.row.snapshot&&p.row.snapshot.cards)||[],keys=new Set(local.map(fcRecKey));
+   extras+=remote.filter(c=>!keys.has(fcRecKey(c))).length;
+   const fronts=new Map(local.map(c=>[fcRecNorm(c.front),c]));
+   remote.forEach(c=>{const old=fronts.get(fcRecNorm(c.front));if(old&&fcRecKey(old)!==fcRecKey(c))conflicts++});
+  });
+  const historySources=[];
+  historyRows.forEach(row=>historySources.push(...fcRecSourcesFromState(row.state,'history',row.snapshotted_at)));
+  let localCacheSources=[];
+  try{
+   if(localStorage.getItem(STORE_USER_ID)===currentUser.id){
+    const raw=localStorage.getItem(STORE);
+    if(raw){const cached=JSON.parse(raw);localCacheSources=fcRecSourcesFromState(cached,'local-cache',localStorage.getItem(STORE_UPDATED_AT)||'')}
+   }
+  }catch(e){warnings.push('The local saved-state cache could not be read.')}
+  const legacySources=[];
+  legacyRows.forEach(row=>{
+   const snapshot=row.deck_snapshot||{};
+   if(!Array.isArray(snapshot.cards)||!snapshot.cards.length)return;
+   legacySources.push({kind:'legacy',deck_id:null,topic:row.topic||'Recovered flashcards',subject_name:row.subject_name||'',snapshot,updated_at:row.created_at||''});
+  });
+  const allDrafts=await fcRecReadDraftBackups(warnings),draftSources=[];
+  allDrafts.forEach(draft=>{
+   if(draft._backupUserId&&draft._backupUserId!==currentUser.id)return;
+   const existing=draft.editing&&draft.editing.deckId?flashcardDeck(draft.editing.deckId):null;
+   const s=subject(draft.subjectId)||(existing?subject(existing.subjectId):null);
+   if(!s&&!existing)return;
+   const snapshot=fcRecDraftSnapshot(draft);
+   if(!snapshot.cards.length)return;
+   draftSources.push({
+    kind:'draft',draftMode:draft.mode||'',backupSavedAt:Number(draft._backupSavedAt)||0,
+    deck_id:existing?existing.id:null,subjectId:draft.subjectId||(existing&&existing.subjectId),
+    subject_name:s?s.name:'',topic:String(draft.topic||(existing&&existing.topic)||'Recovered flashcards'),
+    snapshot,updated_at:draft._backupSavedAt?new Date(Number(draft._backupSavedAt)).toISOString():''
+   });
+  });
+  const result={
+   pairs,remoteOnly,localOnly,conflicts,extras,communityAvailable,warnings,
+   historySources,localCacheSources,legacySources,draftSources,
+   historyExtras:fcRecAdditionalCount(historySources),
+   localCacheExtras:fcRecAdditionalCount(localCacheSources),
+   legacyExtras:fcRecAdditionalCount(legacySources),
+   draftExtras:fcRecAdditionalCount(draftSources)
+  };
+  flashcardReconcileState={busy:false,error:'',result};
  }catch(e){flashcardReconcileState={busy:false,error:e.message||'Scan failed.',result:null}}
  renderModal();
+}
+function fcRecEnsureDeck(source,now,privateDefault){
+ let deck=fcRecFindAny(source);if(deck)return deck;
+ const subjectId=fcRecSubjectId(source);if(!subjectId)return null;
+ const old=source.sourceDeck||{},wantedId=source.deck_id||old.id||uid();
+ const id=state.flashcardDecks.some(d=>d.id===wantedId)?uid():wantedId;
+ deck={
+  id,subjectId,topic:String(source.topic||old.topic||'Recovered flashcards'),
+  cards:[],sections:Array.isArray(source.snapshot&&source.snapshot.sections)?source.snapshot.sections:[],
+  createdAt:Number(old.createdAt)||now,
+  isPrivate:typeof old.isPrivate==='boolean'?old.isPrivate:!!privateDefault
+ };
+ state.flashcardDecks.push(deck);return deck;
 }
 function fcRecMerge(deck,snapshot,remoteNewer){
  const cards=Array.isArray(snapshot.cards)?snapshot.cards:[],keys=new Set((deck.cards||[]).map(fcRecKey)),fronts=new Map((deck.cards||[]).map(c=>[fcRecNorm(c.front),c]));
@@ -17358,10 +17532,21 @@ function fcRecMerge(deck,snapshot,remoteNewer){
  deck.sections=ownSections;
  cards.forEach(src=>{
   const front=String(src.front||'').trim(),back=String(src.back||'').trim();if(!front||!back)return;
+  const oldById=src._sourceCardId?(deck.cards||[]).find(c=>String(c.id)===String(src._sourceCardId)):null;
+  if(oldById){
+   if(remoteNewer){
+    oldById.front=front;oldById.back=back;
+    if(src.type&&src.type!=='term'){oldById.type=src.type;if(src.data!=null)oldById.data=src.data}else{delete oldById.type;delete oldById.data}
+    if(src.secId&&idMap[src.secId]){oldById.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])oldById.subId=idMap[src.secId+'|'+src.subId];else delete oldById.subId}else{delete oldById.secId;delete oldById.subId}
+   }
+   return;
+  }
   const key=fcRecKey(src);if(keys.has(key))return;
   const old=fronts.get(fcRecNorm(front));
   if(old){if(remoteNewer){old.back=back;if(src.type&&src.type!=='term'){old.type=src.type;if(src.data!=null)old.data=src.data}else{delete old.type;delete old.data}if(src.secId&&idMap[src.secId]){old.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])old.subId=idMap[src.secId+'|'+src.subId]}}return}
-  const c={id:uid(),front,back};
+  const sourceId=src.id!=null?String(src.id):'';
+  const idInUse=sourceId&&state.flashcardDecks.some(d=>(d.cards||[]).some(c=>String(c.id)===sourceId));
+  const c={id:sourceId&&!idInUse?sourceId:uid(),front,back};
   if(src.type&&src.type!=='term'&&FC_TYPES[src.type]&&src.data!=null){c.type=src.type;c.data=src.data}
   if(src.secId&&idMap[src.secId]){c.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])c.subId=idMap[src.secId+'|'+src.subId]}
   deck.cards.push(c);keys.add(key);fronts.set(fcRecNorm(front),c);
@@ -17372,23 +17557,61 @@ async function flashcardReconcileMerge(){
  try{
   const now=Date.now(),touched=new Set();
   r.pairs.forEach(p=>{const newer=(Date.parse(p.row.updated_at||'')||0)>(Number(p.deck._syncUpdatedAt)||Number(p.deck.createdAt)||0);fcRecMerge(p.deck,p.row.snapshot||{},newer);p.deck._syncUpdatedAt=now;touched.add(p.deck.id)});
-  r.remoteOnly.forEach(row=>{const s=state.subjects.find(x=>x.active!==false&&fcRecNorm(x.name)===fcRecNorm(row.subject_name))||state.subjects.find(x=>x.active!==false);if(!s)return;const d={id:row.deck_id||uid(),subjectId:s.id,topic:row.topic||'Recovered flashcards',cards:[],sections:[],createdAt:now,isPrivate:false,_syncUpdatedAt:now};fcRecMerge(d,row.snapshot||{},true);state.flashcardDecks.push(d);touched.add(d.id)});
+  r.remoteOnly.forEach(row=>{const d=fcRecEnsureDeck(row,now,false);if(!d)return;d.isPrivate=false;fcRecMerge(d,row.snapshot||{},true);d._syncUpdatedAt=now;touched.add(d.id)});
+  const recoverySources=[...(r.historySources||[]),...(r.localCacheSources||[]),...(r.legacySources||[]),...(r.draftSources||[])];
+  const localSavedAt=Number(localStorage.getItem(STORE_UPDATED_AT))||0;
+  recoverySources.forEach(source=>{
+   const d=fcRecEnsureDeck(source,now,true);if(!d)return;
+   const sourceSavedAt=Number(source.backupSavedAt)||0;
+   const currentSavedAt=Math.max(localSavedAt,Number(d._syncUpdatedAt)||0,Number(d.updatedAt)||0,Number(d.createdAt)||0);
+   const draftNewer=source.kind==='draft'&&sourceSavedAt>currentSavedAt;
+   fcRecMerge(d,source.snapshot||{},draftNewer);
+   if(draftNewer&&source.draftMode==='deck-edit'&&source.topic)d.topic=source.topic;
+   d._syncUpdatedAt=now;touched.add(d.id);
+  });
   r.localOnly.forEach(d=>{if(!d.isPrivate){d._syncUpdatedAt=now;touched.add(d.id)}});
-  save(true);const published=new Set(state.settings.communityPublishedIds||[]);
-  for(const d of state.flashcardDecks){if(d.isPrivate||!d.cards||!d.cards.length||!touched.has(d.id))continue;const s=subject(d.subjectId),up=await supabaseClient.from('community_decks').upsert({owner_id:currentUser.id,deck_id:d.id,owner_name:gameLbName(),subject_name:s?s.name:'General',topic:String(d.topic||'Flashcards').slice(0,120),card_count:d.cards.length,snapshot:fcDeckSnapshot(d),updated_at:new Date().toISOString()},{onConflict:'owner_id,deck_id'});if(up.error)throw up.error;d.communitySig=fcDeckSig(d);published.add(d.id)}
-  state.settings.communityPublishedIds=Array.from(published);save(true);flashcardReconcileState={busy:false,error:'',result:{...r,completed:true,changed:touched.size}};
- }catch(e){flashcardReconcileState={busy:false,error:'Repair did not finish completely: '+(e.message||'unknown error')+'. Scan again to check remaining differences.',result:r}}
+  save(true);
+  if(r.communityAvailable){
+   const published=new Set(state.settings.communityPublishedIds||[]);
+   for(const d of state.flashcardDecks){
+    if(d.isPrivate||!d.cards||!d.cards.length||!touched.has(d.id))continue;
+    const s=subject(d.subjectId),up=await supabaseClient.from('community_decks').upsert({
+     owner_id:currentUser.id,deck_id:d.id,owner_name:gameLbName(),subject_name:s?s.name:'General',
+     topic:String(d.topic||'Flashcards').slice(0,120),card_count:d.cards.length,
+     snapshot:fcDeckSnapshot(d),updated_at:new Date().toISOString()
+    },{onConflict:'owner_id,deck_id'});
+    if(up.error)throw up.error;d.communitySig=fcDeckSig(d);published.add(d.id);
+   }
+   state.settings.communityPublishedIds=Array.from(published);save(true);
+  }
+  flashcardReconcileState={busy:false,error:'',result:{...r,completed:true,changed:touched.size,syncSkipped:!r.communityAvailable}};
+ }catch(e){flashcardReconcileState={busy:false,error:'Repair did not finish completely: '+(e.message||'unknown error')+'. Your local recovery was saved where possible; scan again to check remaining differences.',result:r}}
  renderModal();
 }
 function flashcardReconcileModal(){
  const x=flashcardReconcileState,close='<button type="button" class="button ghost" data-action="close-modal">Close</button>';
- if(x.busy)return modalShell('Flashcard repair','<p class="empty">Comparing saved decks with your Community copies…</p>',close);
+ if(x.busy)return modalShell('Flashcard repair','<p class="empty">Checking Community copies, editor backups and older saved versions…</p>',close);
  if(x.error&&!x.result)return modalShell('Flashcard repair','<p class="empty">'+escape(x.error)+'</p>',close+'<button type="button" class="button primary" data-action="fc-reconcile-scan">Try again</button>');
  const r=x.result;if(!r)return modalShell('Flashcard repair','<p class="empty">No scan has been run yet.</p>',close);
- const intro=r.completed?'<p class="alert success">Combined '+r.changed+' deck(s) and synced public copies.</p>':'<p class="small">This compares all saved decks with all Community decks owned by your account. Unique cards from both copies are kept. When a card has conflicting content, the newer deck version wins. Local card IDs and review progress are retained. Private decks are not published.</p>';
- const stats='<div class="grid-2" style="gap:10px;margin:14px 0"><div class="card"><strong>'+r.pairs.length+'</strong><div class="small">Matching decks</div></div><div class="card"><strong>'+r.remoteOnly.length+'</strong><div class="small">Community-only decks</div></div><div class="card"><strong>'+r.localOnly.length+'</strong><div class="small">Local-only public decks</div></div><div class="card"><strong>'+r.extras+'</strong><div class="small">Community-only cards</div></div><div class="card"><strong>'+r.conflicts+'</strong><div class="small">Conflicting card versions</div></div></div>';
- const err=x.error?'<p class="alert">'+escape(x.error)+'</p>':'',actions=r.completed?'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Scan again</button>':'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Rescan</button><button type="button" class="button primary" data-action="fc-reconcile-merge">Combine both and sync</button>';
- return modalShell('Flashcard repair',intro+stats+err,close+actions,true);
+ const intro=r.completed
+  ?'<p class="alert success">Combined '+r.changed+' deck(s). '+(r.syncSkipped?'Your local recovery was saved, but Community syncing was unavailable during this scan.':'Your public Community copies have been synced.')+'</p>'
+  :'<p class="small">This checks your saved decks and Community copies, unfinished editor drafts on this browser, the local saved-state cache, older cloud snapshots (up to 30 days), and older shared-set copies. Missing cards are added without removing cards already in your decks. Existing card IDs and review history are retained when a card can be matched.</p>';
+ const sourceLine='<p class="small">Editor drafts are stored on this browser, not in the cloud. Cloud snapshots are nightly backups and may not include changes made since the last snapshot.</p>';
+ const stats='<div class="grid-2" style="gap:10px;margin:14px 0">'+
+  '<div class="card"><strong>'+r.pairs.length+'</strong><div class="small">Matching decks</div></div>'+
+  '<div class="card"><strong>'+r.remoteOnly.length+'</strong><div class="small">Community-only decks</div></div>'+
+  '<div class="card"><strong>'+r.localOnly.length+'</strong><div class="small">Local-only public decks</div></div>'+
+  '<div class="card"><strong>'+r.extras+'</strong><div class="small">Community-only cards</div></div>'+
+  '<div class="card"><strong>'+(r.draftExtras||0)+'</strong><div class="small">Additional cards in unfinished drafts ('+(r.draftSources||[]).length+' drafts)</div></div>'+
+  '<div class="card"><strong>'+(r.historyExtras||0)+'</strong><div class="small">Additional cards in cloud snapshots</div></div>'+
+  '<div class="card"><strong>'+(r.localCacheExtras||0)+'</strong><div class="small">Additional cards in the local cache</div></div>'+
+  '<div class="card"><strong>'+(r.legacyExtras||0)+'</strong><div class="small">Additional cards in older shared sets</div></div>'+
+  '<div class="card"><strong>'+r.conflicts+'</strong><div class="small">Conflicting Community card versions</div></div></div>';
+ const warnings=(r.warnings||[]).map(w=>'<p class="alert">'+escape(w)+'</p>').join('');
+ const actions=r.completed
+  ?'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Scan again</button>'
+  :'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Rescan</button><button type="button" class="button primary" data-action="fc-reconcile-merge">Combine all copies and sync</button>';
+ return modalShell('Flashcard repair',intro+stats+sourceLine+warnings,close+actions,true);
 }
             let communityOwnDiffs = {};
             function communityCardKey(c) { return JSON.stringify([String(c.front || '').trim().toLowerCase(), String(c.back || '').trim().toLowerCase(), c.type || 'term', c.data || null]); }
