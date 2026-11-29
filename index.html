@@ -6204,7 +6204,7 @@
                         await pushStateToCloud(true);
                     } else {
                         const cloudState = sanitizeState(data.state);
-                        state = fcMergeStudyStates(cloudState, state);
+                        state = fcMergeStudyStates(cloudState, state, false);
                         fcResetDeckSyncTracker();
                         lastSyncedAt = new Date(data.updated_at);
                         localStorage.setItem(STORE, JSON.stringify(state));
@@ -6241,7 +6241,7 @@
                         .select("state").eq("user_id", currentUser.id).maybeSingle();
                     if (readError) { cloudSyncFailed = true; console.error("Cloud merge read failed:", readError); return; }
                     if (latest && latest.state) {
-                        state = fcMergeStudyStates(sanitizeState(latest.state), state);
+                        state = fcMergeStudyStates(state, sanitizeState(latest.state), true);
                         fcResetDeckSyncTracker();
                     }
                     const updatedAt = new Date().toISOString();
@@ -9050,16 +9050,16 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 lastFlashcardDeckSigs.forEach((_, id) => { if (!next.has(id)) tombstones[id] = now; });
                 lastFlashcardDeckSigs = next;
             }
-            function fcMergeStudyStates(cloudState, localState) {
-                const cloud = cloudState || {}, local = localState || {}, tombstones = { ...(cloud.flashcardDeckTombstones || {}) };
-                Object.entries(local.flashcardDeckTombstones || {}).forEach(([id, stamp]) => { tombstones[id] = Math.max(Number(tombstones[id]) || 0, Number(stamp) || 0); });
-                const decks = new Map((cloud.flashcardDecks || []).map(d => [d.id, d]));
-                (local.flashcardDecks || []).forEach(deck => {
-                    const existing = decks.get(deck.id);
-                    if (!existing || (Number(deck._syncUpdatedAt) || 0) > (Number(existing._syncUpdatedAt) || 0)) decks.set(deck.id, deck);
+            function fcMergeStudyStates(baseState, otherState, preferOtherOnTie = false) {
+                const base = baseState || {}, other = otherState || {}, tombstones = { ...(base.flashcardDeckTombstones || {}) };
+                Object.entries(other.flashcardDeckTombstones || {}).forEach(([id, stamp]) => { tombstones[id] = Math.max(Number(tombstones[id]) || 0, Number(stamp) || 0); });
+                const decks = new Map((base.flashcardDecks || []).map(d => [d.id, d]));
+                (other.flashcardDecks || []).forEach(deck => {
+                    const existing = decks.get(deck.id), incomingStamp = Number(deck._syncUpdatedAt) || 0, existingStamp = Number(existing && existing._syncUpdatedAt) || 0;
+                    if (!existing || incomingStamp > existingStamp || (preferOtherOnTie && incomingStamp === existingStamp)) decks.set(deck.id, deck);
                 });
-                const kept = Array.from(decks.values()).filter(deck => (Number(tombstones[deck.id]) || 0) < (Number(deck._syncUpdatedAt) || 0));
-                return { ...cloud, flashcardDecks: kept, flashcardDeckTombstones: tombstones };
+                const kept = Array.from(decks.values()).filter(deck => !Number(tombstones[deck.id]) || Number(tombstones[deck.id]) < (Number(deck._syncUpdatedAt) || 0));
+                return { ...base, flashcardDecks: kept, flashcardDeckTombstones: tombstones };
             }
 
             invalidateFutureStudyPlans(); // regenerate any not-yet-logged study plans fresh on every load, so
