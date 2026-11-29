@@ -6203,11 +6203,14 @@
                     if (localUpdatedAt > cloudUpdatedAt) {
                         await pushStateToCloud(true);
                     } else {
-                        state = sanitizeState(data.state);
+                        const cloudState = sanitizeState(data.state);
+                        state = fcMergeStudyStates(cloudState, state);
+                        fcResetDeckSyncTracker();
                         lastSyncedAt = new Date(data.updated_at);
                         localStorage.setItem(STORE, JSON.stringify(state));
                         localStorage.setItem(STORE_UPDATED_AT, String(cloudUpdatedAt));
                         localStorage.setItem(STORE_USER_ID, currentUser.id);
+                        if (JSON.stringify([state.flashcardDecks, state.flashcardDeckTombstones]) !== JSON.stringify([cloudState.flashcardDecks, cloudState.flashcardDeckTombstones])) await pushStateToCloud(true);
                     }
                 } else {
                     // No cloud row yet for this account. Seeding it from whatever `state` is
@@ -6232,12 +6235,27 @@
                 if (!currentUser) return;
                 clearTimeout(cloudSyncTimer);
                 const doPush = async () => {
+                    // Read-before-write prevents a stale tab/device from replacing decks that
+                    // were added or edited elsewhere since its last cloud load.
+                    const { data: latest, error: readError } = await supabaseClient.from("study_state")
+                        .select("state").eq("user_id", currentUser.id).maybeSingle();
+                    if (readError) { cloudSyncFailed = true; console.error("Cloud merge read failed:", readError); return; }
+                    if (latest && latest.state) {
+                        state = fcMergeStudyStates(sanitizeState(latest.state), state);
+                        fcResetDeckSyncTracker();
+                    }
+                    const updatedAt = new Date().toISOString();
                     const { error } = await supabaseClient
                         .from("study_state")
-                        .upsert({ user_id: currentUser.id, state, updated_at: new Date().toISOString() });
+                        .upsert({ user_id: currentUser.id, state, updated_at: updatedAt });
                     cloudSyncFailed = !!error;
                     if (error) console.error("Cloud sync failed:", error);
-                    else lastSyncedAt = new Date();
+                    else {
+                        lastSyncedAt = new Date(updatedAt);
+                        localStorage.setItem(STORE, JSON.stringify(state));
+                        localStorage.setItem(STORE_UPDATED_AT, String(Date.now()));
+                        localStorage.setItem(STORE_USER_ID, currentUser.id);
+                    }
                 };
                 if (immediate) return doPush();
                 cloudSyncTimer = setTimeout(doPush, 1500);
@@ -9006,7 +9024,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 wordbankLearnedTenses: {}, // { [subjectId]: [tenseId, ...] } — which tenses the student has said they've learnt so far
                 wordbankSynonyms: [], // { id, subjectId, word, synonyms: [string], addedDate } — language subjects' synonym bank
                 essayMarks: [], // { id, subjectId, topicIds: [], date, inputMode, text, overallComment, rating: 'good'|'ok'|'bad', spelling: [], grammar: [], suggestions: [] }
-                flashcardDecks: [], // { id, subjectId, topic, cards: [{id, front, back}], createdAt } — one deck per subject+topic
+                flashcardDecks: [], flashcardDeckTombstones: {}, // { id, subjectId, topic, cards: [{id, front, back}], createdAt } — one deck per subject+topic
                 flashcardLearning: { version: 1, activeSession: null, savedSessions: [], reviewHistory: [], sessions: [] },
                 gameHighScores: {}, // { [gameId]: number } — best score so far for score-based games in the Games section
                 gameWins: {}, // { [gameId]: number } — running win / completion count for the games with no score (what their leaderboard ranks)
@@ -9014,6 +9032,36 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 week: weekStart(localDate())
             });
             let state = load();
+            // Flashcard decks need conflict resolution of their own: the rest of study_state is
+            // still a last-write-wins blob, but a stale tab/device must never erase decks that
+            // exist only in the other copy. Per-deck stamps and deletion tombstones make merges
+            // deterministic across the main and mobile apps (which share the same study_state row).
+            let lastFlashcardDeckSigs = new Map((state.flashcardDecks || []).map(d => [d.id, fcDeckSyncSignature(d)]));
+            function fcDeckSyncSignature(deck) { const copy = { ...deck }; delete copy._syncUpdatedAt; return JSON.stringify(copy); }
+            function fcResetDeckSyncTracker() { lastFlashcardDeckSigs = new Map((state.flashcardDecks || []).map(d => [d.id, fcDeckSyncSignature(d)])); }
+            function fcTrackDeckChanges() {
+                const now = Date.now(), tombstones = state.flashcardDeckTombstones || (state.flashcardDeckTombstones = {}), next = new Map();
+                (state.flashcardDecks || []).forEach(deck => {
+                    const sig = fcDeckSyncSignature(deck), previous = lastFlashcardDeckSigs.get(deck.id);
+                    if (previous !== undefined && previous !== sig) deck._syncUpdatedAt = now;
+                    else if (previous === undefined && !deck._syncUpdatedAt) deck._syncUpdatedAt = now;
+                    next.set(deck.id, fcDeckSyncSignature(deck));
+                });
+                lastFlashcardDeckSigs.forEach((_, id) => { if (!next.has(id)) tombstones[id] = now; });
+                lastFlashcardDeckSigs = next;
+            }
+            function fcMergeStudyStates(cloudState, localState) {
+                const cloud = cloudState || {}, local = localState || {}, tombstones = { ...(cloud.flashcardDeckTombstones || {}) };
+                Object.entries(local.flashcardDeckTombstones || {}).forEach(([id, stamp]) => { tombstones[id] = Math.max(Number(tombstones[id]) || 0, Number(stamp) || 0); });
+                const decks = new Map((cloud.flashcardDecks || []).map(d => [d.id, d]));
+                (local.flashcardDecks || []).forEach(deck => {
+                    const existing = decks.get(deck.id);
+                    if (!existing || (Number(deck._syncUpdatedAt) || 0) > (Number(existing._syncUpdatedAt) || 0)) decks.set(deck.id, deck);
+                });
+                const kept = Array.from(decks.values()).filter(deck => (Number(tombstones[deck.id]) || 0) < (Number(deck._syncUpdatedAt) || 0));
+                return { ...cloud, flashcardDecks: kept, flashcardDeckTombstones: tombstones };
+            }
+
             invalidateFutureStudyPlans(); // regenerate any not-yet-logged study plans fresh on every load, so
             // changes to class topics/tasks/exams (or to the planning logic itself) are always reflected rather
             // than trusting a stale cached plan from an earlier session — see IMPLEMENTATION_NOTES.
@@ -9359,7 +9407,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             // While a demo/preview tour has temporarily swapped in sample data (see startDemoTour), nothing
             // gets persisted — not to localStorage, not to the cloud — no matter what triggers a save, so a
             // crash or stray click mid-tour can never leave demo content in place of someone's real data.
-            function save(immediateCloud = false) { if (demoModeActive) return; communityQueue(); localStorage.setItem(STORE, JSON.stringify(state));
+            function save(immediateCloud = false) { if (demoModeActive) return; fcTrackDeckChanges(); communityQueue(); localStorage.setItem(STORE, JSON.stringify(state));
                 localStorage.setItem(STORE_UPDATED_AT, String(Date.now()));
                 if (currentUser) localStorage.setItem(STORE_USER_ID, currentUser.id);
                 pushStateToCloud(immediateCloud); }
