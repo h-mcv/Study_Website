@@ -25141,18 +25141,24 @@ adaptiveRecordOutcome = function(sess, question, score, feedback, missing) {
 async function curriculumPrepareSpecForSubject(subjectId) {
     const subjectRecord = subject(subjectId), spec = curriculumFindSpec(subjectRecord);
     if (!spec) throw new Error('No matching Leaving Certificate specification PDF was found in the LC Specs folder for this subject.');
-    const existing = await curriculumLoadSpec(spec, true);
-    if (existing) return existing;
-    const job = { loading: true, detail: 'Downloading the SEC course specification…', error: '' };
+    const job = { loading: true, detail: 'Checking the saved course specification…', error: '' };
     curriculumRuntime.jobs[spec.id] = job; render();
     try {
+        const existing = await curriculumLoadSpec(spec, true);
+        if (existing) {
+            delete curriculumRuntime.jobs[spec.id];
+            render();
+            return existing;
+        }
+        job.detail = 'Downloading the SEC course specification…'; render();
         const record = await curriculumBuildSpec(spec, subjectId);
         delete curriculumRuntime.jobs[spec.id];
         render();
         return record;
     } catch (error) {
-        delete curriculumRuntime.jobs[spec.id];
-        curriculumRuntime.cacheState[spec.id] = 'missing';
+        job.loading = false;
+        job.error = error && error.message ? error.message : 'The course specification could not be imported.';
+        curriculumRuntime.cacheState[spec.id] = 'error';
         render();
         throw error;
     }
@@ -25233,7 +25239,7 @@ function curriculumRenderTab(filterId) {
     if (job && job.loading) return select + '<div class="fc-curriculum-loading"><span class="spinner"></span><strong>Preparing ' + escape(selected.name) + '</strong><p>' + escape(job.detail || 'Working…') + '</p><small>The PDF is processed once and the structured result is saved in a shared cache. The full specification is not sent with every 12-question batch.</small></div>';
     const cached = curriculumRuntime.cache[spec.id];
     if (!cached) {
-        const errorText = curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class="fc-curriculum-warning">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '';
+        const errorText = job && job.error ? '<p class="fc-curriculum-warning">Import failed: ' + escape(job.error) + '</p>' : (curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class="fc-curriculum-warning">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '');
         return select + sourceCaution + '<div class="fc-curriculum-setup"><div class="fc-empty-emoji">🧭</div><h3>Import the ' + escape(selected.name) + ' course specification</h3><p>The app will read the PDF from your SEC database, extract its official learning outcomes / syllabus requirements, and create smaller AI-generated study sub-objectives. The original statements and PDF page references are kept separate from AI interpretations.</p><p class="small">This is a one-time process per subject. Parsed specifications are stored in a shared Supabase cache, not copied into your study-state JSON or sent on every question batch.</p>' + errorText + '<button type="button" class="button primary" data-action="fc-course-spec-prepare" data-subject-id="' + escape(selected.id) + '">Import and analyse specification</button></div>';
     }
     const progress = curriculumOutcomeProgress(selected.id, cached), eligible = progress.eligible;
