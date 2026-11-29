@@ -98,7 +98,14 @@ if (typeof curriculumBuildGuidance === 'function') {
 def integrate(path: str, css_href: str) -> None:
     p = ROOT / path
     html = p.read_text(encoding="utf-8")
-    if marker not in html:
+    if marker in html:
+        # Refresh the inlined feature source on every workflow run. The compact
+        # wrapper is a separate block immediately after the source.
+        start = html.index(marker) + len(marker)
+        compact_marker = "/* Keep curriculum context compact in every 12-question generation request."
+        end = html.index(compact_marker, start)
+        html = html[:start] + "\n" + source + "\n\n" + html[end:]
+    else:
         anchors = [
             "\n            render();\n            handleSpotifyCallback();",
             "\n            render();"
