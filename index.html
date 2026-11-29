@@ -17563,8 +17563,7 @@ async function flashcardReconcileMerge(){
   recoverySources.forEach(source=>{
    const d=fcRecEnsureDeck(source,now,true);if(!d)return;
    const sourceSavedAt=Number(source.backupSavedAt)||0;
-   const currentSavedAt=Math.max(localSavedAt,Number(d._syncUpdatedAt)||0,Number(d.updatedAt)||0,Number(d.createdAt)||0);
-   const draftNewer=source.kind==='draft'&&sourceSavedAt>currentSavedAt;
+   const draftNewer=source.kind==='draft'&&sourceSavedAt>localSavedAt;
    fcRecMerge(d,source.snapshot||{},draftNewer);
    if(draftNewer&&source.draftMode==='deck-edit'&&source.topic)d.topic=source.topic;
    d._syncUpdatedAt=now;touched.add(d.id);
