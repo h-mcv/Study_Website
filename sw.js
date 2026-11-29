@@ -1,4 +1,4 @@
-const CACHE_NAME = 'simple-study-v2';
+const CACHE_NAME = 'simple-study-v3';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './course-spec-feature.js.gz.b64', './course-spec-feature.css'];
 const FEATURE_JS_B64 = new URL('./course-spec-feature.js.gz.b64', self.registration.scope).toString();
 const FEATURE_CSS = new URL('./course-spec-feature.css', self.registration.scope).toString();
