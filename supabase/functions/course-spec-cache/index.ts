@@ -37,11 +37,14 @@ Deno.serve(async (req) => {
     if (!/^[a-f0-9]{40}$/i.test(sourceSha)) return jsonResponse({ error: "Invalid SEC source fingerprint." }, 400);
 
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: existing, error: readError } = await admin.from("course_spec_cache").select("*").eq("spec_id", specId).maybeSingle();
+    const { data: existing, error: readError } = await admin.from("course_spec_cache")
+      .select("*").eq("user_id", user.id).eq("spec_id", specId).maybeSingle();
     if (readError) throw readError;
 
     if (body.action === "get") {
-      return jsonResponse({ record: existing && existing.source_sha === sourceSha && Number(existing.parser_version || 1) === Number(body.parserVersion || 1) ? existing : null });
+      const current = existing && existing.source_sha === sourceSha &&
+        Number(existing.parser_version || 1) === Number(body.parserVersion || 1) ? existing : null;
+      return jsonResponse({ record: current });
     }
 
     if (body.action !== "save") return jsonResponse({ error: "Unknown cache action." }, 400);
@@ -56,6 +59,7 @@ Deno.serve(async (req) => {
     if (outcomeBytes > 2_000_000) return jsonResponse({ error: "The parsed specification is too large to cache." }, 413);
 
     const row = {
+      user_id: user.id,
       spec_id: specId,
       subject_name: subjectName,
       source_path: sourcePath,
@@ -64,22 +68,27 @@ Deno.serve(async (req) => {
       page_count: Math.max(0, Math.min(5000, Number(record.pageCount) || 0)),
       analysed_pages: Math.max(0, Math.min(5000, Number(record.analysedPages) || 0)),
       outcomes,
-      created_by: existing?.created_by || user.id,
       updated_at: new Date().toISOString(),
     };
 
-    // A parser-version upgrade can refresh the structured cache even when the SEC PDF is unchanged.
-    if (existing && existing.source_sha === sourceSha && Number(existing.parser_version || 1) === row.parser_version) return jsonResponse({ record: existing, alreadyCached: true });
+    if (existing && existing.source_sha === sourceSha &&
+        Number(existing.parser_version || 1) === row.parser_version) {
+      return jsonResponse({ record: existing, alreadyCached: true });
+    }
 
     const write = existing
-      ? await admin.from("course_spec_cache").update(row).eq("spec_id", specId).select("*").single()
+      ? await admin.from("course_spec_cache").update(row).eq("user_id", user.id).eq("spec_id", specId).select("*").single()
       : await admin.from("course_spec_cache").insert(row).select("*").single();
     if (write.error) {
-      // Handle a concurrent first-write race by returning the record that won.
+      // Handle a concurrent first-write race by returning this user's winning record.
       if (write.error.code === "23505") {
-        const { data: winner, error: winnerError } = await admin.from("course_spec_cache").select("*").eq("spec_id", specId).maybeSingle();
+        const { data: winner, error: winnerError } = await admin.from("course_spec_cache")
+          .select("*").eq("user_id", user.id).eq("spec_id", specId).maybeSingle();
         if (winnerError) throw winnerError;
-        if (winner && winner.source_sha === sourceSha && Number(winner.parser_version || 1) === row.parser_version) return jsonResponse({ record: winner, alreadyCached: true });
+        if (winner && winner.source_sha === sourceSha &&
+            Number(winner.parser_version || 1) === row.parser_version) {
+          return jsonResponse({ record: winner, alreadyCached: true });
+        }
       }
       throw write.error;
     }
