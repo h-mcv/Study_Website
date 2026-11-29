@@ -1,0 +1,21 @@
+name: Temporary course specification asset decode
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize]
+permissions:
+  contents: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode compressed feature
+        run: |
+          base64 -d course-spec-feature.js.gz.b64 | gzip -dc > /tmp/course-spec-feature.js
+          test -s /tmp/course-spec-feature.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unpacked-course-spec-js
+          path: /tmp/course-spec-feature.js
+          retention-days: 1
