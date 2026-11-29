@@ -1,0 +1,37 @@
+name: Integrate course specification into app HTML
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "course-spec-feature.js.gz.b64"
+      - ".github/scripts/integrate_course_spec.py"
+      - ".github/workflows/integrate-course-spec.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Decompress and inline feature into desktop and mobile pages
+        run: python .github/scripts/integrate_course_spec.py
+      - name: Commit integrated pages
+        run: |
+          if git diff --quiet -- index.html mobile/index.html; then
+            echo "Both pages already contain the current feature."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html mobile/index.html
+          git commit -m "Inline course specification feature in app pages"
+          git push
