@@ -17326,6 +17326,54 @@ function renderFlashcardDeckDetail() { const deck = flashcardDeck(flashcardsSele
             function fcHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
             function fcDeckSnapshot(d) { return { cards: d.cards.map(c => Object.assign({ front: c.front, back: c.back }, c.type && c.type !== 'term' && c.data ? { type: c.type, data: c.data } : {}, c.secId ? { secId: c.secId } : {}, c.subId ? { subId: c.subId } : {})), sections: d.sections || [] }; }
             function fcDeckSig(d) { const s = JSON.stringify([d.topic, d.subjectId, fcDeckSnapshot(d)]); return fcHash(s) + ':' + s.length; }
+
+let flashcardReconcileState={busy:false,error:'',result:null};
+function fcRecNorm(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')}
+function fcRecKey(c){return JSON.stringify([fcRecNorm(c.front),fcRecNorm(c.back),c.type||'term',c.data||null])}
+function fcRecFind(row,used){return state.flashcardDecks.find(d=>d.id===row.deck_id&&!used.has(d.id))||state.flashcardDecks.find(d=>!used.has(d.id)&&fcRecNorm(d.topic)===fcRecNorm(row.topic)&&fcRecNorm((subject(d.subjectId)||{}).name)===fcRecNorm(row.subject_name))||null}
+async function flashcardReconcileScan(){
+ flashcardReconcileState={busy:true,error:'',result:null};renderModal();
+ try{
+  if(!currentUser)throw Error('Sign in before repairing your flashcards.');
+  const q=await supabaseClient.from('community_decks').select('id,deck_id,subject_name,topic,updated_at,snapshot').eq('owner_id',currentUser.id).order('updated_at',{ascending:false}).limit(1000);
+  if(q.error)throw q.error;
+  const rows=q.data||[],used=new Set(),pairs=[],remoteOnly=[];
+  rows.forEach(row=>{const d=fcRecFind(row,used);if(d){used.add(d.id);pairs.push({row,deck:d})}else remoteOnly.push(row)});
+  const localOnly=state.flashcardDecks.filter(d=>!used.has(d.id)&&!d.isPrivate);
+  let conflicts=0,extras=0;
+  pairs.forEach(p=>{const local=p.deck.cards||[],remote=(p.row.snapshot&&p.row.snapshot.cards)||[],keys=new Set(local.map(fcRecKey));extras+=remote.filter(c=>!keys.has(fcRecKey(c))).length;const fronts=new Map(local.map(c=>[fcRecNorm(c.front),c]));remote.forEach(c=>{const old=fronts.get(fcRecNorm(c.front));if(old&&fcRecKey(old)!==fcRecKey(c))conflicts++})});
+  flashcardReconcileState={busy:false,error:'',result:{pairs,remoteOnly,localOnly,conflicts,extras}};
+ }catch(e){flashcardReconcileState={busy:false,error:e.message||'Scan failed.',result:null}}
+ renderModal();
+}
+function fcRecMerge(deck,snapshot,remoteNewer){
+ const cards=Array.isArray(snapshot.cards)?snapshot.cards:[],keys=new Set((deck.cards||[]).map(fcRecKey)),fronts=new Map((deck.cards||[]).map(c=>[fcRecNorm(c.front),c]));
+ cards.forEach(src=>{const front=String(src.front||'').trim(),back=String(src.back||'').trim();if(!front||!back)return;const key=fcRecKey(src);if(keys.has(key))return;const old=fronts.get(fcRecNorm(front));if(old){if(remoteNewer){old.back=back;if(src.type&&src.type!=='term'){old.type=src.type;if(src.data!=null)old.data=src.data}else{delete old.type;delete old.data}}return}const c={id:uid(),front,back};if(src.type&&src.type!=='term'&&FC_TYPES[src.type]&&src.data!=null){c.type=src.type;c.data=src.data}deck.cards.push(c);keys.add(key);fronts.set(fcRecNorm(front),c)});
+ const sections=Array.isArray(snapshot.sections)?snapshot.sections:[],own=Array.isArray(deck.sections)?deck.sections:[];sections.forEach(sec=>{if(!own.some(x=>fcRecNorm(x.name)===fcRecNorm(sec.name)))own.push({id:uid(),name:sec.name,subs:(sec.subs||[]).map(u=>({id:uid(),name:u.name}))})});deck.sections=own;
+}
+async function flashcardReconcileMerge(){
+ const r=flashcardReconcileState.result;if(!r||flashcardReconcileState.busy)return;flashcardReconcileState.busy=true;renderModal();
+ try{
+  const now=Date.now(),touched=new Set();
+  r.pairs.forEach(p=>{const newer=(Date.parse(p.row.updated_at||'')||0)>(Number(p.deck._syncUpdatedAt)||Number(p.deck.createdAt)||0);fcRecMerge(p.deck,p.row.snapshot||{},newer);p.deck._syncUpdatedAt=now;touched.add(p.deck.id)});
+  r.remoteOnly.forEach(row=>{const s=state.subjects.find(x=>x.active!==false&&fcRecNorm(x.name)===fcRecNorm(row.subject_name))||state.subjects.find(x=>x.active!==false);if(!s)return;const d={id:row.deck_id||uid(),subjectId:s.id,topic:row.topic||'Recovered flashcards',cards:[],sections:[],createdAt:now,isPrivate:false,_syncUpdatedAt:now};fcRecMerge(d,row.snapshot||{},true);state.flashcardDecks.push(d);touched.add(d.id)});
+  r.localOnly.forEach(d=>{if(!d.isPrivate){d._syncUpdatedAt=now;touched.add(d.id)}});
+  save(true);const published=new Set(state.settings.communityPublishedIds||[]);
+  for(const d of state.flashcardDecks){if(d.isPrivate||!d.cards||!d.cards.length||!touched.has(d.id))continue;const s=subject(d.subjectId),up=await supabaseClient.from('community_decks').upsert({owner_id:currentUser.id,deck_id:d.id,owner_name:gameLbName(),subject_name:s?s.name:'General',topic:String(d.topic||'Flashcards').slice(0,120),card_count:d.cards.length,snapshot:fcDeckSnapshot(d),updated_at:new Date().toISOString()},{onConflict:'owner_id,deck_id'});if(up.error)throw up.error;d.communitySig=fcDeckSig(d);published.add(d.id)}
+  state.settings.communityPublishedIds=Array.from(published);save(true);flashcardReconcileState={busy:false,error:'',result:{...r,completed:true,changed:touched.size}};
+ }catch(e){flashcardReconcileState={busy:false,error:'Repair did not finish completely: '+(e.message||'unknown error')+'. Scan again to check remaining differences.',result:r}}
+ renderModal();
+}
+function flashcardReconcileModal(){
+ const x=flashcardReconcileState,close='<button type="button" class="button ghost" data-action="close-modal">Close</button>';
+ if(x.busy)return modalShell('Flashcard repair','<p class="empty">Comparing saved decks with your Community copies…</p>',close);
+ if(x.error&&!x.result)return modalShell('Flashcard repair','<p class="empty">'+escape(x.error)+'</p>',close+'<button type="button" class="button primary" data-action="fc-reconcile-scan">Try again</button>');
+ const r=x.result;if(!r)return modalShell('Flashcard repair','<p class="empty">No scan has been run yet.</p>',close);
+ const intro=r.completed?'<p class="alert success">Combined '+r.changed+' deck(s) and synced public copies.</p>':'<p class="small">This compares all saved decks with all Community decks owned by your account. Unique cards from both copies are kept. When a card has conflicting content, the newer deck version wins. Local card IDs and review progress are retained. Private decks are not published.</p>';
+ const stats='<div class="grid-2" style="gap:10px;margin:14px 0"><div class="card"><strong>'+r.pairs.length+'</strong><div class="small">Matching decks</div></div><div class="card"><strong>'+r.remoteOnly.length+'</strong><div class="small">Community-only decks</div></div><div class="card"><strong>'+r.localOnly.length+'</strong><div class="small">Local-only public decks</div></div><div class="card"><strong>'+r.extras+'</strong><div class="small">Community-only cards</div></div><div class="card"><strong>'+r.conflicts+'</strong><div class="small">Conflicting card versions</div></div></div>';
+ const err=x.error?'<p class="alert">'+escape(x.error)+'</p>':'',actions=r.completed?'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Scan again</button>':'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Rescan</button><button type="button" class="button primary" data-action="fc-reconcile-merge">Combine both and sync</button>';
+ return modalShell('Flashcard repair',intro+stats+err,close+actions,true);
+}
             let communityOwnDiffs = {};
             function communityCardKey(c) { return JSON.stringify([String(c.front || '').trim().toLowerCase(), String(c.back || '').trim().toLowerCase(), c.type || 'term', c.data || null]); }
             async function communityCompareOwnDecks(rows) {
@@ -17479,7 +17527,7 @@ function renderFlashcardDeckDetail() { const deck = flashcardDeck(flashcardsSele
           ${ungrouped.length ? `<div class="fc-deck-grid">${ungrouped.map(tile).join('')}</div>` : (decks.length ? '' : `<p class="empty">${q ? 'No decks or cards match that search.' : 'No decks for this subject yet — create one above.'}</p>`)}`;
                 const tabs = `<div class="fc-chips fc-library-tabs" style="margin-bottom:14px"><button type="button" class="fc-chip ${flashcardsTab === 'mine' ? 'active' : ''}" data-action="fc-tab" data-tab="mine">My decks</button><button type="button" class="fc-chip ${flashcardsTab === 'insights' ? 'active' : ''}" data-action="fc-tab" data-tab="insights">📊 Insights</button><button type="button" class="fc-chip ${flashcardsTab === 'community' ? 'active' : ''}" data-action="fc-tab" data-tab="community">🌐 Community</button></div>`;
                 const pageBody = flashcardsTab === 'community' ? renderCommunityBody() : flashcardsTab === 'insights' ? chips + renderFlashcardInsights(filterId) : renderAdaptiveResumeSessions(filterId) + body + renderWordBankShelf(filterId);
-                return `<div class="fc-wrap">${header('Flashcards', 'Create, flip through and test decks for every subject.', tools)}${tabs}${pageBody}</div>`; }
+                return `<div class="fc-wrap">${header('<span data-fc-reconcile-heading>Flashcards</span>', 'Create, flip through and test decks for every subject.', tools)}${tabs}${pageBody}</div>`; }
 
 
             // ---- Flashcards: create modal (manual entry, or photo -> AI extraction -> review) --------
@@ -20532,7 +20580,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                     modal.kind === 'chat-new-room') return layer.innerHTML = chatNewRoomModal(); if (
                     modal.kind === 'chat-invite') return layer.innerHTML = chatInviteModal(chatInviteRoomId); if (
                     modal.kind === 'chat-new-dm') return layer.innerHTML = chatNewDmModal(); if (
-                    modal.kind === 'flashcard-create') return layer.innerHTML = flashcardCreateModal(); if (modal.kind === 'community-preview') return layer.innerHTML = communityPreviewModal(); if (modal.kind === 'wb-start') return layer.innerHTML = wbStartModal(); if (modal.kind === 'synonym-edit') return layer.innerHTML = synonymModal(); if (modal.kind === 'custom-timetable') return layer.innerHTML = customTimetableModal(); if (
+                    modal.kind === 'flashcard-create') return layer.innerHTML = flashcardCreateModal(); if (modal.kind === 'community-preview') return layer.innerHTML = communityPreviewModal(); if (modal.kind === 'flashcard-reconcile') return layer.innerHTML = flashcardReconcileModal(); if (modal.kind === 'wb-start') return layer.innerHTML = wbStartModal(); if (modal.kind === 'synonym-edit') return layer.innerHTML = synonymModal(); if (modal.kind === 'custom-timetable') return layer.innerHTML = customTimetableModal(); if (
                     modal.kind === 'flashcard-adaptive-choice') return layer.innerHTML = flashcardAdaptiveChoiceModal(); if (modal.kind === 'flashcard-test-choice') return layer.innerHTML = flashcardTestChoiceModal(modal.deckId); if (
                     modal.kind === 'flashcard-diagram-editor') return layer.innerHTML = diagramEditorModal(modal.deckId); if (
                     modal.kind === 'flashcard-set-chat') return layer.innerHTML = sparkySetChatModal(modal.deckId); if (
@@ -26397,6 +26445,14 @@ if (typeof curriculumBuildGuidance === 'function') {
             if ('serviceWorker' in navigator) window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').catch(() => {}); });
             examArchiveTryRestore().then(() => { if (view === 'exam-papers' && !examPaperOpen) render(); });
+let fcReconcileHeadingClicks=0,fcReconcileHeadingTimer=null;
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-fc-reconcile-heading]')){fcReconcileHeadingClicks++;clearTimeout(fcReconcileHeadingTimer);if(fcReconcileHeadingClicks>=3){fcReconcileHeadingClicks=0;openModal('flashcard-reconcile');flashcardReconcileScan()}else fcReconcileHeadingTimer=setTimeout(()=>{fcReconcileHeadingClicks=0},1800);return}
+ const action=e.target.closest('[data-action]')?.dataset.action;
+ if(action==='fc-reconcile-scan'){flashcardReconcileScan();return}
+ if(action==='fc-reconcile-merge'){flashcardReconcileMerge();return}
+});
+
         })();
     </script>
 </body>
