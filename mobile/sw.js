@@ -14,11 +14,22 @@ self.addEventListener('activate', event => {
         .then(() => self.clients.claim()));
 });
 
+function cacheResponse(request, response) {
+    // Clone synchronously, before any asynchronous cache operation can allow
+    // the browser to consume the original response body.
+    let copy;
+    try { copy = response.clone(); }
+    catch (error) { return Promise.resolve(); }
+    return caches.open(CACHE_NAME)
+        .then(cache => cache.put(request, copy))
+        .catch(error => console.warn('App cache write failed:', error));
+}
+
 async function curriculumAsset(url) {
     const cached = await caches.match(url);
     if (cached) return cached;
     const response = await fetch(url);
-    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(url, response.clone()));
+    if (response.ok) void cacheResponse(url, response);
     return response;
 }
 
@@ -70,7 +81,7 @@ self.addEventListener('fetch', event => {
             try {
                 const response = await fetch(req);
                 const enhanced = await injectCurriculumFeatures(response.clone());
-                caches.open(CACHE_NAME).then(cache => cache.put(req, enhanced.clone()));
+                void cacheResponse(req, enhanced);
                 return enhanced;
             } catch (error) {
                 const cached = await caches.match(req) || await caches.match('./index.html');
@@ -83,7 +94,7 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(caches.match(req).then(cached => {
         const fetchPromise = fetch(req).then(res => {
-            if (res.ok) caches.open(CACHE_NAME).then(cache => cache.put(req, res.clone()));
+            if (res.ok) void cacheResponse(req, res);
             return res;
         }).catch(() => cached);
         return cached || fetchPromise;
