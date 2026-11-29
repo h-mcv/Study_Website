@@ -17490,7 +17490,7 @@ async function flashcardReconcileScan(){
    if(!snapshot.cards.length)return;
    draftSources.push({
     kind:'draft',draftMode:draft.mode||'',backupSavedAt:Number(draft._backupSavedAt)||0,
-    deck_id:existing?existing.id:null,subjectId:draft.subjectId||(existing&&existing.subjectId),
+    deck_id:(draft.editing&&draft.editing.deckId)||(existing&&existing.id)||null,subjectId:draft.subjectId||(existing&&existing.subjectId),
     subject_name:s?s.name:'',topic:String(draft.topic||(existing&&existing.topic)||'Recovered flashcards'),
     snapshot,updated_at:draft._backupSavedAt?new Date(Number(draft._backupSavedAt)).toISOString():''
    });
@@ -17544,7 +17544,7 @@ function fcRecMerge(deck,snapshot,remoteNewer){
   const key=fcRecKey(src);if(keys.has(key))return;
   const old=fronts.get(fcRecNorm(front));
   if(old){if(remoteNewer){old.back=back;if(src.type&&src.type!=='term'){old.type=src.type;if(src.data!=null)old.data=src.data}else{delete old.type;delete old.data}if(src.secId&&idMap[src.secId]){old.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])old.subId=idMap[src.secId+'|'+src.subId]}}return}
-  const sourceId=src.id!=null?String(src.id):'';
+  const sourceId=src._sourceCardId!=null?String(src._sourceCardId):(src.id!=null?String(src.id):'');
   const idInUse=sourceId&&state.flashcardDecks.some(d=>(d.cards||[]).some(c=>String(c.id)===sourceId));
   const c={id:sourceId&&!idInUse?sourceId:uid(),front,back};
   if(src.type&&src.type!=='term'&&FC_TYPES[src.type]&&src.data!=null){c.type=src.type;c.data=src.data}
