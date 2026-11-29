@@ -17153,7 +17153,7 @@ function renderFlashcardDeckDetail() {
                     });
                 });
                 deck.sections = existingSections;
-                const cardKey = c => (String(c.front || '').trim().toLowerCase() + '\\u0000' + String(c.back || '').trim().toLowerCase());
+                const cardKey = c => communityCardKey(c);
                 const existingCards = new Set((deck.cards || []).map(cardKey));
                 let added = 0;
                 (p.snapshot.cards || []).forEach(c => {
@@ -17167,7 +17167,7 @@ function renderFlashcardDeckDetail() {
                 });
                 deck.isPrivate = true; save();
                 if (!isOwn) { try { await supabaseClient.rpc('increment_community_copies', { p_id: p.row.id }); } catch (e) {} }
-                toast(isOwn ? `Restored ${added} missing card${added === 1 ? '' : 's'} to "${deck.topic}".` : `Added "${title}" (${added} cards) to ${subj.name}.`);
+                toast(isOwn ? (added ? `Restored ${added} missing card${added === 1 ? '' : 's'} to "${deck.topic}".` : `No missing cards needed restoring in "${deck.topic}".`) : `Added "${title}" (${added} cards) to ${subj.name}.`);
                 communityPreview = null; closeModal(); flashcardsTab = 'mine'; flashcardsFilterSubject = sid; flashcardsSelectedDeckId = deck.id; view = 'flashcards'; render();
             }
             async function communityReport(id) { if (!currentUser) return; try { const { error } = await supabaseClient.from('community_reports').insert({ reporter_id: currentUser.id, deck_row_id: id }); if (error) throw error; toast('Thanks — we\'ll take a look.'); } catch (e) { toast('Couldn\'t send that report right now.'); } }
