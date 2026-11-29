@@ -52,3 +52,4 @@
 .fc-curriculum-badge.practical{white-space:normal;text-align:right}
 .fc-curriculum-practical{margin-top:16px}
 @media(max-width:600px){.fc-curriculum-stats{gap:6px}.fc-curriculum-stats article{padding:10px 8px}.fc-curriculum-stats article strong{font-size:22px}.fc-curriculum-stats article span,.fc-curriculum-stats article small{font-size:10px}.fc-curriculum-checkline{grid-template-columns:minmax(0,1fr)}.fc-curriculum-source{margin-left:0}.fc-curriculum-subrow{display:block}.fc-curriculum-subrow>div:last-child{margin-top:6px}.fc-curriculum-badge{white-space:normal}.fc-curriculum-outcome>summary{padding:12px}.fc-curriculum-tabs button{flex:1;padding:9px 8px;font-size:12px}}
+.fc-curriculum-note + .fc-curriculum-note{display:none}
