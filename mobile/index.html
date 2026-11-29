@@ -17093,8 +17093,24 @@ async function flashcardReconcileScan(){
 }
 function fcRecMerge(deck,snapshot,remoteNewer){
  const cards=Array.isArray(snapshot.cards)?snapshot.cards:[],keys=new Set((deck.cards||[]).map(fcRecKey)),fronts=new Map((deck.cards||[]).map(c=>[fcRecNorm(c.front),c]));
- cards.forEach(src=>{const front=String(src.front||'').trim(),back=String(src.back||'').trim();if(!front||!back)return;const key=fcRecKey(src);if(keys.has(key))return;const old=fronts.get(fcRecNorm(front));if(old){if(remoteNewer){old.back=back;if(src.type&&src.type!=='term'){old.type=src.type;if(src.data!=null)old.data=src.data}else{delete old.type;delete old.data}}return}const c={id:uid(),front,back};if(src.type&&src.type!=='term'&&FC_TYPES[src.type]&&src.data!=null){c.type=src.type;c.data=src.data}deck.cards.push(c);keys.add(key);fronts.set(fcRecNorm(front),c)});
- const sections=Array.isArray(snapshot.sections)?snapshot.sections:[],own=Array.isArray(deck.sections)?deck.sections:[];sections.forEach(sec=>{if(!own.some(x=>fcRecNorm(x.name)===fcRecNorm(sec.name)))own.push({id:uid(),name:sec.name,subs:(sec.subs||[]).map(u=>({id:uid(),name:u.name}))})});deck.sections=own;
+ const incomingSections=Array.isArray(snapshot.sections)?snapshot.sections:[],ownSections=Array.isArray(deck.sections)?deck.sections:[],idMap={};
+ incomingSections.forEach(sec=>{
+  let target=ownSections.find(x=>fcRecNorm(x.name)===fcRecNorm(sec.name));
+  if(!target){target={id:uid(),name:sec.name,subs:[]};ownSections.push(target)}
+  idMap[sec.id]=target.id;
+  (sec.subs||[]).forEach(sub=>{let u=(target.subs||[]).find(x=>fcRecNorm(x.name)===fcRecNorm(sub.name));if(!u){u={id:uid(),name:sub.name};(target.subs=target.subs||[]).push(u)}idMap[sec.id+'|'+sub.id]=u.id});
+ });
+ deck.sections=ownSections;
+ cards.forEach(src=>{
+  const front=String(src.front||'').trim(),back=String(src.back||'').trim();if(!front||!back)return;
+  const key=fcRecKey(src);if(keys.has(key))return;
+  const old=fronts.get(fcRecNorm(front));
+  if(old){if(remoteNewer){old.back=back;if(src.type&&src.type!=='term'){old.type=src.type;if(src.data!=null)old.data=src.data}else{delete old.type;delete old.data}if(src.secId&&idMap[src.secId]){old.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])old.subId=idMap[src.secId+'|'+src.subId]}}return}
+  const c={id:uid(),front,back};
+  if(src.type&&src.type!=='term'&&FC_TYPES[src.type]&&src.data!=null){c.type=src.type;c.data=src.data}
+  if(src.secId&&idMap[src.secId]){c.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])c.subId=idMap[src.secId+'|'+src.subId]}
+  deck.cards.push(c);keys.add(key);fronts.set(fcRecNorm(front),c);
+ });
 }
 async function flashcardReconcileMerge(){
  const r=flashcardReconcileState.result;if(!r||flashcardReconcileState.busy)return;flashcardReconcileState.busy=true;renderModal();
