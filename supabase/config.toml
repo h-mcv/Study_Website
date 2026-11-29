@@ -3,6 +3,9 @@ project_id = "rlwfxvnwekkyfslxltus"
 [functions.ai-chat]
 verify_jwt = true
 
+[functions.course-spec-cache]
+verify_jwt = true
+
 [functions.watch-pair]
 verify_jwt = true
 
