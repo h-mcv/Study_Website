@@ -45,7 +45,7 @@ async function injectCurriculumFeatures(response) {
     catch (error) { console.warn('Curriculum enhancement could not be decoded:', error); return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers }); }
     const css = await cssResponse.text();
     // The parsed specification cache is scoped to the signed-in account.
-    js = js.replace(/shared cache/gi, 'your saved course-specification cache');
+    js = js.replace(/shared(?: Supabase)? cache/gi, 'your account cache');
     let updated = html;
     if (updated.includes('</head>')) updated = updated.replace('</head>', '<style id="simple-study-course-spec-style">' + css + '</style></head>');
     const markers = ['\n            render();\n            handleSpotifyCallback();', '\n            render();\n            examArchiveLoadManifest();', '\n            render();'];
