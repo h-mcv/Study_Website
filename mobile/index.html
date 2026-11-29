@@ -17063,6 +17063,30 @@ function renderFlashcardDeckDetail() {
             function fcHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
             function fcDeckSnapshot(d) { return { cards: d.cards.map(c => Object.assign({ front: c.front, back: c.back }, c.type && c.type !== 'term' && c.data ? { type: c.type, data: c.data } : {}, c.secId ? { secId: c.secId } : {}, c.subId ? { subId: c.subId } : {})), sections: d.sections || [] }; }
             function fcDeckSig(d) { const s = JSON.stringify([d.topic, d.subjectId, fcDeckSnapshot(d)]); return fcHash(s) + ':' + s.length; }
+            let communityOwnDiffs = {};
+            function communityCardKey(c) { return JSON.stringify([String(c.front || '').trim().toLowerCase(), String(c.back || '').trim().toLowerCase(), c.type || 'term', c.data || null]); }
+            async function communityCompareOwnDecks(rows) {
+                communityOwnDiffs = {};
+                const own = (rows || []).filter(r => r.owner_id === currentUser?.id);
+                if (!own.length) return;
+                try {
+                    const { data, error } = await supabaseClient.from('community_decks').select('id, snapshot').in('id', own.map(r => r.id));
+                    if (error) throw error;
+                    const snapshots = new Map((data || []).map(x => [x.id, x.snapshot]));
+                    own.forEach(row => {
+                        const snap = snapshots.get(row.id), snapshotCards = snap && Array.isArray(snap.cards) ? snap.cards : [];
+                        const local = state.flashcardDecks.find(d => d.id === row.deck_id) ||
+                            state.flashcardDecks.find(d => String(d.topic || '').trim().toLowerCase() === String(row.topic || '').trim().toLowerCase() &&
+                                String(subject(d.subjectId)?.name || '').trim().toLowerCase() === String(row.subject_name || '').trim().toLowerCase());
+                        if (!snap || !local) { communityOwnDiffs[row.id] = { differs: true, missing: snapshotCards.length, localOnly: 0, localDeckId: local && local.id }; return; }
+                        const localKeys = new Set((local.cards || []).map(communityCardKey));
+                        const communityKeys = new Set(snapshotCards.map(communityCardKey));
+                        const missing = snapshotCards.filter(c => !localKeys.has(communityCardKey(c))).length;
+                        const localOnly = (local.cards || []).filter(c => !communityKeys.has(communityCardKey(c))).length;
+                        communityOwnDiffs[row.id] = { differs: missing > 0 || localOnly > 0, missing, localOnly, localDeckId: local.id };
+                    });
+                } catch (e) { console.warn('Could not compare own Community decks', e); }
+            }
             function communityQueue() { if (communityDisabled || !currentUser || demoModeActive) return; clearTimeout(communityTimer); communityTimer = setTimeout(communityReconcile, 6000); }
             function communityIsMissingTable(e) { return /does not exist|42P01|schema cache|PGRST205/i.test(String((e && (e.message || e.code)) || '')); }
             async function communityReconcile() { if (!currentUser || communityDisabled || communityBusy || demoModeActive) return; communityBusy = true; let changed = false, more = false;
@@ -17081,16 +17105,16 @@ function renderFlashcardDeckDetail() {
                 communityBusy = false; if (more) communityQueue(); }
             async function communityLoad() { if (!currentUser) { communityError = 'Sign in to browse the Community.'; communityRows = []; render(); return; } if (communityDisabled) { communityError = 'The Community isn\'t switched on yet.'; communityRows = []; render(); return; }
                 communityLoading = true; communityError = ''; render();
-                try { let q = supabaseClient.from('community_decks').select('id, owner_id, owner_name, subject_name, topic, card_count, copies, updated_at').limit(60);
+                try { let q = supabaseClient.from('community_decks').select('id, deck_id, owner_id, owner_name, subject_name, topic, card_count, copies, updated_at').limit(60);
                     const t = communityQuery.trim().replace(/[%,()*]/g, ' ').trim(); if (t) q = q.or(`topic.ilike.%${t}%,subject_name.ilike.%${t}%,owner_name.ilike.%${t}%`);
                     q = communitySort === 'popular' ? q.order('copies', { ascending: false }).order('updated_at', { ascending: false }) : q.order('updated_at', { ascending: false });
-                    const { data, error } = await q; if (error) throw error; communityRows = data || [];
+                    const { data, error } = await q; if (error) throw error; communityRows = data || []; await communityCompareOwnDecks(communityRows);
                 } catch (e) { if (communityIsMissingTable(e)) { communityDisabled = true; communityError = 'The Community isn\'t switched on yet.'; } else communityError = 'Couldn\'t load the Community — try again.'; communityRows = []; }
                 communityLoading = false; render(); }
             function renderCommunityBody() { const allRows = communityRows || [], rows = allRows.filter(r => communityShowMine || r.owner_id !== currentUser?.id);
                 const sw = `<div style="margin:8px 0 14px"><label class="fc-check" style="margin:0"><input type="checkbox" data-action="comm-show-mine" ${communityShowMine ? 'checked' : ''}> Show my own decks</label></div>`;
                 const bar = `<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap"><input type="search" id="fc-comm-search" placeholder="Search by topic, subject or name…" value="${escape(communityQuery)}" autocomplete="off" style="flex:1;min-width:200px"><button type="button" class="fc-chip ${communitySort === 'new' ? 'active' : ''}" data-action="comm-sort" data-sort="new">Newest</button><button type="button" class="fc-chip ${communitySort === 'popular' ? 'active' : ''}" data-action="comm-sort" data-sort="popular">Most copied</button></div>`;
-                const card = (r) => { const mine = r.owner_id === currentUser?.id; return `<div class="comm-card"><strong>${escape(r.topic)}</strong>${mine ? '<span class="pill neutral">Your deck</span>' : ''}<span class="small">${escape(r.subject_name)} · ${r.card_count} card${r.card_count === 1 ? '' : 's'}</span><span class="small">by ${escape(r.owner_name)}${r.copies ? ` · added ${r.copies}×` : ''}</span><div class="row"><button type="button" class="button ghost" data-action="comm-preview" data-id="${r.id}">👀 Preview</button>${mine ? '' : `<button type="button" class="button primary" data-action="comm-preview" data-id="${r.id}" data-add="1">➕ Add to my decks</button>`}</div></div>`; };
+                const card = (r) => { const mine = r.owner_id === currentUser?.id, diff = mine ? communityOwnDiffs[r.id] : null; const restore = mine ? (diff && diff.missing > 0 ? `<button type="button" class="button primary" data-action="comm-preview" data-id="${r.id}" data-add="1">↩ Add ${diff.missing} missing card${diff.missing === 1 ? '' : 's'}</button>` : '') : `<button type="button" class="button primary" data-action="comm-preview" data-id="${r.id}" data-add="1">➕ Add to my decks</button>`; return `<div class="comm-card"><strong>${escape(r.topic)}</strong>${mine ? '<span class="pill neutral">Your deck</span>' : ''}<span class="small">${escape(r.subject_name)} · ${r.card_count} card${r.card_count === 1 ? '' : 's'}</span><span class="small">by ${escape(r.owner_name)}${r.copies ? ` · added ${r.copies}×` : ''}</span><div class="row"><button type="button" class="button ghost" data-action="comm-preview" data-id="${r.id}">👀 Preview</button>${restore}</div></div>`; };
                 const body = communityLoading && communityRows == null ? '<p class="empty">Loading…</p>' : communityError ? `<p class="empty">${escape(communityError)}</p>` : rows.length ? `<div class="comm-grid">${rows.map(card).join('')}</div>` : `<p class="empty">${communityQuery.trim() ? 'No decks match that search.' : 'No one else has shared a deck yet — be the first!'}</p>`;
                 return sw + bar + body; }
             async function communityOpenPreview(id, wantAdd) { const row = (communityRows || []).find(r => r.id === id); if (!row) return; communityPreview = { row, snapshot: null, loading: true, error: '', subjectId: '', title: row.topic };
@@ -17103,14 +17127,49 @@ function renderFlashcardDeckDetail() {
                 const subs = state.subjects.filter(s => s.active !== false), cards = p.snapshot && p.snapshot.cards || [], badge = (c) => c.type && FC_TYPES[c.type] ? `<span class="pill neutral" style="margin-right:6px">${FC_TYPES[c.type].icon} ${FC_TYPES[c.type].short}</span>` : '';
                 const body = `<p class="small" style="margin-top:0">${escape(p.row.subject_name)} · ${p.row.card_count} cards · by <strong>${escape(p.row.owner_name)}</strong></p>${p.loading ? '<p class="empty">Loading cards…</p>' : p.error ? `<p class="empty">${escape(p.error)}</p>` : `<div class="list" style="max-height:340px;overflow:auto">${cards.slice(0, 30).map(c => `<div class="fc-listcard"><div class="fc-listtext">${badge(c)}<strong>${escape(c.front)}</strong><div class="small">${escape(String(c.back).slice(0, 160))}</div></div></div>`).join('')}${cards.length > 30 ? `<p class="small">…and ${cards.length - 30} more.</p>` : ''}</div>`}
           ${subs.length ? `<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px"><div class="field"><label>Add to subject</label><select id="comm-add-subject">${subs.map(s => `<option value="${s.id}" ${s.id === p.subjectId ? 'selected' : ''}>${escape(s.name)}</option>`).join('')}</select></div><div class="field"><label>Deck name</label><input type="text" id="comm-add-title" value="${escape(p.title)}"></div></div><p class="small">Your copy is private to you, and you can edit it freely.</p>` : '<p class="empty">Add a subject first to copy decks.</p>'}`;
-                return modalShell(escape(p.row.topic), body, `${p.row.owner_id === currentUser?.id ? '' : `<button type="button" class="button ghost danger" data-action="comm-report" data-id="${p.row.id}">🚩 Report</button>`}<span style="flex:1"></span>${close}${p.row.owner_id === currentUser?.id ? '' : `<button type="button" class="button primary" data-action="comm-add" ${p.loading || p.error || !subs.length ? 'disabled' : ''}>➕ Add to my decks</button>`}`, true); }
-            async function communityAddCopy() { const p = communityPreview; if (!p || !p.snapshot) return; const sid = (document.getElementById('comm-add-subject') || {}).value || p.subjectId, subj = subject(sid); if (!subj) { toast('Pick a subject first.'); return; }
-                let title = ((document.getElementById('comm-add-title') || {}).value || p.title).trim() || p.row.topic; if (fcFindDeck(sid, title)) title = `${title} (from ${p.row.owner_name})`; let n = 2, base = title; while (fcFindDeck(sid, title)) title = `${base} ${n++}`;
-                const deck = findOrCreateFlashcardDeck(sid, title); if (!deck) return; const idMap = {}; deck.sections = (p.snapshot.sections || []).map(s => { const id = uid(); idMap[s.id] = id; return { id, name: s.name, subs: (s.subs || []).map(u => { const uid2 = uid(); idMap[s.id + '|' + u.id] = uid2; return { id: uid2, name: u.name }; }) }; });
-                (p.snapshot.cards || []).forEach(c => { const front = String(c.front || '').trim(), back = String(c.back || '').trim(); if (!front || !back) return; const card = { id: uid(), front, back };
-                    if (c.type && c.type !== 'term' && FC_TYPES[c.type] && c.data) { card.type = c.type; card.data = c.data; } if (c.secId && idMap[c.secId]) { card.secId = idMap[c.secId]; if (c.subId && idMap[c.secId + '|' + c.subId]) card.subId = idMap[c.secId + '|' + c.subId]; } deck.cards.push(card); });
-                deck.isPrivate = true; save(); try { supabaseClient.rpc('increment_community_copies', { p_id: p.row.id }); } catch (e) {}
-                toast(`Added "${title}" (${deck.cards.length} card${deck.cards.length === 1 ? '' : 's'}) to ${subj.name}.`); communityPreview = null; closeModal(); flashcardsTab = 'mine'; flashcardsFilterSubject = sid; flashcardsSelectedDeckId = deck.id; view = 'flashcards'; render(); }
+                return modalShell(escape(p.row.topic), body, `${p.row.owner_id === currentUser?.id ? '' : `<button type="button" class="button ghost danger" data-action="comm-report" data-id="${p.row.id}">🚩 Report</button>`}<span style="flex:1"></span>${close}${p.row.owner_id === currentUser?.id ? `<button type="button" class="button primary" data-action="comm-add" ${p.loading || p.error || !subs.length ? 'disabled' : ''}>↩ Restore missing cards</button>` : `<button type="button" class="button primary" data-action="comm-add" ${p.loading || p.error || !subs.length ? 'disabled' : ''}>➕ Add to my decks</button>`}`, true); }
+            async function communityAddCopy() {
+                const p = communityPreview; if (!p || !p.snapshot) return;
+                const sid = (document.getElementById('comm-add-subject') || {}).value || p.subjectId, subj = subject(sid);
+                if (!subj) { toast('Pick a subject first.'); return; }
+                const isOwn = p.row.owner_id === currentUser?.id;
+                let title = ((document.getElementById('comm-add-title') || {}).value || p.title).trim() || p.row.topic;
+                let deck = isOwn ? fcFindDeck(sid, title) : null;
+                if (!deck) {
+                    if (fcFindDeck(sid, title)) title = `${title} (from ${p.row.owner_name})`;
+                    let n = 2, base = title; while (fcFindDeck(sid, title)) title = `${base} ${n++}`;
+                    deck = findOrCreateFlashcardDeck(sid, title);
+                }
+                if (!deck) return;
+                const idMap = {}, existingSections = deck.sections || [];
+                (p.snapshot.sections || []).forEach(sec => {
+                    let target = isOwn ? existingSections.find(x => String(x.name).trim().toLowerCase() === String(sec.name).trim().toLowerCase()) : null;
+                    if (!target) { target = { id: uid(), name: sec.name, subs: [] }; existingSections.push(target); }
+                    idMap[sec.id] = target.id;
+                    (sec.subs || []).forEach(sub => {
+                        let targetSub = isOwn ? (target.subs || []).find(x => String(x.name).trim().toLowerCase() === String(sub.name).trim().toLowerCase()) : null;
+                        if (!targetSub) { targetSub = { id: uid(), name: sub.name }; (target.subs = target.subs || []).push(targetSub); }
+                        idMap[sec.id + '|' + sub.id] = targetSub.id;
+                    });
+                });
+                deck.sections = existingSections;
+                const cardKey = c => (String(c.front || '').trim().toLowerCase() + '\\u0000' + String(c.back || '').trim().toLowerCase());
+                const existingCards = new Set((deck.cards || []).map(cardKey));
+                let added = 0;
+                (p.snapshot.cards || []).forEach(c => {
+                    const front = String(c.front || '').trim(), back = String(c.back || '').trim();
+                    if (!front || !back) return;
+                    const key = cardKey({ front, back }); if (isOwn && existingCards.has(key)) return;
+                    const card = { id: uid(), front, back };
+                    if (c.type && c.type !== 'term' && FC_TYPES[c.type] && c.data) { card.type = c.type; card.data = c.data; }
+                    if (c.secId && idMap[c.secId]) { card.secId = idMap[c.secId]; if (c.subId && idMap[c.secId + '|' + c.subId]) card.subId = idMap[c.secId + '|' + c.subId]; }
+                    deck.cards.push(card); existingCards.add(key); added++;
+                });
+                deck.isPrivate = true; save();
+                if (!isOwn) { try { await supabaseClient.rpc('increment_community_copies', { p_id: p.row.id }); } catch (e) {} }
+                toast(isOwn ? `Restored ${added} missing card${added === 1 ? '' : 's'} to "${deck.topic}".` : `Added "${title}" (${added} cards) to ${subj.name}.`);
+                communityPreview = null; closeModal(); flashcardsTab = 'mine'; flashcardsFilterSubject = sid; flashcardsSelectedDeckId = deck.id; view = 'flashcards'; render();
+            }
             async function communityReport(id) { if (!currentUser) return; try { const { error } = await supabaseClient.from('community_reports').insert({ reporter_id: currentUser.id, deck_row_id: id }); if (error) throw error; toast('Thanks — we\'ll take a look.'); } catch (e) { toast('Couldn\'t send that report right now.'); } }
 
             // ---- Flashcards page: page state, library, routing ------------------------------------------
