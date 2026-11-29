@@ -1,7 +1,7 @@
 const CACHE_NAME = 'simple-study-v2';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './course-spec-feature.js', './course-spec-feature.css'];
-const FEATURE_JS = new URL('../course-spec-feature.js', self.registration.scope).toString();
-const FEATURE_CSS = new URL('../course-spec-feature.css', self.registration.scope).toString();
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './course-spec-feature.js.gz.b64', './course-spec-feature.css'];
+const FEATURE_JS_B64 = new URL('./course-spec-feature.js.gz.b64', self.registration.scope).toString();
+const FEATURE_CSS = new URL('./course-spec-feature.css', self.registration.scope).toString();
 const INJECTED_MARKER = '__SIMPLE_STUDY_CURRICULUM_INJECTED__';
 
 self.addEventListener('install', event => {
@@ -22,13 +22,28 @@ async function curriculumAsset(url) {
     return response;
 }
 
+async function curriculumFeatureSource() {
+    if (typeof DecompressionStream !== 'function') throw new Error('This browser does not support compressed curriculum assets.');
+    const response = await curriculumAsset(FEATURE_JS_B64);
+    if (!response.ok) throw new Error('Could not load curriculum enhancement.');
+    const encoded = (await response.text()).trim();
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+}
+
 async function injectCurriculumFeatures(response) {
     if (!response || !response.ok) return response;
     const html = await response.text();
     if (html.includes(INJECTED_MARKER)) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
-    const [jsResponse, cssResponse] = await Promise.all([curriculumAsset(FEATURE_JS), curriculumAsset(FEATURE_CSS)]);
-    if (!jsResponse.ok || !cssResponse.ok) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
-    const [js, css] = await Promise.all([jsResponse.text(), cssResponse.text()]);
+    let js;
+    const cssResponse = await curriculumAsset(FEATURE_CSS);
+    if (!cssResponse.ok) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+    try { js = await curriculumFeatureSource(); }
+    catch (error) { console.warn('Curriculum enhancement could not be decoded:', error); return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers }); }
+    const css = await cssResponse.text();
     let updated = html;
     if (updated.includes('</head>')) updated = updated.replace('</head>', '<style id="simple-study-course-spec-style">' + css + '</style></head>');
     const markers = ['\n            render();\n            handleSpotifyCallback();', '\n            render();\n            examArchiveLoadManifest();', '\n            render();'];
@@ -43,6 +58,7 @@ async function injectCurriculumFeatures(response) {
     return new Response(updated, { status: response.status, statusText: response.statusText, headers });
 }
 
+// Network-first for app documents; inject curriculum-aware enhancements inside the existing app IIFE.
 self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
