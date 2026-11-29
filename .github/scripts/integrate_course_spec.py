@@ -58,8 +58,8 @@ new_prepare = """async function curriculumPrepareSpecForSubject(subjectId) {
 }"""
 if old_prepare not in source: raise Error("Could not find exact curriculumPrepareSpecForSubject source block");
 source = source.replace(old_prepare, new_prepare);
-const old_error = "const errorText = curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class=\"fc-curriculum-warning\">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '';"
-const new_error = "const errorText = job && job.error ? '<p class=\"fc-curriculum-warning\">Import failed: ' + escape(job.error) + '</p>' : (curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class=\"fc-curriculum-warning\">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '');"
+old_error = """const errorText = curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class="fc-curriculum-warning">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '';"""
+new_error = """const errorText = job && job.error ? '<p class="fc-curriculum-warning">Import failed: ' + escape(job.error) + '</p>' : (curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class="fc-curriculum-warning">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '');"""
 if (!source.includes(old_error)) throw Error("Could not find exact curriculum error message block");
 source = source.replace(old_error, new_error);
 
