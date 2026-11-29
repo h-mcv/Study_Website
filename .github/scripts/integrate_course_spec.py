@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Inline the compressed course-spec feature into both app documents."""
+import base64
+import gzip
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+bundle = (ROOT / "course-spec-feature.js.gz.b64").read_text(encoding="utf-8").strip()
+source = gzip.decompress(base64.b64decode(bundle, validate=True)).decode("utf-8")
+
+marker = "/* __SIMPLE_STUDY_CURRICULUM_INJECTED__ */"
+compact = r"""
+/* Keep curriculum context compact in every 12-question generation request.
+   The full specification is parsed and cached separately; only a handful of
+   concise descriptors are passed alongside source flashcards. */
+if (typeof curriculumBuildGuidance === 'function') {
+    const __buildCurriculumGuidance = curriculumBuildGuidance;
+    curriculumBuildGuidance = function(cards) {
+        const ranked = __buildCurriculumGuidance(cards) || [];
+        const compact = [], seenParents = new Set();
+        for (const item of ranked) {
+            if (compact.length >= 8) break;
+            const parentId = String(item.outcomeId || item.id || '');
+            const includeOfficial = !seenParents.has(parentId);
+            const entry = {
+                id: item.id,
+                text: String(item.text || '').slice(0, 260),
+                officialText: includeOfficial ? String(item.officialText || '').slice(0, 360) : '',
+                section: String(item.section || '').slice(0, 100),
+                strand: String(item.strand || '').slice(0, 80),
+                dimension: item.dimension || 'understanding'
+            };
+            if (JSON.stringify(compact.concat(entry)).length <= 6200) {
+                compact.push(entry);
+                seenParents.add(parentId);
+            }
+        }
+        return compact;
+    };
+}
+"""
+
+def integrate(path: str, css_href: str) -> None:
+    p = ROOT / path
+    html = p.read_text(encoding="utf-8")
+    if marker not in html:
+        anchors = [
+            "\n            render();\n            handleSpotifyCallback();",
+            "\n            render();"
+        ]
+        at = max((html.rfind(a) for a in anchors), default=-1)
+        if at < 0:
+            raise RuntimeError(f"Could not find final render() insertion point in {path}")
+        payload = "\n" + marker + "\n" + source + "\n" + compact + "\n"
+        html = html[:at] + payload + html[at:]
+    css_id = 'id="simple-study-course-spec-style"'
+    if css_id not in html:
+        link = f'<link rel="stylesheet" href="{css_href}" {css_id}>\n    '
+        html = html.replace("</head>", "    " + link + "</head>", 1)
+    p.write_text(html, encoding="utf-8")
+
+integrate("index.html", "course-spec-feature.css")
+integrate("mobile/index.html", "/course-spec-feature.css")
+print("Course-specification JavaScript and stylesheet integrated into desktop and mobile HTML.")
