@@ -5043,7 +5043,8 @@
 }
 @media(prefers-reduced-motion:reduce){.fc-adaptive-spinner{animation:none}.fc-adaptive-progress i{transition:none}}
 </style>
-</head>
+    <link rel="stylesheet" href="/course-spec-feature.css" id="simple-study-course-spec-style">
+    </head>
 <body>
     <div id="app"></div>
     <div id="landing-layer" class="hidden" aria-hidden="true"></div>
@@ -24760,6 +24761,565 @@ If the user asks about how to study or study methods generally, answer from your
                 else if (t.id === 'flashcard-paste-text') { if (!flashcardCreateDraft) return; const pos = t.selectionStart;
                     flashcardCreateDraft.pasteText = t.value; renderModal();
                     const el = document.getElementById('flashcard-paste-text'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} } } });
+
+/* __SIMPLE_STUDY_CURRICULUM_INJECTED__ */
+// Simple Study: Leaving Certificate course-specification awareness for adaptive flashcards.
+// This source is injected into the app's main IIFE by the service worker so it can
+// share the existing private state, question bank, AI helpers and rendering system.
+
+const CURRICULUM_SPEC_BASE = 'https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
+const CURRICULUM_CACHE_FUNCTION = 'course-spec-cache';
+const CURRICULUM_PARSER_VERSION = 2;
+const CURRICULUM_SPEC_CATALOG = [
+    { id: 'lc-accounting', name: 'Accounting', aliases: ['accounting'], file: 'LC Specs/SC-Accounting-Spec-EN-INT1.pdf', sha: '7d8dc26a7a8da0ccad03a26318b6c69ba4973ee1' },
+    { id: 'lc-agricultural-science', name: 'Agricultural Science', aliases: ['agricultural science', 'ag science', 'agricultural studies'], file: 'LC Specs/NCCA-Specification-for-Leaving-Cert-Agricultural-Science.pdf', sha: '0d11ac3470be277beae5124606a9b21e70cc08da' },
+    { id: 'lc-ancient-greek', name: 'Ancient Greek', aliases: ['ancient greek', 'greek'], file: 'LC Specs/SC-Ancient-Greek-Spec-ENG.pdf', sha: '8246e37950c7cde6f2a6d1b8ff8b2c603adf73ce' },
+    { id: 'lc-applied-mathematics', name: 'Applied Mathematics', aliases: ['applied mathematics', 'applied maths', 'applied math'], file: 'LC Specs/Leaving-Certificate-Specification-Applied-Mathematics_EN_1.pdf', sha: '92ff2ad7037dd9fecc8835b33a48a04ca4c3ab52' },
+    { id: 'lc-arabic', name: 'Arabic', aliases: ['arabic'], file: 'LC Specs/SC_Arabic_Curriculum_Specification_EN.pdf', sha: 'b25b0871656cd65259274bb11a6a996e5d7fbece' },
+    { id: 'lc-art', name: 'Art', aliases: ['art', 'visual art', 'artistic'], file: 'LC Specs/Leaving-Certificate-Art-Specification_EN.pdf', sha: 'e6d2df49170df16c6f8d93394bfb4d2757293c7b' },
+    { id: 'lc-biology', name: 'Biology', aliases: ['biology', 'bio'], file: 'LC Specs/SC-BIOLOGY-Spec-ENG.pdf', sha: 'd153ee32b7b941e98d0a0edac7f4fc6c6a6f4430' },
+    { id: 'lc-business', name: 'Business', aliases: ['business', 'business studies'], file: 'LC Specs/SC-Business-Spec-ENG.pdf', sha: '5fc3a60d81a8deb087565e70dc9a950f0472f3cb' },
+    { id: 'lc-chinese', name: 'Chinese', aliases: ['chinese'], file: 'LC Specs/Chinese-Specification-for-Leaving-Certificate_EN.pdf', sha: '568b218e6c5ad2beef7b19dff71b122876ce8908' },
+    { id: 'lc-classical-studies', name: 'Classical Studies', aliases: ['classical studies', 'classics'], file: 'LC Specs/Leaving_Certificate_Specification-Classical_Studies_EN.pdf', sha: 'f740a4c34a988b7a6686b3786f1ae226618cfa69' },
+    { id: 'lc-chemistry', name: 'Chemistry', aliases: ['chemistry', 'chem'], file: 'LC Specs/SC-Chemistry-Specification-EN.pdf', sha: 'cc5a5efedcb812053c4574f8b6ae498306f2098b' },
+    { id: 'lc-computer-science', name: 'Computer Science', aliases: ['computer science', 'computing', 'cs'], file: 'LC Specs/LC-Computer-Science-specification-updated.pdf', sha: 'fa452969d164db95c0c38dc21d185c1ebbb2f626' },
+    { id: 'lc-construction-technology', name: 'Construction Technology', aliases: ['construction technology'], file: 'LC Specs/SC-Construction-Technology-Spec-ENG.pdf', sha: 'a4dade98ba9d74ea76594a9f92e7c80858bd23d6' },
+    { id: 'lc-dcg', name: 'Design and Communication Graphics', aliases: ['design and communication graphics', 'dcg', 'technical graphics'], file: 'LC Specs/SCSEC33_Design_Comm_Graphics_syllabus_eng.pdf', sha: 'f32dd7d19d56b696ec0016d251c347106a497a02' },
+    { id: 'lc-drama-film-theatre', name: 'Drama, Film and Theatre Studies', aliases: ['drama film and theatre studies', 'drama', 'film and theatre studies'], file: 'LC Specs/LC-Drama-Film-and-Theatre-Studies-Spec_EN.pdf', sha: '88bbb9b8429aad708acca76e07f30dde9116d519' },
+    { id: 'lc-economics', name: 'Economics', aliases: ['economics', 'econ'], file: 'LC Specs/LCEconomics_0219_EN (1).pdf', sha: '659a4d6c610f8f2bed0250e1572a007bc10104b9' },
+    { id: 'lc-english', name: 'English', aliases: ['english'], file: 'LC Specs/SCSEC14_English_Syllabus.pdf', sha: '87788e7b636e0a7d51bd76e9ad877eb34bb096d3' },
+    { id: 'lc-engineering', name: 'Engineering', aliases: ['engineering'], file: 'LC Specs/SC-Engineering-Spec-ENG-INT.pdf', sha: 'd910610e92528cda3fc28938913152827bb4b703' },
+    { id: 'lc-french', name: 'French', aliases: ['french'], file: 'LC Specs/SCSEC15_French_syllabus_eng.pdf', sha: 'b67e94a8d510cdbe5fbcdaef9443a78c88687abf' },
+    { id: 'lc-german', name: 'German', aliases: ['german'], file: 'LC Specs/SCSEC18_German_syllabus_eng.pdf', sha: '0f76d3e6add79c656c99fe71f37ecc1161dccdef' },
+    { id: 'lc-geography', name: 'Geography', aliases: ['geography', 'geo'], file: 'LC Specs/SC-Geography-Spec-ENG-INT.pdf', sha: '514b82fd8da0a3e1f73cc684b9ca01b53aed744b' },
+    { id: 'lc-hebrew', name: 'Hebrew', aliases: ['hebrew'], file: 'LC Specs/SCSEC19_Hebrew_syllabus_eng.pdf', sha: '6216aef12a34efb80d235e6f9ac02583b542fa65' },
+    { id: 'lc-history', name: 'History', aliases: ['history'], file: 'LC Specs/SCSEC20_History_syllabus_eng.pdf', sha: '7aea173255c102fc1ec80901ce0f5c18718e46fa' },
+    { id: 'lc-home-economics', name: 'Home Economics', aliases: ['home economics', 'home ec'], file: 'LC Specs/SCSEC21_Home_Economics_syllabus_eng.pdf', sha: 'f5310fb6d11058d11a833d559ae4b0979b704f8f' },
+    { id: 'lc-irish', name: 'Irish', aliases: ['irish', 'gaeilge'], file: 'LC Specs/Siollabais-Nuashonraithe-na-hArdteistimeireachta_1.pdf', sha: 'ef3e50b91cbaae7ec878855c9910b87b9db67115' },
+    { id: 'lc-italian', name: 'Italian', aliases: ['italian'], file: 'LC Specs/SCSEC22_Italian_syllabus_eng.pdf', sha: '44598adfb9bc0933b685b65dfd53699e5aa17b1a' },
+    { id: 'lc-latin', name: 'Latin', aliases: ['latin'], file: 'LC Specs/SC-Latin-Spec-EN.pdf', sha: 'b95bd648a54509ec80ac3ea01ec01ebbe8e26a60' },
+    { id: 'lc-lithuanian', name: 'Lithuanian', aliases: ['lithuanian'], file: 'LC Specs/Lithuanian-Specification-for-Leaving-Certificate_EN.pdf', sha: '966867d519b58ae42767b67efd15aa0136fcf377' },
+    { id: 'lc-mathematics', name: 'Mathematics', aliases: ['mathematics', 'maths', 'math', 'higher level maths', 'ordinary level maths'], file: 'LC Specs/SCSEC25_Maths_syllabus_examination-2015_English.pdf', sha: '6aaf0eeefb64fa30ad44abc1cd6d13d6aad8dd37' },
+    { id: 'lc-music', name: 'Music', aliases: ['music'], file: 'LC Specs/SCSEC26_Music_syllabus_eng.pdf', sha: 'ac65e7f61420fd2d476de5884e0303695a9239e3' },
+    { id: 'lc-physics', name: 'Physics', aliases: ['physics'], file: 'LC Specs/SC-PHYSICS-Spec-ENG-INTERACTIVE.pdf', sha: 'a26e11964c8118217f90639109e07d5b94aa6af0' },
+    { id: 'lc-physics-chemistry', name: 'Physics and Chemistry', aliases: ['physics and chemistry', 'physics chemistry'], file: 'LC Specs/SCSEC28_physicsChem_syllabus_eng.pdf', sha: 'd14626efb28091a3e04daee4dfa144a5e3ce96ab' },
+    { id: 'lc-physical-education', name: 'Physical Education', aliases: ['physical education', 'pe', 'physical ed'], file: 'LC Specs/SC-PE-Spec-ENG-INT.pdf', sha: 'e27ffc05dd9f271f7c816799d6393bbf7bc42229' },
+    { id: 'lc-polish', name: 'Polish', aliases: ['polish'], file: 'LC Specs/Polish-Specification-for-Leaving-Certificate_EN.pdf', sha: 'bfefa101330f8a8e364ad55340688b247b26e051' },
+    { id: 'lc-politics-society', name: 'Politics and Society', aliases: ['politics and society', 'politics & society'], file: 'LC Specs/Politics-and-Society-New.pdf', sha: '197d3513a68e1236ce68f4b79ac3961af101ebea' },
+    { id: 'lc-portuguese', name: 'Portuguese', aliases: ['portuguese'], file: 'LC Specs/Portuguese-Specification-for-Leaving-Certificate_EN.pdf', sha: '5f8f8a659d7b381999b7413f0a5b622b2844d841' },
+    { id: 'lc-religious-education', name: 'Religious Education', aliases: ['religious education', 'religion', 'religious ed'], file: 'LC Specs/SCSEC29_Religious_Ed_syllabus_eng.pdf', sha: 'c9f4ca3e12532089ea6f172eb5643a8de3a9bfff' },
+    { id: 'lc-russian', name: 'Russian', aliases: ['russian'], file: 'LC Specs/SCSEC31_Russian_syllabus_eng.pdf', sha: '01f8eea21be486feab9297853bb4aad73fabdc64' },
+    { id: 'lc-spanish', name: 'Spanish', aliases: ['spanish'], file: 'LC Specs/SCSEC32_Spanish_syllabus_eng.pdf', sha: 'd622f807c1ef4ab2ae7320e8e6b44e54b3d85f09' },
+    { id: 'lc-technology', name: 'Technology', aliases: ['technology'], file: 'LC Specs/SCSEC34_Technology_syllabus_eng.pdf', sha: '7058e5ae22b26397febb9b35ca0f7b0ee2b994f2' },
+    { id: 'lc-climate-action', name: 'Climate Action and Sustainable Development', aliases: ['climate action and sustainable development', 'climate action', 'sustainable development'], file: 'LC Specs/SC-Climate-Action-Sustainable-Dev-Spec-ENG.pdf', sha: '249fdd30cbddb722ca376a38328d1962dbeef6e9' }
+];
+
+const curriculumRuntime = { cache: {}, cacheState: {}, jobs: {}, subtab: 'overview', subjectId: null, stagedCards: {}, guidanceBySession: {}, pendingQuestionRefs: {}, generatingSessionId: null };
+const curriculumStopWords = new Set(['the','and','for','with','from','that','this','what','when','where','which','will','would','should','could','about','into','onto','than','then','their','there','these','those','have','has','had','been','being','were','was','are','is','be','to','of','in','on','at','by','as','an','a','or','if','it','its','use','using','used','explain','describe','identify','understand','know','learn','student','students','candidate','candidates','ability','able','required']);
+
+function curriculumNormaliseName(value) {
+    return String(value || '').toLowerCase().replace(/&/g, ' and ').replace(/\b(leaving certificate|leaving cert|higher level|ordinary level|higher|ordinary|hl|ol|lc)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+}
+function curriculumFindSpec(subjectRecord) {
+    if (!subjectRecord) return null;
+    const name = curriculumNormaliseName(subjectRecord.name);
+    return CURRICULUM_SPEC_CATALOG.find(spec => spec.aliases.some(alias => curriculumNormaliseName(alias) === name)) || null;
+}
+function curriculumSpecUrl(spec) { return CURRICULUM_SPEC_BASE + spec.file.split('/').map(encodeURIComponent).join('/'); }
+function curriculumLearningMap() {
+    const learning = adaptiveLearningState();
+    if (!learning.curriculumCardMap || typeof learning.curriculumCardMap !== 'object' || Array.isArray(learning.curriculumCardMap)) learning.curriculumCardMap = {};
+    return learning.curriculumCardMap;
+}
+function curriculumCardKey(deckId, cardId) { return String(deckId) + ':' + String(cardId); }
+function curriculumCardSignature(deck, card) {
+    const place = fcCardPlace(deck, card);
+    return fcHash(JSON.stringify([deck.topic, card.front, card.back, card.type || 'term', card.data || null, place && place.sec ? place.sec.name : '', place && place.sub ? place.sub.name : '']));
+}
+async function curriculumCallCache(body) {
+    if (!currentUser) throw new Error('Sign in to use course-specification tracking.');
+    const response = await supabaseClient.functions.invoke(CURRICULUM_CACHE_FUNCTION, { body });
+    if (response.error) throw new Error(response.error.message || 'Could not access the shared course-specification cache.');
+    if (response.data && response.data.error) throw new Error(response.data.error);
+    return response.data || {};
+}
+async function curriculumLoadSpec(spec, retry) {
+    if (!spec) return null;
+    if (!retry && curriculumRuntime.cacheState[spec.id] === 'loaded') return curriculumRuntime.cache[spec.id] || null;
+    if (!retry && curriculumRuntime.cacheState[spec.id] === 'missing') return null;
+    const result = await curriculumCallCache({ action: 'get', specId: spec.id, sourceSha: spec.sha, parserVersion: CURRICULUM_PARSER_VERSION });
+    const record = result.record || null;
+    if (record && record.source_sha === spec.sha && Number(record.parser_version || 1) === CURRICULUM_PARSER_VERSION && Array.isArray(record.outcomes)) {
+        curriculumRuntime.cache[spec.id] = record;
+        curriculumRuntime.cacheState[spec.id] = 'loaded';
+        return record;
+    }
+    curriculumRuntime.cache[spec.id] = null;
+    curriculumRuntime.cacheState[spec.id] = 'missing';
+    return null;
+}
+function curriculumExtractPrompt() {
+    return [
+        'You are extracting the official curriculum structure from an Irish Leaving Certificate course specification or syllabus.',
+        'Use ONLY the supplied PDF page text. Do not rely on outside knowledge and do not invent official requirements.',
+        'Extract every meaningful official learning outcome, learning intention, syllabus content statement, required skill, practical requirement or assessable subject objective that is visible in these pages. Preserve official wording as closely as possible. If a statement is partly cut off, omit it rather than completing it from memory.',
+        'Keep the original hierarchy: strand, section, unit, topic or heading where visible. Do not collapse different official statements into one. Do not create a separate official outcome for ordinary explanatory prose.',
+        'For EACH official statement, create AI-GENERATED subObjectives that break the broad statement into smaller, independently assessable concepts or skills. One official statement may need many sub-objectives. Use the details in the supplied pages, not outside facts. Usually create 3-12; use up to 50 when a broad statement or list contains many separately assessable concepts or skills. Split every distinct assessable component without creating trivial duplicates.',
+        'Mark flashcardSuitability as flashcard, mixed, or non_flashcard. Use non_flashcard for objectives that fundamentally require physical performance, a practical investigation, an oral performance, a portfolio or a project and cannot fairly be measured by recall/application questions. Use mixed where both theory and practical components exist. Do not exclude ordinary knowledge, explanation, calculation, interpretation, evaluation or diagram skills.',
+        'For each sub-objective, choose a dimension of recall, understanding, application, analysis or practical. Include the relevant command verb where possible. Do not label your AI-generated wording as official text.',
+        'Return only JSON: {"outcomes":[{"section":"...","strand":"...","officialText":"verbatim official statement","page":1,"kind":"learning_outcome|learning_intention|syllabus_content|skill|practical_requirement|other","flashcardSuitability":"flashcard|mixed|non_flashcard","subObjectives":[{"text":"AI-generated assessable sub-objective","dimension":"recall|understanding|application|analysis|practical","flashcardSuitability":"flashcard|mixed|non_flashcard"}]}]}. Use an empty outcomes array when no official curriculum statements are present.'
+    ].join('\n');
+}
+function curriculumSplitPages(pageTexts) {
+    const regex = /learning outcomes?|learning intentions?|learning objectives?|students? (should|will|can) be able|learners? (should|will) be able|course content|subject content|syllabus|strand\s+[0-9a-z]|unit\s+[0-9a-z]|topic\s+[0-9a-z]|assessment objectives?|knowledge and understanding|skills and competencies|areas of study|practical requirement/i;
+    const selected = new Map();
+    pageTexts.forEach((text, index) => {
+        const trimmed = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!trimmed) return;
+        if (index < 12 || regex.test(trimmed)) selected.set(index + 1, trimmed);
+    });
+    if (selected.size < 5) {
+        pageTexts.forEach((text, index) => {
+            const trimmed = String(text || '').replace(/\s+/g, ' ').trim();
+            if (trimmed && selected.size < Math.min(pageTexts.length, 80)) selected.set(index + 1, trimmed);
+        });
+    }
+    const entries = Array.from(selected.entries()).sort((a, b) => a[0] - b[0]);
+    const chunks = [];
+    let current = [], length = 0;
+    entries.forEach(entry => {
+        const item = 'PAGE ' + entry[0] + '\n' + entry[1];
+        if (length + item.length > 13500 && current.length) {
+            chunks.push(current.join('\n\n'));
+            current = []; length = 0;
+        }
+        current.push(item); length += item.length;
+    });
+    if (current.length) chunks.push(current.join('\n\n'));
+    return { chunks, analysedPages: entries.map(x => x[0]), pageCount: pageTexts.length };
+}
+function curriculumCleanOutcomes(spec, rawOutcomes) {
+    const merged = new Map();
+    (Array.isArray(rawOutcomes) ? rawOutcomes : []).forEach(raw => {
+        const officialText = String(raw && raw.officialText || '').replace(/\s+/g, ' ').trim();
+        if (officialText.length < 8 || officialText.length > 1800) return;
+        const section = String(raw.section || raw.strand || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+        const strand = String(raw.strand || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+        const key = fcHash(curriculumNormaliseName(section) + '|' + curriculumNormaliseName(officialText));
+        const item = merged.get(key) || { section, strand, officialText, page: Number(raw.page) || null, kind: String(raw.kind || 'other'), flashcardSuitability: ['flashcard','mixed','non_flashcard'].includes(raw.flashcardSuitability) ? raw.flashcardSuitability : 'flashcard', subObjectives: [] };
+        const subItems = Array.isArray(raw.subObjectives) ? raw.subObjectives : [];
+        subItems.forEach(sub => {
+            const text = String(sub && sub.text || '').replace(/\s+/g, ' ').trim();
+            if (text.length < 8 || text.length > 500) return;
+            const subKey = curriculumNormaliseName(text);
+            if (item.subObjectives.some(x => curriculumNormaliseName(x.text) === subKey)) return;
+            item.subObjectives.push({ text, dimension: ['recall','understanding','application','analysis','practical'].includes(sub.dimension) ? sub.dimension : 'understanding', flashcardSuitability: ['flashcard','mixed','non_flashcard'].includes(sub.flashcardSuitability) ? sub.flashcardSuitability : item.flashcardSuitability });
+        });
+        merged.set(key, item);
+    });
+    const outcomes = [];
+    merged.forEach(item => {
+        const parentId = spec.id + '_' + fcHash(item.section + '|' + item.officialText);
+        const subs = item.subObjectives.length ? item.subObjectives : [{ text: item.officialText, dimension: 'understanding', flashcardSuitability: item.flashcardSuitability }];
+        outcomes.push({
+            id: parentId, section: item.section, strand: item.strand, officialText: item.officialText,
+            page: item.page, kind: item.kind,
+            flashcardSuitability: item.flashcardSuitability,
+            subObjectives: subs.slice(0, 50).map(sub => ({ id: parentId + '_' + fcHash(sub.text), text: sub.text, dimension: sub.dimension, flashcardSuitability: sub.flashcardSuitability }))
+        });
+    });
+    return outcomes.slice(0, 1600);
+}
+async function curriculumBuildSpec(spec, subjectId) {
+    if (!window.pdfjsLib) throw new Error('The PDF reader has not loaded yet. Reload the page and try again.');
+    const bytes = await examArchiveGetPdfBytes(spec.file);
+    const doc = await pdfjsLib.getDocument({ data: bytes.slice ? bytes.slice(0) : bytes }).promise;
+    let pageTexts = [];
+    try { pageTexts = await examPaperExtractPageTexts(doc); }
+    finally { try { await doc.destroy(); } catch (e) {} }
+    const split = curriculumSplitPages(pageTexts);
+    if (!split.chunks.length) throw new Error('This PDF did not contain selectable text. Scanned/image-only specifications need a different import method.');
+    const extracted = [];
+    const job = curriculumRuntime.jobs[spec.id];
+    for (let i = 0; i < split.chunks.length; i++) {
+        if (job) { job.detail = 'Reading curriculum sections ' + (i + 1) + ' of ' + split.chunks.length + '…'; render(); }
+        const payload = { subject: spec.name, pdfPages: split.chunks[i], pageCount: split.pageCount };
+        const result = await aiJsonOnce(curriculumExtractPrompt(), [{ text: JSON.stringify(payload) }], undefined, 'quality');
+        if (Array.isArray(result.outcomes)) extracted.push.apply(extracted, result.outcomes);
+    }
+    const outcomes = curriculumCleanOutcomes(spec, extracted);
+    if (!outcomes.length) throw new Error('The AI could not identify reliable curriculum statements in this PDF. The original file is still available; no incomplete cache was saved.');
+    const record = {
+        specId: spec.id, subjectName: spec.name, sourcePath: spec.file, sourceSha: spec.sha,
+        parserVersion: CURRICULUM_PARSER_VERSION, pageCount: split.pageCount,
+        analysedPages: split.analysedPages.length, outcomes
+    };
+    const saved = await curriculumCallCache({ action: 'save', record });
+    const savedRecord = saved.record || record;
+    curriculumRuntime.cache[spec.id] = savedRecord;
+    curriculumRuntime.cacheState[spec.id] = 'loaded';
+    return savedRecord;
+}
+function curriculumTokenSet(text) {
+    return new Set(String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !curriculumStopWords.has(w)));
+}
+function curriculumCandidateObjectives(spec) {
+    const out = [];
+    (spec.outcomes || []).forEach(parent => (parent.subObjectives || []).forEach(sub => {
+        if (parent.flashcardSuitability === 'non_flashcard' || sub.flashcardSuitability === 'non_flashcard' || sub.dimension === 'practical') return;
+        out.push({ id: sub.id, outcomeId: parent.id, officialText: parent.officialText, text: sub.text, section: parent.section || '', strand: parent.strand || '', page: parent.page || null, dimension: sub.dimension || 'understanding' });
+    }));
+    return out;
+}
+function curriculumCardCandidates(cardSource, spec, limit) {
+    const text = [cardSource.topic, cardSource.section, cardSource.front, cardSource.back, cardSource.graphNotes, cardSource.graphLabels, cardSource.graphStructure, JSON.stringify(cardSource.structured || '')].join(' ');
+    const tokens = curriculumTokenSet(text);
+    if (!tokens.size) return [];
+    return curriculumCandidateObjectives(spec).map(item => {
+        const all = curriculumTokenSet([item.section, item.strand, item.officialText, item.text].join(' '));
+        let score = 0;
+        tokens.forEach(token => { if (all.has(token)) score++; });
+        if (cardSource.section && item.section && curriculumNormaliseName(cardSource.section) === curriculumNormaliseName(item.section)) score += 4;
+        if (cardSource.topic && item.section && curriculumNormaliseName(item.section).includes(curriculumNormaliseName(cardSource.topic))) score += 2;
+        return { item, score };
+    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, limit || 6).map(x => x.item);
+}
+async function curriculumLoadForSubjects(subjectIds) {
+    const ids = Array.from(new Set(subjectIds || []));
+    for (const id of ids) {
+        const subjectRecord = subject(id), spec = curriculumFindSpec(subjectRecord);
+        if (!spec || curriculumRuntime.cacheState[spec.id]) continue;
+        try { await curriculumLoadSpec(spec, false); }
+        catch (error) { curriculumRuntime.cacheState[spec.id] = 'error'; console.warn('Course-spec cache unavailable:', error); }
+    }
+}
+async function curriculumMapCards(cards, options) {
+    const opts = options || {}, learningMap = curriculumLearningMap(), toMap = [];
+    (cards || []).forEach(item => {
+        const deck = item.deck, card = item.card, spec = deck && curriculumFindSpec(subject(deck.subjectId));
+        if (!deck || !card || !spec || !curriculumRuntime.cache[spec.id]) return;
+        const key = curriculumCardKey(deck.id, card.id), sig = curriculumCardSignature(deck, card), existing = learningMap[key];
+        if (!opts.force && existing && existing.sourceSig === sig && existing.specId === spec.id && existing.specSha === spec.sha) return;
+        const source = adaptiveCardSource(deck, card);
+        const candidates = curriculumCardCandidates(source, curriculumRuntime.cache[spec.id], 6);
+        if (!candidates.length) {
+            learningMap[key] = { subjectId: deck.subjectId, specId: spec.id, specSha: spec.sha, sourceSig: sig, objectiveIds: [], confidence: 0, checkedAt: Date.now() };
+            return;
+        }
+        toMap.push({ key, sig, deck, card, spec, source, candidates });
+    });
+    if (!toMap.length) { save(); return 0; }
+    let mappedCount = 0;
+    for (let start = 0; start < toMap.length; start += 16) {
+        const batch = toMap.slice(start, start + 16);
+        const payload = { cards: batch.map(x => ({ cardKey: x.key, subject: x.spec.name, deckTopic: x.deck.topic, section: x.source.section || '', cardType: x.source.type || 'term', front: String(x.source.front || '').slice(0, 1200), back: String(x.source.back || '').slice(0, 1600), structured: x.source.structured ? JSON.stringify(x.source.structured).slice(0, 1200) : null, graphLabels: (x.source.graphLabels || []).slice(0, 12), candidates: x.candidates.map(c => ({ id: c.id, text: c.text.slice(0, 250), officialOutcome: c.officialText.slice(0, 250), section: c.section, strand: c.strand })) })) };
+        const prompt = [
+            'You are matching Leaving Certificate flashcards to official course-specification learning outcomes.',
+            'The cards are student revision resources. The candidates are AI-generated sub-objectives grounded in an official SEC specification.',
+            'Only match a card to a candidate when the card genuinely teaches or contains enough information to help learn/test that sub-objective. Do not match merely because the subject is the same. A card can match multiple candidates, but be selective. Return an empty list when there is no real match.',
+            'Do not add facts, objectives or IDs. Only return IDs from that card’s candidate list. Keep the official source wording and the AI sub-objective distinct.',
+            'Return only JSON: {"mappings":[{"cardKey":"exact supplied key","objectiveIds":["candidate id"],"confidence":0.0}]}.'
+        ].join('\n');
+        const result = await aiJsonOnce(prompt, [{ text: JSON.stringify(payload) }], undefined, 'quality');
+        const byKey = new Map(batch.map(x => [x.key, x]));
+        (Array.isArray(result.mappings) ? result.mappings : []).forEach(raw => {
+            const item = byKey.get(String(raw.cardKey || ''));
+            if (!item) return;
+            const allowed = new Set(item.candidates.map(x => x.id));
+            const ids = Array.from(new Set((Array.isArray(raw.objectiveIds) ? raw.objectiveIds : []).map(String).filter(id => allowed.has(id)))).slice(0, 10);
+            const confidence = Math.max(0, Math.min(1, Number(raw.confidence) || 0));
+            learningMap[item.key] = { subjectId: item.deck.subjectId, specId: item.spec.id, specSha: item.spec.sha, sourceSig: item.sig, objectiveIds: confidence >= 0.55 ? ids : [], confidence, checkedAt: Date.now() };
+            mappedCount++;
+        });
+        batch.forEach(item => {
+            if (!learningMap[item.key] || learningMap[item.key].sourceSig !== item.sig) learningMap[item.key] = { subjectId: item.deck.subjectId, specId: item.spec.id, specSha: item.spec.sha, sourceSig: item.sig, objectiveIds: [], confidence: 0, checkedAt: Date.now() };
+        });
+        save();
+    }
+    save();
+    return mappedCount;
+}
+function curriculumBuildGuidance(cards) {
+    const map = curriculumLearningMap(), counts = new Map(), index = new Map();
+    (cards || []).forEach(item => {
+        const spec = curriculumFindSpec(subject(item.deck.subjectId));
+        const cached = spec && curriculumRuntime.cache[spec.id];
+        if (!cached) return;
+        const record = map[curriculumCardKey(item.deck.id, item.card.id)];
+        if (!record || record.specSha !== spec.sha || record.sourceSig !== curriculumCardSignature(item.deck, item.card)) return;
+        const candidates = curriculumCandidateObjectives(cached);
+        candidates.forEach(x => index.set(x.id, x));
+        (record.objectiveIds || []).forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
+    });
+    return Array.from(counts.entries()).map(([id, count]) => {
+        const item = index.get(id);
+        return item ? Object.assign({ relevanceCount: count }, item) : null;
+    }).filter(Boolean).sort((a, b) => b.relevanceCount - a.relevanceCount).slice(0, 14);
+}
+async function curriculumPrepareQuestionContext(sess) {
+    const ids = sess.scopeDeckIds || [];
+    const bank = adaptiveBankRecords(ids);
+    const cards = adaptiveSelectSourceCards(sess, bank);
+    const subjectIds = Array.from(new Set(cards.map(x => x.deck.subjectId).filter(Boolean)));
+    try {
+        await curriculumLoadForSubjects(subjectIds);
+        await curriculumMapCards(cards);
+    } catch (error) {
+        console.warn('Curriculum question guidance skipped for this batch:', error);
+    }
+    curriculumRuntime.stagedCards[sess.id] = cards;
+    curriculumRuntime.guidanceBySession[sess.id] = curriculumBuildGuidance(cards);
+}
+
+// Add curriculum guidance to the existing AI request without changing its factual-source hierarchy.
+// Capture the model's objective references by the same stable objectiveKey used by the current bank.
+const curriculumBaseAiJsonOnce = aiJsonOnce;
+aiJsonOnce = async function(systemPrompt, parts, preferProvider, modelTier) {
+    const isAdaptiveGenerator = String(systemPrompt || '').includes('expert Leaving Certificate and Junior Cycle exam-question writer');
+    if (!isAdaptiveGenerator) return curriculumBaseAiJsonOnce(systemPrompt, parts, preferProvider, modelTier);
+    const activeId = curriculumRuntime.generatingSessionId;
+    const guidance = activeId && curriculumRuntime.guidanceBySession[activeId] ? curriculumRuntime.guidanceBySession[activeId] : [];
+    if (!guidance.length) return curriculumBaseAiJsonOnce(systemPrompt, parts, preferProvider, modelTier);
+    let payload = {}
+    try { payload = JSON.parse(parts && parts[0] && parts[0].text || '{}'); } catch (e) {}
+    payload.curriculumGuidance = guidance.map(x => ({ id: x.id, text: x.text, officialOutcome: x.officialText, section: x.section, strand: x.strand, dimension: x.dimension }));
+    let enhancedPrompt = String(systemPrompt) + '\n\nCURRICULUM-AWARENESS RULES (secondary to the flashcards): Use curriculumGuidance to understand the intended learning and to vary command verbs, skills and question formats. The supplied flashcards remain the ONLY source of facts and marking points. A course-specification statement is not evidence that a fact is present in the flashcards. Never ask a question that needs information missing from sourceCards, even when curriculumGuidance suggests it. If the spec calls for content that the cards do not support, leave it untested; its absence is recorded by the separate coverage checker. Do not produce one question per outcome. Each question must include curriculumRefs containing only the exact sub-objective IDs from curriculumGuidance that it genuinely assesses. Leave curriculumRefs empty when no supplied objective fits.\n';
+    enhancedPrompt = enhancedPrompt.replace('"sourceCardIds":["existing card id"],"dimension"', '"sourceCardIds":["existing card id"],"curriculumRefs":["curriculum objective id"],"dimension"');
+    const enhancedParts = [{ text: JSON.stringify(payload) }].concat((parts || []).slice(1));
+    const result = await curriculumBaseAiJsonOnce(enhancedPrompt, enhancedParts, preferProvider, modelTier);
+    const allowed = new Set(guidance.map(x => x.id));
+    const cardLookup = new Map((payload.sourceCards || []).map(x => [String(x.id), x]));
+    (Array.isArray(result.questions) ? result.questions : []).forEach(raw => {
+        const refs = [];
+        (Array.isArray(raw.sourceCardIds) ? raw.sourceCardIds : []).forEach(cardId => {
+            const card = cardLookup.get(String(cardId));
+            if (card) refs.push({ deckId: String(card.deckId), cardId: String(card.id) });
+        });
+        const uniqueRefs = Array.from(new Map(refs.map(x => [x.deckId + ':' + x.cardId, x])).values());
+        const key = fcHash(fcNorm(String(raw.objective || raw.question || '')) + '|' + uniqueRefs.map(x => x.deckId + ':' + x.cardId).sort().join('|'));
+        let curriculumRefs = Array.from(new Set((Array.isArray(raw.curriculumRefs) ? raw.curriculumRefs : []).map(String).filter(id => allowed.has(id)))).slice(0, 8);
+        // Do not guess links from a card's broader mapping: only explicit model-selected
+        // curriculumRefs count as tested evidence. A blank reference stays uncredited.
+        curriculumRuntime.pendingQuestionRefs[key] = curriculumRefs;
+    });
+    return result;
+};
+
+// Reuse the current batch generator and its exact selection, validators and spaced-repetition bank.
+const curriculumBaseSelectCards = adaptiveSelectSourceCards;
+adaptiveSelectSourceCards = function(sess, records) {
+    const staged = sess && curriculumRuntime.stagedCards[sess.id];
+    if (staged) { delete curriculumRuntime.stagedCards[sess.id]; return staged; }
+    return curriculumBaseSelectCards(sess, records);
+};
+const curriculumBaseGenerateBatch = generateAdaptiveQuestionBatch;
+generateAdaptiveQuestionBatch = async function(sess, batchSize) {
+    await curriculumPrepareQuestionContext(sess);
+    curriculumRuntime.generatingSessionId = sess && sess.id;
+    let batch = [];
+    try { batch = await curriculumBaseGenerateBatch(sess, batchSize); }
+    finally {
+        curriculumRuntime.generatingSessionId = null;
+        if (sess) { delete curriculumRuntime.guidanceBySession[sess.id]; delete curriculumRuntime.stagedCards[sess.id]; }
+    }
+    let changed = false;
+    (batch || []).forEach(question => {
+        const refs = curriculumRuntime.pendingQuestionRefs[question.objectiveKey];
+        if (refs) { question.curriculumRefs = refs; delete curriculumRuntime.pendingQuestionRefs[question.objectiveKey]; changed = true; }
+    });
+    if (changed) save();
+    return batch;
+};
+
+const curriculumBaseRecordOutcome = adaptiveRecordOutcome;
+adaptiveRecordOutcome = function(sess, question, score, feedback, missing) {
+    curriculumBaseRecordOutcome(sess, question, score, feedback, missing);
+    const learning = adaptiveLearningState(), latest = learning.reviewHistory && learning.reviewHistory[learning.reviewHistory.length - 1];
+    if (latest && latest.questionId === question.id) { latest.curriculumRefs = Array.isArray(question.curriculumRefs) ? question.curriculumRefs.slice(0, 8) : []; save(); }
+};
+
+async function curriculumPrepareSpecForSubject(subjectId) {
+    const subjectRecord = subject(subjectId), spec = curriculumFindSpec(subjectRecord);
+    if (!spec) throw new Error('No matching Leaving Certificate specification PDF was found in the LC Specs folder for this subject.');
+    const existing = await curriculumLoadSpec(spec, true);
+    if (existing) return existing;
+    const job = { loading: true, detail: 'Downloading the SEC course specification…', error: '' };
+    curriculumRuntime.jobs[spec.id] = job; render();
+    try {
+        const record = await curriculumBuildSpec(spec, subjectId);
+        delete curriculumRuntime.jobs[spec.id];
+        render();
+        return record;
+    } catch (error) {
+        delete curriculumRuntime.jobs[spec.id];
+        curriculumRuntime.cacheState[spec.id] = 'missing';
+        render();
+        throw error;
+    }
+}
+async function curriculumCheckSubjectCoverage(subjectId) {
+    const spec = curriculumFindSpec(subject(subjectId));
+    if (!spec) throw new Error('No matching LC specification is available for this subject.');
+    const cached = await curriculumLoadSpec(spec, true);
+    if (!cached) throw new Error('Import the course specification before checking coverage.');
+    const decks = state.flashcardDecks.filter(d => d.subjectId === subjectId);
+    const cards = decks.flatMap(deck => (deck.cards || []).map(card => ({ deck, card })));
+    if (!cards.length) throw new Error('There are no flashcards in this subject to map yet.');
+    const job = { loading: true, detail: 'Checking flashcards against the specification…', error: '' };
+    curriculumRuntime.jobs[spec.id] = job; render();
+    try {
+        let totalMapped = 0;
+        for (let i = 0; i < cards.length; i += 24) {
+            job.detail = 'Checking flashcards ' + Math.min(i + 24, cards.length) + ' of ' + cards.length + '…'; render();
+            totalMapped += await curriculumMapCards(cards.slice(i, i + 24));
+        }
+        delete curriculumRuntime.jobs[spec.id]; save(); render();
+        toast('Coverage check complete. ' + cards.length + ' flashcards checked.');
+        return totalMapped;
+    } catch (error) {
+        delete curriculumRuntime.jobs[spec.id]; render(); throw error;
+    }
+}
+function curriculumSubjectCards(subjectId) {
+    return state.flashcardDecks.filter(d => d.subjectId === subjectId).flatMap(deck => (deck.cards || []).map(card => ({ deck, card })));
+}
+function curriculumOutcomeProgress(subjectId, record) {
+    const map = curriculumLearningMap(), cards = curriculumSubjectCards(subjectId), byObjective = new Map(), mappedCardKeys = new Set();
+    cards.forEach(item => {
+        const spec = curriculumFindSpec(subject(item.deck.subjectId));
+        const m = map[curriculumCardKey(item.deck.id, item.card.id)];
+        if (!m || !spec || m.specId !== spec.id || m.specSha !== spec.sha || m.sourceSig !== curriculumCardSignature(item.deck, item.card)) return;
+        mappedCardKeys.add(curriculumCardKey(item.deck.id, item.card.id));
+        (m.objectiveIds || []).forEach(id => {
+            if (!byObjective.has(id)) byObjective.set(id, { cards: 0 });
+            byObjective.get(id).cards++;
+        });
+    });
+    const deckIds = state.flashcardDecks.filter(d => d.subjectId === subjectId).map(d => d.id);
+    const bank = adaptiveBankRecords(deckIds), history = adaptiveLearningState().reviewHistory || [];
+    const eligible = [], practical = [];
+    (record.outcomes || []).forEach(parent => (parent.subObjectives || []).forEach(sub => {
+        const questions = bank.filter(q => Array.isArray(q.curriculumRefs) && q.curriculumRefs.includes(sub.id));
+        const attempts = history.filter(event => Array.isArray(event.curriculumRefs) && event.curriculumRefs.includes(sub.id));
+        const item = { parent, sub, cards: byObjective.get(sub.id)?.cards || 0, questions, attempts, attemptCount: attempts.length };
+        if (parent.flashcardSuitability === 'non_flashcard' || sub.flashcardSuitability === 'non_flashcard' || sub.dimension === 'practical') practical.push(item);
+        else eligible.push(item);
+    }));
+    const coverageComplete = cards.length > 0 && mappedCardKeys.size === cards.length;
+    eligible.forEach(item => {
+        item.mastered = item.questions.length > 0 && item.questions.every(adaptiveIsMastered);
+        item.weak = item.questions.some(q => !adaptiveIsMastered(q) && (q.struggling || (Number(q.attempts || 0) > 0 && Number(q.lastScore || 0) < 0.85)));
+        item.tested = item.attemptCount > 0;
+        if (item.cards > 0) item.status = item.weak ? 'review' : item.mastered ? 'secure' : item.tested ? 'learning' : 'untested';
+        else item.status = coverageComplete ? 'missing' : 'unchecked';
+    });
+    return { eligible, practical, cardCount: cards.length, checkedCardCount: mappedCardKeys.size, coverageComplete };
+}
+function curriculumRenderTab(filterId) {
+    const scopedDeck = flashcardsInsightDeckId ? flashcardDeck(flashcardsInsightDeckId) : null;
+    let available = state.subjects.filter(s => s.active !== false && state.flashcardDecks.some(d => d.subjectId === s.id) && curriculumFindSpec(s) && (scopedDeck ? s.id === scopedDeck.subjectId : (!filterId || filterId === 'all' || s.id === filterId)));
+    if (scopedDeck) available = available.filter(s => s.id === scopedDeck.subjectId);
+    else if (filterId && filterId !== 'all') available = available.filter(s => s.id === filterId);
+    if (!available.length) {
+        return '<div class="fc-curriculum-empty"><div class="fc-empty-emoji">📘</div><h3>No matching LC specification</h3><p>This subject either has no flashcard decks or no matching PDF in the <strong>LC Specs</strong> folder of your exam database.</p></div>';
+    }
+    if (!curriculumRuntime.subjectId || !available.some(s => s.id === curriculumRuntime.subjectId)) curriculumRuntime.subjectId = available[0].id;
+    const selected = available.find(s => s.id === curriculumRuntime.subjectId) || available[0], spec = curriculumFindSpec(selected);
+    const options = available.map(s => '<option value="' + escape(s.id) + '" ' + (s.id === selected.id ? 'selected' : '') + '>' + escape(s.name) + '</option>').join('');
+    const job = curriculumRuntime.jobs[spec.id];
+    const sourceLink = '<a class="fc-curriculum-source" href="' + escape(curriculumSpecUrl(spec)) + '" target="_blank" rel="noopener">Open original PDF ↗</a>';
+    const sourceCaution = /syllabus|examination-2015/i.test(spec.file) ? '<p class="fc-curriculum-warning">The available archive file is titled as a syllabus / older examination document. Check the original PDF is the version that applies to your Leaving Certificate examination year, especially where a subject has been revised.</p>' : '';
+    const select = '<div class="fc-curriculum-controls"><label for="fc-curriculum-subject">Subject</label><select id="fc-curriculum-subject">' + options + '</select>' + sourceLink + '</div>';
+    if (job && job.loading) return select + '<div class="fc-curriculum-loading"><span class="spinner"></span><strong>Preparing ' + escape(selected.name) + '</strong><p>' + escape(job.detail || 'Working…') + '</p><small>The PDF is processed once and the structured result is saved in a shared cache. The full specification is not sent with every 12-question batch.</small></div>';
+    const cached = curriculumRuntime.cache[spec.id];
+    if (!cached) {
+        const errorText = curriculumRuntime.cacheState[spec.id] === 'error' ? '<p class="fc-curriculum-warning">The shared cache could not be reached. Check that the course-spec cache function and SQL migration are installed.</p>' : '';
+        return select + sourceCaution + '<div class="fc-curriculum-setup"><div class="fc-empty-emoji">🧭</div><h3>Import the ' + escape(selected.name) + ' course specification</h3><p>The app will read the PDF from your SEC database, extract its official learning outcomes / syllabus requirements, and create smaller AI-generated study sub-objectives. The original statements and PDF page references are kept separate from AI interpretations.</p><p class="small">This is a one-time process per subject. Parsed specifications are stored in a shared Supabase cache, not copied into your study-state JSON or sent on every question batch.</p>' + errorText + '<button type="button" class="button primary" data-action="fc-course-spec-prepare" data-subject-id="' + escape(selected.id) + '">Import and analyse specification</button></div>';
+    }
+    const progress = curriculumOutcomeProgress(selected.id, cached), eligible = progress.eligible;
+    const countStatus = status => eligible.filter(x => x.status === status).length;
+    const covered = eligible.filter(x => x.cards > 0).length, tested = eligible.filter(x => x.tested).length, secure = countStatus('secure');
+    const percent = n => eligible.length ? Math.round(n / eligible.length * 100) : 0;
+    const stats = '<div class="fc-curriculum-stats">' +
+        '<article><span>Card coverage</span><strong>' + percent(covered) + '%</strong><small>' + covered + ' / ' + eligible.length + ' sub-objectives</small></article>' +
+        '<article><span>Practised</span><strong>' + percent(tested) + '%</strong><small>' + tested + ' / ' + eligible.length + ' with an answer recorded</small></article>' +
+        '<article><span>Secure</span><strong>' + percent(secure) + '%</strong><small>' + secure + ' / ' + eligible.length + ' sub-objectives</small></article></div>';
+    const completeness = '<div class="fc-curriculum-checkline"><div><strong>Flashcard matching</strong><span>' + progress.checkedCardCount + ' of ' + progress.cardCount + ' cards checked</span></div><div class="fc-curriculum-progress"><i style="width:' + (progress.cardCount ? Math.round(progress.checkedCardCount / progress.cardCount * 100) : 0) + '%"></i></div><button type="button" class="button ' + (progress.coverageComplete ? 'ghost' : 'primary') + '" data-action="fc-course-spec-check" data-subject-id="' + escape(selected.id) + '">' + (progress.coverageComplete ? 'Recheck new / edited cards' : 'Check flashcard coverage') + '</button></div>';
+    const groups = new Map();
+    eligible.forEach(item => { const key = item.parent.id; if (!groups.has(key)) groups.set(key, { parent: item.parent, items: [] }); groups.get(key).items.push(item); });
+    const badge = status => {
+        const labels = { missing: 'Missing from cards', unchecked: 'Not checked', untested: 'Covered · untested', learning: 'Learning', review: 'Review', secure: 'Secure' };
+        return '<span class="fc-curriculum-badge ' + status + '">' + (labels[status] || status) + '</span>';
+    };
+    const groupHtml = Array.from(groups.values()).map(group => {
+        const gCovered = group.items.filter(x => x.cards > 0).length, gSecure = group.items.filter(x => x.status === 'secure').length;
+        const subHtml = group.items.map(item => '<div class="fc-curriculum-subrow"><div class="fc-curriculum-subtext"><strong>' + escape(item.sub.text) + '</strong><small>' + (item.cards ? item.cards + ' supporting card' + (item.cards === 1 ? '' : 's') : progress.coverageComplete ? 'No matching flashcard found' : 'Flashcard coverage not checked yet') + (item.questions.length ? ' · ' + item.questions.length + ' AI question' + (item.questions.length === 1 ? '' : 's') : '') + (item.attemptCount ? ' · ' + item.attemptCount + ' attempt' + (item.attemptCount === 1 ? '' : 's') : '') + '</small></div><div>' + badge(item.status) + '</div></div>').join('');
+        return '<details class="fc-curriculum-outcome"><summary><span><strong>' + escape(group.parent.section || group.parent.strand || 'Course outcome') + '</strong><small>' + gCovered + '/' + group.items.length + ' covered · ' + gSecure + ' secure' + (group.parent.page ? ' · PDF p. ' + group.parent.page : '') + '</small></span><span class="fc-curriculum-chevron">⌄</span></summary><div class="fc-curriculum-official"><span>OFFICIAL SPECIFICATION WORDING</span><p>' + escape(group.parent.officialText) + '</p></div><div class="fc-curriculum-subs">' + subHtml + '</div></details>';
+    }).join('');
+    const missing = countStatus('missing'), unchecked = countStatus('unchecked'), review = countStatus('review');
+    const notices = (missing ? '<p class="fc-curriculum-warning">' + missing + ' sub-objectives have no matching flashcards after the current coverage check. These are potential resource gaps, not proof that you personally have not learned them.</p>' : '') +
+        (unchecked ? '<p class="fc-curriculum-note">' + unchecked + ' sub-objectives are not yet classed as missing because not all subject flashcards have been checked.</p>' : '') +
+        (review ? '<p class="fc-curriculum-note">' + review + ' sub-objectives need more practice based on recent results.</p>' : '');
+    const practicalHtml = progress.practical.length ? '<details class="fc-curriculum-outcome fc-curriculum-practical"><summary><span><strong>Practical / performance requirements</strong><small>' + progress.practical.length + ' sub-objectives · excluded from flashcard mastery percentages</small></span><span>⌄</span></summary><div class="fc-curriculum-subs">' + progress.practical.map(x => '<div class="fc-curriculum-subrow"><div class="fc-curriculum-subtext"><strong>' + escape(x.sub.text) + '</strong><small>' + escape(x.parent.officialText) + '</small></div><span class="fc-curriculum-badge practical">Not measured by flashcards</span></div>').join('') + '</div></details>' : '';
+    return select + sourceCaution + '<div class="fc-curriculum-source-meta"><span>Cached specification · ' + escape(cached.analysed_pages || 0) + ' of ' + escape(cached.page_count || 0) + ' pages analysed</span><span>' + escape(eligible.length) + ' AI-generated sub-objectives</span></div>' + stats + completeness + notices + '<div class="fc-curriculum-list-heading"><h3>Learning outcomes and intentions</h3><p>Official wording is shown first; AI-generated sub-objectives sit underneath it. One official outcome can have many separately tracked sub-objectives.</p></div>' + (groupHtml || '<p class="small">No flashcard-assessable learning outcomes were extracted from this document.</p>') + practicalHtml;
+}
+
+const curriculumBaseRenderInsights = renderFlashcardInsights;
+renderFlashcardInsights = function(filterId) {
+    const selectedTab = curriculumRuntime.subtab || 'overview';
+    const tabs = '<div class="fc-curriculum-tabs"><button type="button" data-action="fc-course-spec-tab" data-tab="overview" class="' + (selectedTab === 'overview' ? 'active' : '') + '">Learning insights</button><button type="button" data-action="fc-course-spec-tab" data-tab="curriculum" class="' + (selectedTab === 'curriculum' ? 'active' : '') + '">Course specification</button></div>';
+    const body = selectedTab === 'curriculum' ? curriculumRenderTab(filterId) : curriculumBaseRenderInsights(filterId);
+    return '<div class="fc-curriculum-page">' + tabs + body + '</div>';
+};
+
+document.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const action = button.dataset.action;
+    if (action === 'fc-course-spec-tab') { curriculumRuntime.subtab = button.dataset.tab === 'curriculum' ? 'curriculum' : 'overview'; render(); }
+    else if (action === 'fc-course-spec-prepare') {
+        const subjectId = button.dataset.subjectId;
+        curriculumPrepareSpecForSubject(subjectId).then(() => toast('Course specification imported and cached.')).catch(error => toast(error.message || 'Could not import the specification.'));
+    }
+    else if (action === 'fc-course-spec-check') {
+        const subjectId = button.dataset.subjectId;
+        curriculumCheckSubjectCoverage(subjectId).catch(error => toast(error.message || 'Could not check flashcard coverage.'));
+    }
+});
+document.addEventListener('change', event => {
+    if (event.target && event.target.id === 'fc-curriculum-subject') { curriculumRuntime.subjectId = event.target.value; render(); }
+});
+
+
+/* Keep curriculum context compact in every 12-question generation request.
+   The full specification is parsed and cached separately; only a handful of
+   concise descriptors are passed alongside source flashcards. */
+if (typeof curriculumBuildGuidance === 'function') {
+    const __buildCurriculumGuidance = curriculumBuildGuidance;
+    curriculumBuildGuidance = function(cards) {
+        const ranked = __buildCurriculumGuidance(cards) || [];
+        const compact = [], seenParents = new Set();
+        for (const item of ranked) {
+            if (compact.length >= 8) break;
+            const parentId = String(item.outcomeId || item.id || '');
+            const includeOfficial = !seenParents.has(parentId);
+            const entry = {
+                id: item.id,
+                text: String(item.text || '').slice(0, 260),
+                officialText: includeOfficial ? String(item.officialText || '').slice(0, 360) : '',
+                section: String(item.section || '').slice(0, 100),
+                strand: String(item.strand || '').slice(0, 80),
+                dimension: item.dimension || 'understanding'
+            };
+            if (JSON.stringify(compact.concat(entry)).length <= 6200) {
+                compact.push(entry);
+                seenParents.add(parentId);
+            }
+        }
+        return compact;
+    };
+}
+
 
             render();
             handleSpotifyCallback();
