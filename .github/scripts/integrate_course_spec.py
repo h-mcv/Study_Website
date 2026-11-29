@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Inline the compressed course-spec feature into both app documents."""
+"""Inline the compressed course-spec feature into both app documents.
+This script is also run automatically whenever the feature bundle changes."""
 import base64
 import gzip
 from pathlib import Path
