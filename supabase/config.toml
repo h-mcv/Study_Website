@@ -6,6 +6,9 @@ verify_jwt = true
 [functions.course-spec-cache]
 verify_jwt = true
 
+[functions.music-analysis]
+verify_jwt = true
+
 [functions.watch-pair]
 verify_jwt = true
 
