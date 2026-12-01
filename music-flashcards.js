@@ -439,8 +439,12 @@
 
     const originalAddCards = addFlashcardsToDeck;
     addFlashcardsToDeck = function(subjectId, topic, cards) {
+        const hasExtract = (cards || []).some(card => card && card.type === 'music-extract');
+        if (hasExtract && flashcardCreateDraft) flashcardCreateDraft.isPrivate = true;
+        const existing = hasExtract ? fcFindDeck(subjectId, topic) : null;
+        if (existing) existing.isPrivate = true;
         const deck = originalAddCards.apply(this, arguments);
-        if (deck && (cards || []).some(card => card && card.type === 'music-extract')) {
+        if (deck && hasExtract) {
             deck.isPrivate = true;
             save();
         }
@@ -466,6 +470,7 @@
         const deck = flashcardDeck(draft.editing.deckId);
         const expanded = musicExpandedRows(draft.cards);
         const hasExtract = expanded.some(row => row && row.type === 'music-extract');
+        if (deck && hasExtract) deck.isPrivate = true;
         const originalRows = draft.cards;
         draft.cards = expanded;
         try {
@@ -482,11 +487,10 @@
         const draft = flashcardCreateDraft;
         const deckId = draft && draft.editing && draft.editing.deckId;
         const isExtract = !!(draft && draft.cards && draft.cards[0] && draft.cards[0].type === 'music-extract');
+        const deck = isExtract && deckId ? flashcardDeck(deckId) : null;
+        if (deck) deck.isPrivate = true;
         const result = originalEditSave.apply(this, arguments);
-        if (isExtract && deckId) {
-            const deck = flashcardDeck(deckId);
-            if (deck) { deck.isPrivate = true; save(); }
-        }
+        if (deck) { deck.isPrivate = true; save(); }
         return result;
     };
 
@@ -621,7 +625,7 @@
                 '<button type="button" class="button ghost" data-action="music-reveal-answer">Reveal model answer</button></div>';
         } else {
             content += '<div class="music-ai-result">' + pill + ' <strong>' + Math.round(score * 100) +
-                '% — AI mark</strong>' +
+                '% — ' + (result ? 'AI mark' : 'Your mark') + '</strong>' +
                 (result && result.feedback ? '<p>' + escape(result.feedback) + '</p>' : '') +
                 (result && result.got && result.got.length ? '<p><strong>Correct points:</strong> ' + result.got.map(escape).join(' · ') + '</p>' : '') +
                 (result && result.missing && result.missing.length ? '<p><strong>Missing / incorrect:</strong> ' + result.missing.map(escape).join(' · ') + '</p>' : '') +
@@ -640,6 +644,12 @@
         return content;
     }
 
+    const originalStructPrepare = fcStructPrepare;
+    fcStructPrepare = function() {
+        if (flashcardStudySession) delete flashcardStudySession.musicResult;
+        return originalStructPrepare.apply(this, arguments);
+    };
+
     const originalStructRenderer = renderStructTestSession;
     renderStructTestSession = function(sess) {
         const card = fcStructCard();
@@ -657,6 +667,11 @@
         const index = Number(target.dataset.index);
         const draft = flashcardCreateDraft;
         const row = draft && draft.cards && draft.cards[index];
+        if (target.dataset.action === 'flashcard-manual-text' && row && musicIsType(row.type)) {
+            row.text = target.value;
+            row.musicSections = null;
+            row.musicAnalysis = null;
+        }
         if (target.dataset.musicField && row) {
             const field = target.dataset.musicField;
             if (field === 'composer') row.musicComposer = target.value;
