@@ -10793,6 +10793,13 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const events = (Array.isArray(saved.events) ? saved.events : []).map(e => { if (e.type !== 'study' ||
                         (e.studyKind === 'self' || e.studyKind === 'supervised')) return e;
                     return { ...e, studyKind: e.skippable === false ? 'supervised' : 'self' }; });
+                // Repair malformed collection containers without replacing valid deck/card content or IDs.
+                const flashcardDecks = (Array.isArray(saved.flashcardDecks) ? saved.flashcardDecks : [])
+                    .filter(d => d && typeof d === 'object' && !Array.isArray(d))
+                    .map(d => { if (!Array.isArray(d.cards)) d.cards = []; return d; });
+                const flashcardFolders = (Array.isArray(saved.flashcardFolders) ? saved.flashcardFolders : [])
+                    .filter(f => f && typeof f === 'object' && !Array.isArray(f))
+                    .map(f => { if (!Array.isArray(f.deckIds)) f.deckIds = []; return f; });
                 return { ...blankState(), ...saved, settings: mergeSettings(blankState().settings, saved.settings),
                     subjects, events, exams: Array.isArray(saved.exams) ? saved.exams : [],
                     topics: Array.isArray(saved.topics) ? saved.topics : [], reminders: Array.isArray(saved
@@ -10811,7 +10818,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                     wordbankLearnedTenses: saved.wordbankLearnedTenses && typeof saved.wordbankLearnedTenses === 'object' ? saved.wordbankLearnedTenses : {},
                     wordbankSynonyms: Array.isArray(saved.wordbankSynonyms) ? saved.wordbankSynonyms : [],
                     essayMarks: Array.isArray(saved.essayMarks) ? saved.essayMarks : [],
-                    flashcardDecks: Array.isArray(saved.flashcardDecks) ? saved.flashcardDecks : [],
+                    flashcardFolders, flashcardDecks,
                     flashcardLearning: (() => { const raw = saved.flashcardLearning && typeof saved.flashcardLearning === 'object' ? saved.flashcardLearning : {};
                         return { version: 1, activeSession: raw.activeSession || null,
                             savedSessions: Array.isArray(raw.savedSessions) ? raw.savedSessions.slice(-20) : [],
@@ -10832,7 +10839,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             // While a demo/preview tour has temporarily swapped in sample data (see startDemoTour), nothing
             // gets persisted — not to localStorage, not to the cloud — no matter what triggers a save, so a
             // crash or stray click mid-tour can never leave demo content in place of someone's real data.
-            function save(immediateCloud = false) { if (demoModeActive) return; fcTrackDeckChanges(); communityQueue(); localStorage.setItem(STORE, JSON.stringify(state));
+            function save(immediateCloud = false) { if (demoModeActive) return; flashcardDeckList(); flashcardFolderList(); fcTrackDeckChanges(); communityQueue(); localStorage.setItem(STORE, JSON.stringify(state));
                 localStorage.setItem(STORE_UPDATED_AT, String(Date.now()));
                 if (currentUser) localStorage.setItem(STORE_USER_ID, currentUser.id);
                 pushStateToCloud(immediateCloud); }
@@ -17425,9 +17432,16 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
             // UI state, same treatment as the Word Bank state above.
             function flashcardDeckList() {
                 if (!Array.isArray(state.flashcardDecks)) state.flashcardDecks = [];
-                // Keep incomplete deck records and their IDs/metadata; repair only the missing cards array in memory.
-                state.flashcardDecks.forEach(d => { if (d && typeof d === 'object' && !Array.isArray(d.cards)) d.cards = []; });
+                state.flashcardDecks = state.flashcardDecks.filter(d => d && typeof d === 'object' && !Array.isArray(d));
+                // Keep valid deck IDs, metadata, cards, and review history; repair only a missing cards array.
+                state.flashcardDecks.forEach(d => { if (!Array.isArray(d.cards)) d.cards = []; });
                 return state.flashcardDecks;
+            }
+            function flashcardFolderList() {
+                if (!Array.isArray(state.flashcardFolders)) state.flashcardFolders = [];
+                state.flashcardFolders = state.flashcardFolders.filter(f => f && typeof f === 'object' && !Array.isArray(f));
+                state.flashcardFolders.forEach(f => { if (!Array.isArray(f.deckIds)) f.deckIds = []; });
+                return state.flashcardFolders;
             }
             function flashcardDecksFor(subjectId) { return flashcardDeckList().filter(d => d && typeof d === 'object' && d.subjectId === subjectId)
                     .sort((a, b) => String(a.topic || '').localeCompare(String(b.topic || ''))); }
@@ -17443,8 +17457,8 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
                     const card = { id: uid(), front, back }; if (c.secId) fcApplyPlace(deck, card, fcCardKey(c)); if (c.type && c.type !== 'term' && FC_TYPES[c.type] && c.data) { card.type = c.type; card.data = c.data; } deck.cards.push(card); });
                 save(); return deck; }
             function deleteFlashcardDeck(deckId) {
-                state.flashcardDecks = flashcardDeckList().filter(d => !d || typeof d !== 'object' || d.id !== deckId);
-                if (Array.isArray(state.flashcardFolders)) state.flashcardFolders.forEach(f => { if (f && Array.isArray(f.deckIds)) f.deckIds = f.deckIds.filter(id => id !== deckId); });
+                state.flashcardDecks = flashcardDeckList().filter(d => d.id !== deckId);
+                flashcardFolderList().forEach(f => { f.deckIds = f.deckIds.filter(id => id !== deckId); });
                 save();
             }
             function deleteFlashcardCard(deckId, cardId) { const deck = flashcardDeck(deckId); if (!deck) return;
@@ -17788,7 +17802,7 @@ function renderFlashcardDeckDetail() {
                     fcApplyPlace(deck, card, row.secKey); out.push(card); });
                 if (problem) { toast(problem); return; }
                 deck.cards = out; deck.topic = topic;
-                if (deck.subjectId !== d.subjectId) { deck.subjectId = d.subjectId; (state.flashcardFolders || []).forEach(f => { f.deckIds = f.deckIds.filter(id => id !== deck.id); }); if (flashcardsFilterSubject !== 'all') flashcardsFilterSubject = d.subjectId; }
+                if (deck.subjectId !== d.subjectId) { deck.subjectId = d.subjectId; flashcardFolderList().forEach(f => { f.deckIds = f.deckIds.filter(id => id !== deck.id); }); if (flashcardsFilterSubject !== 'all') flashcardsFilterSubject = d.subjectId; }
                 if (fcScope && fcScope.deckId === deck.id && !fcScopeCards(deck).length) fcScope = null;
                 save(); toast('Deck updated.'); fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null; closeModal(); render(); }
 
@@ -17889,7 +17903,7 @@ function renderFlashcardDeckDetail() {
             function fcSecFields(key) { const [secId, subId] = String(key || '').split('|'); return secId ? (subId ? { secId, subId } : { secId }) : {}; }
             function fcApplyPlace(deck, card, key) { delete card.secId; delete card.subId; const f = fcSecFields(key); const sec = fcSecs(deck).find(s => s.id === f.secId); if (!sec) return;
                 card.secId = sec.id; if (f.subId && (sec.subs || []).some(u => u.id === f.subId)) card.subId = f.subId; }
-            function fcFindDeck(subjectId, topic) { const t = String(topic || '').trim().toLowerCase(); return t ? state.flashcardDecks.find(d => d.subjectId === subjectId && d.topic.trim().toLowerCase() === t) : null; }
+            function fcFindDeck(subjectId, topic) { const t = String(topic || '').trim().toLowerCase(); return t ? flashcardDeckList().find(d => d.subjectId === subjectId && String(d.topic || '').trim().toLowerCase() === t) : null; }
             function fcSectionAction(a, ds) { const deck = flashcardDeck(ds.deck); if (!deck) return; deck.sections = fcSecs(deck);
                 const ask = (msg, def) => { const v = typeof prompt === 'function' ? prompt(msg, def || '') : null; return v == null ? null : String(v).trim(); };
                 if (a === 'fc-sec-add') { const name = ask('Section name (e.g. Monopolies)'); if (!name) return; deck.sections.push({ id: uid(), name, subs: [] }); }
@@ -18273,9 +18287,9 @@ function flashcardReconcileModal(){
                     return `<button type="button" class="fc-deck" data-action="open-flashcard-deck" data-deck="${d.id}" style="--subject:${s ? s.color : 'var(--primary)'}"><strong>${escape(d.topic || 'Untitled deck')}</strong><span class="meta">${escape(s ? s.name : 'No subject')} · ${cards.length} card${cards.length === 1 ? '' : 's'}</span><span class="fc-deck-foot"><span class="fc-mini"><i style="width:${score}%"></i></span><span class="meta">${score}%${due && cards.length ? ` · ${due} to review` : ''}</span></span></button>`; };
                 const subjectsWithDecks = state.subjects.filter(s => s.active !== false && (flashcardDeckList().some(d => d && d.subjectId === s.id) || s.id === filterId));
                 const chips = `<div class="fc-chips"><button type="button" class="fc-chip ${filterId === 'all' ? 'active' : ''}" data-action="fc-filter-subject" data-subject="all">All</button>${subjectsWithDecks.map(s => `<button type="button" class="fc-chip ${filterId === s.id ? 'active' : ''}" data-action="fc-filter-subject" data-subject="${s.id}">${escape(s.name)}</button>`).join('')}</div>`;
-                const allFolders = Array.isArray(state.flashcardFolders) ? state.flashcardFolders.filter(f => f && typeof f === 'object') : [], grouped = new Set(allFolders.flatMap(f => Array.isArray(f.deckIds) ? f.deckIds : []));
+                const allFolders = flashcardFolderList(), grouped = new Set(allFolders.flatMap(f => f.deckIds));
                 const shownFolders = allFolders.filter(f => filterId === 'all' || f.subjectId === filterId);
-                const folderSection = (f) => { const fDecks = decks.filter(d => f.deckIds.includes(d.id)); if (q && !fDecks.length) return '';
+                const folderSection = (f) => { const fDecks = decks.filter(d => Array.isArray(f.deckIds) && f.deckIds.includes(d.id)); if (q && !fDecks.length) return '';
                     const fs = subject(f.subjectId);
                     return `<div class="card section" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><strong>📁 ${escape(f.name)}${fs && filterId === 'all' ? ` <span class="small">· ${escape(fs.name)}</span>` : ''}</strong><button type="button" class="button ghost danger" data-action="delete-flashcard-folder" data-folder="${f.id}">Delete folder</button></div><div class="fc-deck-grid">${fDecks.length ? fDecks.map(tile).join('') : '<p class="empty">No decks in this folder yet — assign one from its deck page.</p>'}</div></div>`; };
                 const ungrouped = decks.filter(d => !grouped.has(d.id));
@@ -19743,16 +19757,13 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
 
             // ---- Flashcards: folders (client-side only — purely organisational, decks stay the source
             // of truth in state.flashcardDecks; a folder is just a named list of deck ids) -------------
-            function foldersFor(subjectId) {
-                if (!Array.isArray(state.flashcardFolders)) state.flashcardFolders = [];
-                state.flashcardFolders.forEach(f => { if (f && typeof f === 'object' && !Array.isArray(f.deckIds)) f.deckIds = []; });
-                return state.flashcardFolders.filter(f => f && typeof f === 'object' && f.subjectId === subjectId);
-            }
+            function foldersFor(subjectId) { return flashcardFolderList().filter(f => f.subjectId === subjectId); }
             function createFlashcardFolder(subjectId) { const name = prompt('Folder name:'); if (!name || !name.trim()) return;
-                state.flashcardFolders.push({ id: uid(), subjectId, name: name.trim(), deckIds: [] }); save(); render(); }
-            function deleteFlashcardFolder(folderId) { state.flashcardFolders = state.flashcardFolders.filter(f => f.id !== folderId); save(); render(); }
-            function assignDeckToFolder(deckId, folderId) { state.flashcardFolders.forEach(f => { f.deckIds = f.deckIds.filter(id => id !== deckId); });
-                if (folderId) { const f = state.flashcardFolders.find(x => x.id === folderId); if (f) f.deckIds.push(deckId); }
+                flashcardFolderList().push({ id: uid(), subjectId, name: name.trim(), deckIds: [] }); save(); render(); }
+            function deleteFlashcardFolder(folderId) { state.flashcardFolders = flashcardFolderList().filter(f => f.id !== folderId); save(); render(); }
+            function assignDeckToFolder(deckId, folderId) { const folders = flashcardFolderList();
+                folders.forEach(f => { f.deckIds = f.deckIds.filter(id => id !== deckId); });
+                if (folderId) { const f = folders.find(x => x.id === folderId); if (f) f.deckIds.push(deckId); }
                 save(); render(); }
 
             // ---- Flashcards: sharing (code-gated — see supabase/migrations/0015) --------------------
