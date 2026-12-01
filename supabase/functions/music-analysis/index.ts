@@ -40,8 +40,6 @@ Deno.serve(async (req) => {
     const endSeconds = Number(body.endSeconds);
     const pieceTitle = String(body.pieceTitle || "").slice(0, 180);
     const composer = String(body.composer || "").slice(0, 180);
-    const sourceNotes = String(body.sourceNotes || "").slice(0, 6000);
-    const questionHint = String(body.questionHint || "").slice(0, 300);
     const questionCount = Math.max(3, Math.min(5, Number(body.questionCount) || 4));
 
     if (!storagePath || !storagePath.startsWith(user.id + "/")) {
@@ -120,12 +118,10 @@ Deno.serve(async (req) => {
       "Analyse only the requested extract of the supplied MP3, not the whole recording.",
       "The selected interval starts at " + startSeconds.toFixed(1) + " seconds and ends at " + endSeconds.toFixed(1) + " seconds. Ignore musical events outside that interval.",
       "Piece: " + (pieceTitle || "not supplied") + ". Composer: " + (composer || "not supplied") + ".",
-      "Additional context supplied by the student: " + (sourceNotes || "none") + ".",
-      "Question hint supplied by the student: " + (questionHint || "none") + ". If a hint is supplied, make the first generated question address it directly or use a close exam-style variation, while ensuring all accepted answers are supported by the audio.",
       "Focus on evidence that can actually be heard: rhythm and metre, pulse, tempo, melodic shape and motifs, intervals and phrasing, harmony/tonality where identifiable, texture, instrumentation/timbre, dynamics, articulation, and changes or structure within the extract.",
       "Do not invent an exact key, chord, time signature, instrument, tempo marking, period, or score detail when the recording does not make it clear. Distinguish an audible observation from an inference. Put uncertain details in the uncertainties list.",
       "Give concise, specific analysis points that a student could learn for an exam. Avoid generic statements that could describe any piece.",
-      "Generate exactly " + questionCount + " distinct short-answer listening questions from this extract. Include a variety of question forms, for example 'Name two melodic features heard in this extract' or 'Describe two rhythmic features'. Each question must have a list of acceptable points/answers and clear marking notes. The acceptable answers must be supported by the analysis and audible in the selected interval.",
+      "The student does not supply a question: the selected audio extract is the prompt. Generate exactly " + questionCount + " distinct short-answer listening questions from what can be heard in this extract. Include a variety of question forms, such as 'Name two melodic features heard in this extract' or 'Describe two rhythmic features'. Each question must have a list of acceptable points/answers and clear marking notes. The acceptable answers must be supported by the analysis and audible in the selected interval.",
       "Return only valid JSON with this shape:",
       '{"analysis":[{"heading":"Rhythm","points":[{"text":"...","subs":["..."]}]}],"questions":[{"question":"...","acceptedAnswers":["..."],"markingNotes":"..."}],"uncertainties":["..."]}.',
       "Use the section headings Rhythm, Melody, Harmony and tonality, Texture and instrumentation, Dynamics and expression, and Structure/phrasing when they are relevant; omit a heading if there is no useful evidence."
