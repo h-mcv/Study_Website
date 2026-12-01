@@ -1,7 +1,9 @@
-const CACHE_NAME = 'simple-study-v3';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './course-spec-feature.js.gz.b64', './course-spec-feature.css'];
+const CACHE_NAME = 'simple-study-v4';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './course-spec-feature.js.gz.b64', './course-spec-feature.css', './music-flashcards.js', './music-flashcards.css'];
 const FEATURE_JS_B64 = new URL('./course-spec-feature.js.gz.b64', self.registration.scope).toString();
 const FEATURE_CSS = new URL('./course-spec-feature.css', self.registration.scope).toString();
+const MUSIC_JS = new URL('./music-flashcards.js', self.registration.scope).toString();
+const MUSIC_CSS = new URL('./music-flashcards.css', self.registration.scope).toString();
 const INJECTED_MARKER = '__SIMPLE_STUDY_CURRICULUM_INJECTED__';
 
 self.addEventListener('install', event => {
@@ -45,20 +47,30 @@ async function curriculumFeatureSource() {
     return await new Response(stream).text();
 }
 
+async function musicFeatureSource() {
+    const response = await curriculumAsset(MUSIC_JS);
+    if (!response.ok) throw new Error('Could not load music flashcard enhancement.');
+    return await response.text();
+}
+
 async function injectCurriculumFeatures(response) {
     if (!response || !response.ok) return response;
     const html = await response.text();
     if (html.includes(INJECTED_MARKER)) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
     let js;
     const cssResponse = await curriculumAsset(FEATURE_CSS);
-    if (!cssResponse.ok) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
-    try { js = await curriculumFeatureSource(); }
-    catch (error) { console.warn('Curriculum enhancement could not be decoded:', error); return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers }); }
+    const musicCssResponse = await curriculumAsset(MUSIC_CSS);
+    if (!cssResponse.ok || !musicCssResponse.ok) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+    let musicJs;
+    try { [js, musicJs] = await Promise.all([curriculumFeatureSource(), musicFeatureSource()]); }
+    catch (error) { console.warn('App enhancement could not be loaded:', error); return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers }); }
     const css = await cssResponse.text();
+    const musicCss = await musicCssResponse.text();
     // The parsed specification cache is scoped to the signed-in account.
     js = js.replace(/shared(?: Supabase)? cache/gi, 'your account cache');
+    js += '\n/* Music flashcards extension */\n' + musicJs;
     let updated = html;
-    if (updated.includes('</head>')) updated = updated.replace('</head>', '<style id="simple-study-course-spec-style">' + css + '</style></head>');
+    if (updated.includes('</head>')) updated = updated.replace('</head>', '<style id="simple-study-course-spec-style">' + css + '</style><style id="simple-study-music-style">' + musicCss + '</style></head>');
     const markers = ['\n            render();\n            handleSpotifyCallback();', '\n            render();\n            examArchiveLoadManifest();', '\n            render();'];
     let at = -1;
     for (const marker of markers) { at = updated.lastIndexOf(marker); if (at >= 0) break; }
