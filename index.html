@@ -16724,12 +16724,19 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
             // rest of the app -- no dedicated table needed. Everything else here (which subject/deck is
             // open, an in-progress create-flashcards draft, an active study/test session) is page-local
             // UI state, same treatment as the Word Bank state above.
-            function flashcardDecksFor(subjectId) { return state.flashcardDecks.filter(d => d.subjectId === subjectId)
-                    .sort((a, b) => a.topic.localeCompare(b.topic)); }
-            function flashcardDeck(id) { const deck = (Array.isArray(state.flashcardDecks) ? state.flashcardDecks : []).find(d => d && d.id === id); if (deck && !Array.isArray(deck.cards)) deck.cards = []; return deck; }
+            function flashcardDeckList() {
+                if (!Array.isArray(state.flashcardDecks)) state.flashcardDecks = [];
+                // Keep incomplete deck records and their IDs/metadata; repair only the missing cards array in memory.
+                state.flashcardDecks.forEach(d => { if (d && typeof d === 'object' && !Array.isArray(d.cards)) d.cards = []; });
+                return state.flashcardDecks;
+            }
+            function flashcardDecksFor(subjectId) { return flashcardDeckList().filter(d => d && typeof d === 'object' && d.subjectId === subjectId)
+                    .sort((a, b) => String(a.topic || '').localeCompare(String(b.topic || ''))); }
+            function flashcardDeck(id) { return flashcardDeckList().find(d => d && typeof d === 'object' && d.id === id); }
             function findOrCreateFlashcardDeck(subjectId, topic) { topic = (topic || '').trim(); if (!topic) return null;
-                let deck = state.flashcardDecks.find(d => d.subjectId === subjectId && d.topic.toLowerCase() === topic.toLowerCase());
-                if (!deck) { deck = { id: uid(), subjectId, topic, cards: [], createdAt: Date.now() }; state.flashcardDecks.push(deck); }
+                const decks = flashcardDeckList();
+                let deck = decks.find(d => d && typeof d === 'object' && d.subjectId === subjectId && String(d.topic || '').toLowerCase() === topic.toLowerCase());
+                if (!deck) { deck = { id: uid(), subjectId, topic, cards: [], createdAt: Date.now() }; decks.push(deck); }
                 return deck; }
             function addFlashcardsToDeck(subjectId, topic, cards, sections) { const existed = !!fcFindDeck(subjectId, topic), deck = findOrCreateFlashcardDeck(subjectId, topic); if (!deck) return null;
                 if (Array.isArray(sections) && sections.length) { deck.sections = fcSecs(deck).slice(); sections.forEach(x => { if (x.name && !deck.sections.some(y => y.id === x.id)) deck.sections.push({ id: x.id || uid(), name: String(x.name).trim(), subs: Array.isArray(x.subs) ? x.subs : [] }); }); }
@@ -16737,7 +16744,11 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
                 (cards || []).forEach(c => { const front = (c.front || '').trim(), back = (c.back || '').trim(); if (!front || !back) return;
                     const card = { id: uid(), front, back }; if (c.secId) fcApplyPlace(deck, card, fcCardKey(c)); if (c.type && c.type !== 'term' && FC_TYPES[c.type] && c.data) { card.type = c.type; card.data = c.data; } deck.cards.push(card); });
                 save(); return deck; }
-            function deleteFlashcardDeck(deckId) { state.flashcardDecks = state.flashcardDecks.filter(d => d.id !== deckId); save(); }
+            function deleteFlashcardDeck(deckId) {
+                state.flashcardDecks = flashcardDeckList().filter(d => !d || typeof d !== 'object' || d.id !== deckId);
+                if (Array.isArray(state.flashcardFolders)) state.flashcardFolders.forEach(f => { if (f && Array.isArray(f.deckIds)) f.deckIds = f.deckIds.filter(id => id !== deckId); });
+                save();
+            }
             function deleteFlashcardCard(deckId, cardId) { const deck = flashcardDeck(deckId); if (!deck) return;
                 deck.cards = deck.cards.filter(c => c.id !== cardId); save(); }
 
@@ -16784,10 +16795,10 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
                 return renderFlashcardTopicsFor(s); }
 
             function renderFlashcardTopicsFor(s) { const decks = flashcardDecksFor(s.id), folders = foldersFor(s.id);
-                const tile = (d) => `<button type="button" class="class-tile" data-action="open-flashcard-deck" data-deck="${d.id}" style="--subject:${s.color}"><strong>${escape(d.topic)}</strong><span class="class-tile-count">${d.cards.length} card${d.cards.length===1?'':'s'}</span></button>`;
-                const grouped = new Set(folders.flatMap(f => f.deckIds));
+                const tile = (d) => { const cards = Array.isArray(d.cards) ? d.cards : []; return `<button type="button" class="class-tile" data-action="open-flashcard-deck" data-deck="${d.id}" style="--subject:${s.color}"><strong>${escape(d.topic || 'Untitled deck')}</strong><span class="class-tile-count">${cards.length} card${cards.length===1?'':'s'}</span></button>`; };
+                const grouped = new Set(folders.flatMap(f => Array.isArray(f.deckIds) ? f.deckIds : []));
                 const ungrouped = decks.filter(d => !grouped.has(d.id));
-                const folderSection = (f) => { const fDecks = decks.filter(d => f.deckIds.includes(d.id));
+                const folderSection = (f) => { const fDecks = decks.filter(d => Array.isArray(f.deckIds) && f.deckIds.includes(d.id));
                     return `<div class="card section" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><strong>📁 ${escape(f.name)}</strong><button type="button" class="button ghost danger" data-action="delete-flashcard-folder" data-folder="${f.id}">Delete folder</button></div><div class="class-grid">${fDecks.length?fDecks.map(tile).join(''):'<p class="empty">No decks in this folder yet — assign one from its Test/Click Through page.</p>'}</div></div>`; };
                 return `<div class="row" style="justify-content:flex-end;gap:8px;margin-bottom:14px;flex-wrap:wrap"><button type="button" class="button primary" data-action="open-flashcard-adaptive-choice" data-subject="${s.id}">🧠 Study all ${escape(s.name)}</button><button type="button" class="button ghost" data-action="create-flashcard-folder" data-subject="${s.id}">📁 New folder</button><button type="button" class="button ghost" data-action="import-shared-set">🔗 Import shared set</button><button type="button" class="button primary" data-action="open-flashcard-create" data-subject="${s.id}">+ Create Flashcards</button></div>
         ${folders.map(folderSection).join('')}
@@ -17793,6 +17804,7 @@ function flashcardReconcileModal(){
                 return renderFlashcardLibrary(); }
 
             function renderFlashcardLibrary() {
+                flashcardDeckList();
                 if (!Array.isArray(state.flashcardDecks)) state.flashcardDecks = [];
                 // A deck may have been left without its cards array by an interrupted/incorrect
                 // deletion or restore operation. Repair the in-memory shape without deleting the
@@ -17806,7 +17818,7 @@ function flashcardReconcileModal(){
                 const decks = state.flashcardDecks.filter(inScope).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 const tile = (d) => { const cards = Array.isArray(d.cards) ? d.cards : [], s = subject(d.subjectId), bank = adaptiveBankRecords([d.id]), due = bank.filter(q => q.dueAt && q.dueAt <= Date.now()).length, score = bank.length ? Math.round(bank.filter(adaptiveIsMastered).length / bank.length * 100) : 0;
                     return `<button type="button" class="fc-deck" data-action="open-flashcard-deck" data-deck="${d.id}" style="--subject:${s ? s.color : 'var(--primary)'}"><strong>${escape(d.topic || 'Untitled deck')}</strong><span class="meta">${escape(s ? s.name : 'No subject')} · ${cards.length} card${cards.length === 1 ? '' : 's'}</span><span class="fc-deck-foot"><span class="fc-mini"><i style="width:${score}%"></i></span><span class="meta">${score}%${due && cards.length ? ` · ${due} to review` : ''}</span></span></button>`; };
-                const subjectsWithDecks = state.subjects.filter(s => s.active !== false && (state.flashcardDecks.some(d => d.subjectId === s.id) || s.id === filterId));
+                const subjectsWithDecks = state.subjects.filter(s => s.active !== false && (flashcardDeckList().some(d => d && d.subjectId === s.id) || s.id === filterId));
                 const chips = `<div class="fc-chips"><button type="button" class="fc-chip ${filterId === 'all' ? 'active' : ''}" data-action="fc-filter-subject" data-subject="all">All</button>${subjectsWithDecks.map(s => `<button type="button" class="fc-chip ${filterId === s.id ? 'active' : ''}" data-action="fc-filter-subject" data-subject="${s.id}">${escape(s.name)}</button>`).join('')}</div>`;
                 const allFolders = state.flashcardFolders || [], grouped = new Set(allFolders.flatMap(f => f.deckIds));
                 const shownFolders = allFolders.filter(f => filterId === 'all' || f.subjectId === filterId);
@@ -19283,7 +19295,11 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
 
             // ---- Flashcards: folders (client-side only — purely organisational, decks stay the source
             // of truth in state.flashcardDecks; a folder is just a named list of deck ids) -------------
-            function foldersFor(subjectId) { return state.flashcardFolders.filter(f => f.subjectId === subjectId); }
+            function foldersFor(subjectId) {
+                if (!Array.isArray(state.flashcardFolders)) state.flashcardFolders = [];
+                state.flashcardFolders.forEach(f => { if (f && typeof f === 'object' && !Array.isArray(f.deckIds)) f.deckIds = []; });
+                return state.flashcardFolders.filter(f => f && typeof f === 'object' && f.subjectId === subjectId);
+            }
             function createFlashcardFolder(subjectId) { const name = prompt('Folder name:'); if (!name || !name.trim()) return;
                 state.flashcardFolders.push({ id: uid(), subjectId, name: name.trim(), deckIds: [] }); save(); render(); }
             function deleteFlashcardFolder(folderId) { state.flashcardFolders = state.flashcardFolders.filter(f => f.id !== folderId); save(); render(); }
