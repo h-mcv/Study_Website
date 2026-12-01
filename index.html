@@ -4944,6 +4944,23 @@
 .music-generated-questions label{margin-top:5px}
 .music-generated-questions input{width:100%;min-width:0}
 
+
+/* Custom music players: editor timeline and compact study/test buttons. */
+.music-player{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;margin:9px 0}
+.music-player-button{flex:0 0 auto;min-width:42px;min-height:42px;border:0;border-radius:999px;background:var(--primary);color:#fff;font-size:13px;font-weight:750;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.music-player-button:hover{filter:brightness(1.06)}
+.music-player-button:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.music-player-simple .music-player-button{min-height:38px}
+.music-player-editor{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);gap:12px}
+.music-player-editor .music-player-button{width:42px;height:42px;padding:0;font-size:20px}
+.music-player-timeline{flex:1;min-width:0;display:grid;gap:3px}
+.music-player-timeline input[type=range]{width:100%;min-width:0;margin:0;accent-color:var(--primary);cursor:pointer}
+.music-player-times{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.music-extract-prompt-note{font-size:13px;color:var(--muted);padding:7px 0}
+.music-analysis-label{display:block;font-weight:750;margin:12px 0 4px}
+.music-editor textarea[data-action="flashcard-manual-text"]{min-height:150px}
+.music-test-player{margin:12px 0}
+@media(max-width:520px){.music-player-editor{gap:8px;padding:8px}.music-player-editor .music-player-button{width:38px;height:38px;min-height:38px}.music-player-simple .music-player-button{font-size:12px}}
 </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -26750,15 +26767,15 @@ document.addEventListener('click',e=>{
     Object.assign(FC_TYPES, {
         'music-set-work': {
             icon: '🎼', label: 'Music — set-work analysis', short: 'Set work',
-            titlePh: 'Set-work title, e.g. Symphony No. 5',
-            textPh: 'The AI can build the analysis here, or write your own notes.',
-            hint: 'A whole-piece overview: composer, context, structure, key, metre, melody, harmony, texture and instrumentation.'
+            titlePh: 'Piece name',
+            textPh: 'Add or generate the musical analysis here.',
+            hint: 'Whole-piece analysis: context, structure, key, metre, melody, harmony, texture and instrumentation.'
         },
         'music-extract': {
             icon: '🎧', label: 'Music — listening extract (MP3)', short: 'Music extract',
-            titlePh: 'Optional question hint, e.g. Name two melodic features',
-            textPh: 'The AI analysis and marking notes will appear here.',
-            hint: 'Upload an MP3, choose the passage, then analyse it to generate several listening questions.'
+            titlePh: 'Listening extract',
+            textPh: 'The AI-generated analysis will appear here.',
+            hint: 'The recording is the prompt. Upload an MP3, choose the passage, and let the AI generate questions for tests.'
         }
     });
     Object.assign(FC_LABELS, {
@@ -26785,18 +26802,33 @@ document.addEventListener('click',e=>{
             return heading + (points ? '<ul>' + points + '</ul>' : '');
         }).join('');
     }
-    function musicPlayerHtml(data, extraClass) {
+    function musicPlayerHtml(data, extraClass, playerMode, playLabel) {
         const path = String(data.audioPath || '');
         if (!path) return '<p class="small muted">No recording attached.</p>';
-        const start = Math.max(0, musicNum(data.startSeconds, 0));
-        const end = Math.max(0, musicNum(data.endSeconds, 0));
-        const timeLabel = Math.floor(start / 60) + ':' + String(Math.floor(start % 60)).padStart(2, '0') +
-            ' – ' + Math.floor(end / 60) + ':' + String(Math.floor(end % 60)).padStart(2, '0');
-        return '<div class="music-audio-wrap ' + (extraClass || '') + '">' +
-            '<audio controls preload="none" data-music-audio-path="' + escape(path) +
-            '" data-music-start="' + start + '" data-music-end="' + end + '"></audio>' +
-            '<span class="music-audio-time">Selected passage: ' + timeLabel + '</span></div>';
+        const mode = playerMode || 'simple';
+        const start = mode === 'editor' ? 0 : Math.max(0, musicNum(data.startSeconds, 0));
+        const end = mode === 'editor' ? 0 : Math.max(0, musicNum(data.endSeconds, 0));
+        const duration = Math.max(0, musicNum(data.durationSeconds, end));
+        const label = playLabel || (mode === 'editor' ? 'Play recording' :
+            (data.musicKind === 'set-work' ? 'Play recording' : 'Play extract'));
+        return '<div class="music-player ' + escape(extraClass || '') + ' music-player-' + mode + '" ' +
+            'data-music-player data-music-mode="' + mode + '" data-music-audio-path="' + escape(path) + '" ' +
+            'data-music-audio-start="' + start + '" data-music-audio-end="' + end + '" ' +
+            'data-music-audio-duration="' + duration + '">' +
+            '<button type="button" class="music-player-button" data-action="music-audio-toggle" ' +
+            'aria-label="' + escape(label) + '" data-music-play-label="' + escape(label) + '">' +
+            (mode === 'editor' ? '<span class="music-player-icon">▶</span>' : '▶ ' + escape(label)) +
+            '</button>' +
+            (mode === 'editor'
+                ? '<div class="music-player-timeline">' +
+                    '<input type="range" min="0" max="' + duration + '" step="0.1" value="0" data-music-seek aria-label="Seek through recording">' +
+                    '<div class="music-player-times"><span data-music-current>0:00</span><span data-music-duration>' +
+                    (duration ? Math.floor(duration / 60) + ':' + String(Math.floor(duration % 60)).padStart(2, '0') : '--:--') +
+                    '</span></div></div>'
+                : '') +
+            '</div>';
     }
+
     function musicBuildBack(data, includePlayer) {
         const sections = musicSectionsHtml(data.analysis || data.sections || []);
         const answers = Array.isArray(data.acceptedAnswers) ? data.acceptedAnswers : [];
@@ -26808,13 +26840,15 @@ document.addEventListener('click',e=>{
             ? '<div class="music-caveats"><strong>Check these details</strong><ul>' +
                 data.uncertainties.map(item => '<li>' + escape(item) + '</li>').join('') + '</ul></div>'
             : '';
-        const meta = [data.composer, data.period].filter(Boolean).map(escape).join(' · ');
-        return (includePlayer && data.audioPath ? musicPlayerHtml(data, 'music-back-player') : '') +
+        const meta = data.musicKind === 'set-work' ? '' :
+            [data.composer, data.period].filter(Boolean).map(escape).join(' · ');
+        const label = data.musicKind === 'set-work' ? 'Play recording' : 'Play extract';
+        return (includePlayer && data.audioPath ? musicPlayerHtml(data, 'music-back-player', 'simple', label) : '') +
             (meta ? '<p class="music-meta">' + meta + '</p>' : '') +
             sections + answerHtml + caveats;
     }
 
-    const originalBuildCard = fcBuildCard;
+        const originalBuildCard = fcBuildCard;
     fcBuildCard = function(row) {
         if (row && row.type === 'music-set-work') {
             const title = String(row.front || '').trim();
@@ -26822,12 +26856,14 @@ document.addEventListener('click',e=>{
             const sections = fcNormInfoSections(row.musicSections || fcParseInfo(row.text || ''));
             if (!sections.length) return { error: 'needs an analysis — use Generate analysis or add some notes' };
             const composer = String(row.musicComposer || '').trim();
-            const sourceNotes = String(row.musicSourceNotes || '').trim();
             const caveats = Array.isArray(row.musicCaveats) ? row.musicCaveats : [];
             const prompt = 'Give a musical overview of ' + title + (composer ? ' by ' + composer : '') +
                 ', including the key facts and musical features.';
             const data = {
-                pieceTitle: title, composer, sections, sourceNotes, uncertainties: caveats,
+                pieceTitle: title, composer, sections, uncertainties: caveats,
+                audioPath: String(row.audioPath || ''),
+                audioName: String(row.audioName || ''),
+                durationSeconds: musicNum(row.musicDurationSeconds, 0),
                 musicKind: 'set-work'
             };
             return { card: {
@@ -26836,7 +26872,10 @@ document.addEventListener('click',e=>{
             } };
         }
         if (row && row.type === 'music-extract') {
-            const question = String(row.front || (row.musicQuestion && row.musicQuestion.question) || '').trim();
+            const firstGeneratedQuestion = Array.isArray(row.musicQuestions) ? row.musicQuestions[0] : null;
+            const question = String((row.musicQuestion && row.musicQuestion.question) ||
+                (firstGeneratedQuestion && firstGeneratedQuestion.question) || row.front ||
+                'Describe two musical features heard in this extract.').trim();
             if (!row.audioPath) return { error: 'needs an MP3 recording — upload one first' };
             const analysis = fcNormInfoSections(row.musicAnalysis || row.musicSections || fcParseInfo(row.text || ''));
             if (!analysis.length) return { error: 'needs an extract analysis — analyse the audio first' };
@@ -26846,7 +26885,6 @@ document.addEventListener('click',e=>{
             const start = Math.max(0, musicNum(row.musicStartSeconds, 0));
             const end = Math.max(0, musicNum(row.musicEndSeconds, row.musicDurationSeconds || 0));
             if (end > 0 && end <= start) return { error: 'needs an end time after the start time' };
-            if (!question) return { error: 'needs a question for the extract' };
             const data = {
                 audioPath: String(row.audioPath),
                 audioName: String(row.audioName || ''),
@@ -26881,6 +26919,9 @@ document.addEventListener('click',e=>{
             row.musicSourceNotes = data.sourceNotes || '';
             row.musicCaveats = data.uncertainties || [];
             row.musicSections = data.sections || [];
+            row.audioPath = data.audioPath || '';
+            row.audioName = data.audioName || '';
+            row.musicDurationSeconds = musicNum(data.durationSeconds, 0);
         } else {
             row.musicPieceTitle = data.pieceTitle || '';
             row.musicComposer = data.composer || '';
@@ -26907,7 +26948,7 @@ document.addEventListener('click',e=>{
             return '<div class="music-card-back">' +
                 '<p class="music-piece-title">' + escape(card.data.pieceTitle || '') + '</p>' +
                 (card.data.composer ? '<p class="music-meta">Composer: ' + escape(card.data.composer) + '</p>' : '') +
-                musicBuildBack(card.data, false) + '</div>';
+                musicBuildBack(card.data, true) + '</div>';
         }
         if (card && card.type === 'music-extract' && card.data) {
             return '<div class="music-card-back">' +
@@ -26921,24 +26962,33 @@ document.addEventListener('click',e=>{
     fcFacesHtml = function(card, flipped) {
         let html = originalFacesHtml.apply(this, arguments);
         if (card && card.type === 'music-extract' && card.data) {
-            const player = musicPlayerHtml(card.data, 'music-front-player');
+            const player = musicPlayerHtml(card.data, 'music-front-player', 'simple', 'Play extract');
             html = html.replace(/(<div class="fc-face front">[\s\S]*?<span class="fc-label">[\s\S]*?<\/span>)/, '$1' + player);
         }
         return html;
     };
 
     function musicSetWorkEditor(row, index) {
+        const path = String(row.audioPath || '');
+        const preview = path ? musicPlayerHtml({
+            audioPath: path, durationSeconds: musicNum(row.musicDurationSeconds, 0),
+            musicKind: 'set-work'
+        }, 'music-edit-player', 'editor', 'Play full recording') :
+            '<p class="small muted">No full-piece recording attached. MP3 upload is optional.</p>';
         return '<div class="music-editor music-set-editor">' +
             '<label>Composer</label><input type="text" data-music-field="composer" data-index="' + index +
             '" placeholder="Composer" value="' + escape(row.musicComposer || '') + '">' +
-            '<label>Reference notes / source extracts (optional)</label>' +
-            '<textarea data-music-field="sourceNotes" data-index="' + index +
-            '" placeholder="Paste reliable notes or details from your set-work sources here…">' +
-            escape(row.musicSourceNotes || '') + '</textarea>' +
+            '<input type="file" class="music-file-input" accept=".mp3,audio/mpeg" data-music-upload data-index="' +
+            index + '">' +
+            '<div class="row music-upload-row"><button type="button" class="button" data-action="music-pick-audio" data-index="' +
+            index + '" ' + (row.musicUploadBusy ? 'disabled' : '') + '>🎵 ' +
+            (path ? 'Replace MP3' : 'Attach full-piece MP3') + '</button><span class="small">' +
+            escape(row.audioName || (path ? 'MP3 uploaded' : 'Optional · max 25 MB')) + '</span></div>' +
+            preview +
             '<button type="button" class="button music-generate-button" data-action="music-generate-set" data-index="' +
             index + '" ' + (row.musicGenerating ? 'disabled' : '') + '>' +
-            (row.musicGenerating ? 'Generating analysis…' : '✨ Generate set-work analysis') + '</button>' +
-            '<p class="small">The analysis will appear in the text box above. Check exact facts such as key and time signature against your course sources.</p>' +
+            (row.musicGenerating ? 'Generating analysis…' : '✨ Generate analysis') + '</button>' +
+            '<p class="small">Write or generate the analysis in the field below.</p>' +
             '</div>';
     }
 
@@ -26947,22 +26997,17 @@ document.addEventListener('click',e=>{
         const start = musicNum(row.musicStartSeconds, 0);
         const end = musicNum(row.musicEndSeconds, row.musicDurationSeconds || 0);
         const preview = path ? musicPlayerHtml({
-            audioPath: path, startSeconds: start, endSeconds: end
-        }, 'music-edit-player') : '<p class="small muted">No MP3 uploaded yet.</p>';
+            audioPath: path, startSeconds: start, endSeconds: end,
+            durationSeconds: musicNum(row.musicDurationSeconds, end)
+        }, 'music-edit-player', 'editor', 'Play recording') :
+            '<p class="small muted">No MP3 uploaded yet.</p>';
         const questionCount = Array.isArray(row.musicQuestions) ? row.musicQuestions.length : 0;
-        const status = row.musicAnalyseBusy ? 'Analysing audio and writing questions…' :
-            (questionCount ? 'Generated ' + questionCount + ' listening question' + (questionCount === 1 ? '' : 's') + '.' :
+        const status = row.musicAnalyseBusy ? 'Analysing the audio and generating listening questions…' :
+            (questionCount ? 'Analysis ready. ' + questionCount + ' AI-generated questions will be used in tests.' :
                 'Upload a recording, choose the time range, then analyse it.');
-        const questionsEditor = questionCount
-            ? '<div class="music-generated-questions"><strong>Generated listening questions</strong>' +
-                row.musicQuestions.map((question, qIndex) =>
-                    '<label>Question ' + (qIndex + 1) + '</label><input type="text" data-music-question-index="' +
-                    index + '" data-question-index="' + qIndex + '" value="' + escape(question.question || '') + '">'
-                ).join('') + '<p class="small">Each question becomes its own card, sharing this extract and its analysis.</p></div>'
-            : '';
         return '<div class="music-editor music-extract-editor">' +
-            '<label>Piece / recording title (optional)</label><input type="text" data-music-field="pieceTitle" data-index="' +
-            index + '" value="' + escape(row.musicPieceTitle || '') + '" placeholder="Piece title">' +
+            '<label>Piece name (optional)</label><input type="text" data-music-field="pieceTitle" data-index="' +
+            index + '" value="' + escape(row.musicPieceTitle || '') + '" placeholder="Piece name">' +
             '<label>Composer (optional)</label><input type="text" data-music-field="composer" data-index="' +
             index + '" value="' + escape(row.musicComposer || '') + '" placeholder="Composer">' +
             '<input type="file" class="music-file-input" accept=".mp3,audio/mpeg" data-music-upload data-index="' +
@@ -26980,18 +27025,11 @@ document.addEventListener('click',e=>{
             '<div class="row music-crop-buttons"><button type="button" class="button ghost" data-action="music-use-start" data-index="' +
             index + '">Set start to playhead</button><button type="button" class="button ghost" data-action="music-use-end" data-index="' +
             index + '">Set end to playhead</button></div>' +
-            '<label>Extra context / source notes (optional)</label><textarea data-music-field="sourceNotes" data-index="' +
-            index + '" placeholder="Anything useful about this piece or the section…">' +
-            escape(row.musicSourceNotes || '') + '</textarea>' +
             '<button type="button" class="button primary music-generate-button" data-action="music-analyse-extract" data-index="' +
             index + '" ' + (!path || row.musicAnalyseBusy || row.musicUploadBusy ? 'disabled' : '') + '>' +
-            (row.musicAnalyseBusy ? 'Analysing…' : '🤖 Analyse extract & generate questions') + '</button>' +
-            '<p class="small">' + escape(status) + '</p>' +
-            questionsEditor +
-            (row.musicAnalysis && row.musicAnalysis.length
-                ? '<p class="small">Analysis generated. The editor will create one spaced-repetition card per question when you save.</p>'
-                : '') +
-            '<p class="small">🔒 Recordings are stored privately. A deck containing an audio extract is automatically kept private and is not shared to the Community.</p>' +
+            (row.musicAnalyseBusy ? 'Analysing…' : '🤖 Analyse extract & generate test questions') + '</button>' +
+            '<p class="small music-analysis-status">' + escape(status) + '</p>' +
+            '<p class="small">🔒 Recordings are stored privately. Decks with MP3s stay private and are not shared to the Community.</p>' +
             '</div>';
     }
 
@@ -27002,22 +27040,34 @@ document.addEventListener('click',e=>{
         if (!draft || !Array.isArray(draft.cards) || typeof html !== 'string') return html;
         draft.cards.forEach((row, index) => {
             if (!row || !musicIsType(row.type)) return;
+            if (row.type === 'music-extract') {
+                const markerFront = 'data-action="flashcard-manual-front" data-index="' + index + '"';
+                const frontAt = html.indexOf(markerFront);
+                if (frontAt >= 0) {
+                    const frontStart = html.lastIndexOf('<input', frontAt);
+                    const frontEnd = html.indexOf('>', frontAt);
+                    if (frontStart >= 0 && frontEnd > frontStart) {
+                        html = html.slice(0, frontStart) +
+                            '<p class="music-extract-prompt-note">The recording is the prompt. The AI creates the questions used during tests.</p>' +
+                            html.slice(frontEnd + 1);
+                    }
+                }
+            }
             const marker = 'data-action="flashcard-manual-text" data-index="' + index + '"';
             const markerAt = html.indexOf(marker);
             if (markerAt < 0) return;
             const textStart = html.lastIndexOf('<textarea', markerAt);
-            const textEnd = html.indexOf('</textarea>', markerAt);
-            if (textStart < 0 || textEnd < 0) return;
-            const insertAt = textEnd + '</textarea>'.length;
+            if (textStart < 0) return;
             const editor = row.type === 'music-set-work'
                 ? musicSetWorkEditor(row, index)
                 : musicExtractEditor(row, index);
-            html = html.slice(0, insertAt) + editor + html.slice(insertAt);
+            html = html.slice(0, textStart) + editor +
+                '<label class="music-analysis-label">Analysis</label>' + html.slice(textStart);
         });
         return html;
     };
 
-    async function musicGenerateSetWork(index) {
+        async function musicGenerateSetWork(index) {
         const draft = flashcardCreateDraft;
         const row = draft && draft.cards[Number(index)];
         if (!row || row.type !== 'music-set-work') return;
@@ -27035,9 +27085,7 @@ document.addEventListener('click',e=>{
                 '{"sections":[{"heading":"...","points":[{"text":"...","subs":["..."]}]}],"uncertainties":["..."]}.';
             const request = 'Subject: ' + (subj ? subj.name : 'Music') +
                 '\nSet work: ' + title +
-                '\nComposer: ' + String(row.musicComposer || 'Not supplied') +
-                '\nReference notes and sources (treat these as the primary evidence):\n' +
-                String(row.musicSourceNotes || '(No source notes supplied; use established knowledge and flag anything uncertain.)');
+                '\nComposer: ' + String(row.musicComposer || 'Not supplied');
             const result = await aiJsonOnce(system, [{ text: request }], undefined, 'quality');
             const sections = fcNormInfoSections(result.sections);
             if (!sections.length) throw new Error('The AI did not return a usable analysis. Try adding source notes.');
@@ -27056,15 +27104,13 @@ document.addEventListener('click',e=>{
     async function musicUploadAudio(index, file) {
         const draft = flashcardCreateDraft;
         const row = draft && draft.cards[Number(index)];
-        if (!row || row.type !== 'music-extract' || !file) return;
+        if (!row || !musicIsType(row.type) || !file) return;
         if (!currentUser || !currentUser.id) { toast('Sign in before uploading a music recording.'); return; }
         if (!/\.mp3$/i.test(file.name || '') && file.type !== 'audio/mpeg') {
-            toast('Please choose an MP3 file.');
-            return;
+            toast('Please choose an MP3 file.'); return;
         }
         if (file.size > MUSIC_MAX_FILE_BYTES) {
-            toast('That MP3 is too large. The limit is 25 MB.');
-            return;
+            toast('That MP3 is too large. The limit is 25 MB.'); return;
         }
         row.musicUploadBusy = true;
         row.musicUploadError = '';
@@ -27087,12 +27133,13 @@ document.addEventListener('click',e=>{
             probe.addEventListener('loadedmetadata', () => {
                 if (flashcardCreateDraft !== draft || draft.cards[Number(index)] !== row) return;
                 row.musicDurationSeconds = Number.isFinite(probe.duration) ? probe.duration : 0;
-                if (!row.musicEndSeconds && row.musicDurationSeconds) row.musicEndSeconds = row.musicDurationSeconds;
+                row.musicEndSeconds = row.type === 'music-extract' ? row.musicDurationSeconds : 0;
                 renderModal();
             }, { once: true });
             probe.src = previewUrl;
             draft.isPrivate = true;
-            toast('MP3 uploaded. Choose the extract start and end times.');
+            toast(row.type === 'music-set-work' ? 'Full-piece MP3 uploaded.' :
+                'MP3 uploaded. Choose the extract start and end times.');
         } catch (error) {
             row.musicUploadError = error.message || 'Upload failed.';
             toast(row.musicUploadError);
@@ -27102,7 +27149,7 @@ document.addEventListener('click',e=>{
         }
     }
 
-    async function musicAnalyseExtract(index) {
+        async function musicAnalyseExtract(index) {
         const draft = flashcardCreateDraft;
         const row = draft && draft.cards[Number(index)];
         if (!row || row.type !== 'music-extract' || !row.audioPath) return;
@@ -27129,12 +27176,14 @@ document.addEventListener('click',e=>{
                     endSeconds: end,
                     pieceTitle: String(row.musicPieceTitle || ''),
                     composer: String(row.musicComposer || ''),
-                    sourceNotes: String(row.musicSourceNotes || ''),
-                    questionHint: String(row.front || '').trim().slice(0, 300),
                     questionCount: 4
                 }
             });
-            if (error) throw error;
+            if (error) {
+                const detail = data && data.error ? String(data.error) : String(error.message || error);
+                throw new Error('The extract analysis service failed: ' + detail +
+                    '. Check that the music-analysis Supabase function is deployed and its GEMINI_API_KEY secret is set.');
+            }
             if (data && data.error) throw new Error(data.error);
             const analysis = fcNormInfoSections(data && data.analysis);
             const questions = Array.isArray(data && data.questions) ? data.questions.map(question => ({
@@ -27145,11 +27194,7 @@ document.addEventListener('click',e=>{
             })).filter(question => question.question) : [];
             if (!analysis.length) throw new Error('The audio analysis did not contain usable musical features. Try a shorter or clearer extract.');
             if (!questions.length) {
-                questions.push({
-                    question: String(row.front || 'Name two musical features heard in this extract.'),
-                    acceptedAnswers: [],
-                    markingNotes: 'Award credit for accurate features clearly audible in the selected passage.'
-                });
+                throw new Error('The analysis was returned without any test questions. Please try generating it again.');
             }
             row.musicAnalysis = analysis;
             row.musicSections = analysis;
@@ -27158,7 +27203,7 @@ document.addEventListener('click',e=>{
             row.text = fcInfoToText(analysis);
             row.front = questions[0].question;
             draft.isPrivate = true;
-            toast('Extract analysed. ' + questions.length + ' question cards will be created when you save.');
+            toast('Extract analysed. ' + questions.length + ' AI-generated questions will be used in tests.');
         } catch (error) {
             toast(error.message || 'Could not analyse this extract.');
         } finally {
@@ -27186,17 +27231,20 @@ document.addEventListener('click',e=>{
         return output;
     }
 
+    function musicRowsHaveAudio(rows) {
+        return (rows || []).some(row => row && musicIsType(row.type) && !!row.audioPath);
+    }
+    function musicCardsHaveAudio(cards) {
+        return (cards || []).some(card => card && musicIsType(card.type) && card.data && !!card.data.audioPath);
+    }
     const originalAddCards = addFlashcardsToDeck;
     addFlashcardsToDeck = function(subjectId, topic, cards) {
-        const hasExtract = (cards || []).some(card => card && card.type === 'music-extract');
-        if (hasExtract && flashcardCreateDraft) flashcardCreateDraft.isPrivate = true;
-        const existing = hasExtract ? fcFindDeck(subjectId, topic) : null;
+        const hasAudio = musicCardsHaveAudio(cards);
+        if (hasAudio && flashcardCreateDraft) flashcardCreateDraft.isPrivate = true;
+        const existing = hasAudio ? fcFindDeck(subjectId, topic) : null;
         if (existing) existing.isPrivate = true;
         const deck = originalAddCards.apply(this, arguments);
-        if (deck && hasExtract) {
-            deck.isPrivate = true;
-            save();
-        }
+        if (deck && hasAudio) { deck.isPrivate = true; save(); }
         return deck;
     };
 
@@ -27206,7 +27254,7 @@ document.addEventListener('click',e=>{
         if (!draft) return originalManualSave.apply(this, arguments);
         const originalRows = draft.cards;
         const expanded = musicExpandedRows(originalRows);
-        if (expanded.some(row => row && row.type === 'music-extract')) draft.isPrivate = true;
+        if (musicRowsHaveAudio(expanded)) draft.isPrivate = true;
         draft.cards = expanded;
         try { return originalManualSave.apply(this, arguments); }
         finally { if (flashcardCreateDraft === draft) draft.cards = originalRows; }
@@ -27218,13 +27266,13 @@ document.addEventListener('click',e=>{
         if (!draft || draft.mode !== 'deck-edit') return originalDeckSave.apply(this, arguments);
         const deck = flashcardDeck(draft.editing.deckId);
         const expanded = musicExpandedRows(draft.cards);
-        const hasExtract = expanded.some(row => row && row.type === 'music-extract');
-        if (deck && hasExtract) deck.isPrivate = true;
+        const hasAudio = musicRowsHaveAudio(expanded);
+        if (deck && hasAudio) deck.isPrivate = true;
         const originalRows = draft.cards;
         draft.cards = expanded;
         try {
             const result = originalDeckSave.apply(this, arguments);
-            if (deck && hasExtract) { deck.isPrivate = true; save(); }
+            if (deck && hasAudio) { deck.isPrivate = true; save(); }
             return result;
         } finally {
             if (flashcardCreateDraft === draft) draft.cards = originalRows;
@@ -27235,8 +27283,8 @@ document.addEventListener('click',e=>{
     saveEditedFlashcard = function() {
         const draft = flashcardCreateDraft;
         const deckId = draft && draft.editing && draft.editing.deckId;
-        const isExtract = !!(draft && draft.cards && draft.cards[0] && draft.cards[0].type === 'music-extract');
-        const deck = isExtract && deckId ? flashcardDeck(deckId) : null;
+        const hasAudio = !!(draft && musicRowsHaveAudio(draft.cards));
+        const deck = hasAudio && deckId ? flashcardDeck(deckId) : null;
         if (deck) deck.isPrivate = true;
         const result = originalEditSave.apply(this, arguments);
         if (deck) { deck.isPrivate = true; save(); }
@@ -27255,50 +27303,151 @@ document.addEventListener('click',e=>{
         });
     }
 
-    function musicHydrateAudio() {
-        document.querySelectorAll('audio[data-music-audio-path]').forEach(audio => {
-            if (audio.dataset.musicBound !== '1') {
-                audio.dataset.musicBound = '1';
-                audio.addEventListener('click', event => event.stopPropagation());
-                audio.addEventListener('timeupdate', () => {
-                    const start = Math.max(0, musicNum(audio.dataset.musicStart, 0));
-                    const end = Math.max(0, musicNum(audio.dataset.musicEnd, 0));
-                    if (end > start && audio.currentTime >= end) {
-                        audio.pause();
-                        try { audio.currentTime = start; } catch (_) {}
-                    }
-                });
-                audio.addEventListener('play', () => {
-                    const start = Math.max(0, musicNum(audio.dataset.musicStart, 0));
-                    const end = Math.max(0, musicNum(audio.dataset.musicEnd, 0));
-                    if (audio.currentTime < start || (end > start && audio.currentTime >= end)) {
-                        try { audio.currentTime = start; } catch (_) {}
-                    }
-                });
+    // One audio element lives outside rendered cards/editors, so rerenders do not interrupt it.
+    const musicPlaybackAudio = new Audio();
+    musicPlaybackAudio.preload = 'metadata';
+    let musicPlaybackPath = '';
+    let musicPlaybackStart = 0;
+    let musicPlaybackEnd = 0;
+    let musicPlaybackLoadPath = '';
+    let musicPlaybackLoadPromise = null;
+    let musicPlaybackLoadToken = 0;
+    function musicFormatTime(value) {
+        const seconds = Math.max(0, Number(value) || 0);
+        return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+    }
+    function musicRefreshPlayers() {
+        document.querySelectorAll('[data-music-player]').forEach(player => {
+            const path = player.dataset.musicAudioPath || '';
+            const mode = player.dataset.musicMode || 'simple';
+            const active = path === musicPlaybackPath && !musicPlaybackAudio.paused &&
+                (musicPlaybackEnd <= musicPlaybackStart || musicPlaybackAudio.currentTime < musicPlaybackEnd);
+            const button = player.querySelector('[data-action="music-audio-toggle"]');
+            if (button) {
+                if (mode === 'editor') {
+                    const icon = button.querySelector('.music-player-icon');
+                    if (icon) icon.textContent = active ? 'Ⅱ' : '▶';
+                } else button.textContent = active ? 'Ⅱ Pause' : '▶ ' + (button.dataset.musicPlayLabel || 'Play extract');
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
             }
-            const path = audio.dataset.musicAudioPath;
-            if (!path || audio.dataset.musicLoadedPath === path) return;
-            audio.dataset.musicLoadedPath = path;
-            const preview = musicPreviewUrls.get(path);
-            const sourcePromise = preview ? Promise.resolve(preview) : musicAudioUrl(path);
-            sourcePromise.then(url => {
-                if (!audio.isConnected || audio.dataset.musicAudioPath !== path) return;
-                audio.src = url;
-                audio.load();
-            }).catch(error => {
-                console.warn('Music recording could not be loaded:', error);
-                audio.dataset.musicLoadedPath = '';
-            });
+            if (mode === 'editor') {
+                const slider = player.querySelector('[data-music-seek]');
+                const durationNode = player.querySelector('[data-music-duration]');
+                const currentNode = player.querySelector('[data-music-current]');
+                const duration = path === musicPlaybackPath && Number.isFinite(musicPlaybackAudio.duration)
+                    ? musicPlaybackAudio.duration : musicNum(player.dataset.musicAudioDuration, 0);
+                if (slider) {
+                    slider.max = String(duration || 0);
+                    slider.value = String(path === musicPlaybackPath
+                        ? Math.min(duration || Infinity, musicPlaybackAudio.currentTime || 0) : 0);
+                }
+                if (durationNode) durationNode.textContent = duration ? musicFormatTime(duration) : '--:--';
+                if (currentNode) currentNode.textContent = path === musicPlaybackPath
+                    ? musicFormatTime(musicPlaybackAudio.currentTime) : '0:00';
+            }
         });
     }
-
+    async function musicEnsureAudio(path) {
+        if (!path) throw new Error('No MP3 is attached to this card.');
+        if (path === musicPlaybackPath && musicPlaybackAudio.src && !musicPlaybackAudio.error && musicPlaybackAudio.readyState >= 1) return true;
+        if (musicPlaybackLoadPath === path && musicPlaybackLoadPromise) return musicPlaybackLoadPromise;
+        const token = ++musicPlaybackLoadToken;
+        musicPlaybackLoadPath = path;
+        musicPlaybackLoadPromise = (async () => {
+            const preview = musicPreviewUrls.get(path);
+            const url = preview || await musicAudioUrl(path);
+            if (token !== musicPlaybackLoadToken) return false;
+            musicPlaybackAudio.pause();
+            musicPlaybackAudio.src = url;
+            musicPlaybackPath = path;
+            musicPlaybackStart = 0;
+            musicPlaybackEnd = 0;
+            musicPlaybackAudio.load();
+            await new Promise(resolve => {
+                if (musicPlaybackAudio.readyState >= 1) return resolve();
+                const done = () => resolve();
+                musicPlaybackAudio.addEventListener('loadedmetadata', done, { once: true });
+                musicPlaybackAudio.addEventListener('error', done, { once: true });
+            });
+            musicRefreshPlayers();
+            return !musicPlaybackAudio.error;
+        })();
+        try { return await musicPlaybackLoadPromise; }
+        finally {
+            if (token === musicPlaybackLoadToken) {
+                musicPlaybackLoadPath = '';
+                musicPlaybackLoadPromise = null;
+            }
+        }
+    }
+    async function musicTogglePlayer(button) {
+        const player = button && button.closest('[data-music-player]');
+        if (!player) return;
+        const path = player.dataset.musicAudioPath || '';
+        const mode = player.dataset.musicMode || 'simple';
+        const start = mode === 'editor' ? 0 : Math.max(0, musicNum(player.dataset.musicAudioStart, 0));
+        const end = mode === 'editor' ? 0 : Math.max(0, musicNum(player.dataset.musicAudioEnd, 0));
+        try {
+            if (path === musicPlaybackPath && start === musicPlaybackStart && end === musicPlaybackEnd && !musicPlaybackAudio.paused) {
+                musicPlaybackAudio.pause();
+                musicRefreshPlayers();
+                return;
+            }
+            const ready = await musicEnsureAudio(path);
+            if (!ready || path !== musicPlaybackPath) throw new Error('The MP3 could not be loaded. Please try again.');
+            const rangeChanged = start !== musicPlaybackStart || end !== musicPlaybackEnd;
+            musicPlaybackStart = start;
+            musicPlaybackEnd = end;
+            if (rangeChanged || musicPlaybackAudio.ended || (end > start && musicPlaybackAudio.currentTime >= end) ||
+                musicPlaybackAudio.currentTime < start) musicPlaybackAudio.currentTime = start;
+            await musicPlaybackAudio.play();
+            musicRefreshPlayers();
+        } catch (error) { toast(error.message || 'The MP3 could not be played.'); }
+    }
+    async function musicSeekPlayer(player, value) {
+        const path = player && player.dataset.musicAudioPath;
+        if (!path) return;
+        try {
+            const ready = await musicEnsureAudio(path);
+            if (!ready) throw new Error('The recording could not be loaded.');
+            const duration = Number.isFinite(musicPlaybackAudio.duration) ? musicPlaybackAudio.duration : Number(value) || 0;
+            musicPlaybackStart = 0;
+            musicPlaybackEnd = 0;
+            musicPlaybackAudio.currentTime = Math.max(0, Math.min(duration, Number(value) || 0));
+            musicRefreshPlayers();
+        } catch (error) { toast(error.message || 'Could not seek through this recording.'); }
+    }
+    musicPlaybackAudio.addEventListener('timeupdate', () => {
+        if (musicPlaybackEnd > musicPlaybackStart && musicPlaybackAudio.currentTime >= musicPlaybackEnd) {
+            musicPlaybackAudio.pause();
+            try { musicPlaybackAudio.currentTime = musicPlaybackStart; } catch (_) {}
+        }
+        musicRefreshPlayers();
+    });
+    musicPlaybackAudio.addEventListener('play', musicRefreshPlayers);
+    musicPlaybackAudio.addEventListener('pause', musicRefreshPlayers);
+    musicPlaybackAudio.addEventListener('ended', () => {
+        if (musicPlaybackEnd > musicPlaybackStart) {
+            try { musicPlaybackAudio.currentTime = musicPlaybackStart; } catch (_) {}
+        }
+        musicRefreshPlayers();
+    });
+    function musicHydrateAudio() {
+        document.querySelectorAll('[data-music-player]').forEach(player => {
+            const path = player.dataset.musicAudioPath;
+            if (path && musicPlaybackAudio.paused && path !== musicPlaybackPath) {
+                musicEnsureAudio(path).catch(error => console.warn('Music MP3 could not be loaded:', error));
+            }
+        });
+        musicRefreshPlayers();
+    }
     if (typeof MutationObserver === 'function' && document.body) {
         const musicObserver = new MutationObserver(() => musicHydrateAudio());
         musicObserver.observe(document.body, { childList: true, subtree: true });
     }
     musicHydrateAudio();
 
-    async function musicCheckAnswer() {
+        async function musicCheckAnswer() {
         const session = flashcardStudySession;
         const card = fcStructCard();
         if (!session || session.mode !== 'struct-test' || !card || !musicIsType(card.type) || session.aiBusy || session.checked) return;
@@ -27356,7 +27505,8 @@ document.addEventListener('click',e=>{
         const score = musicNum(sess.frac, 0);
         const pill = score >= 0.9 ? '<span class="pill good">Got it</span>' :
             score >= 0.5 ? '<span class="pill neutral">Partly</span>' : '<span class="pill bad">Missed</span>';
-        const audio = card.type === 'music-extract' ? musicPlayerHtml(card.data, 'music-test-player') : '';
+        const audio = card.type === 'music-extract'
+            ? musicPlayerHtml(card.data, 'music-test-player', 'simple', 'Play extract') : '';
         const pieceMeta = [card.data.pieceTitle, card.data.composer].filter(Boolean).map(escape).join(' · ');
         const answer = escape((sess.answers && sess.answers.music) || '');
         const model = musicBuildBack(card.data, card.type === 'music-extract');
@@ -27413,6 +27563,11 @@ document.addEventListener('click',e=>{
     document.addEventListener('input', event => {
         const target = event.target;
         if (!target || !target.dataset) return;
+        if (target.matches && target.matches('[data-music-seek]')) {
+            const player = target.closest('[data-music-player]');
+            if (player) musicSeekPlayer(player, target.value);
+            return;
+        }
         const index = Number(target.dataset.index ?? target.dataset.musicQuestionIndex);
         const draft = flashcardCreateDraft;
         const row = draft && draft.cards && draft.cards[index];
@@ -27444,7 +27599,7 @@ document.addEventListener('click',e=>{
         if (!target || !target.dataset) return;
         if (target.dataset.action === 'fc-draft-private' && !target.checked) {
             const draft = flashcardCreateDraft;
-            if (draft && (draft.cards || []).some(row => row && row.type === 'music-extract')) {
+            if (draft && musicRowsHaveAudio(draft.cards)) {
                 target.checked = true;
                 draft.isPrivate = true;
                 event.stopImmediatePropagation();
@@ -27490,7 +27645,9 @@ document.addEventListener('click',e=>{
         event.stopImmediatePropagation();
         const index = button.dataset.index;
         const row = flashcardCreateDraft && flashcardCreateDraft.cards && flashcardCreateDraft.cards[Number(index)];
-        if (action === 'music-pick-audio') {
+        if (action === 'music-audio-toggle') {
+            musicTogglePlayer(button);
+        } else if (action === 'music-pick-audio') {
             const input = document.querySelector('input[data-music-upload][data-index="' + Number(index) + '"]');
             if (input) input.click();
         } else if (action === 'music-generate-set') {
@@ -27498,10 +27655,10 @@ document.addEventListener('click',e=>{
         } else if (action === 'music-analyse-extract') {
             musicAnalyseExtract(index);
         } else if (action === 'music-use-start' || action === 'music-use-end') {
-            const editor = button.closest('.music-extract-editor');
-            const audio = editor && editor.querySelector('audio');
-            if (!row || !audio) { toast('Play the uploaded recording first.'); return; }
-            const value = Math.max(0, musicNum(audio.currentTime, 0));
+            if (!row || musicPlaybackPath !== row.audioPath || !Number.isFinite(musicPlaybackAudio.currentTime)) {
+                toast('Play or seek through the uploaded recording first.'); return;
+            }
+            const value = Math.max(0, musicNum(musicPlaybackAudio.currentTime, 0));
             if (action === 'music-use-start') row.musicStartSeconds = value;
             else row.musicEndSeconds = value;
             renderModal();
