@@ -70,6 +70,9 @@ async function injectCurriculumFeatures(response) {
     js = js.replace(/shared(?: Supabase)? cache/gi, 'your account cache');
     js += '\n/* Music flashcards extension */\n' + musicJs;
     let updated = html;
+    // Private MP3s are served from this project's Supabase Storage origin.
+    // CSP otherwise inherits default-src 'self' and blocks the audio element.
+    updated = updated.replace(/(img-src[^;]*;)/, "$1\\n        media-src 'self' blob: https://rlwfxvnwekkyfslxltus.supabase.co;");
     if (updated.includes('</head>')) updated = updated.replace('</head>', '<style id="simple-study-course-spec-style">' + css + '</style><style id="simple-study-music-style">' + musicCss + '</style></head>');
     const markers = ['\n            render();\n            handleSpotifyCallback();', '\n            render();\n            examArchiveLoadManifest();', '\n            render();'];
     let at = -1;
