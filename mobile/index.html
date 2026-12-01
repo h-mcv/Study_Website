@@ -10465,7 +10465,12 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             // exist only in the other copy. Per-deck stamps and deletion tombstones make merges
             // deterministic across the main and mobile apps (which share the same study_state row).
             let lastFlashcardDeckSigs = new Map((state.flashcardDecks || []).map(d => [d.id, fcDeckSyncSignature(d)]));
-            function fcDeckSyncSignature(deck) { const copy = { ...deck }; delete copy._syncUpdatedAt; return JSON.stringify(copy); }
+            function fcDeckSyncSignature(deck) {
+                const copy = { ...deck }; delete copy._syncUpdatedAt;
+                // A placeholder [] inserted for an incomplete deck is not a real card deletion.
+                if (copy._flashcardCardsMissing) { delete copy.cards; delete copy._flashcardCardsMissing; }
+                return JSON.stringify(copy);
+            }
             function fcResetDeckSyncTracker() { lastFlashcardDeckSigs = new Map((state.flashcardDecks || []).map(d => [d.id, fcDeckSyncSignature(d)])); }
             function fcTrackDeckChanges() {
                 const now = Date.now(), tombstones = state.flashcardDeckTombstones || (state.flashcardDeckTombstones = {}), next = new Map();
@@ -10484,7 +10489,31 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const decks = new Map((base.flashcardDecks || []).map(d => [d.id, d]));
                 (other.flashcardDecks || []).forEach(deck => {
                     const existing = decks.get(deck.id), incomingStamp = Number(deck._syncUpdatedAt) || 0, existingStamp = Number(existing && existing._syncUpdatedAt) || 0;
-                    if (!existing || incomingStamp > existingStamp || (preferOtherOnTie && incomingStamp === existingStamp)) decks.set(deck.id, deck);
+                    const incomingWins = !existing || incomingStamp > existingStamp || (preferOtherOnTie && incomingStamp === existingStamp);
+                    const alternate = incomingWins ? existing : deck;
+                    if (incomingWins) decks.set(deck.id, deck);
+                    const selected = decks.get(deck.id);
+                    // Never let an incomplete/newer copy replace an available card array from the other device.
+                    if (selected && selected._flashcardCardsMissing) {
+                        let recoveredCards = alternate && !alternate._flashcardCardsMissing && Array.isArray(alternate.cards) && alternate.cards.length ? alternate.cards : null;
+                        if (!recoveredCards) {
+                            const raw = selected._flashcardCardsRaw;
+                            if (Array.isArray(raw) && raw.length) recoveredCards = raw;
+                            else if (raw && Array.isArray(raw.cards) && raw.cards.length) recoveredCards = raw.cards;
+                            else if (typeof raw === 'string') {
+                                try {
+                                    const parsed = JSON.parse(raw);
+                                    if (Array.isArray(parsed) && parsed.length) recoveredCards = parsed;
+                                    else if (parsed && Array.isArray(parsed.cards) && parsed.cards.length) recoveredCards = parsed.cards;
+                                } catch (e) {}
+                            }
+                        }
+                        if (recoveredCards) {
+                            selected.cards = recoveredCards;
+                            delete selected._flashcardCardsMissing;
+                            delete selected._flashcardCardsRaw;
+                        }
+                    }
                 });
                 const kept = Array.from(decks.values()).filter(deck => !Number(tombstones[deck.id]) || Number(tombstones[deck.id]) < (Number(deck._syncUpdatedAt) || 0));
                 return { ...base, flashcardDecks: kept, flashcardDeckTombstones: tombstones };
@@ -10794,9 +10823,23 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                         (e.studyKind === 'self' || e.studyKind === 'supervised')) return e;
                     return { ...e, studyKind: e.skippable === false ? 'supervised' : 'self' }; });
                 // Repair malformed collection containers without replacing valid deck/card content or IDs.
+                const previouslyPublishedDeckIds = new Set(saved.settings && Array.isArray(saved.settings.communityPublishedIds) ? saved.settings.communityPublishedIds : []);
                 const flashcardDecks = (Array.isArray(saved.flashcardDecks) ? saved.flashcardDecks : [])
                     .filter(d => d && typeof d === 'object' && !Array.isArray(d))
-                    .map(d => { if (!Array.isArray(d.cards)) d.cards = []; return d; });
+                    .map(d => {
+                        if (!Array.isArray(d.cards)) {
+                            if (!d._flashcardCardsMissing && Object.prototype.hasOwnProperty.call(d, 'cards')) d._flashcardCardsRaw = d.cards;
+                            d._flashcardCardsMissing = true;
+                            d.cards = [];
+                        } else if (!d.cards.length && (d.communitySig || previouslyPublishedDeckIds.has(d.id))) {
+                            // Keep a previous Community copy intact until this apparently emptied deck is checked.
+                            d._flashcardCardsMissing = true;
+                        } else if (d.cards.length) {
+                            delete d._flashcardCardsMissing;
+                            delete d._flashcardCardsRaw;
+                        }
+                        return d;
+                    });
                 const flashcardFolders = (Array.isArray(saved.flashcardFolders) ? saved.flashcardFolders : [])
                     .filter(f => f && typeof f === 'object' && !Array.isArray(f))
                     .map(f => { if (!Array.isArray(f.deckIds)) f.deckIds = []; return f; });
@@ -17434,7 +17477,16 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
                 if (!Array.isArray(state.flashcardDecks)) state.flashcardDecks = [];
                 state.flashcardDecks = state.flashcardDecks.filter(d => d && typeof d === 'object' && !Array.isArray(d));
                 // Keep valid deck IDs, metadata, cards, and review history; repair only a missing cards array.
-                state.flashcardDecks.forEach(d => { if (!Array.isArray(d.cards)) d.cards = []; });
+                state.flashcardDecks.forEach(d => {
+                    if (!Array.isArray(d.cards)) {
+                        if (!d._flashcardCardsMissing && Object.prototype.hasOwnProperty.call(d, 'cards')) d._flashcardCardsRaw = d.cards;
+                        d._flashcardCardsMissing = true;
+                        d.cards = [];
+                    } else if (d.cards.length) {
+                        delete d._flashcardCardsMissing;
+                        delete d._flashcardCardsRaw;
+                    }
+                });
                 return state.flashcardDecks;
             }
             function flashcardFolderList() {
@@ -18085,7 +18137,7 @@ function renderFlashcardDeckDetail() {
             let flashcardsTab = 'mine', flashcardsInsightDeckId = null, communityRows = null, communityLoading = false, communityError = '', communityQuery = '', communitySort = 'new', communityDisabled = false, communityShowMine = false;
             let communityTimer = null, communityBusy = false, communityPreview = null, communitySearchTimer = null, communityTooBigWarned = {};
             function fcHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-            function fcDeckSnapshot(d) { return { cards: d.cards.map(c => Object.assign({ front: c.front, back: c.back }, c.type && c.type !== 'term' && c.data ? { type: c.type, data: c.data } : {}, c.secId ? { secId: c.secId } : {}, c.subId ? { subId: c.subId } : {})), sections: d.sections || [] }; }
+            function fcDeckSnapshot(d) { const cards = Array.isArray(d && d.cards) ? d.cards : []; return { cards: cards.map(c => Object.assign({ front: c.front, back: c.back }, c.type && c.type !== 'term' && c.data ? { type: c.type, data: c.data } : {}, c.secId ? { secId: c.secId } : {}, c.subId ? { subId: c.subId } : {})), sections: d && Array.isArray(d.sections) ? d.sections : [] }; }
             function fcDeckSig(d) { const s = JSON.stringify([d.topic, d.subjectId, fcDeckSnapshot(d)]); return fcHash(s) + ':' + s.length; }
 
 let flashcardReconcileState={busy:false,error:'',result:null};
@@ -18127,6 +18179,7 @@ function fcRecMerge(deck,snapshot,remoteNewer){
   if(src.secId&&idMap[src.secId]){c.secId=idMap[src.secId];if(src.subId&&idMap[src.secId+'|'+src.subId])c.subId=idMap[src.secId+'|'+src.subId]}
   deck.cards.push(c);keys.add(key);fronts.set(fcRecNorm(front),c);
  });
+ if (Array.isArray(deck.cards) && deck.cards.length) { delete deck._flashcardCardsMissing; delete deck._flashcardCardsRaw; }
 }
 async function flashcardReconcileMerge(){
  const r=flashcardReconcileState.result;if(!r||flashcardReconcileState.busy)return;flashcardReconcileState.busy=true;renderModal();
@@ -18180,7 +18233,10 @@ function flashcardReconcileModal(){
             async function communityReconcile() { if (!currentUser || communityDisabled || communityBusy || demoModeActive) return; communityBusy = true; let changed = false, more = false;
                 try { const pub = new Set((state.settings.communityPublishedIds || [])), del = (id) => supabaseClient.from('community_decks').delete().eq('owner_id', currentUser.id).eq('deck_id', id);
                     let budget = 3;
-                    for (const d of state.flashcardDecks) { const want = !d.isPrivate && d.cards.length > 0;
+                    for (const d of state.flashcardDecks) {
+                        // An incomplete deck is not evidence that the owner's Community copy should be deleted.
+                        if (d && d._flashcardCardsMissing) continue;
+                        const want = !d.isPrivate && Array.isArray(d.cards) && d.cards.length > 0;
                         if (want) { const sig = fcDeckSig(d); if (d.communitySig === sig) continue; if (budget <= 0) { more = true; continue; } const snap = fcDeckSnapshot(d);
                             if (JSON.stringify(snap).length > 1400000) { if (!communityTooBigWarned[d.id]) { communityTooBigWarned[d.id] = 1; toast(`"${d.topic}" is too large to share in the Community, so it stays private.`); } continue; }
                             budget--; const s = subject(d.subjectId);
@@ -18284,7 +18340,7 @@ function flashcardReconcileModal(){
                     (Array.isArray(d.cards) && d.cards.some(c => c && typeof c === 'object' && (String(c.front || '').toLowerCase().includes(q) || String(c.back || '').toLowerCase().includes(q)))));
                 const decks = flashcardDeckList().filter(inScope).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 const tile = (d) => { const cards = Array.isArray(d.cards) ? d.cards : [], s = subject(d.subjectId), bank = adaptiveBankRecords([d.id]), due = bank.filter(q => q.dueAt && q.dueAt <= Date.now()).length, score = bank.length ? Math.round(bank.filter(adaptiveIsMastered).length / bank.length * 100) : 0;
-                    return `<button type="button" class="fc-deck" data-action="open-flashcard-deck" data-deck="${d.id}" style="--subject:${s ? s.color : 'var(--primary)'}"><strong>${escape(d.topic || 'Untitled deck')}</strong><span class="meta">${escape(s ? s.name : 'No subject')} · ${cards.length} card${cards.length === 1 ? '' : 's'}</span><span class="fc-deck-foot"><span class="fc-mini"><i style="width:${score}%"></i></span><span class="meta">${score}%${due && cards.length ? ` · ${due} to review` : ''}</span></span></button>`; };
+                    return `<button type="button" class="fc-deck" data-action="open-flashcard-deck" data-deck="${d.id}" style="--subject:${s ? s.color : 'var(--primary)'}"><strong>${escape(d.topic || 'Untitled deck')}</strong><span class="meta">${escape(s ? s.name : 'No subject')} · ${cards.length} card${cards.length === 1 ? '' : 's'}${d._flashcardCardsMissing ? ' · recovery needed' : ''}</span><span class="fc-deck-foot"><span class="fc-mini"><i style="width:${score}%"></i></span><span class="meta">${score}%${due && cards.length ? ` · ${due} to review` : ''}</span></span></button>`; };
                 const subjectsWithDecks = state.subjects.filter(s => s.active !== false && (flashcardDeckList().some(d => d && d.subjectId === s.id) || s.id === filterId));
                 const chips = `<div class="fc-chips"><button type="button" class="fc-chip ${filterId === 'all' ? 'active' : ''}" data-action="fc-filter-subject" data-subject="all">All</button>${subjectsWithDecks.map(s => `<button type="button" class="fc-chip ${filterId === s.id ? 'active' : ''}" data-action="fc-filter-subject" data-subject="${s.id}">${escape(s.name)}</button>`).join('')}</div>`;
                 const allFolders = flashcardFolderList(), grouped = new Set(allFolders.flatMap(f => f.deckIds));
@@ -18306,7 +18362,9 @@ function flashcardReconcileModal(){
           ${ungrouped.length ? `<div class="fc-deck-grid">${ungrouped.map(tile).join('')}</div>` : (decks.length ? '' : `<p class="empty">${q ? 'No decks or cards match that search.' : 'No decks for this subject yet — create one above.'}</p>`)}`;
                 const tabs = `<div class="fc-chips fc-library-tabs" style="margin-bottom:14px"><button type="button" class="fc-chip ${flashcardsTab === 'mine' ? 'active' : ''}" data-action="fc-tab" data-tab="mine">My decks</button><button type="button" class="fc-chip ${flashcardsTab === 'insights' ? 'active' : ''}" data-action="fc-tab" data-tab="insights">📊 Insights</button><button type="button" class="fc-chip ${flashcardsTab === 'community' ? 'active' : ''}" data-action="fc-tab" data-tab="community">🌐 Community</button></div>`;
                 const pageBody = flashcardsTab === 'community' ? renderCommunityBody() : flashcardsTab === 'insights' ? chips + renderFlashcardInsights(filterId) : renderAdaptiveResumeSessions(filterId) + body + renderWordBankShelf(filterId);
-                return `<div class="fc-wrap">${header('<span data-fc-reconcile-heading>Flashcards</span>', 'Create, flip through and test decks for every subject.', tools)}${tabs}${pageBody}</div>`; }
+                const missingCardsDeckCount = state.flashcardDecks.filter(d => d && d._flashcardCardsMissing).length;
+                const recoveryNotice = missingCardsDeckCount ? `<div class="card side-note" style="margin:0 0 14px"><strong>Some flashcard data needs recovery.</strong><p class="small" style="margin:6px 0 0">${missingCardsDeckCount} deck(s) have an incomplete saved card list. Their previous Community copies have been protected. Triple-click the Flashcards heading to scan Community copies, local backups and older cloud snapshots.</p></div>` : '';
+                return `<div class="fc-wrap">${header('<span data-fc-reconcile-heading>Flashcards</span>', 'Create, flip through and test decks for every subject.', tools)}${recoveryNotice}${tabs}${pageBody}</div>`; }
 
 
             // ---- Flashcards: create modal (manual entry, or photo -> AI extraction -> review) --------
