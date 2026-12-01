@@ -29,3 +29,8 @@
 .music-model-answer ul{margin:4px 0 8px 18px}
 .music-card-back .music-audio-wrap{margin-bottom:13px}
 @media(max-width:520px){.music-crop-grid{grid-template-columns:1fr 1fr}.music-crop-buttons .button{flex:1;font-size:12px}}
+
+.music-generated-questions{margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:9px;display:grid;gap:6px}
+.music-generated-questions strong{font-size:13px;margin-bottom:3px}
+.music-generated-questions label{margin-top:5px}
+.music-generated-questions input{width:100%;min-width:0}
