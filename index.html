@@ -23135,12 +23135,32 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                     }
                 },
 
+                delete_flashcard_deck: {
+                    description: "Delete exactly one existing flashcard deck. Only call this when the user explicitly asks to delete a deck and you have identified its exact deckId using read_learning_resources(kind='flashcards'). This removes only that deck, clears its folder references, and records the normal deletion tombstone for sync; it does not replace or alter any other deck. Never guess the deckId or use apply_state_patch to delete a deck.",
+                    parameters: { type: "OBJECT", properties: { deckId: { type: "STRING", description: "The exact id of the one deck to delete, returned by read_learning_resources." } }, required: ["deckId"] },
+                    handler: (args) => {
+                        const deckId = String(args.deckId || "").trim();
+                        if (!deckId) return { error: "A deckId is required. Read the flashcard library first to identify the exact deck." };
+                        const deck = flashcardDeck(deckId);
+                        if (!deck) return { error: "No flashcard deck found with that exact id. Re-read the library; nothing was deleted." };
+                        const deletedDeck = { id: deck.id, topic: String(deck.topic || "Untitled deck"), subjectId: deck.subjectId };
+                        deleteFlashcardDeck(deck.id);
+                        if (flashcardsSelectedDeckId === deck.id) flashcardsSelectedDeckId = null;
+                        render();
+                        toast("Deleted flashcard deck: " + deletedDeck.topic);
+                        return { success: true, deletedDeck };
+                    }
+                },
+
                 apply_state_patch: {
-                    description: "Generic escape hatch: directly set one or more top-level fields of the app's saved data to the exact JSON values given. Only use this for data that isn't covered by the other tools above (for example, a brand-new feature the user describes that doesn't have a dedicated tool yet). Always call read_app_state first so you know the current shape of the data before patching it, and only include the specific top-level keys you actually want to change — anything you include fully replaces the existing value for that key.",
-                    parameters: { type: "OBJECT", properties: { patch: { type: "OBJECT", description: "Map of top-level state keys (e.g. events, tasks, settings, or a new key) to their new values." } }, required: ["patch"] },
+                    description: "Generic escape hatch for top-level app data not covered by dedicated tools. Only patch the specific keys that need to change. Flashcard library collections and review state are protected and must never be replaced through this tool; use the dedicated flashcard tools instead.",
+                    parameters: { type: "OBJECT", properties: { patch: { type: "OBJECT", description: "Map of top-level state keys to their new values. Do not include flashcardDecks, flashcardDeckTombstones, flashcardFolders, or flashcardLearning." } }, required: ["patch"] },
                     handler: (args) => {
                         const patch = args.patch;
                         if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { error: "patch must be a JSON object of top-level keys." };
+                        const protectedKeys = ["flashcardDecks", "flashcardDeckTombstones", "flashcardFolders", "flashcardLearning"];
+                        const attemptedProtectedKeys = Object.keys(patch).filter(k => protectedKeys.includes(k));
+                        if (attemptedProtectedKeys.length) return { error: "Flashcard data is protected from generic replacement (" + attemptedProtectedKeys.join(", ") + "). Use read_learning_resources to identify the exact deck, then use a dedicated flashcard operation. Nothing was changed." };
                         Object.keys(patch).forEach(k => { state[k] = patch[k]; });
                         save(); render();
                         toast("AI updated your app data.");
@@ -23215,7 +23235,7 @@ The [CONFIRM] marker is only for these photo-identification/action-proposal mome
 
 For everything else you can take real action in the app using the tools available to you — adding, editing, or deleting timetable events, tasks, holidays, exams, and settings; finding free time; switching views; and changing which week is shown. Always prefer the specific tool for a job (e.g. add_event) over the generic apply_state_patch escape hatch, which exists only for things the other tools don't cover.
 
-Call read_app_state whenever you need real ids or the actual current schedule before making a change — never guess an id or assume what's already on the timetable. It intentionally returns only summaries for large learning libraries. If the user asks about actual flashcards, vocabulary, verbs, synonyms, or essay-marking records, use read_learning_resources to fetch only the relevant subject/deck and request additional pages with offset only when needed. Never try to load every deck or every word-bank entry at once. When a request is ambiguous about timing, use find_free_slot or find_replacement_options rather than guessing a time that might clash. After taking action, briefly confirm in plain, friendly language what you did — you don't need to narrate which tool you called.
+Call read_app_state whenever you need real ids or the actual current schedule before making a change — never guess an id or assume what's already on the timetable. It intentionally returns only summaries for large learning libraries. If the user asks about actual flashcards, vocabulary, verbs, synonyms, or essay-marking records, use read_learning_resources to fetch only the relevant subject/deck and request additional pages with offset only when needed. To delete a flashcard deck, identify its exact deckId with read_learning_resources(kind='flashcards') and call delete_flashcard_deck for only that id. Never use apply_state_patch to modify flashcardDecks, flashcardDeckTombstones, flashcardFolders, or flashcardLearning. Never try to load every deck or every word-bank entry at once. When a request is ambiguous about timing, use find_free_slot or find_replacement_options rather than guessing a time that might clash. After taking action, briefly confirm in plain, friendly language what you did — you don't need to narrate which tool you called.
 
 If the user asks about how to study or study methods generally, answer from your own knowledge, briefly and adapted to their actual question — the app's Study page plans the specifics automatically now, so you don't need to (and there's no embedded personal study guide to draw from any more).`;
 
