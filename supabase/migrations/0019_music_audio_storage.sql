@@ -10,7 +10,10 @@ values (
   26214400,
   array['audio/mpeg']
 )
-on conflict (id) do nothing;
+on conflict (id) do update set
+  public = false,
+  file_size_limit = 26214400,
+  allowed_mime_types = array['audio/mpeg'];
 
 drop policy if exists "read my music flashcard audio" on storage.objects;
 create policy "read my music flashcard audio"
