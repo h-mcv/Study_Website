@@ -23,9 +23,9 @@
         },
         'music-extract': {
             icon: '🎧', label: 'Music — listening extract (MP3)', short: 'Music extract',
-            titlePh: 'Question, e.g. Name two melodic features heard in this extract',
+            titlePh: 'Optional question hint, e.g. Name two melodic features',
             textPh: 'The AI analysis and marking notes will appear here.',
-            hint: 'Upload an MP3, choose the passage, then analyse it to generate listening questions.'
+            hint: 'Upload an MP3, choose the passage, then analyse it to generate several listening questions.'
         }
     });
     Object.assign(FC_LABELS, {
@@ -397,6 +397,7 @@
                     pieceTitle: String(row.musicPieceTitle || ''),
                     composer: String(row.musicComposer || ''),
                     sourceNotes: String(row.musicSourceNotes || ''),
+                    questionHint: String(row.front || '').trim().slice(0, 300),
                     questionCount: 4
                 }
             });
@@ -422,7 +423,7 @@
             row.musicQuestions = questions;
             row.musicCaveats = Array.isArray(data && data.uncertainties) ? data.uncertainties.map(String).filter(Boolean) : [];
             row.text = fcInfoToText(analysis);
-            if (!String(row.front || '').trim()) row.front = questions[0].question;
+            row.front = questions[0].question;
             draft.isPrivate = true;
             toast('Extract analysed. ' + questions.length + ' question cards will be created when you save.');
         } catch (error) {
