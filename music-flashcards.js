@@ -258,6 +258,7 @@
             (row.musicAnalysis && row.musicAnalysis.length
                 ? '<p class="small">Analysis generated. The editor will create one spaced-repetition card per question when you save.</p>'
                 : '') +
+            '<p class="small">🔒 Recordings are stored privately. A deck containing an audio extract is automatically kept private and is not shared to the Community.</p>' +
             '</div>';
     }
 
