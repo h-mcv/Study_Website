@@ -678,7 +678,7 @@
     document.addEventListener('input', event => {
         const target = event.target;
         if (!target || !target.dataset) return;
-        const index = Number(target.dataset.index);
+        const index = Number(target.dataset.index ?? target.dataset.musicQuestionIndex);
         const draft = flashcardCreateDraft;
         const row = draft && draft.cards && draft.cards[index];
         if (target.dataset.action === 'flashcard-manual-text' && row && musicIsType(row.type)) {
@@ -701,6 +701,7 @@
             else if (field === 'start') row.musicStartSeconds = Math.max(0, musicNum(target.value, 0));
             else if (field === 'end') row.musicEndSeconds = Math.max(0, musicNum(target.value, 0));
         }
+        if (row && musicIsType(row.type) && typeof fcScheduleDraftBackup === 'function') fcScheduleDraftBackup();
     }, true);
 
     document.addEventListener('change', async event => {
@@ -738,6 +739,10 @@
                 else if (field === 'start') row.musicStartSeconds = Math.max(0, musicNum(target.value, 0));
                 else if (field === 'end') row.musicEndSeconds = Math.max(0, musicNum(target.value, 0));
             }
+        }
+        if (typeof fcScheduleDraftBackup === 'function') {
+            const row = flashcardCreateDraft && flashcardCreateDraft.cards[Number(target.dataset.index ?? target.dataset.musicQuestionIndex)];
+            if (row && musicIsType(row.type)) fcScheduleDraftBackup();
         }
     }, true);
 
