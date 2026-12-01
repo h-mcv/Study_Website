@@ -220,6 +220,13 @@
         const status = row.musicAnalyseBusy ? 'Analysing audio and writing questions…' :
             (questionCount ? 'Generated ' + questionCount + ' listening question' + (questionCount === 1 ? '' : 's') + '.' :
                 'Upload a recording, choose the time range, then analyse it.');
+        const questionsEditor = questionCount
+            ? '<div class="music-generated-questions"><strong>Generated listening questions</strong>' +
+                row.musicQuestions.map((question, qIndex) =>
+                    '<label>Question ' + (qIndex + 1) + '</label><input type="text" data-music-question-index="' +
+                    index + '" data-question-index="' + qIndex + '" value="' + escape(question.question || '') + '">'
+                ).join('') + '<p class="small">Each question becomes its own card, sharing this extract and its analysis.</p></div>'
+            : '';
         return '<div class="music-editor music-extract-editor">' +
             '<label>Piece / recording title (optional)</label><input type="text" data-music-field="pieceTitle" data-index="' +
             index + '" value="' + escape(row.musicPieceTitle || '') + '" placeholder="Piece title">' +
@@ -247,6 +254,7 @@
             index + '" ' + (!path || row.musicAnalyseBusy || row.musicUploadBusy ? 'disabled' : '') + '>' +
             (row.musicAnalyseBusy ? 'Analysing…' : '🤖 Analyse extract & generate questions') + '</button>' +
             '<p class="small">' + escape(status) + '</p>' +
+            questionsEditor +
             (row.musicAnalysis && row.musicAnalysis.length
                 ? '<p class="small">Analysis generated. The editor will create one spaced-repetition card per question when you save.</p>'
                 : '') +
@@ -368,6 +376,12 @@
         let end = Math.max(0, musicNum(row.musicEndSeconds, row.musicDurationSeconds || 0));
         if (!end && row.musicDurationSeconds) end = row.musicDurationSeconds;
         if (!(end > start)) { toast('Set an end time after the start time.'); return; }
+        if (row.musicDurationSeconds && end > row.musicDurationSeconds + 0.25) {
+            toast('The end time is beyond the uploaded recording.'); return;
+        }
+        if (row.musicDurationSeconds && start >= row.musicDurationSeconds) {
+            toast('The start time is beyond the uploaded recording.'); return;
+        }
         if (end - start > 600) { toast('Please choose an extract no longer than 10 minutes.'); return; }
         row.musicStartSeconds = start;
         row.musicEndSeconds = end;
@@ -672,6 +686,13 @@
             row.musicSections = null;
             row.musicAnalysis = null;
         }
+        if (target.dataset.musicQuestionIndex != null && row && Array.isArray(row.musicQuestions)) {
+            const questionIndex = Number(target.dataset.questionIndex);
+            if (row.musicQuestions[questionIndex]) {
+                row.musicQuestions[questionIndex].question = target.value;
+                if (questionIndex === 0) row.front = target.value;
+            }
+        }
         if (target.dataset.musicField && row) {
             const field = target.dataset.musicField;
             if (field === 'composer') row.musicComposer = target.value;
@@ -698,6 +719,14 @@
         if (target.hasAttribute('data-music-upload')) {
             const file = target.files && target.files[0];
             if (file) await musicUploadAudio(target.dataset.index, file);
+        }
+        if (target.dataset.musicQuestionIndex != null && flashcardCreateDraft) {
+            const row = flashcardCreateDraft.cards[Number(target.dataset.musicQuestionIndex)];
+            const questionIndex = Number(target.dataset.questionIndex);
+            if (row && Array.isArray(row.musicQuestions) && row.musicQuestions[questionIndex]) {
+                row.musicQuestions[questionIndex].question = target.value;
+                if (questionIndex === 0) row.front = target.value;
+            }
         }
         if (target.dataset.musicField && flashcardCreateDraft) {
             const row = flashcardCreateDraft.cards[Number(target.dataset.index)];
