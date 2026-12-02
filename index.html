@@ -17744,8 +17744,47 @@ function flashcardReconcileModal(){
  const actions=r.completed
   ?'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Scan again</button>'
   :'<button type="button" class="button ghost" data-action="fc-reconcile-scan">Rescan</button><button type="button" class="button primary" data-action="fc-reconcile-merge">Combine all copies and sync</button>';
- return modalShell('Flashcard repair',intro+stats+sourceLine+warnings,close+actions,true);
+ const restoreBtn='<label class="button ghost" style="cursor:pointer">Restore from backup file…<input type="file" id="fc-restore-file" accept=".json,application/json" hidden></label>';
+ return modalShell('Flashcard repair',intro+stats+sourceLine+warnings,close+restoreBtn+actions,true);
 }
+
+            // Restores flashcards from an older full-state backup/export (.json). Restored decks get a fresh
+            // sync stamp so the newer, emptied copies in the cloud cannot win the merge and wipe them again.
+            function fcRestoreFromBackupText(text) {
+                let parsed;
+                try { parsed = JSON.parse(text); } catch (e) { toast('That file isn\u2019t valid JSON \u2014 nothing was changed.'); return; }
+                const oldDecks = Array.isArray(parsed && parsed.flashcardDecks)
+                    ? parsed.flashcardDecks.filter(d => d && typeof d === 'object' && Array.isArray(d.cards) && d.cards.length) : [];
+                if (!oldDecks.length) { toast('No flashcard decks with cards were found in that file \u2014 nothing was changed.'); return; }
+                flashcardDeckList();
+                const tomb = state.flashcardDeckTombstones || (state.flashcardDeckTombstones = {});
+                const tombed = oldDecks.filter(d => Number(tomb[d.id]) > 0);
+                let restoreTombed = false;
+                if (tombed.length) restoreTombed = confirm('These decks in the backup were deleted later:\n\n' + tombed.map(d => '\u2022 ' + (d.topic || 'Untitled deck')).join('\n') + '\n\nRestore them too? (OK = restore, Cancel = leave them deleted)');
+                const now = Date.now(), skipped = []; let restored = 0, cardTotal = 0;
+                oldDecks.forEach(old => {
+                    if (Number(tomb[old.id]) > 0 && !restoreTombed) { skipped.push(old.topic); return; }
+                    const copy = JSON.parse(JSON.stringify(old));
+                    ['communitySig', '_syncUpdatedAt', '_flashcardCardsMissing', '_flashcardCardsRaw', 'cardCount'].forEach(k => delete copy[k]);
+                    let deck = state.flashcardDecks.find(d => d.id === old.id);
+                    if (!deck) { state.flashcardDecks.push(copy); deck = copy; }
+                    else if (!Array.isArray(deck.cards) || !deck.cards.length) { Object.keys(copy).forEach(k => { deck[k] = copy[k]; }); }
+                    else fcRecMerge(deck, { cards: copy.cards, sections: copy.sections || [] }, false);
+                    ['_flashcardCardsMissing', '_flashcardCardsRaw', 'cardCount'].forEach(k => delete deck[k]);
+                    deck._syncUpdatedAt = now; delete tomb[deck.id]; restored++; cardTotal += (deck.cards || []).length;
+                });
+                save(true); render();
+                toast('Restored ' + restored + ' deck' + (restored === 1 ? '' : 's') + ' (' + cardTotal + ' cards).' + (skipped.length ? ' Left deleted: ' + skipped.join(', ') + '.' : ''));
+            }
+            document.addEventListener('change', e => {
+                if (!e.target || e.target.id !== 'fc-restore-file') return;
+                const file = e.target.files && e.target.files[0]; if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => fcRestoreFromBackupText(String(reader.result || ''));
+                reader.onerror = () => toast('Couldn\u2019t read that file.');
+                reader.readAsText(file);
+                e.target.value = '';
+            });
             let communityOwnDiffs = {};
             function communityCardKey(c) { return JSON.stringify([String(c.front || '').trim().toLowerCase(), String(c.back || '').trim().toLowerCase(), c.type || 'term', c.data || null]); }
             async function communityCompareOwnDecks(rows) {
