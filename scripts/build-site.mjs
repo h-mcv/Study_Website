@@ -98,13 +98,13 @@ if (variant === 'hub') {
   const commonRoutes = [
     '/', '/study-planner', '/tasks', '/study', '/classes', '/flashcards',
     '/tests-and-exams', '/past-papers', '/insights', '/timetable', '/tools',
-    '/games', '/scientific-calculator', '/quadratic-solver', '/translate',
+    '/games', '/maths-helper', '/scientific-calculator', '/quadratic-solver', '/translate',
     '/suvat-calculator', '/statistics-calculator', '/periodic-table',
     '/unit-converter', '/word-counter', '/simultaneous-equation-solver',
     '/trigonometry-solver', '/chemistry-calculator', '/significant-figures-calculator'
   ];
   const lcOnlyRoutes = ['/sparky-closet', '/cao-planner', '/formula-book',
-    '/maths-helper', '/cao-points-calculator', '/leaving-cert-grade-explorer'];
+    '/cao-points-calculator', '/leaving-cert-grade-explorer'];
   const routes = variant === 'lc' ? [...commonRoutes, ...lcOnlyRoutes] : commonRoutes;
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\n');
