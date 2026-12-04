@@ -45,7 +45,7 @@ if (variant === 'hub') {
     : 'StudyJC brings Junior Cycle students a free study planner, timetable, flashcards, spaced-repetition tests, past papers and study tools.';
 
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>' + title + '</title>');
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
   html = html.replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + origin + '/">');
   html = html.replace(/<meta property="og:site_name" content="[^"]*">/i, '<meta property="og:site_name" content="' + brand + '">');
@@ -54,13 +54,13 @@ if (variant === 'hub') {
   html = html.replace(/<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + origin + '/">');
   html = html.replace(/<meta name="twitter:title" content="[^"]*">/i, '<meta name="twitter:title" content="' + title + '">');
   html = html.replace(/<meta name="twitter:description" content="[^"]*">/i, '<meta name="twitter:description" content="' + description + '">');
-  html = html.replace(/<meta name="google-site-verification" content="[^"]*"\\s*\\/?>/i, '');
+  html = html.replace(/<meta name="google-site-verification" content="[^"]*"\s*\/?>/i, '');
   const verification = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
   if (verification) {
-    html = html.replace('</head>', '    <meta name="google-site-verification" content="' + verification.replace(/["&<>]/g, '') + '">\\n</head>');
+    html = html.replace('</head>', '    <meta name="google-site-verification" content="' + verification.replace(/["&<>]/g, '') + '">\n</head>');
   }
 
-  const schemaMatch = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i);
+  const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   if (schemaMatch) {
     const schema = JSON.parse(schemaMatch[1]);
     schema.name = brand;
@@ -69,11 +69,11 @@ if (variant === 'hub') {
     schema.featureList = variant === 'lc'
       ? ['Leaving Certificate study planner and timetable', 'Flashcards and spaced repetition tests', 'Leaving Certificate past papers', 'AI maths helper', 'Formulae and Tables book', 'CAO points calculator and grade explorer', 'Free revision and study tools']
       : ['Junior Cycle study planner and timetable', 'Flashcards and spaced repetition tests', 'Junior Cycle past papers', 'Junior Cycle maths and science support', 'Free revision and study tools'];
-    html = html.replace(schemaMatch[0], '<script type="application/ld+json>\\n' + JSON.stringify(schema, null, 2) + '\\n</script>');
+    html = html.replace(schemaMatch[0], '<script type="application/ld+json">\n' + JSON.stringify(schema, null, 2) + '\n</script>');
   }
 
   html = html.replaceAll('Simple Study', brand);
-  html = html.replace('<head>', '<head>\\n    <script>window.STUDY_SITE_VARIANT = "' + variant + '";</script>');
+  html = html.replace('<head>', '<head>\n    <script>window.STUDY_SITE_VARIANT = "' + variant + '";</script>');
   html = html.replace("let examPaperLevel = null; // 'lc' | 'jc' | null while browsing",
     "let examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc'; // site-specific default");
   html = html.replace("let mathHelperProgramme = 'lc';",
@@ -85,14 +85,14 @@ if (variant === 'hub') {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     manifest.name = brand;
     manifest.short_name = brand;
-    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\\n');
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
   }
   const mobileManifestPath = path.join(out, 'mobile', 'manifest.json');
   if (fs.existsSync(mobileManifestPath)) {
     const manifest = JSON.parse(fs.readFileSync(mobileManifestPath, 'utf8'));
     manifest.name = brand;
     manifest.short_name = variant === 'lc' ? 'StudyLC' : 'StudyJC';
-    fs.writeFileSync(mobileManifestPath, JSON.stringify(manifest, null, 2) + '\\n');
+    fs.writeFileSync(mobileManifestPath, JSON.stringify(manifest, null, 2) + '\n');
   }
 
   const commonRoutes = [
@@ -107,11 +107,11 @@ if (variant === 'hub') {
     '/maths-helper', '/cao-points-calculator', '/leaving-cert-grade-explorer'];
   const routes = variant === 'lc' ? [...commonRoutes, ...lcOnlyRoutes] : commonRoutes;
   const lastmod = new Date().toISOString().slice(0, 10);
-  const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\\n');
+  const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\n');
   fs.writeFileSync(path.join(out, 'sitemap.xml'),
-    '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + urls + '\\n</urlset>\\n');
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
   fs.writeFileSync(path.join(out, 'robots.txt'),
-    'User-agent: *\\nAllow: /\\n\\nSitemap: ' + origin + '/sitemap.xml\\n');
+    'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n');
 }
 
 console.log('Built ' + brand + ' for ' + origin + ' into dist/');
