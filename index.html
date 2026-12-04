@@ -18,7 +18,32 @@
         form-action 'self';
         frame-ancestors 'self';
     ">
-    <title>Simple Study</title>
+    <title>Simple Study | Free Study Planner, Flashcards &amp; Leaving Cert Tools</title>
+    <meta name="description" content="Simple Study is a free study planner for Irish secondary school students, with an online timetable, flashcards, past papers, an AI maths helper and free study tools.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://speedystudy.vercel.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Simple Study">
+    <meta property="og:title" content="Simple Study | Free Study Planner, Flashcards &amp; Leaving Cert Tools">
+    <meta property="og:description" content="A free study planner for Irish secondary school, with flashcards, past papers, an AI maths helper and useful exam tools.">
+    <meta property="og:url" content="https://speedystudy.vercel.app/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Simple Study | Free Study Planner, Flashcards &amp; Leaving Cert Tools">
+    <meta name="twitter:description" content="A free study planner for Irish secondary school, with flashcards, past papers, an AI maths helper and useful exam tools.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Simple Study",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web browser",
+      "url": "https://speedystudy.vercel.app/",
+      "inLanguage": "en-IE",
+      "description": "A study planner and collection of free study tools for Irish secondary school students.",
+      "featureList": ["Study planner and timetable", "Online flashcards and spaced repetition tests", "Leaving Certificate and Junior Cycle past papers", "AI maths helper", "Formula book and scientific calculator", "CAO points calculator", "Quadratic, trigonometry and SUVAT solvers", "Statistics calculator, periodic table and unit converter", "Word counter and translation tool"],
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+    }
+    </script>
     <script>
         window.MathJax = {
             startup: { typeset: false },
@@ -4973,7 +4998,32 @@
 .music-editor textarea[data-action="flashcard-manual-text"]{min-height:150px}
 .music-test-player{margin:12px 0}
 @media(max-width:520px){.music-player-editor{gap:8px;padding:8px}.music-player-editor .music-player-button{width:38px;height:38px;min-height:38px}.music-player-simple .music-player-button{font-size:12px}}
-</style>
+        .public-guest-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            margin: 0 var(--main-px) 16px; padding: 12px 16px;
+            border: 1px solid var(--line); border-radius: 14px; background: var(--primary-soft);
+        }
+        .public-guest-banner strong { display: block; font-size: 13px; }
+        .public-guest-banner span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+        .public-guest-banner .button { flex-shrink: 0; }
+        .landing-tool-directory { margin: 44px 0 20px; padding-top: 28px; border-top: 1px solid var(--line); }
+        .landing-tool-directory > h2 { margin: 0 0 8px; font-size: 25px; }
+        .landing-tool-directory > p { margin: 0 0 18px; color: var(--muted); }
+        .landing-tool-directory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 10px; }
+        .landing-tool-link {
+            display: block; padding: 13px 14px; border: 1px solid var(--line);
+            border-radius: 13px; background: var(--surface); color: var(--text); text-decoration: none;
+            transition: border-color .15s ease, transform .15s ease;
+        }
+        .landing-tool-link:hover { border-color: var(--primary); transform: translateY(-1px); }
+        .landing-tool-link strong { display: block; font-size: 14px; }
+        .landing-tool-link span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+        @media (max-width: 650px) {
+            .public-guest-banner { align-items: stretch; flex-direction: column; }
+            .public-guest-banner .button { width: 100%; }
+            .landing-tool-directory-grid { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+        }
+        </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
     <script>
@@ -5230,10 +5280,93 @@
             // trip is the opposite case: never show landing there, even for a first-time
             // signup, since supabase-js hasn't finished writing the session yet at this
             // exact point in the script and onAuthStateChange (below) takes it from here.
+            // Public, indexable entry points. They open the real app in local guest mode rather
+            // than showing the sign-in/marketing layer first. Keep this catalogue in index.html
+            // so every route and its search metadata stay in one place.
+            const PUBLIC_SEO_ROUTES = Object.freeze({
+                '/study-planner': { path: '/study-planner', view: 'dashboard', title: 'Free Study Planner for Secondary School', description: 'Plan your week, organise homework and build a realistic study routine with Simple Study, a free study planner for Irish secondary school students.' },
+                '/tasks': { path: '/tasks', view: 'tasks', title: 'Homework and Study Task Planner', description: 'Keep homework, assignments and revision tasks organised in one place with the Simple Study task planner.' },
+                '/study': { path: '/study', view: 'study', title: 'Study Planner and Active Study Sessions', description: 'Turn your available time into focused study sessions and keep track of the work you complete.' },
+                '/classes': { path: '/classes', view: 'classes', title: 'Class and Subject Organiser', description: 'Organise school subjects, class topics and learning intentions with Simple Study.' },
+                '/flashcards': { path: '/flashcards', view: 'flashcards', title: 'Free Online Flashcard Maker and Study Tests', description: 'Create flashcards, organise decks and practise with recall tests and spaced repetition. Try Simple Study flashcards online.' },
+                '/tests-and-exams': { path: '/tests-and-exams', view: 'tests-exams', title: 'School Test and Exam Planner', description: 'Keep track of upcoming class tests, mock exams, State exams and coursework deadlines.' },
+                '/past-papers': { path: '/past-papers', view: 'exam-papers', title: 'Leaving Certificate and Junior Cycle Past Papers', description: 'Find and practise Irish State exam past papers online, with a built-in viewer for working through questions.' },
+                '/sparky-closet': { path: '/sparky-closet', view: 'closet', title: 'Sparky Study Rewards and Closet', description: 'Explore the rewards and customisation area inside Simple Study.' },
+                '/cao-planner': { path: '/cao-planner', view: 'cao', title: 'CAO Application and Points Planner', description: 'Track exam results and plan towards your CAO points goals with Simple Study.' },
+                '/insights': { path: '/insights', view: 'insights', title: 'Study Progress and Learning Insights', description: 'Review study habits, progress and subject performance in the Simple Study insights dashboard.' },
+                '/timetable': { path: '/timetable', view: 'timetable', title: 'Online School Timetable Maker', description: 'Build and view a weekly school timetable with classes, activities and study blocks.' },
+                '/tools': { path: '/tools', view: 'tools', title: 'Free Online Study Tools for Students', description: 'Explore free online study tools including a scientific calculator, formula book, maths solvers, unit converter and more.' },
+                '/games': { path: '/games', view: 'games', title: 'Study Break Games', description: 'Play quick games and take a study break inside Simple Study.' },
+                '/formula-book': { path: '/formula-book', view: 'tools', tool: 'formulas', title: 'Leaving Certificate Formulae and Tables Book', description: 'Browse and search the official formulae and tables booklet online with the Simple Study formula book.' },
+                '/maths-helper': { path: '/maths-helper', view: 'tools', tool: 'mathhelper', title: 'AI Maths Helper and Worked Solutions', description: 'Ask a maths tutor questions, enter equations and work through exam-style mathematical solutions.' },
+                '/scientific-calculator': { path: '/scientific-calculator', view: 'tools', tool: 'digitalcalc', title: 'Free Online Scientific Calculator', description: 'Use a free online scientific calculator with familiar school calculator layouts, functions and angle modes.' },
+                '/cao-points-calculator': { path: '/cao-points-calculator', view: 'tools', tool: 'cao', title: 'Free CAO Points Calculator', description: 'Calculate your best six Leaving Certificate subjects and explore grade combinations for a target CAO points total.' },
+                '/quadratic-solver': { path: '/quadratic-solver', view: 'tools', tool: 'quadratic', title: 'Online Quadratic Equation Solver', description: 'Solve quadratic equations in the form ax² + bx + c = 0 and view exact or decimal roots.' },
+                '/translate': { path: '/translate', view: 'tools', tool: 'translate', title: 'Free Online Translation Tool', description: 'Translate text between languages with a simple online translator for schoolwork and study.' },
+                '/suvat-calculator': { path: '/suvat-calculator', view: 'tools', tool: 'suvat', title: 'SUVAT Calculator for Physics', description: 'Solve constant-acceleration motion questions by entering any three of displacement, velocity, acceleration and time.' },
+                '/statistics-calculator': { path: '/statistics-calculator', view: 'tools', tool: 'statistics', title: 'Online Statistics Calculator', description: 'Calculate the mean, median, mode, quartiles and standard deviation from a list of numbers.' },
+                '/periodic-table': { path: '/periodic-table', view: 'tools', tool: 'periodic', title: 'Interactive Periodic Table of Elements', description: 'Search all 118 chemical elements by name, symbol or atomic number in the Simple Study periodic table.' },
+                '/unit-converter': { path: '/unit-converter', view: 'tools', tool: 'units', title: 'Free Online Unit Converter', description: 'Convert common units of length, mass, volume, temperature, time and speed.' },
+                '/word-counter': { path: '/word-counter', view: 'tools', tool: 'wordcount', title: 'Online Word Counter and Readability Checker', description: 'Count words and characters, estimate reading time and check the readability of essays and written answers.' },
+                '/simultaneous-equation-solver': { path: '/simultaneous-equation-solver', view: 'tools', tool: 'simeq', title: 'Simultaneous Equations Solver', description: 'Solve two simultaneous linear equations in x and y, with exact fractions or decimal answers.' },
+                '/trigonometry-solver': { path: '/trigonometry-solver', view: 'tools', tool: 'trig', title: 'Right-Angled Trigonometry Solver', description: 'Solve a right-angled triangle using sides, angles and SOHCAHTOA.' },
+                '/chemistry-calculator': { path: '/chemistry-calculator', view: 'tools', tool: 'chemistry', title: 'Chemistry Calculator for pH and Molarity', description: 'Convert between pH, pOH, hydrogen-ion and hydroxide-ion concentrations, and calculate molarity.' },
+                '/significant-figures-calculator': { path: '/significant-figures-calculator', view: 'tools', tool: 'sigfig', title: 'Significant Figures Calculator', description: 'Round numbers to a chosen number of significant figures and view scientific notation.' },
+                '/leaving-cert-grade-explorer': { path: '/leaving-cert-grade-explorer', view: 'tools', tool: 'grades', title: 'Leaving Certificate Grade Explorer', description: 'Explore Leaving Certificate subject grade distributions and compare results across years.' }
+            });
+            const PUBLIC_VIEW_PATHS = Object.freeze({
+                dashboard: '/study-planner', tasks: '/tasks', study: '/study', classes: '/classes',
+                flashcards: '/flashcards', 'tests-exams': '/tests-and-exams', 'exam-papers': '/past-papers',
+                closet: '/sparky-closet', cao: '/cao-planner', insights: '/insights',
+                timetable: '/timetable', tools: '/tools', games: '/games'
+            });
+            const PUBLIC_TOOL_PATHS = Object.freeze({
+                formulas: '/formula-book', mathhelper: '/maths-helper', digitalcalc: '/scientific-calculator',
+                cao: '/cao-points-calculator', quadratic: '/quadratic-solver', translate: '/translate',
+                suvat: '/suvat-calculator', statistics: '/statistics-calculator', periodic: '/periodic-table',
+                units: '/unit-converter', wordcount: '/word-counter', simeq: '/simultaneous-equation-solver',
+                trig: '/trigonometry-solver', chemistry: '/chemistry-calculator',
+                sigfig: '/significant-figures-calculator', grades: '/leaving-cert-grade-explorer'
+            });
+            function normalizePublicPath(path) {
+                const value = String(path || '/').split('?')[0].toLowerCase();
+                return value.length > 1 ? value.replace(/\/+$/, '') : value;
+            }
+            const initialPublicRoute = PUBLIC_SEO_ROUTES[normalizePublicPath(window.location.pathname)] || null;
+            let activePublicRoute = initialPublicRoute;
+            let publicRouteMode = !!initialPublicRoute;
+            function updatePublicPageMetadata(route) {
+                const title = route ? route.title + ' | Simple Study' : 'Simple Study | Free Study Planner, Flashcards & Leaving Cert Tools';
+                const description = route ? route.description : 'Simple Study is a free study planner for Irish secondary school students, with an online timetable, flashcards, past papers, an AI maths helper and free study tools.';
+                document.title = title;
+                const setMeta = (kind, key, value) => {
+                    let element = document.querySelector('meta[' + kind + '="' + key + '"]');
+                    if (!element) { element = document.createElement('meta'); element.setAttribute(kind, key); document.head.appendChild(element); }
+                    element.setAttribute('content', value);
+                };
+                setMeta('name', 'description', description);
+                setMeta('property', 'og:title', title);
+                setMeta('property', 'og:description', description);
+                setMeta('property', 'og:url', window.location.origin + (route ? route.path : '/'));
+                setMeta('name', 'twitter:title', title);
+                setMeta('name', 'twitter:description', description);
+                let canonical = document.querySelector('link[rel="canonical"]');
+                if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+                canonical.href = window.location.origin + (route ? route.path : '/');
+            }
+            function pushPublicRoute(path) {
+                const route = PUBLIC_SEO_ROUTES[path];
+                if (!route) return;
+                if (window.location.pathname !== path) window.history.pushState({ simpleStudyRoute: path }, '', path);
+                activePublicRoute = route;
+                publicRouteMode = true;
+                updatePublicPageMetadata(route);
+            }
+
             const isRecovery = /type=recovery/.test(window.location.hash);
             const hasOAuthCallback = /access_token=/.test(window.location.hash) && !isRecovery;
             const hasSupabaseSession = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
-            let showLanding = isRecovery || (!hasOAuthCallback && !localStorage.getItem(STORE) && !hasSupabaseSession);
+            let showLanding = isRecovery || (!initialPublicRoute && !hasOAuthCallback && !localStorage.getItem(STORE) && !hasSupabaseSession);
             // True only when a Supabase session token is already cached locally, meaning real cloud data is
             // likely about to arrive asynchronously (onAuthStateChange -> loadCloudState, below) — render()
             // shows a brief loading state instead of the main app while this is true, so the onboarding modal
@@ -9763,7 +9896,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             invalidateFutureStudyPlans(); // regenerate any not-yet-logged study plans fresh on every load, so
             // changes to class topics/tasks/exams (or to the planning logic itself) are always reflected rather
             // than trusting a stale cached plan from an earlier session — see IMPLEMENTATION_NOTES.
-            let view = 'dashboard';
+            let view = initialPublicRoute ? initialPublicRoute.view : 'dashboard';
             let modal = null;
             let selected = null;
             let toastTimer;
@@ -10644,7 +10777,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             let gamesActiveGame = null; // null (tile grid) | a GAMES key, e.g. 'snake'
 
             // ---- Tools page (tile landing, like Classes) ----------------------------------------------
-            let toolsActiveTool = null; // null = tile grid | 'formulas' | 'cao' | 'mathhelper' | 'digitalcalc'
+            let toolsActiveTool = initialPublicRoute && initialPublicRoute.tool ? initialPublicRoute.tool : null; // null = tile grid | 'formulas' | 'cao' | 'mathhelper' | 'digitalcalc'
             let mathHelperProgramme = 'lc';
             let mathHelperSubjectId = 'maths';
             let mathHelperExamLevel = 'higher';
@@ -11554,9 +11687,10 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const focusActive = state.settings.flashcardFocusMode && !!flashcardStudySession && view === 'flashcards';
                 const shellClass = `app-shell sidebar-mode-${mode}${focusActive?' focus-mode':''}`;
                 const sidebarClass = mode === 'collapsed' ? 'sidebar collapsed' : 'sidebar';
+                const guestBanner = publicRouteMode && !currentUser ? `<div class="public-guest-banner"><div><strong>You're using Simple Study as a guest.</strong><span>Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.</span></div><button type="button" class="button primary" data-action="landing-go-auth" data-mode="signup">Sign up free</button></div>` : '';
                 return `<div class="${shellClass}"><aside class="${sidebarClass}"><div class="brand"><span class="brand-mark">${sidebarIcon('star')}</span><span class="brand-label">Simple Study</span></div><nav class="nav">
         ${navButton('dashboard','home','Dashboard')}${navButton('tasks','check-square','Tasks')}${navButton('study','edit','Study')}${navButton('classes','grid','Classes')}${navButton('flashcards','layers','Flashcards')}${navButton('tests-exams','file-text','Tests & Exams')}${navButton('exam-papers','archive','Past Papers')}${navButton('closet','star',"Sparky's Closet")}${state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}${navButton('insights','trending-up','Insights')}${navButton('timetable','calendar','Timetable')}${navButton('tools','tool','Tools')}${navButton('games','gamepad','Games',gameBadgeCount()?`<span class="pill bad" style="margin-left:6px">${gameBadgeCount()}</span>`:'')}${currentUser?navButton('chatrooms','message-circle','Chat',chatBadgeCount()?`<span class="pill bad" style="margin-left:6px">${chatBadgeCount()}</span>`:''):''}
-      </nav><div class="sidebar-footer"><button data-action="open-search" aria-label="Search">${sidebarIcon('search')} <span>Search</span></button><button data-action="open-settings" aria-label="Settings">${sidebarIcon('settings')} <span>Settings</span></button></div></aside><main>${syncBannerHtml()}${tourBannerHtml()}${announcementBannerHtml()}${chatNotifyBannerHtml()}${content}</main></div>`;
+      </nav><div class="sidebar-footer"><button data-action="open-search" aria-label="Search">${sidebarIcon('search')} <span>Search</span></button><button data-action="open-settings" aria-label="Settings">${sidebarIcon('settings')} <span>Settings</span></button></div></aside><main>${guestBanner}${syncBannerHtml()}${tourBannerHtml()}${announcementBannerHtml()}${chatNotifyBannerHtml()}${content}</main></div>`;
             }
 
             // Whether a given announcement id has already been shown/dismissed on this
@@ -14092,7 +14226,7 @@ ${pointsSvg}
             }
 
             function renderTools() { if (!toolsActiveTool) { const tile = (id, icon, title, desc) =>
-                        `<button type="button" class="class-tile" data-action="tools-open" data-tool="${id}" style="--subject:var(--primary)"><strong>${icon} ${title}</strong><span class="small">${desc}</span></button>`;
+                        `<a href="${PUBLIC_TOOL_PATHS[id] || '/tools'}" class="class-tile" data-action="tools-open" data-tool="${id}" style="--subject:var(--primary);display:block;color:inherit;text-decoration:none"><strong>${icon} ${title}</strong><span class="small">${desc}</span></a>`;
                     return appFrame(`<div class="page">${header('Tools','Extra study tools that don\'t fit neatly anywhere else.','')}
         <div class="class-grid">
           ${tile('formulas','📘','Formula Book','The official Formulae & Tables booklet allowed in the exam — searchable and browsable.')}
@@ -21242,6 +21376,33 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                             </div>
                             <div><h2>A full toolbox, built in</h2><p>Formula book, quadratic and motion solvers, statistics, unit conversion, a periodic table, translate and more — no extra apps, no subscriptions.</p></div>
                         </section>
+                        <section class="landing-tool-directory" aria-labelledby="landing-tools-title">
+                            <h2 id="landing-tools-title">Explore the free study tools</h2>
+                            <p>Open an individual tool directly — no account is needed to try the public tools. Create a free account to sync your work and use personalised study features.</p>
+                            <div class="landing-tool-directory-grid">
+                                <a class="landing-tool-link" href="/study-planner"><strong>Study planner</strong><span>Plan your week and organise study time.</span></a>
+                                <a class="landing-tool-link" href="/timetable"><strong>School timetable</strong><span>Build and view your weekly timetable.</span></a>
+                                <a class="landing-tool-link" href="/flashcards"><strong>Flashcard maker</strong><span>Create decks and practise active recall.</span></a>
+                                <a class="landing-tool-link" href="/past-papers"><strong>Leaving Cert and Junior Cycle past papers</strong><span>Browse and practise State exam papers.</span></a>
+                                <a class="landing-tool-link" href="/tests-and-exams"><strong>Test and exam planner</strong><span>Keep track of assessments and deadlines.</span></a>
+                                <a class="landing-tool-link" href="/formula-book"><strong>Formula book</strong><span>Search and browse exam formulae and tables.</span></a>
+                                <a class="landing-tool-link" href="/maths-helper"><strong>AI maths helper</strong><span>Ask questions and work through solutions.</span></a>
+                                <a class="landing-tool-link" href="/scientific-calculator"><strong>Scientific calculator</strong><span>Use a full-featured online calculator.</span></a>
+                                <a class="landing-tool-link" href="/cao-points-calculator"><strong>CAO points calculator</strong><span>Calculate best-six points and target grades.</span></a>
+                                <a class="landing-tool-link" href="/quadratic-solver"><strong>Quadratic solver</strong><span>Find exact or decimal roots.</span></a>
+                                <a class="landing-tool-link" href="/translate"><strong>Translator</strong><span>Translate text between languages.</span></a>
+                                <a class="landing-tool-link" href="/suvat-calculator"><strong>SUVAT calculator</strong><span>Solve constant-acceleration physics questions.</span></a>
+                                <a class="landing-tool-link" href="/statistics-calculator"><strong>Statistics calculator</strong><span>Calculate mean, median, mode and more.</span></a>
+                                <a class="landing-tool-link" href="/periodic-table"><strong>Periodic table</strong><span>Search all 118 chemical elements.</span></a>
+                                <a class="landing-tool-link" href="/unit-converter"><strong>Unit converter</strong><span>Convert length, mass, volume, speed and more.</span></a>
+                                <a class="landing-tool-link" href="/word-counter"><strong>Word counter</strong><span>Check word count, reading time and readability.</span></a>
+                                <a class="landing-tool-link" href="/simultaneous-equation-solver"><strong>Simultaneous equations solver</strong><span>Solve two linear equations together.</span></a>
+                                <a class="landing-tool-link" href="/trigonometry-solver"><strong>Trigonometry solver</strong><span>Solve right-angled triangle questions.</span></a>
+                                <a class="landing-tool-link" href="/chemistry-calculator"><strong>Chemistry calculator</strong><span>Convert pH and pOH or calculate molarity.</span></a>
+                                <a class="landing-tool-link" href="/significant-figures-calculator"><strong>Significant figures calculator</strong><span>Round numbers to a chosen precision.</span></a>
+                                <a class="landing-tool-link" href="/leaving-cert-grade-explorer"><strong>Leaving Cert grade explorer</strong><span>Explore subject grade distributions.</span></a>
+                            </div>
+                        </section>
                         ${statsSection}
                         <section class="landing-cta-band">
                             <h2 style="margin-bottom:14px">Ready to get started?</h2>
@@ -21495,11 +21656,11 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                         try { restoreEl.setSelectionRange(focusedSelStart, focusedSelEnd); } catch (err) {}
                     }
                 }
-                if (view === 'admin') return; if (
-                    !state.settings.onboarded && !modal) openModal('onboarding');
-                else if (state.settings.onboarded && !modal && schoolYearHasEnded()) openModal('year-rollover');
-                else if (state.settings.onboarded && !modal && !state.settings.schoolId && !schoolPromptDismissed) openModal('school-prompt');
-                else if (state.settings.onboarded && !modal && isSophiaMode() && !sophiaWelcomeShown) {
+                if (view === 'admin') return; const publicGuestEntry = publicRouteMode && !currentUser; if (
+                    !publicGuestEntry && !state.settings.onboarded && !modal) openModal('onboarding');
+                else if (!publicGuestEntry && state.settings.onboarded && !modal && schoolYearHasEnded()) openModal('year-rollover');
+                else if (!publicGuestEntry && state.settings.onboarded && !modal && !state.settings.schoolId && !schoolPromptDismissed) openModal('school-prompt');
+                else if (!publicGuestEntry && state.settings.onboarded && !modal && isSophiaMode() && !sophiaWelcomeShown) {
                     sophiaWelcomeShown = true;
                     openModal('sophia-welcome'); }
                 else if (!modal) { const pop = activeAnnouncements.find(x => (x.kind === 'popup' || x.kind === 'action') && !announcementSeen(x.id));
@@ -21507,6 +21668,25 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                 maybeScheduleCabbageScreen();
                 maybeShowSparkyRecall();
                 maybeRunPendingScheduleSync(); }
+
+            window.addEventListener('popstate', () => {
+                const route = PUBLIC_SEO_ROUTES[normalizePublicPath(window.location.pathname)] || null;
+                activePublicRoute = route;
+                publicRouteMode = !!route;
+                updatePublicPageMetadata(route);
+                if (route) {
+                    showLanding = false;
+                    view = route.view;
+                    toolsActiveTool = route.tool || null;
+                } else {
+                    const hasSessionNow = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
+                    showLanding = !isRecovery && !currentUser && !localStorage.getItem(STORE) && !hasSessionNow;
+                    landingScreen = 'marketing';
+                    view = 'dashboard';
+                    toolsActiveTool = null;
+                }
+                render();
+            });
 
             // Shows a small persistent "bring Sparky back" button whenever setup genuinely looks incomplete
             // (no classes or no sleep on the timetable yet — the same check the guided tour itself uses) and no
@@ -24816,10 +24996,10 @@ If the user asks about how to study or study methods generally, answer from your
             });
 
             document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (!b) return;
-                const a = b.dataset.action; if (a === 'landing-go-auth') { landingScreen = 'auth';
+                const a = b.dataset.action; if (a === 'landing-go-auth') { showLanding = true; publicRouteMode = false; landingScreen = 'auth';
                     authMode = b.dataset.mode || 'signup';
                     authError = ''; authNotice = '';
-                    renderLandingLayer();
+                    render();
                     return; } if (a === 'landing-go-marketing') { landingScreen = 'marketing';
                     renderLandingLayer();
                     return; } if (a === 'landing-go-privacy') { landingScreen = 'privacy';
@@ -24896,7 +25076,7 @@ If the user asks about how to study or study methods generally, answer from your
                     return; } if (a === 'picker-time-set') { const h = pickerPopover.querySelector(
                         '.picker-time-hour').value, m = pickerPopover.querySelector('.picker-time-minute').value;
                     commitPicker(`${h}:${m}`);
-                    return; } if (a === 'view') { if (view === 'games' && b.dataset.view !== 'games') unmountCurrentGame();
+                    return; } if (a === 'view') { if (PUBLIC_VIEW_PATHS[b.dataset.view]) pushPublicRoute(PUBLIC_VIEW_PATHS[b.dataset.view]); if (view === 'games' && b.dataset.view !== 'games') unmountCurrentGame();
                     view = b.dataset.view;
                     render(); } else if (a === 'change-week') { state.week = addDays(state.week, Number(b.dataset
                         .direction) * 7);
@@ -25591,8 +25771,8 @@ If the user asks about how to study or study methods generally, answer from your
             // same reasoning as the Word Bank one above.
             document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (!b) return;
                 const a = b.dataset.action;
-                if (a === 'tools-open') { toolsActiveTool = b.dataset.tool; render(); if (toolsActiveTool==='mathhelper' && mathHelperEquationOpen) requestAnimationFrame(mathHelperInitializeEquationField); }
-                else if (a === 'tools-back') { toolsActiveTool = null; mathHelperEquationOpen=false; render(); }
+                if (a === 'tools-open') { e.preventDefault(); pushPublicRoute(PUBLIC_TOOL_PATHS[b.dataset.tool]); toolsActiveTool = b.dataset.tool; render(); if (toolsActiveTool==='mathhelper' && mathHelperEquationOpen) requestAnimationFrame(mathHelperInitializeEquationField); }
+                else if (a === 'tools-back') { pushPublicRoute('/tools'); toolsActiveTool = null; mathHelperEquationOpen=false; render(); }
                 else if (a === 'mh-mode') { mathHelperMode=b.dataset.mode; render(); mathHelperTypeset(); }
                 else if (a === 'mh-eq-open') { mathHelperEquationOpen=true; mathHelperLatexDraft=''; mathHelperEquationTab='structures'; render(); requestAnimationFrame(mathHelperInitializeEquationField); }
                 else if (a === 'mh-eq-close') { const mf=document.getElementById('mh-equation-field'); try{if(mf)mathHelperLatexDraft=mf.getValue('latex');}catch{} mathHelperEquationOpen=false; render(); }
