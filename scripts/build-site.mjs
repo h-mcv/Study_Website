@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
-const variant = String(process.env.SITE_VARIANT || '').trim().toLowerCase();
+const variant = String(process.env.SITE_VARIANT || 'hub').trim().toLowerCase();
 const allowed = new Set(['lc', 'jc', 'hub']);
 
 if (!allowed.has(variant)) {
