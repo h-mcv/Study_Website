@@ -12,15 +12,11 @@ if (!allowed.has(variant)) {
 }
 
 fs.rmSync(out, { recursive: true, force: true });
-fs.cpSync(root, out, {
-  recursive: true,
-  filter(source) {
-    const relative = path.relative(root, source);
-    if (!relative) return true;
-    const first = relative.split(path.sep)[0];
-    return !['.git', '.vercel', 'node_modules', 'dist'].includes(first);
-  }
-});
+fs.mkdirSync(out, { recursive: true });
+for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+  if (['.git', '.vercel', 'node_modules', 'dist'].includes(entry.name)) continue;
+  fs.cpSync(path.join(root, entry.name), path.join(out, entry.name), { recursive: true });
+}
 
 const originByVariant = {
   lc: 'https://studylc.vercel.app',
