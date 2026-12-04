@@ -117,5 +117,7 @@
       "source": "/leaving-cert-grade-explorer",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
 }
