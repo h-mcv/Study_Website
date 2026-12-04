@@ -73,6 +73,23 @@ if (variant === 'hub') {
   }
 
   html = html.replaceAll('Simple Study', brand);
+  const cycleName = variant === 'jc' ? 'Junior Cycle' : 'Leaving Certificate';
+  html = html.replace('Free Study Planner, Flashcards & Leaving Cert Tools',
+    'Free Study Planner, Flashcards & ' + cycleName + ' Tools');
+  html = html.replace('Leaving Certificate and Junior Cycle Past Papers', cycleName + ' Past Papers');
+
+  if (variant === 'jc') {
+    // Keep Leaving-Certificate-only features out of the Junior Cycle experience.
+    html = html.replace(/^\\s*\\$\\{tile\\('(formulas|cao|grades)'[^\\n]*\\}\\n/gm, '');
+    html = html.replace(/^\\s*'\\/formula-book': \\{[^\\n]*\\},\\n/m, '');
+    html = html.replace(/^\\s*'\\/cao-points-calculator': \\{[^\\n]*\\},\\n/m, '');
+    html = html.replace(/^\\s*'\\/leaving-cert-grade-explorer': \\{[^\\n]*\\}\\n/m, '');
+    html = html.replace(/^\\s*formulas: '[^']*',?\\s*/m, '');
+    html = html.replace(/^\\s*cao: '[^']*',?\\s*/m, '');
+    html = html.replace(/^\\s*grades: '[^']*',?\\s*/m, '');
+    html = html.replace("${state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}",
+      "${window.STUDY_SITE_VARIANT !== 'jc' && state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}");
+  }
   html = html.replace('<head>', '<head>\n    <script>window.STUDY_SITE_VARIANT = "' + variant + '";</script>');
   html = html.replace("let examPaperLevel = null; // 'lc' | 'jc' | null while browsing",
     "let examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc'; // site-specific default");
