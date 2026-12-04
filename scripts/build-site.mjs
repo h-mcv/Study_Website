@@ -84,6 +84,13 @@ if (variant === 'hub') {
     '<option value="${window.STUDY_SITE_VARIANT === \'jc\' ? \'jc\' : \'lc\'}" selected>${window.STUDY_SITE_VARIANT === \'jc\' ? \'Junior Cycle\' : \'Leaving Certificate\'}</option>');
   fs.writeFileSync(path.join(out, 'index.html'), html);
 
+  const mobileIndexPath = path.join(out, 'mobile', 'index.html');
+  if (fs.existsSync(mobileIndexPath)) {
+    let mobileHtml = fs.readFileSync(mobileIndexPath, 'utf8');
+    mobileHtml = mobileHtml.replaceAll('Simple Study', brand);
+    fs.writeFileSync(mobileIndexPath, mobileHtml);
+  }
+
   const manifestPath = path.join(out, 'manifest.json');
   if (fs.existsSync(manifestPath)) {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
