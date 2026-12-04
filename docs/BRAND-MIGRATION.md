@@ -18,7 +18,7 @@ Keep the existing SpeedyStudy Vercel project and leave only `speedystudy.vercel.
 
 For all three projects, use the repository root as the Root Directory, set the Build Command to `npm run build`, and set the Output Directory to `dist`. Framework Preset can remain Other. Set the environment variables for Production and Preview as appropriate. Do not configure different Supabase projects.
 
-For StudyLC and StudyJC, optionally set `GOOGLE_SITE_VERIFICATION` to the verification token generated for that exact Search Console property. Do not reuse the existing SpeedyStudy token.
+For StudyLC and StudyJC, set `SITE_VARIANT=lc` or `SITE_VARIANT=jc` respectively. Also optionally set `GOOGLE_SITE_VERIFICATION` to the verification token generated for that exact Search Console property. Do not reuse the existing SpeedyStudy token.
 
 ## Supabase Auth
 
