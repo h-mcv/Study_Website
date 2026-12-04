@@ -82,6 +82,7 @@ if (variant === 'hub') {
     // Keep Leaving-Certificate-only features out of the Junior Cycle experience.
     html = html.replace(/^\s*\$\{tile\('(formulas|cao|grades)'[^\n]*\}\n/gm, '');
     html = html.replace(/^\s*'\/formula-book': \{[^\n]*\},\n/m, '');
+    html = html.replace(/^\s*'\/cao-planner': \{[^\n]*\},\n/m, '');
     html = html.replace(/^\s*'\/cao-points-calculator': \{[^\n]*\},\n/m, '');
     html = html.replace(/^\s*'\/leaving-cert-grade-explorer': \{[^\n]*\}\n/m, '');
     html = html.replace(/^\s*formulas: '[^']*',?\s*/m, '');
@@ -128,13 +129,13 @@ if (variant === 'hub') {
 
   const commonRoutes = [
     '/', '/study-planner', '/tasks', '/study', '/classes', '/flashcards',
-    '/tests-and-exams', '/past-papers', '/insights', '/timetable', '/tools',
+    '/tests-and-exams', '/past-papers', '/sparky-closet', '/insights', '/timetable', '/tools',
     '/games', '/maths-helper', '/scientific-calculator', '/quadratic-solver', '/translate',
     '/suvat-calculator', '/statistics-calculator', '/periodic-table',
     '/unit-converter', '/word-counter', '/simultaneous-equation-solver',
     '/trigonometry-solver', '/chemistry-calculator', '/significant-figures-calculator'
   ];
-  const lcOnlyRoutes = ['/sparky-closet', '/cao-planner', '/formula-book',
+  const lcOnlyRoutes = ['/cao-planner', '/formula-book',
     '/cao-points-calculator', '/leaving-cert-grade-explorer'];
   const routes = variant === 'lc' ? [...commonRoutes, ...lcOnlyRoutes] : commonRoutes;
   const lastmod = new Date().toISOString().slice(0, 10);
