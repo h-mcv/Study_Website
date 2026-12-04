@@ -1,24 +1,35 @@
 # StudyLC / StudyJC deployment setup
 
-The application remains in the root `index.html`. This small build step creates three static outputs from the same repository:
+The application remains in the root `index.html`. This build step creates three static outputs from the same repository:
 
 - `SITE_VARIANT=lc` builds StudyLC.
 - `SITE_VARIANT=jc` builds StudyJC.
 - `SITE_VARIANT=hub` builds the SpeedyStudy chooser page.
 
+The repository's `vercel.json` sets `npm run build` as the build command and `dist` as the output directory. The default variant is `hub`, so the existing SpeedyStudy project becomes the chooser page when the migration is merged. The two new projects must set their own variant explicitly.
+
 ## Vercel projects
 
-Keep the existing SpeedyStudy Vercel project and leave only `speedystudy.vercel.app` attached to it. Create two additional Vercel projects from this same GitHub repository:
+Keep the existing SpeedyStudy Vercel project for `speedystudy.vercel.app`. Create two additional Vercel projects from the same GitHub repository:
 
 | Project | Production domain | Environment variable |
 | --- | --- | --- |
-| SpeedyStudy (existing) | `speedystudy.vercel.app` | `SITE_VARIANT=hub` |
+| SpeedyStudy (existing) | `speedystudy.vercel.app` | Defaults to `SITE_VARIANT=hub` |
 | StudyLC (new) | `studylc.vercel.app` | `SITE_VARIANT=lc` |
 | StudyJC (new) | `studyjc.vercel.app` | `SITE_VARIANT=jc` |
 
-For all three projects, use the repository root as the Root Directory, set the Build Command to `npm run build`, and set the Output Directory to `dist`. Framework Preset can remain Other. Set the environment variables for Production and Preview as appropriate. Do not configure different Supabase projects.
+For each new project, use the repository root as the Root Directory and Framework Preset `Other`. Set `SITE_VARIANT` for both Production and Preview. Do not configure different Supabase projects.
 
-For StudyLC and StudyJC, set `SITE_VARIANT=lc` or `SITE_VARIANT=jc` respectively. Also optionally set `GOOGLE_SITE_VERIFICATION` to the verification token generated for that exact Search Console property. Do not reuse the existing SpeedyStudy token.
+### Safe deployment sequence
+
+1. Create the StudyLC and StudyJC Vercel projects from branch `brand-migration` initially. Set their respective `SITE_VARIANT` variables and let each project deploy to its temporary Vercel project URL.
+2. Add the two new domains to Supabase Auth's allowed redirect URLs (below).
+3. Once both projects have successful deployments, remove `studylc.vercel.app` and `studyjc.vercel.app` from the existing SpeedyStudy project, then attach each domain to its matching new project. Leave `speedystudy.vercel.app` on the existing project.
+4. Test both sites on their real domains, especially sign-in and saved data.
+5. Merge the migration pull request into `main`. The existing SpeedyStudy project will then build the hub. Change the StudyLC and StudyJC projects' Production Branch from `brand-migration` to `main` so future updates deploy to both.
+6. Keep the existing SpeedyStudy project on `main`; it will use the default hub variant.
+
+For StudyLC and StudyJC, optionally set `GOOGLE_SITE_VERIFICATION` to the verification token generated for that exact Search Console property. Do not reuse the existing SpeedyStudy token.
 
 ## Supabase Auth
 
@@ -30,12 +41,12 @@ Keep the existing Supabase project and data. In Authentication URL Configuration
 
 Keep the existing Supabase Auth callback URL configured with Google. The app builds its OAuth and email-confirmation return URLs from the current origin, so the two new domains should return users to the site they started on.
 
-## Launch order
+## Google Search Console
 
-1. Deploy StudyLC and StudyJC as Preview deployments first.
-2. Test sign-up/login, Google OAuth, password reset, flashcards, saved data, past papers, and the mobile PWA on both.
-3. Deploy SpeedyStudy as the hub only after both destination sites work.
-4. Verify each domain separately in Google Search Console and submit its own `/sitemap.xml`.
-5. Keep the old SpeedyStudy Search Console property; do not use Change of Address because SpeedyStudy remains online as a hub.
+- Keep the existing SpeedyStudy property and its verification tag on the hub.
+- Create separate URL-prefix properties for StudyLC and StudyJC.
+- Put each new property's verification token in that Vercel project's `GOOGLE_SITE_VERIFICATION` environment variable.
+- Submit `https://studylc.vercel.app/sitemap.xml` to StudyLC's property and `https://studyjc.vercel.app/sitemap.xml` to StudyJC's property.
+- Do not use Change of Address because SpeedyStudy remains online as a hub.
 
 No database migration is required for the branding split.
