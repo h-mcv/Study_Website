@@ -80,13 +80,13 @@ if (variant === 'hub') {
 
   if (variant === 'jc') {
     // Keep Leaving-Certificate-only features out of the Junior Cycle experience.
-    html = html.replace(/^\\s*\\$\\{tile\\('(formulas|cao|grades)'[^\\n]*\\}\\n/gm, '');
-    html = html.replace(/^\\s*'\\/formula-book': \\{[^\\n]*\\},\\n/m, '');
-    html = html.replace(/^\\s*'\\/cao-points-calculator': \\{[^\\n]*\\},\\n/m, '');
-    html = html.replace(/^\\s*'\\/leaving-cert-grade-explorer': \\{[^\\n]*\\}\\n/m, '');
-    html = html.replace(/^\\s*formulas: '[^']*',?\\s*/m, '');
-    html = html.replace(/^\\s*cao: '[^']*',?\\s*/m, '');
-    html = html.replace(/^\\s*grades: '[^']*',?\\s*/m, '');
+    html = html.replace(/^\s*\$\{tile\('(formulas|cao|grades)'[^\n]*\}\n/gm, '');
+    html = html.replace(/^\s*'\/formula-book': \{[^\n]*\},\n/m, '');
+    html = html.replace(/^\s*'\/cao-points-calculator': \{[^\n]*\},\n/m, '');
+    html = html.replace(/^\s*'\/leaving-cert-grade-explorer': \{[^\n]*\}\n/m, '');
+    html = html.replace(/^\s*formulas: '[^']*',?\s*/m, '');
+    html = html.replace(/^\s*cao: '[^']*',?\s*/m, '');
+    html = html.replace(/^\s*grades: '[^']*',?\s*/m, '');
     html = html.replace("${state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}",
       "${window.STUDY_SITE_VARIANT !== 'jc' && state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}");
   }
