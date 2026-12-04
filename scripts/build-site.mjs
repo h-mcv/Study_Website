@@ -87,6 +87,9 @@ if (variant === 'hub') {
     html = html.replace(/^\s*formulas: '[^']*',?\s*/m, '');
     html = html.replace(/^\s*cao: '[^']*',?\s*/m, '');
     html = html.replace(/^\s*grades: '[^']*',?\s*/m, '');
+    html = html.replace("formulas: '/formula-book', ", '');
+    html = html.replace("cao: '/cao-points-calculator', ", '');
+    html = html.replace(", grades: '/leaving-cert-grade-explorer'", '');
     html = html.replace("${state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}",
       "${window.STUDY_SITE_VARIANT !== 'jc' && state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}");
   }
