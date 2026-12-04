@@ -78,6 +78,10 @@ if (variant === 'hub') {
     "let examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc'; // site-specific default");
   html = html.replace("let mathHelperProgramme = 'lc';",
     "let mathHelperProgramme = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc';");
+  html = html.replace("function examPaperBrowseHtml() {\\n                if (!examPaperLevel) {",
+    "function examPaperBrowseHtml() {\\n                if (!examPaperLevel) examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc';\\n                if (!examPaperLevel) {");
+  html = html.replace('<option value="lc" ${mathHelperProgramme===\'lc\'?\'selected\':\'\'}>Leaving Certificate</option><option value="jc" ${mathHelperProgramme===\'jc\'?\'selected\':\'\'}>Junior Cycle</option>',
+    '<option value="${window.STUDY_SITE_VARIANT === \'jc\' ? \'jc\' : \'lc\'}" selected>${window.STUDY_SITE_VARIANT === \'jc\' ? \'Junior Cycle\' : \'Leaving Certificate\'}</option>');
   fs.writeFileSync(path.join(out, 'index.html'), html);
 
   const manifestPath = path.join(out, 'manifest.json');
