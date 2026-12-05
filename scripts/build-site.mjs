@@ -43,6 +43,7 @@ if (variant === 'hub') {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
+  const cycleName = variant === 'jc' ? 'Junior Cycle' : 'Leaving Certificate';
   // Route-aware metadata: these URLs all serve the SPA shell, so each route
   // must declare its own canonical URL and descriptive search metadata.
   const seoRoutes = {
@@ -75,7 +76,7 @@ if (variant === 'hub') {
     'var routes=' + JSON.stringify(seoRoutes) + ';' +
     'var privateRoutes=' + JSON.stringify(Array.from(privateRoutes)) + ';' +
     'function update(){' +
-      'var path=location.pathname.replace(/\\\\/$/,"")||"/";' +
+      'var path=location.pathname.replace(/\\/$/,"")||"/";' +
       'var item=routes[path];' +
       'var canonical=origin+(path==="/"?"":path);' +
       'var link=document.querySelector("link[rel=canonical]");' +
@@ -127,7 +128,6 @@ if (variant === 'hub') {
   }
 
   html = html.replaceAll('Simple Study', brand);
-  const cycleName = variant === 'jc' ? 'Junior Cycle' : 'Leaving Certificate';
   html = html.replace('Free Study Planner, Flashcards & Leaving Cert Tools',
     'Free Study Planner, Flashcards & ' + cycleName + ' Tools');
   html = html.replace('Leaving Certificate and Junior Cycle Past Papers', cycleName + ' Past Papers');
