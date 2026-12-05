@@ -53,8 +53,6 @@ function buildLlmsTxt() {
   ].join('\n');
   const audience = variant === 'lc' ? 'Leaving Certificate students in Ireland' : 'Junior Cycle students in Ireland';
   const tools = variant === 'lc' ? [
-    ['Study planner and timetable', '/study-planner'],
-    ['Flashcards and spaced-repetition tests', '/flashcards'],
     ['Past papers and marking schemes', '/past-papers'],
     ['AI maths helper', '/maths-helper'],
     ['Scientific calculator', '/scientific-calculator'],
@@ -63,8 +61,6 @@ function buildLlmsTxt() {
     ['Leaving Certificate grade explorer', '/leaving-cert-grade-explorer'],
     ['Maths and science study tools', '/tools']
   ] : [
-    ['Study planner and timetable', '/study-planner'],
-    ['Flashcards and spaced-repetition tests', '/flashcards'],
     ['Past papers and marking schemes', '/past-papers'],
     ['AI maths helper', '/maths-helper'],
     ['Scientific calculator', '/scientific-calculator'],
@@ -76,6 +72,9 @@ function buildLlmsTxt() {
     '## Main website', '- [' + brand + '](' + origin + '/): overview of the platform and its study resources.', '',
     '## Tools and resources',
     ...tools.map(([label, route]) => '- [' + label + '](' + origin + route + ')'), '',
+    '## Additional in-app features',
+    '- Study planning and timetable tools.',
+    '- Flashcards and spaced-repetition tests.', '',
     '## Intended audience', '- ' + audience + '.', '',
     '## Product details',
     '- Platform: browser-based website.',
