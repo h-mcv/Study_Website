@@ -49,6 +49,7 @@ if (variant === 'hub') {
   const seoRoutes = {
     '/': [title, description],
     '/tools': [brand + ' Free Study Tools | Calculators, Converters & Revision', 'Explore free online study tools from ' + brand + ', including a scientific calculator, maths solvers, unit converter, periodic table and more.'],
+    '/games': ['Free Study Games & Revision Activities | ' + brand, 'Practise and revise with free educational games and interactive activities from ' + brand + '.'],
     '/maths-helper': ['Free AI Maths Helper for ' + cycleName + ' | ' + brand, 'Get help working through maths problems with the ' + brand + ' AI maths helper, designed for ' + cycleName + ' students.'],
     '/scientific-calculator': ['Free Online Scientific Calculator | ' + brand, 'Use this free online scientific calculator for scientific notation, powers, roots, trigonometry and other calculations. No download required.'],
     '/quadratic-solver': ['Free Quadratic Equation Solver | ' + brand, 'Solve quadratic equations online with step-by-step support. Enter your equation to find its roots and understand the method.'],
