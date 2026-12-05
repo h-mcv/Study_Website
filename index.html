@@ -5337,8 +5337,13 @@
             let activePublicRoute = initialPublicRoute;
             let publicRouteMode = !!initialPublicRoute;
             function updatePublicPageMetadata(route) {
-                const title = route ? route.title + ' | Simple Study' : 'Simple Study | Free Study Planner, Flashcards & Leaving Cert Tools';
-                const description = route ? route.description : 'Simple Study is a free study planner for Irish secondary school students, with an online timetable, flashcards, past papers, an AI maths helper and free study tools.';
+                const publicBrandName = window.STUDY_SITE_VARIANT === 'lc' ? 'StudyLC' :
+                    window.STUDY_SITE_VARIANT === 'jc' ? 'StudyJC' : 'SpeedyStudy';
+                const title = route ? route.title + ' | ' + publicBrandName :
+                    publicBrandName + ' | Free Study Planner, Flashcards & Exam Tools';
+                const description = route
+                    ? route.description.replace(/Simple Study/g, publicBrandName)
+                    : publicBrandName + ' is a free study planner for Irish secondary school students, with an online timetable, flashcards, past papers, an AI maths helper and free study tools.';
                 document.title = title;
                 const setMeta = (kind, key, value) => {
                     let element = document.querySelector('meta[' + kind + '="' + key + '"]');
@@ -14205,7 +14210,22 @@ ${pointsSvg}
             function renderDigitalCalculator() {
                 const modelName=digitalCalcModel==='cw'?'fx-85GT CW':'fx-85GTX';
                 const history=digitalCalcHistory.slice(-12).reverse().map(x=>`<div class="mh-calc-history-item"><span>${escape(x.expression)}</span><strong>${escape(x.result)}</strong></div>`).join('')||'<p class="small">Your recent calculations will appear here.</p>';
-                return `<div class="page"><button type="button" class="subject-page-back" data-action="tools-back">← Back to Tools</button>${header('Scientific Calculator','Choose the calculator layout and use the keys or your keyboard.','')}<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap"><button type="button" class="button ${digitalCalcModel==='gtx'?'primary':'ghost'}" data-action="digital-calc-model" data-model="gtx">Casio fx-85GTX</button><button type="button" class="button ${digitalCalcModel==='cw'?'primary':'ghost'}" data-action="digital-calc-model" data-model="cw">Casio fx-85GT CW</button><button type="button" class="button ghost" data-action="digital-calc-angle">${digitalCalcAngleMode} mode</button></div><div class="mh-calculator-layout"><section class="mh-calculator ${digitalCalcModel==='cw'?'fx85-gtcw':'fx85-gtx'}"><div class="mh-calc-brand">CASIO · SCIENTIFIC CALCULATOR</div><div class="mh-calc-model">${modelName}</div><div class="mh-calc-screen"><div class="mh-calc-screen-meta"><span>${digitalCalcShift?'SHIFT':''}</span><span>${digitalCalcAngleMode}</span></div><input id="digital-calc-expression" class="mh-calc-expression" value="${escape(digitalCalcExpression)}" placeholder="0" autocomplete="off" aria-label="Calculator expression"><div class="mh-calc-result">${escape(digitalCalcError||digitalCalcResult||'')}</div></div><div class="mh-calc-keys">${digitalCalculatorKeys()}</div><p class="mh-calculator-note">Independent digital calculator. It does not store anything in your study records.</p></section><aside class="card" style="padding:14px"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">History</h3><button type="button" class="button ghost" data-action="digital-calc-history-clear">Clear</button></div><div class="mh-calc-history" style="margin-top:10px">${history}</div><p class="small" style="margin-top:12px">Functions include trigonometry, inverse trigonometry, logarithms, powers, roots, factorials, combinations, permutations and modulus.</p></aside></div></div>`;
+                return `<div class="page"><button type="button" class="subject-page-back" data-action="tools-back">← Back to Tools</button>${header('Scientific Calculator','Choose the calculator layout and use the keys or your keyboard.','')}<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap"><button type="button" class="button ${digitalCalcModel==='gtx'?'primary':'ghost'}" data-action="digital-calc-model" data-model="gtx">Casio fx-85GTX</button><button type="button" class="button ${digitalCalcModel==='cw'?'primary':'ghost'}" data-action="digital-calc-model" data-model="cw">Casio fx-85GT CW</button><button type="button" class="button ghost" data-action="digital-calc-angle">${digitalCalcAngleMode} mode</button></div><div class="mh-calculator-layout"><section class="mh-calculator ${digitalCalcModel==='cw'?'fx85-gtcw':'fx85-gtx'}"><div class="mh-calc-brand">CASIO · SCIENTIFIC CALCULATOR</div><div class="mh-calc-model">${modelName}</div><div class="mh-calc-screen"><div class="mh-calc-screen-meta"><span>${digitalCalcShift?'SHIFT':''}</span><span>${digitalCalcAngleMode}</span></div><input id="digital-calc-expression" class="mh-calc-expression" value="${escape(digitalCalcExpression)}" placeholder="0" autocomplete="off" aria-label="Calculator expression"><div class="mh-calc-result">${escape(digitalCalcError||digitalCalcResult||'')}</div></div><div class="mh-calc-keys">${digitalCalculatorKeys()}</div><p class="mh-calculator-note">Independent digital calculator. It does not store anything in your study records.</p></section><aside class="card" style="padding:14px"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">History</h3><button type="button" class="button ghost" data-action="digital-calc-history-clear">Clear</button></div><div class="mh-calc-history" style="margin-top:10px">${history}</div><p class="small" style="margin-top:12px">Functions include trigonometry, inverse trigonometry, logarithms, powers, roots, factorials, combinations, permutations and modulus.</p></aside></div>
+                <section class="card" style="margin-top:22px;padding:20px">
+                    <h2>How to use this scientific calculator</h2>
+                    <p>Enter a calculation using the on-screen keys or your keyboard, then press equals to see the result. Choose the fx-85GTX or fx-85GT CW layout to match the calculator style you are familiar with. You can switch between degree (DEG) and radian (RAD) angle modes for trigonometry.</p>
+                    <h3>Scientific calculator functions</h3>
+                    <p>This calculator supports common scientific functions, including sine, cosine and tangent; inverse trigonometric functions; logarithms (log and ln); powers and square roots; factorials; combinations (nCr); permutations (nPr); and modulus. Use the SHIFT key to access additional functions.</p>
+                    <h3>Degrees and radians</h3>
+                    <p>Trigonometric calculations can use either degrees or radians. Select DEG when an angle is measured in degrees, or RAD when it is measured in radians. Check the displayed angle mode before calculating a sine, cosine or tangent.</p>
+                    <h3>Frequently asked questions</h3>
+                    <h4>Can I use this as an online scientific calculator?</h4>
+                    <p>Yes. The calculator runs in your browser and does not require a separate download.</p>
+                    <h4>Does it support trigonometry?</h4>
+                    <p>Yes. It includes sine, cosine, tangent and inverse trigonometric functions, with a choice of degree or radian mode.</p>
+                    <h4>Can I see previous calculations?</h4>
+                    <p>Recent calculations appear in the History panel. You can clear this list using its Clear button.</p>
+                </section></div>`;
             }
             function digitalCalcPress(key) {
                 digitalCalcError=''; digitalCalcResult='';
