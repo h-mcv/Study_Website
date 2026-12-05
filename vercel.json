@@ -3,131 +3,131 @@
   "rewrites": [
     {
       "source": "/study-planner",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tasks",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/study",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/classes",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/flashcards",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tests-and-exams",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/past-papers",
-      "destination": "/index.html"
+      "destination": "/route-pages/past-papers.html"
     },
     {
       "source": "/sparky-closet",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/cao-planner",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/insights",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/timetable",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools",
-      "destination": "/index.html"
+      "destination": "/route-pages/tools.html"
     },
     {
       "source": "/games",
-      "destination": "/index.html"
+      "destination": "/route-pages/games.html"
     },
     {
       "source": "/formula-book",
-      "destination": "/index.html"
+      "destination": "/route-pages/formula-book.html"
     },
     {
       "source": "/maths-helper",
-      "destination": "/index.html"
+      "destination": "/route-pages/maths-helper.html"
     },
     {
       "source": "/scientific-calculator",
-      "destination": "/index.html"
+      "destination": "/route-pages/scientific-calculator.html"
     },
     {
       "source": "/cao-points-calculator",
-      "destination": "/index.html"
+      "destination": "/route-pages/cao-points-calculator.html"
     },
     {
       "source": "/quadratic-solver",
-      "destination": "/index.html"
+      "destination": "/route-pages/quadratic-solver.html"
     },
     {
       "source": "/translate",
-      "destination": "/index.html"
+      "destination": "/route-pages/translate.html"
     },
     {
       "source": "/suvat-calculator",
-      "destination": "/index.html"
+      "destination": "/route-pages/suvat-calculator.html"
     },
     {
       "source": "/statistics-calculator",
-      "destination": "/index.html"
+      "destination": "/route-pages/statistics-calculator.html"
     },
     {
       "source": "/periodic-table",
-      "destination": "/index.html"
+      "destination": "/route-pages/periodic-table.html"
     },
     {
       "source": "/unit-converter",
-      "destination": "/index.html"
+      "destination": "/route-pages/unit-converter.html"
     },
     {
       "source": "/word-counter",
-      "destination": "/index.html"
+      "destination": "/route-pages/word-counter.html"
     },
     {
       "source": "/simultaneous-equation-solver",
-      "destination": "/index.html"
+      "destination": "/route-pages/simultaneous-equation-solver.html"
     },
     {
       "source": "/trigonometry-solver",
-      "destination": "/index.html"
+      "destination": "/route-pages/trigonometry-solver.html"
     },
     {
       "source": "/chemistry-calculator",
-      "destination": "/index.html"
+      "destination": "/route-pages/chemistry-calculator.html"
     },
     {
       "source": "/significant-figures-calculator",
-      "destination": "/index.html"
+      "destination": "/route-pages/significant-figures-calculator.html"
     },
     {
       "source": "/leaving-cert-grade-explorer",
-      "destination": "/index.html"
+      "destination": "/route-pages/leaving-cert-grade-explorer.html"
     },
     {
       "source": "/exam-prep",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/:tool",
-      "destination": "/index.html"
+      "destination": "/route-pages/tools/:tool.html"
     },
     {
       "source": "/feature-requests",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     }
   ],
   "buildCommand": "npm run build",

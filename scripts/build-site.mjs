@@ -27,6 +27,27 @@ const originByVariant = {
 };
 const origin = originByVariant[variant];
 const brand = variant === 'lc' ? 'StudyLC' : variant === 'jc' ? 'StudyJC' : 'SpeedyStudy';
+const rewrites = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).rewrites;
+const publicRewrites = new Map(rewrites.filter(({ source, destination }) => !source.includes(':') && destination.startsWith('/route-pages/'))
+  .map(({ source, destination }) => [source, destination]));
+const toolRewrite = rewrites.find(({ source }) => source === '/tools/:tool');
+if (!toolRewrite?.destination.includes(':tool')) throw new Error('Missing Vercel tool rewrite');
+const toolDestination = id => toolRewrite.destination.replace(':tool', id);
+const lcOnlyRoutes = new Set(['/formula-book', '/cao-points-calculator', '/leaving-cert-grade-explorer']);
+const enabled = route => variant !== 'jc' || !lcOnlyRoutes.has(route);
+const indexRobots = 'index,follow,max-image-preview:large';
+const noindexRobots = 'noindex,follow';
+
+function writePage(destination, html) {
+  const file = path.join(out, destination);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, html);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&"<>]/g, ch => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[ch]);
+}
+
 function buildRobotsTxt() {
   return [
     'User-agent: *', 'Allow: /', '',
@@ -90,7 +111,14 @@ function buildLlmsTxt() {
 }
 
 if (variant === 'hub') {
-  fs.copyFileSync(path.join(root, 'hub.html'), path.join(out, 'index.html'));
+  const homepage = fs.readFileSync(path.join(root, 'hub.html'), 'utf8');
+  writePage('/index.html', homepage);
+  // Preserve the hub's existing legacy route behavior.
+  writePage('/app-shell.html', homepage);
+  for (const destination of publicRewrites.values()) writePage(destination, homepage);
+  for (const id of new Set([...Object.keys(nativeTools('lc')), ...Object.keys(nativeTools('jc'))])) {
+    writePage(toolDestination(id), homepage);
+  }
   fs.writeFileSync(path.join(out, 'robots.txt'), buildRobotsTxt());
   fs.writeFileSync(path.join(out, 'llms.txt'), buildLlmsTxt());
   fs.writeFileSync(path.join(out, 'sitemap.xml'),
@@ -104,8 +132,6 @@ if (variant === 'hub') {
     : 'StudyJC brings Junior Cycle students a free study planner, timetable, flashcards, spaced-repetition tests, past papers and study tools.';
 
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
-  html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
   const analyticsToken = html.match(/posthog\.init\('(phc_[a-zA-Z0-9]+)'/)?.[1] || '';
   if (analyticsToken) html = html.replace('</head>', '<meta name="study-prep-analytics" content="' + analyticsToken + '">\n</head>');
   const toolCatalogue = nativeTools(variant);
@@ -135,45 +161,50 @@ if (variant === 'hub') {
     '/cao-points-calculator': ['Free CAO Points Calculator | ' + brand, 'Calculate estimated Leaving Certificate CAO points using the current grading scale.'],
     '/leaving-cert-grade-explorer': ['Leaving Certificate Grade Explorer | ' + brand, 'Explore Leaving Certificate grades and points with this free interactive grade tool.']
   };
-  for (const [id,[name,,intro]] of Object.entries(toolCatalogue)) seoRoutes['/tools/' + id] = [name + ' | ' + brand,intro];
-  const privateRoutes = new Set([
-    '/study-planner', '/tasks', '/study', '/classes', '/flashcards',
-    '/tests-and-exams', '/sparky-closet', '/insights', '/timetable', '/cao-planner'
-  ]);
+  for (const route of Object.keys(seoRoutes)) {
+    if (!enabled(route)) delete seoRoutes[route];
+    else if (route !== '/' && !publicRewrites.has(route)) throw new Error('Missing Vercel rewrite for ' + route);
+  }
+  for (const route of publicRewrites.keys()) {
+    if (enabled(route) && !Object.hasOwn(seoRoutes, route)) throw new Error('Missing metadata for ' + route);
+  }
+
+  for (const [id, [name, , intro]] of Object.entries(toolCatalogue)) {
+    seoRoutes['/tools/' + id] = [name + ' | ' + brand, intro];
+  }
+
   const seoScript = '<script>(function(){' +
     'var origin=' + JSON.stringify(origin) + ';' +
     'var routes=' + JSON.stringify(seoRoutes) + ';' +
-    'var privateRoutes=' + JSON.stringify(Array.from(privateRoutes)) + ';' +
     'function update(){' +
-      'var path=location.pathname.replace(/\\/$/,"")||"/";' +
-      'var item=routes[path];' +
-      'var canonical=origin+(path==="/"?"":path);' +
+      'var path=location.pathname.toLowerCase().replace(/\\/+$/,"")||"/";' +
+      'var item=Object.hasOwn(routes,path)?routes[path]:null;' +
+      'var canonical=item?origin+path:"";' +
       'var link=document.querySelector("link[rel=canonical]");' +
-      'if(link)link.href=item?canonical:origin+"/";' +
-      'var robots=document.querySelector("meta[name=robots]");' +
-      'if(robots)robots.content=(privateRoutes.indexOf(path)>=0||!item)?"noindex,follow":"index,follow,max-image-preview:large";' +
-      'if(item){document.title=item[0];' +
-        'var d=document.querySelector("meta[name=description]");if(d)d.content=item[1];' +
-        'var ogt=document.querySelector("meta[property=\\"og:title\\"]");if(ogt)ogt.content=item[0];' +
-        'var ogd=document.querySelector("meta[property=\\"og:description\\"]");if(ogd)ogd.content=item[1];' +
-        'var ogu=document.querySelector("meta[property=\\"og:url\\"]");if(ogu)ogu.content=canonical;' +
-        'var tt=document.querySelector("meta[name=\\"twitter:title\\"]");if(tt)tt.content=item[0];' +
-        'var td=document.querySelector("meta[name=\\"twitter:description\\"]");if(td)td.content=item[1];' +
-      '}' +
+      'if(item){if(!link){link=document.createElement("link");link.rel="canonical";document.head.appendChild(link);}link.href=canonical;}' +
+      'else if(link)link.remove();' +
+      'function meta(selector,content){var tag=document.querySelector(selector);if(tag)tag.content=content;}' +
+      'meta("meta[name=robots]",item?' + JSON.stringify(indexRobots) + ':' + JSON.stringify(noindexRobots) + ');' +
+      'var labels=item||routes["/"];document.title=labels[0];' +
+      'meta("meta[name=description]",labels[1]);' +
+      'meta(\'meta[property="og:title"]\',labels[0]);' +
+      'meta(\'meta[property="og:description"]\',labels[1]);' +
+      'meta(\'meta[property="og:url"]\',canonical||origin+"/");' +
+      'meta(\'meta[name="twitter:title"]\',labels[0]);' +
+      'meta(\'meta[name="twitter:description"]\',labels[1]);' +
     '}' +
-    'update();' +
+    'window.updateStudySiteSeo=update;update();' +
     'var ps=history.pushState,rs=history.replaceState;' +
     'history.pushState=function(){var v=ps.apply(this,arguments);update();return v;};' +
     'history.replaceState=function(){var v=rs.apply(this,arguments);update();return v;};' +
     'addEventListener("popstate",update);' +
   '})();</script>';
-  html = html.replace('</head>', seoScript + '\n</head>');
+  html = html.replace('</head>', () => seoScript + '\n</head>');
   html = html.replace(/<meta property="og:site_name" content="[^"]*">/i, '<meta property="og:site_name" content="' + brand + '">');
-  html = html.replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + title + '">');
-  html = html.replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + description + '">');
-  html = html.replace(/<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + origin + '/">');
-  html = html.replace(/<meta name="twitter:title" content="[^"]*">/i, '<meta name="twitter:title" content="' + title + '">');
-  html = html.replace(/<meta name="twitter:description" content="[^"]*">/i, '<meta name="twitter:description" content="' + description + '">');
+  // The unbuilt site keeps its original metadata behavior; deployed variants
+  // use the same route table for their HTML and browser navigation.
+  html = html.replace('function updatePublicPageMetadata(route) {',
+    'function updatePublicPageMetadata(route) {\n                if (window.updateStudySiteSeo) return window.updateStudySiteSeo();');
   const verification = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
   if (verification) {
     const verificationTag = '<meta name="google-site-verification" content="' + verification.replace(/["&<>]/g, '') + '">';
@@ -240,7 +271,38 @@ if (variant === 'hub') {
     "function examPaperBrowseHtml() {\n                if (!examPaperLevel) examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc';\n                if (!examPaperLevel) {");
   html = html.replace('<option value="lc" ${mathHelperProgramme===\'lc\'?\'selected\':\'\'}>Leaving Certificate</option><option value="jc" ${mathHelperProgramme===\'jc\'?\'selected\':\'\'}>Junior Cycle</option>',
     '<option value="${window.STUDY_SITE_VARIANT === \'jc\' ? \'jc\' : \'lc\'}" selected>${window.STUDY_SITE_VARIANT === \'jc\' ? \'Junior Cycle\' : \'Leaving Certificate\'}</option>');
-  fs.writeFileSync(path.join(out, 'index.html'), html);
+  function pageHtml(route) {
+    const item = route && seoRoutes[route];
+    const [pageTitle, pageDescription] = item || seoRoutes['/'];
+    const canonical = item ? origin + route : '';
+    const end = html.indexOf('</head>');
+    let head = html.slice(0, end);
+    head = head.replace(/<title>[\s\S]*?<\/title>/i, () => '<title>' + escapeHtml(pageTitle) + '</title>');
+    const set = (key, value) => {
+      head = head.replace(new RegExp('<meta ' + key + ' content="[^"]*">', 'i'),
+        () => '<meta ' + key + ' content="' + escapeHtml(value) + '">');
+    };
+    set('name="description"', pageDescription);
+    set('name="robots"', item ? indexRobots : noindexRobots);
+    set('property="og:title"', pageTitle);
+    set('property="og:description"', pageDescription);
+    set('property="og:url"', canonical || origin + '/');
+    set('name="twitter:title"', pageTitle);
+    set('name="twitter:description"', pageDescription);
+    head = head.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i,
+      () => canonical ? '<link rel="canonical" href="' + escapeHtml(canonical) + '">' : '');
+    return head + html.slice(end);
+  }
+
+  writePage('/index.html', pageHtml('/'));
+  writePage('/app-shell.html', pageHtml(null));
+  for (const [route, destination] of publicRewrites) {
+    if (Object.hasOwn(seoRoutes, route)) writePage(destination, pageHtml(route));
+  }
+
+  for (const id of Object.keys(toolCatalogue)) {
+    writePage(toolDestination(id), pageHtml('/tools/' + id));
+  }
 
   const mobileIndexPath = path.join(out, 'mobile', 'index.html');
   if (fs.existsSync(mobileIndexPath)) {
@@ -267,21 +329,9 @@ if (variant === 'hub') {
 
   // Only public, useful landing/tool pages belong in the sitemap.
   // Private or account-oriented SPA screens are deliberately excluded.
-  const commonRoutes = [
-    '/', '/tools', '/past-papers', '/games', '/maths-helper',
-    '/scientific-calculator', '/quadratic-solver', '/translate',
-    '/suvat-calculator', '/statistics-calculator', '/periodic-table',
-    '/unit-converter', '/word-counter', '/simultaneous-equation-solver',
-    '/trigonometry-solver', '/chemistry-calculator', '/significant-figures-calculator'
-  ];
-  const lcOnlyRoutes = ['/formula-book', '/cao-points-calculator', '/leaving-cert-grade-explorer'];
-  const newPages = referencePages(variant,brand,origin);
-  for (const page of newPages) {
-    const destination = path.join(out, page.path, 'index.html');
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, page.html);
-  }
-  const routes = [...commonRoutes, ...(variant === 'lc' ? lcOnlyRoutes : []), ...Object.keys(toolCatalogue).map(id => '/tools/' + id), ...newPages.map(page => page.path)];
+  const newPages = referencePages(variant, brand, origin);
+  for (const page of newPages) writePage(page.path + 'index.html', page.html);
+  const routes = [...Object.keys(seoRoutes), ...newPages.map(page => page.path)];
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\n');
   fs.writeFileSync(path.join(out, 'sitemap.xml'),
