@@ -52,3 +52,5 @@ Keep the existing Supabase Auth callback URL configured with Google. The app bui
 - Do not use Change of Address because SpeedyStudy remains online as a hub.
 
 No database migration is required for the branding split.
+
+Deployment note: changing a Vercel project's Production Branch does not redeploy an existing deployment automatically. After switching it to `brand-migration`, push a new commit to that branch to trigger the Production deployment.
