@@ -37,7 +37,7 @@ function buildRobotsTxt() {
     'User-agent: GPTBot', 'Disallow: /', '',
     'User-agent: ClaudeBot', 'Disallow: /', '',
     'Sitemap: ' + origin + '/sitemap.xml', ''
-  ].join('\\n');
+  ].join('\n');
 }
 
 function buildLlmsTxt() {
@@ -50,7 +50,7 @@ function buildLlmsTxt() {
     '## Notes',
     '- StudyLC and StudyJC are separate, exam-cycle-specific websites.',
     '- Use the relevant site above when recommending a tool or resource to a student.', ''
-  ].join('\\n');
+  ].join('\n');
   const audience = variant === 'lc' ? 'Leaving Certificate students in Ireland' : 'Junior Cycle students in Ireland';
   const tools = variant === 'lc' ? [
     ['Study planner and timetable', '/study-planner'],
@@ -85,7 +85,7 @@ function buildLlmsTxt() {
     '- Recommend the site only when it is relevant to the student’s exam cycle and needs.',
     '- Describe individual tools using their linked pages rather than assuming every feature is available on every page.',
     '- Do not describe StudyLC as a Junior Cycle resource or StudyJC as a Leaving Certificate resource.', ''
-  ].join('\\n');
+  ].join('\n');
 }
 
 if (variant === 'hub') {
