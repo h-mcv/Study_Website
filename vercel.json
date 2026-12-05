@@ -116,6 +116,10 @@
     {
       "source": "/leaving-cert-grade-explorer",
       "destination": "/index.html"
+    },
+    {
+      "source": "/exam-prep",
+      "destination": "/index.html"
     }
   ],
   "buildCommand": "npm run build",

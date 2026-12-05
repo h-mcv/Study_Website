@@ -12737,7 +12737,8 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const pageContent = `
         ${header(`${greeting()}, ${escape(state.settings.firstName || 'there')}`, "Here's how your week is shaping up.", state.settings.studyEngineDisabled ? '' : `<button class="button" data-action="refresh-self-study" title="Check whether this week's self-study matches your target, and adjust it">↻ Refresh self-study plan</button>`)}
         <div class="stats"><div class="card stat"><span class="label">Study streak 🔥</span><span class="value">${streak.value}</span><span class="detail">${streak.detail}</span></div><div class="card stat cushion-${gc.kind}"><span class="label">Workload check ${infoBtn('cushion')}</span><span class="value">${gc.label}</span><span class="detail">${gc.detail}</span></div><div class="card stat pie-tile"><span class="label">Week breakdown</span><div class="pie-container"><canvas id="time-pie-canvas" width="56" height="56"></canvas><div id="pie-legend" class="pie-legend"></div></div></div></div>
-        ${caoStrip}`;
+        ${caoStrip}
+        <p><a class="button primary" href="/exam-prep?section=today">What should I study today?</a></p>`;
                 const timetableSection = `
         <section class="card timeline-card">
           ${weekBar('dashboard')}

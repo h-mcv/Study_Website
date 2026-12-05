@@ -165,6 +165,21 @@ Deno.serve(async (req) => {
         return jsonResponse(await analyticsOverview(db));
       case "export-csv":
         return jsonResponse({ csv: await exportCsv(db) });
+      case "list-study-feature-requests": {
+        const { data, error } = await db.from("study_feature_requests")
+          .select("id,title,detail,status,created_at").eq("status", "pending")
+          .order("created_at", { ascending: true }).limit(100);
+        if (error) return jsonResponse({ error: error.message }, 400);
+        return jsonResponse({ requests: data });
+      }
+      case "moderate-study-feature-request": {
+        if (!["published", "declined"].includes(body.status)) return jsonResponse({ error: "Choose a valid moderation status." }, 400);
+        const { data, error } = await db.from("study_feature_requests")
+          .update({status:body.status}).eq("id", body.id).eq("status", "pending").select("id").maybeSingle();
+        if (error) return jsonResponse({ error: error.message }, 400);
+        if (!data) return jsonResponse({ error: "Suggestion has already been reviewed." }, 409);
+        return jsonResponse({ ok: true });
+      }
       case "list-announcements": {
         const { data, error } = await db.from("announcements").select("*").order("created_at", { ascending: false });
         if (error) return jsonResponse({ error: error.message }, 400);

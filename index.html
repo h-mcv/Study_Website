@@ -5184,6 +5184,8 @@
 }
 @media(prefers-reduced-motion:reduce){.fc-adaptive-spinner{animation:none}.fc-adaptive-progress i{transition:none}}
 </style>
+    <link rel="stylesheet" href="/study-prep/style.css">
+    <script type="module" src="/study-prep/revision.js"></script>
     <link rel="stylesheet" href="course-spec-feature.css" id="simple-study-course-spec-style">
     </head>
 <body>
@@ -5295,6 +5297,7 @@
                 '/cao-planner': { path: '/cao-planner', view: 'cao', title: 'CAO Application and Points Planner', description: 'Track exam results and plan towards your CAO points goals with Simple Study.' },
                 '/insights': { path: '/insights', view: 'insights', title: 'Study Progress and Learning Insights', description: 'Review study habits, progress and subject performance in the Simple Study insights dashboard.' },
                 '/timetable': { path: '/timetable', view: 'timetable', title: 'Online School Timetable Maker', description: 'Build and view a weekly school timetable with classes, activities and study blocks.' },
+                '/exam-prep': { path: '/exam-prep', view: 'tools', tool: 'exam-prep', title: 'Exam Preparation', description: 'Find exam questions by topic, check practice answers, plan revision and track coursework.' },
                 '/tools': { path: '/tools', view: 'tools', title: 'Free Online Study Tools for Students', description: 'Explore free online study tools including a scientific calculator, formula book, maths solvers, unit converter and more.' },
                 '/games': { path: '/games', view: 'games', title: 'Study Break Games', description: 'Play quick games and take a study break inside Simple Study.' },
                 '/formula-book': { path: '/formula-book', view: 'tools', tool: 'formulas', title: 'Leaving Certificate Formulae and Tables Book', description: 'Browse and search the official formulae and tables booklet online with the Simple Study formula book.' },
@@ -5321,7 +5324,7 @@
                 timetable: '/timetable', tools: '/tools', games: '/games'
             });
             const PUBLIC_TOOL_PATHS = Object.freeze({
-                formulas: '/formula-book', mathhelper: '/maths-helper', digitalcalc: '/scientific-calculator',
+                'exam-prep': '/exam-prep', formulas: '/formula-book', mathhelper: '/maths-helper', digitalcalc: '/scientific-calculator',
                 cao: '/cao-points-calculator', quadratic: '/quadratic-solver', translate: '/translate',
                 suvat: '/suvat-calculator', statistics: '/statistics-calculator', periodic: '/periodic-table',
                 units: '/unit-converter', wordcount: '/word-counter', simeq: '/simultaneous-equation-solver',
@@ -5439,6 +5442,7 @@
             let adminSelectedUserId = null;
             let adminUserDetail = null;        // { authUser, state, stateUpdatedAt, recentEvents, magicLink? }
             let adminAnalytics = null;
+            let adminFeatureRequests = [];
             let adminAnnouncements = null;  // list of ALL announcements (active or not), for the Announcements tab
             let adminNewAnnouncementKind = 'banner';
             let adminAnnouncementTargets = [];      // emails picked so far for the announcement being composed
@@ -6343,6 +6347,23 @@
                 } catch (err) { toast(err.message); }
             }
 
+            async function loadAdminFeatureRequests() {
+                adminView = 'feature-requests'; adminBusy = true; adminError = ''; adminFeatureRequests = []; render();
+                try { adminFeatureRequests = (await adminFetch('list-study-feature-requests')).requests || []; }
+                catch (err) { adminError = err.message; }
+                finally { adminBusy = false; render(); }
+            }
+
+            async function moderateStudyRequest(button) {
+                if (button.disabled) return;
+                button.disabled = true;
+                try {
+                    await adminFetch('moderate-study-feature-request',{id:button.dataset.id,status:button.dataset.status});
+                    await loadAdminFeatureRequests();
+                } catch (err) { toast(err.message); }
+                finally { button.disabled = false; }
+            }
+
             async function loadAdminAnnouncements() {
                 adminView = 'announcements'; adminBusy = true; adminError = ''; render();
                 try {
@@ -7068,6 +7089,9 @@
             supabaseClient.auth.onAuthStateChange((_event, session) => {
                 const previousUserId = currentUser?.id ?? null;
                 currentUser = session?.user ?? null;
+                if (currentUser && !previousUserId && Date.now() - Date.parse(currentUser.created_at) < 10 * 60000) {
+                    void import('/study-prep/analytics.js').then(module => module.prepSignup()).catch(() => {});
+                }
                 // A password-recovery link establishes a real session the moment
                 // supabase-js parses it, but the user still needs to see the "set a new
                 // password" screen first — submitNewPassword() clears showLanding itself
@@ -8011,11 +8035,10 @@
                     const sameLanguage = levelCandidates.filter(s => s.language === paper.language);
                     if (sameLanguage.length) levelCandidates = sameLanguage;
                 }
-                return levelCandidates.find(s => {
-                    const schemeLabel = String(s.label || '').toLowerCase();
-                    const schemePart = schemeLabel.match(/paper (one|two)|section [a-c]|part [12]/)?.[0] || '';
-                    return paperPart && schemePart ? paperPart === schemePart : true;
-                }) || levelCandidates[0];
+                const labelled = levelCandidates.map(candidate => ({candidate,
+                    part:String(candidate.label || '').toLowerCase().match(/paper (one|two)|section [a-c]|part [12]/)?.[0] || ''}));
+                return labelled.find(item => paperPart && item.part === paperPart)?.candidate ||
+                    labelled.find(item => !item.part)?.candidate || (!paperPart && labelled.length === 1 ? labelled[0].candidate : null);
             }
             async function examArchiveLoadManifest() {
                 examArchiveManifestStatus = 'loading';
@@ -12155,7 +12178,8 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const pageContent = `
         ${header(`${greeting()}, ${escape(state.settings.firstName || 'there')}`, "Here's how your week is shaping up.", state.settings.studyEngineDisabled ? '' : `<button class="button" data-action="refresh-self-study" title="Check whether this week's self-study matches your target, and adjust it">↻ Refresh self-study plan</button>`)}
         <div class="stats"><div class="card stat"><span class="label">Study streak 🔥</span><span class="value">${streak.value}</span><span class="detail">${streak.detail}</span></div><div class="card stat cushion-${gc.kind}"><span class="label">Workload check ${infoBtn('cushion')}</span><span class="value">${gc.label}</span><span class="detail">${gc.detail}</span></div><div class="card stat pie-tile"><span class="label">Week breakdown</span><div class="pie-container"><canvas id="time-pie-canvas" width="56" height="56"></canvas><div id="pie-legend" class="pie-legend"></div></div></div></div>
-        ${caoStrip}`;
+        ${caoStrip}
+        <p><a class="button primary" href="/exam-prep?section=today" data-action="tools-open" data-tool="exam-prep">What should I study today?</a></p>`;
                 const timetableSection = `
         <section class="card timeline-card">
           ${weekBar('dashboard')}
@@ -14361,10 +14385,156 @@ ${pointsSvg}
                 digitalCalcExpression+=key;
             }
 
+            const studyPrepPageCache = new Map();
+            let studyPrepManifestRequest = null;
+            function studyPrepSubject(id) { return subject(id)?.taxonomyId || id; }
+            async function studyPrepRpc(name, args) {
+                const {data,error} = await supabaseClient.rpc(name,args);
+                if (error) throw new Error(error.message);
+                return data;
+            }
+            window.studyPrepBridge = {
+                data() {
+                    const value = state.examPrep;
+                    if (!value || typeof value !== 'object' || Array.isArray(value)) state.examPrep = {};
+                    const prep = state.examPrep;
+                    for (const key of ['attempts', 'mistakes', 'projects', 'exams']) {
+                        if (!Array.isArray(prep[key])) prep[key] = [];
+                    }
+                    for (const key of ['plans', 'targets']) {
+                        if (!prep[key] || typeof prep[key] !== 'object' || Array.isArray(prep[key])) prep[key] = {};
+                    }
+                    return prep;
+                },
+                save: () => save(),
+                account: () => currentUser?.id || null,
+                signedIn: () => !!currentUser,
+                subjects() {
+                    const catalog = new Map(SUBJECT_TAXONOMY.map(item => [item.id,{...item,active:false}]));
+                    for (const item of state.subjects) {
+                        const id = item.taxonomyId || item.id;
+                        if (!catalog.get(id)?.active || item.active !== false) catalog.set(id,{...item,id});
+                    }
+                    return [...catalog.values()];
+                },
+                classTopics: () => state.classTopics.filter(topic => topic.label).map(topic => ({subject:studyPrepSubject(topic.subjectId),topic:topic.label})),
+                exams: () => state.exams.flatMap(exam => (exam.sittings || []).filter(sitting => sitting.date && sitting.subjectId)
+                    .map(sitting => ({subject:studyPrepSubject(sitting.subjectId),date:sitting.date}))),
+                async curriculum(id, year) {
+                    const revisedSpecs = ['biology','physics','chemistry','business','arabic','latin','ancient-greek'];
+                    const pendingRevisions = ['construction-studies','engineering','geography','lcvp','physical-education','agricultural-science',
+                        'computer-science','dcg','history','home-economics','maths','music','physics-chemistry'];
+                    if (revisedSpecs.includes(id) && year < 2027 || pendingRevisions.includes(id) && year >= 2028) return null;
+                    const entry = SUBJECT_TAXONOMY.find(item => item.id === id);
+                    const spec = entry && typeof curriculumFindSpec === 'function' ? curriculumFindSpec(entry) : null;
+                    const record = spec ? await curriculumLoadSpec(spec, true) : null;
+                    if (!record) return null;
+                    const topics = [...new Set(record.outcomes.map(outcome => outcome.section || outcome.strand).filter(Boolean))].slice(0,100);
+                    return {topics,url:curriculumSpecUrl(spec)};
+                },
+                ideas: () => studyPrepRpc('list_study_feature_requests',{}),
+                suggestIdea: (title,detail) => studyPrepRpc('submit_study_feature_request',{p_title:title,p_detail:detail}),
+                voteIdea: (id,voted) => studyPrepRpc('set_study_feature_vote',{p_id:id,p_voted:voted}),
+                due() {
+                    const decks = flashcardDeckList();
+                    const now = Date.now();
+                    const counts = new Map();
+                    for (const question of adaptiveBankRecords(decks.map(deck => deck.id))) {
+                        if (!question.dueAt || question.dueAt > now) continue;
+                        const ids = new Set(adaptiveResolveSourceRefs(question).map(ref => ref.deck.id));
+                        for (const id of ids) counts.set(id,(counts.get(id) || 0) + 1);
+                    }
+                    return decks.filter(deck => counts.has(deck.id)).map(deck => ({id:deck.id,name:deck.name || deck.topic || 'Flashcards',count:counts.get(deck.id)}));
+                },
+                openDeck(id) {
+                    const deck = flashcardDeck(id);
+                    if (!deck) throw new Error('This deck is unavailable.');
+                    pushPublicRoute('/flashcards');
+                    openFlashcardDeck(id);
+                },
+                mistakeCard(item) {
+                    if (!item?.answer || !item.prompt) return false;
+                    const target = state.subjects.find(entry => (entry.taxonomyId || entry.id) === item.subject && entry.active !== false);
+                    if (!target) return false;
+                    let deck = flashcardDeckList().find(entry => entry.subjectId === target.id && entry.examPrepMistakes === true);
+                    if (!deck) {
+                        deck = {id:uid(),subjectId:target.id,topic:'Exam mistake review',cards:[],createdAt:Date.now(),isPrivate:true,examPrepMistakes:true};
+                        state.flashcardDecks.push(deck);
+                    }
+                    const existing = deck.cards.find(card => card.examPrepMistakeId === item.id);
+                    if (existing) {
+                        existing.front = item.prompt;
+                        existing.back = item.answer;
+                    } else deck.cards.push({id:uid(),front:item.prompt,back:item.answer,examPrepMistakeId:item.id});
+                    save();
+                    return true;
+                },
+                ai: (prompt, parts) => aiJsonOnce(prompt,parts),
+                vocab(language, phrase, english) {
+                    const target = state.subjects.find(item => item.taxonomyId === language || item.id === language || item.name?.toLowerCase() === language);
+                    if (!target) return false;
+                    if (vocabFor(target.id).some(item => item.phrase.toLowerCase() === phrase.toLowerCase())) return true;
+                    return !!addVocabEntry(target.id,phrase,english,'suggested');
+                },
+                async papers(cycle, id, level) {
+                    if (examArchiveManifestStatus !== 'loaded') {
+                        if (!studyPrepManifestRequest) studyPrepManifestRequest = examArchiveLoadManifest().finally(() => { studyPrepManifestRequest = null; });
+                        await studyPrepManifestRequest;
+                    }
+                    const archiveURL = path => {
+                        if (!path) return null;
+                        const url = new URL(path, EXAM_ARCHIVE_CDN_BASE);
+                        return url.protocol === 'https:' ? url.href : null;
+                    };
+                    return EXAM_PAPER_INDEX.filter(row => row[0] === cycle && row[1] === id &&
+                        (id === 'irish' || !row[6] || row[6] === 'english-version') &&
+                        (row[3].toLowerCase().includes(level) || (level === 'common' && !/higher|ordinary|foundation/i.test(row[3]))))
+                        .sort((a,b) => b[2] - a[2]).map(row => ({subject:row[1],year:row[2],label:row[3],file:row[4],scheme:row[5],schemeURL:archiveURL(row[5])}));
+                },
+                pages(file) {
+                    if (!studyPrepPageCache.has(file)) {
+                        if (studyPrepPageCache.size >= 24) studyPrepPageCache.delete(studyPrepPageCache.keys().next().value);
+                        const result = (async () => {
+                            if (!window.pdfjsLib) throw new Error('The PDF reader could not load.');
+                            const bytes = await examArchiveGetPdfBytes(file);
+                            const doc = await pdfjsLib.getDocument({data:bytes}).promise;
+                            try { return await examPaperExtractPageTexts(doc); }
+                            finally { await doc.destroy(); }
+                        })();
+                        studyPrepPageCache.set(file,result);
+                        result.catch(() => { if (studyPrepPageCache.get(file) === result) studyPrepPageCache.delete(file); });
+                    }
+                    return studyPrepPageCache.get(file);
+                },
+                async drawPaperPage(file, page, canvas) {
+                    const entry = examPaperEntryFromFile(file);
+                    if (!entry || entry.isMarkingScheme || !window.pdfjsLib) throw new Error('The exam paper could not be opened.');
+                    const bytes = await examArchiveGetPdfBytes(file);
+                    const document = await pdfjsLib.getDocument({data:bytes}).promise;
+                    try {
+                        const leaf = await document.getPage(page);
+                        const viewport = leaf.getViewport({scale:1.55});
+                        canvas.width = Math.ceil(viewport.width);
+                        canvas.height = Math.ceil(viewport.height);
+                        await leaf.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+                    } finally { await document.destroy(); }
+                },
+                openPaper(file,page) {
+                    const entry = examPaperEntryFromFile(file);
+                    if (!entry) throw new Error('This paper is no longer in the archive.');
+                    view = 'exam-papers';
+                    examPaperLevel = entry.level;
+                    examPaperSubjectId = entry.subjectId;
+                    pushPublicRoute('/past-papers');
+                    return openExamPaper(entry,page);
+                }
+            };
             function renderTools() { if (!toolsActiveTool) { const tile = (id, icon, title, desc) =>
                         `<a href="${PUBLIC_TOOL_PATHS[id] || '/tools'}" class="class-tile" data-action="tools-open" data-tool="${id}" style="--subject:var(--primary);display:block;color:inherit;text-decoration:none"><strong>${icon} ${title}</strong><span class="small">${desc}</span></a>`;
                     return appFrame(`<div class="page">${header('Tools','Extra study tools that don\'t fit neatly anywhere else.','')}
         <div class="class-grid">
+          ${tile('exam-prep','↗','Exam Preparation','Plan today’s study, find past exam questions by topic, and track coursework.')}
+          <a href="/practice/" class="class-tile" style="--subject:var(--primary);display:block;color:inherit;text-decoration:none"><strong>Practice tools</strong><span class="small">Calculators, subject practice and printable study resources.</span></a>
           ${tile('formulas','📘','Formula Book','The official Formulae & Tables booklet allowed in the exam — searchable and browsable.')}
           ${tile('mathhelper','∑','Maths Helper','Ask an AI tutor questions, enter equations and get exam-style worked solutions.')}
           ${tile('digitalcalc','▦','Scientific Calculator','A digital scientific calculator with FX-85GTX and FX-85GT CW layouts.')}
@@ -14383,6 +14553,7 @@ ${pointsSvg}
           ${tile('grades','📈','Grade Explorer','Compare Leaving Certificate grade distributions by subject.')}
         </div>
         </div>`); }
+                if (toolsActiveTool === 'exam-prep') return appFrame(`<div class="page">${header('Exam preparation','Plan, practise and track your revision.','')}<study-revision class="ph-no-capture" data-sentry-mask></study-revision></div>`);
                 const back = `<button type="button" class="subject-page-back" data-action="tools-back">← Back to Tools</button>`; if (toolsActiveTool === 'mathhelper') return appFrame(mathHelperHtml()); if (toolsActiveTool === 'digitalcalc') return appFrame(renderDigitalCalculator()); if (
                     toolsActiveTool === 'formulas') return appFrame(`<div class="page">${back}
         ${header('Formula Book',"The full official booklet, trimmed to just the formula and table pages — browse the contents, or search for what you need below.",'')}
@@ -19582,6 +19753,9 @@ Reply with ONLY compact JSON: {"results": [{"index": 0, "verdict": "keep"|"fix"|
                 const learning=adaptiveLearningState();learning.reviewHistory.push({id:uid(),questionId:q.id,sessionId:sess.id,at:now,score:value,correct,type:q.type||'short',dimension:adaptiveQuestionDimension(q),
                     sourceRefs:(q.sourceRefs||[]).map(r=>({deckId:r.deckId,cardId:r.cardId})),scopeKind:sess.scopeKind||'all',scopeLabel:sess.scopeLabel||'Flashcards',missing:q.lastMissing});
                 if(learning.reviewHistory.length>2500)learning.reviewHistory=learning.reviewHistory.slice(-2500);
+                const source = adaptiveResolveSourceRefs(q)[0]?.deck;
+                if (source?.subjectId && source.topic) window.studyPrepCapture?.({subject:studyPrepSubject(source.subjectId),topic:source.topic,score:value,source:'flashcard',
+                    mistake:correct ? null : {prompt:q.question,answer:adaptiveQuestionDisplayAnswer(q),type:q.type === 'definition' ? 'recall' : 'other'}});
                 adaptivePersistSession(sess,'active',false);schedulePublicStatsSync();
             }
             async function gradeAdaptiveShortAnswer(question, studentAnswer) {
@@ -19808,6 +19982,17 @@ Return ONLY compact JSON: {"results":[{"id":"...","verdict":"green"|"yellow"|"re
                             feedback: r.feedback || ''
                         };
                     });
+                    if (flashcardStudySession !== s) return;
+                    const deck = flashcardDeck(s.deckId);
+                    if (deck?.subjectId && deck.topic) {
+                        for (const answer of s.results) {
+                            if (!byId.has(answer.id)) continue;
+                            const score = {green:1,yellow:.5,red:0}[answer.verdict];
+                            window.studyPrepCapture?.({subject:studyPrepSubject(deck.subjectId),topic:deck.topic,score,source:'flashcard',
+                                mistake:score === 1 ? null : {prompt:answer.front,answer:answer.back,type:answer.type === 'term' ? 'recall' : 'other'}});
+                        }
+                        save();
+                    }
                     s.phase = 'results';
                 } catch (err) {
                     toast(err.message || 'Could not grade your answers — try again.');
@@ -21747,7 +21932,13 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                             }
                         });
                     }
-                    app.innerHTML = renderTools();
+                    const mountedPrep = toolsActiveTool === 'exam-prep' ? app.querySelector('study-revision') : null;
+                    if (mountedPrep?.matchesAccountData?.()) {
+                        const layout = document.createElement('template');
+                        layout.innerHTML = renderTools();
+                        layout.content.querySelector('study-revision').replaceWith(mountedPrep);
+                        app.replaceChildren(layout.content);
+                    } else app.innerHTML = renderTools();
                     if (toolsActiveTool === 'mathhelper') requestAnimationFrame(mathHelperTypeset);
                 } else if (view === 'exam-papers') {
                     const app = document.getElementById('app');
@@ -22194,6 +22385,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                 const body = adminView === 'analytics' ? renderAdminAnalytics()
                     : adminView === 'announcements' ? renderAdminAnnouncements()
                     : adminView === 'chatrooms' ? renderAdminChatrooms()
+                    : adminView === 'feature-requests' ? renderAdminFeatureRequests()
                     : adminView === 'user-detail' ? renderAdminUserDetail()
                     : renderAdminUsersList();
                 return `<div class="admin-page">
@@ -22205,11 +22397,20 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                         <button class="button ${adminView==='users'||adminView==='user-detail'?'primary':'ghost'}" data-action="admin-tab-users">Users</button>
                         <button class="button ${adminView==='analytics'?'primary':'ghost'}" data-action="admin-tab-analytics">Analytics</button>
                         <button class="button ${adminView==='announcements'?'primary':'ghost'}" data-action="admin-tab-announcements">Announcements</button>
+                        <button class="button ${adminView==='feature-requests'?'primary':'ghost'}" data-action="admin-tab-feature-requests">Feature requests</button>
                         <button class="button ${adminView==='chatrooms'?'primary':'ghost'}" data-action="admin-tab-chatrooms">Chat Rooms</button>
                     </div>
                     ${adminError?`<p class="empty" style="color:var(--danger)">${escape(adminError)}</p>`:''}
                     ${body}
                 </div>`;
+            }
+
+            function renderAdminFeatureRequests() {
+                if (adminBusy) return '<p>Loading feature requests…</p>';
+                if (!adminFeatureRequests.length) return '<p>No suggestions awaiting review.</p>';
+                return adminFeatureRequests.map(row => `<section class="card prep-panel"><h2>${escape(row.title)}</h2><p>${escape(row.detail)}</p>
+                    <div class="row"><button class="button primary" data-action="admin-moderate-study-request" data-id="${escape(row.id)}" data-status="published">Publish</button>
+                    <button class="button" data-action="admin-moderate-study-request" data-id="${escape(row.id)}" data-status="declined">Decline</button></div></section>`).join('');
             }
 
             function renderAdminUsersList() {
@@ -25605,6 +25806,8 @@ If the user asks about how to study or study methods generally, answer from your
                         existing = state.pastPapers.find(p => p.subjectId === subjectId && p.year === year); if (
                         existing) existing.result = result;
                     else state.pastPapers.push({ id: uid(), subjectId, year, result });
+                    if (percentNum !== null && result.notes) window.studyPrepCapture?.({subject:studyPrepSubject(subjectId),topic:'Past paper practice',score:percentNum/100,source:'paper',
+                        mistake:percentNum < 80 ? {prompt:`Review ${subject(subjectId)?.name || 'this subject'} ${year} past paper`,answer:result.notes,type:'other'} : null});
                     invalidateFutureStudyPlans();
                     save();
                     openSubjectDetail(subjectId, 'pastpapers');
@@ -25907,7 +26110,7 @@ If the user asks about how to study or study methods generally, answer from your
             // same reasoning as the Word Bank one above.
             document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (!b) return;
                 const a = b.dataset.action;
-                if (a === 'tools-open') { e.preventDefault(); pushPublicRoute(PUBLIC_TOOL_PATHS[b.dataset.tool]); toolsActiveTool = b.dataset.tool; render(); if (toolsActiveTool==='mathhelper' && mathHelperEquationOpen) requestAnimationFrame(mathHelperInitializeEquationField); }
+                if (a === 'tools-open') { e.preventDefault(); pushPublicRoute(PUBLIC_TOOL_PATHS[b.dataset.tool]); toolsActiveTool = b.dataset.tool; view = 'tools'; render(); if (toolsActiveTool==='mathhelper' && mathHelperEquationOpen) requestAnimationFrame(mathHelperInitializeEquationField); }
                 else if (a === 'tools-back') { pushPublicRoute('/tools'); toolsActiveTool = null; mathHelperEquationOpen=false; render(); }
                 else if (a === 'mh-mode') { mathHelperMode=b.dataset.mode; render(); mathHelperTypeset(); }
                 else if (a === 'mh-eq-open') { mathHelperEquationOpen=true; mathHelperLatexDraft=''; mathHelperEquationTab='structures'; render(); requestAnimationFrame(mathHelperInitializeEquationField); }
@@ -26217,6 +26420,8 @@ If the user asks about how to study or study methods generally, answer from your
                 else if (a === 'admin-tab-users') { adminView = 'users'; render(); if (!adminUsers) loadAdminUsers(); }
                 else if (a === 'admin-tab-analytics') loadAdminAnalytics();
                 else if (a === 'admin-tab-announcements') loadAdminAnnouncements();
+                else if (a === 'admin-tab-feature-requests') loadAdminFeatureRequests();
+                else if (a === 'admin-moderate-study-request') moderateStudyRequest(b);
                 else if (a === 'admin-announcement-kind') { const draft = document.getElementById('admin-announcement-message')?.value || '';
                     adminNewAnnouncementKind = b.dataset.kind; render();
                     const ta = document.getElementById('admin-announcement-message'); if (ta) ta.value = draft; }
