@@ -24,27 +24,24 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const code = typeof body.code === "string" ? body.code.trim() : "";
-    if (!/^\d{6}$/.test(code)) return jsonResponse({ error: "Invalid or expired code." }, 401);
+    if (!/^\d{8}$/.test(code)) return jsonResponse({ error: "Invalid or expired code." }, 401);
 
     const db = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { data: row } = await db.from("watch_pairing_codes").select("user_id, expires_at").eq("code", code)
-      .maybeSingle();
-    // Consume it unconditionally (single-use), whether or not it turns out valid.
-    await db.from("watch_pairing_codes").delete().eq("code", code);
-
-    if (!row || new Date(row.expires_at).getTime() < Date.now()) {
-      // A 6-digit code is only 1e6 possibilities and this endpoint has no JWT to
-      // gate it (see file header), so a wrong guess pays a fixed delay -- raises
-      // the cost of a serial brute-force sweep within the 10-minute code lifetime.
-      // Not a substitute for IP-level rate limiting, which belongs at the
-      // platform/edge layer rather than in each function.
-      await new Promise((r) => setTimeout(r, 300));
-      return jsonResponse({ error: "Invalid or expired code." }, 401);
-    }
+    // A global budget protects even when the caller can rotate IP addresses.
+    const { data: allowed, error: budgetError } = await db.rpc("consume_edge_budget", {
+      p_key: "watch-exchange:global", p_limit: 120, p_seconds: 600,
+    });
+    if (budgetError) return jsonResponse({ error: "Pairing temporarily unavailable." }, 503);
+    if (!allowed) return jsonResponse({ error: "Too many pairing attempts. Try again later." }, 429);
+    // DELETE ... RETURNING is atomic, so at most one exchange can consume a code.
+    const { data: rows, error: consumeError } = await db.rpc("consume_watch_pairing_code", { p_code: code });
+    if (consumeError) return jsonResponse({ error: "Pairing temporarily unavailable." }, 503);
+    const row = rows?.[0];
+    if (!row) return jsonResponse({ error: "Invalid or expired code." }, 401);
 
     const token = generateToken();
     const tokenHash = await sha256Hex(token);

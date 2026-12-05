@@ -55,6 +55,19 @@ Deno.serve(async (req) => {
     const { data: { user } } = await authClient.auth.getUser();
     if (!user) return jsonResponse({ error: "Sign in with Google to use the AI Study Assistant." }, 401);
 
+    const budgetClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: budgetAllowed, error: budgetError } = await budgetClient.rpc("consume_edge_budget", {
+      p_key: "ai-chat:" + user.id, p_limit: 60, p_seconds: 3600,
+    });
+    if (budgetError) return jsonResponse({ error: "Service temporarily unavailable." }, 503);
+    if (!budgetAllowed) return jsonResponse({ error: "Request limit reached. Please try again later." }, 429);
+    const { data: globalAllowed, error: globalBudgetError } = await budgetClient.rpc("consume_edge_budget", {
+      p_key: "ai-chat:global", p_limit: 2000, p_seconds: 3600,
+    });
+    if (globalBudgetError) return jsonResponse({ error: "Service temporarily unavailable." }, 503);
+    if (!globalAllowed) return jsonResponse({ error: "Service capacity reached. Please try again later." }, 429);
+
+
     // Cheap guard against using this signed-in-only endpoint as a free, unmetered
     // relay to burn through the shared Gemini/Groq/OpenRouter quota (or run up
     // API cost) -- any signed-in account can otherwise send an arbitrarily large

@@ -32,6 +32,19 @@ Deno.serve(async (req) => {
     });
     const { data: { user }, error: authError } = await authClient.auth.getUser();
     if (authError || !user) return jsonResponse({ error: "Sign in before analysing music." }, 401);
+
+    const budgetClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: budgetAllowed, error: budgetError } = await budgetClient.rpc("consume_edge_budget", {
+      p_key: "music-analysis:" + user.id, p_limit: 10, p_seconds: 3600,
+    });
+    if (budgetError) return jsonResponse({ error: "Service temporarily unavailable." }, 503);
+    if (!budgetAllowed) return jsonResponse({ error: "Request limit reached. Please try again later." }, 429);
+    const { data: globalAllowed, error: globalBudgetError } = await budgetClient.rpc("consume_edge_budget", {
+      p_key: "music-analysis:global", p_limit: 200, p_seconds: 3600,
+    });
+    if (globalBudgetError) return jsonResponse({ error: "Service temporarily unavailable." }, 503);
+    if (!globalAllowed) return jsonResponse({ error: "Service capacity reached. Please try again later." }, 429);
+
     if (!geminiKey) return jsonResponse({ error: "Gemini audio analysis is not configured. Check the GEMINI_API_KEY secret." }, 503);
 
     const body = await req.json();

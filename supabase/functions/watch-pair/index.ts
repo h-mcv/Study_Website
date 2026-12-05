@@ -16,7 +16,7 @@ const CORS_HEADERS = {
 };
 
 const CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes -- long enough to switch apps on the phone, short enough to keep guessing infeasible (see rate limiting note in watch-exchange)
-const CODE_LENGTH = 6;
+const CODE_LENGTH = 8;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       code = generateCode();
       const { error } = await db.from("watch_pairing_codes").insert({ code, user_id: user.id, expires_at: expiresAt });
       if (!error) return jsonResponse({ code, expiresAt }, 200);
-      // A unique-constraint collision on `code` (astronomically rare at 6
+      // A unique-constraint collision on `code` (astronomically rare at 8
       // digits, but cheap to guard) just tries again with a fresh code.
       if (error.code !== "23505") return jsonResponse({ error: error.message }, 500);
     }

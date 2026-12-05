@@ -5407,6 +5407,10 @@
 
             let currentUser = null;      // Supabase auth user, or null when signed out (guest/local-only mode).
             let cloudSyncTimer = null;   // debounce handle for pushStateToCloud().
+            let cloudWriteQueue = Promise.resolve(true);
+            let cloudRevision = null;
+            const STORE_CLOUD_REVISION = STORE + ':cloudRevision';
+            const STORE_DIRTY = STORE + ':dirty';
             let lastSyncedAt = null;     // Date of the last successful cloud write, shown in the account UI.
             let cloudSyncFailed = false; // set when a push errors, so the UI can say so instead of silently lying.
 
@@ -5575,7 +5579,7 @@
 
             function chatStartPolling() {
                 chatStopPolling();
-                chatPollTimer = setInterval(() => { if (chatActiveRoomId) chatLoadMessages(); }, 4000);
+                chatPollTimer = setInterval(() => { if (chatActiveRoomId && document.visibilityState === 'visible') chatLoadMessages(); }, 10000);
             }
             function chatStopPolling() { if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; } }
 
@@ -5583,8 +5587,8 @@
                 if (!chatActiveRoomId) return;
                 const { data, error } = await supabaseClient.from('chat_messages')
                     .select('id, user_id, author_name, body, image_path, created_at')
-                    .eq('room_id', chatActiveRoomId).order('created_at', { ascending: true }).limit(200);
-                if (!error) chatMessages = data;
+                    .eq('room_id', chatActiveRoomId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200);
+                if (!error) chatMessages = data.reverse();
                 if (chatMessages && chatMessages.length) chatMarkRoomRead(chatActiveRoomId, chatMessages[chatMessages.length - 1].id);
                 await chatResolveImageUrls();
                 render();
@@ -5631,7 +5635,7 @@
             // from onAuthStateChange, see below), not just while the Chat Rooms page is open, so a
             // DM or room message shows up as a toast/badge no matter what page you're on.
             async function chatPollForNewMessages() {
-                if (!currentUser) return;
+                if (!currentUser || document.visibilityState !== 'visible') return;
                 const { data, error } = await supabaseClient.from('chat_messages')
                     .select('id, room_id, user_id, author_name, body, image_path, created_at')
                     .order('created_at', { ascending: false }).limit(50);
@@ -6378,12 +6382,17 @@
                 // localStorage keys and can bleed into whichever account signs in next on this
                 // browser (the cross-account data leak this used to cause).
                 if (cloudSyncTimer) { clearTimeout(cloudSyncTimer); cloudSyncTimer = null; await pushStateToCloud(true); }
+                else if (cloudSyncFailed) await pushStateToCloud(true);
+                await cloudWriteQueue;
+                if (cloudSyncFailed) { toast('Your changes have not synced. Reconnect or export a backup before signing out.'); return; }
                 await supabaseClient.auth.signOut();
                 currentUser = null;
                 state = blankState();
                 localStorage.removeItem(STORE);
                 localStorage.removeItem(STORE_UPDATED_AT);
                 localStorage.removeItem(STORE_USER_ID);
+                localStorage.removeItem(STORE_CLOUD_REVISION);
+                localStorage.removeItem(STORE_DIRTY);
                 render();
             }
 
@@ -6397,11 +6406,13 @@
             // is someone's very first sign-in, so local data is seeded up rather than
             // being silently replaced by nothing.
             async function loadCloudState() {
+                const loadingUserId = currentUser.id;
                 const { data, error } = await supabaseClient
                     .from("study_state")
                     .select("state, updated_at")
                     .eq("user_id", currentUser.id)
                     .maybeSingle();
+                if (!currentUser || currentUser.id !== loadingUserId) return;
                 if (error) { console.error("Cloud load failed:", error); cloudSyncFailed = true;
                     cloudResolutionPending = false;
                     render(); return; }
@@ -6409,19 +6420,32 @@
                     // Only trust the local cache as "possibly newer" when it's actually tagged as
                     // belonging to this account -- a cache left over from a different account must
                     // never be pushed up over this user's real cloud row (see STORE_USER_ID above).
-                    const localBelongsToThisUser = localStorage.getItem(STORE_USER_ID) === currentUser.id;
+                    const localBelongsToThisUser = stateOwnerId === currentUser.id && localStorage.getItem(STORE_USER_ID) === currentUser.id;
                     const localUpdatedAt = localBelongsToThisUser ? (Number(localStorage.getItem(STORE_UPDATED_AT)) || 0) : 0;
                     const cloudUpdatedAt = new Date(data.updated_at).getTime();
-                    if (localUpdatedAt > cloudUpdatedAt) {
+                    if (localBelongsToThisUser && (localStorage.getItem(STORE_DIRTY) === '1' || localUpdatedAt > cloudUpdatedAt)) {
+                        cloudRevision = localStorage.getItem(STORE_CLOUD_REVISION);
+                        // Without a known common revision we cannot safely overwrite the cloud.
+                        if (!cloudRevision) {
+                            if (JSON.stringify(state) === JSON.stringify(sanitizeState(data.state))) {
+                                cloudRevision = data.updated_at;
+                                localStorage.setItem(STORE_CLOUD_REVISION, cloudRevision);
+                                localStorage.removeItem(STORE_DIRTY);
+                            } else { cloudSyncFailed = true; cloudResolutionPending = false; render(); return; }
+                        }
                         await pushStateToCloud(true);
                     } else {
+                        cloudRevision = data.updated_at;
                         const cloudState = sanitizeState(data.state);
-                        state = fcMergeStudyStates(cloudState, state, false);
+                        state = localBelongsToThisUser ? fcMergeStudyStates(cloudState, state, false) : cloudState;
+                        stateOwnerId = currentUser.id;
                         fcResetDeckSyncTracker();
                         lastSyncedAt = new Date(data.updated_at);
                         localStorage.setItem(STORE, JSON.stringify(state));
                         localStorage.setItem(STORE_UPDATED_AT, String(cloudUpdatedAt));
                         localStorage.setItem(STORE_USER_ID, currentUser.id);
+                        localStorage.setItem(STORE_CLOUD_REVISION, cloudRevision);
+                        localStorage.removeItem(STORE_DIRTY);
                         if (JSON.stringify([state.flashcardDecks, state.flashcardDeckTombstones]) !== JSON.stringify([cloudState.flashcardDecks, cloudState.flashcardDeckTombstones])) await pushStateToCloud(true);
                     }
                 } else {
@@ -6432,7 +6456,9 @@
                     // via multi-tab sync after a magic-link sign-in elsewhere), it must never
                     // become this brand-new account's seed data.
                     const localOwner = localStorage.getItem(STORE_USER_ID);
-                    if (localOwner && localOwner !== currentUser.id) state = blankState();
+                    cloudRevision = null;
+                    if ((localOwner && localOwner !== currentUser.id) || (stateOwnerId && stateOwnerId !== currentUser.id)) state = blankState();
+                    stateOwnerId = currentUser.id;
                     await pushStateToCloud(true);
                     localStorage.setItem(STORE_USER_ID, currentUser.id);
                 }
@@ -6444,33 +6470,40 @@
             // etc.) don't each trigger their own network write; `immediate` skips the
             // debounce for one-off calls like the initial cloud seed above.
             function pushStateToCloud(immediate) {
-                if (!currentUser) return;
+                if (!currentUser) return Promise.resolve(false);
                 clearTimeout(cloudSyncTimer);
-                const doPush = async () => {
-                    // Read-before-write prevents a stale tab/device from replacing decks that
-                    // were added or edited elsewhere since its last cloud load.
-                    const { data: latest, error: readError } = await supabaseClient.from("study_state")
-                        .select("state").eq("user_id", currentUser.id).maybeSingle();
-                    if (readError) { cloudSyncFailed = true; console.error("Cloud merge read failed:", readError); return; }
-                    if (latest && latest.state) {
-                        state = fcMergeStudyStates(state, sanitizeState(latest.state), true);
-                        fcResetDeckSyncTracker();
-                    }
-                    const updatedAt = new Date().toISOString();
-                    const { error } = await supabaseClient
-                        .from("study_state")
-                        .upsert({ user_id: currentUser.id, state, updated_at: updatedAt });
-                    cloudSyncFailed = !!error;
-                    if (error) console.error("Cloud sync failed:", error);
-                    else {
-                        lastSyncedAt = new Date(updatedAt);
-                        localStorage.setItem(STORE, JSON.stringify(state));
-                        localStorage.setItem(STORE_UPDATED_AT, String(Date.now()));
-                        localStorage.setItem(STORE_USER_ID, currentUser.id);
-                    }
+                cloudSyncTimer = null;
+                const userId = currentUser.id;
+                const doPush = () => {
+                    cloudWriteQueue = cloudWriteQueue.catch(() => false).then(async () => {
+                        if (!currentUser || currentUser.id !== userId) return false;
+                        const snapshot = JSON.parse(JSON.stringify(state));
+                        const updatedAt = new Date().toISOString();
+                        let result;
+                        if (cloudRevision) {
+                            result = await supabaseClient.from('study_state')
+                                .update({ state: snapshot, updated_at: updatedAt })
+                                .eq('user_id', userId).eq('updated_at', cloudRevision).select('updated_at');
+                            if (!result.error && !result.data?.length) result.error = new Error('Cloud data changed on another device. Local changes are preserved; export a backup before resolving the conflict.');
+                        } else {
+                            result = await supabaseClient.from('study_state')
+                                .insert({ user_id: userId, state: snapshot, updated_at: updatedAt }).select('updated_at');
+                        }
+                        if (!currentUser || currentUser.id !== userId) return false;
+                        cloudSyncFailed = !!result.error;
+                        if (result.error) { console.error('Cloud sync failed:', result.error); render(); return false; }
+                        cloudRevision = result.data[0].updated_at;
+                        localStorage.setItem(STORE_CLOUD_REVISION, cloudRevision);
+                        if (JSON.stringify(state) === JSON.stringify(snapshot)) localStorage.removeItem(STORE_DIRTY);
+                        lastSyncedAt = new Date(cloudRevision);
+                        // save() owns the local copy; a newer edit may have occurred during this request.
+                        return true;
+                    }).catch(error => { cloudSyncFailed = true; console.error('Cloud sync failed:', error); return false; });
+                    return cloudWriteQueue;
                 };
                 if (immediate) return doPush();
                 cloudSyncTimer = setTimeout(doPush, 1500);
+                return cloudWriteQueue;
             }
 
             // A debounced write still mid-flight when the tab is reloaded, backed out of,
@@ -7018,6 +7051,13 @@
                 // into the new account's cloud row. Always re-resolving from the cloud on
                 // any account change (new sign-in or a swap) closes that hole.
                 if (currentUser && currentUser.id !== previousUserId) {
+                    clearTimeout(cloudSyncTimer); cloudSyncTimer = null; cloudRevision = null; cloudSyncFailed = false;
+                    if (stateOwnerId && stateOwnerId !== currentUser.id) {
+                        // Quarantine the previous account before any asynchronous load or render.
+                        try { localStorage.setItem(STORE + ':recovery:' + stateOwnerId, JSON.stringify(state)); }
+                        catch (error) { console.error('Could not retain previous account recovery copy:', error); }
+                        state = blankState(); stateOwnerId = null;
+                    }
                     if (landingScreen !== 'reset-password') showLanding = false;
                     cloudResolutionPending = true; // hide/ignore whatever `state` this tab was holding until
                     // loadCloudState() below resolves it for the (possibly new) account -- see render()'s use
@@ -9845,6 +9885,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 week: weekStart(localDate())
             });
             let state = load();
+            let stateOwnerId = localStorage.getItem(STORE_USER_ID);
             // Flashcard decks need conflict resolution of their own: the rest of study_state is
             // still a last-write-wins blob, but a stale tab/device must never erase decks that
             // exist only in the other copy. Per-deck stamps and deletion tombstones make merges
@@ -10271,9 +10312,10 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             // While a demo/preview tour has temporarily swapped in sample data (see startDemoTour), nothing
             // gets persisted — not to localStorage, not to the cloud — no matter what triggers a save, so a
             // crash or stray click mid-tour can never leave demo content in place of someone's real data.
-            function save(immediateCloud = false) { if (demoModeActive) return; flashcardDeckList(); flashcardFolderList(); fcTrackDeckChanges(); communityQueue(); localStorage.setItem(STORE, JSON.stringify(state));
+            function save(immediateCloud = false) { if (demoModeActive || cloudResolutionPending) return; flashcardDeckList(); flashcardFolderList(); fcTrackDeckChanges(); communityQueue(); localStorage.setItem(STORE, JSON.stringify(state));
                 localStorage.setItem(STORE_UPDATED_AT, String(Date.now()));
-                if (currentUser) localStorage.setItem(STORE_USER_ID, currentUser.id);
+                if (currentUser) localStorage.setItem(STORE_DIRTY, '1');
+                if (currentUser) { stateOwnerId = currentUser.id; localStorage.setItem(STORE_USER_ID, currentUser.id); }
                 pushStateToCloud(immediateCloud); }
 
             function toast(message) { if (demoModeActive) return; const el = document.getElementById('toast');
@@ -11748,7 +11790,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 if (!currentUser) {
                     return `<div class="settings-row"><div><strong>Account & sync</strong><span class="small">Sign in with Google to save your data to the cloud and access it from any device. Everything works fine without this too — it just stays on this device only.</span></div><button class="button" data-action="sign-in-google">Sign in with Google</button></div>`;
                 }
-                const syncNote = cloudSyncFailed ? 'Last sync attempt failed — check your connection.' :
+                const syncNote = cloudSyncFailed ? 'Sync paused or failed. Your local edits are retained; export a backup before resolving a conflict or changing devices.' :
                     lastSyncedAt ? `Synced ${lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` :
                     'Syncing…';
                 return `<div class="settings-row"><div><strong>Account & sync</strong><span class="small">Signed in as ${escape(currentUser.email || '')}. ${syncNote}</span></div></div>`;
