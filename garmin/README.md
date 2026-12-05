@@ -16,7 +16,7 @@ and architecture are sound; syntax polish is the remaining work.
 ## How it fits together
 
 - **Website** (`index.html`, Settings → "Garmin Watch"): generates a
-  6-digit pairing code, shown for 10 minutes.
+  8-digit pairing code, shown for 10 minutes.
 - **Watch app**: has no browser, so instead of the usual OAuth redirect,
   you type that code into the app's own Settings screen in Garmin Connect
   Mobile. The watch trades it for a long-lived token and stores that —
