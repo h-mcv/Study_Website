@@ -43,7 +43,61 @@ if (variant === 'hub') {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
-  html = html.replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + origin + '/">');
+  // Route-aware metadata: these URLs all serve the SPA shell, so each route
+  // must declare its own canonical URL and descriptive search metadata.
+  const seoRoutes = {
+    '/': [title, description],
+    '/tools': [brand + ' Free Study Tools | Calculators, Converters & Revision', 'Explore free online study tools from ' + brand + ', including a scientific calculator, maths solvers, unit converter, periodic table and more.'],
+    '/maths-helper': ['Free AI Maths Helper for ' + cycleName + ' | ' + brand, 'Get help working through maths problems with the ' + brand + ' AI maths helper, designed for ' + cycleName + ' students.'],
+    '/scientific-calculator': ['Free Online Scientific Calculator | ' + brand, 'Use this free online scientific calculator for scientific notation, powers, roots, trigonometry and other calculations. No download required.'],
+    '/quadratic-solver': ['Free Quadratic Equation Solver | ' + brand, 'Solve quadratic equations online with step-by-step support. Enter your equation to find its roots and understand the method.'],
+    '/translate': ['Free Online Translator for Students | ' + brand, 'Translate words and phrases with this free online translation tool, useful for language learning and revision.'],
+    '/suvat-calculator': ['Free SUVAT Calculator | ' + brand, 'Calculate motion quantities using the SUVAT equations. A free physics calculator for secondary-school students.'],
+    '/statistics-calculator': ['Free Statistics Calculator | ' + brand, 'Calculate common statistical measures with this free online statistics calculator for students.'],
+    '/periodic-table': ['Interactive Periodic Table | ' + brand, 'Explore the elements with this interactive periodic table, including element symbols and key information.'],
+    '/unit-converter': ['Free Online Unit Converter | ' + brand, 'Convert common units quickly with this free online unit converter for study, maths and science.'],
+    '/word-counter': ['Free Online Word Counter | ' + brand, 'Count words and characters in your writing with this free online word counter.'],
+    '/simultaneous-equation-solver': ['Simultaneous Equations Solver | ' + brand, 'Solve simultaneous equations online with this free maths tool for secondary-school students.'],
+    '/trigonometry-solver': ['Free Trigonometry Solver | ' + brand, 'Work through trigonometry calculations with this free online solver for students.'],
+    '/chemistry-calculator': ['Free Chemistry Calculator | ' + brand, 'Use free chemistry calculation tools to support secondary-school chemistry study and revision.'],
+    '/significant-figures-calculator': ['Significant Figures Calculator | ' + brand, 'Round numbers to the correct number of significant figures with this free online calculator.'],
+    '/past-papers': [cycleName + ' Past Papers & Marking Schemes | ' + brand, 'Find ' + cycleName + ' exam past papers and marking schemes to practise questions and prepare for exams.'],
+    '/formula-book': ['Leaving Certificate Formulae & Tables | ' + brand, 'Browse the Leaving Certificate Formulae and Tables reference to support maths and science revision.'],
+    '/cao-points-calculator': ['Free CAO Points Calculator | ' + brand, 'Calculate estimated Leaving Certificate CAO points using the current grading scale.'],
+    '/leaving-cert-grade-explorer': ['Leaving Certificate Grade Explorer | ' + brand, 'Explore Leaving Certificate grades and points with this free interactive grade tool.']
+  };
+  const privateRoutes = new Set([
+    '/study-planner', '/tasks', '/study', '/classes', '/flashcards',
+    '/tests-and-exams', '/sparky-closet', '/insights', '/timetable', '/cao-planner'
+  ]);
+  const seoScript = '<script>(function(){' +
+    'var origin=' + JSON.stringify(origin) + ';' +
+    'var routes=' + JSON.stringify(seoRoutes) + ';' +
+    'var privateRoutes=' + JSON.stringify(Array.from(privateRoutes)) + ';' +
+    'function update(){' +
+      'var path=location.pathname.replace(/\\\\/$/,"")||"/";' +
+      'var item=routes[path];' +
+      'var canonical=origin+(path==="/"?"":path);' +
+      'var link=document.querySelector("link[rel=canonical]");' +
+      'if(link)link.href=item?canonical:origin+"/";' +
+      'var robots=document.querySelector("meta[name=robots]");' +
+      'if(robots)robots.content=(privateRoutes.indexOf(path)>=0||!item)?"noindex,follow":"index,follow,max-image-preview:large";' +
+      'if(item){document.title=item[0];' +
+        'var d=document.querySelector("meta[name=description]");if(d)d.content=item[1];' +
+        'var ogt=document.querySelector("meta[property=\\"og:title\\"]");if(ogt)ogt.content=item[0];' +
+        'var ogd=document.querySelector("meta[property=\\"og:description\\"]");if(ogd)ogd.content=item[1];' +
+        'var ogu=document.querySelector("meta[property=\\"og:url\\"]");if(ogu)ogu.content=canonical;' +
+        'var tt=document.querySelector("meta[name=\\"twitter:title\\"]");if(tt)tt.content=item[0];' +
+        'var td=document.querySelector("meta[name=\\"twitter:description\\"]");if(td)td.content=item[1];' +
+      '}' +
+    '}' +
+    'update();' +
+    'var ps=history.pushState,rs=history.replaceState;' +
+    'history.pushState=function(){var v=ps.apply(this,arguments);update();return v;};' +
+    'history.replaceState=function(){var v=rs.apply(this,arguments);update();return v;};' +
+    'addEventListener("popstate",update);' +
+  '})();</script>';
+  html = html.replace('</head>', seoScript + '\\n</head>');
   html = html.replace(/<meta property="og:site_name" content="[^"]*">/i, '<meta property="og:site_name" content="' + brand + '">');
   html = html.replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + title + '">');
   html = html.replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + description + '">');
@@ -127,16 +181,16 @@ if (variant === 'hub') {
     fs.writeFileSync(mobileManifestPath, JSON.stringify(manifest, null, 2) + '\n');
   }
 
+  // Only public, useful landing/tool pages belong in the sitemap.
+  // Private or account-oriented SPA screens are deliberately excluded.
   const commonRoutes = [
-    '/', '/study-planner', '/tasks', '/study', '/classes', '/flashcards',
-    '/tests-and-exams', '/past-papers', '/sparky-closet', '/insights', '/timetable', '/tools',
-    '/games', '/maths-helper', '/scientific-calculator', '/quadratic-solver', '/translate',
+    '/', '/tools', '/past-papers', '/games', '/maths-helper',
+    '/scientific-calculator', '/quadratic-solver', '/translate',
     '/suvat-calculator', '/statistics-calculator', '/periodic-table',
     '/unit-converter', '/word-counter', '/simultaneous-equation-solver',
     '/trigonometry-solver', '/chemistry-calculator', '/significant-figures-calculator'
   ];
-  const lcOnlyRoutes = ['/cao-planner', '/formula-book',
-    '/cao-points-calculator', '/leaving-cert-grade-explorer'];
+  const lcOnlyRoutes = ['/formula-book', '/cao-points-calculator', '/leaving-cert-grade-explorer'];
   const routes = variant === 'lc' ? [...commonRoutes, ...lcOnlyRoutes] : commonRoutes;
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\n');
