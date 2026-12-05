@@ -6235,6 +6235,7 @@ document.addEventListener('click',e=>{
             let chatMembers = null;
             let chatLeaderboardStats = null; // { [user_id]: {streak_days, longest_streak, cards_reviewed_total, memory_points} } for the open room's leaderboard tab
             let chatMessages = null;
+            let chatHasOlder = false, chatLoadingOlder = false;
             let chatMessagesBusy = false;
             let chatPollTimer = null;
             let chatInviteRoomId = null;   // room the "Invite someone" modal is open for
@@ -6325,7 +6326,7 @@ document.addEventListener('click',e=>{
                 chatStopPolling();
                 chatActiveRoomId = roomId;
                 chatActiveRoom = (chatRooms || []).find(r => r.id === roomId) || null;
-                chatMessages = null; chatMembers = null; chatRoomTab = 'chat'; chatLeaderboardStats = null;
+                chatMessages = null; chatHasOlder = false; chatLoadingOlder = false; chatMembers = null; chatRoomTab = 'chat'; chatLeaderboardStats = null;
                 chatMentionQuery = null; chatMentionStart = null;
                 if (chatUnread[roomId]) { delete chatUnread[roomId]; }
                 render();
@@ -6348,14 +6349,53 @@ document.addEventListener('click',e=>{
             function chatStopPolling() { if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; } }
 
             async function chatLoadMessages() {
-                if (!chatActiveRoomId) return;
+                const roomId = chatActiveRoomId;
+                if (!roomId) return;
                 const { data, error } = await supabaseClient.from('chat_messages')
                     .select('id, user_id, author_name, body, image_path, created_at')
-                    .eq('room_id', chatActiveRoomId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200);
-                if (!error) chatMessages = data.reverse();
-                if (chatMessages && chatMessages.length) chatMarkRoomRead(chatActiveRoomId, chatMessages[chatMessages.length - 1].id);
+                    .eq('room_id', roomId).order('id', { ascending: false }).limit(200);
+                if (error || chatActiveRoomId !== roomId) return;
+                const firstLoad = !chatMessages;
+                const incoming = data.reverse();
+                // Keep pages already loaded, and avoid rebuilding the page on an unchanged poll.
+                const byId = new Map((chatMessages || []).map(m => [m.id, m]));
+                let changed = firstLoad;
+                for (const message of incoming) {
+                    if (!byId.has(message.id)) changed = true;
+                    byId.set(message.id, message);
+                }
+                if (firstLoad) chatHasOlder = data.length === 200;
+                if (!changed) return;
+                chatMessages = Array.from(byId.values()).sort((a, b) => a.id - b.id);
+                if (chatMessages.length) chatMarkRoomRead(roomId, chatMessages[chatMessages.length - 1].id);
                 await chatResolveImageUrls();
-                render();
+                if (chatActiveRoomId === roomId) render();
+            }
+
+            async function chatLoadOlderMessages() {
+                const roomId = chatActiveRoomId;
+                if (!roomId || !chatMessages?.length || chatLoadingOlder || !chatHasOlder) return;
+                const before = chatMessages[0].id;
+                chatLoadingOlder = true;
+                const thread = document.getElementById('chat-thread');
+                const oldHeight = thread?.scrollHeight || 0, oldTop = thread?.scrollTop || 0;
+                try {
+                    const { data, error } = await supabaseClient.from('chat_messages')
+                        .select('id, user_id, author_name, body, image_path, created_at')
+                        .eq('room_id', roomId).lt('id', before).order('id', { ascending: false }).limit(200);
+                    if (error) throw error;
+                    if (chatActiveRoomId !== roomId) return;
+                    const byId = new Map((chatMessages || []).map(m => [m.id, m]));
+                    data.forEach(m => byId.set(m.id, m));
+                    chatMessages = Array.from(byId.values()).sort((a, b) => a.id - b.id);
+                    chatHasOlder = data.length === 200;
+                    await chatResolveImageUrls();
+                    if (chatActiveRoomId !== roomId) return;
+                    render();
+                    const updated = document.getElementById('chat-thread');
+                    if (updated) updated.scrollTop = oldTop + updated.scrollHeight - oldHeight;
+                } catch (error) { console.error('Could not load older messages:', error); toast('Could not load older messages. Try again.'); }
+                finally { chatLoadingOlder = false; }
             }
 
             // ------------------------------------------------------------------
@@ -7242,21 +7282,14 @@ document.addEventListener('click',e=>{
                     cloudWriteQueue = cloudWriteQueue.catch(() => false).then(async () => {
                         if (!currentUser || currentUser.id !== userId) return false;
                         const snapshot = JSON.parse(JSON.stringify(state));
-                        const updatedAt = new Date().toISOString();
-                        let result;
-                        if (cloudRevision) {
-                            result = await supabaseClient.from('study_state')
-                                .update({ state: snapshot, updated_at: updatedAt })
-                                .eq('user_id', userId).eq('updated_at', cloudRevision).select('updated_at');
-                            if (!result.error && !result.data?.length) result.error = new Error('Cloud data changed on another device. Local changes are preserved; export a backup before resolving the conflict.');
-                        } else {
-                            result = await supabaseClient.from('study_state')
-                                .insert({ user_id: userId, state: snapshot, updated_at: updatedAt }).select('updated_at');
-                        }
+                        const result = await supabaseClient.rpc('save_study_state', {
+                            p_user_id: userId, p_state: snapshot, p_expected_updated_at: cloudRevision
+                        });
+                        if (!result.error && !result.data) result.error = new Error('Cloud data changed on another device. Local changes are preserved; export a backup before resolving the conflict.');
                         if (!currentUser || currentUser.id !== userId) return false;
                         cloudSyncFailed = !!result.error;
                         if (result.error) { console.error('Cloud sync failed:', result.error); render(); return false; }
-                        cloudRevision = result.data[0].updated_at;
+                        cloudRevision = result.data;
                         localStorage.setItem(STORE_CLOUD_REVISION, cloudRevision);
                         if (JSON.stringify(state) === JSON.stringify(snapshot)) localStorage.removeItem(STORE_DIRTY);
                         lastSyncedAt = new Date(cloudRevision);
@@ -12368,6 +12401,41 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 return `<div class="settings-row" style="margin:14px var(--main-px) 0"><div><strong>${title}</strong><span class="small">${body}</span></div><div class="row"><button class="button primary" data-action="start-guided-tour">Take the tour</button><button class="button ghost" data-action="dismiss-tour-banner">Dismiss</button></div></div>`;
             }
 
+            function exportLocalSyncCopy(recovery = false) {
+                const content = recovery && currentUser ? localStorage.getItem(STORE + ':recovery:' + currentUser.id) : JSON.stringify(state, null, 2);
+                if (!content) { toast('No saved recovery copy exists on this device.'); return; }
+                const blob = new Blob([content], { type: 'application/json' });
+                const url = URL.createObjectURL(blob), link = document.createElement('a');
+                link.href = url; link.download = 'simple-study-local-recovery.json'; link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            async function useCloudSyncCopy() {
+                if (!currentUser || !cloudSyncFailed || !confirm('Use the cloud copy on this device? Export your local copy first. A recovery copy will also be kept in this browser.')) return;
+                const userId = currentUser.id;
+                clearTimeout(cloudSyncTimer); cloudSyncTimer = null;
+                const localBeforeFetch = JSON.stringify(state);
+                await cloudWriteQueue;
+                if (!currentUser || currentUser.id !== userId) return;
+                if (JSON.stringify(state) !== localBeforeFetch) { toast('Local data changed. Try recovery again after exporting it.'); return; }
+                try {
+                    const { data, error } = await supabaseClient.from('study_state').select('state, updated_at').eq('user_id', userId).maybeSingle();
+                    if (error || !data || !currentUser || currentUser.id !== userId) throw error || new Error('Cloud copy unavailable.');
+                    if (JSON.stringify(state) !== localBeforeFetch) throw new Error('Local data changed during recovery.');
+                    const cloud = sanitizeState(data.state);
+                    if (!cloud) throw new Error('Cloud copy is invalid.');
+                    localStorage.setItem(STORE + ':recovery:' + userId, JSON.stringify(state));
+                    localStorage.setItem(STORE, JSON.stringify(cloud));
+                    localStorage.setItem(STORE_UPDATED_AT, String(new Date(data.updated_at).getTime()));
+                    localStorage.setItem(STORE_USER_ID, userId);
+                    localStorage.setItem(STORE_CLOUD_REVISION, data.updated_at);
+                    localStorage.removeItem(STORE_DIRTY);
+                    state = cloud; stateOwnerId = userId; cloudRevision = data.updated_at;
+                    cloudSyncFailed = false; lastSyncedAt = new Date(data.updated_at);
+                    fcResetDeckSyncTracker(); render(); toast('Cloud copy loaded. Your previous local copy remains in this browser.');
+                } catch (error) { console.error('Cloud recovery failed:', error); toast('Could not load cloud data. Your local copy was kept.'); }
+            }
+
             function accountSettingsRowHtml() {
                 if (!currentUser) {
                     return `<div class="settings-row"><div><strong>Account & sync</strong><span class="small">Sign in with Google to save your data to the cloud and access it from any device. Everything works fine without this too — it just stays on this device only.</span></div><button class="button" data-action="sign-in-google">Sign in with Google</button></div>`;
@@ -12375,7 +12443,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const syncNote = cloudSyncFailed ? 'Sync paused or failed. Your local edits are retained; export a backup before resolving a conflict or changing devices.' :
                     lastSyncedAt ? `Synced ${lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` :
                     'Syncing…';
-                return `<div class="settings-row"><div><strong>Account & sync</strong><span class="small">Signed in as ${escape(currentUser.email || '')}. ${syncNote}</span></div></div>`;
+                return `<div class="settings-row"><div><strong>Account & sync</strong><span class="small">Signed in as ${escape(currentUser.email || '')}. ${syncNote}</span></div>${cloudSyncFailed ? '<div class="row"><button class="button" data-action="sync-export-local">Export local copy</button><button class="button" data-action="sync-use-cloud">Use cloud copy</button></div>' : ''}${localStorage.getItem(STORE + ':recovery:' + currentUser.id) ? '<button class="button" data-action="sync-export-recovery">Export saved recovery</button>' : ''}</div>`;
             }
 
             function spotifySettingsRowHtml() {
@@ -21580,7 +21648,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                         ${m.body ? `<div${m.image_path?' style="margin-top:6px"':''}>${chatFormatMessageBody(m.body)}</div>` : ''}
                     </div>`).join('');
 
-                return `<div class="chat-thread" id="chat-thread">${messagesHtml}</div>
+                return `<div class="chat-thread" id="chat-thread">${chatHasOlder ? '<button class="button ghost" data-action="chat-load-older">Load older messages</button>' : ''}${messagesHtml}</div>
                     ${chatImageUploadBusy ? '<p class="small">Sending image…</p>' : ''}
                     <div class="chat-composer-wrap">
                         ${chatMentionDropdownHtml()}
@@ -25627,11 +25695,15 @@ If the user asks about how to study or study methods generally, answer from your
 
             document.addEventListener('click', e => { const b = e.target.closest('[data-action]'); if (!b) return;
                 const a = b.dataset.action;
-                if (a === 'chat-retry-rooms') { chatRoomsAttempted = false; loadChatRooms(); }
+                if (a === 'sync-export-local') exportLocalSyncCopy();
+                else if (a === 'sync-export-recovery') exportLocalSyncCopy(true);
+                else if (a === 'sync-use-cloud') useCloudSyncCopy();
+                else if (a === 'chat-retry-rooms') { chatRoomsAttempted = false; loadChatRooms(); }
                 else if (a === 'chat-new-room') chatOpenNewRoomModal();
                 else if (a === 'chat-create-room-submit') chatCreateRoom();
                 else if (a === 'chat-open-room') chatOpenRoom(b.dataset.id);
                 else if (a === 'chat-close-room') chatCloseRoom();
+                else if (a === 'chat-load-older') chatLoadOlderMessages();
                 else if (a === 'chat-send-message') chatSendMessage();
                 else if (a === 'chat-invite-someone') chatOpenInviteModal(b.dataset.id);
                 else if (a === 'chat-invite-user') chatInviteUser(b.dataset.id);
