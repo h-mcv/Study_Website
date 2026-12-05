@@ -1,3 +1,6 @@
+.prep-tool-group { margin-block-start: 1.5rem; }
+.prep-entry-links, .prep-secondary-search { margin-block: .75rem; }
+.prep-secondary-search summary { cursor: pointer; }
 study-revision, study-practice { display: block; min-width: 0; }
 .prep-tabs, .prep-form, .prep-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
 .prep-tabs { margin-block-end: 1rem; }
@@ -9,8 +12,8 @@ study-revision, study-practice { display: block; min-width: 0; }
 .prep-field span { font-size: .9rem; font-weight: 650; }
 .prep-field input, .prep-field select, .prep-field textarea {
     min-height: 2.45rem; max-width: 100%; min-width: 0; padding: .5rem .65rem;
-    color: inherit; background: var(--prep-field-bg, var(--card, Canvas));
-    border: 1px solid var(--prep-border, var(--border, #b3bbc4)); border-radius: .5rem; font: inherit;
+    color: inherit; background: var(--prep-field-bg, var(--surface-2, Canvas));
+    border: 1px solid var(--prep-border, var(--line, #b3bbc4)); border-radius: .5rem; font: inherit;
 }
 .prep-field textarea { width: min(22rem, 75vw); }
 .prep-panel p { margin-block: .6rem; }
@@ -18,7 +21,7 @@ study-revision, study-practice { display: block; min-width: 0; }
 .prep-list:empty { display: none; }
 .prep-list li { margin-block: .7rem; }
 .prep-list li p { margin-block: .25rem; }
-.prep-feedback:not(:empty), .prep-project { margin-block: 1rem; padding: 1rem; border: 1px solid var(--prep-border, var(--border, #aeb8c1)); border-radius: .75rem; overflow-wrap: anywhere; }
+.prep-feedback:not(:empty), .prep-project { margin-block: 1rem; padding: 1rem; border: 1px solid var(--prep-border, var(--line, #aeb8c1)); border-radius: .75rem; overflow-wrap: anywhere; }
 .prep-status { font-weight: 650; }
 .prep-status:empty { display: none; }
 .prep-panel canvas { display: block; width: min(640px, 100%); height: auto; margin-block: 1rem; }

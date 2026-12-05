@@ -1,4 +1,4 @@
-const CACHE_NAME = 'simple-study-mobile-v4';
+const CACHE_NAME = 'simple-study-mobile-v5';
 const APP_SHELL = ['./', './index.html', './manifest.json', '../course-spec-feature.js.gz.b64', '../course-spec-feature.css'];
 const FEATURE_JS_B64 = new URL('../course-spec-feature.js.gz.b64', self.registration.scope).toString();
 const FEATURE_CSS = new URL('../course-spec-feature.css', self.registration.scope).toString();

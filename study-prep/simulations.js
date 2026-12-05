@@ -18,7 +18,7 @@ export const simulationForms = {
     'physics-virtual-lab': () => sel('Experiment','model',[['projectile','Ball in flight'],['ohm','Ohm’s law']]) +
         num('Ball speed (m/s)','speed',12,'min=".1" max="100" step="any"') + num('Launch angle (degrees)','angle',45,'min="1" max="89" step="any"') +
         num('Resistance (Ω)','resistance',10,'min=".001" step="any"') + num('Test voltage (V)','voltage',6,'min=".001" step="any"') +
-        '<p><a href="/practice/circuit-simulator/">Build a resistor circuit</a> · <a href="/practice/ray-diagram-simulator/">Draw lens rays</a></p>',
+        '<p><a data-native-study-link href="/tools/circuit-simulator">Build a resistor circuit</a> · <a data-native-study-link href="/tools/ray-diagram-simulator">Draw lens rays</a></p>',
     'applied-maths-simulator': () => sel('Model','model',[['projectile','Projectile motion'],['collision','Head-on collision'],['pulley','Connected particles'],['euler','Euler method: decay']]) +
         num('Initial speed or value','speed',12,'min=".1" max="100" step="any"') + num('Launch angle (degrees)','angle',45,'min="1" max="89" step="any"') +
         num('First mass (kg)','m1',3,'min=".001" max="1000" step="any"') + num('Second mass (kg)','m2',2,'min=".001" max="1000" step="any"') +

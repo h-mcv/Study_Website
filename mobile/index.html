@@ -10080,6 +10080,7 @@ ${numbered}`;
             ${examPaperArchiveBannerHtml()}
             ${examPaperBulkHelpHtml()}
             ${recents.length ? `<div class="section-title"><h2>Continue where you left off</h2></div><div class="exam-year-list" style="margin-bottom:24px">${recents.slice(0, 5).map(examPaperRecentRowHtml).join('')}</div>` : ''}
+            ${mobileNativeArchiveLinks()}
             <div class="exam-level-grid">
                 <button type="button" class="class-tile" data-action="examp-pick-level" data-level="lc" style="--subject:var(--primary)"><strong>Leaving Certificate</strong><span class="class-tile-count">${countLc} papers available</span></button>
                 <button type="button" class="class-tile" data-action="examp-pick-level" data-level="jc" style="--subject:var(--success)"><strong>Junior Cycle</strong><span class="class-tile-count">${countJc} papers available</span></button>
@@ -10093,6 +10094,7 @@ ${numbered}`;
                     const back = `<button type="button" class="subject-page-back" data-action="examp-back-to-levels">← Back to levels</button>`;
                     return appFrame(`<div class="page">${back}
             ${header((examPaperLevel === 'lc' ? 'Leaving Certificate' : 'Junior Cycle') + ' — Past Papers', 'Pick a subject.', `<input type="text" placeholder="Search subjects…" value="${escape(examPaperSearch)}" data-examp-search style="min-width:200px">`)}
+            ${mobileNativeArchiveLinks()}
             <div class="exam-subject-grid">
                 ${subjects.map(s => `<button type="button" class="class-tile" data-action="examp-pick-subject" data-subject="${s.id}" style="--subject:var(--primary)"><strong>${escape(s.name)}</strong><span class="class-tile-count">${EXAM_PAPER_INDEX.filter(r => r[0] === examPaperLevel && r[1] === s.id).length} papers</span></button>`).join('') || '<p class="empty">No subjects match your search.</p>'}
             </div>
@@ -10111,6 +10113,7 @@ ${numbered}`;
                 const back = `<button type="button" class="subject-page-back" data-action="examp-back-to-subjects">← Back to subjects</button>`;
                 return appFrame(`<div class="page">${back}
         ${header(meta.name + ' — Past Papers', 'Pick a paper to open it and start filling it in, or search a topic across every paper below.', '')}
+        ${mobileNativeArchiveLinks()}
         ${topicSearchSectionHtml(examPaperLevel, examPaperSubjectId)}
         <div class="exam-year-list">
             ${[...byYear.entries()].map(([year, list]) => `<div class="exam-year-group"><h3>${year}</h3>${list.map(entry => {
@@ -12738,7 +12741,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
         ${header(`${greeting()}, ${escape(state.settings.firstName || 'there')}`, "Here's how your week is shaping up.", state.settings.studyEngineDisabled ? '' : `<button class="button" data-action="refresh-self-study" title="Check whether this week's self-study matches your target, and adjust it">↻ Refresh self-study plan</button>`)}
         <div class="stats"><div class="card stat"><span class="label">Study streak 🔥</span><span class="value">${streak.value}</span><span class="detail">${streak.detail}</span></div><div class="card stat cushion-${gc.kind}"><span class="label">Workload check ${infoBtn('cushion')}</span><span class="value">${gc.label}</span><span class="detail">${gc.detail}</span></div><div class="card stat pie-tile"><span class="label">Week breakdown</span><div class="pie-container"><canvas id="time-pie-canvas" width="56" height="56"></canvas><div id="pie-legend" class="pie-legend"></div></div></div></div>
         ${caoStrip}
-        <p><a class="button primary" href="/exam-prep?section=today">What should I study today?</a></p>`;
+        <p><a class="button primary" href="/study?section=today">What should I study today?</a></p>`;
                 const timetableSection = `
         <section class="card timeline-card">
           ${weekBar('dashboard')}
@@ -13123,7 +13126,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 const dupCount = duplicateClassGroups().length,
                     dupBanner = dupCount ? `<div class="settings-row" style="margin:0 0 16px"><div><strong>⚠ Possible duplicate classes</strong><span class="small">${dupCount} subject${dupCount===1?'':'s'} show up more than once on the same day — this often happens when a timetable photo scan didn't come out right and classes were then added by hand too.</span></div><div class="row"><button class="button primary" data-action="open-duplicate-classes">Review and clean up</button></div></div>` :
                     '';
-                return appFrame(`<div class="page">${header('Classes',"What's currently being covered in each subject — this is what the Study page draws on.",'')}
+                return appFrame(`<div class="page">${header('Classes',"What's currently being covered in each subject — this is what the Study page draws on.",mobileNativeLink('syllabus','Syllabus tracker'))}
         ${dupBanner}
         <div class="class-grid">${examSubjects.length?examSubjects.map(tile).join(''):'<p class="empty">Add a class on your Timetable to see it here.</p>'}</div>
         ${nonExamSubjects.length?`<h2 style="margin:22px 0 12px">Non-exam subjects</h2><div class="class-grid">${nonExamSubjects.map(tile).join('')}</div>`:''}
@@ -13171,7 +13174,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                     scatterData = studyTimeVsResultData(),
                     subjectIds = Object.keys(subjectData),
                     subjectColors = subjectIds.map((id, i) => ({ id, color: PALETTE[i % PALETTE.length] }));
-                return appFrame(`<div class="page">${header('Insights',"Trends from your own logged data — the more you use the app, the more useful this becomes.",'')}
+                return appFrame(`<div class="page">${header('Insights',"Trends from your own logged data — the more you use the app, the more useful this becomes.",mobileNativeLink('readiness','Exam readiness'))}
         <section class="card section"><h2>CAO trajectory over time</h2>${caoData.length>=2?`<canvas id="insights-cao-canvas" width="640" height="200" style="width:100%;height:auto"></canvas><p class="small" style="margin-top:6px">${caoData.map(p=>escape(p.label)).join(' → ')}</p>`:`<p class="empty">Log complete results from at least 2 mocks/exams to see this.</p>`}</section>
         <section class="card section"><h2>Subject results over time</h2>${subjectIds.length?`<canvas id="insights-subjects-canvas" width="640" height="240" style="width:100%;height:auto"></canvas><div class="pie-legend" style="margin-top:8px">${subjectColors.map(sc=>{const s=subject(sc.id);return s?`<span><i style="background:${sc.color}"></i>${escape(s.name)}</span>`:'';}).join('')}</div>`:`<p class="empty">Log some exam or past-paper results to see this.</p>`}</section>
         <section class="card section"><h2>Study time vs results</h2><p class="small">Each dot is one result, plotted against minutes logged for that subject in the 3 weeks before it. A genuinely small sample here — read the pattern loosely, not as proof of anything.</p>${scatterData.length>=3?`<canvas id="insights-scatter-canvas" width="640" height="220" style="width:100%;height:auto"></canvas>`:`<p class="empty">Need a few more logged results with study history behind them.</p>`}</section>
@@ -14292,6 +14295,16 @@ ${pointsSvg}
 
             // ---- Grade & CAO Points Finder (Tools page) — quick single-mark → LC grade band lookup,
             // reusing the same LC_BANDS/CAO_POINTS tables as the CAO Calculator and exam results.
+            const mobileNativeNav = JSON.parse(document.getElementById('study-native-nav')?.textContent || '{}');
+            function mobileNativeLink(section,label) {
+                const href = mobileNativeNav.sections?.[section];
+                return href ? `<a class="button" href="${escape(href)}">${escape(label)}</a>` : '';
+            }
+            function mobileNativeArchiveLinks() {
+                return `<div class="row" style="margin-block:12px">${mobileNativeLink('questions','Questions by topic')}
+                    ${mobileNativeLink('mock','Custom mocks')}${mobileNativeLink('marking','AI answer correction')}</div>`;
+            }
+
             function renderTools() { if (!toolsActiveTool) { const tile = (id, icon, title, desc) =>
                         `<button type="button" class="class-tile" data-action="tools-open" data-tool="${id}" style="--subject:var(--primary)"><strong>${icon} ${title}</strong><span class="small">${desc}</span></button>`;
                     return appFrame(`<div class="page">${header('Tools','Extra study tools that don\'t fit neatly anywhere else.','')}
@@ -14311,6 +14324,9 @@ ${pointsSvg}
           ${tile('sigfig','🔬','Significant Figures','Round any number to a chosen number of sig figs, with scientific notation.')}
           ${tile('grades','📈','Grade Explorer','Compare Leaving Certificate grade distributions by subject.')}
         </div>
+        ${[...new Set(Object.values(mobileNativeNav.tools || {}).map(tool => tool[1]))].map(group => `<section style="margin-top:24px"><div class="section-title"><h2>${escape(group)}</h2></div>
+            <div class="class-grid">${Object.entries(mobileNativeNav.tools).filter(([,tool]) => tool[1] === group).map(([id,[title,,description]]) =>
+                `<a class="class-tile" href="/tools/${escape(id)}" style="--subject:var(--primary);color:inherit;text-decoration:none"><strong>${escape(title)}</strong><span class="small">${escape(description)}</span></a>`).join('')}</div></section>`).join('')}
         </div>`); }
                 const back = `<button type="button" class="subject-page-back" data-action="tools-back">← Back to Tools</button>`; if (
                     toolsActiveTool === 'formulas') return appFrame(`<div class="page">${back}
@@ -20364,7 +20380,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                         canLog)).join('') :
                     `<section class="card section"><p class="empty">${hasAnyStudyBlocks?'No supervised study block is scheduled for this day.':'Add a study block to your timetable — e.g. after-school supervised study — and this page will automatically plan what to do in it.'}</p>${hasAnyStudyBlocks?'':`<button class="button primary" style="margin-top:10px" data-action="open-event-form">+ Add a study block</button>`}</section>`;
                 return appFrame(
-                    `<div class="page">${header('Study plan',`${customMode ? 'The study timetable you built — change it any time.' : 'What to study in each block, planned for you.'} ${infoBtn('studyPlan')}`,customTtBtn+(isToday?`<button class="button primary" data-action="start-study-mode">▶ Start Study Mode</button>`:''))}${dayNav}${customBanner}<div class="study-blocks">${blocksHtml}</div></div>`
+                    `<div class="page">${header('Study plan',`${customMode ? 'The study timetable you built — change it any time.' : 'What to study in each block, planned for you.'} ${infoBtn('studyPlan')}`,customTtBtn+(isToday?`<button class="button primary" data-action="start-study-mode">▶ Start Study Mode</button>`:''))}<div class="row">${mobileNativeLink('today','What should I study today?')}${mobileNativeLink('mistakes','Mistake notebook')}</div>${dayNav}${customBanner}<div class="study-blocks">${blocksHtml}</div></div>`
                 );
             }
 
@@ -20953,6 +20969,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
                         progress = ms.length ? ` · ${ms.filter(m=>m.done).length}/${ms.length} milestones` : '';
                     return `<div class="holiday-row" data-action="open-exam-task-form" data-id="${t.id}" style="cursor:pointer"><div><strong>${escape(t.title)}</strong><span>${s?escape(s.name)+' · ':''}${info?escape(info.label)+' · ':''}${t.dueDate?fmtDate(t.dueDate):'No date set'}${progress}</span></div>${t.done?'<span class="pill good">Done</span>':''}<button class="button ghost danger" data-action="delete-exam-task" data-id="${t.id}" aria-label="Delete">×</button></div>`; };
                 return appFrame(`<div class="page">${header('Tests and Exams',"Everything you're being assessed on, from class tests to state exams.",`<button class="button primary" data-action="add-exam">＋ Add a test or exam</button>`)}
+        <div class="row">${mobileNativeLink('exams','Exam timetable')}${mobileNativeLink('coursework','Coursework manager')}</div>
         <div class="tests-exams-columns">
           <div class="tests-exams-column">
             ${testSection('Upcoming tests', upcomingTests, 'No upcoming tests.')}
@@ -22142,6 +22159,7 @@ function fcFacesHtml(card, flipped) { const dir = fcSlideDir; fcSlideDir = null;
           <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:10px"><div><strong>Sidebar</strong><span class="small">How the sidebar behaves.</span></div><div class="row">${[['hover','Expand on hover'],['expanded','Always expanded'],['collapsed','Always collapsed']].map(([m,l])=>`<button type="button" class="button ${((s.sidebarMode||'hover')===m)?'primary':'ghost'}" data-action="set-sidebar-mode" data-mode="${m}">${l}</button>`).join('')}</div></div>
           <div class="settings-row"><div><strong>Study preferences</strong><span class="small">How much and when you'd like to study.</span></div><button class="button" data-action="open-study-preferences">Edit</button></div>
           <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:10px"><div><strong>What should study blocks plan?</strong><span class="small">Choose whether each block gets specific topics, only a subject, no study content, or a weekly timetable you build yourself. Homework due soon is included in the automatic modes.</span></div><div class="type-picker">${[['topics','Topic by topic','Plan the exact topics and homework to work on.'],['subject','Subject only','Plan the subject; you choose what to do within it.'],['none','Nothing','Leave study content for you to choose.'],['custom','My own timetable','Build your own weekly study timetable: you choose which subjects go in each study session, and for how long.']].map(([id,label,desc])=>`<button type="button" class="type-option ${(s.studyPlanningMode|| (s.studyEngineDisabled?'none':'topics'))===id?'selected':''}" data-action="set-study-planning-mode" data-mode="${id}" style="text-align:left;min-height:50px"><strong>${label}</strong><span>${desc}</span></button>`).join('')}</div></div>
+          <div class="settings-row"><div><strong>Feature requests</strong><span class="small">Suggest an improvement or vote for an idea.</span></div>${mobileNativeLink('ideas','View feature requests')}</div>
           ${spotifySettingsRowHtml()}
           ${garminSettingsRowHtml()}
           <div class="settings-row"><div><strong>Notifications</strong><span class="small">Only for genuinely important things — a test tomorrow, a CAO hard deadline in the next couple of days. Nothing more frequent than that.</span></div><label class="switch-row"><input id="setting-notifications" type="checkbox" ${s.notificationsEnabled?'checked':''}> Enable browser notifications</label></div>

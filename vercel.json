@@ -120,8 +120,58 @@
     {
       "source": "/exam-prep",
       "destination": "/index.html"
+    },
+    {
+      "source": "/tools/:tool",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/feature-requests",
+      "destination": "/index.html"
     }
   ],
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/practice",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/practice/:tool",
+      "destination": "/tools/:tool",
+      "permanent": true
+    },
+    {
+      "source": "/exam-timetable",
+      "destination": "/tests-and-exams?section=exams",
+      "permanent": true
+    },
+    {
+      "source": "/marks-needed-calculator",
+      "destination": "/tools/marks-needed-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/exam-question-finder",
+      "destination": "/past-papers?section=questions",
+      "permanent": true
+    },
+    {
+      "source": "/oral-practice",
+      "destination": "/tools/oral-practice",
+      "permanent": true
+    },
+    {
+      "source": "/listening-practice",
+      "destination": "/tools/listening-practice",
+      "permanent": true
+    },
+    {
+      "source": "/mock-paper-builder",
+      "destination": "/past-papers?section=mock",
+      "permanent": true
+    }
+  ]
 }

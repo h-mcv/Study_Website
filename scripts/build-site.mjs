@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { practicePages } from '../study-prep/pages.js';
+import { referencePages } from '../study-prep/pages.js';
+import { nativeTools, sectionLinks } from '../study-prep/routes.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -107,12 +108,13 @@ if (variant === 'hub') {
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
   const analyticsToken = html.match(/posthog\.init\('(phc_[a-zA-Z0-9]+)'/)?.[1] || '';
   if (analyticsToken) html = html.replace('</head>', '<meta name="study-prep-analytics" content="' + analyticsToken + '">\n</head>');
+  const toolCatalogue = nativeTools(variant);
+  const navigationData = '<script type="application/json" id="study-native-nav">' + JSON.stringify({tools:toolCatalogue,sections:sectionLinks}).replaceAll('<','\\u003c') + '</script>';
   const cycleName = variant === 'jc' ? 'Junior Cycle' : 'Leaving Certificate';
   // Route-aware metadata: these URLs all serve the SPA shell, so each route
   // must declare its own canonical URL and descriptive search metadata.
   const seoRoutes = {
     '/': [title, description],
-    '/exam-prep': ['Exam Preparation | ' + brand, 'Find past exam questions by topic, plan today’s revision and track exam practice in one place.'],
     '/tools': [brand + ' Free Study Tools | Calculators, Converters & Revision', 'Explore free online study tools from ' + brand + ', including a scientific calculator, maths solvers, unit converter, periodic table and more.'],
     '/games': ['Free Study Games & Revision Activities | ' + brand, 'Practise and revise with free educational games and interactive activities from ' + brand + '.'],
     '/maths-helper': ['Free AI Maths Helper for ' + cycleName + ' | ' + brand, 'Get help working through maths problems with the ' + brand + ' AI maths helper, designed for ' + cycleName + ' students.'],
@@ -133,6 +135,7 @@ if (variant === 'hub') {
     '/cao-points-calculator': ['Free CAO Points Calculator | ' + brand, 'Calculate estimated Leaving Certificate CAO points using the current grading scale.'],
     '/leaving-cert-grade-explorer': ['Leaving Certificate Grade Explorer | ' + brand, 'Explore Leaving Certificate grades and points with this free interactive grade tool.']
   };
+  for (const [id,[name,,intro]] of Object.entries(toolCatalogue)) seoRoutes['/tools/' + id] = [name + ' | ' + brand,intro];
   const privateRoutes = new Set([
     '/study-planner', '/tasks', '/study', '/classes', '/flashcards',
     '/tests-and-exams', '/sparky-closet', '/insights', '/timetable', '/cao-planner'
@@ -228,7 +231,7 @@ if (variant === 'hub') {
     html = html.replace("${state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}",
       "${window.STUDY_SITE_VARIANT !== 'jc' && state.settings.yearGroup==='6th'?navButton('cao','target','CAO Planning'):''}");
   }
-  html = html.replace('<head>', '<head>\n    <script>window.STUDY_SITE_VARIANT = "' + variant + '";</script>');
+  html = html.replace('<head>', '<head>\n    ' + navigationData + '\n    <script>window.STUDY_SITE_VARIANT = "' + variant + '";</script>');
   html = html.replace("let examPaperLevel = null; // 'lc' | 'jc' | null while browsing",
     "let examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc'; // site-specific default");
   html = html.replace("let mathHelperProgramme = 'lc';",
@@ -243,6 +246,7 @@ if (variant === 'hub') {
   if (fs.existsSync(mobileIndexPath)) {
     let mobileHtml = fs.readFileSync(mobileIndexPath, 'utf8');
     mobileHtml = mobileHtml.replaceAll('Simple Study', brand);
+    mobileHtml = mobileHtml.replace('<head>', '<head>\n    ' + navigationData);
     fs.writeFileSync(mobileIndexPath, mobileHtml);
   }
 
@@ -271,13 +275,13 @@ if (variant === 'hub') {
     '/trigonometry-solver', '/chemistry-calculator', '/significant-figures-calculator'
   ];
   const lcOnlyRoutes = ['/formula-book', '/cao-points-calculator', '/leaving-cert-grade-explorer'];
-  const newPages = practicePages(variant,brand,origin,analyticsToken);
+  const newPages = referencePages(variant,brand,origin);
   for (const page of newPages) {
     const destination = path.join(out, page.path, 'index.html');
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, page.html);
   }
-  const routes = [...commonRoutes, ...(variant === 'lc' ? lcOnlyRoutes : []), '/exam-prep', ...newPages.map(page => page.path)];
+  const routes = [...commonRoutes, ...(variant === 'lc' ? lcOnlyRoutes : []), ...Object.keys(toolCatalogue).map(id => '/tools/' + id), ...newPages.map(page => page.path)];
   const lastmod = new Date().toISOString().slice(0, 10);
   const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\n');
   fs.writeFileSync(path.join(out, 'sitemap.xml'),

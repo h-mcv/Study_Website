@@ -1,6 +1,7 @@
 import {initialData, escape as h, topicKey, dateKey, daysTo, mastery, recordAttempt, mistakeTypes, makeStudyPlan, projectStages, examCalendar, marksNeeded} from './model.js';
 import {topics, topicAliases, languages, courseworkDates, courseworkSource, cohortSource, firstRevisedExam, officialExams, examSources, assessmentPreset, topicExamples} from './content.js';
 import './practice.js';
+import {sectionLink as link} from './routes.js';
 import {prepEvent, prepOpened} from './analytics.js';
 import {button, field, input, select, textarea, submit, external, status, download, speak, compressedPhoto} from './components.js';
 
@@ -16,7 +17,8 @@ const validYear = value => Number.isInteger(value) && value >= 2026 && value <= 
 const list = (items, empty) => items.length ? '<ul class="prep-list">' + items.map(item => '<li>' + item + '</li>').join('') + '</ul>' : `<p>${h(empty)}</p>`;
 const textField = (title, name, attrs = '') => field(title, input(name, 'text', attrs));
 const numberField = (title, name, attrs = '') => field(title, input(name, 'number', attrs));
-const link = (tab, query = '') => '/exam-prep?section=' + tab + query;
+let archiveReturn = null;
+let pendingMistake = null;
 
 class StudyRevision extends HTMLElement {
     connectedCallback() {
@@ -28,17 +30,28 @@ class StudyRevision extends HTMLElement {
         const params = new URLSearchParams(location.search);
         this.tab = this.getAttribute('section') || params.get('section') || 'today';
         if (!Object.hasOwn(sections, this.tab)) this.tab = 'today';
+        this.visibleTabs = (this.getAttribute('sections') || '').split(' ').filter(id => Object.hasOwn(sections,id));
         this.data = this.bridge?.data() ?? this.local ?? initialData();
         if (!Array.isArray(this.data.mockItems)) this.data.mockItems = [];
         this.cycle = this.getAttribute('cycle') || window.STUDY_SITE_VARIANT || 'lc';
         const requestedYear = Number(params.get('year'));
         this.year = validYear(requestedYear) ? requestedYear : this.data.year || Math.max(2027, Number(dateKey().slice(0,4)));
         this.selectedSubject = params.get('subject') || this.bridge?.subjects().find(item=>item.active !== false)?.id || 'maths';
-        this.language = 'spanish';
+        this.language = Object.hasOwn(languages,this.selectedSubject) ? this.selectedSubject : 'spanish';
         this.oralMode = 'random';
         this.lesson = 0;
         this.turns = [];
         this.results = [];
+        if (this.tab === 'questions' && archiveReturn) {
+            if (archiveReturn.account === this.connectedAccount && archiveReturn.search === location.search) {
+                Object.assign(this,archiveReturn.session);
+            }
+            archiveReturn = null;
+        }
+        if (this.tab === 'mistakes' && pendingMistake) {
+            if (pendingMistake.account === this.connectedAccount) this.draftMistake = pendingMistake.draft;
+            pendingMistake = null;
+        }
         this.retryIndex = 0;
         this.markPreset = 'custom';
         this.markLevel = 'H';
@@ -70,6 +83,7 @@ class StudyRevision extends HTMLElement {
     }
 
     stopVoice() {
+        this.querySelector('[data-listening-player]')?.pause();
         this.recognition?.abort();
         this.recognition = null;
         if (this.tab === 'oral' || this.tab === 'listening') window.speechSynthesis?.cancel();
@@ -93,16 +107,35 @@ class StudyRevision extends HTMLElement {
     subjectField(selected = this.selectedSubject, name = 'subject') { return field('Subject', select(name,this.subjects(),selected)); }
 
     paint() {
-        const active = this.tab === 'marks' && this.cycle === 'jc' ? (this.tab = 'today') : this.tab;
-        const methods = {today:'today',questions:'questions',syllabus:'syllabus',marking:'marking',oral:'oral',listening:'listening',
-            coursework:'coursework',exams:'exams',marks:'marks',mistakes:'mistakes',mock:'mock',readiness:'readiness',ideas:'ideas',biology:'biology'};
-        this.innerHTML = `<nav class="prep-tabs" aria-label="Exam preparation tools">${asPairs(sections).filter(([id]) => this.cycle !== 'jc' || id !== 'marks').map(([id, name]) =>
-            `<a class="button${id === active ? ' primary' : ''}" href="${link(id)}" data-prep-action="tab" data-key="${id}" ${id === active ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
-            <section class="card prep-panel"><div class="prep-heading"><h2>${sections[active]}</h2>${field('Exam year',select('year',Array.from({length:10},(_,i) => [2026+i,2026+i]),this.year,'data-change="year"'))}</div>
-            ${this[methods[active]]()}
-            <p class="prep-status" role="status"></p></section>`;
-        if (this.tab === 'mock') this.renderMockTime();
+        const active = this.tab;
+        const showYear = ['today','questions','syllabus','marking','coursework','exams','marks','mock','readiness','biology'].includes(active);
+        this.innerHTML = `${this.visibleTabs.length > 1 ? `<nav class="row prep-tabs" aria-label="Past Papers tools">${this.visibleTabs.map(id =>
+            `<a class="button${id === active ? ' primary' : ''}" href="${h(link(id,'year='+this.year))}" data-prep-action="tab" data-key="${id}" ${id === active ? 'aria-current="page"' : ''}>${sections[id]}</a>`).join('')}</nav>` : ''}
+            <section class="card prep-panel"><div class="prep-heading">${this.hasAttribute('hide-heading') ? '' : `<h2>${sections[active]}</h2>`}
+            ${showYear ? field('Exam year',select('year',Array.from({length:10},(_,i) => [2026+i,2026+i]),this.year,'data-change="year"')) : ''}</div>
+            ${this[active]()}<p class="prep-status" role="status"></p></section>`;
+        if (active === 'mock') this.renderMockTime();
+    }
 
+    updateUrl(url,replace = true) {
+        if (replace) history.replaceState(history.state,'',url);
+        else history.pushState(history.state,'',url);
+        this.dataset.nativeRoute = location.pathname + location.search;
+    }
+
+    switchArchiveTab(section) {
+        if (section === this.tab || !this.visibleTabs.includes(section)) return;
+        this.stopVoice();
+        this.tab = section;
+        this.setAttribute('section',section);
+        this.updateUrl(link(section,'year=' + this.year),false);
+        prepOpened(section);
+        clearInterval(this.mockTicker);
+        this.paint();
+        if (section === 'mock') this.startMockTicker();
+        const heading = this.querySelector('h2');
+        heading?.setAttribute('tabindex','-1');
+        heading?.focus();
     }
 
     onClick = async event => {
@@ -112,19 +145,7 @@ class StudyRevision extends HTMLElement {
         const key = action.dataset.key;
         try {
             switch (action.dataset.prepAction) {
-                case 'tab':
-                    this.stopVoice();
-                    this.tab = key;
-                    prepOpened(key);
-                    if (key === 'ideas') void this.loadIdeas();
-                    if (key === 'today') this.rollPlan();
-                    if (key === 'mock') this.startMockTicker();
-                    else clearInterval(this.mockTicker);
-                    history.replaceState(history.state, '', action.getAttribute('href') + '&year=' + this.year);
-                    this.paint();
-                    this.querySelector('h2').setAttribute('tabindex','-1');
-                    this.querySelector('h2').focus();
-                    break;
+                case 'tab': this.switchArchiveTab(key); break;
                 case 'print': window.print(); break;
                 case 'print-papers': await this.printPaperPages(this.tab === 'mock' ? this.data.mockItems : this.results); break;
                 case 'explain-paper': await this.explainPaper(this.results[Number(key)]); break;
@@ -153,21 +174,23 @@ class StudyRevision extends HTMLElement {
                 case 'similar': this.querySelector('form[data-form="questions"]').requestSubmit(); break;
                 case 'open-paper': {
                     const result = this.results[Number(key)];
-                    this.bridge.openPaper(result.file, result.page);
+                    archiveReturn = {search:location.search,account:this.connectedAccount,session:{
+                        results:this.results,questionMessage:this.questionMessage,questionFilters:this.questionFilters,
+                        lastSearchKey:this.lastSearchKey,paperOffset:this.paperOffset,pendingMatches:this.pendingMatches
+                    }};
+                    this.bridge.openPaper(result.file,result.page);
                     break;
                 }
                 case 'mark-paper': {
                     this.markQuestion = this.results[Number(key)];
                     this.selectedSubject = this.markQuestion.subject;
-                    this.tab = 'marking';
-                    this.paint();
+                    this.switchArchiveTab('marking');
                     break;
                 }
                 case 'mistake-paper': {
                     const row = this.results[Number(key)];
-                    this.draftMistake = {subject:row.subject,topic:row.topic,prompt:row.reference};
-                    this.tab = 'mistakes';
-                    this.paint();
+                    pendingMistake = {account:this.connectedAccount,draft:{subject:row.subject,topic:row.topic,prompt:row.reference}};
+                    this.bridge.navigate(link('mistakes'));
                     break;
                 }
                 case 'export-exams': download('study-exams.ics',examCalendar(this.shownExams()),'text/calendar;charset=utf-8'); break;
@@ -238,7 +261,7 @@ class StudyRevision extends HTMLElement {
             this.year = Number(control.value);
             const url = new URL(location.href);
             url.searchParams.set('year',this.year);
-            history.replaceState(history.state,'',url);
+            this.updateUrl(url);
             this.persist(); this.paint();
         } else if (action === 'language') {
             this.stopVoice(); this.language = control.value; this.oralMode = 'random'; this.lesson = 0; this.followup = ''; this.turns = []; this.oralFeedback = null; this.paint();
@@ -332,7 +355,7 @@ class StudyRevision extends HTMLElement {
         return `<p>Build a session from exam dates, topic results, due flashcards, and coursework. Unfinished work remains eligible when you make a new plan.</p>
             <form data-form="today" class="prep-form">${numberField('Available minutes','minutes',`required min="5" max="480" step="5" value="${stored?.minutes || 45}"`)}${submit('What should I study today?')}</form>
             ${list(rows.map(row => `<strong>${h(row.label)}</strong><span> · ${row.minutes} min · ${h(row.kind)}</span>
-                ${stored.completed.includes(row.id) ? '<span> · Done</span>' : ` ${row.deck ? button('Start','start-deck',`data-key="${h(row.deck)}"`) : `<a href="${h(row.href)}">Start</a>`} ${button('Mark done','complete-block',`data-key="${h(row.id)}"`)}`}`),'Add topics or projects, or build a plan from your existing work.')}`;
+                ${stored.completed.includes(row.id) ? '<span> · Done</span>' : ` ${row.deck ? button('Start','start-deck',`data-key="${h(row.deck)}"`) : `<a href="${h(row.href)}" data-native-study-link>Start</a>`} ${button('Mark done','complete-block',`data-key="${h(row.id)}"`)}`}`),'Add topics or projects, or build a plan from your existing work.')}`;
     }
 
     rollPlan() {
@@ -354,7 +377,7 @@ class StudyRevision extends HTMLElement {
         const remaining = Math.max(0,minutes-done.filter(item=>item.id !== 'break').reduce((sum,item)=>sum+item.minutes,0));
         const activeRest = remaining >= 45 && !completed.includes('break') ? rest : 0;
         const upcoming = makeStudyPlan(this.candidates().map(item=>({...item,carry:carry.has(item.id)})),remaining-activeRest,completed);
-        if (activeRest && upcoming.length > 1) upcoming.splice(1,0,{id:'break',label:'Rest away from your screen',kind:'Break',minutes:activeRest,href:'/practice/pomodoro-timer/'});
+        if (activeRest && upcoming.length > 1) upcoming.splice(1,0,{id:'break',label:'Rest away from your screen',kind:'Break',minutes:activeRest,href:'/tools/pomodoro-timer'});
         const blocks = [...done.filter(item => item.id !== 'break'),...upcoming];
         this.data.plans = Object.fromEntries([...Object.entries(this.data.plans).filter(([date]) => date !== today).slice(-29),[today,{blocks,minutes,completed,year:this.year}]]);
         this.persist(); if (paint) this.paint();
@@ -422,7 +445,7 @@ class StudyRevision extends HTMLElement {
 
     async findQuestions(data) {
         if (this.searching) return;
-        if (!this.bridge) throw new Error('Open Exam preparation in the main app to search the paper archive.');
+        if (!this.bridge) throw new Error('Open Past Papers to search the archive.');
         const raw = Object.fromEntries(data);
         const topic = topicKey(raw.topic);
         if (!topic) throw new Error('Enter a topic using letters or numbers.');
@@ -430,6 +453,8 @@ class StudyRevision extends HTMLElement {
         try {
             this.selectedSubject = raw.subject;
             this.questionFilters = raw;
+            const search = new URLSearchParams({subject:raw.subject,topic:raw.topic,year:String(this.year)});
+            this.updateUrl(link('questions',search.toString()));
             const papers = await this.bridge.papers(this.cycle,raw.subject,raw.level);
             const terms = [topic,...(Object.hasOwn(topicAliases,topic) ? topicAliases[topic] : [])];
             const key = JSON.stringify(raw);
@@ -529,7 +554,7 @@ class StudyRevision extends HTMLElement {
         output.innerHTML = `<h3>Estimated practice mark ${Number(earned.toFixed(2))} / ${max}</h3>
             ${list(points.map(p => `<strong>${h(p.criterion)} · ${p.awarded} / ${p.available}</strong><p>${h(p.feedback)}</p>`),'')}
             <h4>Worked answer</h4><p>${h(worked)}</p><p>${h(result.next)}</p>
-            <a href="${h(link('questions','&subject=' + encodeURIComponent(subject) + '&topic=' + encodeURIComponent(topic)))}">Find similar practice</a>`;
+            <a data-native-study-link href="${h(link('questions','&subject=' + encodeURIComponent(subject) + '&topic=' + encodeURIComponent(topic)))}">Find similar practice</a>`;
         status(this,earned < max ? 'Practice result and follow-up saved.' : 'Practice result saved.');
     }
 
@@ -554,7 +579,7 @@ class StudyRevision extends HTMLElement {
             <div class="prep-form">${this.languageSelect()}${field('Topic',select('oral-topic',oralTopics,this.oralMode,'data-change="oral-topic"'))}
             ${['random','pictures'].includes(this.oralMode) ? button('Change question','random-oral') : ''}${button('Play question','speak')}</div>
             <h3 lang="${languages[this.language][1]}">${h(this.followup || this.oralPrompt())}</h3>
-            ${this.language === 'irish' ? '<p><a href="/practice/sraith-pictiur-randomiser/">Practise an Irish picture sequence</a></p>' : ''}
+            ${this.language === 'irish' && this.cycle === 'lc' ? '<p><a data-native-study-link href="/tools/sraith-pictiur-randomiser">Practise an Irish picture sequence</a></p>' : ''}
             ${list(this.turns.map(turn => `<strong>${h(turn.question)}</strong><p>${h(turn.answer)}</p>`),'')}
             <form data-form="oral" class="prep-form">
             ${field('Answer transcript',textarea('answer','required maxlength="1200" placeholder="Speak or type your answer here"'))}
@@ -634,7 +659,7 @@ class StudyRevision extends HTMLElement {
 
     coursework() {
         const dates = this.cycle === 'lc' && this.year === 2027 ? courseworkDates : [];
-        return `<p>Schedule milestones, save your brief and sources, and keep a dated record of your work. <a href="/practice/bibliography-generator/">Format a reference</a>.</p>
+        return `<p>Schedule milestones, save your brief and sources, and keep a dated record of your work. <a data-native-study-link href="/tools/bibliography-generator">Format a reference</a>.</p>
             <form data-form="coursework" class="prep-form">
             ${this.subjectField()}${textField('Project name','title','required maxlength="120"')}
             ${field('My deadline',input('deadline','date','required'))}
@@ -736,7 +761,7 @@ class StudyRevision extends HTMLElement {
                     · ${remaining < 0 ? 'Past exam' : remaining === 0 ? 'Today' : remaining + ' days'}
                     ${exam.custom ? button('Remove','exam-remove',`data-key="${h(exam.id)}"`) : ''}`;
             }),'No exams match your selection.')}
-            ${rows.length ? button('Export to calendar','export-exams') + ' ' + button('Print timetable','print') + ' <a href="' + link('today') + '">Build a revision plan</a>' : ''}
+            ${rows.length ? button('Export to calendar','export-exams') + ' ' + button('Print timetable','print') + ' <a data-native-study-link href="' + link('today') + '">Build a revision plan</a>' : ''}
             <h3>Add a personal exam date</h3>
             <form data-form="exam-add" class="prep-form">
             ${this.subjectField()}${textField('Paper or exam','title','required maxlength="100"')}
@@ -955,7 +980,7 @@ class StudyRevision extends HTMLElement {
             const weak = evidence.toSorted((a,b)=>(a.score ?? 35)-(b.score ?? 35))[0];
             return `<strong>${h(this.name(subject))}</strong><p>${practised.length}/${items.length} topics practised · ${secure.length} at target with moderate or higher evidence · ${written.length} written results
             ${average !== null ? ' · '+average+'% average across practised topics' : ''}</p>
-            ${weak ? `<a href="${h(link('questions','&subject='+encodeURIComponent(subject)+'&topic='+encodeURIComponent(weak.topic)))}">Practise ${h(weak.topic)}</a>` : ''}`;
+            ${weak ? `<a data-native-study-link href="${h(link('questions','&subject='+encodeURIComponent(subject)+'&topic='+encodeURIComponent(weak.topic)))}">Practise ${h(weak.topic)}</a>` : ''}`;
         });
         return `<p>Review coverage, weaknesses and recent practice before your exam. These estimates reflect the work you have recorded.</p>
             ${list(summary,'Complete a diagnostic, flashcard test or mock to build your readiness summary.')}`;

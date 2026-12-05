@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {assessmentGrade, marksNeeded, examCalendar, initialData, recordAttempt, mastery, makeStudyPlan, projectStages, day} from '../study-prep/model.js';
 import {assessmentPreset, officialExams} from '../study-prep/content.js';
 import {matrixOperation, parseMatrix, polynomial, expression, balanceEquation, distribution} from '../study-prep/math.js';
-import {practicePages} from '../study-prep/pages.js';
+import {referencePages} from '../study-prep/pages.js';
 import {tools} from '../study-prep/catalog.js';
+import {nativeTools, sectionLink} from '../study-prep/routes.js';
 
 test('marks-needed calculation includes each component and handles unreachable grades', () => {
     const Spanish = assessmentPreset('spanish',2027,'O');
@@ -77,11 +78,18 @@ test('matrix, probability and chemical calculations handle invalid and boundary 
     assert.throws(()=>balanceEquation('H2 -> CO2'));
 });
 
-test('every public tool has a static page and LC-only tools are excluded from the Junior Cycle catalogue', () => {
-    const lc = practicePages('lc','StudyLC','https://studylc.example.test');
-    assert.equal(lc.filter(page=>page.path.startsWith('/practice/') && page.path!=='/practice/').length,Object.keys(tools).length);
-    assert.ok(lc.find(page=>page.path==='/leaving-cert/maths/differentiation/').html.includes('Question 2(a)'));
-    const jc = practicePages('jc','StudyJC','https://studyjc.example.test');
-    assert.ok(jc.find(page=>page.path==='/exam-timetable/').html.includes('Junior Cycle'));
-    assert.ok(!jc.some(page=>page.path.includes('cao-eligibility')));
+test('tools and reference links point to their native pages and filter LC-only tools', () => {
+    const catalogue = nativeTools('lc');
+    for (const id of Object.keys(tools)) assert.ok(catalogue[id]);
+    assert.equal(catalogue['biology-diagram-trainer'][4],'biology');
+    assert.equal(catalogue['marks-needed-calculator'][4],'marks');
+    assert.ok(!nativeTools('jc')['cao-eligibility-checker']);
+    assert.ok(!nativeTools('jc')['marks-needed-calculator']);
+    assert.equal(sectionLink('today'),'/study?section=today');
+    assert.equal(sectionLink('questions','&subject=physics'),'/past-papers?section=questions&subject=physics');
+    assert.equal(sectionLink('oral','subject=irish'),'/tools/oral-practice?subject=irish');
+    const lc = referencePages('lc','StudyLC','https://studylc.example.test');
+    assert.ok(lc.find(page=>page.path==='/leaving-cert/maths/differentiation/').html.includes('/past-papers?section=questions'));
+    const jc = referencePages('jc','StudyJC','https://studyjc.example.test');
+    assert.ok(jc.find(page=>page.path==='/junior-cycle/exam-timetable/2027/').html.includes('/tests-and-exams?section=exams'));
 });

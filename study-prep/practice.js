@@ -42,7 +42,7 @@ const forms = {
         `<p data-work-prompt>${h(setWorkPrompts.bach[1])}</p>
          <p>${external('Check the prescribed works for your exam cohort','https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/music/')}.</p>` +
         field('Local set-work audio',input('audio','file','accept="audio/*"')) + '<audio controls></audio><p>Identify the instrumentation, texture and one musical feature. Give the timestamps that support your answers.</p></div>',
-    'exam-countdown': () => date('Exam date','exam') + '<p><a href="/exam-prep?section=exams">Open the exam timetable</a></p>',
+    'exam-countdown': () => date('Exam date','exam') + '<p><a data-native-study-link href="/tests-and-exams?section=exams">Open the exam timetable</a></p>',
     'grade-boundaries': cycle => num('Percentage','score',75,'min="0" max="100" step="any"') + choice('Grade scale','level',[['H','Leaving Cert Higher'],['O','Leaving Cert Ordinary'],['jc','Junior Cycle']],cycle === 'jc' ? 'jc' : 'H'),
     'exam-time-allocation': () => num('Exam minutes','time',180,'min="1" max="600"') + num('Reading and review minutes','reserve',15,'min="0" max="599"') +
         text('Marks per question (comma-separated)','marks','30, 40, 50','maxlength="300"'),
@@ -269,6 +269,8 @@ function worksheet(count) {
 
 class StudyPractice extends HTMLElement {
     connectedCallback() {
+        if (this.initialized) return;
+        this.initialized = true;
         this.tool = this.getAttribute('tool');
         this.cycle = this.getAttribute('cycle') || 'lc';
         if (!Object.hasOwn(forms,this.tool)) return;
@@ -286,13 +288,19 @@ class StudyPractice extends HTMLElement {
         if (this.tool === 'coursework-deadlines') this.form.requestSubmit();
     }
 
+    matchesAccountData() { return this.initialized; }
+
     disconnectedCallback() {
-        this.removeEventListener('submit',this.handleSubmit);
-        this.removeEventListener('click',this.handleClick);
-        this.removeEventListener('change', this.handleChange);
-        if (this.localAudio) URL.revokeObjectURL(this.localAudio);
-        clearInterval(this.interval);
-        this.audio?.close().catch(() => {});
+        queueMicrotask(() => {
+            if (this.isConnected) return;
+            this.removeEventListener('submit',this.handleSubmit);
+            this.removeEventListener('click',this.handleClick);
+            this.removeEventListener('change',this.handleChange);
+            if (this.localAudio) URL.revokeObjectURL(this.localAudio);
+            clearInterval(this.interval);
+            this.audio?.close().catch(() => {});
+            this.initialized = false;
+        });
     }
 
     actionLabel() {

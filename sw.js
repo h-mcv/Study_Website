@@ -1,7 +1,7 @@
-const CACHE_NAME = 'simple-study-v6';
+const CACHE_NAME = 'simple-study-v7';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './course-spec-feature.js.gz.b64', './course-spec-feature.css',
     ...['style.css','revision.js','model.js','components.js','content.js','practice.js','math.js','verbs.js',
-        'plots.js','simulations.js','analytics.js','catalog.js'].map(file => './study-prep/' + file)];
+        'plots.js','simulations.js','analytics.js','catalog.js','routes.js'].map(file => './study-prep/' + file)];
 const FEATURE_JS_B64 = new URL('./course-spec-feature.js.gz.b64', self.registration.scope).toString();
 const FEATURE_CSS = new URL('./course-spec-feature.css', self.registration.scope).toString();
 const INJECTED_MARKER = '__SIMPLE_STUDY_CURRICULUM_INJECTED__';
