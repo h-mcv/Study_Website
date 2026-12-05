@@ -55,8 +55,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/mathlive"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
     <style>
         :root {
             --bg: #f5f5fb;
@@ -5372,7 +5372,13 @@
             const isRecovery = /type=recovery/.test(window.location.hash);
             const hasOAuthCallback = /access_token=/.test(window.location.hash) && !isRecovery;
             const hasSupabaseSession = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
-            let showLanding = isRecovery || (!initialPublicRoute && !hasOAuthCallback && !localStorage.getItem(STORE) && !hasSupabaseSession);
+            const privateAppPaths = new Set(['/study-planner', '/tasks', '/study', '/classes', '/flashcards', '/tests-and-exams', '/sparky-closet', '/insights', '/timetable', '/cao-planner']);
+            const isPrivateAppEntry = privateAppPaths.has(normalizePublicPath(window.location.pathname));
+            const hasLocalStudyData = !!localStorage.getItem(STORE);
+            let showLanding = isRecovery || ((!initialPublicRoute || isPrivateAppEntry) && !hasOAuthCallback && !hasLocalStudyData && !hasSupabaseSession);
+            // A logged-out visitor arriving through an old/private app URL should see the public welcome page.
+            // Keep the private route working for existing local users and signed-in users.
+            if (isPrivateAppEntry && showLanding) window.history.replaceState({}, '', '/');
             // True only when a Supabase session token is already cached locally, meaning real cloud data is
             // likely about to arrive asynchronously (onAuthStateChange -> loadCloudState, below) — render()
             // shows a brief loading state instead of the main app while this is true, so the onboarding modal

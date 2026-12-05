@@ -160,7 +160,7 @@ if (variant === 'hub') {
     'history.replaceState=function(){var v=rs.apply(this,arguments);update();return v;};' +
     'addEventListener("popstate",update);' +
   '})();</script>';
-  html = html.replace('</head>', seoScript + '\\n</head>');
+  html = html.replace('</head>', seoScript + '\n</head>');
   html = html.replace(/<meta property="og:site_name" content="[^"]*">/i, '<meta property="og:site_name" content="' + brand + '">');
   html = html.replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + title + '">');
   html = html.replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + description + '">');
@@ -176,6 +176,16 @@ if (variant === 'hub') {
       html = html.replace('</head>', '    ' + verificationTag + '\n</head>');
     }
   }
+
+  // Give Google an explicit site name on the actual homepage (separate from SoftwareApplication data).
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: brand,
+    alternateName: variant === 'lc' ? 'Study LC' : variant === 'jc' ? 'Study JC' : 'Speedy Study',
+    url: origin + '/'
+  };
+  html = html.replace('</head>', '<script type="application/ld+json" id="website-schema">' + JSON.stringify(websiteSchema) + '</script>\\n</head>');
 
   const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   if (schemaMatch) {
