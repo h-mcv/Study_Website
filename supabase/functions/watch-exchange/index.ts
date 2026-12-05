@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const code = typeof body.code === "string" ? body.code.trim() : "";
-    if (!/^\d{8}$/.test(code)) return jsonResponse({ error: "Invalid or expired code." }, 401);
+    if (!/^\d{6}(?:\d{2})?$/.test(code)) return jsonResponse({ error: "Invalid or expired code." }, 401);
 
     const db = createClient(
       Deno.env.get("SUPABASE_URL")!,
