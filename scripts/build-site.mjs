@@ -90,8 +90,8 @@ function buildLlmsTxt() {
 
 if (variant === 'hub') {
   fs.copyFileSync(path.join(root, 'hub.html'), path.join(out, 'index.html'));
-  fs.writeFileSync(path.join(out, 'robots.txt'),
-    'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n');
+  fs.writeFileSync(path.join(out, 'robots.txt'), buildRobotsTxt());
+  fs.writeFileSync(path.join(out, 'llms.txt'), buildLlmsTxt());
   fs.writeFileSync(path.join(out, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + origin + '/</loc></url></urlset>\n');
 } else {
@@ -263,8 +263,8 @@ if (variant === 'hub') {
   const urls = routes.map(route => '  <url><loc>' + origin + route + '</loc><lastmod>' + lastmod + '</lastmod></url>').join('\n');
   fs.writeFileSync(path.join(out, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n');
-  fs.writeFileSync(path.join(out, 'robots.txt'),
-    'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n');
+  fs.writeFileSync(path.join(out, 'robots.txt'), buildRobotsTxt());
+  fs.writeFileSync(path.join(out, 'llms.txt'), buildLlmsTxt());
 }
 
 console.log('Built ' + brand + ' for ' + origin + ' into dist/');
