@@ -31,6 +31,8 @@ For each new project, use the repository root as the Root Directory and Framewor
 
 For StudyLC and StudyJC, optionally set `GOOGLE_SITE_VERIFICATION` to the verification token generated for that exact Search Console property. Do not reuse the existing SpeedyStudy token.
 
+Production deployments for the new projects are triggered by commits pushed to the `brand-migration` branch until the migration is merged and the projects are switched to `main`.
+
 ## Supabase Auth
 
 Keep the existing Supabase project and data. In Authentication URL Configuration, retain the existing SpeedyStudy URL and add both new production domains to the allowed redirect URLs:
