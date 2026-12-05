@@ -177,16 +177,6 @@ if (variant === 'hub') {
     }
   }
 
-  // Give Google an explicit site name on the actual homepage (separate from SoftwareApplication data).
-  const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: brand,
-    alternateName: variant === 'lc' ? 'Study LC' : variant === 'jc' ? 'Study JC' : 'Speedy Study',
-    url: origin + '/'
-  };
-  html = html.replace('</head>', '<script type="application/ld+json" id="website-schema">' + JSON.stringify(websiteSchema) + '</script>\\n</head>');
-
   const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   if (schemaMatch) {
     const schema = JSON.parse(schemaMatch[1]);
@@ -202,6 +192,16 @@ if (variant === 'hub') {
       : ['Junior Cycle study planner and timetable', 'Flashcards and spaced repetition tests', 'Junior Cycle past papers', 'Junior Cycle maths and science support', 'Free revision and study tools'];
     html = html.replace(schemaMatch[0], '<script type="application/ld+json">\n' + JSON.stringify(schema, null, 2) + '\n</script>');
   }
+
+  // Google uses WebSite structured data on the homepage to determine the displayed site name.
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: brand,
+    alternateName: variant === 'lc' ? 'Study LC' : variant === 'jc' ? 'Study JC' : 'Speedy Study',
+    url: origin + '/'
+  };
+  html = html.replace('</head>', '<script type="application/ld+json" id="website-schema">' + JSON.stringify(websiteSchema) + '</script>\n</head>');
 
   html = html.replaceAll('Simple Study', brand);
   html = html.replace('Free Study Planner, Flashcards & Leaving Cert Tools',
