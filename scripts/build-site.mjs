@@ -50,10 +50,14 @@ if (variant === 'hub') {
   html = html.replace(/<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + origin + '/">');
   html = html.replace(/<meta name="twitter:title" content="[^"]*">/i, '<meta name="twitter:title" content="' + title + '">');
   html = html.replace(/<meta name="twitter:description" content="[^"]*">/i, '<meta name="twitter:description" content="' + description + '">');
-  html = html.replace(/<meta name="google-site-verification" content="[^"]*"\s*\/?>/i, '');
   const verification = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
   if (verification) {
-    html = html.replace('</head>', '    <meta name="google-site-verification" content="' + verification.replace(/["&<>]/g, '') + '">\n</head>');
+    const verificationTag = '<meta name="google-site-verification" content="' + verification.replace(/["&<>]/g, '') + '">';
+    if (/<meta name="google-site-verification" content="[^"]*"\s*\/?>/i.test(html)) {
+      html = html.replace(/<meta name="google-site-verification" content="[^"]*"\s*\/?>/i, verificationTag);
+    } else {
+      html = html.replace('</head>', '    ' + verificationTag + '\n</head>');
+    }
   }
 
   const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
