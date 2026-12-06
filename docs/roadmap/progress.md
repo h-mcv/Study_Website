@@ -114,10 +114,16 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 review checkpoint and validated marking
 
+- Commit `3d5046f` added the review checkpoint, isolated marking flow and associated tests.
 - The isolated checkpoint saves one already graded response against a verified account, exact stored cursor and cloud revision. It updates the original question, saved session and history while preserving unrelated state. A dirty local copy blocks dispatch. Competing writes and ambiguous receipts require an explicit refresh.
 - The React fixture marks a saved account short answer or definition through the typed edge transport and offers a separate confirmation to save the resulting review. The transport validates bounded JSON and discards results after an identity change. Chromium used simulated AI and state endpoints. Local PostgreSQL verified a competing review and the loss of a receipt after the winning transaction committed.
 - Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, the local PostgreSQL integration test and all 104 Node tests in a clean source snapshot.
 
+## Phase 02 structured draft and media inspection
+
+- The isolated recovery view shows saved structured card text, diagram element counts and inline photos from the current account's backups. It validates image type and signature and preserves unsupported media in the original record. The existing editor owns structured editing and saves.
+- `npm run test:drafts` passed native IndexedDB image restoration, external image exclusion, stored bytes retention and cross-tab account scope. `npm run typecheck`, `npm run lint` and the three targeted Node draft tests passed.
+
 ## Next dependency-ready work
 
-Extend typed draft recovery to preserve saved media and structured card payloads through a scoped recovery view. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Existing-account guest reconciliation, broader offline sync and full structured review remain open. Phase 03 remains behind the Phase 02 safety gate.
+Build a selective, revision-guarded guest reconciliation command for supported records in existing accounts. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Broader offline sync and full structured review remain open. Phase 03 remains behind the Phase 02 safety gate.

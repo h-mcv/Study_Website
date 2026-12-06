@@ -1,6 +1,7 @@
 import { readLegacyDrafts, type LegacyDraft } from '../../data/legacy-draft-reader.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { type createStudySession } from '../../data/study-session.ts';
+import { inspectLegacyDraft, type DraftInspection } from './legacy-draft-inspection.ts';
 
 type ManualCard = Readonly<Record<string, unknown>> & { front: string; back: string };
 type ManualDraft = Readonly<Record<string, unknown>> & {
@@ -20,6 +21,7 @@ type RecoveryState =
   | { status: 'locked' | 'idle' | 'loading' | 'unavailable' }
   | Review
   | { status: 'unsupported'; review: Review }
+  | { status: 'inspection'; inspection: DraftInspection; review: Review }
   | { status: 'editor'; draft: ManualDraft; review: Review };
 
 function hydrateManualDraft(backup: LegacyDraft): ManualDraft | null {
@@ -101,10 +103,15 @@ export function createDraftRecovery(
       const backup = state.drafts.find(record => record.id === id);
       if (!backup) return;
       const draft = hydrateManualDraft(backup);
-      publish(draft ? { status: 'editor', draft, review: state } : { status: 'unsupported', review: state });
+      if (draft) {
+        publish({ status: 'editor', draft, review: state });
+        return;
+      }
+      const inspection = inspectLegacyDraft(backup);
+      publish(inspection ? { status: 'inspection', inspection, review: state } : { status: 'unsupported', review: state });
     },
     back() {
-      if (state.status === 'editor' || state.status === 'unsupported') publish(state.review);
+      if (state.status === 'editor' || state.status === 'inspection' || state.status === 'unsupported') publish(state.review);
     },
     close() {
       if (closed) return;

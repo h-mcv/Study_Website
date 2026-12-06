@@ -45,7 +45,7 @@ async function checkEditor(browser) {
     const peer = await openFixture(context, './fixtures/draft-recovery-editor.tsx', false);
     await page.getByText('Waiting for the study session.').waitFor();
     assert.equal(await page.getByRole('button', { name: 'Find my drafts' }).count(), 0);
-    const backups = await page.evaluate(() => {
+    const { entries: backups, photo: savedPhoto } = await page.evaluate(async () => {
       const key = id => 'fc-draft-backup:' + id;
       const make = (_backupId, _backupUserId, topic, type = 'term') => ({
         _backupId, _backupUserId, _backupSavedAt: 1, subjectId: 'fixture-subject', mode: 'manual', topic,
@@ -53,13 +53,39 @@ async function checkEditor(browser) {
       });
       const rows = [
         make('manual-a', 'fixture-a', 'First account'),
-        make('graph-a', 'fixture-a', 'Legacy graph', 'graph'),
+        {
+          ...make('graph-a', 'fixture-a', 'Legacy graph', 'graph'),
+          cards: [{ id: 'existing-graph', type: 'graph', front: 'Saved curve', board: { shapes: [{ id: 'existing-shape' }] } }]
+        },
         make('manual-b', 'fixture-b', 'Second account'),
         make('unowned', undefined, 'Untagged draft')
       ];
       const entries = rows.map(row => [key(row._backupId), JSON.stringify(row)]);
       for (const [storageKey, value] of entries) localStorage.setItem(storageKey, value);
-      return entries;
+      const photo = {
+        ...make('photo-a', 'fixture-a', 'Saved photos'),
+        mode: 'image',
+        cards: [],
+        images: [
+          { name: 'Source photo', dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZlYkAAAAASUVORK5CYII=' },
+          { name: 'External image', dataUrl: 'https://external.example.test/blocked.png' }
+        ]
+      };
+      await new Promise((resolve, reject) => {
+        const open = indexedDB.open('studyWebsiteFlashcardDrafts');
+        open.onupgradeneeded = () => {
+          open.result.createObjectStore('drafts', { keyPath: '_backupId' }).createIndex('subjectId', 'subjectId');
+        };
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('drafts', 'readwrite');
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+          tx.objectStore('drafts').put(photo);
+        };
+      });
+      return { entries, photo };
     });
     await page.getByRole('button', { name: 'Verify fixture account' }).click();
     await page.getByRole('button', { name: 'Find my drafts' }).click();
@@ -67,7 +93,16 @@ async function checkEditor(browser) {
     assert.equal(await page.getByRole('button', { name: 'Restore Second account' }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Restore Untagged draft' }).count(), 0);
     await page.getByRole('button', { name: 'Restore Legacy graph' }).click();
-    await page.getByRole('alert').filter({ hasText: /needs the existing flashcard editor/ }).waitFor();
+    await page.getByText('1 saved diagram element.').waitFor();
+    await page.getByText('Saved curve').waitFor();
+    await page.getByRole('button', { name: 'Back to backups' }).click();
+    await page.getByRole('button', { name: 'Restore Saved photos' }).click();
+    await page.getByText('External image is available in the existing editor.').waitFor();
+    assert.equal(await page.getByRole('img').count(), 0);
+    await page.getByRole('button', { name: 'View Source photo' }).click();
+    await page.getByRole('img', { name: 'Source photo' }).waitFor();
+    await page.waitForFunction(() => document.querySelector('img')?.naturalWidth === 1);
+    assert.equal(await page.getByRole('button', { name: 'View External image' }).count(), 0);
     await page.getByRole('button', { name: 'Back to backups' }).click();
     await page.getByRole('button', { name: 'Restore First account' }).click();
     assert.equal(await page.getByRole('textbox', { name: 'Topic' }).inputValue(), 'First account');
@@ -80,6 +115,7 @@ async function checkEditor(browser) {
     await page.getByRole('button', { name: 'Find my drafts' }).click();
     await page.getByRole('button', { name: 'Restore Second account' }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Restore First account' }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Restore Saved photos' }).count(), 0);
 
     await page.getByRole('button', { name: 'Review unowned backups' }).click();
     await page.getByText(/These backups have no account tag/).waitFor();
@@ -91,6 +127,17 @@ async function checkEditor(browser) {
     await page.getByRole('button', { name: 'Review unowned backups' }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Find my drafts' }).count(), 0);
     assert.deepEqual(await page.evaluate(entries => entries.map(([key]) => [key, localStorage.getItem(key)]), backups), backups);
+    const retainedPhoto = await page.evaluate(() => new Promise((resolve, reject) => {
+      const open = indexedDB.open('studyWebsiteFlashcardDrafts');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const request = db.transaction('drafts', 'readonly').objectStore('drafts').get('photo-a');
+        request.onsuccess = () => { db.close(); resolve(request.result); };
+        request.onerror = () => { db.close(); reject(request.error); };
+      };
+    }));
+    assert.deepEqual(retainedPhoto, savedPhoto);
   } finally {
     await context.close();
   }

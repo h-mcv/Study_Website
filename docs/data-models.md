@@ -40,7 +40,7 @@ The RPC request includes the exact revision previously read. The server checks t
 
 The isolated draft recovery controller uses the verified study session to scope account review. Verified accounts and confirmed guests can explicitly review unowned backups. When identity changes, the controller cancels pending reads and discards the displayed list and editor state.
 
-The React recovery fixture restores manual drafts with term cards. It copies the complete snapshot, including backup and card IDs and unknown fields. Other card formats remain available in the legacy editor. Edits in the fixture are temporary and recovery leaves both storage sources intact. The fixture runs in Chromium with synthetic accounts. The legacy editor remains the only draft writer.
+The React recovery fixture restores manual drafts with term cards. It copies the complete snapshot, including backup and card IDs and unknown fields. The inspection view also shows saved structured card text, diagram element counts, notes and inline raster image previews. Unsupported attachments and editable structured payloads remain in the original backup for the legacy editor. Image previews require a student action and validate the inline type and signature. Edits in the fixture are temporary and recovery leaves both storage sources intact. The legacy editor remains the only draft writer.
 
 ## Legacy flashcard library projection
 
