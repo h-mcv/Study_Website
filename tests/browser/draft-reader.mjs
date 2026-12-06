@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
@@ -95,6 +96,71 @@ async function checkEditor(browser) {
   }
 }
 
+async function checkConcurrentSettings(browser) {
+  const context = await browser.newContext();
+  try {
+    const first = await openFixture(context, './fixtures/study-settings.ts', false);
+    const second = await openFixture(context, './fixtures/study-settings.ts', false);
+    const raw = await readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8');
+    const original = JSON.parse(raw);
+    const account = 'fixture-account';
+    const initial = '2025-01-02T00:00:00.123400+00:00';
+    const saved = '2025-01-02T00:00:00.123401+00:00';
+    let row = { user_id: account, updated_at: initial, state: original };
+    const attempts = [];
+    for (const page of [first, second]) {
+      await page.route('https://drafts.example.test/fixture-state**', route => {
+        const request = route.request();
+        if (request.method() === 'GET') {
+          assert.equal(new URL(request.url()).searchParams.get('account'), account);
+          return route.fulfill({ json: row });
+        }
+        assert.equal(request.method(), 'POST');
+        const { name, input } = request.postDataJSON();
+        assert.equal(name, 'save_study_state');
+        assert.equal(input.p_user_id, account);
+        attempts.push(input);
+        if (input.p_expected_updated_at !== row.updated_at) return route.fulfill({ json: { data: null, error: null } });
+        row = { ...row, updated_at: saved, state: input.p_state };
+        return route.fulfill({ json: { data: saved, error: null } });
+      });
+      const state = await page.evaluate(async () => (await import('/fixture.js')).loaded());
+      assert.equal(state.status, 'account');
+      assert.equal(state.cloud.revision, initial);
+    }
+
+    const winner = await first.evaluate(async () => (await import('/fixture.js')).save('expanded'));
+    assert.deepEqual(winner, { status: 'saved', revision: saved });
+    const stale = await second.evaluate(async () => (await import('/fixture.js')).save('collapsed'));
+    assert.deepEqual(stale, { status: 'conflict' });
+    const retry = await second.evaluate(async () => (await import('/fixture.js')).save('collapsed'));
+    assert.deepEqual(retry, { status: 'blocked', reason: 'reload' });
+    assert.deepEqual(attempts.map(attempt => attempt.p_expected_updated_at), [initial, initial]);
+    assert.deepEqual(row.state, { ...original, settings: { ...original.settings, sidebarMode: 'expanded' } });
+
+    const refreshed = await second.evaluate(async () => {
+      const { loaded, refresh } = await import('/fixture.js');
+      if (!refresh()) throw new Error('Expected a verified refresh');
+      return loaded();
+    });
+    assert.equal(refreshed.cloud.revision, saved);
+    assert.equal(refreshed.cloud.snapshot.settings.sidebarMode, 'expanded');
+    assert.equal(attempts.length, 2);
+
+    await first.evaluate(payload => {
+      localStorage.setItem('simple-study-v1', payload);
+      localStorage.setItem('simple-study-v1:userId', 'fixture-account');
+      localStorage.setItem('simple-study-v1:dirty', '1');
+    }, raw);
+    const blocked = await second.evaluate(async () => (await import('/fixture.js')).save('collapsed'));
+    assert.deepEqual(blocked, { status: 'blocked', reason: 'local' });
+    assert.equal(attempts.length, 2);
+    assert.equal(await second.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
+  } finally {
+    await context.close();
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -173,6 +239,8 @@ try {
   await page.close();
   await checkEditor(browser);
   console.log('Verified React editor restoration, cross-tab account switching and explicit unowned recovery in Chromium.');
+  await checkConcurrentSettings(browser);
+  console.log('Verified stale preference conflicts and new local work across two Chromium tabs.');
 } finally {
   await browser.close();
 }

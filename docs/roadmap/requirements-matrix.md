@@ -31,6 +31,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-05.12.05 | [Revision-guarded preference command](master-spec.md#L1188) | 02 | Isolated signed-in LC and JC account service | VERIFIED | VERIFIED | `preview/src/data/study-settings-writer.ts`, `tests/study-settings-writer.test.mjs`, `tests/integration/study-state-cas.test.mjs`; local PostgreSQL revision, account and ambiguous receipt checks. Production wiring pending |
 | ARCH-07.16.02 | [Read-only compatibility repository for legacy drafts](master-spec.md#L1305) | 02 | Synthetic LC and JC web and mobile recovery | VERIFIED | VERIFIED | `preview/src/data/legacy-draft-reader.ts` and `tests/browser/draft-reader.mjs` exercise native IndexedDB and localStorage |
 | ARCH-07.16.03 | [Verified-account draft editor rehydration](master-spec.md#L1305) | 02 | Isolated React fixture | VERIFIED | VERIFIED | Manual term drafts restore in Chromium under synthetic auth. A peer tab triggers account switch and sign-out using native storage events and clears the editor. Unowned recovery is explicit. Legacy editors handle other formats and remain the draft writers |
+| ARCH-13.44.03 | [Concurrent preference writes preserve the new revision and local work](master-spec.md#L5687) | 02 | Isolated Chromium account service | VERIFIED | VERIFIED | Two Chromium tabs share a simulated revision endpoint. A stale write conflicts and requires refresh. A dirty local snapshot written by a peer tab blocks dispatch. SQL is verified separately in local PostgreSQL |
 
 ## Governing contracts
 
@@ -256,7 +257,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-13.41 | [Unit tests](master-spec.md#L5627) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-13.42 | [Integration tests](master-spec.md#L5646) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-13.43 | [End-to-end tests](master-spec.md#L5659) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-13.44 | [Data integrity regression tests](master-spec.md#L5687) | 00–04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-13.44.01 and ARCH-13.44.02 verified. Full draft, offline, review-history and multi-tab verification pending |
+| ARCH-13.44 | [Data integrity regression tests](master-spec.md#L5687) | 00–04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-13.44.01–03 verified. Full draft, offline, review-history and hosted multi-tab verification pending |
 | ARCH-13.45 | [Build and code quality checks](master-spec.md#L5703) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
 | UI-J.16 | [Required testing](master-spec.md#L5731) | 05–08, 17 | By use | NOT_STARTED | NOT_STARTED | — |
 | UI-J.17 | [Acceptance criteria](master-spec.md#L5766) | 05–08, 17 | By use | NOT_STARTED | NOT_STARTED | — |

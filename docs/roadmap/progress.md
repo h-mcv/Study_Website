@@ -90,8 +90,13 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 - Commit `6bf8946` connects the typed reader to the verified study session in the React fixture. It restores manual term drafts in an editable view, preserves stable IDs and unknown fields, and clears the view and pending reads on identity changes. Unowned review requires a separate action. Other formats remain available in the legacy editor, which owns draft writes.
 - `npm run test:drafts` passed both Chromium fixtures using synthetic data, including account switching, sign-out and unchanged backup contents. `npm run typecheck`, `npm run lint` and all 77 Node tests passed in an isolated source snapshot.
-- The follow-up ran `npm run test:drafts` with two same-origin Chromium tabs. A native storage event from a peer tab drives the synthetic auth callback for account switch and sign-out. The editor clears, account review stays scoped and backups remain byte-identical. Real Supabase SDK propagation awaits staging. `npm run test:preview` passed the LC, JC and hub smoke checks.
+- Commit `9d0b612` ran `npm run test:drafts` with two same-origin Chromium tabs. A native storage event from a peer tab drives the synthetic auth callback for account switch and sign-out. The editor clears, account review stays scoped and backups remain byte-identical. Real Supabase SDK propagation awaits staging. `npm run test:preview` passed the LC, JC and hub smoke checks.
+
+## Phase 02 cross-tab preference write verification
+
+- Two same-origin Chromium tabs loaded the same verified revision from a simulated endpoint. The first sidebar preference save succeeded, the stale second request returned a conflict and a retry stayed blocked until explicit refresh. The refreshed tab saw the saved preference. When the peer tab then wrote a dirty local snapshot, the writer blocked dispatch and preserved the local bytes. The browser test exercises client behaviour and complements the separate local PostgreSQL test of the actual RPC.
+- Verified `npm run test:drafts`, `npm run typecheck`, `npm run lint` and 15 targeted Node tests for the study session, preference writer and draft recovery.
 
 ## Next dependency-ready work
 
-Verify cross-tab preference write conflicts in an isolated browser. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Guest import, offline identity and remaining recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.
+Define and verify the offline identity and reconnect boundary against the existing auth session. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Guest import and remaining recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.
