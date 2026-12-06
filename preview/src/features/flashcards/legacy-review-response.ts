@@ -5,7 +5,7 @@ export type SavedReviewResponse =
   | { kind: 'text'; answer: string }
   | { kind: 'timeline'; items: string[] }
   | { kind: 'labels'; values: string[] }
-  | { kind: 'drawing'; elements: number; description: string }
+  | { kind: 'drawing'; elements: number; description: string; board: SnapshotRecord }
   | { kind: 'choice'; selected: string }
   | { kind: 'unavailable' };
 
@@ -52,6 +52,7 @@ export function readLegacyReviewResponse(
         return {
           kind: 'drawing',
           elements: board.shapes.length,
+          board,
           description: typeof session.diagramDescription === 'string' ? session.diagramDescription : ''
         };
       }

@@ -43,10 +43,18 @@ async function checkEditor(browser) {
   try {
     const page = await openFixture(context, './fixtures/draft-recovery-editor.tsx', true);
     const peer = await openFixture(context, './fixtures/draft-recovery-editor.tsx', false);
+    await page.evaluate(() => {
+      const painter = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+        this.canvas.dataset.rasterPainted = String(image.naturalWidth);
+        return painter.call(this, image, ...args);
+      };
+    });
     await page.getByText('Waiting for the study session.').waitFor();
     assert.equal(await page.getByRole('button', { name: 'Find my drafts' }).count(), 0);
     const { entries: backups, photo: savedPhoto } = await page.evaluate(async () => {
       const key = id => 'fc-draft-backup:' + id;
+      const raster = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZlYkAAAAASUVORK5CYII=';
       const make = (_backupId, _backupUserId, topic, type = 'term') => ({
         _backupId, _backupUserId, _backupSavedAt: 1, subjectId: 'fixture-subject', mode: 'manual', topic,
         cards: [{ id: 'existing-card', type, front: topic + ' prompt', back: topic + ' answer', legacyField: true }]
@@ -55,7 +63,11 @@ async function checkEditor(browser) {
         make('manual-a', 'fixture-a', 'First account'),
         {
           ...make('graph-a', 'fixture-a', 'Legacy graph', 'graph'),
-          cards: [{ id: 'existing-graph', type: 'graph', front: 'Saved curve', board: { shapes: [{ id: 'existing-shape' }] } }]
+          cards: [{ id: 'existing-graph', type: 'graph', front: 'Saved curve', board: { shapes: [
+            { id: 'existing-shape', t: 'line', x1: 15, y1: 40, x2: 120, y2: 40, color: '#2563eb', sw: 6 },
+            { id: 'image', t: 'image', src: 'https://external.example.test/graph.png' },
+            { id: 'inline-image', t: 'image', src: raster, x: 200, y: 200, w: 60, h: 40 }
+          ] } }]
         },
         make('manual-b', 'fixture-b', 'Second account'),
         make('unowned', undefined, 'Untagged draft')
@@ -67,7 +79,7 @@ async function checkEditor(browser) {
         mode: 'image',
         cards: [],
         images: [
-          { name: 'Source photo', dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZlYkAAAAASUVORK5CYII=' },
+          { name: 'Source photo', dataUrl: raster },
           { name: 'External image', dataUrl: 'https://external.example.test/blocked.png' }
         ]
       };
@@ -93,8 +105,15 @@ async function checkEditor(browser) {
     assert.equal(await page.getByRole('button', { name: 'Restore Second account' }).count(), 0);
     assert.equal(await page.getByRole('button', { name: 'Restore Untagged draft' }).count(), 0);
     await page.getByRole('button', { name: 'Restore Legacy graph' }).click();
-    await page.getByText('1 saved diagram element.').waitFor();
+    await page.getByText('3 saved diagram elements.').waitFor();
     await page.getByText('Saved curve').waitFor();
+    await page.getByRole('button', { name: 'View diagram' }).click();
+    await page.getByText('1 saved element is available in the existing player.').waitFor();
+    await page.waitForFunction(() => document.querySelector('canvas')?.dataset.rasterPainted === '1');
+    await page.waitForFunction(() => {
+      const ink = document.querySelector('canvas')?.getContext('2d')?.getImageData(45, 40, 1, 1).data;
+      return ink?.[0] === 37 && ink[1] === 99 && ink[2] === 235;
+    });
     await page.getByRole('button', { name: 'Back to backups' }).click();
     await page.getByRole('button', { name: 'Restore Saved photos' }).click();
     await page.getByText('External image is available in the existing editor.').waitFor();
@@ -293,6 +312,15 @@ async function checkSavedReview(browser) {
       id: 'timeline-session', scopeLabel: 'Timeline practice', scopeDeckIds: ['legacy-deck'], queueIds: ['timeline'],
       timelineQuestionId: 'timeline', timelineOrder: ['Second event', 'First event'], index: 0
     });
+    cloud.flashcardDecks[0].aiQuiz.questions.push({
+      id: 'drawing', type: 'diagram_draw', question: 'Draw the relationship',
+      sourceRefs: [{ deckId: 'legacy-deck', cardId: 'legacy-card' }]
+    });
+    cloud.flashcardLearning.savedSessions.push({
+      id: 'drawing-session', scopeLabel: 'Diagram practice', scopeDeckIds: ['legacy-deck'], queueIds: ['drawing'],
+      diagramAnswerBoardQuestionId: 'drawing', diagramDescription: 'Stored drawing explanation', index: 0,
+      diagramAnswerBoard: { shapes: [{ t: 'text', x: 20, y: 30, text: 'Stored axis label' }] }
+    });
     await page.route('https://drafts.example.test/fixture-state**', route => {
       assert.equal(route.request().method(), 'GET');
       return route.fulfill({ json: {
@@ -327,6 +355,13 @@ async function checkSavedReview(browser) {
     await page.getByRole('button', { name: 'Open Timeline practice' }).click();
     assert.deepEqual(await page.getByRole('list', { name: 'Saved timeline order' }).getByRole('listitem').allTextContents(),
       ['Second event', 'First event']);
+    await page.getByRole('button', { name: 'Back to saved sessions' }).click();
+    await page.getByRole('button', { name: 'Open Diagram practice' }).click();
+    await page.getByRole('img', { name: 'Saved drawing' }).waitFor();
+    assert.equal(await page.getByRole('textbox', { name: 'Saved explanation' }).inputValue(),
+      'Stored drawing explanation');
+    await page.getByText('Drawing text').click();
+    await page.getByText('Stored axis label').waitFor();
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByText('No readable study copy is available.').waitFor();
     assert.equal(await answer.count(), 0);
@@ -440,6 +475,50 @@ async function checkReviewWithMarking(browser) {
   }
 }
 
+async function checkDirtyRecovery(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    await page.route('https://drafts.example.test/fixture-state**', route => {
+      assert.equal(route.request().method(), 'GET');
+      return route.fulfill({ json: {
+        state: { settings: { theme: 'light' }, notes: ['Account work'] },
+        user_id: 'fixture-account', updated_at: '2025-01-03T00:00:00.123401Z'
+      } });
+    });
+    const raw = JSON.stringify({ settings: { theme: 'dark' }, flashcardDecks: [{ id: 'offline-work' }] });
+    await page.evaluate(async payload => {
+      localStorage.setItem('simple-study-v1', payload);
+      localStorage.setItem('simple-study-v1:userId', 'fixture-account');
+      localStorage.setItem('simple-study-v1:cloudRevision', '2025-01-03T00:00:00.123400Z');
+      localStorage.setItem('simple-study-v1:dirty', '1');
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountStudyRecovery(container);
+    }, raw);
+    const compare = page.getByRole('button', { name: 'Compare saved copies' });
+    await compare.click();
+    await page.getByRole('status').filter({ hasText: /different revisions/ }).waitFor();
+    await page.getByText('flashcard Decks — Device only').waitFor();
+    await page.getByText('notes — Account only').waitFor();
+
+    const newer = JSON.stringify({ ...JSON.parse(raw), offlineNote: 'New edit' });
+    await page.evaluate(payload => localStorage.setItem('simple-study-v1', payload), newer);
+    await page.getByRole('button', { name: 'Download device copy' }).click();
+    await page.getByRole('status').filter({ hasText: /device copy changed/ }).waitFor();
+    await compare.click();
+    const downloadEvent = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download device copy' }).click();
+    const download = await downloadEvent;
+    assert.equal(download.suggestedFilename(), 'studylc-device-recovery.json');
+    assert.equal(await readFile(await download.path(), 'utf8'), newer);
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1:dirty')), '1');
+    await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
+    await page.getByRole('heading', { name: 'Unsynced study work' }).waitFor({ state: 'detached' });
+  } finally {
+    await page.close();
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -528,6 +607,8 @@ try {
   console.log('Verified saved review rehydration, answer placement and sign-out isolation in Chromium.');
   await checkReviewWithMarking(browser);
   console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
+  await checkDirtyRecovery(browser);
+  console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
 } finally {
   await browser.close();
 }

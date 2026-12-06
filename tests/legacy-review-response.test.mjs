@@ -23,7 +23,7 @@ test('structured recovery preserves positional blanks and avoids rebinding a dra
   const answer = { diagramAnswerBoardQuestionId: 'drawing-id', diagramAnswerBoard: { shapes: [{ id: 'curve' }] },
     diagramDescription: 'Saved explanation' };
   assert.deepEqual(readLegacyReviewResponse(drawing, answer, ''), {
-    kind: 'drawing', elements: 1, description: 'Saved explanation'
+    kind: 'drawing', elements: 1, description: 'Saved explanation', board: answer.diagramAnswerBoard
   });
   assert.deepEqual(readLegacyReviewResponse({ ...drawing, id: 'new-id' }, answer, ''), { kind: 'unavailable' });
 

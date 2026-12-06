@@ -133,6 +133,7 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 hosted auth verification harness
 
+- Commit `0a2bd72` added the staged auth harness and structured response inspection.
 - Added the [read-only hosted Supabase smoke check](../testing.md#hosted-supabase-authentication-smoke-check) for real SDK sign-in, two-tab account changes and sign-out, and account row authorisation in both directions. The configuration rejects production targets and privileged keys. The browser request filter permits staging auth and state reads. Hosted execution awaits a separately provisioned project and two disposable accounts.
 
 ## Phase 02 structured review responses
@@ -140,6 +141,12 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - The isolated viewer surfaces saved timeline order, diagram label positions, selected choices, and drawing descriptions and element counts. It validates timeline identity and permutation and drawing identity before inspection. Full diagram rendering and continuation remain with the legacy player.
 - Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview` and 114/114 Node tests in a clean source snapshot. Missing hosted staging configuration stops the auth harness before browser launch and is covered by configuration and route-filter unit tests.
 
+## Phase 02 recovered drawings and dirty device exports
+
+- The isolated draft and review viewers render supported saved whiteboard vectors, text and verified inline raster images on a Canvas. The backup retains unsupported assets and original IDs. Browser tests check painted pixels, image decoding and the saved review explanation.
+- The dirty recovery panel compares the device and account data against the exact revision and permits a scoped device download after rechecking ownership and content. Identical JSON with a different object key order is treated as the same data. The dirty marker and both copies stay intact.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts` and 119/119 Node tests in a clean source snapshot.
+
 ## Next dependency-ready work
 
-Run the hosted smoke check against an explicitly isolated staging project with two disposable accounts. The current workspace has no configured staging target or local container runtime. Continue Phase 02 local work by exercising dirty local reconciliation against exact cloud revisions and verifying drawing recovery and rendering. Linked guest reconciliation remains open. Phase 03 remains behind the Phase 02 safety gate.
+Add read-only access to the existing versioned account history so recovery can use an older copy without replacing the current record. Run the hosted smoke check against an isolated staging project with two disposable accounts when available. Linked guest reconciliation, offline writes and full diagram interaction remain open. Phase 03 remains behind the Phase 02 safety gate.

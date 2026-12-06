@@ -4,6 +4,7 @@ import { type createStudySession } from '../../data/study-session.ts';
 import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { ReviewCheckpointPanel, type ReviewActions } from './ReviewCheckpointPanel.tsx';
 import { readLegacyReviewResponse, type SavedReviewResponse } from './legacy-review-response.ts';
+import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
 
 type Props = {
   session: Pick<ReturnType<typeof createStudySession>, 'subscribe' | 'getSnapshot'>;
@@ -24,7 +25,7 @@ function ReadOnlyAnswer({ response }: { response: SavedReviewResponse }) {
       <>
         <p>Saved drawing with {response.elements} {response.elements === 1 ? 'element' : 'elements'}.</p>
         {response.description && <label>Saved explanation <textarea value={response.description} readOnly /></label>}
-        <p>Open the existing flashcard player to view the drawing.</p>
+        <LegacyBoardPreview board={response.board} />
       </>
     );
     case 'choice': return <p>Saved choice: {response.selected}</p>;

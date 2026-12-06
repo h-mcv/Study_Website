@@ -33,6 +33,8 @@ Run `node --test tests/legacy-review-sessions.test.mjs` to check original queue 
 
 Run `node --test tests/legacy-review-response.test.mjs` for timeline identity and permutation checks, diagram label positions, drawings and selected choices. Chromium also verifies the student's original timeline order in the account copy.
 
+Run `node --test tests/legacy-board.test.mjs tests/study-recovery.test.mjs` for whiteboard geometry, safe media classification, structural comparisons and exact ownership and revision checks. Chromium verifies painted vector pixels and inline raster decoding, and checks that a changed dirty snapshot requires a new comparison before download.
+
 Run `node --test tests/review-checkpoint.test.mjs tests/study-ai-review.test.mjs` for ownership, cursor and revision checks, response validation and cancellation. The Chromium suite exercises marking and saving as separate user actions with a simulated endpoint. The disposable PostgreSQL test verifies competing review writes and an ambiguous acknowledgement after a real commit.
 
 Run `node --test tests/guest-deck-reconciliation.test.mjs` for private copies, selection validation, tombstones and dataset collisions. The Chromium suite verifies that selection alone leaves the account untouched and that confirmation appends only the chosen private decks. The disposable PostgreSQL test checks that a stale selective import cannot replace the winning copy.

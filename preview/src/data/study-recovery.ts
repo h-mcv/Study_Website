@@ -1,0 +1,86 @@
+import { isRecord, type LegacyStudySnapshot } from './legacy-snapshot.ts';
+import { readLegacyStudyStorage, type LegacyStudyRead } from './legacy-storage.ts';
+import { type StudySessionState } from './study-session.ts';
+
+type Difference = { domain: string; kind: 'device-only' | 'account-only' | 'different' };
+type RecoveryReview = {
+  status: 'offline' | 'cloud-unavailable' | 'same-data' | 'same-revision' | 'diverged';
+  differences: Difference[];
+};
+
+/** JSONB responses can reorder object keys. Lists and their ordering are significant. */
+export function sameStudyData(left: unknown, right: unknown): boolean {
+  const pending: [unknown, unknown][] = [[left, right]];
+  while (pending.length) {
+    const pair = pending.pop();
+    if (!pair) break;
+    const [a, b] = pair;
+    if (a === b) continue;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      for (let index = 0; index < a.length; index++) pending.push([a[index], b[index]]);
+    } else if (isRecord(a) && isRecord(b)) {
+      const keys = Object.keys(a);
+      if (keys.length !== Object.keys(b).length) return false;
+      for (const key of keys) {
+        if (!Object.hasOwn(b, key)) return false;
+        pending.push([a[key], b[key]]);
+      }
+    } else return false;
+  }
+  return true;
+}
+
+function studyDifferences(device: LegacyStudySnapshot, account: LegacyStudySnapshot): Difference[] {
+  return [...new Set([...Object.keys(device), ...Object.keys(account)])].sort().flatMap((domain): Difference[] => {
+    if (!Object.hasOwn(account, domain)) return [{ domain, kind: 'device-only' }];
+    if (!Object.hasOwn(device, domain)) return [{ domain, kind: 'account-only' }];
+    return sameStudyData(device[domain], account[domain]) ? [] : [{ domain, kind: 'different' }];
+  });
+}
+
+export function reviewDirtyStudyCopy(state: StudySessionState, device: LegacyStudyRead): RecoveryReview | null {
+  if ((state.status !== 'account' && state.status !== 'account-offline')
+    || device.status !== 'ready' || device.sync.ownerId !== state.accountId || device.sync.dirty !== true) return null;
+  if (state.status === 'account-offline') return { status: 'offline', differences: [] };
+  if (state.cloud.status !== 'ready' || state.cloud.ownerId !== state.accountId) {
+    return { status: 'cloud-unavailable', differences: [] };
+  }
+  const differences = studyDifferences(device.snapshot, state.cloud.snapshot);
+  const status = differences.length === 0 ? 'same-data'
+    : device.sync.cloudRevision === state.cloud.revision ? 'same-revision' : 'diverged';
+  return { status, differences };
+}
+
+export function createStudyRecovery(
+  session: { getSnapshot(): StudySessionState },
+  storage: Pick<Storage, 'getItem'>
+) {
+  const reviewed = new WeakMap<RecoveryReview, {
+    state: StudySessionState; accountId: string; data: string; revision: string | null
+  }>();
+  return {
+    review() {
+      const state = session.getSnapshot();
+      if (state.status !== 'account' && state.status !== 'account-offline') return null;
+      const local = readLegacyStudyStorage(storage, state.accountId);
+      const review = reviewDirtyStudyCopy(state, local);
+      if (review && local.status === 'ready' && session.getSnapshot() === state) {
+        reviewed.set(review, {
+          state, accountId: state.accountId, data: JSON.stringify(local.snapshot), revision: local.sync.cloudRevision
+        });
+        return review;
+      }
+      return null;
+    },
+    export(review: RecoveryReview): string | null {
+      const original = reviewed.get(review);
+      if (!original || original.state !== session.getSnapshot()) return null;
+      const latest = readLegacyStudyStorage(storage, original.accountId);
+      if (latest.status !== 'ready' || latest.sync.ownerId !== original.accountId || latest.sync.dirty !== true
+        || latest.sync.cloudRevision !== original.revision || JSON.stringify(latest.snapshot) !== original.data
+        || original.state !== session.getSnapshot()) return null;
+      return original.data;
+    }
+  };
+}

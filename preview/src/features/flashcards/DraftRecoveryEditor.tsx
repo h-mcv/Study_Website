@@ -1,6 +1,7 @@
 import { useId, useState, useSyncExternalStore } from 'react';
 import { type createDraftRecovery } from './draft-recovery.ts';
 import { type DraftInspection } from './legacy-draft-inspection.ts';
+import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
 
 type Props = {
   recovery: ReturnType<typeof createDraftRecovery>;
@@ -11,6 +12,7 @@ type Props = {
 function DraftInspectionView({ inspection, back }: { inspection: DraftInspection; back: () => void }) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [unreadable, setUnreadable] = useState(false);
+  const [selectedBoard, setSelectedBoard] = useState<string | null>(null);
   const image = selectedImage === null ? null : inspection.images[selectedImage];
   const groups = [
     { label: 'Saved cards', cards: inspection.cards },
@@ -31,6 +33,11 @@ function DraftInspectionView({ inspection, back }: { inspection: DraftInspection
                 {card.back && <p>{card.back}</p>}
                 {card.notes && <p>{card.notes}</p>}
                 {card.parts !== null && <p>{card.parts} saved diagram {card.parts === 1 ? 'element' : 'elements'}.</p>}
+                {card.parts !== null && (
+                  selectedBoard === label + index ? <LegacyBoardPreview board={card.board} /> : (
+                    <button type="button" onClick={() => setSelectedBoard(label + index)}>View diagram</button>
+                  )
+                )}
               </li>
             ))}
           </ul>

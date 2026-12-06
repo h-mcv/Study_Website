@@ -9,6 +9,8 @@ import { SavedReviewSessions } from '../../../preview/src/features/flashcards/Sa
 import { createStudyAiJson } from '../../../preview/src/data/study-ai-json.ts';
 import { createReviewCheckpoint } from '../../../preview/src/features/flashcards/review-checkpoint.ts';
 import { createShortAnswerReview } from '../../../preview/src/features/flashcards/short-answer-review.ts';
+import { createStudyRecovery } from '../../../preview/src/data/study-recovery.ts';
+import { StudyRecoveryPanel } from '../../../preview/src/features/account/StudyRecoveryPanel.tsx';
 
 const user = { id: 'fixture-account' };
 let signOut = () => {};
@@ -85,3 +87,8 @@ export function mountReviewWithMarking(container: HTMLElement) {
 }
 
 export const signOutFixture = () => signOut();
+
+export function mountStudyRecovery(container: HTMLElement) {
+  const recovery = createStudyRecovery(session, localStorage);
+  createRoot(container).render(createElement(StudyRecoveryPanel, { recovery, session }));
+}

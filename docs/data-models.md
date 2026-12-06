@@ -24,6 +24,8 @@ These adapters have no write operations and are exercised with synthetic fixture
 
 Reconnect starts identity verification and a fresh cloud read. The browser's online signal is a reason to check connectivity and identity. Successful verification and an eligible cloud state are still required for writes. Reconnect leaves the local bytes and dirty flag intact and never queues a retry or replays an earlier command.
 
+`study-recovery.ts` compares a verified account's dirty browser copy with its account copy. It distinguishes identical data, changes based on the exact current revision, and divergent copies. JSON object order is ignored and array order remains significant. The recovery panel offers an explicit local download after rechecking the account, reviewed payload and local revision. The source bytes and sync markers stay in browser storage, and the account row remains available separately.
+
 ### Confirmed guest import
 
 `study-guest-import.ts` copies a reviewed unsigned legacy snapshot to a verified empty account after a separate confirmation in the isolated React panel. The command accepts only the current review and rereads browser storage to verify that the contents and ownership still match. A cache with a cloud revision and no owner is treated as unverified. Confirmation sends an insert-only request through the existing guarded RPC. If another tab creates the row first, the command returns a conflict. Copied decks start private and the account copy omits the guest publication markers. The browser copy stays intact after success, conflict or an unconfirmed response.
@@ -59,6 +61,8 @@ The React recovery fixture restores manual drafts with term cards. It copies the
 `preview/src/features/flashcards/legacy-review-sessions.ts` projects `flashcardLearning.activeSession` and `savedSessions` using deck and question IDs from the same stored copy. It preserves the queue and retry queue order, cursor, original review ID and pending answer. As in the legacy reader, the active session takes precedence over a paused entry with the same ID. Ambiguous question IDs, missing decks or card references and invalid cursors require recovery. A broken reference leaves the original record and answer available together for inspection.
 
 The isolated React view starts with the device copy when both sources are readable and lets the student switch to the verified account copy. It shows saved text, matched timeline order, positional diagram labels and saved multiple-choice selections. A bound drawing displays its element count and explanation. Unlinked answers appear separately. Drawing contents, scheduling history and unknown fields stay in the original snapshot. The legacy player owns full structured editing and session advancement.
+
+`legacy-board.ts` draws saved whiteboard shapes on the original 1000 × 640 canvas for both the draft and the review recovery views. The parser validates coordinates, colors and supported shape types. Embedded raster images pass the same inline type and signature checks as recovered draft photos. The preview keeps source records intact and exposes drawing labels as text.
 
 ## Review checkpoint and marking
 
