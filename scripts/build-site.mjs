@@ -15,9 +15,20 @@ if (!allowed.has(variant)) {
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
-for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-  if (['.git', '.vercel', 'node_modules', 'dist', 'tests'].includes(entry.name)) continue;
-  fs.cpSync(path.join(root, entry.name), path.join(out, entry.name), { recursive: true });
+
+// Vercel serves this directory directly. Publish only browser assets and
+// intentional legacy public paths, never the rest of the checkout.
+const publicEntries = [
+  'course-spec-feature.css', 'course-spec-feature.js.gz.b64', 'favicon.png', 'favicon.svg',
+  'formula-book', 'garmin', 'hub.html', 'icon.svg', 'manifest.json', 'mobile',
+  'openkrillion', 'sprite-files', 'study-prep', 'sw.js'
+];
+const optionalPublicEntries = ['exam-archive'];
+const isPublicAsset = source =>
+  !path.basename(source).startsWith('.') && !fs.lstatSync(source).isSymbolicLink();
+
+for (const name of [...publicEntries, ...optionalPublicEntries.filter(name => fs.existsSync(path.join(root, name)))]) {
+  fs.cpSync(path.join(root, name), path.join(out, name), { recursive: true, filter: isPublicAsset });
 }
 
 const originByVariant = {
