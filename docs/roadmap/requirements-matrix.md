@@ -1,0 +1,280 @@
+# Master requirements matrix
+
+The source is the [master specification](master-spec.md). Each numbered contract and component has a stable ID. A row includes every subrequirement until the next numbered contract in that section. Before marking a row verified, split its acceptance criteria into stable child IDs and link the code and tests for each. Existing legacy behaviour does not count as completion of a new roadmap contract.
+
+The phase column gives the governing phase or shared phases from §0.6. Documented safety, parity and approval gates block dependent phases. All applicable rows are required. Separate implementation and verification columns use the status vocabulary defined in §0.5. A dash in evidence means it still needs to be recorded.
+
+Surface labels are applicability, not test results. **All** covers LC, JC, both flashcard PWAs and ordinary mobile browser, with guest and signed-in where relevant. **Web** covers LC and JC web including ordinary mobile browser. **LC web** is Leaving Certificate only because the underlying curriculum or CAO rules are LC-specific. **Private** denotes account data or privileged actions. **By use** means a shared component or contract whose exact applicable routes and access modes follow its consuming feature. The [route inventory](../migration/route-inventory.md) tracks existing entry points separately.
+
+## Verified checkpoint items
+
+| ID | Source contract | Phase | Surface | Implementation | Verification | Code, tests and evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| MASTER-05.01 | [Durable master document](master-spec.md#L95) | 00 | All | VERIFIED | VERIFIED | Complete 6,726-line file with Git blob hash recorded in [progress](progress.md) |
+| ARCH-15.58.01 | [Static assets and publish boundary](master-spec.md#L5955) | 00 | All | VERIFIED | VERIFIED | [ADR 0001](../adr/0001-static-asset-boundary.md), `scripts/build-site.mjs`, `tests/site-build.test.mjs`; builds pass for LC, JC and hub |
+| ARCH-10.32.01 | [Homepage canonical domain](master-spec.md#L1720) | 00 | LC and JC web | VERIFIED | VERIFIED | `scripts/build-site.mjs`, `tests/site-build.test.mjs`; verified in built HTML. Live finding recorded in [baseline](../migration/parity-baseline.md) |
+| ARCH-13.40.01 | [Legacy build regression](master-spec.md#L5614) | 00 | All | VERIFIED | VERIFIED | Synthetic all-variant build test passes; isolated checkpoint suite 22/22 |
+
+## Governing contracts
+
+| ID | Source contract | Phase | Surface | Implementation | Verification | Code, tests and evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| MASTER-01 | [Project and desired outcome](master-spec.md#L9) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-02 | [Precedence: how to interpret this combined specification](master-spec.md#L32) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-03 | [Product variants: one codebase, four intended experiences](master-spec.md#L48) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-04 | [Non-negotiable engineering rules](master-spec.md#L77) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-05 | [Durable execution system: mandatory before substantial implementation](master-spec.md#L93) | 00–17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Tracker](progress.md), matrix, [agent instructions](../../AGENTS.md); other workstream docs pending |
+| MASTER-06 | [Single master implementation sequence (governing roadmap)](master-spec.md#L120) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-07 | [Shared integration contract and examples (applies to all new capabilities)](master-spec.md#L196) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-08 | [Read and execute the full detailed requirements](master-spec.md#L215) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-01.02 | [Preserve everything that currently works](master-spec.md#L325) | 00 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-01.03 | [Protect existing user data](master-spec.md#L354) | 00 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-02.04 | [Thoroughly inspect the existing repository](master-spec.md#L402) | 00 | All | IN_PROGRESS | AUDITED | [Migration inventories](../migration/feature-inventory.md) and [baseline](../migration/parity-baseline.md) |
+| ARCH-02.05 | [Create a complete feature inventory](master-spec.md#L455) | 00 | All | IN_PROGRESS | AUDITED | [Feature inventory](../migration/feature-inventory.md); remaining entry points and interactions still under audit |
+| EDU-A.02 | [Initial repository investigation](master-spec.md#L513) | 00 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-A.03 | [Features that exist but are disconnected from other systems.](master-spec.md#L554) | 00 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-B.04 | [Build capabilities, not isolated tools](master-spec.md#L615) | 09 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-B.05 | [Three access modes](master-spec.md#L634) | 09 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-B.06 | [The central learning cycle](master-spec.md#L659) | 09 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-C.07 | [Architecture and maintainability](master-spec.md#L685) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-C.08 | [Shared services](master-spec.md#L733) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-C.09 | [Student profile and shared educational data](master-spec.md#L758) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-C.10 | [Curriculum and examination versioning](master-spec.md#L780) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-03.06 | [Adopt a modern, appropriate frontend stack](master-spec.md#L812) | 01 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-04.07 | [Establish a modular, feature-oriented architecture](master-spec.md#L946) | 01 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-04.08 | [Feature module structure](master-spec.md#L1056) | 01 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-05.09 | [Separate presentation from business logic](master-spec.md#L1102) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-05.10 | [Establish clear module boundaries](master-spec.md#L1151) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-05.11 | [Replace uncontrolled global state](master-spec.md#L1165) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-05.12 | [Establish predictable persistence and synchronisation](master-spec.md#L1188) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-06.13 | [Establish reusable interface components](master-spec.md#L1228) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-06.14 | [Replace manual HTML rendering](master-spec.md#L1265) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-06.15 | [Handle component lifecycle correctly](master-spec.md#L1280) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.16 | [Flashcards](master-spec.md#L1305) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.17 | [Spaced repetition and Smart Test](master-spec.md#L1385) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.18 | [Study planner and timetable](master-spec.md#L1421) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.19 | [Sparky AI assistant](master-spec.md#L1447) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.20 | [Exam papers and marking schemes](master-spec.md#L1482) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.21 | [Course specifications](master-spec.md#L1506) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.22 | [Insights and analytics](master-spec.md#L1524) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.23 | [Community features](master-spec.md#L1544) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.24 | [Wordbanks and other educational features](master-spec.md#L1561) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.25 | [Public calculators and study tools](master-spec.md#L1576) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.26 | [Authentication, settings and onboarding](master-spec.md#L1591) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.27 | [Remaining functionality](master-spec.md#L1611) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-08.28 | [Preserve the existing mobile application](master-spec.md#L1628) | 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-08.29 | [Service worker and offline behaviour](master-spec.md#L1648) | 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-09.30 | [Preserve the existing visual appearance](master-spec.md#L1673) | 03–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-09.31 | [Extract shared styling](master-spec.md#L1701) | 03–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-10.32 | [Preserve search engine visibility](master-spec.md#L1720) | 01, 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-10.33 | [Public page rendering strategy](master-spec.md#L1741) | 01, 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-10.34 | [Preserve URL compatibility](master-spec.md#L1753) | 01, 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.46 | [Use an incremental migration approach](master-spec.md#L1775) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.47 | [Phase 1 — Audit and migration baseline](master-spec.md#L1791) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.48 | [Phase 2 — Establish the new application foundation](master-spec.md#L1805) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.49 | [Phase 3 — Extract shared logic and services](master-spec.md#L1820) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.50 | [Phase 4 — Establish reusable React infrastructure](master-spec.md#L1835) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.51 | [Phase 5 — Migrate lower-risk features](master-spec.md#L1848) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.52 | [Phase 6 — Migrate complex features](master-spec.md#L1858) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.53 | [Phase 7 — Mobile, PWA and public routes](master-spec.md#L1880) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.54 | [Phase 8 — Full application verification](master-spec.md#L1892) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.55 | [Phase 9 — Controlled production preparation](master-spec.md#L1908) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-14.56 | [Phase 10 — Legacy cleanup](master-spec.md#L1921) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-17.62 | [Design for future development](master-spec.md#L1938) | 01–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-17.63 | [Avoid overengineering](master-spec.md#L1946) | 01–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-19.65 | [Keep this project focused](master-spec.md#L1966) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-A.03 | [Establish shared design tokens](master-spec.md#L1992) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-B.04 | [General component architecture](master-spec.md#L2115) | 05–07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-01 | [Buttons and action controls](master-spec.md#L2136) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-02 | [Text inputs and text areas](master-spec.md#L2154) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-03 | [Search fields and searchable selectors](master-spec.md#L2170) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-07 | [Checkboxes, radio buttons and switches](master-spec.md#L2225) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-08 | [Date and time pickers](master-spec.md#L2236) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-09 | [Colour pickers and visual customisation controls](master-spec.md#L2250) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-10 | [Popovers, tooltips and contextual menus](master-spec.md#L2261) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-11 | [Cards and containers](master-spec.md#L2275) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-12 | [Responsive grids and flexible layouts](master-spec.md#L2289) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-13 | [Accordions and expandable panels](master-spec.md#L2303) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-14 | [Carousels and media galleries](master-spec.md#L2313) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-15 | [Dialogs, modals and drawers](master-spec.md#L2327) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-16 | [Navigation and breadcrumbs](master-spec.md#L2343) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-17 | [Notifications, banners and status messages](master-spec.md#L2356) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-18 | [Loading states, empty states and error states](master-spec.md#L2370) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-21 | [Pie and doughnut charts](master-spec.md#L2413) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-22 | [Scatter plots and bubble charts](master-spec.md#L2425) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-23 | [Heatmaps and activity calendars](master-spec.md#L2438) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-24 | [Radar charts](master-spec.md#L2449) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-25 | [Treemaps and hierarchical data visualisations](master-spec.md#L2459) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-26 | [Sankey and flow visualisations](master-spec.md#L2469) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-27 | [Progress indicators and numerical metrics](master-spec.md#L2479) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-28 | [Interactive data tables and spreadsheets](master-spec.md#L2493) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-29 | [Statistical and distribution charts](master-spec.md#L2510) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-30 | [Flowcharts and decision trees](master-spec.md#L2525) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-31 | [Mind maps and concept maps](master-spec.md#L2539) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-32 | [Timelines and sequence visualisations](master-spec.md#L2551) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-33 | [Node editors and network diagrams](master-spec.md#L2562) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-34 | [Gantt charts and project roadmaps](master-spec.md#L2576) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-35 | [Interactive calendars and timetables](master-spec.md#L2588) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-36 | [Kanban boards and task organisers](master-spec.md#L2605) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-37 | [Decision matrices and comparison tools](master-spec.md#L2618) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-38 | [Interactive mathematical graph plotter](master-spec.md#L2633) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-39 | [Interactive geometry and trigonometry](master-spec.md#L2652) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-40 | [Physics simulation engine](master-spec.md#L2669) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-41 | [Electrical circuits and digital logic](master-spec.md#L2697) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-42 | [Interactive economic models](master-spec.md#L2718) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-43 | [Probability and statistical experiments](master-spec.md#L2739) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-44 | [Interactive 3D models](master-spec.md#L2760) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-45 | [Whiteboards, drawing and diagram annotation](master-spec.md#L2784) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-46 | [Animation and algorithm visualisation engine](master-spec.md#L2804) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-47 | [Interactive flashcards](master-spec.md#L2828) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-48 | [Interactive quizzes and answer checking](master-spec.md#L2849) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-49 | [Mathematical notation and rich educational content](master-spec.md#L2869) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-50 | [Interactive learning experience composer](master-spec.md#L2888) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-C.05 | [Use established libraries where appropriate](master-spec.md#L2920) | 05–07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-D.06 | [Build a comprehensive developer component catalogue](master-spec.md#L2945) | 05–07 | By use | NOT_STARTED | NOT_STARTED | — |
+| EDU-D.11 | [Overall design requirements](master-spec.md#L3016) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-D.12 | [Reusable interactive elements](master-spec.md#L3035) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-D.13 | [Navigation and feature organisation](master-spec.md#L3073) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-E.07 | [Build a secure structured interactive rendering system](master-spec.md#L3144) | 08 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-E.08 | [Advanced custom simulations](master-spec.md#L3292) | 08 | By use | NOT_STARTED | NOT_STARTED | — |
+| EDU-S.76 | [Shared AI capability access](master-spec.md#L3325) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-S.77 | [AI-generated interactive responses](master-spec.md#L3347) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-S.78 | [AI action permissions](master-spec.md#L3365) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-S.79 | [AI performance and cost controls](master-spec.md#L3384) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
+| UI-F.09 | [Existing application integration plan](master-spec.md#L3404) | 16 | By use | NOT_STARTED | NOT_STARTED | — |
+| EDU-J.32 | [Shared assessment results system](master-spec.md#L3493) | 09–10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-J.33 | [Leaving Certificate grade boundaries calculator](master-spec.md#L3521) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-J.34 | [Marks-needed calculator](master-spec.md#L3537) | 09–10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-J.35 | [Intelligent result predictor](master-spec.md#L3562) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-J.36 | [CAO points calculation improvements](master-spec.md#L3634) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-L.40 | [Personalised official examination timetable](master-spec.md#L3651) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.14 | [Examination questions by topic](master-spec.md#L3705) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-F.18 | [AI examination answer correction](master-spec.md#L3866) | 11, 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-F.19 | [Essay planning and feedback](master-spec.md#L3954) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-F.20 | [Command-word trainer](master-spec.md#L3975) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-G.21 | [Personalised syllabus tracker](master-spec.md#L3997) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-G.22 | [Diagnostic knowledge tests](master-spec.md#L4059) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-G.23 | [Examination readiness assessment](master-spec.md#L4089) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.24 | [Today’s recommended study](master-spec.md#L4112) | 10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.25 | [Guided study sessions](master-spec.md#L4147) | 10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.26 | [Intelligent study planner improvements](master-spec.md#L4164) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.27 | [Study catch-up planner](master-spec.md#L4183) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.28 | [Printable study timetable generator](master-spec.md#L4204) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.29 | [Focus timer and distraction-reduced study mode](master-spec.md#L4220) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-I.30 | [Automatic examination mistake tracker](master-spec.md#L4240) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-I.31 | [Study effectiveness insights](master-spec.md#L4299) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-K.37 | [CAO course eligibility checker](master-spec.md#L4321) | 14 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-K.38 | [Subject choice adviser](master-spec.md#L4346) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-K.39 | [Course and points scenario planner](master-spec.md#L4364) | 14 | LC web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.42 | [Coursework manager](master-spec.md#L4376) | 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.43 | [Coursework planning assistance](master-spec.md#L4409) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.44 | [Coursework development log](master-spec.md#L4428) | 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.45 | [Coursework deadline calendar](master-spec.md#L4441) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.46 | [Bibliography and referencing generator](master-spec.md#L4450) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.47 | [AI oral examination simulator](master-spec.md#L4474) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.48 | [Sraith Pictiúr practice](master-spec.md#L4522) | 13 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.49 | [Interactive listening comprehension trainer](master-spec.md#L4540) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.50 | [Listening vocabulary diagnostics](master-spec.md#L4565) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.52 | [Translation and grammar integration](master-spec.md#L4597) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.53 | [Shared calculation infrastructure](master-spec.md#L4612) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.57 | [Matrix calculator](master-spec.md#L4688) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.59 | [Chemical equation balancer](master-spec.md#L4717) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.60 | [Existing calculator improvements](master-spec.md#L4732) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.61 | [Shared simulation and diagram infrastructure](master-spec.md#L4757) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.62 | [Physics circuit simulator](master-spec.md#L4779) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.63 | [Ray diagram simulator](master-spec.md#L4805) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.64 | [Physics virtual laboratory](master-spec.md#L4821) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.65 | [Economics graph generator and simulator](master-spec.md#L4846) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.66 | [Biology diagram trainer](master-spec.md#L4880) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.67 | [Applied Mathematics simulator](master-spec.md#L4904) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.68 | [Accounting worksheet generator](master-spec.md#L4928) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-Q.69 | [Music interval trainer](master-spec.md#L4947) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-Q.70 | [Music chord recognition trainer](master-spec.md#L4962) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-Q.71 | [Melody and rhythm dictation](master-spec.md#L4975) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-Q.72 | [Cadence recognition trainer](master-spec.md#L4989) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-Q.73 | [Set-work listening practice](master-spec.md#L4994) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-R.74 | [Shared diagram assessment capability](master-spec.md#L5015) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-R.75 | [Formula identification and application practice](master-spec.md#L5031) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-T.80 | [Public-facing tool philosophy](master-spec.md#L5051) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-T.81 | [Public route inventory](master-spec.md#L5065) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-T.82 | [Public page SEO](master-spec.md#L5140) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-T.83 | [StudyLC, StudyJC and hub branding](master-spec.md#L5161) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-T.84 | [Sitemap and internal linking](master-spec.md#L5179) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-T.85 | [Public visitor data handover](master-spec.md#L5200) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-U.86 | [Analytics](master-spec.md#L5220) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-U.87 | [Feature demand discovery](master-spec.md#L5250) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-U.88 | [Product success metrics](master-spec.md#L5263) | 10, 16 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-V.89 | [Database investigation and design](master-spec.md#L5281) | 00, 02, 09, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-V.90 | [Data integrity](master-spec.md#L5316) | 00, 02, 09, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-V.91 | [Security and permissions](master-spec.md#L5337) | 00, 02, 09, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-V.92 | [Privacy and young users](master-spec.md#L5353) | 00, 02, 09, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-V.93 | [Database migrations](master-spec.md#L5368) | 00, 02, 09, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-W.94 | [Performance](master-spec.md#L5384) | 04, 16–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-W.95 | [Mobile and PWA support](master-spec.md#L5401) | 04, 16–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-W.96 | [Error handling](master-spec.md#L5418) | 04, 16–17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-11.35 | [Preserve and improve security boundaries](master-spec.md#L5437) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-11.36 | [Environment variables](master-spec.md#L5463) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-12.37 | [Improve application loading architecture](master-spec.md#L5478) | 00, 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-12.38 | [Optimise resource usage](master-spec.md#L5492) | 00, 04 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-12.39 | [Establish performance measurements](master-spec.md#L5509) | 00, 04 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-G.10 | [Security requirements](master-spec.md#L5528) | 05–08 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-G.11 | [Data protection](master-spec.md#L5555) | 05–08 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-G.12 | [Performance](master-spec.md#L5571) | 05–08 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-G.13 | [Accessibility](master-spec.md#L5590) | 05–08 | By use | NOT_STARTED | NOT_STARTED | — |
+| ARCH-13.40 | [Establish automated testing before major migration](master-spec.md#L5614) | 00–04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Node regressions and build contracts](../testing.md) |
+| ARCH-13.41 | [Unit tests](master-spec.md#L5627) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-13.42 | [Integration tests](master-spec.md#L5646) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-13.43 | [End-to-end tests](master-spec.md#L5659) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-13.44 | [Data integrity regression tests](master-spec.md#L5687) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-13.45 | [Build and code quality checks](master-spec.md#L5703) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-J.16 | [Required testing](master-spec.md#L5731) | 05–08, 17 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-J.17 | [Acceptance criteria](master-spec.md#L5766) | 05–08, 17 | By use | NOT_STARTED | NOT_STARTED | — |
+| EDU-X.97 | [Automated testing](master-spec.md#L5792) | 10–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-X.98 | [Integration testing](master-spec.md#L5814) | 10–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-X.99 | [Regression testing](master-spec.md#L5878) | 10–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-X.100 | [Definition of done](master-spec.md#L5904) | 10–17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-15.57 | [Work safely with Git](master-spec.md#L5927) | 00, 01, 04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Branch and rollback ref](progress.md); production branch unconfirmed |
+| ARCH-15.58 | [Vercel deployment](master-spec.md#L5947) | 00, 01, 04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Static publish boundary](../adr/0001-static-asset-boundary.md); `tests/site-build.test.mjs` |
+| ARCH-15.59 | [Rollback strategy](master-spec.md#L5968) | 00, 01, 04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-16.60 | [Create comprehensive architecture documentation](master-spec.md#L5983) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-16.61 | [Create or update AGENTS.md](master-spec.md#L6044) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-H.14 | [Create permanent developer documentation](master-spec.md#L6083) | 05–08 | By use | NOT_STARTED | NOT_STARTED | — |
+| ARCH-18.64 | [Completion requirements](master-spec.md#L6124) | 04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-20.66 | [Maintain a persistent migration tracker](master-spec.md#L6203) | 00–17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Tracker](progress.md) and matrix |
+| ARCH-20.67 | [Handle the project across multiple coding sessions if necessary](master-spec.md#L6232) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-20.68 | [Make reasonable engineering decisions independently](master-spec.md#L6246) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-I.15 | [Work in carefully controlled phases](master-spec.md#L6271) | 05–08, 16 | By use | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.101 | [Work in a safe sequence](master-spec.md#L6333) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.102 | [Stage 1 — Foundations](master-spec.md#L6347) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.103 | [Stage 2 — High-value public and integrated tools](master-spec.md#L6360) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.104 | [Stage 3 — Examination practice infrastructure](master-spec.md#L6375) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.105 | [Stage 4 — Intelligent personalised learning](master-spec.md#L6389) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.106 | [Stage 5 — Language learning](master-spec.md#L6401) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.107 | [Stage 6 — Coursework and future planning](master-spec.md#L6411) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.108 | [Stage 7 — Interactive educational tools](master-spec.md#L6423) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.109 | [Stage 8 — Final integration and refinement](master-spec.md#L6446) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.110 | [Git and deployment approach](master-spec.md#L6461) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| UI-K.18 | [Deliver the following](master-spec.md#L6476) | 17 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-K.19 | [Git and deployment requirements](master-spec.md#L6495) | 17 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-K.20 | [Final report](master-spec.md#L6505) | 17 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-K.21 | [Overall development philosophy](master-spec.md#L6522) | 17 | By use | NOT_STARTED | NOT_STARTED | — |
+| ARCH-21.69 | [Report the completed work comprehensively](master-spec.md#L6539) | 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Z.111 | [Final integration principles](master-spec.md#L6624) | 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Z.112 | [Example of the intended student experience](master-spec.md#L6646) | 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Z.113 | [Final reporting](master-spec.md#L6667) | 17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Z.114 | [Final instruction](master-spec.md#L6686) | 17 | All | NOT_STARTED | NOT_STARTED | — |
+| MASTER-RELEASE | [Final master acceptance gate and handover](master-spec.md#L6698) | 17 | All | NOT_STARTED | NOT_STARTED | — |
