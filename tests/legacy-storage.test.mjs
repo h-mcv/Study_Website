@@ -18,9 +18,9 @@ for (const path of ['index.html', 'mobile/index.html']) {
   const reader = sourceBetween(html, 'function mergeSettings(', '\n            // While a demo/preview');
   const cloudLoader = sourceBetween(html, 'async function loadCloudState()', '\n            // Debounced by default');
 
-  function loadFixture({ data, error, rejected = false, dirty = false } = {}) {
+  function loadFixture({ data, error, rejected = false, dirty = false, localState = fixture } = {}) {
     const slots = new Map([
-      ['simple-study-v1', fixture],
+      ['simple-study-v1', localState],
       ['owner', 'fixture-user'],
       ['updated', '1735689600000'],
       ['revision', '2025-01-01T00:00:00Z']
@@ -85,6 +85,25 @@ for (const path of ['index.html', 'mobile/index.html']) {
     assert.equal(damaged._flashcardCardsMissing, true);
     assert.deepEqual(damaged._flashcardCardsRaw, JSON.parse(fixture).flashcardDecks[1].cards);
     assert.deepEqual(damaged.cards, []);
+    assert.deepEqual([...slots], before);
+  });
+
+  test(`${path}: preserves saved questions, answers and review history when reading an older snapshot`, () => {
+    const stored = JSON.parse(fixture);
+    const savedSession = {
+      id: 'fixture-session', reviewSessionId: 'fixture-review',
+      scopeDeckIds: ['fixture-deck'], queueIds: ['fixture-question'], retryQueueIds: [],
+      index: 0, pendingAnswer: 'Four', status: 'paused', updatedAt: 1735689600000
+    };
+    const review = {
+      id: 'fixture-entry', sessionId: 'fixture-session', questionId: 'fixture-question',
+      sourceRefs: [{ deckId: 'fixture-deck', cardId: 'fixture-card-1' }]
+    };
+    stored.flashcardLearning = { savedSessions: [savedSession], reviewHistory: [review] };
+    const { snapshot, slots, before } = loadFixture({ localState: JSON.stringify(stored) });
+    const learning = snapshot().state.flashcardLearning;
+    assert.deepEqual(learning.savedSessions, [savedSession]);
+    assert.deepEqual(learning.reviewHistory, [review]);
     assert.deepEqual([...slots], before);
   });
 

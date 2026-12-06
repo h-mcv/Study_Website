@@ -7846,7 +7846,9 @@ document.addEventListener('click',e=>{
 
             supabaseClient.auth.onAuthStateChange((_event, session) => {
                 const previousUserId = currentUser?.id ?? null;
-                currentUser = session?.user ?? null;
+                const nextUser = session?.user ?? null;
+                if (previousUserId !== (nextUser?.id ?? null)) fcQuarantineOpenDraft();
+                currentUser = nextUser;
                 // A password-recovery link establishes a real session the moment
                 // supabase-js parses it, but the user still needs to see the "set a new
                 // password" screen first — submitNewPassword() clears showLanding itself
@@ -10685,6 +10687,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
             const FC_DRAFT_BACKUP_DB = 'studyWebsiteFlashcardDrafts';
             let fcDraftBackupDbPromise = null;
             let fcDraftBackupTimer = null;
+            let fcDraftModalRequest = 0;
             function fcOpenDraftBackupDb() {
                 if (!window.indexedDB) return Promise.reject(new Error('IndexedDB unavailable'));
                 if (!fcDraftBackupDbPromise) fcDraftBackupDbPromise = new Promise((resolve, reject) => {
@@ -10711,6 +10714,7 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                 if (!draft || !draft.subjectId) return;
                 try {
                     if (!draft._backupId) draft._backupId = String(draft.subjectId) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2);
+                    if (currentUser?.id) draft._backupUserId = currentUser.id;
                     const snapshot = JSON.parse(JSON.stringify(draft));
                     snapshot._backupSavedAt = Date.now();
                     fcOpenDraftBackupDb().then(db => new Promise((resolve, reject) => {
@@ -10725,45 +10729,73 @@ ${isBlank ? `<button type="button" class="exam-remove-blank-page" data-action="e
                     });
                 } catch (err) { console.warn('Flashcard draft backup could not be prepared.', err); }
             }
+            function fcQuarantineOpenDraft() {
+                fcDraftModalRequest++;
+                clearTimeout(fcDraftBackupTimer);
+                fcDraftBackupTimer = null;
+                if (flashcardCreateDraft) fcPersistDraftBackupNow();
+                flashcardCreateDraft = null;
+                if (modal?.kind === 'flashcard-create') modal = null;
+            }
             function fcReadLocalDraftBackups(subjectId) {
                 try {
                     const prefix = 'fc-draft-backup:', found = [];
                     for (let i = 0; i < localStorage.length; i++) {
                         const key = localStorage.key(i);
                         if (!key || !key.startsWith(prefix)) continue;
-                        const item = JSON.parse(localStorage.getItem(key) || 'null');
-                        if (item && String(item.subjectId) === String(subjectId)) found.push(item);
+                        try {
+                            const item = JSON.parse(localStorage.getItem(key) || 'null');
+                            if (item && String(item.subjectId) === String(subjectId)) found.push(item);
+                        } catch {} // Keep unreadable backups on disk and continue scanning.
                     }
                     return found;
                 } catch (err) { return []; }
             }
             function fcLoadDraftBackup(subjectId) {
+                const ownerId = currentUser?.id ?? null;
+                const request = fcDraftModalRequest;
                 return fcOpenDraftBackupDb().then(db => new Promise((resolve, reject) => {
                     const tx = db.transaction('drafts', 'readonly');
                     const req = tx.objectStore('drafts').index('subjectId').getAll(String(subjectId));
                     req.onsuccess = () => resolve(req.result || []);
                     req.onerror = () => reject(req.error || new Error('Could not read draft backup'));
                 })).catch(() => []).then(drafts => {
-                    const all = [...drafts, ...fcReadLocalDraftBackups(subjectId)];
+                    if (request !== fcDraftModalRequest || ownerId !== (currentUser?.id ?? null)) return null;
+                    const all = [...drafts, ...fcReadLocalDraftBackups(subjectId)].filter(draft =>
+                        draft && (draft._backupUserId == null || draft._backupUserId === ownerId));
                     all.sort((a, b) => (b._backupSavedAt || 0) - (a._backupSavedAt || 0));
                     return all[0] || null;
                 });
             }
-            function fcClearDraftBackups(subjectId) {
-                if (!subjectId) return;
+            function fcClearSavedDraftBackup(draft) {
+                if (!draft?._backupId) return;
+                clearTimeout(fcDraftBackupTimer);
+                fcDraftBackupTimer = null;
+                const id = draft._backupId;
+                const ownerId = draft._backupUserId ?? null;
+                const savedAt = Date.now();
+                const matches = backup => backup?._backupId === id &&
+                    (backup._backupUserId ?? null) === ownerId &&
+                    Number(backup._backupSavedAt || 0) <= savedAt;
+
+                fcOpenDraftBackupDb().then(db => new Promise(resolve => {
+                    const tx = db.transaction('drafts', 'readwrite');
+                    const store = tx.objectStore('drafts');
+                    const req = store.get(id);
+                    req.onsuccess = () => {
+                        if (matches(req.result)) store.delete(id);
+                    };
+                    tx.oncomplete = resolve;
+                    tx.onerror = resolve;
+                    tx.onabort = resolve;
+                })).catch(() => {});
+
                 try {
-                    fcOpenDraftBackupDb().then(db => new Promise(resolve => {
-                        const tx = db.transaction('drafts', 'readwrite');
-                        const store = tx.objectStore('drafts');
-                        const req = store.index('subjectId').getAllKeys(String(subjectId));
-                        req.onsuccess = () => (req.result || []).forEach(key => store.delete(key));
-                        tx.oncomplete = resolve;
-                        tx.onerror = resolve;
-                    })).catch(() => {});
-                } catch (err) {}
-                fcReadLocalDraftBackups(subjectId).forEach(item => {
-                    try { localStorage.removeItem('fc-draft-backup:' + item._backupId); } catch (err) {}
-                });
+                    const key = 'fc-draft-backup:' + id;
+                    if (matches(JSON.parse(localStorage.getItem(key) || 'null'))) localStorage.removeItem(key);
+                } catch (error) {
+                    console.warn('Could not clear the saved flashcard draft backup.', error);
+                }
             }
             document.addEventListener('input', fcScheduleDraftBackup, true);
             document.addEventListener('change', fcScheduleDraftBackup, true);
@@ -17664,12 +17696,14 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
             function openFlashcardCreateModal(subjectId, mode) {
                 if (!subjectId || !subject(subjectId)) subjectId = (state.subjects.find(x => x.active !== false) || {}).id;
                 if (!subjectId) { toast('Choose a subject first.'); return; }
+                const request = ++fcDraftModalRequest;
                 if (flashcardCreateDraft && String(flashcardCreateDraft.subjectId) === String(subjectId)) {
                     openModal('flashcard-create');
                     return;
                 }
                 if (flashcardCreateDraft) fcPersistDraftBackupNow();
                 const startFresh = () => {
+                    if (request !== fcDraftModalRequest) return;
                     flashcardCreateDraft = { mode: mode || 'manual', subjectId, topic: '', sections: [],
                         cards: [{ front: '', back: '' }, { front: '', back: '' }, { front: '', back: '' }],
                         images: [], reviewCards: null, pasteText: '', notesText: '', magicResult: null,
@@ -17677,7 +17711,8 @@ Reply with ONLY compact JSON in this exact shape: {"transcript": "the essay text
                     openModal('flashcard-create');
                 };
                 fcLoadDraftBackup(subjectId).then(saved => {
-                    if (saved && window.confirm('An unfinished flashcard draft for this subject was recovered. Restore it? Choose Cancel to start a new draft; the backup will be kept until a deck is saved.')) {
+                    if (request !== fcDraftModalRequest) return;
+                    if (saved && window.confirm('An unfinished flashcard draft for this subject was recovered. Restore it? Choose Cancel to start a new draft and keep this backup.')) {
                         flashcardCreateDraft = saved;
                         openModal('flashcard-create');
                         toast('Recovered your unfinished flashcard draft.');
@@ -17998,7 +18033,7 @@ function renderFlashcardDeckDetail() {
                 deck.cards = out; deck.topic = topic;
                 if (deck.subjectId !== d.subjectId) { deck.subjectId = d.subjectId; flashcardFolderList().forEach(f => { f.deckIds = f.deckIds.filter(id => id !== deck.id); }); if (flashcardsFilterSubject !== 'all') flashcardsFilterSubject = d.subjectId; }
                 if (fcScope && fcScope.deckId === deck.id && !fcScopeCards(deck).length) fcScope = null;
-                save(); toast('Deck updated.'); fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null; closeModal(); render(); }
+                save(); toast('Deck updated.'); fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null; closeModal(); render(); }
 
             function openFlashcardEditModal(deckId, cardId) { const deck = flashcardDeck(deckId), card = deck && deck.cards.find(c => c.id === cardId); if (!card) return;
                 flashcardCreateDraft = { mode: 'edit', editing: { deckId, cardId }, subjectId: deck.subjectId, topic: deck.topic, cards: [fcRowFromCard(card)], images: [], reviewCards: null, pasteText: '', notesText: '', magicResult: null };
@@ -18008,7 +18043,7 @@ function renderFlashcardDeckDetail() {
                 card.front = r.card.front; card.back = r.card.back;
                 if (r.card.type === 'term') { delete card.type; delete card.data; } else { card.type = r.card.type; card.data = r.card.data; }
                 fcApplyPlace(deck, card, d.cards[0].secKey);
-                save(); toast('Card updated.'); fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null; closeModal(); render(); }
+                save(); toast('Card updated.'); fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null; closeModal(); render(); }
 
             // ---- Flashcards: card types ------------------------------------------------------------------------
             // Every card keeps plain `front` / `back` text (so Click Through, spaced repetition, search, Sparky and the
@@ -18616,7 +18651,7 @@ function flashcardReconcileModal(){
                 const topic = d.topic.trim();
                 addFlashcardsToDeck(d.subjectId, topic, chosen);
                 toast(`Added ${chosen.length} flashcard${chosen.length===1?'':'s'} to "${topic}".`);
-                fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null;
+                fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null;
                 closeModal(); render(); }
             function cancelMagicNotes() { if (flashcardCreateDraft) flashcardCreateDraft.magicResult = null; renderModal(); }
 
@@ -18640,7 +18675,7 @@ function flashcardReconcileModal(){
                 if (!cards.length) { toast('No cards detected — check the format.'); return; }
                 addFlashcardsToDeck(d.subjectId, topic, cards);
                 toast(`Imported ${cards.length} flashcard${cards.length===1?'':'s'} into "${topic}".`);
-                fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null;
+                fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null;
                 closeModal(); render(); }
 
             function saveManualFlashcards() { const d = flashcardCreateDraft; if (!d) return;
@@ -18652,7 +18687,7 @@ function flashcardReconcileModal(){
                 if (!cards.length) { toast('Add at least one complete card.'); return; }
                 addFlashcardsToDeck(d.subjectId, topic, cards);
                 toast(`Added ${cards.length} flashcard${cards.length === 1 ? '' : 's'} to "${topic}".`);
-                fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null;
+                fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null;
                 closeModal(); render(); }
 
             async function runInfoCardExtract() { const d = flashcardCreateDraft; if (!d) return;
@@ -18672,7 +18707,7 @@ function flashcardReconcileModal(){
                 const cards = []; d.infoReview.filter(x => x.include).forEach(x => { const r = fcBuildCard({ type: 'info', front: x.title, text: x.text }); if (r && r.card) cards.push(r.card); });
                 if (!cards.length) { toast('Nothing ticked (or the text had no points).'); return; }
                 const topic = (d.topic || '').trim(); addFlashcardsToDeck(d.subjectId, topic, cards);
-                toast(`Added ${cards.length} info card${cards.length === 1 ? '' : 's'} to "${topic}".`); fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null; closeModal(); render(); }
+                toast(`Added ${cards.length} info card${cards.length === 1 ? '' : 's'} to "${topic}".`); fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null; closeModal(); render(); }
 
             async function runFlashcardExtract() { const d = flashcardCreateDraft; if (!d) return;
                 const topic = (d.topic || '').trim();
@@ -18751,7 +18786,7 @@ Reply with ONLY compact JSON: {"results": [{"index": 0, "verdict": "keep"|"fix"|
                 const topic = d.topic.trim();
                 addFlashcardsToDeck(d.subjectId, topic, chosen);
                 toast(`Added ${chosen.length} flashcard${chosen.length===1?'':'s'} to "${topic}".`);
-                fcClearDraftBackups(flashcardCreateDraft && flashcardCreateDraft.subjectId); flashcardCreateDraft = null;
+                fcClearSavedDraftBackup(flashcardCreateDraft); flashcardCreateDraft = null;
                 closeModal(); render(); }
             function cancelFlashcardReview() { if (flashcardCreateDraft) flashcardCreateDraft.reviewCards = null; renderModal(); }
 

@@ -18,3 +18,5 @@ For the React preview, run `npm ci`, `npm run typecheck`, `npm run lint`, `npx p
 Phase 02 adds `node --test tests/typed-legacy*.test.mjs` to exercise the strict TypeScript read adapters with synthetic browser and cloud ports. It covers the existing incomplete-deck fixture, identity mismatches, guest import confirmation, unavailable or invalid data, observed storage races and cancelled account reads.
 
 Use `node --test tests/supabase-study-reader.test.mjs` to verify the Supabase transport query, account filtering and cancellation using an injected SDK fixture. No production requests are made.
+
+Run `node --test tests/study-session.test.mjs tests/legacy-draft-backup.test.mjs tests/legacy-storage.test.mjs` for the injected auth-session flow and synthetic draft/session storage cases. These tests cover identity verification, stale responses, guest-work review, backup cleanup and preservation of saved review state through mocked auth and IndexedDB. The legacy Chromium harness also restores and saves a synthetic deck on each desktop brand using real IndexedDB. Staging auth and installed-device checks remain separate.

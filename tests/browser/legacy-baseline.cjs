@@ -19,6 +19,7 @@ const studyCases = [
   { name: 'home', pathname: '/', heading: 'Study smarter, not just harder.' },
   { name: 'calculator', pathname: '/scientific-calculator', heading: 'Scientific Calculator' },
   { name: 'calculator-dark', pathname: '/scientific-calculator', heading: 'Scientific Calculator', dark: true },
+  { name: 'draft-recovery', pathname: '/flashcards', heading: 'Flashcards', draft: true },
   { name: 'mobile', pathname: '/mobile/', heading: 'Study smarter, not just harder.', mobile: true },
   { name: 'mobile-review', pathname: '/mobile/', heading: 'Flashcards', mobile: true, review: true }
 ];
@@ -60,9 +61,58 @@ async function checkMobileReview(page) {
   await deck.waitFor();
 }
 
+async function checkDraftRecovery(page) {
+  const rows = [
+    { _backupId: 'fixture-sibling', topic: 'Other draft', _backupSavedAt: 1 },
+    { _backupId: 'fixture-restore', topic: 'Draft from backup', _backupSavedAt: 2 },
+    { _backupId: 'fixture-foreign', topic: 'Other account draft', _backupSavedAt: 3, _backupUserId: 'fixture-other' }
+  ];
+  await page.evaluate(rows => new Promise((resolve, reject) => {
+    const request = indexedDB.open('studyWebsiteFlashcardDrafts', 1);
+    request.onerror = () => reject(request.error);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore('drafts', { keyPath: '_backupId' })
+        .createIndex('subjectId', 'subjectId');
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      const transaction = db.transaction('drafts', 'readwrite');
+      transaction.onerror = () => { db.close(); reject(transaction.error); };
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      for (const row of rows) {
+        transaction.objectStore('drafts').put({
+          ...row, subjectId: 'fixture-maths', mode: 'manual', sections: [], images: [],
+          cards: [{ front: 'Restored fixture question', back: 'Restored fixture answer' }]
+        });
+      }
+    };
+  }), rows);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('[data-action="open-flashcard-create"]').first().click();
+  const topic = page.locator('#flashcard-create-topic');
+  await topic.waitFor();
+  assert.equal(await topic.inputValue(), 'Draft from backup');
+  assert.equal(await page.locator('[data-action="flashcard-manual-front"]').first().inputValue(), 'Restored fixture question');
+  await page.getByRole('button', { name: 'Save flashcards', exact: true }).click();
+  await page.getByRole('button', { name: /Draft from backup/ }).waitFor();
+  await page.waitForFunction(async () => {
+    const ids = await new Promise((resolve, reject) => {
+      const open = indexedDB.open('studyWebsiteFlashcardDrafts', 1);
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const read = db.transaction('drafts', 'readonly').objectStore('drafts').getAllKeys();
+        read.onsuccess = () => { db.close(); resolve(read.result); };
+        read.onerror = () => { db.close(); reject(read.error); };
+      };
+    });
+    return ids.length === 2 && ids.includes('fixture-sibling') && ids.includes('fixture-foreign');
+  });
+}
+
 async function checkPage(browser, artifacts, captures, site, testCase) {
   const [variant, brand, domain] = site;
-  const { name, pathname, heading, dark, mobile, review } = testCase;
+  const { name, pathname, heading, dark, mobile, review, draft } = testCase;
   const origin = `https://${variant}.example.test`;
   const context = await browser.newContext({
     serviceWorkers: 'block',
@@ -88,7 +138,7 @@ async function checkPage(browser, artifacts, captures, site, testCase) {
       // Emulate only the configured rewrite used by this test. Preview tests
       // must still cover rewrite precedence and actual Vercel behaviour.
       let target = url.pathname;
-      if (target === '/scientific-calculator') target = '/index.html';
+      if (target === '/scientific-calculator' || target === '/flashcards') target = '/index.html';
       if (target.endsWith('/')) target += 'index.html';
       try {
         const body = await fs.readFile(path.join(artifacts, variant, target));
@@ -99,12 +149,12 @@ async function checkPage(browser, artifacts, captures, site, testCase) {
         await route.fulfill({ status: 404, body: 'Missing local fixture' });
       }
     });
-    if (dark || review) {
+    if (dark || review || draft) {
       await context.addInitScript(state => {
         if (sessionStorage.getItem('legacy-baseline-seeded')) return;
         localStorage.setItem('simple-study-v1', JSON.stringify(state));
         sessionStorage.setItem('legacy-baseline-seeded', '1');
-      }, review ? legacyFlashcards : { settings: { theme: 'dark' } });
+      }, review || draft ? legacyFlashcards : { settings: { theme: 'dark' } });
     }
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
@@ -113,7 +163,7 @@ async function checkPage(browser, artifacts, captures, site, testCase) {
     assert.equal(response.status(), 200);
     assert.ok((await page.title()).includes(brand));
     await page.getByRole('heading', { name: heading, exact: true }).first().waitFor({ timeout: 5000 });
-    if (!mobile) {
+    if (!mobile && !draft) {
       const canonical = await page.locator('link[rel=canonical]').first().getAttribute('href');
       assert.equal(new URL(canonical).href, `https://${domain}${pathname}`);
     }
@@ -128,6 +178,7 @@ async function checkPage(browser, artifacts, captures, site, testCase) {
       assert.equal(await page.locator('.mh-calc-history-item strong').first().textContent(), '5');
     }
     if (review) await checkMobileReview(page);
+    if (draft) await checkDraftRecovery(page);
     assert.deepEqual(errors, []);
     const domContentLoadedMs = await page.evaluate(() =>
       Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd));

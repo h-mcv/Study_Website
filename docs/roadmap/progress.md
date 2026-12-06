@@ -69,6 +69,12 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - Read-adapter checkpoint `5790658` provides the legacy local and cloud readers. The Supabase transport now reuses the existing client shape, selects the three legacy fields, applies account filtering and cancels superseded reads. Tests cover query scope, late replies across an account change, and sign-out cancellation.
 - The complete isolated Node suite passed 50/50 and type checking and linting passed. The active checkout passed 49/50 with the existing catalogue failure. Tests use an injected Supabase client fixture. The app has not transferred auth or write ownership.
 
+## Phase 02 verified isolated session and legacy draft safety
+
+- Supabase transport checkpoint `cb599c8` feeds the isolated session service. Synthetic auth tests cover restoration, authoritative user verification, account changes, stale replies, password-recovery isolation, sign-out, and explicit guest-work review. Review is read-only. The React preview and legacy app keep their existing auth entry points.
+- The legacy desktop and mobile editors retain unrelated, newer and foreign-owned backups after saves. Account changes preserve and close the outgoing editor and invalidate pending restores. Scoped reads skip explicitly foreign backups and keep older untagged data available under the existing recovery confirmation. Added saved review-state fixture coverage for both legacy readers.
+- Verified all three legacy builds, strict type checking, linting and 68/68 tests in a clean source snapshot with the checkpoint changes. The active checkout passed 67/68 with the existing catalogue failure. Chromium passed 13/13 guest cases, including real IndexedDB restore and save on LC and JC desktop with unrelated backups retained.
+
 ## Next dependency-ready work
 
-Wire the transport behind a verified, isolated auth session boundary. Test session restoration, account switching and explicit guest import with synthetic or staging accounts. Extend legacy draft and review-session recovery fixtures before taking any data write ownership. Phase 03 remains behind the Phase 02 safety gate.
+Verify the injected auth boundary with isolated staging or a local Supabase test project before adopting it in a migrated route. Continue Phase 02 with a typed draft repository and a revision-safe write contract, using legacy fixtures to check offline startup, multi-tab conflicts and explicit guest import. Phase 03 remains behind the Phase 02 safety gate.
