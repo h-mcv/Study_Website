@@ -28,6 +28,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-05.12.04 | [Verified account boundary for read adapters](master-spec.md#L1188) | 02 | Isolated web and PWA session integration | VERIFIED | VERIFIED | `preview/src/data/study-session.ts`, `tests/study-session.test.mjs`; injected auth fixture checks account restore, stale results and guest review. No import/write or staging verification |
 | ARCH-07.16.01 | [Preserve separate legacy draft backups](master-spec.md#L1305) | 02 | LC and JC web and mobile legacy editors | VERIFIED | VERIFIED | Both inline editors and `tests/legacy-draft-backup.test.mjs`; same-subject cleanup, known-owner filtering, malformed fallback and delayed restore. Chromium verified restore and save against real IndexedDB on LC and JC desktop |
 | ARCH-13.44.03 | [Preserve legacy review state on read](master-spec.md#L5687) | 02 | LC and JC desktop and mobile legacy readers | VERIFIED | VERIFIED | `tests/legacy-storage.test.mjs`; old session IDs, question queue, pending answer and history references survive both readers. End-to-end resume remains due |
+| ARCH-05.12.05 | [Revision-guarded preference command](master-spec.md#L1188) | 02 | Isolated signed-in LC and JC account service | VERIFIED | VERIFIED | `preview/src/data/study-settings-writer.ts`, `tests/study-settings-writer.test.mjs`, `tests/integration/study-state-cas.test.mjs`; local PostgreSQL revision, account and ambiguous receipt checks. Production wiring pending |
 
 ## Governing contracts
 
@@ -60,7 +61,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-05.09 | [Separate presentation from business logic](master-spec.md#L1102) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-05.10 | [Establish clear module boundaries](master-spec.md#L1151) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-05.11 | [Replace uncontrolled global state](master-spec.md#L1165) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-05.12 | [Establish predictable persistence and synchronisation](master-spec.md#L1188) | 01–02 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Read adapters verified in ARCH-05.12.01–02. Runtime, mutation and recovery boundaries are pending |
+| ARCH-05.12 | [Establish predictable persistence and synchronisation](master-spec.md#L1188) | 01–02 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Read adapters and one guarded write verified in ARCH-05.12.01–05. Runtime ownership and remaining mutation/recovery checks are pending |
 | ARCH-06.13 | [Establish reusable interface components](master-spec.md#L1228) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-06.14 | [Replace manual HTML rendering](master-spec.md#L1265) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-06.15 | [Handle component lifecycle correctly](master-spec.md#L1280) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |

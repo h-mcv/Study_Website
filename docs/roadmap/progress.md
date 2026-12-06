@@ -75,6 +75,12 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - The legacy desktop and mobile editors retain unrelated, newer and foreign-owned backups after saves. Account changes preserve and close the outgoing editor and invalidate pending restores. Scoped reads skip explicitly foreign backups and keep older untagged data available under the existing recovery confirmation. Added saved review-state fixture coverage for both legacy readers.
 - Verified all three legacy builds, strict type checking, linting and 68/68 tests in a clean source snapshot with the checkpoint changes. The active checkout passed 67/68 with the existing catalogue failure. Chromium passed 13/13 guest cases, including real IndexedDB restore and save on LC and JC desktop with unrelated backups retained.
 
+## Phase 02 revision-guarded preference write
+
+- Session and draft-safety checkpoint `bd1761e` provided the verified read baseline. The new isolated writer changes only the existing sidebar preference. It refuses to dispatch without a verified account, a valid cloud row and a reconciled local cache or no local snapshot. One dispatch consumes the loaded baseline. Conflict or ambiguous response requires explicit refresh and review, with no automatic retry or rebase.
+- Verified type checking, linting and 75/75 isolated Node tests. The active checkout passed 74/75 with the previous exam-marking catalogue failure. A separate disposable PostgreSQL integration test ran the existing SQL and passed for auth boundaries, stale revisions, data preservation and a dropped post-commit receipt. No new migration was applied to a hosted database.
+- The prototype is not mounted in a React or legacy route. The legacy app remains the production write owner.
+
 ## Next dependency-ready work
 
-Verify the injected auth boundary with isolated staging or a local Supabase test project before adopting it in a migrated route. Continue Phase 02 with a typed draft repository and a revision-safe write contract, using legacy fixtures to check offline startup, multi-tab conflicts and explicit guest import. Phase 03 remains behind the Phase 02 safety gate.
+Continue Phase 02 with a typed draft repository over the existing IndexedDB and localStorage fallback. Verify account and untagged recovery handling in a browser fixture. Exercise the auth and read/write adapters in isolated Supabase staging before transferring any live write ownership. Guest import, offline identity and the remaining cross-tab and recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.

@@ -207,3 +207,23 @@ test('password recovery and disposal invalidate outstanding data reads', async (
   assert.deepEqual(result.session.getSnapshot(), { status: 'closed' });
   assert.equal(result.queries.length, 1);
 });
+
+test('explicit account refresh re-verifies identity and replaces a failed cloud read', async () => {
+  let offline = true;
+  const result = fixtureSession({
+    initial: 'fixture-a',
+    fetchRow: async id => offline ? { data: null, error: 'Offline' } : { data: row(id), error: null }
+  });
+  assert.equal(result.session.refreshAccount(), false);
+  await turn();
+  assert.deepEqual(result.session.getSnapshot().cloud, { status: 'unavailable' });
+  offline = false;
+  assert.equal(result.session.refreshAccount(), true);
+  assert.deepEqual(result.session.getSnapshot(), { status: 'account-loading' });
+  assert.equal(result.session.refreshAccount(), false);
+  await turn();
+  assert.equal(result.session.getSnapshot().cloud.status, 'ready');
+  assert.equal(result.verificationCount(), 2);
+  assert.equal(result.queries.length, 2);
+  result.session.close();
+});

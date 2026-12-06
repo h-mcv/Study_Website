@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { createStudySettingsWriter } from '../../preview/src/data/study-settings-writer.ts';
+
+const modulePath = process.env.STUDY_PGLITE_MODULE;
+const account = '11111111-1111-4111-8111-111111111111';
+const otherAccount = '22222222-2222-4222-8222-222222222222';
+const stamp = expression => `to_char(${expression} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+test('existing PostgreSQL policies and RPC protect guarded preference writes', {
+  skip: !modulePath && 'Set STUDY_PGLITE_MODULE to an installed PGlite entry point'
+}, async () => {
+  const { PGlite } = await import(pathToFileURL(modulePath).href);
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role bypassrls;
+      create schema auth;
+      grant usage on schema auth to authenticated;
+      create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+      $$;
+      create table public.watch_pairing_codes(code text, user_id uuid, expires_at timestamptz);
+    `);
+    for (const migration of [
+      '0001_study_state.sql',
+      '0002_grant_study_state_privileges.sql',
+      '0020_request_limits.sql',
+      '0021_guard_study_state_writes.sql'
+    ]) {
+      await db.exec(await fs.readFile(new URL('../../supabase/migrations/' + migration, import.meta.url), 'utf8'));
+    }
+    await db.exec(await fs.readFile(new URL(
+      '../../supabase/rollout/revoke_legacy_state_writes.sql', import.meta.url
+    ), 'utf8'));
+
+    const saved = JSON.parse(await fs.readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8'));
+    await db.query('insert into auth.users values ($1), ($2)', [account, otherAccount]);
+    await db.query('insert into public.study_state(user_id, state) values ($1, $3::jsonb), ($2, $3::jsonb)',
+      [account, otherAccount, JSON.stringify(saved)]);
+
+    await db.exec('set role anon');
+    await assert.rejects(db.query('select public.save_study_state($1, $2::jsonb, null)',
+      [account, JSON.stringify(saved)]), /permission denied/);
+    await db.exec('reset role; set role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [account]);
+    const readable = (await db.query('select user_id from public.study_state')).rows;
+    assert.deepEqual(readable, [{ user_id: account }]);
+
+    await assert.rejects(db.query('select public.save_study_state($1, $2::jsonb, null)',
+      [otherAccount, JSON.stringify(saved)]), /Invalid account or study data/);
+    await assert.rejects(db.query('update public.study_state set state = state'), /permission denied/);
+
+    async function readCloud() {
+      const row = (await db.query(`select user_id, state, ${stamp('updated_at')} as revision
+        from public.study_state where user_id = $1`, [account])).rows[0];
+      return { status: 'ready', ownerId: row.user_id, revision: row.revision, snapshot: row.state };
+    }
+    let dropReceipt = false;
+    const client = {
+      async rpc(name, input) {
+        assert.equal(name, 'save_study_state');
+        const result = await db.query(`select ${stamp('public.save_study_state($1, $2::jsonb, $3)')} as revision`,
+          [input.p_user_id, JSON.stringify(input.p_state), input.p_expected_updated_at]);
+        if (dropReceipt) throw new Error('Simulated connection loss after PostgreSQL returned');
+        return { data: result.rows[0].revision, error: null };
+      }
+    };
+    const storage = { getItem: () => null };
+    const writer = cloud => createStudySettingsWriter(client, { getSnapshot: () => ({
+      status: 'account', accountId: account, cloud, local: { status: 'absent' }, guestReview: null
+    }) }, storage);
+    const firstBaseline = await readCloud();
+    const secondBaseline = await readCloud();
+    const first = await writer(firstBaseline).setSidebarMode('expanded');
+    assert.equal(first.status, 'saved');
+    assert.notEqual(first.revision, firstBaseline.revision);
+    assert.deepEqual(await writer(secondBaseline).setSidebarMode('collapsed'), { status: 'conflict' });
+    assert.deepEqual((await readCloud()).snapshot, { ...saved, settings: { ...saved.settings, sidebarMode: 'expanded' } });
+
+    dropReceipt = true;
+    const latestWriter = writer(await readCloud());
+    assert.deepEqual(await latestWriter.setSidebarMode('collapsed'), { status: 'unconfirmed' });
+    assert.deepEqual(await latestWriter.setSidebarMode('collapsed'), { status: 'blocked', reason: 'reload' });
+    dropReceipt = false;
+    assert.deepEqual(await writer(await readCloud()).setSidebarMode('collapsed'), { status: 'unchanged' });
+
+    await db.exec('reset role');
+    const otherRow = (await db.query('select state from public.study_state where user_id = $1', [otherAccount])).rows[0];
+    assert.deepEqual(otherRow.state, saved);
+  } finally {
+    await db.close();
+  }
+});

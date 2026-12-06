@@ -82,8 +82,8 @@ export function createStudySession(
     }
   }
 
-  function showAccount(accountId: string) {
-    if (accountId === candidate || accountId === recoveryAccount) return;
+  function showAccount(accountId: string, refresh = false) {
+    if ((!refresh && accountId === candidate) || accountId === recoveryAccount) return;
     invalidate();
     recoveryAccount = null;
     candidate = accountId;
@@ -142,6 +142,11 @@ export function createStudySession(
       const guest = readLegacyStudyStorage(storage, null);
       if (guest.status !== 'ready') return false;
       publish({ ...snapshot, guestReview: guest.snapshot });
+      return true;
+    },
+    refreshAccount() {
+      if (snapshot.status !== 'account') return false;
+      showAccount(snapshot.accountId, true);
       return true;
     },
     close() {
