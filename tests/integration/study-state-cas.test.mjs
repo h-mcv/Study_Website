@@ -95,7 +95,7 @@ test('existing PostgreSQL policies and RPC protect preference writes, guest impo
 
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [newAccount]);
     const guestState = JSON.parse(await fs.readFile(new URL('../fixtures/legacy-review-state.json', import.meta.url), 'utf8'));
-    const guestPayload = { ...guestState, fixtureGuestField: 'keep' };
+    const guestPayload = { ...guestState, subjects: saved.subjects, fixtureGuestField: 'keep' };
     const review = { snapshot: guestPayload, payload: JSON.stringify(guestPayload) };
     const importSource = { getItem: key => key === 'simple-study-v1' ? review.payload : null };
     const firstSession = {
@@ -112,7 +112,10 @@ test('existing PostgreSQL policies and RPC protect preference writes, guest impo
     assert.deepEqual((await db.query('select user_id from public.study_state')).rows, []);
     assert.equal((await firstImport.confirm(review)).status, 'saved');
     assert.deepEqual(await competingImport.confirm(nextReview), { status: 'conflict' });
-    assert.deepEqual((await db.query('select state from public.study_state')).rows, [{ state: guestPayload }]);
+    const privateGuestPayload = {
+      ...guestPayload, flashcardDecks: guestPayload.flashcardDecks.map(deck => ({ ...deck, isPrivate: true }))
+    };
+    assert.deepEqual((await db.query('select state from public.study_state')).rows, [{ state: privateGuestPayload }]);
 
     const reviewWriter = cloud => createReviewCheckpoint(client, { getSnapshot: () => ({
       status: 'account', accountId: newAccount, cloud, local: { status: 'absent' }, guestReview: null
@@ -132,6 +135,19 @@ test('existing PostgreSQL policies and RPC protect preference writes, guest impo
     assert.equal(finalReview.snapshot.flashcardLearning.savedSessions[0].currentResult.score, 0.9);
     assert.deepEqual(finalReview.snapshot.flashcardLearning.savedSessions[1], guestPayload.flashcardLearning.savedSessions[1]);
     assert.deepEqual(reviewWriter(finalReview).prepare('legacy-session'), { status: 'blocked', reason: 'cursor' });
+
+    const partialReview = { snapshot: saved, payload: JSON.stringify(saved) };
+    const partialState = { status: 'account', accountId: newAccount, cloud: finalReview, guestReview: partialReview };
+    const selective = () => createStudyGuestImport(client, { getSnapshot: () => partialState }, {
+      getItem: key => key === 'simple-study-v1' ? partialReview.payload : null
+    });
+    const deckId = saved.flashcardDecks[0].id;
+    assert.equal((await selective().confirmSelectedDecks(partialReview, [deckId])).status, 'saved');
+    assert.deepEqual(await selective().confirmSelectedDecks(partialReview, [deckId]), { status: 'conflict' });
+    assert.deepEqual((await readCloud(newAccount)).snapshot, {
+      ...finalReview.snapshot,
+      flashcardDecks: [...finalReview.snapshot.flashcardDecks, { ...saved.flashcardDecks[0], isPrivate: true }]
+    });
 
     await db.exec('reset role');
     const otherRow = (await db.query('select state from public.study_state where user_id = $1', [otherAccount])).rows[0];

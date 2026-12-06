@@ -121,9 +121,15 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 structured draft and media inspection
 
+- Commit `24a1717` added the structured inspection view and native media regression.
 - The isolated recovery view shows saved structured card text, diagram element counts and inline photos from the current account's backups. It validates image type and signature and preserves unsupported media in the original record. The existing editor owns structured editing and saves.
 - `npm run test:drafts` passed native IndexedDB image restoration, external image exclusion, stored bytes retention and cross-tab account scope. `npm run typecheck`, `npm run lint` and the three targeted Node draft tests passed.
 
+## Phase 02 selective guest deck reconciliation
+
+- The isolated guest panel adds an explicitly selected set of independent text decks to an existing account at the verified revision. It leaves existing settings, history, decks and browser data intact. It keeps records with broken references, duplicate IDs, tombstones or linked study data in the guest source. Copied decks start private, including on the empty-account import path, because the legacy app automatically publishes decks without the private flag.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview`, the local PostgreSQL integration test and all three clean legacy builds. The clean Node suite passed 109/109. The active checkout passed 108/109 with the existing exam-marking catalogue failure.
+
 ## Next dependency-ready work
 
-Build a selective, revision-guarded guest reconciliation command for supported records in existing accounts. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Broader offline sync and full structured review remain open. Phase 03 remains behind the Phase 02 safety gate.
+Prepare a repeatable read-only smoke check for real Supabase authentication, ownership and multi-tab identity in isolated staging. The current workspace has no staging variables or local container runtime. Broader offline sync, linked guest reconciliation and full structured review remain open. Phase 03 remains behind the Phase 02 safety gate.

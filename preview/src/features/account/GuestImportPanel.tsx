@@ -2,6 +2,7 @@ import { useId, useState, useSyncExternalStore } from 'react';
 import { type createStudyGuestImport } from '../../data/study-guest-import.ts';
 import { type createStudySession, type GuestStudyReview } from '../../data/study-session.ts';
 import { readLegacyFlashcardLibrary } from '../flashcards/legacy-library.ts';
+import { planGuestDeckCopies } from '../flashcards/guest-deck-reconciliation.ts';
 
 type Props = {
   session: ReturnType<typeof createStudySession>;
@@ -26,6 +27,7 @@ export function GuestImportPanel({ session, importer }: Props) {
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const titleId = useId();
   const [attempt, setAttempt] = useState<{ review: GuestStudyReview; result: Result | null } | null>(null);
+  const [choices, setChoices] = useState<{ review: GuestStudyReview; ids: string[] } | null>(null);
   if (state.status !== 'account' || state.local.status !== 'guest-import-required') return null;
 
   const review = state.guestReview;
@@ -34,10 +36,13 @@ export function GuestImportPanel({ session, importer }: Props) {
   const result = currentAttempt?.result ?? null;
   const canReviewAgain = result?.status === 'blocked' && result.reason === 'source';
   const library = review ? readLegacyFlashcardLibrary(review.snapshot) : null;
+  const plan = review && state.cloud.status === 'ready' && state.cloud.ownerId === state.accountId
+    ? planGuestDeckCopies(review.snapshot, state.cloud.snapshot) : null;
+  const selectedIds = choices?.review === review ? choices.ids : [];
 
-  async function confirm(currentReview: GuestStudyReview) {
+  async function confirm(currentReview: GuestStudyReview, deckIds?: string[]) {
     setAttempt({ review: currentReview, result: null });
-    const result = await importer.confirm(currentReview);
+    const result = deckIds ? await importer.confirmSelectedDecks(currentReview, deckIds) : await importer.confirm(currentReview);
     setAttempt(previous => previous?.review === currentReview ? { review: currentReview, result } : previous);
   }
 
@@ -59,7 +64,33 @@ export function GuestImportPanel({ session, importer }: Props) {
             <pre>{JSON.stringify(review.snapshot, null, 2)}</pre>
           </details>
           {state.cloud.status === 'absent' && !result && (
-            <button type="button" disabled={saving} onClick={() => void confirm(review)}>Copy guest work to this account</button>
+            <>
+              <p>Copied flashcard decks start private.</p>
+              <button type="button" disabled={saving} onClick={() => void confirm(review)}>Copy guest work to this account</button>
+            </>
+          )}
+          {plan?.status === 'ready' && !result && (
+            <fieldset disabled={saving}>
+              <legend>Copy guest flashcard decks</legend>
+              <p>Choose decks to copy privately. Existing account work stays in place.</p>
+              <ul>
+                {plan.decks.map((entry, index) => entry.status === 'eligible' ? (
+                  <li key={entry.id}>
+                    <label>
+                      <input type="checkbox" checked={selectedIds.includes(entry.id)} onChange={event => {
+                        const ids = event.currentTarget.checked ? [...selectedIds, entry.id]
+                          : selectedIds.filter(id => id !== entry.id);
+                        setChoices({ review, ids });
+                      }} />
+                      {entry.topic}
+                    </label>
+                  </li>
+                ) : <li key={index}>{entry.topic} stays on this browser.</li>)}
+              </ul>
+              <button type="button" disabled={selectedIds.length === 0} onClick={() => void confirm(review, selectedIds)}>
+                Copy selected flashcard decks
+              </button>
+            </fieldset>
           )}
           {!result && <button type="button" disabled={saving} onClick={session.dismissGuestReview}>Cancel review</button>}
           {saving && <p role="status">Copying guest work…</p>}

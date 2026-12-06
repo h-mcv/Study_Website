@@ -217,9 +217,11 @@ test('import requires the current explicit review and submits exactly the guest 
   assert.equal(command.calls.length, 0);
   assert.deepEqual(await command.confirm(currentReview), { status: 'saved', revision: '2025-01-03T00:00:00Z' });
   assert.deepEqual(await command.confirm(currentReview), { status: 'blocked', reason: 'reload' });
+  const expected = JSON.parse(fixture);
+  expected.flashcardDecks.forEach(deck => { deck.isPrivate = true; });
   assert.deepEqual(command.calls, [{
     name: 'save_study_state',
-    input: { p_user_id: 'fixture-a', p_state: JSON.parse(fixture), p_expected_updated_at: null }
+    input: { p_user_id: 'fixture-a', p_state: expected, p_expected_updated_at: null }
   }]);
   assert.deepEqual([...cache.entries()], [[stateKey, fixture]]);
   session.close();

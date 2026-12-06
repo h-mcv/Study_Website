@@ -263,7 +263,9 @@ async function checkGuestImport(browser) {
     await confirm.click();
     await page.getByRole('status').filter({ hasText: 'Guest work copied.' }).waitFor();
     assert.equal(submissions, 1);
-    assert.deepEqual(remote.state, JSON.parse(raw));
+    const expected = JSON.parse(raw);
+    expected.flashcardDecks.forEach(deck => { deck.isPrivate = true; });
+    assert.deepEqual(remote.state, expected);
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1:userId')), null);
     await page.getByRole('button', { name: 'Refresh account' }).click();
@@ -317,6 +319,54 @@ async function checkSavedReview(browser) {
     assert.equal(await answer.count(), 0);
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1:dirty')), '1');
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkSelectiveGuestImport(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    const raw = await readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8');
+    const guest = JSON.parse(raw);
+    const target = {
+      settings: { theme: 'dark', communityPublishedIds: ['existing'] },
+      subjects: guest.subjects,
+      flashcardDecks: [{ id: 'existing', subjectId: guest.subjects[0].id, topic: 'Account deck', cards: [{ id: 'account-card' }] }]
+    };
+    const revision = '2025-01-03T00:00:00.123400Z';
+    let remote = { state: target, user_id: 'fixture-account', updated_at: revision };
+    let requests = 0;
+    await page.route('https://drafts.example.test/fixture-state**', route => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: remote });
+      requests++;
+      const { name, input } = route.request().postDataJSON();
+      assert.equal(name, 'save_study_state');
+      assert.equal(input.p_expected_updated_at, revision);
+      assert.equal(input.p_user_id, 'fixture-account');
+      remote = { ...remote, state: input.p_state, updated_at: '2025-01-03T00:00:00.123401Z' };
+      return route.fulfill({ json: { data: remote.updated_at, error: null } });
+    });
+    await page.evaluate(async payload => {
+      localStorage.setItem('simple-study-v1', payload);
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountGuestImport(container);
+    }, raw);
+    await page.getByRole('button', { name: 'Review guest work' }).click();
+    const healthy = page.getByRole('checkbox', { name: 'Fixture Arithmetic' });
+    const copy = page.getByRole('button', { name: 'Copy selected flashcard decks' });
+    await healthy.waitFor();
+    assert.equal(await healthy.isChecked(), false);
+    assert.equal(await copy.isDisabled(), true);
+    await page.getByText('Fixture Recovery stays on this browser.').waitFor();
+    await healthy.check();
+    assert.equal(requests, 0);
+    await copy.click();
+    await page.getByRole('status').filter({ hasText: 'Guest work copied.' }).waitFor();
+    assert.equal(requests, 1);
+    assert.deepEqual(remote.state, { ...target, flashcardDecks: [...target.flashcardDecks, { ...guest.flashcardDecks[0], isPrivate: true }] });
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
   } finally {
     await page.close();
   }
@@ -459,6 +509,8 @@ try {
   console.log('Verified stale preference conflicts, offline reads and reconnect across two Chromium tabs.');
   await checkGuestImport(browser);
   console.log('Verified explicit guest review, cancellation and insert-only confirmation in Chromium.');
+  await checkSelectiveGuestImport(browser);
+  console.log('Verified private selective guest deck import into an existing account in Chromium.');
   await checkSavedReview(browser);
   console.log('Verified saved review rehydration, answer placement and sign-out isolation in Chromium.');
   await checkReviewWithMarking(browser);

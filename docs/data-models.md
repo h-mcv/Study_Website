@@ -26,7 +26,9 @@ Reconnect starts identity verification and a fresh cloud read. The browser's onl
 
 ### Confirmed guest import
 
-`study-guest-import.ts` copies a reviewed unsigned legacy snapshot to a verified account after a separate confirmation in the isolated React panel. The command accepts only the current review, rereads browser storage to verify that the contents and ownership still match, and requires a successful cloud read reporting no row. A cache with a cloud revision and no owner is treated as unverified, so it cannot appear in guest review. Confirmation sends an insert-only request through the existing guarded RPC. If another tab creates the row first, the command returns a conflict. The browser copy stays intact after success, conflict or an unconfirmed response. Existing account data requires a separate reconciliation flow.
+`study-guest-import.ts` copies a reviewed unsigned legacy snapshot to a verified empty account after a separate confirmation in the isolated React panel. The command accepts only the current review and rereads browser storage to verify that the contents and ownership still match. A cache with a cloud revision and no owner is treated as unverified. Confirmation sends an insert-only request through the existing guarded RPC. If another tab creates the row first, the command returns a conflict. Copied decks start private and the account copy omits the guest publication markers. The browser copy stays intact after success, conflict or an unconfirmed response.
+
+For an existing account, `guest-deck-reconciliation.ts` offers only independently usable text flashcard decks whose subject ID already exists. It checks stored deck and card IDs, subject and topic collisions, tombstones, publication markers and linked review work. The student explicitly selects decks to append privately. The write preserves account settings, history and existing decks, and it uses the exact verified account revision. Linked, damaged and conflicting decks remain available in the guest source for further reconciliation.
 
 ## Revision-guarded preference write
 
