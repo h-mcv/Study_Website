@@ -53,6 +53,7 @@ test('legacy builds preserve public entry points and exclude workspace files', t
     }
 
     assert.match(read('index.html'), new RegExp(`<title>${brand}`));
+    assert.ok(read('index.html').includes(`<link rel="canonical" href="${origin}/">`));
     assert.ok(read('robots.txt').includes(`Sitemap: ${origin}/sitemap.xml`));
     const sitemap = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
     assert.ok(sitemap.includes(`${origin}/`));

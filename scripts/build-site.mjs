@@ -117,6 +117,7 @@ if (variant === 'hub') {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + description + '">');
+  html = html.replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + origin + '/">');
   const analyticsToken = html.match(/posthog\.init\('(phc_[a-zA-Z0-9]+)'/)?.[1] || '';
   if (analyticsToken) html = html.replace('</head>', '<meta name="study-prep-analytics" content="' + analyticsToken + '">\n</head>');
   const toolCatalogue = nativeTools(variant);
