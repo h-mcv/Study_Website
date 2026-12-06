@@ -284,6 +284,15 @@ async function checkSavedReview(browser) {
     const raw = await readFile(new URL('../fixtures/legacy-review-state.json', import.meta.url), 'utf8');
     const cloud = JSON.parse(raw);
     cloud.flashcardLearning.savedSessions[0].pendingAnswer = 'Account copy answer.';
+    cloud.flashcardDecks[0].aiQuiz.questions.push({
+      id: 'timeline', type: 'timeline', question: 'Restore the timeline order',
+      taskData: { timelineItems: ['First event', 'Second event'] },
+      sourceRefs: [{ deckId: 'legacy-deck', cardId: 'legacy-card' }]
+    });
+    cloud.flashcardLearning.savedSessions.push({
+      id: 'timeline-session', scopeLabel: 'Timeline practice', scopeDeckIds: ['legacy-deck'], queueIds: ['timeline'],
+      timelineQuestionId: 'timeline', timelineOrder: ['Second event', 'First event'], index: 0
+    });
     await page.route('https://drafts.example.test/fixture-state**', route => {
       assert.equal(route.request().method(), 'GET');
       return route.fulfill({ json: {
@@ -314,6 +323,10 @@ async function checkSavedReview(browser) {
     await page.getByRole('button', { name: 'Account copy' }).click();
     await open.click();
     assert.equal(await answer.inputValue(), 'Account copy answer.');
+    await page.getByRole('button', { name: 'Back to saved sessions' }).click();
+    await page.getByRole('button', { name: 'Open Timeline practice' }).click();
+    assert.deepEqual(await page.getByRole('list', { name: 'Saved timeline order' }).getByRole('listitem').allTextContents(),
+      ['Second event', 'First event']);
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByText('No readable study copy is available.').waitFor();
     assert.equal(await answer.count(), 0);

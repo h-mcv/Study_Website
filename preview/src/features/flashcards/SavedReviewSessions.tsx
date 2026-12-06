@@ -3,11 +3,34 @@ import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.t
 import { type createStudySession } from '../../data/study-session.ts';
 import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { ReviewCheckpointPanel, type ReviewActions } from './ReviewCheckpointPanel.tsx';
+import { readLegacyReviewResponse, type SavedReviewResponse } from './legacy-review-response.ts';
 
 type Props = {
   session: Pick<ReturnType<typeof createStudySession>, 'subscribe' | 'getSnapshot'>;
   reviewActions?: ReviewActions;
 };
+
+function ReadOnlyAnswer({ response }: { response: SavedReviewResponse }) {
+  switch (response.kind) {
+    case 'text': return <label>Saved answer <textarea value={response.answer} readOnly /></label>;
+    case 'timeline': return (
+      <ol aria-label="Saved timeline order">{response.items.map((item, index) => <li key={index}>{item}</li>)}</ol>
+    );
+    case 'labels': return (
+      <ol aria-label="Saved diagram labels">{response.values.map((value, index) =>
+        <li key={index}><label>Label {index + 1} <input value={value} readOnly /></label></li>)}</ol>
+    );
+    case 'drawing': return (
+      <>
+        <p>Saved drawing with {response.elements} {response.elements === 1 ? 'element' : 'elements'}.</p>
+        {response.description && <label>Saved explanation <textarea value={response.description} readOnly /></label>}
+        <p>Open the existing flashcard player to view the drawing.</p>
+      </>
+    );
+    case 'choice': return <p>Saved choice: {response.selected}</p>;
+    case 'unavailable': return <p>Open the existing flashcard player to review this question format.</p>;
+  }
+}
 
 function ReviewCopy({ snapshot, reviewActions }: { snapshot: LegacyStudySnapshot; reviewActions: ReviewActions | undefined }) {
   const saved = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
@@ -18,18 +41,17 @@ function ReviewCopy({ snapshot, reviewActions }: { snapshot: LegacyStudySnapshot
   const selected = saved.entries.find(entry => entry.status === 'ready' && entry.id === selectedId);
   if (selected?.status === 'ready') {
     const type = selected.current.type;
-    const showTextAnswer = type == null || type === 'short' || type === 'definition';
+    const markable = type == null || type === 'short' || type === 'definition';
     const feedback = selected.raw.currentResult;
+    const response = readLegacyReviewResponse(selected.current, selected.raw, selected.pendingAnswer);
     return (
       <>
         <h3>{selected.label}</h3>
         <p>Question {selected.index + 1} of {selected.queue.length}</p>
         <p>{selected.current.question}</p>
-        {showTextAnswer ? (
-          <label>Saved answer <textarea value={selected.pendingAnswer} readOnly /></label>
-        ) : <p>Open the existing flashcard player to review this question format.</p>}
+        <ReadOnlyAnswer response={response} />
         {feedback != null && <p>This question already has a saved result.</p>}
-        {showTextAnswer && feedback == null && selected.pendingAnswer.trim() && reviewActions && (
+        {markable && feedback == null && selected.pendingAnswer.trim() && reviewActions && (
           <ReviewCheckpointPanel key={selected.id} sessionId={selected.id} actions={reviewActions} />
         )}
         <button type="button" onClick={() => setSelectedId(null)}>Back to saved sessions</button>

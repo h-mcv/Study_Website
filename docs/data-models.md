@@ -58,7 +58,7 @@ The React recovery fixture restores manual drafts with term cards. It copies the
 
 `preview/src/features/flashcards/legacy-review-sessions.ts` projects `flashcardLearning.activeSession` and `savedSessions` using deck and question IDs from the same stored copy. It preserves the queue and retry queue order, cursor, original review ID and pending answer. As in the legacy reader, the active session takes precedence over a paused entry with the same ID. Ambiguous question IDs, missing decks or card references and invalid cursors require recovery. A broken reference leaves the original record and answer available together for inspection.
 
-The isolated React view starts with the device copy when both sources are readable and lets the student switch to the verified account copy. It shows recovered short answers and definitions in a read-only field beside the original question. Unlinked answers appear separately. Structured response data, scheduling history and unknown fields stay in the original snapshot. The legacy player owns session advancement, grading and persistence.
+The isolated React view starts with the device copy when both sources are readable and lets the student switch to the verified account copy. It shows saved text, matched timeline order, positional diagram labels and saved multiple-choice selections. A bound drawing displays its element count and explanation. Unlinked answers appear separately. Drawing contents, scheduling history and unknown fields stay in the original snapshot. The legacy player owns full structured editing and session advancement.
 
 ## Review checkpoint and marking
 

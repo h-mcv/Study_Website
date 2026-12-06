@@ -31,8 +31,25 @@ Run `node --test tests/flashcard-review-scheduling.test.mjs` to compare the type
 
 Run `node --test tests/legacy-review-sessions.test.mjs` to check original queue order, retry references, the saved cursor and pending answers. The synthetic fixture includes incomplete records and verifies that missing or ambiguous references cannot move a saved answer to a different question. The `npm run test:drafts` Chromium suite also restores saved answers from distinct device and account copies, exposes an unlinked answer for recovery and clears private review data on sign-out.
 
+Run `node --test tests/legacy-review-response.test.mjs` for timeline identity and permutation checks, diagram label positions, drawings and selected choices. Chromium also verifies the student's original timeline order in the account copy.
+
 Run `node --test tests/review-checkpoint.test.mjs tests/study-ai-review.test.mjs` for ownership, cursor and revision checks, response validation and cancellation. The Chromium suite exercises marking and saving as separate user actions with a simulated endpoint. The disposable PostgreSQL test verifies competing review writes and an ambiguous acknowledgement after a real commit.
 
 Run `node --test tests/guest-deck-reconciliation.test.mjs` for private copies, selection validation, tombstones and dataset collisions. The Chromium suite verifies that selection alone leaves the account untouched and that confirmation appends only the chosen private decks. The disposable PostgreSQL test checks that a stale selective import cannot replace the winning copy.
+
+## Hosted Supabase authentication smoke check
+
+Use an isolated hosted Supabase project with the existing study state read policies, two distinct disposable email/password accounts, and one synthetic `study_state` row per account. Use a local browser UMD bundle of the Supabase JS SDK as served by the legacy app. Supply the following through the local environment or secret store.
+
+| Variable | Value |
+| --- | --- |
+| `STUDY_STAGING_URL` | Exact HTTPS origin of the isolated Supabase project |
+| `STUDY_STAGING_PROJECT_REF` | That project's reference |
+| `STUDY_STAGING_PUBLIC_KEY` | The staging publishable key or legacy anon key |
+| `STUDY_STAGING_SDK_BUNDLE` | Local path to the browser UMD bundle |
+| `STUDY_STAGING_EMAIL_A`, `STUDY_STAGING_PASSWORD_A` | First disposable account |
+| `STUDY_STAGING_EMAIL_B`, `STUDY_STAGING_PASSWORD_B` | Second disposable account |
+
+Run `node tests/browser/staging-auth.mjs` with Chromium available. It uses two tabs in a disposable browser context and verifies signed-out state, own-row reads, denial of the other account's row and propagation of account changes and sign-out. The request filter permits the staging auth endpoints and read-only StudyLC state reads. It rejects the production reference and privileged keys before launching Chromium. The credentials stay in the local test environment. [Supabase password sign-in](https://supabase.com/docs/reference/javascript/auth-signinwithpassword) and [local sign-out](https://supabase.com/docs/reference/javascript/auth-signout).
 
 Run `npm run test:drafts` after installing Chromium with Playwright, or set `STUDY_CHROME_BIN` to an existing executable. Native IndexedDB and localStorage assertions cover missing-database reads, duplicate copies, owner and unowned scopes, corruption, cancellation and retention. The React fixture uses synthetic auth to exercise verification, manual editor restoration, read-only structured draft inspection, inline photo previews and explicit unowned recovery. A second same-origin tab drives the account switch and sign-out using native storage events. Hosted Supabase auth propagation needs a separate staging check. Run `node --test tests/draft-recovery.test.mjs` for late IndexedDB replies, retained legacy fields and media URL classification.

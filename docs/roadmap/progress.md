@@ -127,9 +127,19 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 selective guest deck reconciliation
 
+- Commit `75c67a3` added selective reconciliation and private deck import defaults.
 - The isolated guest panel adds an explicitly selected set of independent text decks to an existing account at the verified revision. It leaves existing settings, history, decks and browser data intact. It keeps records with broken references, duplicate IDs, tombstones or linked study data in the guest source. Copied decks start private, including on the empty-account import path, because the legacy app automatically publishes decks without the private flag.
 - Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview`, the local PostgreSQL integration test and all three clean legacy builds. The clean Node suite passed 109/109. The active checkout passed 108/109 with the existing exam-marking catalogue failure.
 
+## Phase 02 hosted auth verification harness
+
+- Added the [read-only hosted Supabase smoke check](../testing.md#hosted-supabase-authentication-smoke-check) for real SDK sign-in, two-tab account changes and sign-out, and account row authorisation in both directions. The configuration rejects production targets and privileged keys. The browser request filter permits staging auth and state reads. Hosted execution awaits a separately provisioned project and two disposable accounts.
+
+## Phase 02 structured review responses
+
+- The isolated viewer surfaces saved timeline order, diagram label positions, selected choices, and drawing descriptions and element counts. It validates timeline identity and permutation and drawing identity before inspection. Full diagram rendering and continuation remain with the legacy player.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview` and 114/114 Node tests in a clean source snapshot. Missing hosted staging configuration stops the auth harness before browser launch and is covered by configuration and route-filter unit tests.
+
 ## Next dependency-ready work
 
-Prepare a repeatable read-only smoke check for real Supabase authentication, ownership and multi-tab identity in isolated staging. The current workspace has no staging variables or local container runtime. Broader offline sync, linked guest reconciliation and full structured review remain open. Phase 03 remains behind the Phase 02 safety gate.
+Run the hosted smoke check against an explicitly isolated staging project with two disposable accounts. The current workspace has no configured staging target or local container runtime. Continue Phase 02 local work by exercising dirty local reconciliation against exact cloud revisions and verifying drawing recovery and rendering. Linked guest reconciliation remains open. Phase 03 remains behind the Phase 02 safety gate.
