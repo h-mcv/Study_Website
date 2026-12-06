@@ -29,8 +29,8 @@ function topicKey(subjectId: string, topic: string) {
   return JSON.stringify([subjectId, topic.trim().toLowerCase()]);
 }
 
-function linkedDecks(guest: LegacyStudySnapshot) {
-  const learning = guest.flashcardLearning;
+function linkedDecks(backup: LegacyStudySnapshot) {
+  const learning = backup.flashcardLearning;
   const ids = new Set<string>();
   if (learning == null) return ids;
   if (!isRecord(learning)) return null;
@@ -59,12 +59,12 @@ function linkedDecks(guest: LegacyStudySnapshot) {
   return ids;
 }
 
-/** Identify complete, independent guest decks that can be appended without changing existing records. */
-export function planGuestDeckCopies(guest: LegacyStudySnapshot, account: LegacyStudySnapshot):
+/** Identify complete, independent backup decks that can be appended without changing existing records. */
+export function planIndependentDeckCopies(backup: LegacyStudySnapshot, account: LegacyStudySnapshot):
   { status: 'unavailable' } | { status: 'ready'; decks: (EligibleDeck | BlockedDeck)[] } {
-  const source = readLegacyFlashcardLibrary(guest);
+  const source = readLegacyFlashcardLibrary(backup);
   if (source.status !== 'ready' || !Array.isArray(account.flashcardDecks) || !Array.isArray(account.subjects)
-    || (guest.flashcardDeckTombstones != null && !isRecord(guest.flashcardDeckTombstones))
+    || (backup.flashcardDeckTombstones != null && !isRecord(backup.flashcardDeckTombstones))
     || (account.flashcardDeckTombstones != null && !isRecord(account.flashcardDeckTombstones))) {
     return { status: 'unavailable' };
   }
@@ -85,14 +85,14 @@ export function planGuestDeckCopies(guest: LegacyStudySnapshot, account: LegacyS
   }
   const subjects = occurrences((account.subjects as unknown[]).flatMap(subject =>
     isRecord(subject) && typeof subject.id === 'string' ? [subject.id] : []));
-  const guestTopics = occurrences(source.decks.flatMap(({ raw }) => {
+  const sourceTopics = occurrences(source.decks.flatMap(({ raw }) => {
     const deck = identifiedDeck(raw);
     return deck ? [topicKey(deck.subjectId, deck.topic)] : [];
   }));
-  const guestCardIds = occurrences(source.decks.flatMap(entry =>
+  const sourceCardIds = occurrences(source.decks.flatMap(entry =>
     isRecord(entry.raw) && Array.isArray(entry.raw.cards) ? (entry.raw.cards as unknown[]).flatMap(card =>
       isRecord(card) && typeof card.id === 'string' ? [card.id] : []) : []));
-  const links = linkedDecks(guest);
+  const links = linkedDecks(backup);
 
   const decks = source.decks.map((entry): EligibleDeck | BlockedDeck => {
     const deck = identifiedDeck(entry.raw);
@@ -105,15 +105,29 @@ export function planGuestDeckCopies(guest: LegacyStudySnapshot, account: LegacyS
     }
     if (subjects.get(deck.subjectId) !== 1) return blocked('different-subject');
     const key = topicKey(deck.subjectId, deck.topic);
-    if (existingDeckIds.has(deck.id) || existingTopics.has(key) || guestTopics.get(key) !== 1
+    if (existingDeckIds.has(deck.id) || existingTopics.has(key) || sourceTopics.get(key) !== 1
       || entry.cards.some(card => card.status === 'identified'
-        && (existingCardIds.has(card.raw.id) || guestCardIds.get(card.raw.id) !== 1))) return blocked('conflict');
+        && (existingCardIds.has(card.raw.id) || sourceCardIds.get(card.raw.id) !== 1))) return blocked('conflict');
     if (!links || links.has(deck.id) || deck.aiQuiz != null || deck.communitySig
-      || (Array.isArray(guest.settings.communityPublishedIds) && guest.settings.communityPublishedIds.includes(deck.id))
-      || (isRecord(guest.flashcardDeckTombstones) && Object.hasOwn(guest.flashcardDeckTombstones, deck.id))) {
+      || (Array.isArray(backup.settings.communityPublishedIds) && backup.settings.communityPublishedIds.includes(deck.id))
+      || (isRecord(backup.flashcardDeckTombstones) && Object.hasOwn(backup.flashcardDeckTombstones, deck.id))) {
       return blocked('linked-data');
     }
     return { status: 'eligible', id: deck.id, topic, deck };
   });
   return { status: 'ready', decks };
+}
+
+export function selectedDeckCopies(source: LegacyStudySnapshot, account: LegacyStudySnapshot, ids: readonly string[]) {
+  if (!Array.isArray(ids) || !ids.length) return { status: 'selection' } as const;
+  const plan = planIndependentDeckCopies(source, account);
+  const destination = account.flashcardDecks;
+  if (plan.status !== 'ready' || !Array.isArray(destination)) return { status: 'destination' } as const;
+  const selected = new Set(ids);
+  const additions = plan.decks.flatMap(deck => deck.status === 'eligible' && selected.has(deck.id)
+    ? [{ ...deck.deck, isPrivate: true }] : []);
+  if (selected.size !== ids.length || additions.length !== selected.size) {
+    return { status: 'selection' } as const;
+  }
+  return { status: 'ready', snapshot: { ...account, flashcardDecks: [...destination, ...additions] } } as const;
 }

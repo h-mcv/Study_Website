@@ -1,4 +1,4 @@
-import { asLegacyStudySnapshot, type LegacyStudySnapshot } from './legacy-snapshot.ts';
+import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from './legacy-snapshot.ts';
 
 const stateKey = 'simple-study-v1';
 
@@ -29,14 +29,6 @@ export type LegacyStudyRead =
     };
   };
 
-function decodeSnapshot(raw: string): LegacyStudySnapshot | null {
-  try {
-    return asLegacyStudySnapshot(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
 function timestamp(raw: string | null) {
   if (raw === null || raw.trim() === '') return null;
   const value = Number(raw);
@@ -50,7 +42,7 @@ export function readLegacyRecoveryStorage(storage: Pick<Storage, 'getItem'>, ver
   try {
     const raw = storage.getItem(stateKey + ':recovery:' + verifiedAccountId);
     if (raw === null) return { status: 'absent' };
-    const snapshot = decodeSnapshot(raw);
+    const snapshot = parseLegacyStudySnapshot(raw);
     return snapshot ? { status: 'ready', raw, snapshot } : { status: 'invalid' };
   } catch {
     return { status: 'unavailable' };
@@ -83,7 +75,7 @@ export function readLegacyStudyStorage(storage: Pick<Storage, 'getItem'>, accoun
     if (ownerId === null && cloudRevision) return { status: 'unverified-owner' };
     if (ownerId === null && accountId !== null) return { status: 'guest-import-required' };
 
-    const snapshot = decodeSnapshot(raw);
+    const snapshot = parseLegacyStudySnapshot(raw);
     if (!snapshot) return { status: 'invalid' };
     return {
       status: 'ready',

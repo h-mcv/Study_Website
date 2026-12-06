@@ -14,6 +14,7 @@ import { StudyRecoveryPanel } from '../../../preview/src/features/account/StudyR
 import { createStudyHistory, type StudyHistoryClient } from '../../../preview/src/data/study-history.ts';
 import { AccountHistoryPanel } from '../../../preview/src/features/account/AccountHistoryPanel.tsx';
 import { DeviceBackupPanel } from '../../../preview/src/features/account/DeviceBackupPanel.tsx';
+import { createDeckBackupRecovery } from '../../../preview/src/data/study-deck-backup-recovery.ts';
 
 const user = { id: 'fixture-account' };
 let signOut = () => {};
@@ -93,9 +94,11 @@ export const signOutFixture = () => signOut();
 
 export function mountStudyRecovery(container: HTMLElement) {
   const recovery = createStudyRecovery(session, localStorage);
+  const history = createStudyHistory(historyClient, session);
+  const deckRecovery = createDeckBackupRecovery(client, session, localStorage, recovery, history);
   createRoot(container).render(createElement(Fragment, null,
     createElement(StudyRecoveryPanel, { recovery, session }),
-    createElement(DeviceBackupPanel, { recovery, session })
+    createElement(DeviceBackupPanel, { recovery, session, deckRecovery })
   ));
 }
 
@@ -127,5 +130,7 @@ const historyClient: StudyHistoryClient = {
 
 export function mountAccountHistory(container: HTMLElement) {
   const history = createStudyHistory(historyClient, session);
-  createRoot(container).render(createElement(AccountHistoryPanel, { history, session }));
+  const recovery = createStudyRecovery(session, localStorage);
+  const deckRecovery = createDeckBackupRecovery(client, session, localStorage, recovery, history);
+  createRoot(container).render(createElement(AccountHistoryPanel, { history, session, deckRecovery }));
 }

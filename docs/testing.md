@@ -37,6 +37,8 @@ Run `node --test tests/legacy-board.test.mjs tests/study-recovery.test.mjs` for 
 
 Run `node --test tests/study-history.test.mjs tests/study-recovery.test.mjs` for metadata pagination, selected snapshot validation, account changes and byte-for-byte export of the old device backup. Chromium covers both read-only backup views and the local PostgreSQL integration test verifies the checked-in history table's owner-only SELECT policy and denied deletes. The PostgreSQL fixture skips the hosted job scheduler.
 
+Run `node --test tests/study-deck-backup-recovery.test.mjs` for selection, source and destination revision guards. Chromium exercises private deck restoration after choosing a historical backup. Local PostgreSQL verifies that a competing restore cannot append over a newer revision.
+
 Run `node --test tests/review-checkpoint.test.mjs tests/study-ai-review.test.mjs` for ownership, cursor and revision checks, response validation and cancellation. The Chromium suite exercises marking and saving as separate user actions with a simulated endpoint. The disposable PostgreSQL test verifies competing review writes and an ambiguous acknowledgement after a real commit.
 
 Run `node --test tests/guest-deck-reconciliation.test.mjs` for private copies, selection validation, tombstones and dataset collisions. The Chromium suite verifies that selection alone leaves the account untouched and that confirmation appends only the chosen private decks. The disposable PostgreSQL test checks that a stale selective import cannot replace the winning copy.

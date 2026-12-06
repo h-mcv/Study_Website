@@ -1,4 +1,4 @@
-import { planGuestDeckCopies } from '../features/flashcards/guest-deck-reconciliation.ts';
+import { selectedDeckCopies } from '../features/flashcards/deck-copy-reconciliation.ts';
 import { isRecord, type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { readLegacyStudyStorage } from './legacy-storage.ts';
 import { type GuestStudyReview, type StudySessionState } from './study-session.ts';
@@ -46,16 +46,9 @@ export function createStudyGuestImport(
     let payload: LegacyStudySnapshot;
     let revision: string | null = null;
     if (cloud.status === 'ready') {
-      const plan = planGuestDeckCopies(source.snapshot, cloud.snapshot);
-      const destinationDecks = cloud.snapshot.flashcardDecks;
-      if (plan.status !== 'ready' || !Array.isArray(destinationDecks)) return { status: 'blocked', reason: 'destination' };
-      const selected = new Set(selectedDeckIds);
-      const additions = plan.decks.flatMap(deck => deck.status === 'eligible' && selected.has(deck.id)
-        ? [{ ...deck.deck, isPrivate: true }] : []);
-      if (!selected.size || selected.size !== selectedDeckIds?.length || additions.length !== selected.size) {
-        return { status: 'blocked', reason: 'selection' };
-      }
-      payload = { ...cloud.snapshot, flashcardDecks: [...destinationDecks, ...additions] };
+      const copy = selectedDeckCopies(source.snapshot, cloud.snapshot, selectedDeckIds ?? []);
+      if (copy.status !== 'ready') return { status: 'blocked', reason: copy.status };
+      payload = copy.snapshot;
       revision = cloud.revision;
     } else payload = privateGuestCopy(source.snapshot);
 

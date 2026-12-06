@@ -5,6 +5,8 @@ import { pathToFileURL } from 'node:url';
 import { createStudySettingsWriter } from '../../preview/src/data/study-settings-writer.ts';
 import { createStudyGuestImport } from '../../preview/src/data/study-guest-import.ts';
 import { createReviewCheckpoint } from '../../preview/src/features/flashcards/review-checkpoint.ts';
+import { createDeckBackupRecovery } from '../../preview/src/data/study-deck-backup-recovery.ts';
+import { createStudyRecovery } from '../../preview/src/data/study-recovery.ts';
 
 const modulePath = process.env.STUDY_PGLITE_MODULE;
 const account = '11111111-1111-4111-8111-111111111111';
@@ -152,9 +154,28 @@ test('existing PostgreSQL policies and RPC protect state writes and account hist
     const deckId = saved.flashcardDecks[0].id;
     assert.equal((await selective().confirmSelectedDecks(partialReview, [deckId])).status, 'saved');
     assert.deepEqual(await selective().confirmSelectedDecks(partialReview, [deckId]), { status: 'conflict' });
-    assert.deepEqual((await readCloud(newAccount)).snapshot, {
+    const updatedDecks = await readCloud(newAccount);
+    assert.deepEqual(updatedDecks.snapshot, {
       ...finalReview.snapshot,
       flashcardDecks: [...finalReview.snapshot.flashcardDecks, { ...saved.flashcardDecks[0], isPrivate: true }]
+    });
+
+    const previousDeck = { ...saved.flashcardDecks[0], id: 'archived-deck', topic: 'Archived arithmetic',
+      cards: [{ id: 'archived-card', front: 'Three plus three', back: 'Six' }] };
+    const previous = JSON.stringify({ settings: {}, flashcardDecks: [previousDeck] });
+    const backupStorage = { getItem: key => key === 'simple-study-v1:recovery:' + newAccount ? previous : null };
+    const archiveState = { status: 'account', accountId: newAccount, cloud: updatedDecks };
+    const archiveSession = { getSnapshot: () => archiveState };
+    const recovery = createStudyRecovery(archiveSession, backupStorage);
+    const backup = recovery.reviewSavedBackup().backup;
+    const restore = () => createDeckBackupRecovery(client, archiveSession, backupStorage, recovery, { export: () => null });
+    const winnerRestore = restore();
+    const staleRestore = restore();
+    const source = { kind: 'device', backup };
+    assert.equal((await winnerRestore.restore(winnerRestore.prepare(source).review, [previousDeck.id])).status, 'saved');
+    assert.deepEqual(await staleRestore.restore(staleRestore.prepare(source).review, [previousDeck.id]), { status: 'conflict' });
+    assert.deepEqual((await readCloud(newAccount)).snapshot, {
+      ...updatedDecks.snapshot, flashcardDecks: [...updatedDecks.snapshot.flashcardDecks, { ...previousDeck, isPrivate: true }]
     });
 
     await db.exec('reset role');

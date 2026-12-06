@@ -32,11 +32,13 @@ The legacy account-keyed `simple-study-v1:recovery:<account-id>` slot can be ins
 
 `study-history.ts` reads the existing `study_state_history` table through its owner-scoped read policy. It lists ten metadata records per page ordered by ID and requests the payload only after the student chooses a backup. The selected ID, owner and snapshot time are validated, and pending reads are cancelled on account changes. Downloading an older account copy leaves the current account and device data intact.
 
+`study-deck-backup-recovery.ts` uses each scoped backup handle to offer eligible decks for explicit selection. It shares the guest-copy checks for identity collisions, tombstones, subject placement and linked review work. Restored decks retain their IDs and start private. The command confirms the current revision, source and clean local baseline before appending just the selected decks. Its existing guarded RPC rejects a concurrent update.
+
 ### Confirmed guest import
 
 `study-guest-import.ts` copies a reviewed unsigned legacy snapshot to a verified empty account after a separate confirmation in the isolated React panel. The command accepts only the current review and rereads browser storage to verify that the contents and ownership still match. A cache with a cloud revision and no owner is treated as unverified. Confirmation sends an insert-only request through the existing guarded RPC. If another tab creates the row first, the command returns a conflict. Copied decks start private and the account copy omits the guest publication markers. The browser copy stays intact after success, conflict or an unconfirmed response.
 
-For an existing account, `guest-deck-reconciliation.ts` offers only independently usable text flashcard decks whose subject ID already exists. It checks stored deck and card IDs, subject and topic collisions, tombstones, publication markers and linked review work. The student explicitly selects decks to append privately. The write preserves account settings, history and existing decks, and it uses the exact verified account revision. Linked, damaged and conflicting decks remain available in the guest source for further reconciliation.
+For an existing account, `deck-copy-reconciliation.ts` offers only independently usable text flashcard decks whose subject ID already exists. It checks stored deck and card IDs, subject and topic collisions, tombstones, publication markers and linked review work. The student explicitly selects decks to append privately. The write preserves account settings, history and existing decks, and it uses the exact verified account revision. Linked, damaged and conflicting decks remain available in the guest source for further reconciliation.
 
 ## Revision-guarded preference write
 

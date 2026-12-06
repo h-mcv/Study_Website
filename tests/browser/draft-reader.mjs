@@ -532,11 +532,25 @@ async function checkDirtyRecovery(browser) {
 async function checkAccountHistory(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
-    const snapshot = { settings: {}, flashcardDecks: [{ id: 'legacy-archive-deck', topic: 'Older flashcards' }] };
+    const recovered = { id: 'legacy-archive-deck', topic: 'Older flashcards', subjectId: 'maths',
+      cards: [{ id: 'archived-card', front: 'One plus one', back: 'Two' }] };
+    const snapshot = { settings: {}, flashcardDecks: [recovered] };
     const metadata = { id: 8, user_id: 'fixture-account', snapshotted_at: '2025-01-03T03:00:00Z' };
+    const revision = '2025-01-03T04:00:00Z';
+    const current = { settings: { theme: 'dark' }, subjects: [{ id: 'maths' }], flashcardDecks: [] };
     let fetchedBackups = 0;
-    await page.route('https://drafts.example.test/fixture-state**', route =>
-      route.fulfill({ contentType: 'application/json', body: 'null' }));
+    let restored = null;
+    await page.route('https://drafts.example.test/fixture-state**', route => {
+      if (route.request().method() === 'GET') return route.fulfill({
+        json: { user_id: 'fixture-account', updated_at: revision, state: current }
+      });
+      const { name, input } = route.request().postDataJSON();
+      assert.equal(name, 'save_study_state');
+      assert.equal(input.p_user_id, 'fixture-account');
+      assert.equal(input.p_expected_updated_at, revision);
+      restored = input.p_state;
+      return route.fulfill({ json: { data: '2025-01-03T04:01:00Z', error: null } });
+    });
     await page.route('https://drafts.example.test/fixture-history**', route => {
       const request = route.request();
       const parameters = new URL(request.url()).searchParams;
@@ -568,6 +582,14 @@ async function checkAccountHistory(browser) {
     const download = await event;
     assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), snapshot);
     assert.equal(fetchedBackups, 1);
+    await page.getByRole('button', { name: 'Find decks to recover' }).click();
+    const confirm = page.getByRole('button', { name: 'Recover selected decks' });
+    assert.equal(await confirm.isDisabled(), true);
+    await page.getByRole('checkbox', { name: 'Older flashcards' }).check();
+    assert.equal(restored, null);
+    await confirm.click();
+    await page.getByRole('status').filter({ hasText: 'Selected decks were recovered as private copies.' }).waitFor();
+    assert.deepEqual(restored, { ...current, flashcardDecks: [{ ...recovered, isPrivate: true }] });
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), null);
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByRole('heading', { name: 'Older account backups' }).waitFor({ state: 'detached' });

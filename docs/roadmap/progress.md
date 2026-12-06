@@ -150,9 +150,15 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 device backups and historical account copies
 
+- Commit `5499319` added both backup readers and download views.
 - The isolated recovery panels can inspect and download both the legacy account-keyed device backup and an older cloud snapshot. The cloud list fetches metadata in bounded pages and retrieves the payload only for a selected backup. Identity changes cancel outstanding requests and invalidate download handles. The local export rechecks the exact stored backup bytes.
 - Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview`, local PostgreSQL and all three clean legacy builds. The clean source suite passed 123/123 Node tests. The active checkout passed 122/123 with the existing exam-marking catalogue failure. Local PostgreSQL verified account-only history access with the checked-in table policies.
 
+## Phase 02 selective deck restoration from older copies
+
+- The isolated backup panels restore explicitly selected independent text decks from a reviewed device backup or historical account copy. The command appends private copies with original IDs and rejects conflicting or tombstoned decks, changed backup sources, unsynced local data and stale account revisions. Existing decks, history and backup records remain intact.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview`, local PostgreSQL and 126/126 Node tests in a clean source snapshot. The active checkout passed 125/126 with the existing exam-marking catalogue failure.
+
 ## Next dependency-ready work
 
-Build a selective, revision-guarded deck recovery from reviewed device and history copies, preserving current decks, tombstones, card IDs and privacy. Run the hosted smoke check against an isolated staging project with two disposable accounts when available. Linked guest reconciliation, offline writes and full diagram interaction remain open. Phase 03 remains behind the Phase 02 safety gate.
+Run the hosted smoke check against an isolated staging project with two disposable accounts when available. The next local compatibility work is to read eligible Community and legacy shared-set copies through existing owner boundaries for recovery assessment. Linked records, offline writes and full diagram interaction remain open. Phase 03 remains behind the Phase 02 safety gate.

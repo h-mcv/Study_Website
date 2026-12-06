@@ -11,3 +11,11 @@ export function asLegacyStudySnapshot(value: unknown): LegacyStudySnapshot | nul
     ? { ...value, settings: value.settings }
     : null;
 }
+
+export function parseLegacyStudySnapshot(raw: string): LegacyStudySnapshot | null {
+  try {
+    return asLegacyStudySnapshot(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}

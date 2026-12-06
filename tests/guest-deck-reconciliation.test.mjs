@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createStudyGuestImport } from '../preview/src/data/study-guest-import.ts';
-import { planGuestDeckCopies } from '../preview/src/features/flashcards/guest-deck-reconciliation.ts';
+import { planIndependentDeckCopies } from '../preview/src/features/flashcards/deck-copy-reconciliation.ts';
 
 const guest = JSON.parse(await readFile(new URL('./fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8'));
 const sourceDeck = guest.flashcardDecks[0];
@@ -28,12 +28,12 @@ test('selective reconciliation isolates damaged, conflicting and linked decks', 
     ],
     flashcardLearning: { reviewHistory: [{ sourceRefs: [{ deckId: 'history-deck', cardId: 'unique-5' }] }] }
   };
-  const plan = planGuestDeckCopies(modified, target);
+  const plan = planIndependentDeckCopies(modified, target);
   assert.equal(plan.status, 'ready');
   assert.deepEqual(plan.decks.map(deck => deck.status === 'eligible' ? deck.id : deck.reason), [
     'fixture-deck', 'needs-recovery', 'conflict', 'conflict', 'conflict', 'different-subject', 'linked-data', 'conflict'
   ]);
-  assert.deepEqual(planGuestDeckCopies(guest, { ...target, flashcardDecks: null }), { status: 'unavailable' });
+  assert.deepEqual(planIndependentDeckCopies(guest, { ...target, flashcardDecks: null }), { status: 'unavailable' });
 });
 
 function importFixture(source = guest, destination = target, respond = async () => ({ data: '2025-01-03T00:00:00.123401Z', error: null })) {

@@ -7,7 +7,7 @@ type RecoveryReview = {
   status: 'offline' | 'cloud-unavailable' | 'same-data' | 'same-revision' | 'diverged';
   differences: Difference[];
 };
-type DeviceBackup = Readonly<{ deckCount: number | null }>;
+export type DeviceBackup = Readonly<{ deckCount: number | null }>;
 
 /** JSONB responses can reorder object keys. Lists and their ordering are significant. */
 export function sameStudyData(left: unknown, right: unknown): boolean {

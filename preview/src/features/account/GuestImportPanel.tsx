@@ -2,7 +2,7 @@ import { useId, useState, useSyncExternalStore } from 'react';
 import { type createStudyGuestImport } from '../../data/study-guest-import.ts';
 import { type createStudySession, type GuestStudyReview } from '../../data/study-session.ts';
 import { readLegacyFlashcardLibrary } from '../flashcards/legacy-library.ts';
-import { planGuestDeckCopies } from '../flashcards/guest-deck-reconciliation.ts';
+import { planIndependentDeckCopies } from '../flashcards/deck-copy-reconciliation.ts';
 
 type Props = {
   session: ReturnType<typeof createStudySession>;
@@ -37,7 +37,7 @@ export function GuestImportPanel({ session, importer }: Props) {
   const canReviewAgain = result?.status === 'blocked' && result.reason === 'source';
   const library = review ? readLegacyFlashcardLibrary(review.snapshot) : null;
   const plan = review && state.cloud.status === 'ready' && state.cloud.ownerId === state.accountId
-    ? planGuestDeckCopies(review.snapshot, state.cloud.snapshot) : null;
+    ? planIndependentDeckCopies(review.snapshot, state.cloud.snapshot) : null;
   const selectedIds = choices?.review === review ? choices.ids : [];
 
   async function confirm(currentReview: GuestStudyReview, deckIds?: string[]) {

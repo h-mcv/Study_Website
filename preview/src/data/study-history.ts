@@ -17,7 +17,7 @@ export interface StudyHistoryClient {
 }
 
 export type HistoryEntry = Readonly<{ id: string; savedAt: string }>;
-type HistoryBackup = Readonly<{ entry: HistoryEntry; deckCount: number | null }>;
+export type HistoryBackup = Readonly<{ entry: HistoryEntry; deckCount: number | null }>;
 type Failure = { status: 'blocked' | 'unavailable' | 'cancelled' | 'invalid' | 'absent' };
 type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'subscribe'>;
 type Account = Extract<ReturnType<Session['getSnapshot']>, { status: 'account' }>;

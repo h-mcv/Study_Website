@@ -2,16 +2,21 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { type createStudyHistory, type HistoryEntry } from '../../data/study-history.ts';
 import { type createStudySession } from '../../data/study-session.ts';
 import { downloadStudyBackup } from './download-study-backup.ts';
+import { BackupDeckRecovery } from './BackupDeckRecovery.tsx';
+import { type createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
 
 type Props = {
   history: ReturnType<typeof createStudyHistory>;
   session: Pick<ReturnType<typeof createStudySession>, 'subscribe' | 'getSnapshot'>;
+  deckRecovery?: ReturnType<typeof createDeckBackupRecovery>;
 };
 type Loaded = Extract<Awaited<ReturnType<Props['history']['inspect']>>, { status: 'ready' }>;
 
 const dateFormat = new Intl.DateTimeFormat('en-IE', { dateStyle: 'medium', timeStyle: 'short' });
 
-function HistoryBrowser({ history }: { history: Props['history'] }) {
+function HistoryBrowser({ history, deckRecovery }: {
+  history: Props['history']; deckRecovery: Props['deckRecovery'];
+}) {
   const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
   const [next, setNext] = useState<HistoryEntry | null>(null);
   const [selected, setSelected] = useState<Loaded['backup'] | null>(null);
@@ -72,6 +77,8 @@ function HistoryBrowser({ history }: { history: Props['history'] }) {
           <p>Backup from {dateFormat.format(new Date(selected.entry.savedAt))}</p>
           {selected.deckCount !== null && <p>Flashcard decks in this copy: {selected.deckCount}</p>}
           <button type="button" onClick={download}>Download account backup</button>
+          {deckRecovery && <BackupDeckRecovery key={selected.entry.id} command={deckRecovery}
+            source={{ kind: 'history', backup: selected }} />}
           <button type="button" onClick={() => setSelected(null)}>Back to account backups</button>
         </>
       ) : (
@@ -96,14 +103,14 @@ function HistoryBrowser({ history }: { history: Props['history'] }) {
   );
 }
 
-export function AccountHistoryPanel({ history, session }: Props) {
+export function AccountHistoryPanel({ history, session, deckRecovery }: Props) {
   const state = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const titleId = useId();
   if (state.status !== 'account') return null;
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>Older account backups</h2>
-      <HistoryBrowser key={state.accountId} history={history} />
+      <HistoryBrowser key={state.accountId} history={history} deckRecovery={deckRecovery} />
     </section>
   );
 }
