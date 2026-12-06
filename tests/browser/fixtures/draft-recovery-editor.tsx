@@ -5,6 +5,7 @@ import { createDraftRecovery } from '../../../preview/src/features/flashcards/dr
 import { DraftRecoveryEditor } from '../../../preview/src/features/flashcards/DraftRecoveryEditor.tsx';
 
 let accountId: string | null = 'fixture-a';
+const fixtureAccountKey = 'draft-recovery-fixture:account';
 let notifyAuth: (event: string, session: { user: { id: string } } | null) => void = () => {};
 let verifyInitially: () => void = () => {};
 const waitForVerification = new Promise<void>(resolve => { verifyInitially = resolve; });
@@ -36,13 +37,16 @@ function switchAccount(next: string | null) {
   notifyAuth(next === null ? 'SIGNED_OUT' : 'SIGNED_IN', next === null ? null : { user: { id: next } });
 }
 
+// Model the SDK callback across two tabs. The app session still verifies getUser.
+window.addEventListener('storage', event => {
+  if (event.storageArea === localStorage && event.key === fixtureAccountKey) switchAccount(event.newValue);
+});
+
 function Fixture() {
   const identity = useSyncExternalStore(session.subscribe, session.getSnapshot);
   return (
     <main>
       <button type="button" onClick={verifyInitially}>Verify fixture account</button>
-      <button type="button" onClick={() => switchAccount('fixture-b')}>Switch fixture account</button>
-      <button type="button" onClick={() => switchAccount(null)}>Sign out fixture</button>
       <DraftRecoveryEditor
         recovery={recovery}
         subjectId="fixture-subject"

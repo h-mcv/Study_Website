@@ -88,9 +88,10 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 isolated draft editor rehydration
 
-- The React fixture connects the typed reader to the verified study session. It restores manual term drafts in an editable view, preserves stable IDs and unknown fields, and clears the view and pending reads on identity changes. Unowned review requires a separate action. Other formats remain available in the legacy editor, which owns draft writes.
+- Commit `6bf8946` connects the typed reader to the verified study session in the React fixture. It restores manual term drafts in an editable view, preserves stable IDs and unknown fields, and clears the view and pending reads on identity changes. Unowned review requires a separate action. Other formats remain available in the legacy editor, which owns draft writes.
 - `npm run test:drafts` passed both Chromium fixtures using synthetic data, including account switching, sign-out and unchanged backup contents. `npm run typecheck`, `npm run lint` and all 77 Node tests passed in an isolated source snapshot.
+- The follow-up ran `npm run test:drafts` with two same-origin Chromium tabs. A native storage event from a peer tab drives the synthetic auth callback for account switch and sign-out. The editor clears, account review stays scoped and backups remain byte-identical. Real Supabase SDK propagation awaits staging. `npm run test:preview` passed the LC, JC and hub smoke checks.
 
 ## Next dependency-ready work
 
-Verify cross-tab identity and write conflicts in an isolated browser. Exercise the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Guest import, offline identity and remaining recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.
+Verify cross-tab preference write conflicts in an isolated browser. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Guest import, offline identity and remaining recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.

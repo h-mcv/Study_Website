@@ -18,9 +18,9 @@ async function bundleFixture(entry) {
   return module.code;
 }
 
-async function openFixture(browser, entry, mount) {
+async function openFixture(context, entry, mount) {
   const code = await bundleFixture(entry);
-  const page = await browser.newPage();
+  const page = await context.newPage();
   page.on('pageerror', error => console.error(error));
   page.setDefaultTimeout(5000);
   const origin = 'https://drafts.example.test';
@@ -38,8 +38,10 @@ async function openFixture(browser, entry, mount) {
 }
 
 async function checkEditor(browser) {
-  const page = await openFixture(browser, './fixtures/draft-recovery-editor.tsx', true);
+  const context = await browser.newContext();
   try {
+    const page = await openFixture(context, './fixtures/draft-recovery-editor.tsx', true);
+    const peer = await openFixture(context, './fixtures/draft-recovery-editor.tsx', false);
     await page.getByText('Waiting for the study session.').waitFor();
     assert.equal(await page.getByRole('button', { name: 'Find my drafts' }).count(), 0);
     const backups = await page.evaluate(() => {
@@ -72,7 +74,7 @@ async function checkEditor(browser) {
     assert.equal(await page.getByRole('textbox', { name: 'Back' }).inputValue(), 'First account answer');
     await page.getByRole('textbox', { name: 'Front' }).fill('Temporary edit');
 
-    await page.getByRole('button', { name: 'Switch fixture account' }).click();
+    await peer.evaluate(() => localStorage.setItem('draft-recovery-fixture:account', 'fixture-b'));
     await page.getByRole('textbox', { name: 'Front' }).waitFor({ state: 'detached' });
     await page.getByRole('button', { name: 'Find my drafts' }).click();
     await page.getByRole('button', { name: 'Restore Second account' }).waitFor();
@@ -83,11 +85,13 @@ async function checkEditor(browser) {
     await page.getByRole('button', { name: 'Restore Untagged draft' }).click();
     assert.equal(await page.getByRole('textbox', { name: 'Topic' }).inputValue(), 'Untagged draft');
     assert.equal(await page.getByRole('button', { name: 'Restore Second account' }).count(), 0);
-    await page.getByRole('button', { name: 'Sign out fixture' }).click();
+    await peer.evaluate(() => localStorage.removeItem('draft-recovery-fixture:account'));
     await page.getByRole('textbox', { name: 'Topic' }).waitFor({ state: 'detached' });
+    await page.getByRole('button', { name: 'Review unowned backups' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Find my drafts' }).count(), 0);
     assert.deepEqual(await page.evaluate(entries => entries.map(([key]) => [key, localStorage.getItem(key)]), backups), backups);
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
@@ -168,7 +172,7 @@ try {
   console.log('Verified legacy draft recovery, account boundaries and read-only behaviour in Chromium.');
   await page.close();
   await checkEditor(browser);
-  console.log('Verified React editor restoration, account switching and explicit unowned recovery in Chromium.');
+  console.log('Verified React editor restoration, cross-tab account switching and explicit unowned recovery in Chromium.');
 } finally {
   await browser.close();
 }
