@@ -6,7 +6,7 @@ The [master specification](master-spec.md) governs this programme. The local cop
 | --- | --- | --- |
 | 00 | Repository discovery, safety and baseline | PARTIALLY_VERIFIED |
 | 01 | React, strict TypeScript and Vite foundation | VERIFIED |
-| 02 | Typed services, state ownership and data safety | NOT_STARTED |
+| 02 | Typed services, state ownership and data safety | IN_PROGRESS |
 | 03 | Incremental migration of every existing feature | NOT_STARTED |
 | 04 | Mobile, PWA, public routes and parity gate | NOT_STARTED |
 | 05 | Design system and components 01–18 | NOT_STARTED |
@@ -40,6 +40,7 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - Captured nine isolated Chromium guest cases, including calculator interactions and both colour modes. The [baseline](../migration/parity-baseline.md) links screenshots, timings, evidence limits and known risks.
 - Code checkpoint `09d3875` fixes the static homepage metadata. Public checks confirmed the three live variant hosts and both mobile manifests. The initial homepage canonicals for LC and JC pointed to SpeedyStudy. The brand build now emits the correct homepage canonical in the initial response. Route-specific calculator metadata still depends on the existing browser script.
 - Added the baseline [feature map](../migration/feature-inventory.md), [data map](../migration/data-inventory.md), [route inventory](../migration/route-inventory.md) and source-linked [requirements matrix](requirements-matrix.md), including each of the 50 components. Design system, Interactive and Education implementation documentation remains due in its dependency phases.
+
 ## Phase 00 storage and mobile review checkpoint
 
 - Starting revision `7b36216`. Audited the [auth/sync and mobile review actions](../migration/feature-inventory.md#auth-sync-and-mobile-review-entry-points) and recorded the [old-format synthetic flashcard fixture and storage keys](../migration/data-inventory.md#read-path-compatibility-fixture).
@@ -48,16 +49,21 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 00 service-worker checkpoint
 
-- Added the [local scope, cache and offline baseline](../migration/parity-baseline.md#service-worker-follow-up) for LC and JC. Both workers keep authenticated requests and private responses out of Cache Storage, use separate cache lookups, and register by absolute scope. The root worker leaves mobile URLs to the mobile worker.
+- Commit `e9ae21b`. Added the [local scope, cache and offline baseline](../migration/parity-baseline.md#service-worker-follow-up) for LC and JC. Both workers keep authenticated requests and private responses out of Cache Storage, use separate cache lookups, and register by absolute scope. The root worker leaves mobile URLs to the mobile worker.
 - Added a repeatable static action inventory for both legacy documents and mapped planner, curriculum, AI and tool entry points. Verified 38/38 Node tests in an isolated checkout, all three production-style static builds, and four local Chromium scope/update cases.
 - The local inventories, fixture baseline, dependency order, risk register, route and surface map and rollback branch are documented. This clears the prerequisites for an isolated Phase 01 preview. Vercel dashboard settings, staging accounts, same-origin worker handoff stability and installed-device behaviours remain open for the parity gate. GitHub connector reads worked, and a read-only direct Git check succeeded outside the restricted sandbox.
 
 ## Phase 01 isolated React foundation
 
-- The isolated preview uses React 19.2.7, TypeScript 7.0.2 and Vite 8.4.1. LC and JC have separate web and mobile entry documents sharing one React shell and CSS theme. The hub chooser is a separate build variant. Build-time brand resolution is shared with the existing builder.
+- Commit `0574ed4`. The isolated preview uses React 19.2.7, TypeScript 7.0.2 and Vite 8.4.1. LC and JC have separate web and mobile entry documents sharing one React shell and CSS theme. The hub chooser is a separate build variant. Build-time brand resolution is shared with the existing builder.
 - `npm ci`, type checking, linting and a fresh JC build passed in a clean temporary copy. `npm run test:preview` built and browser-verified LC, JC and hub with direct paths, theme, back/refresh, noindex metadata and no storage writes. `npm audit` reported zero vulnerabilities after pinning the patched Vite release.
 - The legacy build contract excludes the preview and shared tooling files. All three legacy builds and 38/38 tests passed in an isolated checkout. The GitHub Actions workflow and separate Vercel preview config are in the branch. A remote Vercel preview and a hosted CI run have not been verified.
 
+## Phase 02 read-only storage and cloud adapters
+
+- Added strict TypeScript adapters for existing browser snapshots and legacy cloud rows. They preserve unknown fields and incomplete decks, distinguish unavailable, invalid and absent data, withhold snapshots across account boundaries, and reject results after the caller cancels a stale cloud read.
+- Verified nine adapter tests, type checking and linting. The complete isolated Node suite passed 47/47. The active checkout passed 46/47 with the same pre-existing catalogue failure. The [data model notes](../data-models.md#phase-02-read-only-compatibility-boundary) describe the separate-key storage limitation and future transport contract. Runtime wiring is still pending. The legacy app continues to own writes.
+
 ## Next dependency-ready work
 
-Start Phase 02 with a typed, read-only adapter for the existing browser study snapshot. Keep the legacy writer authoritative and require explicit ownership and failure states before any data migration or import. Keep staging and installed-device checks open for their documented gates.
+Add an isolated Supabase read transport selecting the verified legacy row fields with owner filtering and cancellation. Exercise it with a staging or synthetic provider before moving any write ownership. Extend fixture coverage for draft/session recovery and compare reader behaviour with the current app before using it in a migrated route.
