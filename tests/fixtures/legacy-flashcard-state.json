@@ -1,0 +1,26 @@
+{
+  "settings": { "onboarded": true, "flashcardTtsEnabled": false },
+  "subjects": [
+    { "id": "fixture-maths", "name": "Mathematics", "category": "Maths", "taxonomyId": "maths", "color": "#2e63f6" }
+  ],
+  "flashcardDecks": [
+    {
+      "id": "fixture-deck",
+      "subjectId": "fixture-maths",
+      "topic": "Fixture Arithmetic",
+      "keepOrder": true,
+      "createdAt": 1735689600000,
+      "cards": [
+        { "id": "fixture-card-1", "front": "Two plus two", "back": "Four" },
+        { "id": "fixture-card-2", "front": "Three plus three", "back": "Six" },
+        { "id": "fixture-card-3", "front": "Four plus four", "back": "Eight" }
+      ]
+    },
+    {
+      "id": "fixture-damaged-deck",
+      "subjectId": "fixture-maths",
+      "topic": "Fixture Recovery",
+      "cards": { "id": "fixture-recoverable-card", "front": "Original payload", "back": "Keep for recovery" }
+    }
+  ]
+}

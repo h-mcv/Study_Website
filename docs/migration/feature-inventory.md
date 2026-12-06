@@ -31,3 +31,13 @@ Source baseline `2d0b1f5`. Entries are **AUDITED** at the architectural level. E
 3. Move isolated deterministic tooling first, then underlying flashcard formats and identity before review, drafts, community, or mobile consumers.
 4. Planner rules precede calendar views and linked coursework. Archive and curriculum reference adapters precede question, mastery and assistant integrations.
 5. For each migration candidate, add exact action, key, storage format, source and fixture entries before changing that feature. A broad inventory family alone does not satisfy the existing-feature gate.
+
+## Auth, sync and mobile review entry points
+
+| Flow | Source actions and state | Existing boundary or verified behaviour |
+| --- | --- | --- |
+| Account entry | `submitAuthForm`, `signInWithGoogle`, password reset handler and `onAuthStateChange` in both HTML bundles | Supabase supplies the current session. A new user ID cancels pending writes and quarantines a cached snapshot belonging to a different account. The login/recovery callback is separate from loading the account's data |
+| Cloud bootstrap | `loadCloudState`, `sanitizeState`, `fcMergeStudyStates` | Read `study_state.state` and `updated_at` by user. Accept a valid legacy snapshot. A failed fetch or invalid existing row leaves the local snapshot, dirty marker and revision intact. A successful response with no row follows the existing first-sign-in path |
+| Local saves and conflicts | `save`, `pushStateToCloud`, `signOutOfCloud`, `useCloudSyncCopy` | Keep edits local first and pass the known revision to the guarded write RPC. Conflict recovery checks for changes while reading the cloud copy. The pending or failed sync states control what may be shown or written. Live and multi-device verification remains due |
+| Mobile library | `renderFlashcardsPage`, `renderFlashcardLibrary`, `fc-filter-subject`, `fc-search`, `open-flashcard-deck`, `flashcards-back-to-topics` | Guest fixture opens an existing deck with its original ID, shows a recovery notice for an incomplete sibling deck, and finds the original deck again after refresh. Subject filter, search and community tabs remain separate parity cases |
+| Mobile flip-through | `flashcard-start-clickthrough`, `flashcard-flip`, `flashcard-prev`, `flashcard-next`, `flashcard-exit-session`, `fcStep` | Touch turns one card per horizontal swipe and ignores predominantly vertical movement. Tap flips the card, Exit returns to the deck and All decks returns to the library. Flip-through hides the desktop navigation buttons and audio controls on mobile. Study/test modes, audio, draft recovery and device sync require distinct journeys |

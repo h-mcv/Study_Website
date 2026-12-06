@@ -19,3 +19,9 @@ Source baseline `2d0b1f5`. Read-only source audit. The deployed Supabase schema 
 Schema source is the [versioned migrations](../../supabase/migrations/) and [rollout sequence](../../supabase/rollout/). Repo call sites can be newer or older than deployed migrations. Several historical filename prefixes are reused. Confirm the staging migration order before running any migration command. No production tables or user records were read for this checkpoint.
 
 The archive repository's current README describes a CDN-served mirror with 488 past papers and 44 marking schemes, with coverage varying across years and subjects, and several third-party source mirrors. The manifest sample includes exam cycle, subject ID/name, year, level label, language, file and byte count. Those declarations are source leads, not verified completeness or permission to republish. [Archive README](https://github.com/h-mcv/sec-exam-papers-public/blob/main/README.md).
+
+## Read-path compatibility fixture
+
+The synthetic [legacy flashcard snapshot](../../tests/fixtures/legacy-flashcard-state.json) uses the existing `simple-study-v1` format with partial settings, stable subject/deck/card IDs and an incomplete deck. The existing readers preserve the valid deck verbatim, mark the incomplete deck with `_flashcardCardsMissing` and keep its original payload in `_flashcardCardsRaw`. Reading it alone does not write browser storage. The active cache uses `:userId`, `:updatedAt`, `:cloudRevision` and `:dirty` suffixes, with account-specific backups at `:recovery:<user-id>`.
+
+The cloud bootstrap distinguishes a valid row, a successful no-row response, and an unreadable or failed read. The unreadable branch uses the existing sync-failure state before it can replace the local snapshot or attempt a cloud write. The regression tests exercise both inline bundles with synthetic account and cloud state. Draft restore and multi-device tests are separate, still-open evidence.

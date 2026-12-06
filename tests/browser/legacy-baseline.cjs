@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require(process.env.STUDY_PLAYWRIGHT_MODULE || 'playwright');
+const legacyFlashcards = require('../fixtures/legacy-flashcard-state.json');
 
 const guestClient = `
   const empty = {
@@ -35,17 +36,56 @@ const studyCases = [
   { name: 'home', pathname: '/', heading: 'Study smarter, not just harder.' },
   { name: 'calculator', pathname: '/scientific-calculator', heading: 'Scientific Calculator' },
   { name: 'calculator-dark', pathname: '/scientific-calculator', heading: 'Scientific Calculator', dark: true },
-  { name: 'mobile', pathname: '/mobile/', heading: 'Study smarter, not just harder.', mobile: true }
+  { name: 'mobile', pathname: '/mobile/', heading: 'Study smarter, not just harder.', mobile: true },
+  { name: 'mobile-review', pathname: '/mobile/', heading: 'Flashcards', mobile: true, review: true }
 ];
+
+async function swipe(card, endX, endY) {
+  await card.evaluate((element, [x, y]) => {
+    const start = new Touch({ identifier: 1, target: element, clientX: 180, clientY: 160 });
+    const end = new Touch({ identifier: 1, target: element, clientX: x, clientY: y });
+    element.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }));
+    element.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [end] }));
+  }, [endX, endY]);
+}
+
+async function checkMobileReview(page) {
+  const deck = page.locator('[data-action="open-flashcard-deck"][data-deck="fixture-deck"]');
+  await page.getByText('Some flashcard data needs recovery.', { exact: true }).waitFor();
+  await deck.tap();
+  await page.getByRole('heading', { name: 'Fixture Arithmetic', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Flip through' }).tap();
+  const card = page.getByRole('button', { name: 'Flip card' });
+  const count = page.locator('.fc-count');
+  assert.equal(await count.textContent(), '1 / 3');
+  await card.tap();
+  assert.ok(await card.evaluate(element => element.classList.contains('flipped')));
+  assert.match(await card.locator('.back').textContent(), /Four/);
+
+  await swipe(card, 80, 160);
+  assert.equal(await count.textContent(), '2 / 3', 'One left swipe should advance exactly one card');
+  assert.match(await card.locator('.front').textContent(), /Three plus three/);
+  await swipe(card, 280, 160);
+  assert.equal(await count.textContent(), '1 / 3');
+  await swipe(card, 100, 300);
+  assert.equal(await count.textContent(), '1 / 3', 'A predominantly vertical gesture should not move the deck');
+  await page.getByRole('button', { name: 'Exit', exact: true }).tap();
+  await page.getByRole('heading', { name: 'Fixture Arithmetic', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'All decks' }).tap();
+  await deck.waitFor();
+  await page.reload();
+  await deck.waitFor();
+}
 
 async function checkPage(browser, artifacts, captures, site, testCase) {
   const [variant, brand, domain] = site;
-  const { name, pathname, heading, dark, mobile } = testCase;
+  const { name, pathname, heading, dark, mobile, review } = testCase;
   const origin = `https://${variant}.example.test`;
   const context = await browser.newContext({
     serviceWorkers: 'block',
     viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 },
-    isMobile: Boolean(mobile), hasTouch: Boolean(mobile), deviceScaleFactor: 1
+    isMobile: Boolean(mobile), hasTouch: Boolean(mobile), deviceScaleFactor: 1,
+    reducedMotion: review ? 'reduce' : 'no-preference'
   });
   const errors = [];
   let fulfilled = 0;
@@ -76,12 +116,15 @@ async function checkPage(browser, artifacts, captures, site, testCase) {
         await route.fulfill({ status: 404, body: 'Missing local fixture' });
       }
     });
-    if (dark) {
-      await context.addInitScript(() => {
-        localStorage.setItem('simple-study-v1', JSON.stringify({ settings: { theme: 'dark' } }));
-      });
+    if (dark || review) {
+      await context.addInitScript(state => {
+        if (sessionStorage.getItem('legacy-baseline-seeded')) return;
+        localStorage.setItem('simple-study-v1', JSON.stringify(state));
+        sessionStorage.setItem('legacy-baseline-seeded', '1');
+      }, review ? legacyFlashcards : { settings: { theme: 'dark' } });
     }
     const page = await context.newPage();
+    page.setDefaultTimeout(5000);
     page.on('pageerror', error => errors.push(error.message));
     const response = await page.goto(origin + pathname, { waitUntil: 'load' });
     assert.equal(response.status(), 200);
@@ -101,6 +144,7 @@ async function checkPage(browser, artifacts, captures, site, testCase) {
       }
       assert.equal(await page.locator('.mh-calc-history-item strong').first().textContent(), '5');
     }
+    if (review) await checkMobileReview(page);
     assert.deepEqual(errors, []);
     const domContentLoadedMs = await page.evaluate(() =>
       Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd));

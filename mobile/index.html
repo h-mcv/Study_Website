@@ -7211,15 +7211,31 @@ document.addEventListener('click',e=>{
             // being silently replaced by nothing.
             async function loadCloudState() {
                 const loadingUserId = currentUser.id;
-                const { data, error } = await supabaseClient
-                    .from("study_state")
-                    .select("state, updated_at")
-                    .eq("user_id", currentUser.id)
-                    .maybeSingle();
-                if (!currentUser || currentUser.id !== loadingUserId) return;
-                if (error) { console.error("Cloud load failed:", error); cloudSyncFailed = true;
+                let data, cloudState;
+                try {
+                    const result = await supabaseClient
+                        .from("study_state")
+                        .select("state, updated_at")
+                        .eq("user_id", loadingUserId)
+                        .maybeSingle();
+                    if (currentUser?.id !== loadingUserId) return;
+                    if (result.error) throw result.error;
+                    data = result.data;
+                    if (data) {
+                        // Reject unreadable rows before changing local data or attempting a write.
+                        const settings = data.state?.settings;
+                        cloudState = settings && typeof settings === 'object' && !Array.isArray(settings)
+                            ? sanitizeState(data.state) : null;
+                        if (!cloudState) throw new Error('Cloud copy is invalid.');
+                    }
+                } catch (error) {
+                    if (currentUser?.id !== loadingUserId) return;
+                    console.error("Cloud load failed:", error);
+                    cloudSyncFailed = true;
                     cloudResolutionPending = false;
-                    render(); return; }
+                    render();
+                    return;
+                }
                 if (data) {
                     // Only trust the local cache as "possibly newer" when it's actually tagged as
                     // belonging to this account -- a cache left over from a different account must
@@ -7231,7 +7247,7 @@ document.addEventListener('click',e=>{
                         cloudRevision = localStorage.getItem(STORE_CLOUD_REVISION);
                         // Without a known common revision we cannot safely overwrite the cloud.
                         if (!cloudRevision) {
-                            if (JSON.stringify(state) === JSON.stringify(sanitizeState(data.state))) {
+                            if (JSON.stringify(state) === JSON.stringify(cloudState)) {
                                 cloudRevision = data.updated_at;
                                 localStorage.setItem(STORE_CLOUD_REVISION, cloudRevision);
                                 localStorage.removeItem(STORE_DIRTY);
@@ -7240,7 +7256,6 @@ document.addEventListener('click',e=>{
                         await pushStateToCloud(true);
                     } else {
                         cloudRevision = data.updated_at;
-                        const cloudState = sanitizeState(data.state);
                         state = localBelongsToThisUser ? fcMergeStudyStates(cloudState, state, false) : cloudState;
                         stateOwnerId = currentUser.id;
                         fcResetDeckSyncTracker();
@@ -26125,10 +26140,21 @@ If the user asks about how to study or study methods generally, answer from your
             document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset || e.target.dataset.wbBox === undefined) return; e.preventDefault(); const s = flashcardStudySession; if (!s || s.mode !== 'wb-test') return;
                 if (s.checked) { document.querySelector('[data-action="wb-next"]')?.click(); return; }
                 const next = document.querySelector(`[data-wb-box="${Number(e.target.dataset.wbBox) + 1}"]`); if (next) next.focus(); else document.querySelector('[data-action="wb-check"]')?.click(); });
-            let fcTouchX = null;
-            document.addEventListener('touchstart', e => { fcTouchX = e.target.closest && e.target.closest('.fc-scene') ? e.touches[0].clientX : null; }, { passive: true });
-            document.addEventListener('touchend', e => { if (fcTouchX == null) return; const dx = e.changedTouches[0].clientX - fcTouchX; fcTouchX = null;
-                if (Math.abs(dx) > 60 && flashcardStudySession && flashcardStudySession.mode === 'clickthrough' && !flashcardStudySession.done) fcStep(dx < 0 ? 1 : -1); }, { passive: true });
+            let fcSwipeStart = null;
+            document.addEventListener('touchstart', event => {
+                const touch = event.touches[0];
+                fcSwipeStart = event.touches.length === 1 && event.target.closest?.('#fc-card')
+                    ? { x: touch.clientX, y: touch.clientY } : null;
+            }, { passive: true });
+            document.addEventListener('touchcancel', () => { fcSwipeStart = null; }, { passive: true });
+            document.addEventListener('touchend', event => {
+                const start = fcSwipeStart;
+                fcSwipeStart = null;
+                if (!start || flashcardStudySession?.mode !== 'clickthrough' || flashcardStudySession.done) return;
+                const touch = event.changedTouches[0];
+                const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+                if (Math.abs(dx) >= 55 && Math.abs(dx) >= Math.abs(dy) * 1.3) fcStep(dx < 0 ? 1 : -1);
+            }, { passive: true });
 
             document.addEventListener('keydown', e => { if (e.key !== 'Enter') return;
                 if (e.target.id === 'flashcard-gravity-answer') { e.preventDefault(); submitGravityAnswer(); }
@@ -26748,35 +26774,6 @@ if (typeof curriculumBuildGuidance === 'function') {
                 navigator.serviceWorker.register('sw.js').catch(() => {}); });
             examArchiveTryRestore().then(() => { if (view === 'exam-papers' && !examPaperOpen) render(); });
         })();
-
-// Mobile flashcard swipe navigation
-(function () {
-    let startX = 0;
-    let startY = 0;
-
-    document.addEventListener('touchstart', function (e) {
-        if (!document.getElementById('fc-card')) return;
-        if (!e.target.closest('#fc-card, .flashcard-face')) return;
-        startX = e.changedTouches[0].clientX;
-        startY = e.changedTouches[0].clientY;
-    }, { passive: true });
-
-    document.addEventListener('touchend', function (e) {
-        if (!document.getElementById('fc-card')) return;
-        if (!e.target.closest('#fc-card, .flashcard-face')) return;
-
-        const dx = e.changedTouches[0].clientX - startX;
-        const dy = e.changedTouches[0].clientY - startY;
-
-        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-
-        const next = document.querySelector('[data-action="flashcard-next"]');
-        const prev = document.querySelector('[data-action="flashcard-prev"]');
-
-        if (dx < 0 && next) next.click();
-        if (dx > 0 && prev) prev.click();
-    }, { passive: true });
-})();
 
 </script>
 </body>

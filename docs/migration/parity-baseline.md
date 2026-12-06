@@ -35,15 +35,19 @@ Run `node tests/browser/legacy-baseline.cjs <artifacts-dir> [snapshot-dir]` usin
 
 | Risk | Existing evidence | Next verification |
 | --- | --- | --- |
-| Account swap or stale writes corrupt work | Synthetic tests for both bundles exercise revisions, account switch, failed sign-out and write/recovery conflict | Capture old-format fixtures for dirty decks, conflicting edits, draft restores and multi-tab sync. Verify against isolated staging before selecting any data adapter |
+| Account swap or stale writes corrupt work | Synthetic tests for both bundles exercise revisions, account switch, failed sign-out and write/recovery conflict | Legacy and malformed cloud-read snapshots now have fixtures. Add cases for draft restores, session state and multi-tab sync. Verify against isolated staging before selecting any data adapter |
 | CDN bootstrap failure blocks local tools | In an initial browser run with Supabase JS blocked, both public calculators and mobile entries failed before rendering. Rendering worked with the mocked guest SDK | Measure production transfer and actual deployed route behavior. Preserve this dependency finding for the parity migration of public tools |
 | Origin-wide cache behaviour and installed updates | Desktop and mobile workers were inspected. The browser test disables workers | Capture service-worker install/cache assets, offline guest and old-to-new transition in a localhost browser fixture before changing worker strategy |
 | Brand or route drift | Build and browser evidence on selected routes. Static route list includes both sitemaps and Vercel config | Verify dashboard branch/domain/redirect settings, remaining live routes and route-specific initial metadata |
-| Losing small interactions in the large bundles | Broad feature and data inventories now exist | Continue the function/state/action inventory beginning with desktop auth/sync and mobile guest/flashcard navigation, then planner, course specs, Sparky and legacy tool actions |
+| Losing small interactions in the large bundles | Broad feature and data inventories now exist | Desktop auth/sync and mobile guest review entry points are mapped. Continue with planner, course specs, Sparky and legacy tool actions |
 | Ongoing exam-marking changes leave stale expectations | Active `tests/study-prep.test.mjs` fails where it expects entries removed from the prior route diff | Confirm intended catalogue in the exam-marking workstream before changing its test or route behaviour |
 
 ## Live public checks
 
 Read-only HTTPS checks returned 200 for all three homepages and robots files, and for both calculator routes, mobile entry documents and mobile manifests. The brands, manifest names/scopes and sitemap domains agreed with the configuration. The initial calculator HTML shared the homepage title, and the initial HTML canonical on both brands pointed to the hub. The local fix gives each generated homepage its own domain canonical. Browser-generated calculator metadata remains route-specific. Actual Vercel serving of the fix requires an authorised deployment.
 
-Vercel dashboard settings, the live Supabase migration list, signed-in screenshots, old-format fixture coverage, service-worker upgrade behaviour, mobile real-device checks and browser accessibility remain unverified. Phase 00 remains open.
+Vercel dashboard settings, the live Supabase migration list, signed-in screenshots, draft and session fixture coverage, service-worker upgrade behaviour, mobile real-device checks and browser accessibility remain unverified. Phase 00 remains open.
+
+## Storage and mobile review follow-up
+
+The clean-checkout Node suite passed 32/32, including ten new legacy-storage cases. The active checkout passed 31/32 with the existing catalogue failure. StudyLC, StudyJC and the hub built successfully from the isolated checkout. Chromium 158 passed 11/11 guest cases, including both mobile brands opening a synthetic legacy deck, revealing an answer, swiping in each direction, ignoring a predominantly vertical gesture, exiting and finding the original deck after reload. The same swipe case advanced two cards on the previous build with reduced motion. The worker is blocked in this harness, so this is browser-route evidence. No installed-device or offline claim follows from it.

@@ -6493,15 +6493,31 @@
             // being silently replaced by nothing.
             async function loadCloudState() {
                 const loadingUserId = currentUser.id;
-                const { data, error } = await supabaseClient
-                    .from("study_state")
-                    .select("state, updated_at")
-                    .eq("user_id", currentUser.id)
-                    .maybeSingle();
-                if (!currentUser || currentUser.id !== loadingUserId) return;
-                if (error) { console.error("Cloud load failed:", error); cloudSyncFailed = true;
+                let data, cloudState;
+                try {
+                    const result = await supabaseClient
+                        .from("study_state")
+                        .select("state, updated_at")
+                        .eq("user_id", loadingUserId)
+                        .maybeSingle();
+                    if (currentUser?.id !== loadingUserId) return;
+                    if (result.error) throw result.error;
+                    data = result.data;
+                    if (data) {
+                        // Reject unreadable rows before changing local data or attempting a write.
+                        const settings = data.state?.settings;
+                        cloudState = settings && typeof settings === 'object' && !Array.isArray(settings)
+                            ? sanitizeState(data.state) : null;
+                        if (!cloudState) throw new Error('Cloud copy is invalid.');
+                    }
+                } catch (error) {
+                    if (currentUser?.id !== loadingUserId) return;
+                    console.error("Cloud load failed:", error);
+                    cloudSyncFailed = true;
                     cloudResolutionPending = false;
-                    render(); return; }
+                    render();
+                    return;
+                }
                 if (data) {
                     // Only trust the local cache as "possibly newer" when it's actually tagged as
                     // belonging to this account -- a cache left over from a different account must
@@ -6513,7 +6529,7 @@
                         cloudRevision = localStorage.getItem(STORE_CLOUD_REVISION);
                         // Without a known common revision we cannot safely overwrite the cloud.
                         if (!cloudRevision) {
-                            if (JSON.stringify(state) === JSON.stringify(sanitizeState(data.state))) {
+                            if (JSON.stringify(state) === JSON.stringify(cloudState)) {
                                 cloudRevision = data.updated_at;
                                 localStorage.setItem(STORE_CLOUD_REVISION, cloudRevision);
                                 localStorage.removeItem(STORE_DIRTY);
@@ -6522,7 +6538,6 @@
                         await pushStateToCloud(true);
                     } else {
                         cloudRevision = data.updated_at;
-                        const cloudState = sanitizeState(data.state);
                         state = localBelongsToThisUser ? fcMergeStudyStates(cloudState, state, false) : cloudState;
                         stateOwnerId = currentUser.id;
                         fcResetDeckSyncTracker();
