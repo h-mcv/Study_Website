@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { injectLearningEngine } from './inject-learning-engine.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -99,6 +100,7 @@ if (variant === 'hub') {
     "function examPaperBrowseHtml() {\n                if (!examPaperLevel) examPaperLevel = window.STUDY_SITE_VARIANT === 'jc' ? 'jc' : 'lc';\n                if (!examPaperLevel) {");
   html = html.replace('<option value="lc" ${mathHelperProgramme===\'lc\'?\'selected\':\'\'}>Leaving Certificate</option><option value="jc" ${mathHelperProgramme===\'jc\'?\'selected\':\'\'}>Junior Cycle</option>',
     '<option value="${window.STUDY_SITE_VARIANT === \'jc\' ? \'jc\' : \'lc\'}" selected>${window.STUDY_SITE_VARIANT === \'jc\' ? \'Junior Cycle\' : \'Leaving Certificate\'}</option>');
+  html = injectLearningEngine(html, process.env.STUDY_LEARNING_ENGINE || 'shadow');
   fs.writeFileSync(path.join(out, 'index.html'), html);
 
   const mobileIndexPath = path.join(out, 'mobile', 'index.html');
