@@ -1,7 +1,8 @@
-const CACHE_NAME = 'simple-study-mobile-v5';
+const CACHE_NAME = 'simple-study-mobile-v6';
 const APP_SHELL = ['./', './index.html', './manifest.json', '../course-spec-feature.js.gz.b64', '../course-spec-feature.css'];
 const FEATURE_JS_B64 = new URL('../course-spec-feature.js.gz.b64', self.registration.scope).toString();
 const FEATURE_CSS = new URL('../course-spec-feature.css', self.registration.scope).toString();
+const PUBLIC_CDN_ORIGINS = new Set(['https://cdn.jsdelivr.net', 'https://sdk.scdn.co']);
 const INJECTED_MARKER = '__SIMPLE_STUDY_CURRICULUM_INJECTED__';
 
 self.addEventListener('install', event => {
@@ -15,6 +16,10 @@ self.addEventListener('activate', event => {
 });
 
 function cacheResponse(request, response) {
+    const cacheControl = response.headers.get('cache-control') || '';
+    if (!response.ok || /(?:^|,)\s*(?:private|no-store)(?=\s|=|,|$)/i.test(cacheControl)) {
+        return Promise.resolve();
+    }
     // Clone synchronously, before any asynchronous cache operation can allow
     // the browser to consume the original response body.
     let copy;
@@ -26,7 +31,7 @@ function cacheResponse(request, response) {
 }
 
 async function curriculumAsset(url) {
-    const cached = await caches.match(url);
+    const cached = await (await caches.open(CACHE_NAME)).match(url);
     if (cached) return cached;
     const response = await fetch(url);
     if (response.ok) void cacheResponse(url, response);
@@ -74,17 +79,21 @@ async function injectCurriculumFeatures(response) {
 // Network-first for app documents; inject curriculum-aware enhancements inside the existing app IIFE.
 self.addEventListener('fetch', event => {
     const req = event.request;
-    if (req.method !== 'GET') return;
+    if (req.method !== 'GET' || req.headers.has('authorization')) return;
+    const origin = new URL(req.url).origin;
+    if (origin !== self.location.origin && (!PUBLIC_CDN_ORIGINS.has(origin) || req.credentials === 'include')) return;
 
+    const cachePromise = caches.open(CACHE_NAME);
     if (req.mode === 'navigate' || req.destination === 'document') {
         event.respondWith((async () => {
             try {
                 const response = await fetch(req);
                 const enhanced = await injectCurriculumFeatures(response.clone());
-                void cacheResponse(req, enhanced);
+                event.waitUntil(cacheResponse(req, enhanced));
                 return enhanced;
             } catch (error) {
-                const cached = await caches.match(req) || await caches.match('./index.html');
+                const cache = await cachePromise;
+                const cached = await cache.match(req) || await cache.match('./index.html');
                 if (!cached) throw error;
                 return injectCurriculumFeatures(cached.clone());
             }
@@ -92,11 +101,11 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    event.respondWith(caches.match(req).then(cached => {
-        const fetchPromise = fetch(req).then(res => {
-            if (res.ok) void cacheResponse(req, res);
-            return res;
-        }).catch(() => cached);
-        return cached || fetchPromise;
-    }));
+    const cachedResponse = cachePromise.then(cache => cache.match(req));
+    const networkResponse = fetch(req).then(response => {
+        event.waitUntil(cacheResponse(req, response));
+        return response;
+    });
+    event.waitUntil(networkResponse.catch(() => {}));
+    event.respondWith(cachedResponse.then(cached => cached || networkResponse));
 });

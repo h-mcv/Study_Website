@@ -28156,7 +28156,7 @@ if (typeof curriculumBuildGuidance === 'function') {
             // Screen". Best-effort only: an unsupported browser or a failed registration just means no
             // offline caching, never a broken app.
             if ('serviceWorker' in navigator) window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(() => {}); });
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
             examArchiveTryRestore().then(() => { if (view === 'exam-papers' && !examPaperOpen) render(); });
 let fcReconcileHeadingClicks=0,fcReconcileHeadingTimer=null;
 document.addEventListener('click',e=>{

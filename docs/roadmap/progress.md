@@ -4,7 +4,7 @@ The [master specification](master-spec.md) governs this programme. The local cop
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 00 | Repository discovery, safety and baseline | IN_PROGRESS |
+| 00 | Repository discovery, safety and baseline | PARTIALLY_VERIFIED |
 | 01 | React, strict TypeScript and Vite foundation | NOT_STARTED |
 | 02 | Typed services, state ownership and data safety | NOT_STARTED |
 | 03 | Incremental migration of every existing feature | NOT_STARTED |
@@ -31,7 +31,7 @@ The [master specification](master-spec.md) governs this programme. The local cop
 
 ## Resume here
 
-Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tracker and the linked matrix. Complete the remaining Phase 00 acceptance checks in the parity baseline before Phase 01. Update the matrix with separate implementation and verification evidence after each checkpoint.
+Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tracker and the linked matrix. Use the local Phase 00 baseline for isolated development. Carry the remaining live and installed-device checks forward to the parity gate. Update the matrix with separate implementation and verification evidence after each checkpoint.
 
 ## Phase 00 implementation and evidence
 
@@ -46,6 +46,12 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - The desktop and mobile cloud loaders now reject unreadable rows and failed requests before replacing browser state, clearing the dirty marker or initiating a write. Valid legacy rows still load. The mobile app now uses a single horizontal swipe handler with vertical-motion filtering.
 - Verified all three builds and 32/32 Node tests in an isolated checkout. The active working tree passed 31/32 with the same existing catalogue failure. Isolated Chromium passed 11/11 cases, including guest review, one-card swipe with reduced motion, vertical gesture rejection, returning to the deck and persistence across reload for both mobile brands.
 
+## Phase 00 service-worker checkpoint
+
+- Added the [local scope, cache and offline baseline](../migration/parity-baseline.md#service-worker-follow-up) for LC and JC. Both workers keep authenticated requests and private responses out of Cache Storage, use separate cache lookups, and register by absolute scope. The root worker leaves mobile URLs to the mobile worker.
+- Added a repeatable static action inventory for both legacy documents and mapped planner, curriculum, AI and tool entry points. Verified 38/38 Node tests in an isolated checkout, all three production-style static builds, and four local Chromium scope/update cases.
+- The local inventories, fixture baseline, dependency order, risk register, route and surface map and rollback branch are documented. This clears the prerequisites for an isolated Phase 01 preview. Vercel dashboard settings, staging accounts, same-origin worker handoff stability and installed-device behaviours remain open for the parity gate. GitHub connector reads worked, and a read-only direct Git check succeeded outside the restricted sandbox.
+
 ## Next dependency-ready work
 
-Add an isolated localhost browser fixture for the current root and mobile service workers. Measure first registration, legacy cache population and offline reload with synthetic flashcards before changing the worker strategy. Record update and fallback behaviour separately from installed real-device verification. Continue the exact-action inventory for planner, course specs, Sparky and legacy tool actions, and gather read-only Vercel project settings. Phase 01 starts with the isolated React/strict TypeScript/Vite application shell and locked toolchain after the baseline exit checks.
+Set up the locked React, strict TypeScript and Vite toolchain and separate preview entry points. Verify that ordinary legacy build output cannot include the new entry points. Keep production configuration and published feature routes on the legacy build until parity is established.

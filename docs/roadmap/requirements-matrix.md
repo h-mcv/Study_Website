@@ -17,6 +17,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-13.44.01 | [Read legacy IDs and retain incomplete decks](master-spec.md#L5687) | 00 | All | VERIFIED | VERIFIED | [Synthetic fixture](../../tests/fixtures/legacy-flashcard-state.json) and `tests/legacy-storage.test.mjs` exercise both inline readers |
 | ARCH-13.44.02 | [Failed cloud read retains the local copy](master-spec.md#L5687) | 00 | All | VERIFIED | VERIFIED | Both inline `loadCloudState` paths and `tests/legacy-storage.test.mjs` verify snapshot, revision and dirty-marker preservation in the tested failure cases |
 | ARCH-08.28.01 | [Mobile guest deck review and swipe](master-spec.md#L1628) | 00 | LC and JC mobile PWA routes | VERIFIED | VERIFIED | `mobile/index.html`, `tests/browser/legacy-baseline.cjs`; Chromium touch emulation with reduced motion, vertical gesture, deck exit and reload. Installed device verification remains open |
+| ARCH-08.29.01 | [Local worker scope, caching and update](master-spec.md#L1648) | 00 | LC and JC web and mobile routes | VERIFIED | VERIFIED | `sw.js`, `mobile/sw.js`, `tests/browser/legacy-pwa.cjs`; four isolated loopback cases with synthetic guest bootstrap. Installed handoff and real device verification remain due |
+| ARCH-11.35.01 | [Exclude authenticated/private traffic from worker caches](master-spec.md#L5437) | 00 | LC and JC web and mobile routes | VERIFIED | VERIFIED | `tests/service-workers.test.mjs` exercises both workers, private/no-store policies, auth header, permitted CDN and scope boundaries |
 
 ## Governing contracts
 

@@ -4,24 +4,7 @@ const path = require('node:path');
 const { chromium } = require(process.env.STUDY_PLAYWRIGHT_MODULE || 'playwright');
 const legacyFlashcards = require('../fixtures/legacy-flashcard-state.json');
 
-const guestClient = `
-  const empty = {
-    select: () => empty, eq: () => empty, in: () => empty, not: () => empty,
-    order: () => empty, limit: () => empty, gte: () => empty, is: () => empty,
-    maybeSingle: async () => ({ data: null, error: null }),
-    then: (...args) => Promise.resolve({ data: [], error: null, count: 0 }).then(...args)
-  };
-  window.supabase = { createClient: () => ({
-    from: () => empty,
-    auth: {
-      onAuthStateChange: callback => {
-        queueMicrotask(() => callback('INITIAL_SESSION', null));
-        return { data: { subscription: { unsubscribe() {} } } };
-      }
-    },
-    rpc: async () => ({ data: null, error: null })
-  }) };
-`;
+const guestClient = require('../fixtures/guest-supabase.cjs');
 
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
