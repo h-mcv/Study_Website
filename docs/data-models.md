@@ -26,6 +26,12 @@ Reconnect starts identity verification and a fresh cloud read. The browser's onl
 
 `study-recovery.ts` compares a verified account's dirty browser copy with its account copy. It distinguishes identical data, changes based on the exact current revision, and divergent copies. JSON object order is ignored and array order remains significant. The recovery panel offers an explicit local download after rechecking the account, reviewed payload and local revision. The source bytes and sync markers stay in browser storage, and the account row remains available separately.
 
+### Older recovery copies
+
+The legacy account-keyed `simple-study-v1:recovery:<account-id>` slot can be inspected and downloaded independently of the active device copy. A verified account can review its slot offline. Export checks the exact stored bytes and current account again after inspection.
+
+`study-history.ts` reads the existing `study_state_history` table through its owner-scoped read policy. It lists ten metadata records per page ordered by ID and requests the payload only after the student chooses a backup. The selected ID, owner and snapshot time are validated, and pending reads are cancelled on account changes. Downloading an older account copy leaves the current account and device data intact.
+
 ### Confirmed guest import
 
 `study-guest-import.ts` copies a reviewed unsigned legacy snapshot to a verified empty account after a separate confirmation in the isolated React panel. The command accepts only the current review and rereads browser storage to verify that the contents and ownership still match. A cache with a cloud revision and no owner is treated as unverified. Confirmation sends an insert-only request through the existing guarded RPC. If another tab creates the row first, the command returns a conflict. Copied decks start private and the account copy omits the guest publication markers. The browser copy stays intact after success, conflict or an unconfirmed response.

@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createStudySession } from '../../../preview/src/data/study-session.ts';
 import { browserStudyConnectivity } from '../../../preview/src/data/study-connectivity.ts';
@@ -11,6 +11,9 @@ import { createReviewCheckpoint } from '../../../preview/src/features/flashcards
 import { createShortAnswerReview } from '../../../preview/src/features/flashcards/short-answer-review.ts';
 import { createStudyRecovery } from '../../../preview/src/data/study-recovery.ts';
 import { StudyRecoveryPanel } from '../../../preview/src/features/account/StudyRecoveryPanel.tsx';
+import { createStudyHistory, type StudyHistoryClient } from '../../../preview/src/data/study-history.ts';
+import { AccountHistoryPanel } from '../../../preview/src/features/account/AccountHistoryPanel.tsx';
+import { DeviceBackupPanel } from '../../../preview/src/features/account/DeviceBackupPanel.tsx';
 
 const user = { id: 'fixture-account' };
 let signOut = () => {};
@@ -90,5 +93,39 @@ export const signOutFixture = () => signOut();
 
 export function mountStudyRecovery(container: HTMLElement) {
   const recovery = createStudyRecovery(session, localStorage);
-  createRoot(container).render(createElement(StudyRecoveryPanel, { recovery, session }));
+  createRoot(container).render(createElement(Fragment, null,
+    createElement(StudyRecoveryPanel, { recovery, session }),
+    createElement(DeviceBackupPanel, { recovery, session })
+  ));
+}
+
+const historyClient: StudyHistoryClient = {
+  from() {
+    return {
+      select(columns) {
+        const parameters = new URLSearchParams({ select: columns });
+        let signal: AbortSignal | undefined;
+        async function read() {
+          const response = await fetch('/fixture-history?' + parameters, { signal: signal ?? null });
+          return response.ok ? { data: await response.json() as unknown, error: null }
+            : { data: null, error: response.status };
+        }
+        const query: ReturnType<ReturnType<StudyHistoryClient['from']>['select']> = {
+          eq(key, value) { parameters.set(key, 'eq.' + value); return query; },
+          lt(key, value) { parameters.set(key, 'lt.' + value); return query; },
+          order(key) { parameters.set('order', key + '.desc'); return query; },
+          limit(count) { parameters.set('limit', String(count)); return query; },
+          abortSignal(value) { signal = value; return query; },
+          then(resolve, reject) { return read().then(resolve, reject); },
+          maybeSingle: read
+        };
+        return query;
+      }
+    };
+  }
+};
+
+export function mountAccountHistory(container: HTMLElement) {
+  const history = createStudyHistory(historyClient, session);
+  createRoot(container).render(createElement(AccountHistoryPanel, { history, session }));
 }

@@ -1,5 +1,5 @@
 import { isRecord, type LegacyStudySnapshot } from './legacy-snapshot.ts';
-import { readLegacyStudyStorage, type LegacyStudyRead } from './legacy-storage.ts';
+import { readLegacyRecoveryStorage, readLegacyStudyStorage, type LegacyStudyRead } from './legacy-storage.ts';
 import { type StudySessionState } from './study-session.ts';
 
 type Difference = { domain: string; kind: 'device-only' | 'account-only' | 'different' };
@@ -7,6 +7,7 @@ type RecoveryReview = {
   status: 'offline' | 'cloud-unavailable' | 'same-data' | 'same-revision' | 'diverged';
   differences: Difference[];
 };
+type DeviceBackup = Readonly<{ deckCount: number | null }>;
 
 /** JSONB responses can reorder object keys. Lists and their ordering are significant. */
 export function sameStudyData(left: unknown, right: unknown): boolean {
@@ -59,6 +60,7 @@ export function createStudyRecovery(
   const reviewed = new WeakMap<RecoveryReview, {
     state: StudySessionState; accountId: string; data: string; revision: string | null
   }>();
+  const savedBackups = new WeakMap<DeviceBackup, { state: StudySessionState; accountId: string; raw: string }>();
   return {
     review() {
       const state = session.getSnapshot();
@@ -81,6 +83,25 @@ export function createStudyRecovery(
         || latest.sync.cloudRevision !== original.revision || JSON.stringify(latest.snapshot) !== original.data
         || original.state !== session.getSnapshot()) return null;
       return original.data;
+    },
+    reviewSavedBackup(): { status: 'ready'; backup: DeviceBackup } | { status: 'absent' | 'invalid' | 'unavailable' } {
+      const state = session.getSnapshot();
+      if (state.status !== 'account' && state.status !== 'account-offline') return { status: 'unavailable' };
+      const result = readLegacyRecoveryStorage(storage, state.accountId);
+      if (state !== session.getSnapshot()) return { status: 'unavailable' };
+      if (result.status !== 'ready') return { status: result.status };
+      const backup = Object.freeze({
+        deckCount: Array.isArray(result.snapshot.flashcardDecks) ? result.snapshot.flashcardDecks.length : null
+      });
+      savedBackups.set(backup, { state, accountId: state.accountId, raw: result.raw });
+      return { status: 'ready', backup };
+    },
+    exportSavedBackup(backup: DeviceBackup): string | null {
+      const reviewed = savedBackups.get(backup);
+      if (!reviewed || reviewed.state !== session.getSnapshot()) return null;
+      const current = readLegacyRecoveryStorage(storage, reviewed.accountId);
+      return current.status === 'ready' && current.raw === reviewed.raw && reviewed.state === session.getSnapshot()
+        ? reviewed.raw : null;
     }
   };
 }

@@ -143,10 +143,16 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 recovered drawings and dirty device exports
 
+- Commit `fe0cb39` added the drawing previews and reviewed device export.
 - The isolated draft and review viewers render supported saved whiteboard vectors, text and verified inline raster images on a Canvas. The backup retains unsupported assets and original IDs. Browser tests check painted pixels, image decoding and the saved review explanation.
 - The dirty recovery panel compares the device and account data against the exact revision and permits a scoped device download after rechecking ownership and content. Identical JSON with a different object key order is treated as the same data. The dirty marker and both copies stay intact.
 - Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts` and 119/119 Node tests in a clean source snapshot.
 
+## Phase 02 device backups and historical account copies
+
+- The isolated recovery panels can inspect and download both the legacy account-keyed device backup and an older cloud snapshot. The cloud list fetches metadata in bounded pages and retrieves the payload only for a selected backup. Identity changes cancel outstanding requests and invalidate download handles. The local export rechecks the exact stored backup bytes.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview`, local PostgreSQL and all three clean legacy builds. The clean source suite passed 123/123 Node tests. The active checkout passed 122/123 with the existing exam-marking catalogue failure. Local PostgreSQL verified account-only history access with the checked-in table policies.
+
 ## Next dependency-ready work
 
-Add read-only access to the existing versioned account history so recovery can use an older copy without replacing the current record. Run the hosted smoke check against an isolated staging project with two disposable accounts when available. Linked guest reconciliation, offline writes and full diagram interaction remain open. Phase 03 remains behind the Phase 02 safety gate.
+Build a selective, revision-guarded deck recovery from reviewed device and history copies, preserving current decks, tombstones, card IDs and privacy. Run the hosted smoke check against an isolated staging project with two disposable accounts when available. Linked guest reconciliation, offline writes and full diagram interaction remain open. Phase 03 remains behind the Phase 02 safety gate.

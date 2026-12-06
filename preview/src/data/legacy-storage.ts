@@ -43,6 +43,20 @@ function timestamp(raw: string | null) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+/** Read the older account-keyed backup independently of the active cache. */
+export function readLegacyRecoveryStorage(storage: Pick<Storage, 'getItem'>, verifiedAccountId: string):
+  | { status: 'absent' | 'invalid' | 'unavailable' }
+  | { status: 'ready'; raw: string; snapshot: LegacyStudySnapshot } {
+  try {
+    const raw = storage.getItem(stateKey + ':recovery:' + verifiedAccountId);
+    if (raw === null) return { status: 'absent' };
+    const snapshot = decodeSnapshot(raw);
+    return snapshot ? { status: 'ready', raw, snapshot } : { status: 'invalid' };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
 /**
  * Read a legacy browser snapshot for the caller's resolved identity.
  * Passing null selects the guest session. A signed-in caller needs a separate

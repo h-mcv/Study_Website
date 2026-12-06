@@ -1,6 +1,7 @@
 import { useId, useState, useSyncExternalStore } from 'react';
 import { type createStudyRecovery } from '../../data/study-recovery.ts';
 import { type createStudySession } from '../../data/study-session.ts';
+import { downloadStudyBackup } from './download-study-backup.ts';
 
 type Props = {
   recovery: ReturnType<typeof createStudyRecovery>;
@@ -36,12 +37,7 @@ export function StudyRecoveryPanel({ recovery, session }: Props) {
       setActive({ state, review: null, invalidated: true });
       return;
     }
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'studylc-device-recovery.json';
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadStudyBackup(data, 'studylc-device-recovery.json');
   }
 
   return (

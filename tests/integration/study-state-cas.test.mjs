@@ -12,7 +12,7 @@ const otherAccount = '22222222-2222-4222-8222-222222222222';
 const newAccount = '33333333-3333-4333-8333-333333333333';
 const stamp = expression => `to_char(${expression} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
-test('existing PostgreSQL policies and RPC protect preference writes, guest imports and review checkpoints', {
+test('existing PostgreSQL policies and RPC protect state writes and account history', {
   skip: !modulePath && 'Set STUDY_PGLITE_MODULE to an installed PGlite entry point'
 }, async () => {
   const { PGlite } = await import(pathToFileURL(modulePath).href);
@@ -41,10 +41,16 @@ test('existing PostgreSQL policies and RPC protect preference writes, guest impo
     await db.exec(await fs.readFile(new URL(
       '../../supabase/rollout/revoke_legacy_state_writes.sql', import.meta.url
     ), 'utf8'));
+    const historySource = await fs.readFile(new URL('../../supabase/migrations/0011_study_state_history.sql', import.meta.url), 'utf8');
+    const cronStart = historySource.indexOf('-- Enables scheduled SQL jobs');
+    assert.ok(cronStart > 0, 'History policies must precede the hosted scheduling extension.');
+    await db.exec(historySource.slice(0, cronStart));
 
     const saved = JSON.parse(await fs.readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8'));
     await db.query('insert into auth.users values ($1), ($2), ($3)', [account, otherAccount, newAccount]);
     await db.query('insert into public.study_state(user_id, state) values ($1, $3::jsonb), ($2, $3::jsonb)',
+      [account, otherAccount, JSON.stringify(saved)]);
+    await db.query('insert into public.study_state_history(user_id,state) values ($1, $3::jsonb), ($2, $3::jsonb)',
       [account, otherAccount, JSON.stringify(saved)]);
 
     await db.exec('set role anon');
@@ -54,6 +60,8 @@ test('existing PostgreSQL policies and RPC protect preference writes, guest impo
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [account]);
     const readable = (await db.query('select user_id from public.study_state')).rows;
     assert.deepEqual(readable, [{ user_id: account }]);
+    assert.deepEqual((await db.query('select user_id from public.study_state_history')).rows, [{ user_id: account }]);
+    await assert.rejects(db.query('delete from public.study_state_history'), /permission denied/);
 
     await assert.rejects(db.query('select public.save_study_state($1, $2::jsonb, null)',
       [otherAccount, JSON.stringify(saved)]), /Invalid account or study data/);

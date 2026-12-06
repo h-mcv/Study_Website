@@ -63,3 +63,26 @@ test('export requires the current owned review and preserves the dirty device by
   assert.equal(recovery.export(review), null);
   assert.equal(recovery.review(), null);
 });
+
+test('the legacy recovery slot stays separate from the active cache and belongs to the verified account', () => {
+  const raw = JSON.stringify({ settings: {}, flashcardDecks: [{ id: 'legacy' }] }, null, 2);
+  const slots = new Map([
+    ['simple-study-v1', JSON.stringify(browser)],
+    ['simple-study-v1:recovery:account-a', raw],
+    ['simple-study-v1:recovery:account-b', '{']
+  ]);
+  let state = { status: 'account-offline', accountId };
+  const recovery = createStudyRecovery({ getSnapshot: () => state }, { getItem: key => slots.get(key) ?? null });
+  const result = recovery.reviewSavedBackup();
+  assert.equal(result.status, 'ready');
+  assert.equal(result.backup.deckCount, 1);
+  assert.equal(recovery.exportSavedBackup(result.backup), raw);
+  slots.set('simple-study-v1:recovery:account-a', raw + ' ');
+  assert.equal(recovery.exportSavedBackup(result.backup), null);
+  state = { status: 'account-offline', accountId: 'account-b' };
+  assert.deepEqual(recovery.reviewSavedBackup(), { status: 'invalid' });
+  assert.equal(recovery.exportSavedBackup(result.backup), null);
+  state = { status: 'guest' };
+  assert.deepEqual(recovery.reviewSavedBackup(), { status: 'unavailable' });
+  assert.equal(slots.get('simple-study-v1'), JSON.stringify(browser));
+});

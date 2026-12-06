@@ -486,6 +486,7 @@ async function checkDirtyRecovery(browser) {
       } });
     });
     const raw = JSON.stringify({ settings: { theme: 'dark' }, flashcardDecks: [{ id: 'offline-work' }] });
+    const archived = JSON.stringify({ settings: { theme: 'light' }, notes: ['Previously saved on this device'] }, null, 2);
     await page.evaluate(async payload => {
       localStorage.setItem('simple-study-v1', payload);
       localStorage.setItem('simple-study-v1:userId', 'fixture-account');
@@ -512,8 +513,64 @@ async function checkDirtyRecovery(browser) {
     assert.equal(download.suggestedFilename(), 'studylc-device-recovery.json');
     assert.equal(await readFile(await download.path(), 'utf8'), newer);
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1:dirty')), '1');
+    await page.evaluate(payload => {
+      localStorage.setItem('simple-study-v1:recovery:fixture-account', payload);
+      localStorage.setItem('simple-study-v1:recovery:someone-else', '{"settings":{},"notes":["Other account"]}');
+    }, archived);
+    await page.getByRole('button', { name: 'Find saved device backup' }).click();
+    const archivedEvent = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download saved device backup' }).click();
+    assert.equal(await readFile(await (await archivedEvent).path(), 'utf8'), archived);
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByRole('heading', { name: 'Unsynced study work' }).waitFor({ state: 'detached' });
+    assert.equal(await page.getByRole('heading', { name: 'Saved device backup' }).count(), 0);
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkAccountHistory(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    const snapshot = { settings: {}, flashcardDecks: [{ id: 'legacy-archive-deck', topic: 'Older flashcards' }] };
+    const metadata = { id: 8, user_id: 'fixture-account', snapshotted_at: '2025-01-03T03:00:00Z' };
+    let fetchedBackups = 0;
+    await page.route('https://drafts.example.test/fixture-state**', route =>
+      route.fulfill({ contentType: 'application/json', body: 'null' }));
+    await page.route('https://drafts.example.test/fixture-history**', route => {
+      const request = route.request();
+      const parameters = new URL(request.url()).searchParams;
+      assert.equal(request.method(), 'GET');
+      assert.equal(parameters.get('user_id'), 'eq.fixture-account');
+      if (parameters.has('id')) {
+        assert.equal(parameters.get('id'), 'eq.8');
+        assert.equal(parameters.get('select'), 'id, user_id, snapshotted_at, state');
+        fetchedBackups++;
+        return route.fulfill({ json: { ...metadata, state: snapshot } });
+      }
+      assert.equal(parameters.get('select'), 'id, user_id, snapshotted_at');
+      assert.equal(parameters.get('limit'), '11');
+      return route.fulfill({ json: [metadata] });
+    });
+    await page.evaluate(async () => {
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountAccountHistory(container);
+    });
+    await page.getByRole('button', { name: 'Find older account copies' }).click();
+    const backup = page.getByRole('button', { name: /View backup from/ });
+    await backup.waitFor();
+    assert.equal(fetchedBackups, 0);
+    await backup.click();
+    await page.getByText('Flashcard decks in this copy: 1').waitFor();
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download account backup' }).click();
+    const download = await event;
+    assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')), snapshot);
+    assert.equal(fetchedBackups, 1);
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), null);
+    await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
+    await page.getByRole('heading', { name: 'Older account backups' }).waitFor({ state: 'detached' });
   } finally {
     await page.close();
   }
@@ -609,6 +666,8 @@ try {
   console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
+  await checkAccountHistory(browser);
+  console.log('Verified metadata-only account history listing, selected download and sign-out isolation in Chromium.');
 } finally {
   await browser.close();
 }
