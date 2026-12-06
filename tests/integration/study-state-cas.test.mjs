@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { createStudySettingsWriter } from '../../preview/src/data/study-settings-writer.ts';
 import { createStudyGuestImport } from '../../preview/src/data/study-guest-import.ts';
+import { createReviewCheckpoint } from '../../preview/src/features/flashcards/review-checkpoint.ts';
 
 const modulePath = process.env.STUDY_PGLITE_MODULE;
 const account = '11111111-1111-4111-8111-111111111111';
@@ -11,7 +12,7 @@ const otherAccount = '22222222-2222-4222-8222-222222222222';
 const newAccount = '33333333-3333-4333-8333-333333333333';
 const stamp = expression => `to_char(${expression} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
-test('existing PostgreSQL policies and RPC protect preference writes and insert-only guest imports', {
+test('existing PostgreSQL policies and RPC protect preference writes, guest imports and review checkpoints', {
   skip: !modulePath && 'Set STUDY_PGLITE_MODULE to an installed PGlite entry point'
 }, async () => {
   const { PGlite } = await import(pathToFileURL(modulePath).href);
@@ -58,9 +59,9 @@ test('existing PostgreSQL policies and RPC protect preference writes and insert-
       [otherAccount, JSON.stringify(saved)]), /Invalid account or study data/);
     await assert.rejects(db.query('update public.study_state set state = state'), /permission denied/);
 
-    async function readCloud() {
+    async function readCloud(id = account) {
       const row = (await db.query(`select user_id, state, ${stamp('updated_at')} as revision
-        from public.study_state where user_id = $1`, [account])).rows[0];
+        from public.study_state where user_id = $1`, [id])).rows[0];
       return { status: 'ready', ownerId: row.user_id, revision: row.revision, snapshot: row.state };
     }
     let dropReceipt = false;
@@ -93,7 +94,8 @@ test('existing PostgreSQL policies and RPC protect preference writes and insert-
     assert.deepEqual(await writer(await readCloud()).setSidebarMode('collapsed'), { status: 'unchanged' });
 
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [newAccount]);
-    const guestPayload = { ...saved, fixtureGuestField: 'keep' };
+    const guestState = JSON.parse(await fs.readFile(new URL('../fixtures/legacy-review-state.json', import.meta.url), 'utf8'));
+    const guestPayload = { ...guestState, fixtureGuestField: 'keep' };
     const review = { snapshot: guestPayload, payload: JSON.stringify(guestPayload) };
     const importSource = { getItem: key => key === 'simple-study-v1' ? review.payload : null };
     const firstSession = {
@@ -111,6 +113,25 @@ test('existing PostgreSQL policies and RPC protect preference writes and insert-
     assert.equal((await firstImport.confirm(review)).status, 'saved');
     assert.deepEqual(await competingImport.confirm(nextReview), { status: 'conflict' });
     assert.deepEqual((await db.query('select state from public.study_state')).rows, [{ state: guestPayload }]);
+
+    const reviewWriter = cloud => createReviewCheckpoint(client, { getSnapshot: () => ({
+      status: 'account', accountId: newAccount, cloud, local: { status: 'absent' }, guestReview: null
+    }) }, storage);
+    const reviewWinner = reviewWriter(await readCloud(newAccount));
+    const reviewPeer = reviewWriter(await readCloud(newAccount));
+    const winner = reviewWinner.prepare('legacy-session').checkpoint;
+    const peer = reviewPeer.prepare('legacy-session').checkpoint;
+    const grade = { score: 0.9, missing: [], feedback: 'Correct' };
+    dropReceipt = true;
+    assert.deepEqual(await reviewWinner.save(winner, grade), { status: 'unconfirmed' });
+    assert.deepEqual(await reviewWinner.save(winner, grade), { status: 'blocked', reason: 'reload' });
+    dropReceipt = false;
+    assert.deepEqual(await reviewPeer.save(peer, { ...grade, score: 0.1 }), { status: 'conflict' });
+    const finalReview = await readCloud(newAccount);
+    assert.equal(finalReview.snapshot.flashcardLearning.reviewHistory.at(-1).id, winner.entryId);
+    assert.equal(finalReview.snapshot.flashcardLearning.savedSessions[0].currentResult.score, 0.9);
+    assert.deepEqual(finalReview.snapshot.flashcardLearning.savedSessions[1], guestPayload.flashcardLearning.savedSessions[1]);
+    assert.deepEqual(reviewWriter(finalReview).prepare('legacy-session'), { status: 'blocked', reason: 'cursor' });
 
     await db.exec('reset role');
     const otherRow = (await db.query('select state from public.study_state where user_id = $1', [otherAccount])).rows[0];

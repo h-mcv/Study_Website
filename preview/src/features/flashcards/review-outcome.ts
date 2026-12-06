@@ -1,7 +1,7 @@
 import { passingReviewScore, scheduleFlashcardReview, type ReviewSchedule, type ReviewAttempt } from './review-scheduling.ts';
 
 type QuestionSource = Readonly<{ deckId: string; cardId: string }>;
-type ReviewQuestion = ReviewSchedule & {
+export type ReviewQuestion = ReviewSchedule & {
   id: string;
   type?: string;
   dimension?: string;

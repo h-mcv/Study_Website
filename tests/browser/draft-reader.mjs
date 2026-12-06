@@ -275,6 +275,61 @@ async function checkSavedReview(browser) {
   }
 }
 
+async function checkReviewWithMarking(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    const snapshot = JSON.parse(await readFile(new URL('../fixtures/legacy-review-state.json', import.meta.url), 'utf8'));
+    snapshot.flashcardDecks[0].aiQuiz.questions[1].answer = 'Four';
+    const startingRevision = '2025-01-03T00:00:00.123400Z';
+    let remote = { state: snapshot, user_id: 'fixture-account', updated_at: startingRevision };
+    let writes = 0;
+    await page.route('https://drafts.example.test/fixture-state**', route => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: remote });
+      writes++;
+      const { name, input } = route.request().postDataJSON();
+      assert.equal(name, 'save_study_state');
+      assert.equal(input.p_expected_updated_at, startingRevision);
+      assert.equal(input.p_user_id, 'fixture-account');
+      remote = { ...remote, state: input.p_state, updated_at: '2025-01-03T00:00:00.123401Z' };
+      return route.fulfill({ json: { data: remote.updated_at, error: null } });
+    });
+    let marks = 0;
+    await page.route('https://drafts.example.test/fixture-ai-chat', route => {
+      const { contents } = route.request().postDataJSON();
+      assert.equal(JSON.parse(contents[0].parts[0].text).studentAnswer, 'The answer is four.');
+      const text = marks++ === 0 ? '{"score":"90"}' : JSON.stringify({ score: 0.96, feedback: 'Correct', missing: [] });
+      return route.fulfill({ json: { candidates: [{ content: { parts: [{ text }] } }] } });
+    });
+    await page.evaluate(async () => {
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountReviewWithMarking(container);
+    });
+    const open = page.getByRole('button', { name: 'Open Arithmetic practice' });
+    const mark = page.getByRole('button', { name: 'Mark saved answer' });
+    const save = page.getByRole('button', { name: 'Save review result' });
+    await open.click();
+    await mark.click();
+    await page.getByRole('status').filter({ hasText: /A usable mark is unavailable/ }).waitFor();
+    assert.equal(await save.count(), 0);
+    assert.equal(writes, 0);
+    await mark.click();
+    await page.getByText('Practice score 96%').waitFor();
+    assert.equal(writes, 0);
+    await save.click();
+    await page.getByRole('status').filter({ hasText: 'Review saved.' }).waitFor();
+    assert.equal(writes, 1);
+    assert.equal(remote.state.flashcardLearning.reviewHistory.at(-1).questionId, 'question-current');
+    await page.getByRole('button', { name: 'Refresh account copy' }).click();
+    await open.click();
+    await page.getByText('This question already has a saved result.').waitFor();
+    assert.equal(await mark.count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), null);
+  } finally {
+    await page.close();
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -359,6 +414,8 @@ try {
   console.log('Verified explicit guest review, cancellation and insert-only confirmation in Chromium.');
   await checkSavedReview(browser);
   console.log('Verified saved review rehydration, answer placement and sign-out isolation in Chromium.');
+  await checkReviewWithMarking(browser);
+  console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
 } finally {
   await browser.close();
 }

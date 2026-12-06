@@ -107,10 +107,17 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 saved study session recovery
 
+- Commit `c579dc4` added the typed reader, React recovery view and review outcome extraction.
 - The typed reader resolves saved sessions and question banks from a single legacy snapshot. It preserves original session and review IDs, the queue and retry queue, question position, answer and raw history. Missing, damaged or ambiguous references keep the record available for recovery. The React fixture restores short answers beside their original question, displays unlinked answers separately and keeps the device and verified account copies distinct.
 - The typed outcome transition applies an already graded response to the legacy question, session and review-history records. It preserves the original references and answer and matches the live desktop and mobile transitions for the tested responses. The regression also verifies the 2,500-entry retention limit and keeps unrelated retained records intact.
 - Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, `npm run test:preview` and all 96 Node tests in a clean source snapshot. The active checkout passed 95/96 with the existing exam-marking catalogue failure. Chromium verified device and account answers, unlinked answer recovery, sign-out and unchanged dirty local storage.
 
+## Phase 02 review checkpoint and validated marking
+
+- The isolated checkpoint saves one already graded response against a verified account, exact stored cursor and cloud revision. It updates the original question, saved session and history while preserving unrelated state. A dirty local copy blocks dispatch. Competing writes and ambiguous receipts require an explicit refresh.
+- The React fixture marks a saved account short answer or definition through the typed edge transport and offers a separate confirmation to save the resulting review. The transport validates bounded JSON and discards results after an identity change. Chromium used simulated AI and state endpoints. Local PostgreSQL verified a competing review and the loss of a receipt after the winning transaction committed.
+- Verified `npm run typecheck`, `npm run lint`, `npm run test:drafts`, the local PostgreSQL integration test and all 104 Node tests in a clean source snapshot.
+
 ## Next dependency-ready work
 
-Build an isolated review checkpoint command that validates the saved cursor and a revision before accepting a graded response. Verify that retries, account changes and competing checkpoints preserve the newer state. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Existing-account guest reconciliation and broader offline sync and draft recovery remain open. Phase 03 remains behind the Phase 02 safety gate.
+Extend typed draft recovery to preserve saved media and structured card payloads through a scoped recovery view. Exercise real SDK identity propagation and the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Existing-account guest reconciliation, broader offline sync and full structured review remain open. Phase 03 remains behind the Phase 02 safety gate.

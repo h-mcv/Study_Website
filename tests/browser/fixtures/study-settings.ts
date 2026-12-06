@@ -6,6 +6,9 @@ import { createStudyGuestImport } from '../../../preview/src/data/study-guest-im
 import { createStudySettingsWriter } from '../../../preview/src/data/study-settings-writer.ts';
 import { GuestImportPanel } from '../../../preview/src/features/account/GuestImportPanel.tsx';
 import { SavedReviewSessions } from '../../../preview/src/features/flashcards/SavedReviewSessions.tsx';
+import { createStudyAiJson } from '../../../preview/src/data/study-ai-json.ts';
+import { createReviewCheckpoint } from '../../../preview/src/features/flashcards/review-checkpoint.ts';
+import { createShortAnswerReview } from '../../../preview/src/features/flashcards/short-answer-review.ts';
 
 const user = { id: 'fixture-account' };
 let signOut = () => {};
@@ -64,6 +67,21 @@ export function mountGuestImport(container: HTMLElement) {
 
 export function mountSavedReview(container: HTMLElement) {
   createRoot(container).render(createElement(SavedReviewSessions, { session }));
+}
+
+export function mountReviewWithMarking(container: HTMLElement) {
+  const checkpoint = createReviewCheckpoint(client, session, localStorage);
+  const request = createStudyAiJson({
+    async invoke(name, { body }) {
+      const response = await fetch('/fixture-' + name, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (!response.ok) return { data: null, error: { status: response.status } };
+      return { data: await response.json(), error: null };
+    }
+  }, session);
+  const reviewActions = { checkpoint, grade: createShortAnswerReview(request, checkpoint), refresh: session.refreshAccount };
+  createRoot(container).render(createElement(SavedReviewSessions, { session, reviewActions }));
 }
 
 export const signOutFixture = () => signOut();

@@ -1,6 +1,6 @@
-import { readLegacyStudyStorage } from './legacy-storage.ts';
 import { type StudySessionState } from './study-session.ts';
 import { writeStudySnapshot, type StudyStateWriteClient, type StudyStateWriteReceipt } from './study-state-write.ts';
+import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 
 type SidebarMode = 'hover' | 'expanded' | 'collapsed';
 
@@ -35,11 +35,7 @@ export function createStudySettingsWriter(
       }
       if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
 
-      const local = readLegacyStudyStorage(storage, accountId);
-      const cleanMatchingCache = local.status === 'ready' && local.sync.dirty === false
-        && local.sync.cloudRevision === cloud.revision
-        && local.sync.updatedAt !== null && local.sync.updatedAt <= Date.parse(cloud.revision);
-      if (local.status !== 'absent' && !cleanMatchingCache) return { status: 'blocked', reason: 'local' };
+      if (!hasCompatibleLocalBaseline(storage, accountId, cloud.revision)) return { status: 'blocked', reason: 'local' };
 
       if (cloud.snapshot.settings.sidebarMode === mode) return { status: 'unchanged' };
       const state = structuredClone({
