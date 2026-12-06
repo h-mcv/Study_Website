@@ -23,7 +23,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-05.10.01 | [Isolated web and mobile preview entry points](master-spec.md#L1151) | 01 | LC and JC web and mobile, hub web | VERIFIED | VERIFIED | [ADR 0002](../adr/0002-isolated-vite-preview.md), `preview/`, `tests/browser/preview.mjs`; legacy builds exclude preview |
 | ARCH-15.58.02 | [Separate Vercel preview setup](master-spec.md#L5955) | 01 | Preview only | VERIFIED | PARTIALLY_VERIFIED | `vercel.preview.json` and [deployment guide](../deployment.md); local built-artifact serving passed. Remote deployment pending |
 | ARCH-05.12.01 | [Typed browser read compatibility](master-spec.md#L1188) | 02 | Browser storage across LC and JC surfaces | VERIFIED | VERIFIED | `preview/src/data/legacy-storage.ts`, `tests/typed-legacy-storage.test.mjs`; synthetic compatibility, identity and observed-race tests. Runtime integration pending |
-| ARCH-05.12.02 | [Typed legacy cloud read contract](master-spec.md#L1188) | 02 | Signed-in LC and JC surfaces | VERIFIED | VERIFIED | `preview/src/data/legacy-cloud-state.ts`, `tests/typed-legacy-cloud-state.test.mjs`; exact revisions, wrong-account refusal, failed load and cancellation. Supabase transport pending |
+| ARCH-05.12.02 | [Typed legacy cloud read contract](master-spec.md#L1188) | 02 | Signed-in LC and JC surfaces | VERIFIED | VERIFIED | `preview/src/data/legacy-cloud-state.ts`, `tests/typed-legacy-cloud-state.test.mjs`; exact revisions, wrong-account refusal, failed load and cancellation. Standalone Supabase transport verified in ARCH-05.12.03. Staging and auth wiring pending |
+| ARCH-05.12.03 | [Owner-filtered and cancellable Supabase read](master-spec.md#L1188) | 02 | Signed-in LC and JC surfaces | VERIFIED | VERIFIED | `preview/src/data/supabase-study-reader.ts`, `tests/supabase-study-reader.test.mjs`; injected SDK fixture, no live or staging auth wiring |
 
 ## Governing contracts
 

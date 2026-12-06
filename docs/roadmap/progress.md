@@ -64,6 +64,11 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - Added strict TypeScript adapters for existing browser snapshots and legacy cloud rows. They preserve unknown fields and incomplete decks, distinguish unavailable, invalid and absent data, withhold snapshots across account boundaries, and reject results after the caller cancels a stale cloud read.
 - Verified nine adapter tests, type checking and linting. The complete isolated Node suite passed 47/47. The active checkout passed 46/47 with the same pre-existing catalogue failure. The [data model notes](../data-models.md#phase-02-read-only-compatibility-boundary) describe the separate-key storage limitation and future transport contract. Runtime wiring is still pending. The legacy app continues to own writes.
 
+## Phase 02 scoped Supabase read transport
+
+- Read-adapter checkpoint `5790658` provides the legacy local and cloud readers. The Supabase transport now reuses the existing client shape, selects the three legacy fields, applies account filtering and cancels superseded reads. Tests cover query scope, late replies across an account change, and sign-out cancellation.
+- The complete isolated Node suite passed 50/50 and type checking and linting passed. The active checkout passed 49/50 with the existing catalogue failure. Tests use an injected Supabase client fixture. The app has not transferred auth or write ownership.
+
 ## Next dependency-ready work
 
-Add an isolated Supabase read transport selecting the verified legacy row fields with owner filtering and cancellation. Exercise it with a staging or synthetic provider before moving any write ownership. Extend fixture coverage for draft/session recovery and compare reader behaviour with the current app before using it in a migrated route.
+Wire the transport behind a verified, isolated auth session boundary. Test session restoration, account switching and explicit guest import with synthetic or staging accounts. Extend legacy draft and review-session recovery fixtures before taking any data write ownership. Phase 03 remains behind the Phase 02 safety gate.

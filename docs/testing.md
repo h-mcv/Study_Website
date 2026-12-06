@@ -16,3 +16,5 @@ Use `node --test tests/service-workers.test.mjs` for worker request/response exc
 For the React preview, run `npm ci`, `npm run typecheck`, `npm run lint`, `npx playwright install chromium` and `npm run test:preview`. The latter builds all variants independently under a temporary path and serves them through Vite. It checks brand, scope, theme, back/refresh, noindex HTML, old routes returning 404 within the isolated preview, no external requests and no writes to local storage. For an existing Chromium installation set `STUDY_CHROME_BIN` to its executable. The GitHub Actions workflow runs the preview and legacy build checks as separate jobs.
 
 Phase 02 adds `node --test tests/typed-legacy*.test.mjs` to exercise the strict TypeScript read adapters with synthetic browser and cloud ports. It covers the existing incomplete-deck fixture, identity mismatches, guest import confirmation, unavailable or invalid data, observed storage races and cancelled account reads.
+
+Use `node --test tests/supabase-study-reader.test.mjs` to verify the Supabase transport query, account filtering and cancellation using an injected SDK fixture. No production requests are made.
