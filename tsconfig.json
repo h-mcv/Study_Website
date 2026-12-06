@@ -26,6 +26,7 @@
   },
   "include": [
     "preview/src",
+    "tests/browser/fixtures",
     "vite.config.ts"
   ]
 }

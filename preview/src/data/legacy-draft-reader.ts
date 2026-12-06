@@ -1,7 +1,7 @@
 import { isRecord } from './legacy-snapshot.ts';
 
 type Scope = { accountId: string } | { reviewUnowned: true };
-type LegacyDraft = {
+export type LegacyDraft = {
   id: string;
   savedAt: number;
   snapshot: Readonly<Record<string, unknown>>;

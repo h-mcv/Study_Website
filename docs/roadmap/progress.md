@@ -83,9 +83,14 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 
 ## Phase 02 typed legacy draft recovery
 
-- Added a read-only repository for existing IndexedDB and localStorage draft backups. It isolates tagged account reads from explicit unowned recovery, uses the newest duplicate without discarding either copy, marks corrupt or unavailable sources, and supports cancellation. An absent database is left absent.
+- Commit `dad7cc8` added a read-only repository for existing IndexedDB and localStorage draft backups. It isolates tagged account reads from explicit unowned recovery, uses the newest duplicate without discarding either copy, marks corrupt or unavailable sources, and supports cancellation. An absent database is left absent.
 - Type checking, linting and the new Chromium fixture passed. The fixture uses actual IndexedDB and localStorage and verifies data retention, missing-database behaviour, correct account filtering, and cancellation. The preview CI job now includes the browser fixture. The repository is ready for integration with the isolated auth scope and eventual editor.
+
+## Phase 02 isolated draft editor rehydration
+
+- The React fixture connects the typed reader to the verified study session. It restores manual term drafts in an editable view, preserves stable IDs and unknown fields, and clears the view and pending reads on identity changes. Unowned review requires a separate action. Other formats remain available in the legacy editor, which owns draft writes.
+- `npm run test:drafts` passed both Chromium fixtures using synthetic data, including account switching, sign-out and unchanged backup contents. `npm run typecheck`, `npm run lint` and all 77 Node tests passed in an isolated source snapshot.
 
 ## Next dependency-ready work
 
-Compose the typed draft reader with the isolated auth session and add a real migrated editor-rehydration fixture. Exercise the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Guest import, offline identity and remaining cross-tab and recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.
+Verify cross-tab identity and write conflicts in an isolated browser. Exercise the auth and read/write adapters in isolated Supabase staging before transferring live write ownership. Guest import, offline identity and remaining recovery checks are still due. Phase 03 remains behind the Phase 02 safety gate.
