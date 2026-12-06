@@ -156,8 +156,76 @@ async function checkConcurrentSettings(browser) {
     assert.deepEqual(blocked, { status: 'blocked', reason: 'local' });
     assert.equal(attempts.length, 2);
     assert.equal(await second.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
+
+    await context.setOffline(true);
+    await second.waitForFunction(async () => (await import('/fixture.js')).snapshot().status === 'account-offline');
+    const offline = await second.evaluate(async () => (await import('/fixture.js')).snapshot());
+    assert.equal(offline.local.sync.dirty, true);
+    assert.equal(Object.hasOwn(offline, 'cloud'), false);
+    assert.deepEqual(await second.evaluate(async () => (await import('/fixture.js')).save('collapsed')),
+      { status: 'blocked', reason: 'session' });
+    await context.setOffline(false);
+    await second.waitForFunction(async () => (await import('/fixture.js')).snapshot().status === 'account');
+    const reconnected = await second.evaluate(async () => (await import('/fixture.js')).snapshot());
+    assert.equal(reconnected.cloud.revision, saved);
+    assert.equal(reconnected.local.sync.dirty, true);
+    assert.equal(await second.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
+    assert.equal(attempts.length, 2);
   } finally {
     await context.close();
+  }
+}
+
+async function checkGuestImport(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    const raw = await readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8');
+    let remote = null;
+    let submissions = 0;
+    await page.route('https://drafts.example.test/fixture-state**', route => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(remote) });
+      }
+      submissions++;
+      const { name, input } = route.request().postDataJSON();
+      assert.equal(name, 'save_study_state');
+      assert.equal(input.p_user_id, 'fixture-account');
+      assert.equal(input.p_expected_updated_at, null);
+      assert.equal(remote, null);
+      remote = { user_id: input.p_user_id, updated_at: '2025-01-03T00:00:00Z', state: input.p_state };
+      return route.fulfill({ json: { data: remote.updated_at, error: null } });
+    });
+    await page.evaluate(async payload => {
+      localStorage.setItem('simple-study-v1', payload);
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountGuestImport(container);
+    }, raw);
+    const review = page.getByRole('button', { name: 'Review guest work' });
+    const confirm = page.getByRole('button', { name: 'Copy guest work to this account' });
+    await review.click();
+    await confirm.waitFor();
+    assert.equal(submissions, 0);
+    await page.getByText('View the browser copy').click();
+    await page.getByText(/Fixture Arithmetic/).waitFor();
+    await page.getByRole('button', { name: 'Cancel review' }).click();
+    await confirm.waitFor({ state: 'detached' });
+    assert.equal(submissions, 0);
+
+    await review.click();
+    await confirm.click();
+    await page.getByRole('status').filter({ hasText: 'Guest work copied.' }).waitFor();
+    assert.equal(submissions, 1);
+    assert.deepEqual(remote.state, JSON.parse(raw));
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1:userId')), null);
+    await page.getByRole('button', { name: 'Refresh account' }).click();
+    await page.getByText(/This account already has saved work/).waitFor();
+    await review.click();
+    assert.equal(await confirm.count(), 0);
+    assert.equal(submissions, 1);
+  } finally {
+    await page.close();
   }
 }
 
@@ -240,7 +308,9 @@ try {
   await checkEditor(browser);
   console.log('Verified React editor restoration, cross-tab account switching and explicit unowned recovery in Chromium.');
   await checkConcurrentSettings(browser);
-  console.log('Verified stale preference conflicts and new local work across two Chromium tabs.');
+  console.log('Verified stale preference conflicts, offline reads and reconnect across two Chromium tabs.');
+  await checkGuestImport(browser);
+  console.log('Verified explicit guest review, cancellation and insert-only confirmation in Chromium.');
 } finally {
   await browser.close();
 }

@@ -1,21 +1,13 @@
 import { readLegacyStudyStorage } from './legacy-storage.ts';
-import { type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { type StudySessionState } from './study-session.ts';
+import { writeStudySnapshot, type StudyStateWriteClient, type StudyStateWriteReceipt } from './study-state-write.ts';
 
 type SidebarMode = 'hover' | 'expanded' | 'collapsed';
 
-interface StudySettingsWriteClient {
-  rpc(name: 'save_study_state', input: {
-    p_user_id: string;
-    p_state: LegacyStudySnapshot;
-    p_expected_updated_at: string;
-  }): PromiseLike<{ data: unknown; error: unknown }>;
-}
-
 type StudySettingsWriteResult =
   | { status: 'blocked'; reason: 'session' | 'cloud' | 'local' | 'reload' }
-  | { status: 'invalid-setting' | 'unchanged' | 'conflict' | 'unconfirmed' | 'superseded' }
-  | { status: 'saved'; revision: string };
+  | { status: 'invalid-setting' | 'unchanged' }
+  | StudyStateWriteReceipt;
 
 /**
  * An isolated writer for one existing setting. The verified session supplies
@@ -23,7 +15,7 @@ type StudySettingsWriteResult =
  * A new attempt after dispatch requires an explicit refresh and review.
  */
 export function createStudySettingsWriter(
-  client: StudySettingsWriteClient,
+  client: StudyStateWriteClient,
   session: { getSnapshot(): StudySessionState },
   storage: Pick<Storage, 'getItem'>
 ) {
@@ -58,26 +50,8 @@ export function createStudySettingsWriter(
         const current = session.getSnapshot();
         return current.status === 'account' && current.accountId === accountId && current.cloud === cloud;
       };
-      if (!isCurrent()) return { status: 'superseded' };
-
       submitted.add(cloud);
-      let result: Awaited<ReturnType<StudySettingsWriteClient['rpc']>>;
-      try {
-        result = await client.rpc('save_study_state', {
-          p_user_id: accountId, p_state: state, p_expected_updated_at: cloud.revision
-        });
-      } catch {
-        return { status: isCurrent() ? 'unconfirmed' : 'superseded' };
-      }
-      if (!isCurrent()) return { status: 'superseded' };
-      if (result.error != null) return { status: 'unconfirmed' };
-      if (result.data === null) return { status: 'conflict' };
-
-      const revision = result.data;
-      if (typeof revision !== 'string' || revision === cloud.revision || !Number.isFinite(Date.parse(revision))) {
-        return { status: 'unconfirmed' };
-      }
-      return { status: 'saved', revision };
+      return writeStudySnapshot(client, accountId, state, cloud.revision, isCurrent);
     }
   };
 }

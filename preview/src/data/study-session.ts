@@ -1,6 +1,7 @@
 import { readLegacyStudyStorage, type LegacyStudyRead } from './legacy-storage.ts';
 import { type LegacyCloudStudyRead } from './legacy-cloud-state.ts';
 import { type LegacyStudySnapshot } from './legacy-snapshot.ts';
+import { type StudyConnectivity } from './study-connectivity.ts';
 import { createSupabaseStudyReads, type StudyStateReadClient } from './supabase-study-reader.ts';
 
 type User = { id: string };
@@ -14,16 +15,22 @@ interface StudySessionAuth {
   };
 }
 
+export type GuestStudyReview = Readonly<{
+  snapshot: LegacyStudySnapshot;
+  payload: string;
+}>;
+
 export type StudySessionState =
-  | { status: 'restoring' | 'auth-unavailable' | 'password-recovery' | 'closed' }
+  | { status: 'restoring' | 'offline' | 'auth-unavailable' | 'password-recovery' | 'closed' }
   | { status: 'guest'; local: LegacyStudyRead }
   | { status: 'account-loading' }
+  | { status: 'account-offline'; accountId: string; local: LegacyStudyRead }
   | {
     status: 'account';
     accountId: string;
     local: LegacyStudyRead;
     cloud: Exclude<LegacyCloudStudyRead, { status: 'cancelled' }>;
-    guestReview: LegacyStudySnapshot | null;
+    guestReview: GuestStudyReview | null;
   };
 
 /**
@@ -32,11 +39,13 @@ export type StudySessionState =
  */
 export function createStudySession(
   client: StudyStateReadClient & { auth: StudySessionAuth },
-  storage: Pick<Storage, 'getItem'>
+  storage: Pick<Storage, 'getItem'>,
+  connectivity?: StudyConnectivity
 ) {
   const reads = createSupabaseStudyReads(client);
   const listeners = new Set<() => void>();
-  let snapshot: StudySessionState = { status: 'restoring' };
+  let online = connectivity?.isOnline() ?? true;
+  let snapshot: StudySessionState = { status: online ? 'restoring' : 'offline' };
   let generation = 0;
   let candidate: string | null = null;
   let recoveryAccount: string | null = null;
@@ -83,7 +92,7 @@ export function createStudySession(
   }
 
   function showAccount(accountId: string, refresh = false) {
-    if ((!refresh && accountId === candidate) || accountId === recoveryAccount) return;
+    if (!online || (!refresh && accountId === candidate) || accountId === recoveryAccount) return;
     invalidate();
     recoveryAccount = null;
     candidate = accountId;
@@ -103,18 +112,23 @@ export function createStudySession(
     const accountId = session?.user?.id;
     if (typeof accountId !== 'string' || !accountId) {
       invalidate();
-      publish({ status: 'auth-unavailable' });
+      if (recoveryAccount === null) publish({ status: online ? 'auth-unavailable' : 'offline' });
     } else if (event === 'PASSWORD_RECOVERY') {
       invalidate();
       recoveryAccount = accountId;
       publish({ status: 'password-recovery' });
-    } else {
+    } else if (online) {
       showAccount(accountId);
+    } else if (accountId !== recoveryAccount
+      && (snapshot.status !== 'account-offline' || snapshot.accountId !== accountId)) {
+      invalidate();
+      recoveryAccount = null;
+      publish({ status: 'offline' });
     }
   });
 
-  async function restore() {
-    if (generation !== 0) return;
+  async function restore(request: number) {
+    if (request !== generation) return;
     let session: Session | null | undefined;
     try {
       const result = await client.auth.getSession();
@@ -122,13 +136,39 @@ export function createStudySession(
     } catch {
       // A failed restore is distinct from a confirmed absence of a session.
     }
-    if (generation !== 0) return;
+    if (request !== generation) return;
     if (session === null) showGuest();
     else if (typeof session?.user?.id === 'string' && session.user.id) showAccount(session.user.id);
     else publish({ status: 'auth-unavailable' });
   }
 
-  void restore();
+  function restartRestore() {
+    invalidate();
+    const request = generation;
+    publish({ status: 'restoring' });
+    void restore(request);
+  }
+
+  const unsubscribeConnectivity = connectivity?.subscribe(() => {
+    const connected = connectivity.isOnline();
+    if (closed || online === connected) return;
+    online = connected;
+    if (recoveryAccount !== null) return;
+    if (online) {
+      restartRestore();
+      return;
+    }
+
+    invalidate();
+    if (snapshot.status === 'account') {
+      const { accountId } = snapshot;
+      publish({ status: 'account-offline', accountId, local: readLegacyStudyStorage(storage, accountId) });
+    } else if (snapshot.status !== 'guest') {
+      publish({ status: 'offline' });
+    }
+  });
+
+  if (online && generation === 0) void restore(generation);
 
   return {
     getSnapshot: () => snapshot,
@@ -141,18 +181,31 @@ export function createStudySession(
       if (snapshot.status !== 'account' || snapshot.local.status !== 'guest-import-required') return false;
       const guest = readLegacyStudyStorage(storage, null);
       if (guest.status !== 'ready') return false;
-      publish({ ...snapshot, guestReview: guest.snapshot });
+      publish({ ...snapshot, guestReview: Object.freeze({
+        snapshot: guest.snapshot, payload: JSON.stringify(guest.snapshot)
+      }) });
       return true;
+    },
+    dismissGuestReview() {
+      if (snapshot.status === 'account' && snapshot.guestReview) {
+        publish({ ...snapshot, guestReview: null });
+      }
     },
     refreshAccount() {
       if (snapshot.status !== 'account') return false;
       showAccount(snapshot.accountId, true);
       return true;
     },
+    retryAuth() {
+      if (!online || snapshot.status !== 'auth-unavailable') return false;
+      restartRestore();
+      return true;
+    },
     close() {
       if (closed) return;
       closed = true;
       invalidate();
+      unsubscribeConnectivity?.();
       subscription.unsubscribe();
       publish({ status: 'closed' });
       listeners.clear();

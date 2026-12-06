@@ -16,6 +16,7 @@ export type LegacyStudyRead =
   | { status: 'invalid' }
   | { status: 'changed-during-read' }
   | { status: 'other-account' }
+  | { status: 'unverified-owner' }
   | { status: 'guest-import-required' }
   | {
     status: 'ready';
@@ -65,6 +66,7 @@ export function readLegacyStudyStorage(storage: Pick<Storage, 'getItem'>, accoun
       return { status: 'changed-during-read' };
     }
     if (raw === null) return { status: 'absent' };
+    if (ownerId === null && cloudRevision) return { status: 'unverified-owner' };
     if (ownerId === null && accountId !== null) return { status: 'guest-import-required' };
 
     const snapshot = decodeSnapshot(raw);

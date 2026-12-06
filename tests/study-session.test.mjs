@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { test } from 'node:test';
 import { createStudySession } from '../preview/src/data/study-session.ts';
+import { createStudyGuestImport } from '../preview/src/data/study-guest-import.ts';
 
 const fixture = await fs.readFile(new URL('./fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8');
 const stateKey = 'simple-study-v1';
@@ -16,7 +17,8 @@ function deferred() {
 }
 
 function fixtureSession({
-  owner = null, initial = null, restore, verify, fetchRow = async id => ({ data: row(id), error: null })
+  owner = null, initial = null, restore, verify, fetchRow = async id => ({ data: row(id), error: null }),
+  connectivity
 } = {}) {
   let emit;
   let liveId = initial;
@@ -66,7 +68,7 @@ function fixtureSession({
   const session = createStudySession(client, { getItem(key) {
     storageReads.push(key);
     return cache.get(key) ?? null;
-  } });
+  } }, connectivity);
   const updates = [];
   session.subscribe(() => updates.push(session.getSnapshot()));
   return {
@@ -79,6 +81,208 @@ function fixtureSession({
     }
   };
 }
+
+function connection(initial) {
+  let online = initial;
+  const listeners = new Set();
+  return {
+    isOnline: () => online,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    change(connected) {
+      online = connected;
+      for (const listener of listeners) listener();
+    },
+    count: () => listeners.size
+  };
+}
+
+test('a cold offline tab waits for online identity verification before touching cached account data', async () => {
+  const connectivity = connection(false);
+  const verification = deferred();
+  const { session, event, queries, storageReads } = fixtureSession({
+    owner: 'fixture-a', initial: 'fixture-a', connectivity, verify: () => verification.pending
+  });
+  event('SIGNED_IN', 'fixture-a');
+  await turn();
+  assert.deepEqual(session.getSnapshot(), { status: 'offline' });
+  assert.deepEqual(storageReads, []);
+  assert.deepEqual(queries, []);
+  connectivity.change(true);
+  await turn();
+  assert.deepEqual(session.getSnapshot(), { status: 'account-loading' });
+  assert.deepEqual(storageReads, []);
+  verification.resolve({ data: { user: { id: 'fixture-a' } }, error: null });
+  await turn();
+  assert.equal(session.getSnapshot().status, 'account');
+  session.close();
+  assert.equal(connectivity.count(), 0);
+});
+
+test('offline access retains only verified local work and drops it promptly on an auth change', async () => {
+  const connectivity = connection(true);
+  const { session, event, cache, storageReads, queries } = fixtureSession({
+    owner: 'fixture-a', initial: 'fixture-a', connectivity
+  });
+  await turn();
+  cache.set(stateKey + ':dirty', '1');
+  connectivity.change(false);
+  const offline = session.getSnapshot();
+  assert.equal(offline.status, 'account-offline');
+  assert.equal(offline.local.sync.dirty, true);
+  assert.equal(Object.hasOwn(offline, 'cloud'), false);
+  assert.equal(session.refreshAccount(), false);
+  assert.equal(session.reviewGuestWork(), false);
+  event('TOKEN_REFRESHED', 'fixture-a');
+  assert.equal(session.getSnapshot(), offline);
+  const reads = storageReads.length;
+  event('SIGNED_IN', 'fixture-b');
+  assert.deepEqual(session.getSnapshot(), { status: 'offline' });
+  assert.equal(storageReads.length, reads);
+  connectivity.change(true);
+  await turn();
+  assert.equal(session.getSnapshot().accountId, 'fixture-b');
+  assert.equal(session.getSnapshot().local.status, 'other-account');
+  assert.deepEqual(queries.map(query => query.id), ['fixture-a', 'fixture-b']);
+  assert.equal(cache.get(stateKey), fixture);
+  session.close();
+});
+
+test('going offline cancels cloud loading and a late reply cannot replace the reconnected baseline', async () => {
+  const connectivity = connection(true);
+  const stale = deferred();
+  let reads = 0;
+  const { session, queries } = fixtureSession({
+    initial: 'fixture-a', connectivity,
+    fetchRow: async id => ++reads === 1 ? stale.pending : { data: row(id), error: null }
+  });
+  await turn();
+  assert.equal(session.getSnapshot().status, 'account-loading');
+  connectivity.change(false);
+  assert.equal(queries[0].signal.aborted, true);
+  assert.equal(session.getSnapshot().status, 'offline');
+  connectivity.change(true);
+  await turn();
+  const ready = session.getSnapshot();
+  assert.equal(ready.status, 'account');
+  stale.resolve({ data: null, error: null });
+  await turn();
+  assert.equal(session.getSnapshot(), ready);
+  session.close();
+});
+
+test('an online auth failure requires verification again before revealing prior local work', async () => {
+  let available = false;
+  const { session, storageReads } = fixtureSession({
+    owner: 'fixture-a', initial: 'fixture-a',
+    verify: async () => available
+      ? { data: { user: { id: 'fixture-a' } }, error: null }
+      : { data: { user: null }, error: 'Auth endpoint unavailable' }
+  });
+  await turn();
+  assert.equal(session.getSnapshot().status, 'auth-unavailable');
+  assert.equal(storageReads.length, 0);
+  available = true;
+  assert.equal(session.retryAuth(), true);
+  await turn();
+  assert.equal(session.getSnapshot().local.status, 'ready');
+  session.close();
+});
+
+function guestImportFixture(session, cache, rpcResult = async () => ({ data: '2025-01-03T00:00:00Z', error: null })) {
+  const calls = [];
+  const command = createStudyGuestImport({
+    async rpc(name, input) {
+      calls.push({ name, input });
+      return rpcResult();
+    }
+  }, session, { getItem: key => cache.get(key) ?? null });
+  return { ...command, calls };
+}
+
+test('import requires the current explicit review and submits exactly the guest snapshot once', async () => {
+  const { session, cache } = fixtureSession({
+    initial: 'fixture-a', fetchRow: async () => ({ data: null, error: null })
+  });
+  const command = guestImportFixture(session, cache);
+  await turn();
+  assert.deepEqual(await command.confirm(), { status: 'blocked', reason: 'review' });
+  assert.equal(session.reviewGuestWork(), true);
+  const firstReview = session.getSnapshot().guestReview;
+  assert.equal(session.reviewGuestWork(), true);
+  const currentReview = session.getSnapshot().guestReview;
+  assert.deepEqual(await command.confirm(firstReview), { status: 'blocked', reason: 'review' });
+  assert.equal(command.calls.length, 0);
+  assert.deepEqual(await command.confirm(currentReview), { status: 'saved', revision: '2025-01-03T00:00:00Z' });
+  assert.deepEqual(await command.confirm(currentReview), { status: 'blocked', reason: 'reload' });
+  assert.deepEqual(command.calls, [{
+    name: 'save_study_state',
+    input: { p_user_id: 'fixture-a', p_state: JSON.parse(fixture), p_expected_updated_at: null }
+  }]);
+  assert.deepEqual([...cache.entries()], [[stateKey, fixture]]);
+  session.close();
+});
+
+test('a guest snapshot edited, retagged or removed after review is never submitted', async () => {
+  const { session, cache } = fixtureSession({
+    initial: 'fixture-a', fetchRow: async () => ({ data: null, error: null })
+  });
+  const command = guestImportFixture(session, cache);
+  await turn();
+  session.reviewGuestWork();
+  const review = session.getSnapshot().guestReview;
+  cache.set(stateKey, JSON.stringify({ ...JSON.parse(fixture), futureField: true }));
+  assert.deepEqual(await command.confirm(review), { status: 'blocked', reason: 'source' });
+  cache.set(stateKey, fixture);
+  cache.set(ownerKey, 'fixture-b');
+  assert.deepEqual(await command.confirm(review), { status: 'blocked', reason: 'source' });
+  cache.delete(ownerKey);
+  cache.delete(stateKey);
+  assert.deepEqual(await command.confirm(review), { status: 'blocked', reason: 'source' });
+  assert.equal(command.calls.length, 0);
+  session.close();
+});
+
+test('guest import cannot replace an existing, invalid or unavailable cloud row', async () => {
+  for (const fetchRow of [
+    async id => ({ data: row(id), error: null }),
+    async () => ({ data: {}, error: null }),
+    async () => ({ data: null, error: 'Network failed' })
+  ]) {
+    const { session, cache } = fixtureSession({ initial: 'fixture-a', fetchRow });
+    const command = guestImportFixture(session, cache);
+    await turn();
+    assert.equal(session.reviewGuestWork(), true);
+    assert.deepEqual(await command.confirm(session.getSnapshot().guestReview), { status: 'blocked', reason: 'destination' });
+    assert.equal(command.calls.length, 0);
+    session.close();
+  }
+});
+
+test('connection loss during guest import suppresses the delayed receipt and forces re-review', async () => {
+  const connectivity = connection(true);
+  const { session, cache } = fixtureSession({
+    initial: 'fixture-a', connectivity, fetchRow: async () => ({ data: null, error: null })
+  });
+  const receipt = deferred();
+  const command = guestImportFixture(session, cache, () => receipt.pending);
+  await turn();
+  session.reviewGuestWork();
+  const review = session.getSnapshot().guestReview;
+  const pending = command.confirm(review);
+  connectivity.change(false);
+  assert.deepEqual(await command.confirm(review), { status: 'blocked', reason: 'session' });
+  receipt.resolve({ data: '2025-01-03T00:00:00Z', error: null });
+  assert.deepEqual(await pending, { status: 'superseded' });
+  connectivity.change(true);
+  await turn();
+  assert.deepEqual(await command.confirm(review), { status: 'blocked', reason: 'review' });
+  assert.equal(command.calls.length, 1);
+  assert.equal(cache.get(stateKey), fixture);
+  session.close();
+});
 
 test('restoration verifies the account before any private read and exposes both sources separately', async () => {
   const validated = deferred();
@@ -180,7 +384,7 @@ test('unsigned guest work stays separate until review is requested and review ne
   assert.deepEqual(before.cloud, { status: 'unavailable' });
   assert.equal(before.guestReview, null);
   assert.equal(result.session.reviewGuestWork(), true);
-  assert.deepEqual(result.session.getSnapshot().guestReview, JSON.parse(fixture));
+  assert.deepEqual(result.session.getSnapshot().guestReview.snapshot, JSON.parse(fixture));
   assert.deepEqual([...result.cache], [[stateKey, fixture]]);
   result.event('SIGNED_IN', 'fixture-b');
   assert.equal(result.session.reviewGuestWork(), false);

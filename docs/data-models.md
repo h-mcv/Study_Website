@@ -12,13 +12,21 @@ The logical educational entities in the master specification are proposals for l
 
 `legacy-cloud-state.ts` reads through an injected authenticated transport. A cloud row is accepted only with the requested `user_id`, a readable legacy snapshot, and a valid `updated_at` revision. The revision is retained exactly. The caller cancels an outstanding request on session change. Null data in an otherwise successful result is the only empty-row signal. `supabase-study-reader.ts` adapts the existing client through a narrow read-only interface. The query projects `user_id`, `updated_at` and `state`, filters by the resolved user and passes an abort signal. A new read cancels the last read on the same adapter. The consumer calls `cancel()` on sign-out or session invalidation. Existing server RLS remains authoritative. [Supabase cancellation](https://supabase.com/docs/reference/javascript/using-modifiers-abortsignal) and [optional-row reads](https://supabase.com/docs/reference/javascript/maybesingle).
 
-These adapters have no write operations and are exercised with synthetic fixtures. Neither the live routes nor the isolated preview shell instantiate an authenticated transport. The legacy inline app remains the single owner of writes. Guest handover, runtime domain-level normalisation, conflict reconciliation, draft/media recovery and wiring the transport to the verified session manager and testing it against staging remain subsequent tasks.
+These adapters have no write operations and are exercised with synthetic fixtures. The isolated test fixtures instantiate the verified session and the public preview shell stays disconnected from account data. The legacy inline app remains the single owner of production writes. Hosted staging, full conflict reconciliation and media recovery remain open.
 
 ## Isolated session and recovery wiring
 
 `preview/src/data/study-session.ts` binds the read ports to one injected Supabase auth client. A restored session or auth event proposes a candidate account. A matching `getUser()` result is required before reading that account's local or cloud data. A failed restore or verification differs from confirmed guest access. Account changes, sign-out, password recovery and disposal invalidate outstanding data requests. No session tokens are exposed to consumers. The password-recovery state remains separate until the eventual reset flow is integrated. [Supabase session retrieval](https://supabase.com/docs/reference/javascript/auth-getsession) and [auth events](https://supabase.com/docs/reference/javascript/auth-onauthstatechange).
 
-A signed-in consumer can explicitly request a review of unsigned guest work. The snapshot is presented separately and cleared on account changes. The prototype does not import it, remove it from the browser, merge it into the account or write to Supabase. The normal React preview does not instantiate this session service. Verified staging sign-in, offline identity policy, import confirmation and write ownership remain open.
+### Offline identity and reconnect
+
+`study-connectivity.ts` adapts browser online and offline events to the isolated session. A tab that starts offline withholds account data until it can verify identity. If a previously verified tab loses connectivity, the session discards the cloud baseline and exposes only the current account's tagged local read. The local read retains its dirty flag and can report missing, invalid or foreign data. Account changes and explicit sign-out clear private state while offline. A confirmed guest may continue using unowned local data.
+
+Reconnect starts identity verification and a fresh cloud read. The browser's online signal is a reason to check connectivity and identity. Successful verification and an eligible cloud state are still required for writes. Reconnect leaves the local bytes and dirty flag intact and never queues a retry or replays an earlier command.
+
+### Confirmed guest import
+
+`study-guest-import.ts` copies a reviewed unsigned legacy snapshot to a verified account after a separate confirmation in the isolated React panel. The command accepts only the current review, rereads browser storage to verify that the contents and ownership still match, and requires a successful cloud read reporting no row. A cache with a cloud revision and no owner is treated as unverified, so it cannot appear in guest review. Confirmation sends an insert-only request through the existing guarded RPC. If another tab creates the row first, the command returns a conflict. The browser copy stays intact after success, conflict or an unconfirmed response. Existing account data requires a separate reconciliation flow.
 
 ## Revision-guarded preference write
 
@@ -33,3 +41,11 @@ The RPC request includes the exact revision previously read. The server checks t
 The isolated draft recovery controller uses the verified study session to scope account review. Verified accounts and confirmed guests can explicitly review unowned backups. When identity changes, the controller cancels pending reads and discards the displayed list and editor state.
 
 The React recovery fixture restores manual drafts with term cards. It copies the complete snapshot, including backup and card IDs and unknown fields. Other card formats remain available in the legacy editor. Edits in the fixture are temporary and recovery leaves both storage sources intact. The fixture runs in Chromium with synthetic accounts. The legacy editor remains the only draft writer.
+
+## Legacy flashcard library projection
+
+`preview/src/features/flashcards/legacy-library.ts` exposes deck IDs and card IDs in stored order while retaining each original record. It distinguishes a missing collection, an invalid collection and a valid empty collection. Duplicate IDs, malformed entries and missing cards in previously published or flagged decks are returned as recovery cases. Other decks and cards remain available. Identification validates record identity. Card-type rendering and recovery writes need separate validation and ownership.
+
+## Spaced repetition scheduling
+
+`preview/src/features/flashcards/review-scheduling.ts` extracts the existing per-question scheduling transition from both inline apps. It takes the question, review session ID, answer score and review time, then returns the updated question record with its original ID, source references and unrelated fields intact. It keeps existing scoring thresholds, session streaks, retry intervals and mastery rules. Legacy consumers continue to handle answer marking, question generation, review history, session progression and persistence.

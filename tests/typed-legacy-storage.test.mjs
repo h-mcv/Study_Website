@@ -56,6 +56,12 @@ test('guest data requires a distinct import flow for a signed-in caller', () => 
   assert.equal(result.snapshot.flashcardDecks[0].id, 'fixture-deck');
 });
 
+test('a cloud revision without an owner cannot be reviewed as guest work', () => {
+  const entries = { [state]: fixture, [revision]: '2025-01-01T00:00:00Z' };
+  assert.deepEqual(read(entries, null), { status: 'unverified-owner' });
+  assert.deepEqual(read(entries, 'fixture-account'), { status: 'unverified-owner' });
+});
+
 test('empty storage, corrupt data and unavailable storage are separate results', () => {
   assert.deepEqual(read({}, null), { status: 'absent' });
   for (const raw of ['{', '[]', '{}', '{"settings":[]}', '{"settings":null}']) {

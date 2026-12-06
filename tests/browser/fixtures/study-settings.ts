@@ -1,5 +1,10 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { createStudySession } from '../../../preview/src/data/study-session.ts';
+import { browserStudyConnectivity } from '../../../preview/src/data/study-connectivity.ts';
+import { createStudyGuestImport } from '../../../preview/src/data/study-guest-import.ts';
 import { createStudySettingsWriter } from '../../../preview/src/data/study-settings-writer.ts';
+import { GuestImportPanel } from '../../../preview/src/features/account/GuestImportPanel.tsx';
 
 const user = { id: 'fixture-account' };
 const client = {
@@ -26,7 +31,7 @@ const client = {
   }
 };
 
-const session = createStudySession(client, localStorage);
+const session = createStudySession(client, localStorage, browserStudyConnectivity(window));
 const writer = createStudySettingsWriter(client, session, localStorage);
 
 export async function loaded() {
@@ -45,3 +50,9 @@ export async function loaded() {
 
 export const refresh = session.refreshAccount;
 export const save = writer.setSidebarMode;
+export const snapshot = session.getSnapshot;
+
+export function mountGuestImport(container: HTMLElement) {
+  const importer = createStudyGuestImport(client, session, localStorage);
+  createRoot(container).render(createElement(GuestImportPanel, { session, importer }));
+}

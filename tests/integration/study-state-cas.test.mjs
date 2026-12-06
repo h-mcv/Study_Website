@@ -3,13 +3,15 @@ import fs from 'node:fs/promises';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { createStudySettingsWriter } from '../../preview/src/data/study-settings-writer.ts';
+import { createStudyGuestImport } from '../../preview/src/data/study-guest-import.ts';
 
 const modulePath = process.env.STUDY_PGLITE_MODULE;
 const account = '11111111-1111-4111-8111-111111111111';
 const otherAccount = '22222222-2222-4222-8222-222222222222';
+const newAccount = '33333333-3333-4333-8333-333333333333';
 const stamp = expression => `to_char(${expression} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
-test('existing PostgreSQL policies and RPC protect guarded preference writes', {
+test('existing PostgreSQL policies and RPC protect preference writes and insert-only guest imports', {
   skip: !modulePath && 'Set STUDY_PGLITE_MODULE to an installed PGlite entry point'
 }, async () => {
   const { PGlite } = await import(pathToFileURL(modulePath).href);
@@ -40,7 +42,7 @@ test('existing PostgreSQL policies and RPC protect guarded preference writes', {
     ), 'utf8'));
 
     const saved = JSON.parse(await fs.readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8'));
-    await db.query('insert into auth.users values ($1), ($2)', [account, otherAccount]);
+    await db.query('insert into auth.users values ($1), ($2), ($3)', [account, otherAccount, newAccount]);
     await db.query('insert into public.study_state(user_id, state) values ($1, $3::jsonb), ($2, $3::jsonb)',
       [account, otherAccount, JSON.stringify(saved)]);
 
@@ -89,6 +91,26 @@ test('existing PostgreSQL policies and RPC protect guarded preference writes', {
     assert.deepEqual(await latestWriter.setSidebarMode('collapsed'), { status: 'blocked', reason: 'reload' });
     dropReceipt = false;
     assert.deepEqual(await writer(await readCloud()).setSidebarMode('collapsed'), { status: 'unchanged' });
+
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [newAccount]);
+    const guestPayload = { ...saved, fixtureGuestField: 'keep' };
+    const review = { snapshot: guestPayload, payload: JSON.stringify(guestPayload) };
+    const importSource = { getItem: key => key === 'simple-study-v1' ? review.payload : null };
+    const firstSession = {
+      status: 'account', accountId: newAccount, cloud: { status: 'absent' }, guestReview: review
+    };
+    const firstImport = createStudyGuestImport(client, { getSnapshot: () => firstSession }, importSource);
+    const nextPayload = { ...guestPayload, fixtureGuestField: 'competing change' };
+    const nextReview = { snapshot: nextPayload, payload: JSON.stringify(nextPayload) };
+    const competingSession = {
+      status: 'account', accountId: newAccount, cloud: { status: 'absent' }, guestReview: nextReview
+    };
+    const competingImport = createStudyGuestImport(client, { getSnapshot: () => competingSession },
+      { getItem: key => key === 'simple-study-v1' ? nextReview.payload : null });
+    assert.deepEqual((await db.query('select user_id from public.study_state')).rows, []);
+    assert.equal((await firstImport.confirm(review)).status, 'saved');
+    assert.deepEqual(await competingImport.confirm(nextReview), { status: 'conflict' });
+    assert.deepEqual((await db.query('select state from public.study_state')).rows, [{ state: guestPayload }]);
 
     await db.exec('reset role');
     const otherRow = (await db.query('select state from public.study_state where user_id = $1', [otherAccount])).rows[0];
