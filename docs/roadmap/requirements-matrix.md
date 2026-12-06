@@ -36,6 +36,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-05.12.07 | [Confirmed guest import into a verified empty account](master-spec.md#L1188) | 02 | Isolated session and React fixture | VERIFIED | VERIFIED | `study-guest-import.ts`, `GuestImportPanel.tsx` and Node, Chromium and local PostgreSQL tests. The browser copy stays intact and the insert cannot replace existing account data. Existing-account merge and hosted verification remain open |
 | ARCH-07.16.04 | [Recoverable legacy flashcard library read](master-spec.md#L1305) | 02 | Typed flashcard library projection | VERIFIED | VERIFIED | `legacy-library.ts` and `tests/typed-legacy-flashcard-library.test.mjs`; preserves IDs, raw payloads and ordering. Isolates incomplete, duplicate and invalid entries. Review migration and card-format rendering remain open |
 | ARCH-07.17.01 | [Extract the existing per-question scheduling transition](master-spec.md#L1385) | 02 | Legacy desktop and mobile algorithm in an isolated module | VERIFIED | VERIFIED | `review-scheduling.ts` and `tests/flashcard-review-scheduling.test.mjs`; representative answer sequences match both inline schedulers. Live adoption, session progression and history writes remain due |
+| ARCH-07.17.02 | [Recover a saved queue, question position and answer](master-spec.md#L1385) | 02 | Isolated legacy reader and React fixture | VERIFIED | VERIFIED | `legacy-review-sessions.ts`, `SavedReviewSessions.tsx` and Node and Chromium tests. Original IDs and references stay intact. Broken references expose the text answer separately. Device and account copies remain distinct. Live player integration and structured answer rendering remain due |
+| ARCH-07.17.03 | [Apply already graded reviews to the existing history and session models](master-spec.md#L1385) | 02 | Isolated review transition | VERIFIED | VERIFIED | `review-outcome.ts` and `tests/flashcard-review-scheduling.test.mjs` match both legacy implementations, preserve original IDs and reference associations, and retain the history limit. Live persistence and review submission remain due |
 
 ## Governing contracts
 
@@ -73,7 +75,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-06.14 | [Replace manual HTML rendering](master-spec.md#L1265) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-06.15 | [Handle component lifecycle correctly](master-spec.md#L1280) | 01–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-07.16 | [Flashcards](master-spec.md#L1305) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-07.17 | [Spaced repetition and Smart Test](master-spec.md#L1385) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-07.17.01 verifies the extracted scheduling transition. Session restore, rendering, question generation, answer marking, history and live consumer parity remain open |
+| ARCH-07.17 | [Spaced repetition and Smart Test](master-spec.md#L1385) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-07.17.01–03 verify scheduling, saved queue and text answer recovery, and application of a graded response. Live resume, structured rendering, question generation, marking, history persistence and consumer parity remain open |
 | ARCH-07.18 | [Study planner and timetable](master-spec.md#L1421) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-07.19 | [Sparky AI assistant](master-spec.md#L1447) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-07.20 | [Exam papers and marking schemes](master-spec.md#L1482) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |

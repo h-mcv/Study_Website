@@ -49,3 +49,11 @@ The React recovery fixture restores manual drafts with term cards. It copies the
 ## Spaced repetition scheduling
 
 `preview/src/features/flashcards/review-scheduling.ts` extracts the existing per-question scheduling transition from both inline apps. It takes the question, review session ID, answer score and review time, then returns the updated question record with its original ID, source references and unrelated fields intact. It keeps existing scoring thresholds, session streaks, retry intervals and mastery rules. Legacy consumers continue to handle answer marking, question generation, review history, session progression and persistence.
+
+`review-outcome.ts` applies an already graded response to the existing question, session and history shapes. The history entry uses the original question, card, deck and study session IDs. Scheduling uses the existing review session ID. The transition retains the legacy 2,500-entry history limit and preserves unknown fields in the retained records. Storage and sync stay outside this transition.
+
+## Saved study session recovery
+
+`preview/src/features/flashcards/legacy-review-sessions.ts` projects `flashcardLearning.activeSession` and `savedSessions` using deck and question IDs from the same stored copy. It preserves the queue and retry queue order, cursor, original review ID and pending answer. As in the legacy reader, the active session takes precedence over a paused entry with the same ID. Ambiguous question IDs, missing decks or card references and invalid cursors require recovery. A broken reference leaves the original record and answer available together for inspection.
+
+The isolated React view starts with the device copy when both sources are readable and lets the student switch to the verified account copy. It shows recovered short answers and definitions in a read-only field beside the original question. Unlinked answers appear separately. Structured response data, scheduling history and unknown fields stay in the original snapshot. The legacy player owns session advancement, grading and persistence.

@@ -1,0 +1,46 @@
+{
+  "settings": {},
+  "flashcardDecks": [
+    {
+      "id": "legacy-deck",
+      "subjectId": "fixture-maths",
+      "cards": [{ "id": "legacy-card", "front": "Arithmetic", "back": "Four" }],
+      "aiQuiz": {
+        "questions": [
+          { "id": "question-first", "type": "short", "question": "What is one plus one?", "sourceRefs": [{ "deckId": "legacy-deck", "cardId": "legacy-card" }] },
+          { "id": "question-current", "type": "short", "question": "What is two plus two?", "sourceRefs": [{ "deckId": "legacy-deck", "cardId": "legacy-card" }] }
+        ]
+      }
+    }
+  ],
+  "flashcardLearning": {
+    "version": 1,
+    "activeSession": null,
+    "savedSessions": [
+      {
+        "id": "legacy-session",
+        "scopeDeckIds": ["legacy-deck"],
+        "scopeLabel": "Arithmetic practice",
+        "status": "paused",
+        "reviewSessionId": "legacy-review",
+        "queueIds": ["question-first", "question-current"],
+        "retryQueueIds": ["question-first"],
+        "index": 1,
+        "pendingAnswer": "The answer is four.",
+        "historicalField": { "keep": true }
+      },
+      {
+        "id": "missing-question-session",
+        "scopeDeckIds": ["legacy-deck"],
+        "scopeLabel": "Partial backup",
+        "status": "paused",
+        "queueIds": ["question-removed", "question-current"],
+        "index": 0,
+        "pendingAnswer": "Keep with the removed question."
+      }
+    ],
+    "reviewHistory": [
+      { "id": "legacy-entry", "sessionId": "legacy-session", "questionId": "question-first", "sourceRefs": [{ "deckId": "legacy-deck", "cardId": "legacy-card" }] }
+    ]
+  }
+}

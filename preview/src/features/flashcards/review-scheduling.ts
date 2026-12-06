@@ -1,4 +1,4 @@
-type ReviewSchedule = {
+export type ReviewSchedule = {
   lastSessionId?: string | null;
   failedThisSession?: boolean;
   correctThisSession?: boolean;
@@ -21,7 +21,7 @@ type ReviewSchedule = {
   struggling?: boolean;
 };
 
-type ReviewAttempt = {
+export type ReviewAttempt = {
   reviewSessionId: string;
   now: number;
   score: unknown;
@@ -31,6 +31,7 @@ type ReviewAttempt = {
 
 const dayMs = 86_400_000;
 const minuteMs = 60_000;
+export const passingReviewScore = 0.85;
 
 function nextInterval(intervalDays: number | undefined, ease: number | undefined, score: number) {
   const clampedEase = Math.max(1.3, Math.min(3.2, Number(ease) || 2.5));
@@ -43,11 +44,12 @@ function nextInterval(intervalDays: number | undefined, ease: number | undefined
 export function scheduleFlashcardReview<T extends ReviewSchedule>(
   question: T,
   attempt: ReviewAttempt
-): Omit<T, keyof ReviewSchedule> & ReviewSchedule {
+): Omit<T, keyof ReviewSchedule> & ReviewSchedule & { lastScore: number; lastMissing: string[] } {
   const { reviewSessionId, now, feedback, missing } = attempt;
   const score = Math.max(0, Math.min(1, Number(attempt.score) || 0));
-  const correct = score >= 0.85;
-  const scheduled = { ...question };
+  const correct = score >= passingReviewScore;
+  const lastMissing = Array.isArray(missing) ? missing.map(item => String(item)).filter(Boolean).slice(0, 10) : [];
+  const scheduled = { ...question, lastScore: score, lastMissing };
   if (scheduled.lastSessionId !== reviewSessionId) {
     scheduled.lastSessionId = reviewSessionId;
     scheduled.failedThisSession = false;
@@ -56,9 +58,7 @@ export function scheduleFlashcardReview<T extends ReviewSchedule>(
   const firstAttempt = !scheduled.failedThisSession && !scheduled.correctThisSession;
   scheduled.attempts = (scheduled.attempts || 0) + 1;
   scheduled.lastReviewed = now;
-  scheduled.lastScore = score;
   scheduled.lastFeedback = String(feedback || '').slice(0, 500);
-  scheduled.lastMissing = Array.isArray(missing) ? missing.map(item => String(item)).filter(Boolean).slice(0, 10) : [];
   scheduled.weaknessTags = correct ? [] : scheduled.lastMissing.slice();
 
   if (correct) {

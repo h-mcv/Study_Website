@@ -1,0 +1,61 @@
+import { passingReviewScore, scheduleFlashcardReview, type ReviewSchedule, type ReviewAttempt } from './review-scheduling.ts';
+
+type QuestionSource = Readonly<{ deckId: string; cardId: string }>;
+type ReviewQuestion = ReviewSchedule & {
+  id: string;
+  type?: string;
+  dimension?: string;
+  difficulty?: string;
+  sourceRefs?: readonly QuestionSource[];
+};
+type ReviewSession = {
+  id: string;
+  reviewSessionId?: string;
+  scopeKind?: string;
+  scopeLabel?: string;
+  totalAnswered?: number;
+};
+
+const historyLimit = 2500;
+
+function questionDimension(question: ReviewQuestion) {
+  const { dimension, difficulty } = question;
+  if (dimension === 'recall' || dimension === 'understanding' || dimension === 'application') return dimension;
+  if (difficulty === 'application') return 'application';
+  return difficulty === 'analysis' ? 'understanding' : 'recall';
+}
+
+/** Apply an already graded answer to the legacy question, session and history shapes. */
+export function recordFlashcardReview<Q extends ReviewQuestion, S extends ReviewSession>(
+  question: Q,
+  session: S,
+  history: readonly unknown[],
+  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string }
+) {
+  const updatedQuestion = scheduleFlashcardReview(question, {
+    ...attempt, reviewSessionId: session.reviewSessionId || session.id
+  });
+  const score = updatedQuestion.lastScore;
+  const correct = score >= passingReviewScore;
+  const missing = updatedQuestion.lastMissing;
+  const updatedSession = {
+    ...session,
+    totalAnswered: (session.totalAnswered || 0) + 1,
+    currentResult: { correct, score, feedback: attempt.feedback || (correct ? 'Correct.' : 'Review this one again.'), missing }
+  };
+  const entry = {
+    id: attempt.entryId,
+    questionId: question.id,
+    sessionId: session.id,
+    at: attempt.now,
+    score,
+    correct,
+    type: question.type || 'short',
+    dimension: questionDimension(question),
+    sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
+    scopeKind: session.scopeKind || 'all',
+    scopeLabel: session.scopeLabel || 'Flashcards',
+    missing
+  };
+  return { question: updatedQuestion, session: updatedSession, history: [...history.slice(1 - historyLimit), entry] };
+}

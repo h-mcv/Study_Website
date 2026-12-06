@@ -5,13 +5,18 @@ import { browserStudyConnectivity } from '../../../preview/src/data/study-connec
 import { createStudyGuestImport } from '../../../preview/src/data/study-guest-import.ts';
 import { createStudySettingsWriter } from '../../../preview/src/data/study-settings-writer.ts';
 import { GuestImportPanel } from '../../../preview/src/features/account/GuestImportPanel.tsx';
+import { SavedReviewSessions } from '../../../preview/src/features/flashcards/SavedReviewSessions.tsx';
 
 const user = { id: 'fixture-account' };
+let signOut = () => {};
 const client = {
   auth: {
     async getSession() { return { data: { session: { user } }, error: null }; },
     async getUser() { return { data: { user }, error: null }; },
-    onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; }
+    onAuthStateChange(callback: (event: string, value: null) => void) {
+      signOut = () => callback('SIGNED_OUT', null);
+      return { data: { subscription: { unsubscribe() { signOut = () => {}; } } } };
+    }
   },
   from() {
     return { select: () => ({ eq: (_column: string, id: string) => ({ abortSignal: (signal: AbortSignal) => ({
@@ -56,3 +61,9 @@ export function mountGuestImport(container: HTMLElement) {
   const importer = createStudyGuestImport(client, session, localStorage);
   createRoot(container).render(createElement(GuestImportPanel, { session, importer }));
 }
+
+export function mountSavedReview(container: HTMLElement) {
+  createRoot(container).render(createElement(SavedReviewSessions, { session }));
+}
+
+export const signOutFixture = () => signOut();

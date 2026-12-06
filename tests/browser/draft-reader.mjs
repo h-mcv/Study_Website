@@ -229,6 +229,52 @@ async function checkGuestImport(browser) {
   }
 }
 
+async function checkSavedReview(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    const raw = await readFile(new URL('../fixtures/legacy-review-state.json', import.meta.url), 'utf8');
+    const cloud = JSON.parse(raw);
+    cloud.flashcardLearning.savedSessions[0].pendingAnswer = 'Account copy answer.';
+    await page.route('https://drafts.example.test/fixture-state**', route => {
+      assert.equal(route.request().method(), 'GET');
+      return route.fulfill({ json: {
+        user_id: 'fixture-account', updated_at: '2025-01-03T00:00:00Z', state: cloud
+      } });
+    });
+    await page.evaluate(async payload => {
+      localStorage.setItem('simple-study-v1', payload);
+      localStorage.setItem('simple-study-v1:userId', 'fixture-account');
+      localStorage.setItem('simple-study-v1:dirty', '1');
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountSavedReview(container);
+    }, raw);
+    const open = page.getByRole('button', { name: 'Open Arithmetic practice' });
+    const answer = page.getByRole('textbox', { name: 'Saved answer' });
+    await page.getByText('Partial backup needs recovery.').waitFor();
+    assert.equal(await page.getByRole('button', { name: /Partial backup/ }).count(), 0);
+    await page.getByText('View unlinked answer').click();
+    assert.equal(await page.getByRole('textbox', { name: 'Unlinked answer' }).inputValue(),
+      'Keep with the removed question.');
+    assert.equal(await page.getByText('What is two plus two?').count(), 0);
+    await open.click();
+    await page.getByText('Question 2 of 2').waitFor();
+    await page.getByText('What is two plus two?').waitFor();
+    assert.equal(await answer.inputValue(), 'The answer is four.');
+    assert.equal(await answer.getAttribute('readonly'), '');
+    await page.getByRole('button', { name: 'Account copy' }).click();
+    await open.click();
+    assert.equal(await answer.inputValue(), 'Account copy answer.');
+    await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
+    await page.getByText('No readable study copy is available.').waitFor();
+    assert.equal(await answer.count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
+    assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1:dirty')), '1');
+  } finally {
+    await page.close();
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -311,6 +357,8 @@ try {
   console.log('Verified stale preference conflicts, offline reads and reconnect across two Chromium tabs.');
   await checkGuestImport(browser);
   console.log('Verified explicit guest review, cancellation and insert-only confirmation in Chromium.');
+  await checkSavedReview(browser);
+  console.log('Verified saved review rehydration, answer placement and sign-out isolation in Chromium.');
 } finally {
   await browser.close();
 }
