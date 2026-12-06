@@ -1,0 +1,94 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+body { margin: 0; }
+
+.preview-shell {
+  color-scheme: light;
+  --surface: #f5f7fc;
+  --panel: #fff;
+  --ink: #171b32;
+  --accent: #214bd3;
+  --line: #d7dced;
+  min-height: 100dvh;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.preview-shell[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #161623;
+  --panel: #202034;
+  --ink: #f1f2ff;
+  --accent: #a7bcff;
+  --line: #3b4060;
+}
+
+@media (prefers-color-scheme: dark) {
+  .preview-shell[data-theme="system"] {
+    color-scheme: dark;
+    --surface: #161623;
+    --panel: #202034;
+    --ink: #f1f2ff;
+    --accent: #a7bcff;
+    --line: #3b4060;
+  }
+}
+
+.preview-header,
+.preview-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem clamp(1rem, 5vw, 3rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.preview-header { justify-content: space-between; }
+
+.brand {
+  color: inherit;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.theme-control { display: flex; align-items: center; gap: 0.5rem; }
+select, button { font: inherit; padding: 0.4em; }
+
+.preview-nav a, .preview-actions a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  color: var(--accent);
+}
+
+.preview-nav [aria-current] { border-block-end: 2px solid currentColor; font-weight: 600; }
+
+.preview-content {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: clamp(2rem, 8vw, 6rem) clamp(1rem, 5vw, 3rem);
+}
+
+.preview-content h1 { margin-block: 0 0.5rem; }
+.preview-content p { line-height: 1.6; }
+.preview-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.preview-actions a { border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); }
+
+.skip-link { position: absolute; transform: translateY(-100%); }
+.skip-link:focus {
+  transform: none;
+  padding: 0.75rem;
+  color: var(--accent);
+  background: var(--panel);
+}
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

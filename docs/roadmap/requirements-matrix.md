@@ -19,6 +19,9 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-08.28.01 | [Mobile guest deck review and swipe](master-spec.md#L1628) | 00 | LC and JC mobile PWA routes | VERIFIED | VERIFIED | `mobile/index.html`, `tests/browser/legacy-baseline.cjs`; Chromium touch emulation with reduced motion, vertical gesture, deck exit and reload. Installed device verification remains open |
 | ARCH-08.29.01 | [Local worker scope, caching and update](master-spec.md#L1648) | 00 | LC and JC web and mobile routes | VERIFIED | VERIFIED | `sw.js`, `mobile/sw.js`, `tests/browser/legacy-pwa.cjs`; four isolated loopback cases with synthetic guest bootstrap. Installed handoff and real device verification remain due |
 | ARCH-11.35.01 | [Exclude authenticated/private traffic from worker caches](master-spec.md#L5437) | 00 | LC and JC web and mobile routes | VERIFIED | VERIFIED | `tests/service-workers.test.mjs` exercises both workers, private/no-store policies, auth header, permitted CDN and scope boundaries |
+| ARCH-03.06.01 | [Locked React, strict TypeScript and Vite](master-spec.md#L812) | 01 | Preview LC, JC and hub | VERIFIED | VERIFIED | `package-lock.json`, `tsconfig.json`, `vite.config.ts`; clean npm install, typecheck, lint and all variant builds pass |
+| ARCH-05.10.01 | [Isolated web and mobile preview entry points](master-spec.md#L1151) | 01 | LC and JC web and mobile, hub web | VERIFIED | VERIFIED | [ADR 0002](../adr/0002-isolated-vite-preview.md), `preview/`, `tests/browser/preview.mjs`; legacy builds exclude preview |
+| ARCH-15.58.02 | [Separate Vercel preview setup](master-spec.md#L5955) | 01 | Preview only | VERIFIED | PARTIALLY_VERIFIED | `vercel.preview.json` and [deployment guide](../deployment.md); local built-artifact serving passed. Remote deployment pending |
 
 ## Governing contracts
 
@@ -45,7 +48,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-C.08 | [Shared services](master-spec.md#L733) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-C.09 | [Student profile and shared educational data](master-spec.md#L758) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-C.10 | [Curriculum and examination versioning](master-spec.md#L780) | 00, 09 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-03.06 | [Adopt a modern, appropriate frontend stack](master-spec.md#L812) | 01 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-03.06 | [Adopt a modern, appropriate frontend stack](master-spec.md#L812) | 01 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Preview foundation verified in ARCH-03.06.01. Legacy parity and typed domain services remain in their migration phases |
 | ARCH-04.07 | [Establish a modular, feature-oriented architecture](master-spec.md#L946) | 01 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-04.08 | [Feature module structure](master-spec.md#L1056) | 01 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-05.09 | [Separate presentation from business logic](master-spec.md#L1102) | 01–02 | All | NOT_STARTED | NOT_STARTED | — |

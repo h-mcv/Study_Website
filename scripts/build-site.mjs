@@ -1,15 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sites from '../config/site-variants.json' with { type: 'json' };
 import { referencePages } from '../study-prep/pages.js';
 import { nativeTools, sectionLinks } from '../study-prep/routes.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
 const variant = String(process.env.SITE_VARIANT || 'hub').trim().toLowerCase();
-const allowed = new Set(['lc', 'jc', 'hub']);
-
-if (!allowed.has(variant)) {
+if (!Object.hasOwn(sites, variant)) {
   throw new Error('Set SITE_VARIANT to exactly one of: lc, jc, hub.');
 }
 
@@ -31,13 +30,7 @@ for (const name of [...publicEntries, ...optionalPublicEntries.filter(name => fs
   fs.cpSync(path.join(root, name), path.join(out, name), { recursive: true, filter: isPublicAsset });
 }
 
-const originByVariant = {
-  lc: 'https://studylc.vercel.app',
-  jc: 'https://studyjc.vercel.app',
-  hub: 'https://speedystudy.vercel.app'
-};
-const origin = originByVariant[variant];
-const brand = variant === 'lc' ? 'StudyLC' : variant === 'jc' ? 'StudyJC' : 'SpeedyStudy';
+const { origin, brand } = sites[variant];
 function buildRobotsTxt() {
   return [
     'User-agent: *', 'Allow: /', '',

@@ -5,7 +5,7 @@ The [master specification](master-spec.md) governs this programme. The local cop
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 00 | Repository discovery, safety and baseline | PARTIALLY_VERIFIED |
-| 01 | React, strict TypeScript and Vite foundation | NOT_STARTED |
+| 01 | React, strict TypeScript and Vite foundation | VERIFIED |
 | 02 | Typed services, state ownership and data safety | NOT_STARTED |
 | 03 | Incremental migration of every existing feature | NOT_STARTED |
 | 04 | Mobile, PWA, public routes and parity gate | NOT_STARTED |
@@ -52,6 +52,12 @@ Start with `git status --short --branch`, [AGENTS.md](../../AGENTS.md), this tra
 - Added a repeatable static action inventory for both legacy documents and mapped planner, curriculum, AI and tool entry points. Verified 38/38 Node tests in an isolated checkout, all three production-style static builds, and four local Chromium scope/update cases.
 - The local inventories, fixture baseline, dependency order, risk register, route and surface map and rollback branch are documented. This clears the prerequisites for an isolated Phase 01 preview. Vercel dashboard settings, staging accounts, same-origin worker handoff stability and installed-device behaviours remain open for the parity gate. GitHub connector reads worked, and a read-only direct Git check succeeded outside the restricted sandbox.
 
+## Phase 01 isolated React foundation
+
+- The isolated preview uses React 19.2.7, TypeScript 7.0.2 and Vite 8.4.1. LC and JC have separate web and mobile entry documents sharing one React shell and CSS theme. The hub chooser is a separate build variant. Build-time brand resolution is shared with the existing builder.
+- `npm ci`, type checking, linting and a fresh JC build passed in a clean temporary copy. `npm run test:preview` built and browser-verified LC, JC and hub with direct paths, theme, back/refresh, noindex metadata and no storage writes. `npm audit` reported zero vulnerabilities after pinning the patched Vite release.
+- The legacy build contract excludes the preview and shared tooling files. All three legacy builds and 38/38 tests passed in an isolated checkout. The GitHub Actions workflow and separate Vercel preview config are in the branch. A remote Vercel preview and a hosted CI run have not been verified.
+
 ## Next dependency-ready work
 
-Set up the locked React, strict TypeScript and Vite toolchain and separate preview entry points. Verify that ordinary legacy build output cannot include the new entry points. Keep production configuration and published feature routes on the legacy build until parity is established.
+Start Phase 02 with a typed, read-only adapter for the existing browser study snapshot. Keep the legacy writer authoritative and require explicit ownership and failure states before any data migration or import. Keep staging and installed-device checks open for their documented gates.

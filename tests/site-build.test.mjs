@@ -13,7 +13,7 @@ test('legacy builds preserve public entry points and exclude workspace files', t
   t.after(() => fs.rmSync(checkout, { recursive: true, force: true }));
 
   for (const name of [
-    'course-spec-feature.css', 'course-spec-feature.js.gz.b64', 'favicon.png', 'favicon.svg',
+    'config', 'course-spec-feature.css', 'course-spec-feature.js.gz.b64', 'favicon.png', 'favicon.svg',
     'formula-book', 'garmin', 'hub.html', 'icon.svg', 'index.html', 'manifest.json', 'mobile',
     'openkrillion', 'package.json', 'sprite-files', 'study-prep', 'sw.js'
   ]) {
@@ -22,12 +22,12 @@ test('legacy builds preserve public entry points and exclude workspace files', t
   fs.mkdirSync(path.join(checkout, 'scripts'));
   fs.copyFileSync(path.join(root, 'scripts/build-site.mjs'), path.join(checkout, 'scripts/build-site.mjs'));
 
-  for (const name of ['docs/roadmap', 'supabase', 'exam-archive']) {
+  for (const name of ['docs/roadmap', 'supabase', 'exam-archive', 'preview']) {
     fs.mkdirSync(path.join(checkout, name), { recursive: true });
   }
   const excludedFiles = [
     '.env', 'AGENTS.md', 'docs/roadmap/master-spec.md', 'supabase/config.toml',
-    'mobile/.env', 'mobile/local-link.txt'
+    'mobile/.env', 'preview/index.html', 'mobile/local-link.txt'
   ];
   for (const name of excludedFiles.slice(0, -1)) {
     fs.writeFileSync(path.join(checkout, name), 'synthetic private file');
@@ -47,7 +47,7 @@ test('legacy builds preserve public entry points and exclude workspace files', t
       env: { ...process.env, SITE_VARIANT: variant, GOOGLE_SITE_VERIFICATION: 'synthetic-verification' }
     });
 
-    for (const name of [...excludedFiles, 'scripts/build-site.mjs', 'package.json']) {
+    for (const name of [...excludedFiles, 'config/site-variants.json', 'scripts/build-site.mjs', 'package.json']) {
       assert.equal(fs.lstatSync(path.join(dist, name), { throwIfNoEntry: false }), undefined,
         `${variant} published ${name}`);
     }
