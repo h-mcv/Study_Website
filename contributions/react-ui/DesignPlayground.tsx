@@ -5,6 +5,7 @@ import { Accordion, Breadcrumbs, Card, EmptyState, ErrorState, Gallery, Grid, Lo
 import { Dialog, InfoDisclosure } from './overlays';
 import { LineChart, BarChart, ProportionChart } from './charts';
 import { MoreDemo } from './MoreDemo';
+import { EducationDemo } from './EducationDemo';
 import './tokens.css';
 
 const SUBJECTS=[{id:'maths',label:'Mathematics'},{id:'physics',label:'Physics'},{id:'music',label:'Music'}];
@@ -48,6 +49,20 @@ family("34","Gantt charts and project roadmaps","Diagrams and planning","Calenda
 family("35","Calendars and timetables","Diagrams and planning","Monday-first month calendar and selected-date agenda.","<Calendar title=\"Planner\" month={month} events={events} onMonthChange={setMonth} onSelect={setDate} />","Week/day views, recurrence and planner-owned time blocks outstanding."),
 family("36","Kanban boards and task organisers","Diagrams and planning","Filterable task columns, native drag and keyboard-accessible move selector.","<Kanban title=\"Tasks\" columns={columns} tasks={tasks} onMove={move} />","Touch drag, priority sorting and persistence integration outstanding."),
 family("37","Decision matrices and comparison tools","Diagrams and planning","Weighted ranking with adjustable criterion weights.","<DecisionMatrix title=\"Compare\" criteria={criteria} options={options} onWeightChange={change} />","Score editing and multi-scenario analysis outstanding."),
+family("38","Mathematical graph plotter","Educational graphics","Quadratic graph, adjustable coefficients, roots and turning point.","<QuadraticExplorer value={value} onChange={setValue} />","Arbitrary functions, safe expression parser, tangents, derivatives and pan/zoom need integration with the existing graph plotter."),
+family("39","Geometry and trigonometry","Educational graphics","Live right-triangle dimensions, angle, area, perimeter and trigonometric ratios.","<TriangleExplorer value={value} onChange={setValue} />","Draggable vertices, general polygons, circles and transformations outstanding."),
+family("40","Physics simulation engine","Educational graphics","Projectile trajectory, animation and numerical results with adjustable gravity and launch conditions.","<ProjectileExplorer value={value} onChange={setValue} />","Other physics models, vectors, linked time-series and browser animation checks outstanding."),
+family("41","Electrical circuits and digital logic","Educational graphics","Ideal two-resistor circuit and logic gate truth tables with live controls.","<CircuitExplorer value={value} onChange={setValue} />","Arbitrary circuit networks, animated current, conventional gate symbols and further instrumentation outstanding."),
+family("42","Interactive economic models","Educational graphics","Linear equilibrium, demand shifts, tax/subsidy, surplus and deadweight loss.","<MarketExplorer value={value} onChange={setValue} />","Price controls, other micro/macro models and elasticity-specific views outstanding."),
+family("43","Probability and statistical experiments","Educational graphics","Seeded Bernoulli trials and binomial distribution with observed vs expected counts.","<ProbabilityExplorer />","Dice, sampling distributions, Monte Carlo estimators and animated individual trials outstanding."),
+family("44","Interactive 3D models","Educational graphics","Rotatable and zoomable SVG projection of 3D wireframes.","<WireframeViewer labels />","Full 3D library, lighting, surfaces, depth, object selection and molecule/orbital models outstanding."),
+family("45","Whiteboards and diagram annotation","Educational graphics","Controlled sketch data, pointer strokes, lines, highlighting, grid, undo/redo.","<SketchBoard marks={marks} onChange={setMarks} />","Eraser, shapes, text, image backgrounds, export and existing whiteboard format integration outstanding."),
+family("46","Animation and algorithm visualisation","Educational graphics","Step playback, navigation, speed, progress and bubble-sort explanation.","<SortingDemo values={[64,25,82,12,43]} />","Pathfinding, binary search, cellular automata and additional animation templates outstanding."),
+family("47","Interactive flashcards","Interactive learning","Controlled front/back viewer, navigation and explicit grading callbacks.","<FlashcardViewer card={card} index={index} total={total} revealed={revealed} onReveal={reveal} onPrevious={previous} onNext={next} />","Existing card-type adapters, keyboard bindings, review scheduler and persistence integration outstanding."),
+family("48","Interactive quizzes and answer checking","Interactive learning","Single/multiple choice, exact text, numeric tolerance and ordering with explanations.","<QuestionView question={question} onResult={record} />","Matching, fill-in, diagrams, graph drawing, partial credit and Smart Test integration outstanding."),
+family("49","Mathematical notation and rich content","Interactive learning","Text-only typed headings, definitions, equations, lists, tables and code.","<EducationalContent blocks={blocks} />","KaTeX, sanitised Markdown, media and approved embedded component rendering outstanding."),
+family("50","Interactive learning experience composer","Interactive learning","Versioned allowlisted model configs, isolated interactive state, reset and copying configuration.","<LearningExperience config={config} />","General schema-driven composition of all component families, AI registry, save/restore and shared bindings outstanding."),
+
 ];
 
 type Settings={theme:'light'|'dark';accent:string;background:string;border:string;fontScale:number;spacing:number;radius:number;speed:number;width:'desktop'|'tablet'|'mobile'};
@@ -101,7 +116,7 @@ function Demo({id}:{id:string}){
     case '20': body=<Stack><Switch label="Percentage stacking" checked={checked} onChange={setChecked}/><BarChart title="Example signed values" mode={checked?'percent':'absolute'} categories={[{id:'Monday',values:[{id:'Maths',value:45},{id:'Music',value:20},{id:'Change',value:-10}]},{id:'Tuesday',values:[{id:'Maths',value:25},{id:'Music',value:30},{id:'Change',value:-5}]}]}/></Stack>;break;
     case '21': body=<Stack><Switch label="Pie mode" checked={checked} onChange={setChecked}/><Slider label="Maths minutes" min={0} max={60} value={count} onChange={setCount}/><ProportionChart title="Example time allocation" doughnut={!checked} items={[{id:'maths',label:'Maths',value:count},{id:'music',label:'Music',value:30},{id:'physics',label:'Physics',value:45}]}/></Stack>;break;
     case '27': body=<Stack><Grid><Metric label="Example minutes" value={count}/><Metric label="Example progress" value={count+'%'}/></Grid><Progress label="Completion" value={count}/><Slider label="Adjust progress" min={0} max={100} value={count} onChange={setCount}/></Stack>;break;
-    default: body=<MoreDemo id={id}/>;
+    default: body=Number(id)>=38?<EducationDemo id={id}/>:<MoreDemo id={id}/>;
   }
   return <>{body}</>;
 }
@@ -128,7 +143,7 @@ export function DesignPlayground(){
     </Stack>}]} />
     <Segmented label="Preview width" options={[{id:'desktop',label:'Desktop'},{id:'tablet',label:'Tablet'},{id:'mobile',label:'Mobile'}]} value={settings.width} onChange={v=>change('width',v==='mobile'?'mobile':v==='tablet'?'tablet':'desktop')}/>
     <div className="sl-playground-layout">
-      <aside className="sl-stack"><TextInput label="Search components" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/><SelectField label="Category" value={category} onChange={setCategory} options={['all','Controls','Layout','Data visualisation','Diagrams and planning'].map(id=>({id,label:id==='all'?'All categories':id}))}/><div className="sl-catalog-nav">{visible.length?<Navigation label="Component catalogue" items={visible.map(x=>({id:x.id,label:x.id+' · '+x.name}))} active={selected} onSelect={setSelected}/>:<EmptyState title="No matches"/>}</div></aside>
+      <aside className="sl-stack"><TextInput label="Search components" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/><SelectField label="Category" value={category} onChange={setCategory} options={['all','Controls','Layout','Data visualisation','Diagrams and planning','Educational graphics','Interactive learning'].map(id=>({id,label:id==='all'?'All categories':id}))}/><div className="sl-catalog-nav">{visible.length?<Navigation label="Component catalogue" items={visible.map(x=>({id:x.id,label:x.id+' · '+x.name}))} active={selected} onSelect={setSelected}/>:<EmptyState title="No matches"/>}</div></aside>
       <div className="sl-stack"><Card title={current.id+' · '+current.name} description={current.description}><p className="sl-help">Partial implementation · browser verification pending</p></Card>
         <div className="sl-preview" style={{width}}><ThemeScope theme={settings.theme} style={vars as CSSProperties}><div className="sl-stack" style={{padding:12}}><Demo key={current.id} id={current.id}/></div></ThemeScope></div>
         <Card title="Example usage"><pre className="sl-code">{current.usage}</pre><Button variant="outline" onClick={()=>void copy(current.usage)}>Copy example</Button><p className="sl-help">{current.limitations}</p><p className="sl-help" role="status">{feedback}</p></Card>
