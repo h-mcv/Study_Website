@@ -8,7 +8,9 @@
     { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" },
     { "source": "/tools/graph-plotter", "destination": "/tools/graph-plotter.html" },
     { "source": "/tools/probability-distribution", "destination": "/tools/probability-distribution.html" },
-    { "source": "/tools/chemical-equation-balancer", "destination": "/tools/chemical-equation-balancer.html" }
+    { "source": "/tools/chemical-equation-balancer", "destination": "/tools/chemical-equation-balancer.html" },
+    { "source": "/tools/irish-verb-conjugator", "destination": "/tools/irish-verb-conjugator.html" },
+    { "source": "/tools/spanish-verb-conjugator", "destination": "/tools/spanish-verb-conjugator.html" }
   ],
   "headers": [
     {

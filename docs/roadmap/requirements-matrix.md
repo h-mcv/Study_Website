@@ -237,7 +237,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-N.48 | [Sraith Pictiúr practice](master-spec.md#L4522) | 13 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.49 | [Interactive listening comprehension trainer](master-spec.md#L4540) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.50 | [Listening vocabulary diagnostics](master-spec.md#L4565) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Irish and Spanish React previews reuse the legacy engine with supported-form checks and local accent-sensitive recall. CI pending. Broader linguistic data and account integration remain open |
 | EDU-N.52 | [Translation and grammar integration](master-spec.md#L4597) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.53 | [Shared calculation infrastructure](master-spec.md#L4612) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | NOT_STARTED | NOT_STARTED | — |

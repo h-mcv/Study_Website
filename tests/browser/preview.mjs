@@ -333,6 +333,30 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkConjugation(page,site,origin){
+  assert.equal((await page.goto(origin+'/tools/irish-verb-conjugator')).status(),200);
+  assert.equal(await page.title(),`Irish verb conjugator | ${site.brand} Preview`);
+  await page.getByRole('button',{name:'Show conjugation'}).click();
+  assert.deepEqual(await page.getByRole('table',{name:'Conjugation forms'}).getByRole('cell').allTextContents(),['bhí','tá','beidh']);
+  await page.getByRole('button',{name:'Practise these forms'}).click();
+  await page.getByLabel('Your conjugation').fill('bhi');
+  await page.getByRole('button',{name:'Check form'}).click();
+  await page.getByText('Expected form: bhí',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Next form'}).click();
+  await page.getByLabel('Your conjugation').fill('tá');
+  await page.getByRole('button',{name:'Check form'}).click();
+  await page.getByText('Correct form.',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'Spanish verb conjugator'}).click();
+  assert.equal(new URL(page.url()).pathname,'/tools/spanish-verb-conjugator');
+  await page.getByLabel('Common Spanish verbs').selectOption('tener');
+  await page.getByLabel('Tense').selectOption('future');
+  await page.getByRole('button',{name:'Show conjugation'}).click();
+  await page.getByRole('cell',{name:'tendré',exact:true}).waitFor();
+  await page.getByLabel('Tense').selectOption('preterite');
+  await page.getByRole('button',{name:'Show conjugation'}).click();
+  await page.getByText(/This form requires a supported verb/).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -382,6 +406,8 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/irish-verb-conjugator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/spanish-verb-conjugator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -403,6 +429,7 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkConjugation(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
