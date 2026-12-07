@@ -133,3 +133,8 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Matrix operation parity
 
 - EDU-O.57: added scalar multiplication and small numerical systems A × X = B, including multiple right-hand sides, through the existing matrix engine. Rejects singular/ill-conditioned systems and excessive residuals; not exact symbolic arithmetic. Node and both-brand browser cases added. CI pending; no public routing or student-data changes.
+
+## Verified mathematics and chart checkpoint
+
+- Source commit `18d69ef` passed the complete [GitHub workflow 47870274270](https://github.com/h-mcv/Study_Website/actions/runs/47870274270): Node regressions, all legacy build variants, TypeScript, lint, subject models, all React preview builds, Chromium feature checks, draft safety, design-system interactions and attached preview artifacts. Earlier checks identified stricter imported-model typing, matrix result typing and a graph zoom bounds bug; all corrected without dropping coverage. The zoom regression now validates a plotted object containing function metadata as well as four numeric axes.
+- Move this verified source checkpoint into combined draft PR #71. No production changes. Remaining graph analysis, symbolic mathematics, exact matrix arithmetic, chart variants, public parity and persistence remain open. Next dependency-ready work: printable timetable and exam-period editing using the existing planner calendar, then additional shared component variants.
