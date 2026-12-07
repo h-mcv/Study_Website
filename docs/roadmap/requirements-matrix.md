@@ -232,7 +232,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-M.43 | [Coursework planning assistance](master-spec.md#L4409) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-M.44 | [Coursework development log](master-spec.md#L4428) | 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-M.45 | [Coursework deadline calendar](master-spec.md#L4441) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-M.46 | [Bibliography and referencing generator](master-spec.md#L4450) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.46 | [Bibliography and referencing generator](master-spec.md#L4450) | 14 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React manual Harvard-style reference, six source types, local editable bibliography and export. CI pending. Institutional variants and coursework attachment integration remain open |
 | EDU-N.47 | [AI oral examination simulator](master-spec.md#L4474) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.48 | [Sraith Pictiúr practice](master-spec.md#L4522) | 13 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.49 | [Interactive listening comprehension trainer](master-spec.md#L4540) | 13 | Web | NOT_STARTED | NOT_STARTED | — |

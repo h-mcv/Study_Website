@@ -8,7 +8,8 @@ export const previewTools = {
   'exam-countdown': 'Exam countdown',
   'exam-time-allocation': 'Examination time allocation calculator',
   'irish-verb-conjugator': 'Irish verb conjugator',
-  'spanish-verb-conjugator': 'Spanish verb conjugator'
+  'spanish-verb-conjugator': 'Spanish verb conjugator',
+  'bibliography-generator': 'Bibliography generator'
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;

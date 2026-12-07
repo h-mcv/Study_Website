@@ -44,6 +44,10 @@
     {
       "source": "/tools/spanish-verb-conjugator",
       "destination": "/tools/spanish-verb-conjugator.html"
+    },
+    {
+      "source": "/tools/bibliography-generator",
+      "destination": "/tools/bibliography-generator.html"
     }
   ],
   "headers": [

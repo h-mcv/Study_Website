@@ -112,3 +112,11 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Combined independent verification preview
 
 - This branch combines the bounded changes from draft PRs #65–70 without merging any of them into the Codex baseline. The route registries, preview browser checks and requirements matrix have been reconciled. Use either this combined review branch or the individual changes, not both. Combined CI pending; no public cutover, production deployment or database changes.
+
+- Combined six-slice commit `2468467` passed PR workflow [47867151087](https://github.com/h-mcv/Study_Website/actions/runs/47867151087): Node/legacy builds, TypeScript, lint, model checks, Chromium previews, draft safety and design-system checks. The first combined run exposed an ambiguous browser locator (fixed). The independent selection run also encountered a transient offline reconnect fixture failure; a subsequent PR run passed without weakening that check.
+
+## Independent referencing preview
+
+- EDU-M.46: added a manual Harvard-style reference and bibliography preview for six source types, with explicit missing-field handling, editable local entries, in-text citations, sorting, copying and text export. Uses the legacy book/website formatting direction; institutional variants and coursework attachment integration remain open. No metadata lookup or account writes. Node and both-brand browser tests added; CI pending.
+
+- Included PR #72 in combined review branch #71; do not merge overlapping individual PRs as well. Combined re-verification pending.
