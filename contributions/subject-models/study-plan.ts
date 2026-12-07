@@ -13,7 +13,7 @@ export function planStudy(input:StudyPlanInput){
  }
  // Input availability is supplied by the existing planner after fixed commitments,
  // breaks and rest. This function never schedules over them or creates work.
- const remaining=candidates.map(c=>({...c,left:c.minutes}));
+ const remaining=candidates.map(c=>({...c,left:c.minutes})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  const blocks:StudyBlock[]=[],allocated=new Map<string,number>();
  let budget=minutes;let lastSubject:string|null=null;
  while(budget>0&&remaining.some(c=>c.left>0)){
