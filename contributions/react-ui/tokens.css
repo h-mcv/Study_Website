@@ -173,3 +173,17 @@
 .sl-ui .sl-chart-label{font-family:var(--sl-font);font-size:10px;}
 .sl-ui .sl-metric{overflow-wrap:anywhere;}
 @container(max-width:420px){.sl-ui .sl-metric{font-size:clamp(18px,7cqi,26px);}.sl-ui .sl-edu-svg{max-height:290px;}}
+
+/* Shared notation: preserve inline flow, scroll wide matrices locally. */
+.sl-ui .sl-math{font-size:1em;max-inline-size:100%;}
+.sl-ui .sl-math-display{display:block;max-inline-size:100%;overflow-x:auto;padding-block:var(--sl-space-2);}
+.sl-ui .sl-math-display .katex-display{margin:.35em 0;overflow-x:auto;overflow-y:hidden;}
+.sl-ui .sl-math-fallback{font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;}
+.sl-ui .sl-math-text{white-space:pre-wrap;overflow-wrap:anywhere;}
+.sl-ui .sl-mathfield-host{min-width:0;}
+.sl-ui .sl-mathfield-host math-field{display:block;max-width:100%;min-height:60px;padding:12px;border:1px solid var(--sl-border-strong);border-radius:var(--sl-radius);color:var(--sl-text);background:var(--sl-bg);font-size:1.35rem;--caret-color:var(--sl-accent);--selection-background-color:var(--sl-selected);}
+.sl-ui .sl-mathfield-host math-field:focus-within{outline:2px solid var(--sl-focus);outline-offset:2px;}
+.sl-ui .sl-math-source{font-family:ui-monospace,monospace;min-height:100px;resize:vertical;}
+.sl-ui .sl-math-keyboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,68px),1fr));gap:var(--sl-space-2);}
+.sl-ui .sl-math-keyboard button{min-width:0;min-height:48px;padding:8px;overflow-x:auto;font-size:16px;}
+.sl-ui .sl-math-preview{min-width:0;border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);padding:var(--sl-space-3);background:var(--sl-surface);}
