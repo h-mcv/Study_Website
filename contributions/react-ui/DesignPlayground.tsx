@@ -4,6 +4,7 @@ import { Button, ButtonGroup, Checkbox, ColorPicker, DateRange, DateTimeField, R
 import { Accordion, Breadcrumbs, Card, EmptyState, ErrorState, Gallery, Grid, LoadingState, LocalSearch, Metric, Navigation, Notice, Progress, Row, Stack } from './layout';
 import { Dialog, InfoDisclosure } from './overlays';
 import { LineChart, BarChart, ProportionChart } from './charts';
+import { MoreDemo } from './MoreDemo';
 import './tokens.css';
 
 const SUBJECTS=[{id:'maths',label:'Mathematics'},{id:'physics',label:'Physics'},{id:'music',label:'Music'}];
@@ -31,7 +32,22 @@ family('18','Loading, empty and error states','Layout','Skeletons, recoverable e
 family('19','Line and area charts','Data visualisation','Multi-series numerical line and area plots with gaps for missing observations.','<LineChart title="Results" series={series} />','Tooltips, zoom, target lines and categorical/time axes outstanding.'),
 family('20','Bar and column charts','Data visualisation','Signed absolute and percentage stacked bars.','<BarChart title="Study time" categories={categories} />','Grouped/horizontal modes, sorting and interactive legend outstanding.'),
 family('21','Pie and doughnut charts','Data visualisation','Proportion charts with selectable numerical legend.','<ProportionChart title="Study time" items={items} />','Additional visual variants and browser checks outstanding.'),
-family('27','Progress indicators and numerical metrics','Data visualisation','Native progress and numerical metric cards.','<Progress label="Review progress" value={65} />','Rings, sparklines and multi-stage variants outstanding.')
+family("22","Scatter plots and bubble charts","Data visualisation","Grouped points, relative bubble area, selectable point details and correlation.","<ScatterChart title=\"Experiment\" points={points} showCorrelation />","Trend lines, zoom, panning and hover tooltips outstanding."),
+family("23","Heatmaps and activity calendars","Data visualisation","Matrix heatmaps with configurable scale and explicit missing values.","<Heatmap title=\"Activity\" rows={rows} columns={columns} values={values} />","Calendar-shaped weekly and monthly activity variants outstanding."),
+family("24","Radar charts","Data visualisation","Compare multiple series on a common scale with a numerical table.","<RadarChart title=\"Skills\" axes={axes} series={series} />","Tooltip and axis-scale variations outstanding."),
+family("25","Treemaps","Data visualisation","Proportional rectangles with validated hierarchy and drill-down.","<Treemap title=\"Study time\" items={items} />","Advanced tiling and colour-scale variants outstanding."),
+family("26","Sankey and flow visualisations","Data visualisation","Width-scaled adjacent-stage flows and node selection.","<Sankey title=\"Learning paths\" nodes={nodes} links={links} />","General graph layout, link labels and collision avoidance outstanding."),
+family('27','Progress indicators and numerical metrics','Data visualisation','Native progress and numerical metric cards.','<Progress label="Review progress" value={65} />','Rings, sparklines and multi-stage variants outstanding.'),
+family("28","Interactive data tables","Data visualisation","Search, sorting, paging, row selection, controlled editing and CSV copying.","<DataTable title=\"Results\" columns={columns} rows={rows} />","Virtualisation, calculated columns, validation and spreadsheet navigation outstanding."),
+family("29","Statistical and distribution charts","Data visualisation","Histogram, box plot and normal density with numerical interval probability.","<DistributionChart title=\"Marks\" values={values} />","Selected-interval shading and extra statistical overlays outstanding."),
+family("30","Flowcharts and decision trees","Diagrams and planning","Acyclic layered graphs with direction, labels and node selection.","<Flowchart title=\"Revision\" nodes={nodes} edges={edges} />","Cycle handling, edge routing and advanced layout outstanding."),
+family("31","Mind maps and concept maps","Diagrams and planning","Collapsible hierarchical concepts with explanations.","<MindMap title=\"Topic map\" root={root} />","Radial layout, cross-connections, zoom and pan outstanding."),
+family("32","Timelines and sequences","Diagrams and planning","Ordered events with horizontal and vertical views and details.","<Timeline title=\"Revision\" events={events} />","Scaled dates, period spans and media outstanding."),
+family("33","Node editors and networks","Diagrams and planning","Editable network using controlled movement and connection callbacks.","<NetworkEditor title=\"Concepts\" nodes={nodes} edges={edges} onMove={move} />","Pointer dragging, automatic layout and connection editing outstanding."),
+family("34","Gantt charts and project roadmaps","Diagrams and planning","Calendar-day bars with progress, dependency labels and current-day marker.","<Gantt title=\"Coursework\" tasks={tasks} />","Dependency lines, milestone symbols and date zoom/editing outstanding."),
+family("35","Calendars and timetables","Diagrams and planning","Monday-first month calendar and selected-date agenda.","<Calendar title=\"Planner\" month={month} events={events} onMonthChange={setMonth} onSelect={setDate} />","Week/day views, recurrence and planner-owned time blocks outstanding."),
+family("36","Kanban boards and task organisers","Diagrams and planning","Filterable task columns, native drag and keyboard-accessible move selector.","<Kanban title=\"Tasks\" columns={columns} tasks={tasks} onMove={move} />","Touch drag, priority sorting and persistence integration outstanding."),
+family("37","Decision matrices and comparison tools","Diagrams and planning","Weighted ranking with adjustable criterion weights.","<DecisionMatrix title=\"Compare\" criteria={criteria} options={options} onWeightChange={change} />","Score editing and multi-scenario analysis outstanding."),
 ];
 
 type Settings={theme:'light'|'dark';accent:string;background:string;border:string;fontScale:number;spacing:number;radius:number;speed:number;width:'desktop'|'tablet'|'mobile'};
@@ -85,7 +101,7 @@ function Demo({id}:{id:string}){
     case '20': body=<Stack><Switch label="Percentage stacking" checked={checked} onChange={setChecked}/><BarChart title="Example signed values" mode={checked?'percent':'absolute'} categories={[{id:'Monday',values:[{id:'Maths',value:45},{id:'Music',value:20},{id:'Change',value:-10}]},{id:'Tuesday',values:[{id:'Maths',value:25},{id:'Music',value:30},{id:'Change',value:-5}]}]}/></Stack>;break;
     case '21': body=<Stack><Switch label="Pie mode" checked={checked} onChange={setChecked}/><Slider label="Maths minutes" min={0} max={60} value={count} onChange={setCount}/><ProportionChart title="Example time allocation" doughnut={!checked} items={[{id:'maths',label:'Maths',value:count},{id:'music',label:'Music',value:30},{id:'physics',label:'Physics',value:45}]}/></Stack>;break;
     case '27': body=<Stack><Grid><Metric label="Example minutes" value={count}/><Metric label="Example progress" value={count+'%'}/></Grid><Progress label="Completion" value={count}/><Slider label="Adjust progress" min={0} max={100} value={count} onChange={setCount}/></Stack>;break;
-    default: body=<EmptyState title="Not implemented in this contribution"/>;
+    default: body=<MoreDemo id={id}/>;
   }
   return <>{body}</>;
 }
@@ -112,7 +128,7 @@ export function DesignPlayground(){
     </Stack>}]} />
     <Segmented label="Preview width" options={[{id:'desktop',label:'Desktop'},{id:'tablet',label:'Tablet'},{id:'mobile',label:'Mobile'}]} value={settings.width} onChange={v=>change('width',v==='mobile'?'mobile':v==='tablet'?'tablet':'desktop')}/>
     <div className="sl-playground-layout">
-      <aside className="sl-stack"><TextInput label="Search components" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/><SelectField label="Category" value={category} onChange={setCategory} options={['all','Controls','Layout','Data visualisation'].map(id=>({id,label:id==='all'?'All categories':id}))}/><div className="sl-catalog-nav">{visible.length?<Navigation label="Component catalogue" items={visible.map(x=>({id:x.id,label:x.id+' · '+x.name}))} active={selected} onSelect={setSelected}/>:<EmptyState title="No matches"/>}</div></aside>
+      <aside className="sl-stack"><TextInput label="Search components" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/><SelectField label="Category" value={category} onChange={setCategory} options={['all','Controls','Layout','Data visualisation','Diagrams and planning'].map(id=>({id,label:id==='all'?'All categories':id}))}/><div className="sl-catalog-nav">{visible.length?<Navigation label="Component catalogue" items={visible.map(x=>({id:x.id,label:x.id+' · '+x.name}))} active={selected} onSelect={setSelected}/>:<EmptyState title="No matches"/>}</div></aside>
       <div className="sl-stack"><Card title={current.id+' · '+current.name} description={current.description}><p className="sl-help">Partial implementation · browser verification pending</p></Card>
         <div className="sl-preview" style={{width}}><ThemeScope theme={settings.theme} style={vars as CSSProperties}><div className="sl-stack" style={{padding:12}}><Demo key={current.id} id={current.id}/></div></ThemeScope></div>
         <Card title="Example usage"><pre className="sl-code">{current.usage}</pre><Button variant="outline" onClick={()=>void copy(current.usage)}>Copy example</Button><p className="sl-help">{current.limitations}</p><p className="sl-help" role="status">{feedback}</p></Card>
