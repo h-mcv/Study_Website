@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Button, ButtonGroup, Checkbox, ColorPicker, DateRange, DateTimeField, RadioGroup, Segmented, SelectField, Slider, Switch, Tabs, TextArea, TextInput, ThemeScope } from './controls';
 import { Accordion, Breadcrumbs, Card, EmptyState, ErrorState, Gallery, Grid, LoadingState, LocalSearch, Metric, Navigation, Notice, Progress, Row, Stack } from './layout';
 import { Dialog, InfoDisclosure } from './overlays';
+import { LineChart, BarChart, ProportionChart } from './charts';
 import './tokens.css';
 
 const SUBJECTS=[{id:'maths',label:'Mathematics'},{id:'physics',label:'Physics'},{id:'music',label:'Music'}];
@@ -27,6 +28,9 @@ family('15','Dialogs, modals and drawers','Layout','Native modal/dialog, drawer 
 family('16','Navigation and breadcrumbs','Layout','Navigation and active-page indicators.','<Navigation label="Subjects" items={subjects} active={subject} onSelect={select} />','Router, nested groups, responsive app sidebar and PWA integration outstanding.'),
 family('17','Notifications, banners and status messages','Layout','Inline notices and explicit dismiss/action callbacks.','<Notice tone="info" title="Offline">Edits remain local.</Notice>','Toast queue, undo and deduplication outstanding.'),
 family('18','Loading, empty and error states','Layout','Skeletons, recoverable errors and empty states.','<ErrorState description="Try again" onRetry={retry} />','Real data-loading and offline integration pending.'),
+family('19','Line and area charts','Data visualisation','Multi-series numerical line and area plots with gaps for missing observations.','<LineChart title="Results" series={series} />','Tooltips, zoom, target lines and categorical/time axes outstanding.'),
+family('20','Bar and column charts','Data visualisation','Signed absolute and percentage stacked bars.','<BarChart title="Study time" categories={categories} />','Grouped/horizontal modes, sorting and interactive legend outstanding.'),
+family('21','Pie and doughnut charts','Data visualisation','Proportion charts with selectable numerical legend.','<ProportionChart title="Study time" items={items} />','Additional visual variants and browser checks outstanding.'),
 family('27','Progress indicators and numerical metrics','Data visualisation','Native progress and numerical metric cards.','<Progress label="Review progress" value={65} />','Rings, sparklines and multi-stage variants outstanding.')
 ];
 
@@ -77,6 +81,9 @@ function Demo({id}:{id:string}){
     case '16': body=<Stack><Breadcrumbs items={[{id:'home',label:'StudyLC'},{id:'subject',label:value}]}/><Navigation label="Subjects" items={SUBJECTS} active={value} onSelect={setValue}/></Stack>;break;
     case '17': body=<Stack>{notice&&<Notice tone="info" title="Preview message" onDismiss={()=>setNotice(false)}>This is a dismissible notice.</Notice>}<Notice tone="warning" title="Offline">Example state only.</Notice><Notice tone="error" title="Save unavailable">Example error.</Notice><Notice tone="success" title="Illustrative success">Not a real save.</Notice><Button variant="outline" onClick={()=>setNotice(true)}>Restore notice</Button></Stack>;break;
     case '18': body=<Stack><Segmented label="State" options={[{id:'ready',label:'Empty'},{id:'loading',label:'Loading'},{id:'error',label:'Error'}]} value={mode} onChange={setMode}/>{mode==='loading'?<LoadingState/>:mode==='error'?<ErrorState description="Example error" onRetry={()=>setMode('ready')}/>:<EmptyState title="No flashcards yet" description="Example empty state" action={<Button onClick={()=>setMode('loading')}>Preview loading</Button>}/>}</Stack>;break;
+    case '19': body=<Stack><Switch label="Show area" checked={checked} onChange={setChecked}/><LineChart title="Illustrative results" area={checked} series={[{id:'a',label:'Maths',points:[{x:1,y:45},{x:2,y:60},{x:3,y:null},{x:4,y:75},{x:5,y:80}]},{id:'b',label:'Physics',points:[{x:1,y:55},{x:2,y:58},{x:3,y:63},{x:4,y:68},{x:5,y:72}]}]}/></Stack>;break;
+    case '20': body=<Stack><Switch label="Percentage stacking" checked={checked} onChange={setChecked}/><BarChart title="Example signed values" mode={checked?'percent':'absolute'} categories={[{id:'Monday',values:[{id:'Maths',value:45},{id:'Music',value:20},{id:'Change',value:-10}]},{id:'Tuesday',values:[{id:'Maths',value:25},{id:'Music',value:30},{id:'Change',value:-5}]}]}/></Stack>;break;
+    case '21': body=<Stack><Switch label="Pie mode" checked={checked} onChange={setChecked}/><Slider label="Maths minutes" min={0} max={60} value={count} onChange={setCount}/><ProportionChart title="Example time allocation" doughnut={!checked} items={[{id:'maths',label:'Maths',value:count},{id:'music',label:'Music',value:30},{id:'physics',label:'Physics',value:45}]}/></Stack>;break;
     case '27': body=<Stack><Grid><Metric label="Example minutes" value={count}/><Metric label="Example progress" value={count+'%'}/></Grid><Progress label="Completion" value={count}/><Slider label="Adjust progress" min={0} max={100} value={count} onChange={setCount}/></Stack>;break;
     default: body=<EmptyState title="Not implemented in this contribution"/>;
   }
