@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStudyRecovery, sameStudyData, reviewDirtyStudyCopy } from '../preview/src/data/study-recovery.ts';
+import { createStudyRecovery, sameStudyData, reviewStudyDeviceCopy } from '../preview/src/data/study-recovery.ts';
 
 const accountId = 'account-a';
 const revision = '2025-01-03T00:00:00.123400Z';
@@ -18,7 +18,7 @@ test('comparison ignores JSON object key order and preserves array order and mis
   assert.equal(sameStudyData(browser.settings, cloud.settings), true);
   assert.equal(sameStudyData(browser.deckOrder, cloud.deckOrder), false);
   assert.equal(sameStudyData({ value: null }, {}), false);
-  assert.deepEqual(reviewDirtyStudyCopy(account(), local()), {
+  assert.deepEqual(reviewStudyDeviceCopy(account(), local()), {
     status: 'same-revision',
     differences: [
       { domain: 'accountNote', kind: 'account-only' },
@@ -26,17 +26,20 @@ test('comparison ignores JSON object key order and preserves array order and mis
       { domain: 'deviceNote', kind: 'device-only' }
     ]
   });
-  assert.equal(reviewDirtyStudyCopy(account(cloud, concurrent), local()).status, 'diverged');
-  assert.equal(reviewDirtyStudyCopy(account(), local(browser, null)).status, 'diverged');
-  assert.equal(reviewDirtyStudyCopy(account({ ...browser, settings: cloud.settings }, concurrent), local()).status, 'same-data');
+  assert.equal(reviewStudyDeviceCopy(account(cloud, concurrent), local()).status, 'diverged');
+  assert.equal(reviewStudyDeviceCopy(account(), local(browser, null)).status, 'diverged');
+  assert.equal(reviewStudyDeviceCopy(account({ ...browser, settings: cloud.settings }, concurrent), local()).status, 'same-data');
 });
 
 test('comparison requires a verified owner and exposes the correct offline or unavailable state', () => {
-  assert.equal(reviewDirtyStudyCopy({ status: 'guest' }, local()), null);
-  assert.equal(reviewDirtyStudyCopy(account(), { ...local(), sync: { ...local().sync, ownerId: 'other' } }), null);
-  assert.equal(reviewDirtyStudyCopy(account(), { ...local(), sync: { ...local().sync, dirty: false } }), null);
-  assert.equal(reviewDirtyStudyCopy({ status: 'account-offline', accountId }, local()).status, 'offline');
-  assert.equal(reviewDirtyStudyCopy({ ...account(), cloud: { status: 'unavailable' } }, local()).status, 'cloud-unavailable');
+  assert.equal(reviewStudyDeviceCopy({ status: 'guest' }, local()), null);
+  assert.equal(reviewStudyDeviceCopy(account(), { ...local(), sync: { ...local().sync, ownerId: 'other' } }), null);
+  const clean = { ...local(), sync: { ...local().sync, dirty: false } };
+  assert.equal(reviewStudyDeviceCopy(account(), clean).status, 'same-revision');
+  assert.equal(reviewStudyDeviceCopy(account(browser), clean), null);
+  assert.equal(reviewStudyDeviceCopy(account(cloud, concurrent), clean), null);
+  assert.equal(reviewStudyDeviceCopy({ status: 'account-offline', accountId }, local()).status, 'offline');
+  assert.equal(reviewStudyDeviceCopy({ ...account(), cloud: { status: 'unavailable' } }, local()).status, 'cloud-unavailable');
 });
 
 test('export requires the current owned review and preserves the dirty device bytes and metadata', () => {
@@ -56,7 +59,13 @@ test('export requires the current owned review and preserves the dirty device by
   storage.set('simple-study-v1', JSON.stringify({ ...browser, newerWork: true }));
   assert.equal(recovery.export(review), null);
   storage.set('simple-study-v1', raw);
+  storage.delete('simple-study-v1:dirty');
+  assert.equal(recovery.export(review), null);
+  const unmarked = recovery.review();
+  assert.ok(unmarked);
+  assert.equal(recovery.export(unmarked), raw);
   storage.set('simple-study-v1:userId', 'account-b');
+  assert.equal(recovery.export(unmarked), null);
   assert.equal(recovery.export(review), null);
   storage.set('simple-study-v1:userId', accountId);
   state = { status: 'guest' };

@@ -73,6 +73,12 @@ test('the writer rechecks current local work at dispatch time and protects unsyn
   result.storage.set(stateKey + ':dirty', '1');
   assert.deepEqual(await result.setSidebarMode('expanded'), { status: 'blocked', reason: 'local' });
   result.storage.delete(stateKey + ':dirty');
+  result.storage.delete(stateKey);
+  assert.deepEqual(await result.setSidebarMode('expanded'), { status: 'blocked', reason: 'local' });
+  result.storage.set(stateKey, JSON.stringify({ ...JSON.parse(raw), unsyncedWork: true }));
+  assert.deepEqual(await result.setSidebarMode('expanded'), { status: 'blocked', reason: 'local' });
+  assert.deepEqual(result.calls, []);
+  result.storage.set(stateKey, raw);
   assert.deepEqual(await result.setSidebarMode('expanded'), { status: 'saved', revision: nextRevision });
   assert.equal(result.calls.length, 1);
   assert.equal(result.storage.get(stateKey), raw);

@@ -51,7 +51,7 @@ export function createDeckBackupRecovery(
       };
       if (!active()) return { status: 'superseded' };
       if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
-      if (!hasCompatibleLocalBaseline(storage, accountId, cloud.revision)) return { status: 'blocked', reason: 'local' };
+      if (!hasCompatibleLocalBaseline(storage, cloud)) return { status: 'blocked', reason: 'local' };
       if (read(source) !== raw) return { status: 'blocked', reason: 'source' };
       const snapshot = parseLegacyStudySnapshot(raw);
       if (!snapshot) return { status: 'blocked', reason: 'source' };

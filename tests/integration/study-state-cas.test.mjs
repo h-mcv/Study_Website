@@ -14,7 +14,7 @@ const otherAccount = '22222222-2222-4222-8222-222222222222';
 const newAccount = '33333333-3333-4333-8333-333333333333';
 const stamp = expression => `to_char(${expression} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
-test('existing PostgreSQL policies and RPC protect state writes and account history', {
+test('existing PostgreSQL policies and RPC protect state writes, account history and old shared-set listings', {
   skip: !modulePath && 'Set STUDY_PGLITE_MODULE to an installed PGlite entry point'
 }, async () => {
   const { PGlite } = await import(pathToFileURL(modulePath).href);
@@ -30,6 +30,7 @@ test('existing PostgreSQL policies and RPC protect state writes and account hist
       create function auth.uid() returns uuid language sql stable as $$
         select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
       $$;
+      create function auth.email() returns text language sql stable as $$ select 'disposable@example.test'::text $$;
       create table public.watch_pairing_codes(code text, user_id uuid, expires_at timestamptz);
     `);
     for (const migration of [
@@ -47,6 +48,10 @@ test('existing PostgreSQL policies and RPC protect state writes and account hist
     const cronStart = historySource.indexOf('-- Enables scheduled SQL jobs');
     assert.ok(cronStart > 0, 'History policies must precede the hosted scheduling extension.');
     await db.exec(historySource.slice(0, cronStart));
+    const sharingSource = await fs.readFile(new URL('../../supabase/migrations/0015_flashcard_sharing_and_stats.sql', import.meta.url), 'utf8');
+    const statsStart = sharingSource.indexOf('-- user_public_stats:');
+    assert.ok(statsStart > 0, 'Shared sets must precede public study stats.');
+    await db.exec(sharingSource.slice(0, statsStart));
 
     const saved = JSON.parse(await fs.readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url), 'utf8'));
     await db.query('insert into auth.users values ($1), ($2), ($3)', [account, otherAccount, newAccount]);
@@ -54,6 +59,11 @@ test('existing PostgreSQL policies and RPC protect state writes and account hist
       [account, otherAccount, JSON.stringify(saved)]);
     await db.query('insert into public.study_state_history(user_id,state) values ($1, $3::jsonb), ($2, $3::jsonb)',
       [account, otherAccount, JSON.stringify(saved)]);
+    for (const [id, label] of [[account, 'fixture-a'], [otherAccount, 'fixture-b']]) {
+      await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]);
+      await db.query('insert into public.shared_flashcard_sets(share_code, topic, deck_snapshot) values ($1, $1, $2::jsonb)',
+        [label, JSON.stringify({ cards: [] })]);
+    }
 
     await db.exec('set role anon');
     await assert.rejects(db.query('select public.save_study_state($1, $2::jsonb, null)',
@@ -63,6 +73,8 @@ test('existing PostgreSQL policies and RPC protect state writes and account hist
     const readable = (await db.query('select user_id from public.study_state')).rows;
     assert.deepEqual(readable, [{ user_id: account }]);
     assert.deepEqual((await db.query('select user_id from public.study_state_history')).rows, [{ user_id: account }]);
+    assert.deepEqual((await db.query('select owner_id, topic from public.shared_flashcard_sets')).rows,
+      [{ owner_id: account, topic: 'fixture-a' }]);
     await assert.rejects(db.query('delete from public.study_state_history'), /permission denied/);
 
     await assert.rejects(db.query('select public.save_study_state($1, $2::jsonb, null)',

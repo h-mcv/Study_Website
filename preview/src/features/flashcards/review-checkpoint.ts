@@ -81,7 +81,7 @@ export function createReviewCheckpoint(
       const isCurrent = () => currentAccountMatches(initial);
       if (!isCurrent()) return { status: 'superseded' };
       if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
-      if (!hasCompatibleLocalBaseline(storage, accountId, cloud.revision)) {
+      if (!hasCompatibleLocalBaseline(storage, cloud)) {
         return { status: 'blocked', reason: 'local' };
       }
 

@@ -1,14 +1,13 @@
 import { asLegacyStudySnapshot, isRecord } from './legacy-snapshot.ts';
-import { type createStudySession } from './study-session.ts';
+import { readForVerifiedAccount, type StudyReadResponse, type VerifiedStudyAccount, type VerifiedStudySession } from './verified-study-read.ts';
 
-type ReadResponse = { data: unknown; error: unknown };
-interface HistoryQuery extends PromiseLike<ReadResponse> {
+interface HistoryQuery extends PromiseLike<StudyReadResponse> {
   eq(column: 'user_id' | 'id', value: string): HistoryQuery;
   lt(column: 'id', value: string): HistoryQuery;
   order(column: 'id', order: { ascending: false }): HistoryQuery;
   limit(count: number): HistoryQuery;
   abortSignal(signal: AbortSignal): HistoryQuery;
-  maybeSingle(): PromiseLike<ReadResponse>;
+  maybeSingle(): PromiseLike<StudyReadResponse>;
 }
 export interface StudyHistoryClient {
   from(table: 'study_state_history'): {
@@ -19,8 +18,6 @@ export interface StudyHistoryClient {
 export type HistoryEntry = Readonly<{ id: string; savedAt: string }>;
 export type HistoryBackup = Readonly<{ entry: HistoryEntry; deckCount: number | null }>;
 type Failure = { status: 'blocked' | 'unavailable' | 'cancelled' | 'invalid' | 'absent' };
-type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'subscribe'>;
-type Account = Extract<ReturnType<Session['getSnapshot']>, { status: 'account' }>;
 const pageSize = 10;
 
 function readEntry(row: unknown, owner: string): HistoryEntry | null {
@@ -32,34 +29,9 @@ function readEntry(row: unknown, owner: string): HistoryEntry | null {
 }
 
 /** Read account-scoped historical recovery copies without changing current study data. */
-export function createStudyHistory(client: StudyHistoryClient, session: Session) {
-  const visible = new WeakMap<HistoryEntry, Account>();
-  const inspected = new WeakMap<HistoryBackup, { account: Account; json: string }>();
-
-  async function scoped<T>(
-    account: Account,
-    fetch: (signal: AbortSignal) => PromiseLike<ReadResponse>,
-    decode: (data: unknown) => T,
-    signal?: AbortSignal
-  ): Promise<T | Failure> {
-    if (signal?.aborted || account !== session.getSnapshot()) return { status: 'cancelled' };
-    const request = new AbortController();
-    const abort = () => request.abort();
-    const unsubscribe = session.subscribe(() => {
-      if (account !== session.getSnapshot()) abort();
-    });
-    signal?.addEventListener('abort', abort, { once: true });
-    try {
-      const { data, error } = await fetch(request.signal);
-      if (request.signal.aborted || account !== session.getSnapshot()) return { status: 'cancelled' };
-      return error != null ? { status: 'unavailable' } : decode(data);
-    } catch {
-      return request.signal.aborted ? { status: 'cancelled' } : { status: 'unavailable' };
-    } finally {
-      unsubscribe();
-      signal?.removeEventListener('abort', abort);
-    }
-  }
+export function createStudyHistory(client: StudyHistoryClient, session: VerifiedStudySession) {
+  const visible = new WeakMap<HistoryEntry, VerifiedStudyAccount>();
+  const inspected = new WeakMap<HistoryBackup, { account: VerifiedStudyAccount; json: string }>();
 
   return {
     async list(before?: HistoryEntry, signal?: AbortSignal): Promise<
@@ -67,7 +39,7 @@ export function createStudyHistory(client: StudyHistoryClient, session: Session)
     > {
       const account = session.getSnapshot();
       if (account.status !== 'account' || (before && visible.get(before) !== account)) return { status: 'blocked' };
-      return scoped(account, request => {
+      return readForVerifiedAccount(session, account, request => {
         let query = client.from('study_state_history').select('id, user_id, snapshotted_at').eq('user_id', account.accountId);
         if (before) query = query.lt('id', before.id);
         return query.order('id', { ascending: false }).limit(pageSize + 1).abortSignal(request);
@@ -89,7 +61,7 @@ export function createStudyHistory(client: StudyHistoryClient, session: Session)
     async inspect(entry: HistoryEntry, signal?: AbortSignal): Promise<Failure | { status: 'ready'; backup: HistoryBackup }> {
       const account = session.getSnapshot();
       if (account.status !== 'account' || visible.get(entry) !== account) return { status: 'blocked' };
-      return scoped(account, request => client.from('study_state_history').select('id, user_id, snapshotted_at, state')
+      return readForVerifiedAccount(session, account, request => client.from('study_state_history').select('id, user_id, snapshotted_at, state')
         .eq('user_id', account.accountId).eq('id', entry.id).abortSignal(request).maybeSingle(), data => {
         if (data === null) return { status: 'absent' } as const;
         const record = readEntry(data, account.accountId);

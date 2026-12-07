@@ -35,7 +35,7 @@ export function createStudySettingsWriter(
       }
       if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
 
-      if (!hasCompatibleLocalBaseline(storage, accountId, cloud.revision)) return { status: 'blocked', reason: 'local' };
+      if (!hasCompatibleLocalBaseline(storage, cloud)) return { status: 'blocked', reason: 'local' };
 
       if (cloud.snapshot.settings.sidebarMode === mode) return { status: 'unchanged' };
       const state = structuredClone({

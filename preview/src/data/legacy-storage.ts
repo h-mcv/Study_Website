@@ -71,7 +71,10 @@ export function readLegacyStudyStorage(storage: Pick<Storage, 'getItem'>, accoun
       || storage.getItem(keys.owner) !== ownerId) {
       return { status: 'changed-during-read' };
     }
-    if (raw === null) return { status: 'absent' };
+    if (raw === null) {
+      return ownerId !== null || updatedAt !== null || cloudRevision !== null || dirty !== null
+        ? { status: 'invalid' } : { status: 'absent' };
+    }
     if (ownerId === null && cloudRevision) return { status: 'unverified-owner' };
     if (ownerId === null && accountId !== null) return { status: 'guest-import-required' };
 

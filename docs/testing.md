@@ -39,6 +39,8 @@ Run `node --test tests/study-history.test.mjs tests/study-recovery.test.mjs` for
 
 Run `node --test tests/study-deck-backup-recovery.test.mjs` for selection, source and destination revision guards. Chromium exercises private deck restoration after choosing a historical backup. Local PostgreSQL verifies that a competing restore cannot append over a newer revision.
 
+Run `node --test tests/study-shared-copies.test.mjs` for verified ownership, source changes, cancellation and card comparison. Chromium uses simulated endpoints to exercise separate Community and older shared-set results and the scoped download. The local PostgreSQL integration test verifies the checked-in legacy shared-set ownership policy. The Community table schema and policies still need verification in isolated hosted staging.
+
 Run `node --test tests/review-checkpoint.test.mjs tests/study-ai-review.test.mjs` for ownership, cursor and revision checks, response validation and cancellation. The Chromium suite exercises marking and saving as separate user actions with a simulated endpoint. The disposable PostgreSQL test verifies competing review writes and an ambiguous acknowledgement after a real commit.
 
 Run `node --test tests/guest-deck-reconciliation.test.mjs` for private copies, selection validation, tombstones and dataset collisions. The Chromium suite verifies that selection alone leaves the account untouched and that confirmation appends only the chosen private decks. The disposable PostgreSQL test checks that a stale selective import cannot replace the winning copy.

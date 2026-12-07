@@ -40,9 +40,17 @@ function studyDifferences(device: LegacyStudySnapshot, account: LegacyStudySnaps
   });
 }
 
-export function reviewDirtyStudyCopy(state: StudySessionState, device: LegacyStudyRead): RecoveryReview | null {
+export function canReviewStudyDeviceCopy(state: StudySessionState, device: LegacyStudyRead): boolean {
   if ((state.status !== 'account' && state.status !== 'account-offline')
-    || device.status !== 'ready' || device.sync.ownerId !== state.accountId || device.sync.dirty !== true) return null;
+    || device.status !== 'ready' || device.sync.ownerId !== state.accountId) return false;
+  return device.sync.dirty === true || (state.status === 'account' && state.cloud.status === 'ready'
+    && state.cloud.ownerId === state.accountId && device.sync.cloudRevision === state.cloud.revision
+    && !sameStudyData(device.snapshot, state.cloud.snapshot));
+}
+
+export function reviewStudyDeviceCopy(state: StudySessionState, device: LegacyStudyRead): RecoveryReview | null {
+  if ((state.status !== 'account' && state.status !== 'account-offline')
+    || device.status !== 'ready' || !canReviewStudyDeviceCopy(state, device)) return null;
   if (state.status === 'account-offline') return { status: 'offline', differences: [] };
   if (state.cloud.status !== 'ready' || state.cloud.ownerId !== state.accountId) {
     return { status: 'cloud-unavailable', differences: [] };
@@ -58,7 +66,7 @@ export function createStudyRecovery(
   storage: Pick<Storage, 'getItem'>
 ) {
   const reviewed = new WeakMap<RecoveryReview, {
-    state: StudySessionState; accountId: string; data: string; revision: string | null
+    state: StudySessionState; accountId: string; data: string; revision: string | null; dirty: boolean | 'unknown'
   }>();
   const savedBackups = new WeakMap<DeviceBackup, { state: StudySessionState; accountId: string; raw: string }>();
   return {
@@ -66,10 +74,11 @@ export function createStudyRecovery(
       const state = session.getSnapshot();
       if (state.status !== 'account' && state.status !== 'account-offline') return null;
       const local = readLegacyStudyStorage(storage, state.accountId);
-      const review = reviewDirtyStudyCopy(state, local);
+      const review = reviewStudyDeviceCopy(state, local);
       if (review && local.status === 'ready' && session.getSnapshot() === state) {
         reviewed.set(review, {
-          state, accountId: state.accountId, data: JSON.stringify(local.snapshot), revision: local.sync.cloudRevision
+          state, accountId: state.accountId, data: JSON.stringify(local.snapshot), revision: local.sync.cloudRevision,
+          dirty: local.sync.dirty
         });
         return review;
       }
@@ -79,7 +88,7 @@ export function createStudyRecovery(
       const original = reviewed.get(review);
       if (!original || original.state !== session.getSnapshot()) return null;
       const latest = readLegacyStudyStorage(storage, original.accountId);
-      if (latest.status !== 'ready' || latest.sync.ownerId !== original.accountId || latest.sync.dirty !== true
+      if (latest.status !== 'ready' || latest.sync.ownerId !== original.accountId || latest.sync.dirty !== original.dirty
         || latest.sync.cloudRevision !== original.revision || JSON.stringify(latest.snapshot) !== original.data
         || original.state !== session.getSnapshot()) return null;
       return original.data;

@@ -521,6 +521,18 @@ async function checkDirtyRecovery(browser) {
     const archivedEvent = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download saved device backup' }).click();
     assert.equal(await readFile(await (await archivedEvent).path(), 'utf8'), archived);
+
+    await page.evaluate(async () => {
+      localStorage.removeItem('simple-study-v1:dirty');
+      localStorage.setItem('simple-study-v1:cloudRevision', '2025-01-03T00:00:00.123401Z');
+      (await import('/fixture.js')).refresh();
+    });
+    await compare.click();
+    await page.getByRole('status').filter({ hasText: /shows the current account revision/ }).waitFor();
+    const unmarkedEvent = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download device copy' }).click();
+    assert.equal(await readFile(await (await unmarkedEvent).path(), 'utf8'), newer);
+
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByRole('heading', { name: 'Unsynced study work' }).waitFor({ state: 'detached' });
     assert.equal(await page.getByRole('heading', { name: 'Saved device backup' }).count(), 0);
@@ -593,6 +605,62 @@ async function checkAccountHistory(browser) {
     assert.equal(await page.evaluate(() => localStorage.getItem('simple-study-v1')), null);
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
     await page.getByRole('heading', { name: 'Older account backups' }).waitFor({ state: 'detached' });
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkSharedCopies(browser) {
+  const page = await openFixture(browser, './fixtures/study-settings.ts', false);
+  try {
+    const savedCards = [{ front: 'What is two plus two?', back: 'Four' }, { front: 'Next', back: 'New' }];
+    const first = { id: '00000000-0000-0000-0000-000000000001', owner_id: 'fixture-account', subject_name: 'Maths',
+      deck_id: 'maths-deck', topic: 'My Community deck', updated_at: '2025-01-03T03:00:00Z' };
+    const state = {
+      settings: {}, subjects: [{ id: 'maths', name: 'Maths' }],
+      flashcardDecks: [{ id: 'maths-deck', subjectId: 'maths', topic: first.topic,
+        cards: [{ id: 'card-a', front: 'What is two plus two?', back: 'four' }] }]
+    };
+    await page.route('https://drafts.example.test/fixture-state**', route =>
+      route.fulfill({ json: { user_id: 'fixture-account', updated_at: first.updated_at, state } }));
+    await page.route('https://drafts.example.test/fixture-community_decks**', route => {
+      const request = route.request();
+      const parameters = new URL(request.url()).searchParams;
+      assert.equal(request.method(), 'GET');
+      assert.equal(parameters.get('owner_id'), 'eq.fixture-account');
+      const payload = parameters.has('id');
+      assert.equal(parameters.get('select').includes('snapshot'), payload);
+      return route.fulfill({ json: payload ? { ...first, snapshot: { cards: savedCards } } : [first] });
+    });
+    let legacyCalls = 0;
+    await page.route('https://drafts.example.test/fixture-shared_flashcard_sets**', route => {
+      const request = route.request();
+      const parameters = new URL(request.url()).searchParams;
+      assert.equal(request.method(), 'GET');
+      assert.equal(parameters.get('owner_id'), 'eq.fixture-account');
+      assert.equal(parameters.get('select').includes('share_code'), false);
+      if (++legacyCalls === 1) return route.fulfill({ status: 503 });
+      return route.fulfill({ json: [{ ...first, topic: 'Earlier shared set', created_at: first.updated_at }] });
+    });
+    await page.evaluate(async () => {
+      const container = document.createElement('main');
+      document.body.append(container);
+      (await import('/fixture.js')).mountSharedCopies(container);
+    });
+    const legacy = page.getByRole('button', { name: 'Find older shared sets' });
+    await legacy.click();
+    await page.getByText('This source could not be checked.').waitFor();
+    await page.getByRole('button', { name: 'Find community copies' }).click();
+    await page.getByRole('button', { name: 'View My Community deck (Maths)' }).click();
+    await page.getByText('Matching cards: 1').waitFor();
+    await page.getByText('Cards only in this backup: 1').waitFor();
+    const event = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download shared copy' }).click();
+    assert.deepEqual(JSON.parse(await readFile(await (await event).path(), 'utf8')).snapshot.cards, savedCards);
+    await legacy.click();
+    await page.getByRole('button', { name: 'View Earlier shared set (Maths)' }).waitFor();
+    await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());
+    await page.getByRole('heading', { name: 'Recover from shared copies' }).waitFor({ state: 'detached' });
   } finally {
     await page.close();
   }
@@ -690,6 +758,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountHistory(browser);
   console.log('Verified metadata-only account history listing, selected download and sign-out isolation in Chromium.');
+  await checkSharedCopies(browser);
+  console.log('Verified owner-scoped shared copies, recovery comparison and independent source failures in Chromium.');
 } finally {
   await browser.close();
 }

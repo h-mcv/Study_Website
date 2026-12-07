@@ -15,6 +15,9 @@ import { createStudyHistory, type StudyHistoryClient } from '../../../preview/sr
 import { AccountHistoryPanel } from '../../../preview/src/features/account/AccountHistoryPanel.tsx';
 import { DeviceBackupPanel } from '../../../preview/src/features/account/DeviceBackupPanel.tsx';
 import { createDeckBackupRecovery } from '../../../preview/src/data/study-deck-backup-recovery.ts';
+import { createStudySharedCopies, type SharedCopiesClient } from '../../../preview/src/data/study-shared-copies.ts';
+import { SharedCopiesPanel } from '../../../preview/src/features/account/SharedCopiesPanel.tsx';
+import { type StudyReadResponse } from '../../../preview/src/data/verified-study-read.ts';
 
 const user = { id: 'fixture-account' };
 let signOut = () => {};
@@ -102,30 +105,30 @@ export function mountStudyRecovery(container: HTMLElement) {
   ));
 }
 
-const historyClient: StudyHistoryClient = {
-  from() {
-    return {
-      select(columns) {
-        const parameters = new URLSearchParams({ select: columns });
-        let signal: AbortSignal | undefined;
-        async function read() {
-          const response = await fetch('/fixture-history?' + parameters, { signal: signal ?? null });
-          return response.ok ? { data: await response.json() as unknown, error: null }
-            : { data: null, error: response.status };
-        }
-        const query: ReturnType<ReturnType<StudyHistoryClient['from']>['select']> = {
-          eq(key, value) { parameters.set(key, 'eq.' + value); return query; },
-          lt(key, value) { parameters.set(key, 'lt.' + value); return query; },
-          order(key) { parameters.set('order', key + '.desc'); return query; },
-          limit(count) { parameters.set('limit', String(count)); return query; },
-          abortSignal(value) { signal = value; return query; },
-          then(resolve, reject) { return read().then(resolve, reject); },
-          maybeSingle: read
-        };
-        return query;
-      }
-    };
+function mockArchiveQuery(path: string, columns: string) {
+  const parameters = new URLSearchParams({ select: columns });
+  let signal: AbortSignal | undefined;
+  async function read(): Promise<StudyReadResponse> {
+    const response = await fetch(path + '?' + parameters, { signal: signal ?? null });
+    return response.ok ? { data: await response.json() as unknown, error: null }
+      : { data: null, error: response.status };
   }
+  const query = {
+    eq(key: string, value: string) { parameters.set(key, 'eq.' + value); return query; },
+    lt(key: string, value: string) { parameters.set(key, 'lt.' + value); return query; },
+    order(key: string) { parameters.set('order', key + '.desc'); return query; },
+    limit(count: number) { parameters.set('limit', String(count)); return query; },
+    abortSignal(value: AbortSignal) { signal = value; return query; },
+    then<T, U>(resolve?: ((value: StudyReadResponse) => T | PromiseLike<T>) | null,
+      reject?: ((reason: unknown) => U | PromiseLike<U>) | null) { return read().then(resolve, reject); },
+    maybeSingle: read
+  };
+  return query;
+}
+
+const historyClient: StudyHistoryClient = { from: () => ({ select: columns => mockArchiveQuery('/fixture-history', columns) }) };
+const sharedCopiesClient: SharedCopiesClient = {
+  from: table => ({ select: columns => mockArchiveQuery('/fixture-' + table, columns) })
 };
 
 export function mountAccountHistory(container: HTMLElement) {
@@ -133,4 +136,9 @@ export function mountAccountHistory(container: HTMLElement) {
   const recovery = createStudyRecovery(session, localStorage);
   const deckRecovery = createDeckBackupRecovery(client, session, localStorage, recovery, history);
   createRoot(container).render(createElement(AccountHistoryPanel, { history, session, deckRecovery }));
+}
+
+export function mountSharedCopies(container: HTMLElement) {
+  const service = createStudySharedCopies(sharedCopiesClient, session);
+  createRoot(container).render(createElement(SharedCopiesPanel, { service, session }));
 }

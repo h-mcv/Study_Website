@@ -1,5 +1,5 @@
-import { useId, useState, useSyncExternalStore } from 'react';
-import { type createStudyRecovery } from '../../data/study-recovery.ts';
+import { useId, useMemo, useState, useSyncExternalStore } from 'react';
+import { canReviewStudyDeviceCopy, type createStudyRecovery } from '../../data/study-recovery.ts';
 import { type createStudySession } from '../../data/study-session.ts';
 import { downloadStudyBackup } from './download-study-backup.ts';
 
@@ -12,7 +12,7 @@ const descriptions = {
   offline: 'Your device has unsynced study work. Reconnect to compare it with the account copy.',
   'cloud-unavailable': 'The account copy is unavailable. You can still download the device copy.',
   'same-data': 'The device and account copies contain the same study data.',
-  'same-revision': 'The device work was based on the current account revision.',
+  'same-revision': 'The copies differ even though the device shows the current account revision.',
   diverged: 'The device work and account copy have different revisions. Both copies are available for recovery.'
 };
 const directions = { 'device-only': 'Device only', 'account-only': 'Account only', different: 'Different in each copy' };
@@ -25,8 +25,9 @@ export function StudyRecoveryPanel({ recovery, session }: Props) {
     review: ReturnType<Props['recovery']['review']>;
     invalidated?: boolean;
   } | null>(null);
-  if ((state.status !== 'account' && state.status !== 'account-offline') || state.local.status !== 'ready'
-    || state.local.sync.dirty !== true) return null;
+  const canReview = useMemo(() => (state.status === 'account' || state.status === 'account-offline')
+    && canReviewStudyDeviceCopy(state, state.local), [state]);
+  if (!canReview) return null;
   const current = active?.state === state ? active : null;
   const review = current?.review;
 
