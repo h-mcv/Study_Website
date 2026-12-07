@@ -156,3 +156,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 
 - Follow-up planner source `9b9f2bc` passed complete workflow [47936233284](https://github.com/h-mcv/Study_Website/actions/runs/47936233284). Ported its print-isolation, stale preview and account-write guard changes into this branch.
 - EDU-H.28: replaced delimiter-based subject/activity input with shared labelled fields, priority selection, add/remove rows and stable local row keys. Added visual target progress and retained the numerical coverage table. Reuses the existing planner availability and printable plan engine. Updated both-brand browser checks; CI pending. No new persisted formats or account writes.
+
+## Circuit and ray diagram previews
+
+- EDU-P.62–63 / UI-40–41: mounted the existing two-resistor circuit explorer in its established preview route, added ideal meter readings and prediction, and implemented a shared lens diagram using `thinLens` with two principal rays, virtual extensions, equal physical scale, finite/infinite image handling and prediction mode. The same lens explorer appears in family 40. Added analytic ray-intersection and circuit-conservation tests plus both-brand browser flows. CI pending. No new account writes, official content or production routing. Mixed circuits, broader optical apparatus, drawing assessment and learning-evidence linkage remain open.

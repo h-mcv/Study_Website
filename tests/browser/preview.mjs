@@ -605,6 +605,36 @@ async function checkPrintableTimetable(page,site,origin){
  await page.getByRole('alert').getByText(/Choose a Monday/).waitFor();
 }
 
+async function checkPhysicsSimulators(page,site,origin){
+ await page.goto(origin+'/tools/circuit-simulator');
+ assert.equal(await page.title(),`Circuit simulator | ${site.brand} Preview`);
+ const meters=page.getByRole('table',{name:'Ideal meter readings and resistor power'});
+ await meters.waitFor();
+ assert.deepEqual(await meters.getByRole('cell').allTextContents(),['1.33','8','10.67','1.33','4','5.33']);
+ await page.getByRole('button',{name:'Parallel',exact:true}).click();
+ await page.getByRole('img',{name:/parallel circuit, switch closed, total current 6 amperes/}).waitFor();
+ assert.deepEqual(await meters.getByRole('cell').allTextContents(),['2','12','24','4','12','48']);
+ await page.getByRole('switch',{name:'Switch closed'}).click();
+ await page.getByRole('img',{name:/parallel circuit, switch open, total current 0 amperes/}).waitFor();
+ assert.deepEqual(await meters.getByRole('cell').allTextContents(),['0','0','0','0','0','0']);
+ await page.getByRole('button',{name:'Reset circuit'}).click();
+ await page.getByRole('img',{name:/series circuit, switch closed/}).waitFor();
+ await page.getByRole('link',{name:'Ray diagram simulator',exact:true}).click();
+ assert.equal(await page.title(),`Ray diagram simulator | ${site.brand} Preview`);
+ await page.getByRole('img',{name:/Thin lens, real image/}).waitFor();
+ await page.getByRole('button',{name:'Diverging',exact:true}).click();
+ await page.getByRole('img',{name:/Thin lens, virtual image/}).waitFor();
+ await page.getByLabel('Prediction mode',{exact:true}).check();
+ await page.getByRole('img',{name:/image hidden for prediction/}).waitFor();
+ await page.getByRole('radio',{name:'Virtual and upright',exact:true}).check();
+ await page.getByRole('button',{name:'Reveal image'}).click();
+ await page.getByText('Correct prediction.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Reset lens'}).click();
+ await page.getByLabel('Prediction mode',{exact:true}).uncheck();
+ await page.getByRole('slider',{name:'Object distance',exact:true}).fill('10');
+ await page.getByText(/outgoing principal rays are parallel/).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -662,6 +692,8 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/spanish-verb-conjugator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/bibliography-generator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/printable-study-timetable')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/circuit-simulator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/ray-diagram-simulator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -691,6 +723,7 @@ async function checkVariant(variant, site) {
       await checkConjugation(page, site, origin);
       await checkReferencing(page, site, origin);
       await checkPrintableTimetable(page,site,origin);
+      await checkPhysicsSimulators(page,site,origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

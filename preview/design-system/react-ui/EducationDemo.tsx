@@ -5,6 +5,7 @@ import { QuadraticExplorer, TriangleExplorer, ProjectileExplorer, CircuitExplore
 import type { CircuitParameters } from './education';
 import { WireframeViewer, SketchBoard, SortingDemo } from './visual-learning';
 import type { Sketch } from './visual-learning';
+import { LensExplorer, initialLens } from './optics';
 import { MathNotationDemo } from './math-input';
 import { FlashcardViewer, QuestionView, EducationalContent, LearningExperience } from './interactive-learning';
 import type { ExperienceConfig, Question } from './interactive-learning';
@@ -22,6 +23,7 @@ export function EducationDemo({id}:{id:string}){
  const [quad,setQuad]=useState({a:1,b:0,c:-2});
  const [triangle,setTriangle]=useState({base:8,height:6});
  const [projectile,setProjectile]=useState({speed:20,angle:45,gravity:9.81});
+ const [physicsModel,setPhysicsModel]=useState('motion'),[lens,setLens]=useState(initialLens);
  const [circuit,setCircuit]=useState<CircuitParameters>({voltage:12,r1:6,r2:3,topology:'series',closed:true});
  const [market,setMarket]=useState({demand:100,tax:0});
  const [mode,setMode]=useState('circuit'),[labels,setLabels]=useState(false),[sketch,setSketch]=useState<Sketch>([]);
@@ -32,7 +34,7 @@ export function EducationDemo({id}:{id:string}){
  switch(id){
  case '38':return <QuadraticExplorer value={quad} onChange={setQuad}/>;
  case '39':return <TriangleExplorer value={triangle} onChange={setTriangle}/>;
- case '40':return <ProjectileExplorer value={projectile} onChange={setProjectile}/>;
+ case '40':return <Stack><Segmented label="Physics model" options={[{id:'motion',label:'Projectile'},{id:'lens',label:'Thin lens'}]} value={physicsModel} onChange={setPhysicsModel}/>{physicsModel==='lens'?<LensExplorer value={lens} onChange={setLens}/>:<ProjectileExplorer value={projectile} onChange={setProjectile}/>}</Stack>;
  case '41':return <Stack><Segmented label="Electronics model" options={[{id:'circuit',label:'Resistors'},{id:'logic',label:'Logic gates'}]} value={mode} onChange={setMode}/>{mode==='circuit'?<CircuitExplorer value={circuit} onChange={setCircuit}/>:<LogicExplorer/>}</Stack>;
  case '42':return <MarketExplorer value={market} onChange={setMarket}/>;
  case '43':return <ProbabilityExplorer/>;

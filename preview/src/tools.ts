@@ -10,7 +10,9 @@ export const previewTools = {
   'irish-verb-conjugator': 'Irish verb conjugator',
   'spanish-verb-conjugator': 'Spanish verb conjugator',
   'bibliography-generator': 'Bibliography generator',
-  'printable-study-timetable': 'Printable study timetable'
+  'printable-study-timetable': 'Printable study timetable',
+  'circuit-simulator': 'Circuit simulator',
+  'ray-diagram-simulator': 'Ray diagram simulator'
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;

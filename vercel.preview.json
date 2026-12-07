@@ -52,6 +52,14 @@
     {
       "source": "/tools/printable-study-timetable",
       "destination": "/tools/printable-study-timetable.html"
+    },
+    {
+      "source": "/tools/circuit-simulator",
+      "destination": "/tools/circuit-simulator.html"
+    },
+    {
+      "source": "/tools/ray-diagram-simulator",
+      "destination": "/tools/ray-diagram-simulator.html"
     }
   ],
   "headers": [

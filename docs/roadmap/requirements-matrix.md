@@ -248,8 +248,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-O.59 | [Chemical equation balancer](master-spec.md#L4717) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.60 | [Existing calculator improvements](master-spec.md#L4732) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.61 | [Shared simulation and diagram infrastructure](master-spec.md#L4757) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-P.62 | [Physics circuit simulator](master-spec.md#L4779) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-P.63 | [Ray diagram simulator](master-spec.md#L4805) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.62 | [Physics circuit simulator](master-spec.md#L4779) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React circuit simulator reuses shared two-resistor model; ideal meter readings, switch, source resistance, reset and prediction practice. Mixed topologies, lamps and evidence integration remain open; CI pending |
+| EDU-P.63 | [Ray diagram simulator](master-spec.md#L4805) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React thin-lens simulator with converging/diverging lens, shared principal-ray geometry, signed image metrics, infinity case and prediction mode. Wider diagram assessment and evidence integration remain open; CI pending |
 | EDU-P.64 | [Physics virtual laboratory](master-spec.md#L4821) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.65 | [Economics graph generator and simulator](master-spec.md#L4846) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.66 | [Biology diagram trainer](master-spec.md#L4880) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
