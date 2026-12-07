@@ -7,7 +7,7 @@
 - `node --test tests/site-build.test.mjs` builds LC, JC and the hub in a disposable temporary fixture. It covers branded titles and sitemap origins, synthetic Search Console metadata, LC-only sitemap entries, private route exclusion, required assets, unchanged mobile identity paths/scope and exclusion of hidden and workspace files.
 - `SITE_VARIANT=lc npm run build`, `SITE_VARIANT=jc npm run build` and `SITE_VARIANT=hub npm run build` exercise the current build artifact. Build sequentially if sharing the same checkout.
 
-An isolated copy of the pre-checkpoint commit passes all 21 original tests. The first static-build checkpoint passed 22/22. The storage and mobile review checkpoint passed 32/32 in an isolated checkout and 11/11 Chromium guest checks. In the active working tree the pre-existing edits to `study-prep/routes.js` remove fixtures expected by the native catalogue test, so the complete working-tree suite has one known failure.
+The [progress tracker](roadmap/progress.md) records current regression results and the preserved local catalogue experiment. Keep the native catalogue test enabled when editing study-prep routes.
 
 See [parity baseline](migration/parity-baseline.md) for browser evidence and gaps. Future tests requiring a real authenticated flow must target disposable accounts in an explicitly isolated staging project. Browser checks should capture public-to-account, draft recovery, review/resume, timelines, PDF viewing, sharing and brand-specific navigation. Add historical fixtures from schemas and synthetic values, never production copies.
 
