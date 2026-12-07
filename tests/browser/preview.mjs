@@ -469,10 +469,10 @@ async function checkConjugation(page,site,origin){
   await page.getByRole('link',{name:'Spanish verb conjugator'}).click();
   assert.equal(new URL(page.url()).pathname,'/tools/spanish-verb-conjugator');
   await page.getByLabel('Common Spanish verbs').selectOption('tener');
-  await page.getByLabel('Tense').selectOption('future');
+  await page.getByRole('combobox',{name:'Tense',exact:true}).selectOption('future');
   await page.getByRole('button',{name:'Show conjugation'}).click();
   await page.getByRole('cell',{name:'tendré',exact:true}).waitFor();
-  await page.getByLabel('Tense').selectOption('preterite');
+  await page.getByRole('combobox',{name:'Tense',exact:true}).selectOption('preterite');
   await page.getByRole('button',{name:'Show conjugation'}).click();
   await page.getByText(/This form requires a supported verb/).waitFor();
 }
