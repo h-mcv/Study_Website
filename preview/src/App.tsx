@@ -13,6 +13,7 @@ import { ReferencingGenerator } from './features/tools/ReferencingGenerator';
 import { PrintableTimetableTool } from './features/planner/PrintableTimetable';
 import { CircuitSimulator, RayDiagramSimulator } from './features/tools/PhysicsSimulators';
 import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/EconomicsSimulator';
+import { VirtualLabTool } from './features/tools/VirtualLabTool';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { designPreview, publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import { previewTools, type PreviewTool } from './tools';
@@ -36,7 +37,8 @@ const calculators = {
   'circuit-simulator': CircuitSimulator,
   'ray-diagram-simulator': RayDiagramSimulator,
   'economics-simulator': EconomicsSimulator,
-  'economics-graph-generator': EconomicsGraphGenerator
+  'economics-graph-generator': EconomicsGraphGenerator,
+  'physics-virtual-lab': VirtualLabTool
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool }: { surface: Surface; tool: PreviewTool | null }) {

@@ -655,6 +655,29 @@ async function checkEconomics(page,site,origin){
  await page.getByRole('table',{name:'Equilibrium comparison'}).waitFor();
 }
 
+async function checkVirtualLab(page,site,origin){
+ await page.goto(origin+'/tools/physics-virtual-lab');
+ assert.equal(await page.title(),`Physics virtual laboratory | ${site.brand} Preview`);
+ await page.getByRole('button',{name:'Record reading',exact:true}).click();
+ await page.getByRole('slider',{name:'Applied force',exact:true}).fill('4');
+ await page.getByRole('button',{name:'Record reading',exact:true}).click();
+ const readings=page.getByRole('table',{name:'Simulated laboratory readings'});
+ await readings.waitFor();
+ assert.equal(await readings.getByRole('row').count(),3);
+ assert.equal(await page.getByRole('slider',{name:'Spring constant',exact:true}).isEnabled(),false);
+ await page.getByRole('button',{name:'Show fitted line',exact:true}).click();
+ await page.getByText('Estimated spring constant (N/m)',{exact:true}).waitFor();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Download simulated data',exact:true}).click();
+ assert.match(await fs.readFile(await (await download).path(),'utf8'),/spring,true,4,0.08/);
+ await page.getByRole('button',{name:'Clear readings',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm clear',exact:true}).click();
+ await page.getByRole('button',{name:'Pendulum',exact:true}).click();
+ await page.getByRole('slider',{name:'Pendulum length',exact:true}).fill('1.5');
+ await page.getByRole('button',{name:'Record reading',exact:true}).click();
+ await readings.getByRole('columnheader',{name:'Period squared (s²)',exact:true}).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -716,6 +739,7 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/ray-diagram-simulator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/economics-simulator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/economics-graph-generator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/physics-virtual-lab')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -747,6 +771,7 @@ async function checkVariant(variant, site) {
       await checkPrintableTimetable(page,site,origin);
       await checkPhysicsSimulators(page,site,origin);
       await checkEconomics(page,site,origin);
+      await checkVirtualLab(page,site,origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

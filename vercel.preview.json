@@ -68,6 +68,10 @@
     {
       "source": "/tools/economics-graph-generator",
       "destination": "/tools/economics-graph-generator.html"
+    },
+    {
+      "source": "/tools/physics-virtual-lab",
+      "destination": "/tools/physics-virtual-lab.html"
     }
   ],
   "headers": [

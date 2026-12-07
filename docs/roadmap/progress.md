@@ -164,3 +164,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Economics simulator preview
 
 - EDU-P.65 / UI-42: extended the existing shared MarketExplorer using the same `linearMarket` model. Added supply intercept and slope controls, policy wedge, baseline/current welfare and point elasticity comparison, reset and prediction practice. Mounted both existing economics preview slugs and reused the component in the design playground. Node parameter-boundary/welfare invariants and both-brand browser cases added; CI pending. No new account or AI writes. Price floors/ceilings, PPF, wider models and assessment remain open.
+
+## Initial virtual laboratory
+
+- EDU-P.64 / UI-40: shared Hooke's law and small-angle pendulum simulations with apparatus diagrams, adjustable controls, explicit reading collection, quantisation, graph and least-squares fit, estimates of spring constant and g, local table editing and simulated-data CSV export. Added opt-in point markers to the shared line chart. Source values come from the existing lab model. Node and both-brand browser regressions added; CI pending. No real measurement claims, persistent account writes or official coursework submissions. Additional experiments and learning evidence integration remain open.

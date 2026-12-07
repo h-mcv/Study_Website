@@ -41,7 +41,7 @@ export function leastSquares(points: readonly Observation[]) {
  if(!isArray(points)||points.length<2||points.length>10000)throw new RangeError("Use 2–10000 observations");
  let meanX=0,meanY=0,sxx=0,syy=0,sxy=0;
  for(let i=0;i<points.length;i++){
-   const {x,y}=points[i];
+   const {x,y}=points[i]!;
    finite(x,"x");finite(y,"y");
    const dx=x-meanX,dy=y-meanY;
    meanX+=dx/(i+1);meanY+=dy/(i+1);
@@ -55,4 +55,33 @@ export function leastSquares(points: readonly Observation[]) {
  const sse=finite(residuals.reduce((sum,r)=>sum+r.residual*r.residual,0),"squared residuals");
  const rSquared=syy>0?Math.max(0,Math.min(1,1-sse/syy)):null;
  return {count:points.length,slope,intercept,rSquared,residuals,rmse:Math.sqrt(sse/points.length)};
+}
+
+export type ExperimentKind='spring'|'pendulum';
+export type LabReading={x:number;y:number;transformedY:number;simulated:true};
+export function experimentReading(kind:ExperimentKind,control:number,input:number):LabReading{
+ if(kind==='spring'){
+  if(!Number.isFinite(control)||control<10||control>100||!Number.isFinite(input)||input<0||input>10)throw RangeError('Spring parameters outside the supported range');
+  const extension=hookeLaw(input,control).extensionMetres;
+  const measured=Math.round(extension*1000)/1000;
+  return {x:input,y:measured,transformedY:measured,simulated:true};
+ }
+ if(kind==='pendulum'){
+  if(!Number.isFinite(control)||control<5||control>20||!Number.isFinite(input)||input<.2||input>2)throw RangeError('Pendulum parameters outside the supported range');
+  const measured=Math.round(pendulumPeriod(input,control,5).periodSeconds*100)/100;
+  return {x:input,y:measured,transformedY:measured*measured,simulated:true};
+ }
+ throw RangeError('Unsupported experiment');
+}
+export function addLabReading(readings:readonly LabReading[],reading:LabReading){
+ if(readings.length>=40&&!readings.some(r=>r.x===reading.x))throw RangeError('Use at most 40 distinct readings.');
+ if(reading.simulated!==true||![reading.x,reading.y,reading.transformedY].every(Number.isFinite))throw RangeError('Invalid simulated reading.');
+ return [...readings.filter(r=>r.x!==reading.x),reading].sort((a,b)=>a.x-b.x);
+}
+export function experimentFit(kind:ExperimentKind,readings:readonly LabReading[]){
+ if(kind!=='spring'&&kind!=='pendulum')throw RangeError('Unsupported experiment');
+ if(readings.length<2)return null;
+ const fit=leastSquares(readings.map(r=>({x:r.x,y:r.transformedY})));
+ const estimate=fit.slope>0?(kind==='spring'?1/fit.slope:4*Math.PI*Math.PI/fit.slope):null;
+ return {...fit,estimate};
 }
