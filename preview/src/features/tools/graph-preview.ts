@@ -5,11 +5,12 @@ export type GraphSource={label:string;lower:string;upper:string};
 export type GraphFunction={label:string;fn:(x:number)=>number;lower:number;upper:number};
 
 export function validateGraphBounds(bounds:GraphBounds):GraphBounds {
- if(Object.values(bounds).some(value=>!Number.isFinite(value)||Math.abs(value)>1e8)
+ const {xmin,xmax,ymin,ymax}=bounds;
+ if([xmin,xmax,ymin,ymax].some(value=>!Number.isFinite(value)||Math.abs(value)>1e8)
  ||bounds.xmin>=bounds.xmax||bounds.ymin>=bounds.ymax
  ||bounds.xmax-bounds.xmin<1e-8||bounds.ymax-bounds.ymin<1e-8)
   throw new Error('Use increasing x and y bounds within ±100 million. Each axis needs a span of at least 0.00000001.');
- return {...bounds};
+ return {xmin,xmax,ymin,ymax};
 }
 
 export function compileGraph(sources:readonly GraphSource[]):GraphFunction[]{

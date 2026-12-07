@@ -16,6 +16,9 @@ test('graph comparison reuses safe parser and applies separate domains',()=>{
 test('graph pan and zoom preserve valid axes',()=>{
  const b={xmin:-5,xmax:5,ymin:-10,ymax:20};
  assert.deepEqual(transformGraphBounds(b,'zoom-in'),{xmin:-2.5,xmax:2.5,ymin:-2.5,ymax:12.5});
+ const plotted={...b,functions:compileGraph([{label:'x',lower:'',upper:''}])};
+ assert.deepEqual(transformGraphBounds(plotted,'zoom-in'),{xmin:-2.5,xmax:2.5,ymin:-2.5,ymax:12.5});
+ assert.deepEqual(validateGraphBounds(plotted),b);
  assert.deepEqual(transformGraphBounds(transformGraphBounds(b,'zoom-in'),'zoom-out'),b);
  assert.deepEqual(transformGraphBounds(b,'right'),{xmin:-2.5,xmax:7.5,ymin:-10,ymax:20});
  assert.throws(()=>validateGraphBounds({...b,xmin:5}));
