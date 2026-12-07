@@ -1,5 +1,5 @@
 import { distribution } from '../../../../study-prep/math.js';
-import { binomialDistribution, normalDensity, normalRange } from '../../../design-system/subject-models/probability';
+import { binomialDistribution, normalDensity, normalRange } from '../../../design-system/subject-models/probability.ts';
 
 export type ProbabilityInput={kind:'binomial'|'poisson';n:number;parameter:number;k:number;lower:number|null};
 export function discreteProbability(input:ProbabilityInput){
