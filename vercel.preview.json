@@ -5,15 +5,56 @@
   "buildCommand": "npm run build:preview",
   "outputDirectory": "dist-preview",
   "rewrites": [
-    { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" },
-    { "source": "/tools/graph-plotter", "destination": "/tools/graph-plotter.html" },
-    { "source": "/tools/probability-distribution", "destination": "/tools/probability-distribution.html" },
-    { "source": "/tools/chemical-equation-balancer", "destination": "/tools/chemical-equation-balancer.html" }
+    {
+      "source": "/tools/matrix-calculator",
+      "destination": "/tools/matrix-calculator.html"
+    },
+    {
+      "source": "/tools/graph-plotter",
+      "destination": "/tools/graph-plotter.html"
+    },
+    {
+      "source": "/tools/probability-distribution",
+      "destination": "/tools/probability-distribution.html"
+    },
+    {
+      "source": "/tools/chemical-equation-balancer",
+      "destination": "/tools/chemical-equation-balancer.html"
+    },
+    {
+      "source": "/tools/differentiation-calculator",
+      "destination": "/tools/differentiation-calculator.html"
+    },
+    {
+      "source": "/tools/integration-calculator",
+      "destination": "/tools/integration-calculator.html"
+    },
+    {
+      "source": "/tools/exam-countdown",
+      "destination": "/tools/exam-countdown.html"
+    },
+    {
+      "source": "/tools/exam-time-allocation",
+      "destination": "/tools/exam-time-allocation.html"
+    },
+    {
+      "source": "/tools/irish-verb-conjugator",
+      "destination": "/tools/irish-verb-conjugator.html"
+    },
+    {
+      "source": "/tools/spanish-verb-conjugator",
+      "destination": "/tools/spanish-verb-conjugator.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

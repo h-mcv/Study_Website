@@ -83,3 +83,32 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent GitHub milestone — polynomial calculus preview
+
+- ARCH-07.25 / EDU-O.55–56: added differentiation and integration routes in the React preview using the shared polynomial engine, with steps, tangent evaluation and signed definite integrals. Both branded previews have direct routes; hub remains excluded. No production routing or persistence changed.
+- Added targeted Node and browser cases; CI verification pending at commit creation. Advanced symbolic differentiation/integration, graph comparison and public parity remain open. Next dependency-ready work: inspect branch CI, then extend the calculator or move to the next independent backlog slice.
+
+## Independent UI selection controls
+
+- UI-04–06: shared searchable inline multi-selector (grouped/disabled options, selection cap and removable chips), compact segments, vertical/RTL-aware tabs and paired range endpoints. Existing controls and theme owner retained. Playground examples and keyboard/touch browser assertions added. Verification pending CI; floating menus, unified dual-thumb track and remaining variants stay open. No account writes or global styling change.
+
+## Independent planner focus timer
+
+- EDU-H.29 / ARCH-07.18: integrated the existing deterministic timer into the planner with configurable focus/break intervals, pause/resume, reset, optional subject/task association and minimal display. Uses monotonic elapsed time, stays mounted across views, records no account or mastery data. Reload/close resets the local session by design. Added both-brand clock-driven browser coverage; CI pending. Public timer route, durable scoped history and opt-in sound remain open.
+
+## Independent examination countdown preview
+
+- EDU-L.41: added a personal-date countdown tool and next-exam indicator in the planner overview. Reuses Ireland calendar-date helpers and existing personal exam projection, with optional revision milestones. Node and both-brand direct-route tests added; CI pending. No official dates invented, no account changes. Official timetable service and public parity remain open.
+
+## Independent examination practice preview
+
+- EDU-E.15–17: added a manual exam-time allocator (one optional-choice group, reading/review reserves and per-question weighting) and an explicitly original sample practice flow using the existing selection, time allocation and session models. Supports pause/resume, expiry preserving answers, explicit submission, flags, per-question timing and answer export. Both-brand browser cases added; CI pending. No official paper extraction, saved account attempts, grading or mastery updates. Durable autosave, verified metadata, full examination structures and production routing remain open.
+
+## Independent language conjugation preview
+
+- EDU-N.51 / ARCH-07.24: migrated Irish and Spanish conjugators to existing React tool slugs. Reuses existing verified-table/regular-pattern engine with bounded lookup, explicit confirmation for unknown future stems, accent-sensitive recall and unsupported-form fallback. Node and both-brand browser checks added; CI pending. Irish person-specific forms, wider languages, comprehensive validation and vocabulary/account integration remain open.
+
+## Combined independent verification preview
+
+- This branch combines the bounded changes from draft PRs #65–70 without merging any of them into the Codex baseline. The route registries, preview browser checks and requirements matrix have been reconciled. Use either this combined review branch or the individual changes, not both. Combined CI pending; no public cutover, production deployment or database changes.

@@ -51,7 +51,7 @@ export function allocateExamTime(input: ExamTimeInput) {
  const missing=workingSeconds-items.reduce((sum,q)=>sum+q.seconds,0);
  const order=items.slice().sort((a,b)=>b.fraction-a.fraction||a.index-b.index);
  if(missing<0||missing>order.length)throw new Error("Allocation precision failure");
- for(let i=0;i<missing;i++)order[i].seconds++;
+ for(let i=0;i<missing;i++)order[i]!.seconds++;
  let offset=readingSeconds;
  const allocations=items.map(q=>{
   const startSeconds=offset;

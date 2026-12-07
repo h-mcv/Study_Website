@@ -141,9 +141,9 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | UI-01 | [Buttons and action controls](master-spec.md#L2136) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-02 | [Text inputs and text areas](master-spec.md#L2154) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-03 | [Search fields and searchable selectors](master-spec.md#L2170) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Searchable grouped multi-select with selected chips and caps; browser interaction checks added, CI pending. Floating positioned menus remain open |
+| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Compact segments, vertical and RTL-aware tabs; browser keyboard checks added, CI pending |
+| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Paired bounded range inputs with shared range indicator; keyboard checks added, CI pending. Single-track dual-thumb and nonlinear scales remain open |
 | UI-07 | [Checkboxes, radio buttons and switches](master-spec.md#L2225) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-08 | [Date and time pickers](master-spec.md#L2236) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-09 | [Colour pickers and visual customisation controls](master-spec.md#L2250) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
@@ -206,11 +206,11 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-J.35 | [Intelligent result predictor](master-spec.md#L3562) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-J.36 | [CAO points calculation improvements](master-spec.md#L3634) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-L.40 | [Personalised official examination timetable](master-spec.md#L3651) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Personal-date React preview and read-only planner countdown, Dublin calendar days and optional milestones. Node/browser checks added, CI pending. Official timetable service and public parity remain open |
 | EDU-E.14 | [Examination questions by topic](master-spec.md#L3705) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Original sample practice set UI using the existing selector; verified question metadata and official/custom-paper assembly remain open; CI pending |
+| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | In-memory sample timed session with pause, expiry preservation, explicit submission, flagging and answer export; durable autosave and account integration remain open; CI pending |
+| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React manual allocator with reading/review reserves, weighted marks and one optional group; official structure service remains open; CI pending |
 | EDU-F.18 | [AI examination answer correction](master-spec.md#L3866) | 11, 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.19 | [Essay planning and feedback](master-spec.md#L3954) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.20 | [Command-word trainer](master-spec.md#L3975) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
@@ -222,7 +222,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-H.26 | [Intelligent study planner improvements](master-spec.md#L4164) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.27 | [Study catch-up planner](master-spec.md#L4183) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.28 | [Printable study timetable generator](master-spec.md#L4204) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-H.29 | [Focus timer and distraction-reduced study mode](master-spec.md#L4220) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.29 | [Focus timer and distraction-reduced study mode](master-spec.md#L4220) | 10, 12 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Workspace-local focus/break timer with existing timer model, pause/resume and task/subject association. Clock-driven browser tests added, CI pending. Public route and durable history/sound remain open |
 | EDU-I.30 | [Automatic examination mistake tracker](master-spec.md#L4240) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-I.31 | [Study effectiveness insights](master-spec.md#L4299) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-K.37 | [CAO course eligibility checker](master-spec.md#L4321) | 14 | LC web | NOT_STARTED | NOT_STARTED | — |
@@ -237,12 +237,12 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-N.48 | [Sraith Pictiúr practice](master-spec.md#L4522) | 13 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.49 | [Interactive listening comprehension trainer](master-spec.md#L4540) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.50 | [Listening vocabulary diagnostics](master-spec.md#L4565) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Irish and Spanish React previews reuse the legacy engine with supported-form checks and local accent-sensitive recall. CI pending. Broader linguistic data and account integration remain open |
 | EDU-N.52 | [Translation and grammar integration](master-spec.md#L4597) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.53 | [Shared calculation infrastructure](master-spec.md#L4612) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, power-rule working and tangent evaluation; Node/browser checks added, CI pending. Advanced rules, graph and Maths Helper integration remain open |
+| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, antiderivatives and signed definite integrals; Node/browser checks added, CI pending. Graph area, other methods and practice integration remain open |
 | EDU-O.57 | [Matrix calculator](master-spec.md#L4688) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.59 | [Chemical equation balancer](master-spec.md#L4717) | 15 | Web | NOT_STARTED | NOT_STARTED | — |

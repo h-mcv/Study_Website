@@ -5,6 +5,10 @@ import { createBrowserPlannerStorage, createLocalPlannerRepository } from './fea
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
 import { ProbabilityCalculator } from './features/tools/ProbabilityCalculator';
+import { DifferentiationCalculator, IntegrationCalculator } from './features/tools/CalculusCalculator';
+import { ExamCountdown } from './features/tools/ExamCountdown';
+import { ExamTimeAllocation } from './features/tools/ExamTimeAllocation';
+import { IrishVerbConjugator, SpanishVerbConjugator } from './features/tools/ConjugationCalculator';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { designPreview, publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import { previewTools, type PreviewTool } from './tools';
@@ -16,7 +20,13 @@ const calculators = {
   'matrix-calculator': MatrixCalculator,
   'graph-plotter': GraphPlotter,
   'probability-distribution': ProbabilityCalculator,
-  'chemical-equation-balancer': EquationBalancer
+  'chemical-equation-balancer': EquationBalancer,
+  'differentiation-calculator': DifferentiationCalculator,
+  'integration-calculator': IntegrationCalculator,
+  'exam-countdown': ExamCountdown,
+  'exam-time-allocation': ExamTimeAllocation,
+  'irish-verb-conjugator': IrishVerbConjugator,
+  'spanish-verb-conjugator': SpanishVerbConjugator
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool }: { surface: Surface; tool: PreviewTool | null }) {

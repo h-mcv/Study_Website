@@ -333,6 +333,150 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkCalculus(page, site, origin) {
+  assert.equal((await page.goto(origin + '/tools/differentiation-calculator')).status(), 200);
+  assert.equal(await page.title(), `Differentiation calculator | ${site.brand} Preview`);
+  await page.getByRole('button', { name: 'Differentiate', exact: true }).click();
+  await page.getByText('6x − 2', { exact: true }).waitFor();
+  await page.getByLabel('Evaluate derivative and tangent at a point').check();
+  await page.getByRole('button', { name: 'Differentiate', exact: true }).click();
+  await page.getByText('Slope: 10', { exact: true }).waitFor();
+  await page.getByLabel('Polynomial in x').fill('sin(x)');
+  await page.getByRole('button', { name: 'Differentiate', exact: true }).click();
+  await page.getByText(/Use polynomial terms/).waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'Derivative', exact: true }).count(), 0);
+
+  await page.getByRole('link', { name: 'Integration calculator' }).click();
+  assert.equal(new URL(page.url()).pathname, '/tools/integration-calculator');
+  assert.equal(await page.title(), `Integration calculator | ${site.brand} Preview`);
+  await page.getByRole('button', { name: 'Integrate', exact: true }).click();
+  await page.getByText('x^3 − x^2 + 5x + C', { exact: true }).waitFor();
+  await page.getByLabel('Calculate a definite integral').check();
+  await page.getByRole('button', { name: 'Integrate', exact: true }).click();
+  await page.getByText('Signed integral: 14', { exact: true }).waitFor();
+  await page.getByLabel('Lower bound').fill('2');
+  await page.getByLabel('Upper bound').fill('0');
+  await page.getByRole('button', { name: 'Integrate', exact: true }).click();
+  await page.getByText('Signed integral: −14'.replace('−', '-'), { exact: true }).waitFor();
+}
+
+async function checkFocusTimer(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.clock.install({time:new Date('2027-01-04T10:00:00Z')});
+    await page.goto(origin);
+    const planner=page.getByRole('region',{name:'Local study planner'});
+    await planner.getByRole('button',{name:'Open local planner'}).click();
+    const nav=planner.getByRole('navigation',{name:'Planner views'});
+    await nav.getByRole('button',{name:'Focus timer',exact:true}).click();
+    const timer=planner.getByRole('region',{name:'Focus session'});
+    await timer.getByLabel('Focus minutes').fill('1');
+    await timer.getByLabel('Break minutes').fill('1');
+    await timer.getByRole('button',{name:'Start focus'}).click();
+    await page.clock.fastForward(10000);
+    await timer.getByRole('button',{name:'Pause timer'}).click();
+    const remaining=await timer.getByRole('timer').textContent();
+    await page.clock.fastForward(20000);
+    assert.equal(await timer.getByRole('timer').textContent(),remaining);
+    await timer.getByRole('button',{name:'Resume timer'}).click();
+    await nav.getByRole('button',{name:'Overview',exact:true}).click();
+    await page.clock.fastForward(60000);
+    await nav.getByRole('button',{name:'Focus timer',exact:true}).click();
+    await timer.getByText('Focus interval complete.',{exact:true}).waitFor();
+    await timer.getByText(/Completed focus intervals: 1/).waitFor();
+    await timer.getByRole('button',{name:'Prepare break'}).click();
+    await timer.getByRole('button',{name:'Start break'}).click();
+    await page.clock.fastForward(60000);
+    await timer.getByText('Break interval complete.',{exact:true}).waitFor();
+    await timer.getByText(/Completed focus intervals: 1/).waitFor();
+  } finally { await page.close(); }
+}
+
+async function checkCountdown(context,site,origin) {
+  const page=await context.newPage();
+  try{
+    await page.clock.install({time:new Date('2027-06-01T23:30:00Z')});
+    assert.equal((await page.goto(origin+'/tools/exam-countdown')).status(),200);
+    assert.equal(await page.title(),`Exam countdown | ${site.brand} Preview`);
+    await page.getByLabel('Exam or subject name').fill('Mock maths');
+    await page.getByLabel('Exam date',{exact:true}).fill('2027-06-16');
+    await page.getByRole('button',{name:'Calculate countdown'}).click();
+    await page.getByText('14 days remaining',{exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Optional revision milestones'}).waitFor();
+    await page.getByLabel('Show optional revision milestones').uncheck();
+    assert.equal(await page.getByRole('heading',{name:'Optional revision milestones'}).count(),0);
+    await page.getByLabel('Exam date',{exact:true}).fill('2027-06-02');
+    await page.getByRole('button',{name:'Calculate countdown'}).click();
+    await page.getByText('Today',{exact:true}).waitFor();
+    await page.getByLabel('Exam date',{exact:true}).fill('2027-06-01');
+    await page.getByRole('button',{name:'Calculate countdown'}).click();
+    await page.getByText('Date has passed',{exact:true}).waitFor();
+  }finally{await page.close();}
+}
+
+async function checkExamPractice(context,site,origin) {
+  const page=await context.newPage();
+  try{
+    await page.clock.install({time:new Date('2027-01-04T10:00:00Z')});
+    assert.equal((await page.goto(origin+'/tools/exam-time-allocation')).status(),200);
+    assert.equal(await page.title(),`Examination time allocation calculator | ${site.brand} Preview`);
+    await page.getByRole('button',{name:'Allocate time'}).click();
+    const table=page.getByRole('table',{name:'Question time allocations'});
+    await table.waitFor();
+    assert.equal(await table.getByRole('row').count(),4);
+    await page.getByLabel('Question 2 is optional').check();
+    await page.getByLabel('Question 3 is optional').check();
+    await page.getByLabel('Choose question 2').check();
+    await page.getByRole('button',{name:'Allocate time'}).click();
+    assert.equal(await table.getByRole('row').count(),3);
+    await page.getByRole('button',{name:'Open sample practice'}).click();
+    await page.getByLabel('Practice time (minutes)').fill('1');
+    await page.getByLabel('Maximum questions').fill('1');
+    await page.getByRole('button',{name:'Start sample practice'}).click();
+    const practice=page.getByRole('region',{name:'Sample exam session'});
+    await practice.getByLabel('Your working and answer').fill('My working');
+    await practice.getByLabel('Flag for review').check();
+    await practice.getByRole('button',{name:'Pause practice'}).click();
+    const remaining=await practice.getByRole('timer').textContent();
+    await page.clock.fastForward(30000);
+    assert.equal(await practice.getByRole('timer').textContent(),remaining);
+    await practice.getByRole('button',{name:'Resume practice'}).click();
+    await page.clock.fastForward(60000);
+    await practice.getByText(/Time is up/).waitFor();
+    assert.equal(await practice.getByLabel('Your working and answer').inputValue(),'My working');
+    await practice.getByLabel('Your working and answer').fill('Finished after expiry');
+    await practice.getByRole('button',{name:'Finish practice'}).click();
+    await practice.getByRole('button',{name:'Confirm submission'}).click();
+    await practice.getByRole('heading',{name:'Worked answer'}).waitFor();
+    await practice.getByText(/edited after time expired/).waitFor();
+    assert.equal(await practice.getByLabel('Your working and answer').isEditable(),false);
+  }finally{await page.close();}
+}
+
+async function checkConjugation(page,site,origin){
+  assert.equal((await page.goto(origin+'/tools/irish-verb-conjugator')).status(),200);
+  assert.equal(await page.title(),`Irish verb conjugator | ${site.brand} Preview`);
+  await page.getByRole('button',{name:'Show conjugation'}).click();
+  assert.deepEqual(await page.getByRole('table',{name:'Conjugation forms'}).getByRole('cell').allTextContents(),['bhí','tá','beidh']);
+  await page.getByRole('button',{name:'Practise these forms'}).click();
+  await page.getByLabel('Your conjugation').fill('bhi');
+  await page.getByRole('button',{name:'Check form'}).click();
+  await page.getByText('Expected form: bhí',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Next form'}).click();
+  await page.getByLabel('Your conjugation').fill('tá');
+  await page.getByRole('button',{name:'Check form'}).click();
+  await page.getByText('Correct form.',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'Spanish verb conjugator'}).click();
+  assert.equal(new URL(page.url()).pathname,'/tools/spanish-verb-conjugator');
+  await page.getByLabel('Common Spanish verbs').selectOption('tener');
+  await page.getByLabel('Tense').selectOption('future');
+  await page.getByRole('button',{name:'Show conjugation'}).click();
+  await page.getByRole('cell',{name:'tendré',exact:true}).waitFor();
+  await page.getByLabel('Tense').selectOption('preterite');
+  await page.getByRole('button',{name:'Show conjugation'}).click();
+  await page.getByText(/This form requires a supported verb/).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -382,6 +526,12 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/differentiation-calculator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/integration-calculator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/exam-countdown')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/exam-time-allocation')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/irish-verb-conjugator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/spanish-verb-conjugator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -403,6 +553,11 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkCalculus(page, site, origin);
+      await checkFocusTimer(context, origin);
+      await checkCountdown(context, site, origin);
+      await checkExamPractice(context, site, origin);
+      await checkConjugation(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

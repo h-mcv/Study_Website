@@ -156,3 +156,9 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.focus-timer{max-width:640px;margin-block:1rem;}
+.focus-timer-clock{display:grid;justify-items:center;gap:12px;padding:24px;border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);background:var(--sl-surface);}
+.focus-timer-value{font-size:clamp(36px,8vw,64px);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;}
+.focus-timer-clock progress{width:100%;}
+.focus-timer-clock p{margin:0;}
