@@ -11,7 +11,7 @@ function durationLabel(ms: number) {
 }
 
 /** Workspace-local timer; no persisted learning evidence or account mutations. */
-export function FocusTimer({ data }: { data: PlannerData }) {
+export function FocusTimer({ data, visible }: { data: PlannerData; visible: boolean }) {
   const [timer, setTimer] = useState(() => createTimer({ focusMs: 25 * 60000, breakMs: 5 * 60000 }, now()));
   const [focusMinutes, setFocusMinutes] = useState('25');
   const [breakMinutes, setBreakMinutes] = useState('5');
@@ -45,6 +45,7 @@ export function FocusTimer({ data }: { data: PlannerData }) {
     }
     const timestamp = now();
     setTimer(previous => {
+      if(previous.status !== 'ready') return previous;
       const configured = transitionTimer(previous, {type:'configure', config:{focusMs:focus*60000,breakMs:rest*60000}}, Math.max(timestamp, previous.observedAtMs)).state;
       return transitionTimer(configured,{type:'start'},configured.observedAtMs).state;
     });
@@ -52,6 +53,7 @@ export function FocusTimer({ data }: { data: PlannerData }) {
     setError('');
   }
 
+  if (!visible) return null;
   const progress = timerProgress(timer);
   const label = timer.phase === 'focus' ? 'Focus' : 'Break';
   return <section className="sl-ui sl-tool sl-stack focus-timer" aria-label="Focus session">
@@ -69,7 +71,7 @@ export function FocusTimer({ data }: { data: PlannerData }) {
       </select></label>}
     </div>}
     <div className="focus-timer-clock">
-      <span className="sl-help">{label}{activeLabel&&timer.phase==='focus'&&' · '+activeLabel}</span>
+      <span className="sl-help">{label}{activeLabel&&timer.phase==='focus'&&timer.status!=='ready'&&' · '+activeLabel}</span>
       <output aria-label="Time remaining" className="focus-timer-value" role="timer">{durationLabel(timer.remainingMs)}</output>
       <progress className="sl-progress" aria-label="Interval progress" value={progress.fraction} max={1}/>
       <p role="status">{timer.status==='finished'?label+' interval complete.':timer.status==='paused'?'Paused':timer.status==='running'?'Running':'Ready'}</p>

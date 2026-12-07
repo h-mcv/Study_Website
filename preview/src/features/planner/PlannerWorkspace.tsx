@@ -98,7 +98,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
         {view === 'Exams' && <PlannerExams data={data} save={commands} />}
-        <div hidden={view !== 'Focus timer'}><FocusTimer data={data} /></div>
+        <FocusTimer data={data} visible={view === 'Focus timer'} />
       </fieldset>
     </>
   );
