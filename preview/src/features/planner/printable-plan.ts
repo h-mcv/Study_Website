@@ -1,5 +1,5 @@
 import { freeIntervals } from './planner-availability.ts';
-import { addDays, readDate, weekday, type PlannerData, type PlannerEvent } from './planner-model.ts';
+import { addDays, readDate, weekday, type PlannerData } from './planner-model.ts';
 
 export type StudyTarget={id:string;name:string;minutes:number;priority:number};
 export type FixedBlock={day:number;start:number;end:number;name:string};
@@ -15,16 +15,14 @@ export function printablePlan(input:PrintableInput,planner:PlannerData=empty){
  if(fixed.length>100||fixed.some(f=>!whole(f.day,0,6)||!whole(f.start,0,1439)||!whole(f.end,1,1440)||f.end<=f.start||!f.name.trim()||f.name.length>160))throw Error('Check fixed activities and their times.');
  // The existing dated calendar and availability engine remains authoritative
  // for term dates, holidays, overnight slots, skipped events and exams.
- const blocks:PlannerEvent[]=fixed.map((f,i)=>({id:'print-fixed-'+i,title:f.name,type:'activity',kind:'Activity',location:'',notes:'',subjectId:'',date:addDays(week,f.day),examPeriodId:'',inSchool:false,supervised:false,skipDates:[],slots:[{id:null,index:0,start:f.start,end:f.end,days:[]}]}));
- const data={...planner,events:[...planner.events,...blocks]};
  const remaining=new Map(targets.map(t=>[t.id,t.minutes]));
  const schedule:PlanBlock[]=[];
  let lastId='';
  for(const day of [...days].sort((a,b)=>a-b)){
   const date=addDays(week,day);
-  // A holiday suppresses ordinary events in the dated planner. Explicit
-  // fixed activities still constrain the printable plan on that day.
-  const intervals=freeIntervals(data,date).map(([a,b])=>[Math.max(a,start),Math.min(b,end)] as [number,number]).filter(([a,b])=>b>a);
+  // Explicit fixed activities constrain the printable plan even on dates
+  // when the calendar suppresses ordinary recurring events.
+  const intervals=freeIntervals(planner,date).map(([a,b])=>[Math.max(a,start),Math.min(b,end)] as [number,number]).filter(([a,b])=>b>a);
   let usable=intervals;
   for(const f of fixed.filter(f=>f.day===day)){
    usable=usable.flatMap(([a,b])=>f.end<=a||f.start>=b?[[a,b] as [number,number]]:[

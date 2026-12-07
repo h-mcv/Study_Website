@@ -579,6 +579,13 @@ async function checkPrintableTimetable(page,site,origin){
  await page.getByRole('button',{name:'Print timetable'}).click();
  assert.equal(await page.evaluate(()=>window.__printed),true);
  assert.equal(await page.locator('[data-print-active]').count(),0);
+ await page.locator('.printable-timetable-sheet').evaluate(node=>node.setAttribute('data-print-active','true'));
+ await page.emulateMedia({media:'print'});
+ assert.equal(await page.getByRole('navigation',{name:'Preview',exact:true}).isVisible(),false);
+ assert.equal(await page.getByRole('table',{name:'Weekly target coverage (minutes)'}).isVisible(),true);
+ assert.equal(await page.getByRole('button',{name:'Build timetable'}).isVisible(),false);
+ await page.emulateMedia({media:'screen'});
+ await page.locator('.printable-timetable-sheet').evaluate(node=>node.removeAttribute('data-print-active'));
  await page.getByLabel('Week starting Monday',{exact:true}).fill('2027-03-30');
  await page.getByRole('button',{name:'Build timetable'}).click();
  await page.getByRole('alert').getByText(/Choose a Monday/).waitFor();

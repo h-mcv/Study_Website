@@ -25,7 +25,8 @@ function fixedFrom(text:string):FixedBlock[]{
 }
 export function PrintableTimetable({planner}:{planner?:PlannerData}){
  const [days,setDays]=useState<number[]>([0,1,2,3,4]);
- const [result,setResult]=useState<ReturnType<typeof printablePlan>|null>(null);
+ const [result,setResult]=useState<(ReturnType<typeof printablePlan>&{source:PlannerData|undefined})|null>(null);
+ const current=result?.source===planner?result:null;
  const [error,setError]=useState('');
  const id=useId();
  const clear=()=>{setResult(null);setError('');};
@@ -35,7 +36,7 @@ export function PrintableTimetable({planner}:{planner?:PlannerData}){
   try{
    const start=readTime(fields.get('start')),end=readTime(fields.get('end'));
    if(start===null||end===null)throw Error('Choose valid times.');
-   setResult(printablePlan({week:String(fields.get('week')),days,start,end,blockMinutes:Number(fields.get('block')),breakMinutes:Number(fields.get('break')),targets:targetsFrom(String(fields.get('targets'))),fixed:fixedFrom(String(fields.get('fixed')))},planner));setError('');
+   setResult({...printablePlan({week:String(fields.get('week')),days,start,end,blockMinutes:Number(fields.get('block')),breakMinutes:Number(fields.get('break')),targets:targetsFrom(String(fields.get('targets'))),fixed:fixedFrom(String(fields.get('fixed')))},planner),source:planner});setError('');
   }catch(reason){setResult(null);setError(reason instanceof Error?reason.message:'Check the timetable inputs.');}
  }
  function print(){
@@ -45,7 +46,7 @@ export function PrintableTimetable({planner}:{planner?:PlannerData}){
   try{window.print();}finally{target.removeAttribute('data-print-active');}
  }
  return <section className="sl-ui sl-tool sl-stack" aria-label="Printable timetable generator">
-  <p>{planner?'Uses your currently loaded timetable and personal exam sittings to avoid existing occupied times.':'Create a weekly study schedule from your own available times and fixed activities.'} This is a suggested plan, not a change to your saved timetable.</p>
+  <p>{planner?'Uses your currently loaded timetable and personal exam sittings to avoid existing occupied times.':'Create a weekly study schedule from your own available times and fixed activities.'} The planner respects its awake-time boundaries (07:00–23:00 by default). This is a suggested plan, not a change to your saved timetable.</p>
   <form className="planner-form sl-stack" onSubmit={calculate} onChange={clear}>
    <TextInput name="week" label="Week starting Monday" type="date" defaultValue={monday()} required/>
    <fieldset className="sl-fieldset"><legend>Available study days</legend><div className="sl-row">{weekdays.map((day,i)=><Checkbox key={day} label={day} checked={days.includes(i)} onChange={value=>{setDays(current=>value?[...current,i]:current.filter(n=>n!==i));clear();}}/>)}</div></fieldset>
@@ -60,16 +61,17 @@ export function PrintableTimetable({planner}:{planner?:PlannerData}){
    <Button type="submit">Build timetable</Button>
   </form>
   {error&&<p role="alert">{error}</p>}
-  {result&&<>
+  {result&&!current&&<p role="status">Your planner changed. Build the timetable again to use the latest availability.</p>}
+  {current&&<>
    <div id={id} className="printable-timetable-sheet sl-stack">
-    <h3>Study timetable · week of {dayLabel(result.week)}</h3>
-    <p>{result.totalMinutes} study minutes scheduled. Breaks and unavailable times are left clear.</p>
+    <h3>Study timetable · week of {dayLabel(current.week)}</h3>
+    <p>{current.totalMinutes} study minutes scheduled. Breaks and unavailable times are left clear.</p>
     <div className="timetable-days">{[...days].sort((a,b)=>a-b).map(day=>{
-     const date=addDays(result.week,day),blocks=result.schedule.filter(b=>b.date===date);
+     const date=addDays(current.week,day),blocks=current.schedule.filter(b=>b.date===date);
      return <section key={date} aria-label={weekdays[day]}><h4>{dayLabel(date,'full')}</h4>{blocks.length?<ol className="planner-list">{blocks.map(b=><li key={b.start} style={{borderInlineStart:'4px solid var(--sl-chart-'+(Number(b.subjectId)%4+1)+')',paddingInlineStart:8}}><strong>{b.name}</strong><span>{timeLabel(b.start)}–{timeLabel(b.end)}</span></li>)}</ol>:<p>No study blocks scheduled.</p>}</section>;
     })}</div>
-    <div className="sl-table-scroll"><table className="sl-data-table"><caption>Weekly target coverage (minutes)</caption><thead><tr><th scope="col">Subject</th><th scope="col">Target</th><th scope="col">Scheduled</th><th scope="col">Still needed</th></tr></thead><tbody>{result.targets.map(t=><tr key={t.id}><th scope="row">{t.name}</th><td>{t.minutes}</td><td>{t.scheduled}</td><td>{t.remaining}</td></tr>)}</tbody></table></div>
-    {result.targets.some(t=>t.remaining>0)&&<p>Some targets do not fit. Consider adjusting the targets or available study time without sacrificing necessary rest.</p>}
+    <div className="sl-table-scroll"><table className="sl-data-table"><caption>Weekly target coverage (minutes)</caption><thead><tr><th scope="col">Subject</th><th scope="col">Target</th><th scope="col">Scheduled</th><th scope="col">Still needed</th></tr></thead><tbody>{current.targets.map(t=><tr key={t.id}><th scope="row">{t.name}</th><td>{t.minutes}</td><td>{t.scheduled}</td><td>{t.remaining}</td></tr>)}</tbody></table></div>
+    {current.targets.some(t=>t.remaining>0)&&<p>Some targets do not fit. Consider adjusting the targets or available study time without sacrificing necessary rest.</p>}
     <p>Suggested study blocks alternate subjects where possible, then prioritise higher priority and remaining targets. No grades are predicted.</p>
    </div>
    <Button variant="outline" onClick={print}>Print timetable</Button>
