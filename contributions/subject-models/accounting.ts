@@ -1,3 +1,4 @@
+function isArray(value: unknown): boolean { return Array.isArray(value); }
 const ACCOUNTS = {"bank":"asset","receivables":"asset","inventory":"asset","equipment":"asset","payables":"liability","capital":"equity","drawings":"drawings","sales":"revenue","costOfSales":"expense","rent":"expense","utilities":"expense"} as const;
 export type Account = keyof typeof ACCOUNTS;
 export type Posting = {account: Account; side: 'debit' | 'credit'; amount: number};
@@ -6,13 +7,13 @@ export type WorksheetDifficulty = 'basic' | 'extended';
 function safeMoney(value: number,name: string): number {if(!Number.isSafeInteger(value))throw new RangeError(name+" must be safe integer minor units");return value}
 function sumMoney(values: readonly number[]): number {return values.reduce((total,x)=>safeMoney(total+x,"total"),0)}
 export function summariseJournal(journal: readonly JournalEntry[]) {
- if(!Array.isArray(journal)||!journal.length||journal.length>1000)throw new RangeError("Use 1–1000 journal entries");
+ if(!isArray(journal)||!journal.length||journal.length>1000)throw new RangeError("Use 1–1000 journal entries");
  const balances=Object.fromEntries(Object.keys(ACCOUNTS).map(a=>[a,0])) as Record<Account,number>;
  const ids=new Set();
  for(const entry of journal){
    if(typeof entry.id!=="string"||!entry.id.trim()||ids.has(entry.id))throw new RangeError("Entries need unique IDs");
    ids.add(entry.id);
-   if(!Array.isArray(entry.lines)||entry.lines.length<2||entry.lines.length>30)throw new RangeError("Each entry requires 2–30 lines");
+   if(!isArray(entry.lines)||entry.lines.length<2||entry.lines.length>30)throw new RangeError("Each entry requires 2–30 lines");
    let debit=0,credit=0;
    for(const line of entry.lines){
      if(!Object.prototype.hasOwnProperty.call(ACCOUNTS,line.account))throw new RangeError("Unknown account");
