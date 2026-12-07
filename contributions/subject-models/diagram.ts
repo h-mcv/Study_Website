@@ -1,3 +1,4 @@
+function isArray(value: unknown): boolean { return Array.isArray(value); }
 export type ExpectedLabel = {id: string; accepted: readonly string[]};
 export type SubmittedLabel = {id: string; label: string};
 function normalLabel(text: string): string {
@@ -5,12 +6,12 @@ function normalLabel(text: string): string {
  return text.normalize("NFC").trim().replace(/\s+/g," ").toLowerCase();
 }
 export function scoreDiagramLabels(expected: readonly ExpectedLabel[],submitted: readonly SubmittedLabel[]) {
- if(!Array.isArray(expected)||!expected.length||expected.length>200||!Array.isArray(submitted)||submitted.length>200)throw new RangeError("Use 1–200 expected labels and at most 200 answers");
+ if(!isArray(expected)||!expected.length||expected.length>200||!isArray(submitted)||submitted.length>200)throw new RangeError("Use 1–200 expected labels and at most 200 answers");
  const expectedIds=new Set();
  for(const node of expected){
    if(typeof node.id!=="string"||!node.id.trim()||node.id.length>120||expectedIds.has(node.id))throw new RangeError("Expected labels require unique stable IDs");
    expectedIds.add(node.id);
-   if(!Array.isArray(node.accepted)||!node.accepted.length||node.accepted.length>20||node.accepted.some((label: string)=>!normalLabel(label)))throw new RangeError("Each label needs accepted answers");
+   if(!isArray(node.accepted)||!node.accepted.length||node.accepted.length>20||node.accepted.some((label: string)=>!normalLabel(label)))throw new RangeError("Each label needs accepted answers");
  }
  const answers=new Map<string,string>();
  for(const answer of submitted){
