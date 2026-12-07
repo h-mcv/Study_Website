@@ -115,3 +115,15 @@
 .sl-ui .sl-playground h1{font-size:var(--sl-page);line-height:1.2;}
 .sl-ui .sl-catalog-nav{max-height:70vh;overflow:auto;}
 @container(max-width:640px){.sl-ui .sl-catalog-nav{max-height:240px;}}
+
+.sl-ui .sl-chart{margin:0;min-width:0;}
+.sl-ui .sl-chart-svg{width:100%;height:auto;max-height:400px;display:block;}
+.sl-ui .sl-chart-label{font-size:10px;fill:currentColor;}
+.sl-ui .sl-chart-grid{stroke:var(--sl-border-strong);opacity:.35;stroke-width:.7;}
+.sl-ui .sl-legend-item{display:inline-flex;align-items:center;gap:6px;min-width:0;}
+.sl-ui .sl-legend-item>span{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;}
+.sl-ui .sl-proportion{display:block;width:min(100%,260px);height:auto;margin-inline:auto;}
+.sl-ui .sl-table-scroll{overflow:auto;max-width:100%;}
+.sl-ui .sl-data-table{border-collapse:collapse;width:100%;font-size:var(--sl-small);}
+.sl-ui .sl-data-table :is(th,td){text-align:start;border-bottom:1px solid var(--sl-border);padding:8px;font-variant-numeric:tabular-nums;}
+.sl-ui .sl-data-table thead th{background:var(--sl-surface);}
