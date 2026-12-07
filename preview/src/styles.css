@@ -128,6 +128,17 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .matrix-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; width: 100%; }
 .matrix-inputs [hidden] { display: none; }
 .matrix-inputs textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.preview-shell .sl-tool {
+  color-scheme: inherit;
+  --sl-bg: var(--panel);
+  --sl-raised: var(--panel);
+  --sl-surface: var(--surface);
+  --sl-text: var(--ink);
+  --sl-secondary: var(--ink);
+  --sl-border: var(--line);
+  --sl-border-strong: var(--line);
+  --sl-focus: var(--accent);
+}
 .graph-plot { display: block; max-width: 100%; height: auto; margin-block-end: 1rem; }
 .editable-drawing canvas { touch-action: none; cursor: crosshair; }
 .editable-drawing figure { margin-inline: 0; }

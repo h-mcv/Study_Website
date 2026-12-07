@@ -2,15 +2,17 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import sites from './config/site-variants.json' with { type: 'json' };
+import { isPreviewTool, previewTools } from './preview/src/tools.ts';
 
 const fromRoot = (location: string) => fileURLToPath(new URL(location, import.meta.url));
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   const variant = (process.env.SITE_VARIANT || 'hub').trim().toLowerCase();
   if (!Object.hasOwn(sites, variant)) {
     throw new Error('Set SITE_VARIANT to exactly one of: lc, jc, hub.');
   }
   const site = sites[variant as keyof typeof sites];
+  const designPreview = variant !== 'hub' && (command === 'serve' || process.env.STUDY_DESIGN_PREVIEW === '1');
 
   return {
     root: fromRoot('./preview/'),
@@ -20,14 +22,16 @@ export default defineConfig(() => {
       name: 'study-preview-metadata',
       transformIndexHtml(html, context) {
         const mobile = context.path.startsWith('/mobile/') || context.filename.endsWith('/mobile/index.html');
-        const tool = context.filename.endsWith('/tools/matrix-calculator.html') ? 'Matrix calculator'
-          : context.filename.endsWith('/tools/graph-plotter.html') ? 'Graph plotter' : '';
+        const slug = /\/tools\/([^/]+)\.html$/.exec(context.filename)?.[1];
+        const tool = isPreviewTool(slug) ? previewTools[slug]
+          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : '';
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
     }, react()],
     define: {
-      __STUDY_SITE_VARIANT__: JSON.stringify(variant)
+      __STUDY_SITE_VARIANT__: JSON.stringify(variant),
+      __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview)
     },
     build: {
       outDir: fromRoot('./dist-preview/'),
@@ -36,7 +40,8 @@ export default defineConfig(() => {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
           : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
-            fromRoot('./preview/tools/matrix-calculator.html'), fromRoot('./preview/tools/graph-plotter.html')]
+            ...Object.keys(previewTools).map(tool => fromRoot(`./preview/tools/${tool}.html`)),
+            ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]
       }
     }
   };

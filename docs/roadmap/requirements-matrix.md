@@ -60,8 +60,11 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-07.18.03 | [Persist planner edits through a scoped repository](master-spec.md#L1421) | 03 | LC and JC local previews | VERIFIED | VERIFIED | `planner-repository.ts` and `planner-commands.ts`. Checked cross-tab revisions, reload, record identity, empty-only import, subject assignment, estimates, time cushions and saved study blocks |
 | ARCH-07.18.04 | [Plan personal exam sittings and export the calendar](master-spec.md#L1421) | 03 | LC and JC web and mobile previews | VERIFIED | VERIFIED | `PlannerSettings.tsx` and existing `examCalendar` logic. Chromium covers adding a sitting and Dublin summer-time export. Official timetable data and full exam-period editing remain separate |
 | ARCH-07.25.02 | [Graph plotter in the React preview](master-spec.md#L1576) | 03 | LC and JC web previews | VERIFIED | VERIFIED | `GraphPlotter.tsx` reuses `study-prep/math.js` and `study-prep/plots.js`. Chromium covers direct loading, canvas, sample values and invalid bounds |
+| ARCH-07.25.03 | [Probability and chemical equation calculators in the React preview](master-spec.md#L1576) | 03 | LC and JC web previews | VERIFIED | VERIFIED | `test:preview` covers both branded tool paths, binomial and Poisson calculations, balancing and invalid input. Both tools use `study-prep/math.js` |
 | ARCH-05.12.13 | [Guard cloud edits and review competing device revisions](master-spec.md#L1188) | 03 | Staging web/mobile preview | VERIFIED | VERIFIED | `account-study-writer.ts` and hosted Chromium verify exact revisions, conflict detection, missing receipts and explicit cross-device refresh |
 | ARCH-07.16.10 | [Create and edit private text decks](master-spec.md#L1305) | 03 | Staging account flashcards | VERIFIED | VERIFIED | `flashcard-commands.ts` and hosted browser verify private creation, rename and text edits; stable identifiers and structured records retained |
+| ARCH-07.16.11 | [Edit sectioned and structured private cards](master-spec.md#L1305) | 03 | Staging account flashcards | IN_PROGRESS | PARTIALLY_VERIFIED | All legacy formats have typed editor fields. Staging verified lists, drawings and owner MP3 playback. Full drawing and card-type interaction parity remain open |
+| ARCH-05.12.14 | [Keep and reconcile private deck edits made offline](master-spec.md#L1188) | 03 | Previously verified staging account | VERIFIED | VERIFIED | `offline-deck-edits.ts` and staging Chromium cover reconnect after unrelated changes, conflicting same-deck changes and download of the preserved device copy |
 | ARCH-07.17.07 | [Persist supported study tests and resume from another device](master-spec.md#L1385) | 03 | Staging account saved tests | VERIFIED | VERIFIED | `stored-study-commands.ts` and staged Chromium verify saved answers, grading, retry, scheduler/history updates and the completed summary |
 | ARCH-07.18.05 | [Account planner writes and study overview](master-spec.md#L1421) | 03 | Staging account and local preview | VERIFIED | VERIFIED | `planner-repository.ts`, `PlannerOverview.tsx` and hosted Chromium exercise verified planner saves, agenda/deadline navigation and lost-receipt recovery |
 
@@ -109,7 +112,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-07.22 | [Insights and analytics](master-spec.md#L1524) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-07.23 | [Community features](master-spec.md#L1544) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-07.23.01 verifies hosted Community compatibility and read-only recovery. Card restoration and live feature migration remain open |
 | ARCH-07.24 | [Wordbanks and other educational features](master-spec.md#L1561) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-07.25 | [Public calculators and study tools](master-spec.md#L1576) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Matrix and graph previews verified in ARCH-07.25.01–02. Remaining tools and public parity are due |
+| ARCH-07.25 | [Public calculators and study tools](master-spec.md#L1576) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Four calculator previews verified in ARCH-07.25.01–03. Remaining tools and public parity are due |
 | ARCH-07.26 | [Authentication, settings and onboarding](master-spec.md#L1591) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-07.27 | [Remaining functionality](master-spec.md#L1611) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-08.28 | [Preserve the existing mobile application](master-spec.md#L1628) | 04 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Guest deck review tracked in ARCH-08.28.01. Installed-device, signed-in, audio and sync coverage pending |
@@ -133,60 +136,60 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-17.62 | [Design for future development](master-spec.md#L1938) | 01–04 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-17.63 | [Avoid overengineering](master-spec.md#L1946) | 01–04 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-19.65 | [Keep this project focused](master-spec.md#L1966) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
-| UI-A.03 | [Establish shared design tokens](master-spec.md#L1992) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-B.04 | [General component architecture](master-spec.md#L2115) | 05–07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-01 | [Buttons and action controls](master-spec.md#L2136) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-02 | [Text inputs and text areas](master-spec.md#L2154) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-03 | [Search fields and searchable selectors](master-spec.md#L2170) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-07 | [Checkboxes, radio buttons and switches](master-spec.md#L2225) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-08 | [Date and time pickers](master-spec.md#L2236) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-09 | [Colour pickers and visual customisation controls](master-spec.md#L2250) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-10 | [Popovers, tooltips and contextual menus](master-spec.md#L2261) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-11 | [Cards and containers](master-spec.md#L2275) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-12 | [Responsive grids and flexible layouts](master-spec.md#L2289) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-13 | [Accordions and expandable panels](master-spec.md#L2303) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-14 | [Carousels and media galleries](master-spec.md#L2313) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-15 | [Dialogs, modals and drawers](master-spec.md#L2327) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-16 | [Navigation and breadcrumbs](master-spec.md#L2343) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-17 | [Notifications, banners and status messages](master-spec.md#L2356) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-18 | [Loading states, empty states and error states](master-spec.md#L2370) | 05 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-21 | [Pie and doughnut charts](master-spec.md#L2413) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-22 | [Scatter plots and bubble charts](master-spec.md#L2425) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-23 | [Heatmaps and activity calendars](master-spec.md#L2438) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-24 | [Radar charts](master-spec.md#L2449) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-25 | [Treemaps and hierarchical data visualisations](master-spec.md#L2459) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-26 | [Sankey and flow visualisations](master-spec.md#L2469) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-27 | [Progress indicators and numerical metrics](master-spec.md#L2479) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-28 | [Interactive data tables and spreadsheets](master-spec.md#L2493) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-29 | [Statistical and distribution charts](master-spec.md#L2510) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-30 | [Flowcharts and decision trees](master-spec.md#L2525) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-31 | [Mind maps and concept maps](master-spec.md#L2539) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-32 | [Timelines and sequence visualisations](master-spec.md#L2551) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-33 | [Node editors and network diagrams](master-spec.md#L2562) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-34 | [Gantt charts and project roadmaps](master-spec.md#L2576) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-35 | [Interactive calendars and timetables](master-spec.md#L2588) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-36 | [Kanban boards and task organisers](master-spec.md#L2605) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-37 | [Decision matrices and comparison tools](master-spec.md#L2618) | 06 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-38 | [Interactive mathematical graph plotter](master-spec.md#L2633) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-39 | [Interactive geometry and trigonometry](master-spec.md#L2652) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-40 | [Physics simulation engine](master-spec.md#L2669) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-41 | [Electrical circuits and digital logic](master-spec.md#L2697) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-42 | [Interactive economic models](master-spec.md#L2718) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-43 | [Probability and statistical experiments](master-spec.md#L2739) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-44 | [Interactive 3D models](master-spec.md#L2760) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-45 | [Whiteboards, drawing and diagram annotation](master-spec.md#L2784) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-46 | [Animation and algorithm visualisation engine](master-spec.md#L2804) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-47 | [Interactive flashcards](master-spec.md#L2828) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-48 | [Interactive quizzes and answer checking](master-spec.md#L2849) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-49 | [Mathematical notation and rich educational content](master-spec.md#L2869) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-50 | [Interactive learning experience composer](master-spec.md#L2888) | 07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-A.03 | [Establish shared design tokens](master-spec.md#L1992) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Scoped tokens and overrides in StudyLC UI. Visual approval and wider application integration remain open |
+| UI-B.04 | [General component architecture](master-spec.md#L2115) | 05–07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Shared controls adopted by React calculators. The remaining families are exercised through the gated catalogue |
+| UI-01 | [Buttons and action controls](master-spec.md#L2136) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-02 | [Text inputs and text areas](master-spec.md#L2154) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-03 | [Search fields and searchable selectors](master-spec.md#L2170) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-07 | [Checkboxes, radio buttons and switches](master-spec.md#L2225) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-08 | [Date and time pickers](master-spec.md#L2236) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-09 | [Colour pickers and visual customisation controls](master-spec.md#L2250) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-10 | [Popovers, tooltips and contextual menus](master-spec.md#L2261) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-11 | [Cards and containers](master-spec.md#L2275) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-12 | [Responsive grids and flexible layouts](master-spec.md#L2289) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-13 | [Accordions and expandable panels](master-spec.md#L2303) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-14 | [Carousels and media galleries](master-spec.md#L2313) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-15 | [Dialogs, modals and drawers](master-spec.md#L2327) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-16 | [Navigation and breadcrumbs](master-spec.md#L2343) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-17 | [Notifications, banners and status messages](master-spec.md#L2356) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-18 | [Loading states, empty states and error states](master-spec.md#L2370) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-21 | [Pie and doughnut charts](master-spec.md#L2413) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-22 | [Scatter plots and bubble charts](master-spec.md#L2425) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-23 | [Heatmaps and activity calendars](master-spec.md#L2438) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-24 | [Radar charts](master-spec.md#L2449) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-25 | [Treemaps and hierarchical data visualisations](master-spec.md#L2459) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-26 | [Sankey and flow visualisations](master-spec.md#L2469) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-27 | [Progress indicators and numerical metrics](master-spec.md#L2479) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-28 | [Interactive data tables and spreadsheets](master-spec.md#L2493) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-29 | [Statistical and distribution charts](master-spec.md#L2510) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-30 | [Flowcharts and decision trees](master-spec.md#L2525) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-31 | [Mind maps and concept maps](master-spec.md#L2539) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-32 | [Timelines and sequence visualisations](master-spec.md#L2551) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-33 | [Node editors and network diagrams](master-spec.md#L2562) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-34 | [Gantt charts and project roadmaps](master-spec.md#L2576) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-35 | [Interactive calendars and timetables](master-spec.md#L2588) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-36 | [Kanban boards and task organisers](master-spec.md#L2605) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-37 | [Decision matrices and comparison tools](master-spec.md#L2618) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-38 | [Interactive mathematical graph plotter](master-spec.md#L2633) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-39 | [Interactive geometry and trigonometry](master-spec.md#L2652) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-40 | [Physics simulation engine](master-spec.md#L2669) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-41 | [Electrical circuits and digital logic](master-spec.md#L2697) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-42 | [Interactive economic models](master-spec.md#L2718) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-43 | [Probability and statistical experiments](master-spec.md#L2739) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-44 | [Interactive 3D models](master-spec.md#L2760) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-45 | [Whiteboards, drawing and diagram annotation](master-spec.md#L2784) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-46 | [Animation and algorithm visualisation engine](master-spec.md#L2804) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-47 | [Interactive flashcards](master-spec.md#L2828) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-48 | [Interactive quizzes and answer checking](master-spec.md#L2849) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-49 | [Mathematical notation and rich educational content](master-spec.md#L2869) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-50 | [Interactive learning experience composer](master-spec.md#L2888) | 07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-C.05 | [Use established libraries where appropriate](master-spec.md#L2920) | 05–07 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-D.06 | [Build a comprehensive developer component catalogue](master-spec.md#L2945) | 05–07 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-D.06 | [Build a comprehensive developer component catalogue](master-spec.md#L2945) | 05–07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | `test:design` mounts families UI-01–50 in both brands and themes at three widths. Full variants, combined examples and visual acceptance remain open |
 | EDU-D.11 | [Overall design requirements](master-spec.md#L3016) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-D.12 | [Reusable interactive elements](master-spec.md#L3035) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-D.13 | [Navigation and feature organisation](master-spec.md#L3073) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |

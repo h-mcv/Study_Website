@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { expression, format } from '../../../../study-prep/math.js';
 import { drawPlot } from '../../../../study-prep/plots.js';
+import { Button, TextInput } from '../../ui/controls';
+import '../../ui/tokens.css';
 
 const axes = [['xmin', 'Minimum x', -5], ['xmax', 'Maximum x', 5], ['ymin', 'Minimum y', -10], ['ymax', 'Maximum y', 20]] as const;
 type Bounds = { xmin: number; xmax: number; ymin: number; ymax: number };
@@ -39,13 +41,13 @@ export function GraphPlotter() {
   return (
     <>
       <h1>Graph plotter</h1>
-      <form className="study-panel matrix-form" onSubmit={submit} onChange={() => { setPlot(null); setError(''); }}>
-        <label>Function of x<input name="expression" defaultValue="x^2-3x+2" maxLength={200} required /></label>
-        <p>Use radians for trigonometry. Try sin(x), 2x, sqrt(x) or 1/x.</p>
+      <form className="study-panel matrix-form sl-ui sl-tool" onSubmit={submit} onChange={() => { setPlot(null); setError(''); }}>
+        <TextInput label="Function of x" name="expression" defaultValue="x^2-3x+2" maxLength={200} required
+          description="Use radians for trigonometry. Try sin(x), 2x, sqrt(x) or 1/x." />
         <div className="planner-fields">{axes.map(([key, title, initial]) => (
-          <label key={key}>{title}<input name={key} type="number" step="any" defaultValue={initial} required /></label>
+          <TextInput key={key} label={title} name={key} type="number" step="any" defaultValue={initial} required />
         ))}</div>
-        <button type="submit">Plot function</button>
+        <Button type="submit">Plot function</Button>
       </form>
       {error && <p role="status">{error}</p>}
       {plot && (

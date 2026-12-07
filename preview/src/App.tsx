@@ -4,12 +4,22 @@ import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
-import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
+import { ProbabilityCalculator } from './features/tools/ProbabilityCalculator';
+import { EquationBalancer } from './features/tools/EquationBalancer';
+import { designPreview, publicSiteOrigins, site, studySites, variant, type Surface } from './site';
+import { previewTools, type PreviewTool } from './tools';
 
 const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | undefined;
 const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
 
-export function App({ surface, tool }: { surface: Surface; tool: 'matrix' | 'graph' | null }) {
+const calculators = {
+  'matrix-calculator': MatrixCalculator,
+  'graph-plotter': GraphPlotter,
+  'probability-distribution': ProbabilityCalculator,
+  'chemical-equation-balancer': EquationBalancer
+} satisfies Record<PreviewTool, () => React.JSX.Element>;
+
+export function App({ surface, tool }: { surface: Surface; tool: PreviewTool | null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
   const hub = variant === 'hub';
@@ -19,6 +29,7 @@ export function App({ surface, tool }: { surface: Surface; tool: 'matrix' | 'gra
   const [showPlanner, setShowPlanner] = useState(false);
   const [plannerVersion, setPlannerVersion] = useState(0);
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
+  const Calculator = tool ? calculators[tool] : null;
 
   return (
     <div className="preview-shell" data-theme={theme}>
@@ -44,12 +55,14 @@ export function App({ surface, tool }: { surface: Surface; tool: 'matrix' | 'gra
         <nav className="preview-nav" aria-label="Preview">
           <a href="/" aria-current={!mobile && !tool ? 'page' : undefined}>Web</a>
           <a href="/mobile/" aria-current={mobile ? 'page' : undefined}>Mobile</a>
-          <a href="/tools/matrix-calculator" aria-current={tool === 'matrix' ? 'page' : undefined}>Matrix calculator</a>
-          <a href="/tools/graph-plotter" aria-current={tool === 'graph' ? 'page' : undefined}>Graph plotter</a>
+          {Object.entries(previewTools).map(([slug, label]) => (
+            <a key={slug} href={'/tools/' + slug} aria-current={tool === slug ? 'page' : undefined}>{label}</a>
+          ))}
+          {designPreview && <a href="/design-system/">Design system</a>}
         </nav>
       )}
       <main className="preview-content" id="content" tabIndex={-1}>
-        {tool === 'matrix' ? <MatrixCalculator /> : tool === 'graph' ? <GraphPlotter /> : (
+        {Calculator ? <Calculator /> : (
           <>
             <h1>{site.brand}{mobile ? ' Mobile' : ''} Preview</h1>
             <div className="preview-actions">

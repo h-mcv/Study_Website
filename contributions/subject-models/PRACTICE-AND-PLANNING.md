@@ -1,0 +1,23 @@
+# Exam practice and study intelligence foundations
+
+Adds dependency-independent work for the master specification EDU-E 14–16, EDU-H 24–26, EDU-I 30. These are adapters/models for review and reuse inside the actual React application, not replacement question banks, planners or evidence owners.
+
+| Module | Inputs | Outputs |
+|---|---|---|
+| practice-set.ts | Existing question metadata, subject, level, topics, year filter, time/marks/count ceilings, weakness/mistake preferences and seed | Selected intact question IDs, marks/time totals, covered and uncovered topics, provenance counts, unused budget |
+| exam-session.ts | Validated session snapshot, action and nondecreasing integer timestamp in seconds | Session state, revision, remaining time, per-question elapsed time, answers, flags, expiry and submission status |
+| mistake-patterns.ts | Existing mistake records with topic, skill, category, question/activity IDs, classification, status, timestamp in milliseconds | Emerging/repeated patterns with evidence counts and recommended practice types |
+| study-plan.ts | Existing activity IDs, estimated minutes, normalized priority/evidence need, deadline, essential flag and available minute budget | Suggested blocks with explanations and unfinished essential workload |
+
+## Assumptions and limitations
+
+- Question selection is seeded greedy selection with coverage preference, not an optimal knapsack solver or official paper structure generator. Only usable, reviewed or verified metadata enters the set; provenance remains separate from classification confidence. Estimated minutes must come from the question bank or a transparent planning assumption. It respects hard maximums and excludes overlapping alternative-group questions when supplied. It cannot certify completeness, rights, official paper structure or source accuracy. No exam paper extraction or question content is included. The source bank and PDF/marking scheme viewer remain authoritative.
+- The timer uses whole seconds and a nondecreasing trusted timestamp. Strict mode does not pause; flexible mode supports pause/resume. Expiry preserves answers and permits subsequent editing flagged as post-expiry; submitted answers are frozen. Time spent is activity timing, not evidence of mastery. State validation checks reconciliation, not provenance/authenticity. Route changes, device-clock rollback, cross-tab ownership, explicit finish confirmation, photo/diagram answers, offline sync, idempotency and guarded persistence must use the existing application infrastructure. Do not write every visual timer tick to the database. State revision is a local model revision, not the database concurrency token.
+- Mistake detection uses a 60-day window and excludes dismissed/resolved records and unreviewed suggested classifications. At least two distinct activities AND questions are needed for an emerging pattern; three of each across at least two days are needed for repeated. Student-confirmed classifications are still fallible. These are configurable initial heuristics, not empirically calibrated confidence levels; no automatic deletion, flashcard creation or mastery change occurs. Use existing question/attempt identity mapping to prevent double counting.
+- Study priorities use a transparent heuristic (3 × priority + 3 × urgency + 2 × evidence need + 4 for essential, reduced by same-subject and repeat-allocation penalties). Deadline urgency is 1 when due/overdue, 1/(1+days/3) otherwise. Inputs must be supplied by the existing learning engine and planner; no fabricated mastery estimates. Available time must already exclude fixed commitments, rest and breaks. This is a budget allocator, not a calendar scheduler. Activities are assumed splittable; do not use partial blocks for indivisible tests or tasks without an adapter. No grade promises or automatic calendar writes.
+
+## Verification
+
+The source algorithm bodies were executed against 215 practice selection, 114 session transition, 10 snapshot validation, 16 mistake pattern and 102 study plan assertions (457 total in this batch). Tests are committed alongside the TypeScript modules. Final source edits and TypeScript compilation, actual renderer, integrated persistence and browser behavior remain unverified. Run the existing check script and project tests after bringing over these contributions. Preserve the authoritative question bank, planner, account writer, flashcard scheduler and master learning engine. Compare behavior with the current local React branch, adapt contracts, and avoid duplicate implementations.
+
+No production, database, deployment, student data, or existing application files were changed.

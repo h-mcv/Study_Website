@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { format, matrixOperation, parseMatrix } from '../../../../study-prep/math.js';
+import { Button, SelectField, TextArea } from '../../ui/controls';
+import '../../ui/tokens.css';
 
 const operations = {
   add: 'Add',
@@ -38,22 +40,18 @@ export function MatrixCalculator() {
     <>
       <h1>Matrix calculator</h1>
       <p>Enter up to 5 × 5 values per matrix. Separate values with spaces and put each row on a new line.</p>
-      <form className="study-panel matrix-form" onSubmit={calculate} onChange={() => setResult(null)}>
-        <label>
-          Operation
-          <select value={operation} onChange={event => {
-            const value = event.currentTarget.value;
+      <form className="study-panel matrix-form sl-ui sl-tool" onSubmit={calculate} onChange={() => setResult(null)}>
+        <SelectField label="Operation" value={operation}
+          options={Object.entries(operations).map(([id, label]) => ({ id, label }))}
+          onChange={value => {
             if (Object.hasOwn(operations, value)) setOperation(value as Operation);
-          }}>
-            {Object.entries(operations).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>
+          }} />
         <div className="matrix-inputs">
-          <label>Matrix A<textarea name="a" rows={5} maxLength={1024} required defaultValue={'1 2\n3 4'} /></label>
-          <label hidden={!twoMatrices}>Matrix B<textarea name="b" rows={5} maxLength={1024} required={twoMatrices}
-            disabled={!twoMatrices} defaultValue={'2 0\n1 2'} /></label>
+          <TextArea label="Matrix A" name="a" rows={5} maxLength={1024} required defaultValue={'1 2\n3 4'} />
+          <div hidden={!twoMatrices}><TextArea label="Matrix B" name="b" rows={5} maxLength={1024} required={twoMatrices}
+            disabled={!twoMatrices} defaultValue={'2 0\n1 2'} /></div>
         </div>
-        <button type="submit">Calculate</button>
+        <Button type="submit">Calculate</Button>
       </form>
       <div aria-live="polite">
         {result && ('error' in result ? <p>{result.error}</p> : (

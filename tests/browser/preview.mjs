@@ -305,6 +305,34 @@ async function checkGraph(page, site, origin) {
   assert.equal(await graph.count(), 0);
 }
 
+async function checkAdditionalCalculators(page, site, origin) {
+  assert.equal((await page.goto(origin + '/tools/probability-distribution')).status(), 200);
+  assert.equal(await page.title(), `Probability distribution calculator | ${site.brand} Preview`);
+  const calculate = page.getByRole('button', { name: 'Calculate probability' });
+  await calculate.click();
+  await page.getByRole('cell', { name: '0.26682793' }).waitFor();
+  await page.getByLabel('Outcome (k)').fill('11');
+  await calculate.click();
+  await page.getByText('Use 0 ≤ k ≤ n ≤ 1000 and a probability between 0 and 1.').waitFor();
+  await page.getByLabel('Distribution').selectOption('poisson');
+  assert.equal(await page.getByLabel('Number of trials (n)').count(), 0);
+  await page.getByLabel('Mean (λ)').fill('0');
+  await page.getByLabel('Outcome (k)').fill('0');
+  await calculate.click();
+  const table = page.getByRole('table', { name: 'Poisson probability' });
+  assert.deepEqual(await table.getByRole('cell').allTextContents(), ['1', '1', '0', '0']);
+
+  await page.getByRole('link', { name: 'Chemical equation balancer' }).click();
+  assert.equal(new URL(page.url()).pathname, '/tools/chemical-equation-balancer');
+  assert.equal(await page.title(), `Chemical equation balancer | ${site.brand} Preview`);
+  const balance = page.getByRole('button', { name: 'Balance equation' });
+  await balance.click();
+  await page.getByText('4Fe + 3O2 → 2Fe2O3', { exact: true }).waitFor();
+  await page.getByLabel('Unbalanced equation').fill('Xx + O2 -> XxO');
+  await balance.click();
+  await page.getByText(/Unrecognised element/).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -317,6 +345,7 @@ async function checkVariant(variant, site) {
   const output = path.join(temporary, variant);
   await build({ build: { outDir: output } });
   assert.equal(await fs.readFile(path.join(output, 'sw.js')).catch(error => error.code), 'ENOENT');
+  assert.equal(await fs.access(path.join(output, 'design-system', 'index.html')).catch(error => error.code), 'ENOENT');
   assert.ok(!(await fs.readdir(path.join(output, 'assets'))).some(name => name.startsWith('StagingAccount-')));
   const server = await preview({
     build: { outDir: output },
@@ -340,6 +369,7 @@ async function checkVariant(variant, site) {
     assert.match(await response.text(), /name="robots" content="noindex, nofollow"/);
     assert.equal(await page.title(), `${site.brand} Preview`);
     assert.equal(await page.getByRole('region', { name: 'Staging account' }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Design system' }).count(), 0);
     await page.getByRole('heading', { name: `${site.brand} Preview`, exact: true }).waitFor();
     await page.getByLabel('Appearance').selectOption('dark');
     assert.equal(await page.locator('.preview-shell').getAttribute('data-theme'), 'dark');
@@ -350,6 +380,8 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/mobile/')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/matrix-calculator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -370,6 +402,7 @@ async function checkVariant(variant, site) {
       await page.getByRole('heading', { name: `${site.brand} Preview`, exact: true }).waitFor();
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
+      await checkAdditionalCalculators(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
