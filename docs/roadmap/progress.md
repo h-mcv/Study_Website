@@ -129,3 +129,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Shared chart variants
 
 - UI-19–20: optional reference lines and exact-observation inspection, grouped/horizontal bars and visibility toggles with stable scale and percentage denominators. Existing default chart APIs and missing-data semantics preserved. Playground examples and both-brand keyboard/touch tests added, CI pending. No global styling or data persistence changes. Further chart variants remain open.
+
+## Matrix operation parity
+
+- EDU-O.57: added scalar multiplication and small numerical systems A × X = B, including multiple right-hand sides, through the existing matrix engine. Rejects singular/ill-conditioned systems and excessive residuals; not exact symbolic arithmetic. Node and both-brand browser cases added. CI pending; no public routing or student-data changes.

@@ -290,6 +290,24 @@ async function checkMatrix(page, site, origin) {
   await page.getByRole('heading', { name: 'Matrix calculator' }).waitFor();
 }
 
+async function checkMatrixExtensions(page,site,origin){
+ await page.goto(origin+'/tools/matrix-calculator');
+ await page.getByLabel('Operation',{exact:true}).selectOption('scalar');
+ await page.getByLabel('Scalar',{exact:true}).fill('-2');
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ const scalar=page.getByRole('table',{name:'Scalar multiplication result'});
+ assert.deepEqual(await scalar.getByRole('cell').allTextContents(),['-2','-4','-6','-8']);
+ await page.getByLabel('Operation',{exact:true}).selectOption('solve');
+ await page.getByLabel('Matrix A',{exact:true}).fill('2 1\\n1 3'.replaceAll('\\n','\n'));
+ await page.getByLabel('Matrix B',{exact:true}).fill('5\\n5'.replaceAll('\\n','\n'));
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ const solve=page.getByRole('table',{name:'Solve A × X = B result'});
+ assert.deepEqual(await solve.getByRole('cell').allTextContents(),['2','1']);
+ await page.getByLabel('Matrix A',{exact:true}).fill('1 2\\n2 4'.replaceAll('\\n','\n'));
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ await page.getByText('This matrix is singular.',{exact:true}).waitFor();
+}
+
 async function checkGraph(page, site, origin) {
   const response = await page.goto(origin + '/tools/graph-plotter');
   assert.equal(response.status(), 200);
@@ -598,6 +616,7 @@ async function checkVariant(variant, site) {
       await page.goBack();
       await page.getByRole('heading', { name: `${site.brand} Preview`, exact: true }).waitFor();
       await checkMatrix(page, site, origin);
+      await checkMatrixExtensions(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
       await checkCalculus(page, site, origin);
