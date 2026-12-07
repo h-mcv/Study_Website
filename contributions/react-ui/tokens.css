@@ -157,3 +157,19 @@
 .sl-ui .sl-calendar-day small{font-size:var(--sl-caption);color:var(--sl-secondary);}
 .sl-ui .sl-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:var(--sl-space-3);overflow:auto;padding:4px;}
 .sl-ui .sl-board-column{display:flex;flex-direction:column;gap:var(--sl-space-3);background:var(--sl-surface);border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);padding:var(--sl-space-3);min-width:0;}
+
+/* Chat-inspired educational visualisations: quiet surfaces, consistent fine-line diagrams. */
+.sl-ui .sl-edu-svg{display:block;width:100%;height:auto;max-height:340px;overflow:visible;}
+.sl-ui .sl-equation{font-family:Georgia,"Times New Roman",serif;font-size:clamp(16px,3cqi,23px);line-height:1.55;text-align:center;padding:var(--sl-space-3);background:var(--sl-surface);border-radius:var(--sl-radius);overflow-wrap:anywhere;}
+.sl-ui .sl-active-row{background:var(--sl-selected);}
+.sl-ui .sl-sketch{display:block;width:100%;height:auto;max-height:480px;background:var(--sl-bg);border:1px solid var(--sl-border);border-radius:var(--sl-radius);cursor:crosshair;}
+.sl-ui .sl-animation-stage{min-width:0;background:var(--sl-surface);border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);padding:var(--sl-space-2);}
+.sl-ui .sl-flashcard{display:flex;flex-direction:column;gap:var(--sl-space-2);min-height:180px;padding:var(--sl-space-4);border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);background:var(--sl-raised);}
+.sl-ui .sl-flashcard-content{display:grid;place-items:center;flex:1;text-align:center;font-size:var(--sl-heading);line-height:1.55;min-width:0;}
+.sl-ui .sl-order-list{display:grid;gap:var(--sl-space-2);margin:0;padding-inline-start:var(--sl-space-5);}
+.sl-ui .sl-order-list li{border:1px solid var(--sl-border);border-radius:var(--sl-radius);padding:var(--sl-space-2);}
+.sl-ui .sl-chart,.sl-ui .sl-animation-stage{font-variant-numeric:tabular-nums;}
+.sl-ui .sl-chart figcaption{font-weight:600;}
+.sl-ui .sl-chart-label{font-family:var(--sl-font);font-size:10px;}
+.sl-ui .sl-metric{overflow-wrap:anywhere;}
+@container(max-width:420px){.sl-ui .sl-metric{font-size:clamp(18px,7cqi,26px);}.sl-ui .sl-edu-svg{max-height:290px;}}
