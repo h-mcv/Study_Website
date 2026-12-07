@@ -6,7 +6,7 @@ export type ReferenceInput={type:SourceType;author:string;citationAuthor:string;
 export type Reference={bibliography:string;inText:string;sortKey:string};
 
 function field(raw:string,label:string,max:number){
-  if(typeof raw!=='string'||raw.length>max||/[\u0000-\u001f\u007f]/.test(raw))throw new Error('Invalid '+label+'.');
+  if(typeof raw!=='string'||raw.length>max||Array.from(raw).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))throw new Error('Invalid '+label+'.');
   return raw.trim().replace(/\s+/g,' ');
 }
 function fullStop(text:string){return /[.!?]$/.test(text)?text:text+'.';}
