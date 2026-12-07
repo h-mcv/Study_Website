@@ -67,9 +67,9 @@ async function checkCatalogue(page, origin, brand, width) {
     await demo.getByText('primary action selected').waitFor();
     await pick('04');
     const multi=demo.getByRole('group',{name:'Subjects for practice'});
-    await multi.getByLabel('Filter subjects for practice').fill('music');
+    await multi.getByRole('searchbox',{name:'Filter subjects for practice',exact:true}).fill('music');
     await multi.getByRole('checkbox',{name:'Music',exact:true}).check();
-    await multi.getByLabel('Filter subjects for practice').fill('');
+    await multi.getByRole('searchbox',{name:'Filter subjects for practice',exact:true}).fill('');
     assert.equal(await multi.getByRole('checkbox',{name:'Physics',exact:true}).isDisabled(),true);
     await multi.getByRole('button',{name:'Remove Music'}).tap();
     assert.equal(await multi.getByRole('checkbox',{name:'Physics',exact:true}).isDisabled(),false);
