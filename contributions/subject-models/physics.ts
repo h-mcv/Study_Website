@@ -1,3 +1,4 @@
+function isArray(value: unknown): boolean { return Array.isArray(value); }
 function finite(x: number, name: string): void { if (!Number.isFinite(x)) throw new RangeError(name+" must be finite"); }
 function positive(x: number, name: string): void { finite(x,name); if (x<=0) throw new RangeError(name+" must be positive"); }
 export type CircuitTopology = 'series' | 'parallel';
@@ -6,7 +7,7 @@ export function solveCircuit(voltage: number, resistances: readonly number[], to
   if(voltage<0) throw new RangeError("Use a nonnegative source voltage");
   if(topology!=="series"&&topology!=="parallel") throw new RangeError("Unsupported topology");
   if(typeof closed!=="boolean") throw new TypeError("closed must be boolean");
-  if(!Array.isArray(resistances)||resistances.length<1||resistances.length>100) throw new RangeError("Use 1 to 100 resistors");
+  if(!isArray(resistances)||resistances.length<1||resistances.length>100) throw new RangeError("Use 1 to 100 resistors");
   resistances.forEach((r)=>positive(r,"resistance"));
   const min=Math.min(...resistances);
   const loadResistance=topology==="series"?resistances.reduce((a,b)=>a+b,0):min/resistances.reduce((a,r)=>a+min/r,0);
