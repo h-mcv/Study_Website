@@ -206,7 +206,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-J.35 | [Intelligent result predictor](master-spec.md#L3562) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-J.36 | [CAO points calculation improvements](master-spec.md#L3634) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-L.40 | [Personalised official examination timetable](master-spec.md#L3651) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Personal-date React preview and read-only planner countdown, Dublin calendar days and optional milestones. Node/browser checks added, CI pending. Official timetable service and public parity remain open |
 | EDU-E.14 | [Examination questions by topic](master-spec.md#L3705) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |

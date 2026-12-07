@@ -2,7 +2,8 @@ export const previewTools = {
   'matrix-calculator': 'Matrix calculator',
   'graph-plotter': 'Graph plotter',
   'probability-distribution': 'Probability distribution calculator',
-  'chemical-equation-balancer': 'Chemical equation balancer'
+  'chemical-equation-balancer': 'Chemical equation balancer',
+  'exam-countdown': 'Exam countdown'
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;

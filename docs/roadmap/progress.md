@@ -83,3 +83,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent examination countdown preview
+
+- EDU-L.41: added a personal-date countdown tool and next-exam indicator in the planner overview. Reuses Ireland calendar-date helpers and existing personal exam projection, with optional revision milestones. Node and both-brand direct-route tests added; CI pending. No official dates invented, no account changes. Official timetable service and public parity remain open.

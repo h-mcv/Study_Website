@@ -333,6 +333,28 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkCountdown(context,site,origin) {
+  const page=await context.newPage();
+  try{
+    await page.clock.install({time:new Date('2027-06-01T23:30:00Z')});
+    assert.equal((await page.goto(origin+'/tools/exam-countdown')).status(),200);
+    assert.equal(await page.title(),`Exam countdown | ${site.brand} Preview`);
+    await page.getByLabel('Exam or subject name').fill('Mock maths');
+    await page.getByLabel('Exam date',{exact:true}).fill('2027-06-16');
+    await page.getByRole('button',{name:'Calculate countdown'}).click();
+    await page.getByText('14 days remaining',{exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Optional revision milestones'}).waitFor();
+    await page.getByLabel('Show optional revision milestones').uncheck();
+    assert.equal(await page.getByRole('heading',{name:'Optional revision milestones'}).count(),0);
+    await page.getByLabel('Exam date',{exact:true}).fill('2027-06-02');
+    await page.getByRole('button',{name:'Calculate countdown'}).click();
+    await page.getByText('Today',{exact:true}).waitFor();
+    await page.getByLabel('Exam date',{exact:true}).fill('2027-06-01');
+    await page.getByRole('button',{name:'Calculate countdown'}).click();
+    await page.getByText('Date has passed',{exact:true}).waitFor();
+  }finally{await page.close();}
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -382,6 +404,7 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/exam-countdown')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -403,6 +426,7 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkCountdown(context, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
