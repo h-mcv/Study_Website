@@ -1,4 +1,4 @@
-import { createExamSession, transitionExam, sessionSummary, type ExamAction } from './exam-session.js';
+import { createExamSession, transitionExam, sessionSummary, validateExamSession, type ExamSession, type ExamAction } from './exam-session.js';
 function checks(){
  let n=0;const eq=(a:unknown,b:unknown)=>{n++;if(a!==b)throw Error(`Expected ${b}, got ${a}`)};const reject=(f:()=>unknown)=>{n++;let failed=false;try{f()}catch{failed=true}if(!failed)throw Error("Expected rejection")};
  let s=createExamSession("s",["a","b"],100,"strict",0);
@@ -23,6 +23,9 @@ function checks(){
   const ended=transitionExam(switched,{type:"tick"},i+100);
   eq(ended.questions.reduce((sum,q)=>sum+q.seconds,0),i);eq(ended.remaining,0);eq(ended.status,"expired");
  }
+ const snapshot:ExamSession={version:1,id:'s',mode:'strict',duration:100,remaining:70,status:'running',observedAt:40,activeQuestion:'a',questions:[{id:'a',answer:'x',flagged:false,seconds:30}],revision:1};
+ eq(validateExamSession(snapshot),snapshot);
+ for(const patch of [{version:2},{remaining:90},{activeQuestion:'b'},{status:'expired'},{status:'paused'},{revision:-1},{questions:[]},{questions:[{...snapshot.questions[0],seconds:-1}]},{questions:[{...snapshot.questions[0],afterExpiry:true}]}])reject(()=>validateExamSession({...snapshot,...patch} as ExamSession));
  return n;
 }
 console.log('Exam session assertions:',checks());
