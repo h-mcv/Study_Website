@@ -1,0 +1,64 @@
+import { isRecord } from '../../data/legacy-snapshot.ts';
+import { type StudyCard } from './backup-decks.ts';
+import { scoreList, scoreTimeline } from './card-test-scoring.ts';
+import { type ReadySavedReview } from './legacy-review-sessions.ts';
+
+export type StoredQuestion = ReadySavedReview['current'];
+export type StudyAnswer =
+  | { kind: 'choice'; selected: string }
+  | { kind: 'timeline'; order: string[] }
+  | { kind: 'text'; value: string; selfScore?: 0 | 0.5 | 1 };
+
+export function canStoreStudyCard(card: StudyCard) {
+  const { answer } = card;
+  if (answer.kind === 'timeline') return answer.events.length >= 2 && answer.events.length <= 50
+    && new Set(answer.events.map(event => event.label)).size === answer.events.length;
+  if (answer.kind === 'list') return answer.items.length >= 2 && answer.items.length <= 50;
+  return (answer.kind === 'term' || answer.kind === 'info') && !!card.back.trim();
+}
+
+function strings(items: unknown): items is string[] {
+  return Array.isArray(items) && items.length >= 2 && items.length <= 50
+    && items.every(item => typeof item === 'string' && item.trim());
+}
+
+export function studyQuestion(question: StoredQuestion) {
+  const { answer, choices, taskData } = question;
+  if (question.type === 'timeline' && isRecord(taskData) && strings(taskData.timelineItems)
+    && new Set(taskData.timelineItems).size === taskData.timelineItems.length) {
+    return { kind: 'timeline', items: taskData.timelineItems } as const;
+  }
+  if (typeof answer !== 'string' || !answer.trim()) return null;
+  if (question.type === 'mcq' && strings(choices) && choices.length <= 12 && new Set(choices).size === choices.length
+    && choices.includes(answer)) return { kind: 'choice', answer, choices } as const;
+  if (question.type === 'list' && isRecord(taskData) && strings(taskData.items)) {
+    return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
+  }
+  if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
+    return { kind: 'text', answer } as const;
+  }
+  return null;
+}
+
+export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswer) {
+  const model = studyQuestion(question);
+  if (!model) return null;
+  if (model.kind === 'choice' && answer.kind === 'choice' && model.choices.includes(answer.selected)) {
+    return { score: Number(answer.selected === model.answer), value: answer.selected, missing: [], selected: answer.selected };
+  }
+  if (model.kind === 'timeline' && answer.kind === 'timeline' && Array.isArray(answer.order)
+    && answer.order.length === model.items.length && new Set(answer.order).size === model.items.length
+    && answer.order.every(item => model.items.includes(item))) {
+    return { score: scoreTimeline(answer.order.map(item => model.items.indexOf(item))) / model.items.length,
+      value: '', missing: model.items.filter((item, index) => answer.order[index] !== item) };
+  }
+  if (answer.kind !== 'text' || typeof answer.value !== 'string' || !answer.value.trim() || answer.value.length > 3000) return null;
+  if (model.kind === 'list') return {
+    score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
+    value: answer.value, missing: []
+  };
+  if (model.kind === 'text' && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
+    return { score: answer.selfScore, value: answer.value, missing: [] };
+  }
+  return null;
+}

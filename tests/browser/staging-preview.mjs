@@ -5,10 +5,16 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { isStagingSmokeRequest, readStagingAuthConfig } from './staging-auth-config.mjs';
+import { checkStagingWrites } from './staging-writes-check.mjs';
 
 const staging = 'qsvttqhjbrxoqynwvqwt';
 assert.equal(process.env.STUDY_STAGING_PROJECT_REF, staging, 'Use the isolated StudyLC staging project.');
 const config = readStagingAuthConfig(process.env, new Set(['rlwfxvnwekkyfslxltus']));
+const writes = process.argv.includes('--write');
+if (writes && [config.first, config.second].some(account =>
+  !/^studylc-smoke-[ab]-[0-9a-f]{12}@example\.test$/.test(account.email))) {
+  throw new Error('Use only the disposable StudyLC smoke-test accounts for staging writes.');
+}
 process.env.SITE_VARIANT = 'lc';
 process.env.VITE_STUDY_STAGING_PUBLIC_KEY = config.key;
 const directory = await mkdtemp(path.join(os.tmpdir(), 'study-hosted-preview-'));
@@ -24,19 +30,22 @@ try {
   browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
   const context = await browser.newContext({ serviceWorkers: 'block' });
   const unexpected = [];
-  await context.route('**/*', route => {
+  const guard = route => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin === origin) return route.continue();
     if (isStagingSmokeRequest(config.origin, url, request.method())) return route.continue();
     if (url.origin === config.origin && ['/rest/v1/study_state_history', '/rest/v1/shared_flashcard_sets',
       '/rest/v1/community_decks'].includes(url.pathname) && ['GET', 'OPTIONS'].includes(request.method())) return route.continue();
+    if (writes && url.origin === config.origin && url.pathname === '/rest/v1/rpc/save_study_state'
+      && ['POST', 'OPTIONS'].includes(request.method())) return route.continue();
     unexpected.push(url.origin + url.pathname);
     return route.abort();
-  });
+  };
+  await context.route('**/*', guard);
 
-  async function open(pathname) {
-    const page = await context.newPage();
+  async function open(pathname, scope = context) {
+    const page = await scope.newPage();
     page.setDefaultTimeout(15000);
     await page.goto(origin + pathname);
     const account = page.getByRole('region', { name: 'Staging account' });
@@ -55,7 +64,7 @@ try {
     await account.getByRole('button', { name: 'Tasks and study plan' }).click();
     await account.getByText(expected, { exact: true }).waitFor();
     assert.equal(await account.getByText(other, { exact: true }).count(), 0);
-    assert.equal(await account.getByRole('button', { name: 'Add task' }).count(), 0);
+    await account.getByRole('button', { name: 'Add task' }).waitFor();
   }
 
   const web = await open('/');
@@ -85,6 +94,17 @@ try {
     await web.account.getByRole('button', { name: 'Download shared copy' }).click();
     const shared = JSON.parse(await readFile(await (await sharedDownload).path(), 'utf8'));
     assert.equal(shared.snapshot.cards[0].id, 'staging-card');
+    let changes;
+    if (writes) {
+      const separate = await browser.newContext({ serviceWorkers: 'block' });
+      try {
+        await separate.route('**/*', guard);
+        const device = await open('/mobile/', separate);
+        await signIn(device.account, config.first);
+        changes = await checkStagingWrites({ web, device, stageOrigin: config.origin });
+        await device.account.getByRole('button', { name: 'Sign out of staging' }).click();
+      } finally { await separate.close(); }
+    }
 
     await web.account.getByRole('button', { name: 'Sign out of staging' }).click();
     await Promise.all([web, mobile].map(({ account }) => account.getByLabel('Staging email').waitFor()));
@@ -93,9 +113,11 @@ try {
     await Promise.all([web, mobile].map(async ({ account }) => {
       await account.getByRole('button', { name: 'Planner', exact: true }).click();
       await expectTask(account, 'Synthetic study task B', 'Synthetic study task A');
+      if (changes) assert.equal(await account.getByText(changes.title, { exact: true }).count(), 0);
     }));
     assert.deepEqual(unexpected, []);
     console.log('Verified the built React staging planner and recovery views, web/mobile session propagation and account switching.');
+    if (writes) console.log('Verified hosted planner conflicts and lost receipts, private flashcard edits, and persistent tests across separate browsers.');
   } finally {
     await mobile.account.getByRole('button', { name: 'Sign out of staging' }).click({ timeout: 2000 }).catch(() => {});
   }

@@ -196,6 +196,13 @@ export function createStudySession(
       showAccount(snapshot.accountId, true);
       return true;
     },
+    acceptConfirmedWrite(baseline: StudySessionState, data: LegacyStudySnapshot, revision: string) {
+      if (snapshot !== baseline || baseline.status !== 'account' || baseline.cloud.status !== 'ready'
+        || baseline.cloud.ownerId !== baseline.accountId || revision === baseline.cloud.revision
+        || !Number.isFinite(Date.parse(revision))) return false;
+      publish({ ...baseline, cloud: { ...baseline.cloud, snapshot: data, revision }, guestReview: null });
+      return true;
+    },
     retryAuth() {
       if (!online || snapshot.status !== 'auth-unavailable') return false;
       restartRestore();

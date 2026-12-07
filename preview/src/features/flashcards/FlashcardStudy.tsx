@@ -3,6 +3,9 @@ import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks, shuffleStudyCards, type StudyCard, type StudyDeck } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
 import { StudyCardAnswer } from './StudyCardAnswer.tsx';
+import { canStoreStudyCard } from './stored-study-question.ts';
+
+type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 
 function FlipThrough({ cards }: { cards: StudyCard[] }) {
   const [index, setIndex] = useState(0);
@@ -35,7 +38,7 @@ function FlipThrough({ cards }: { cards: StudyCard[] }) {
   );
 }
 
-function DeckStudy({ deck, close }: { deck: StudyDeck; close: () => void }) {
+function DeckStudy({ deck, close, startSavedTest }: { deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest }) {
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
     ...section.subs.map(sub => ({ label: section.name + ' › ' + sub.name, sectionId: section.id, subId: sub.id }))
@@ -48,6 +51,7 @@ function DeckStudy({ deck, close }: { deck: StudyDeck; close: () => void }) {
   const cards = scope.sectionId === null ? order : order.filter(card => card.sectionId === scope.sectionId
     && (scope.subId === null || card.subId === scope.subId));
   const testable = cards.filter(canTestCard);
+  const storable = startSavedTest ? cards.filter(canStoreStudyCard).slice(0, 80) : [];
 
   return (
     <>
@@ -72,6 +76,8 @@ function DeckStudy({ deck, close }: { deck: StudyDeck; close: () => void }) {
               </select>
             </label>}
             <button type="button" disabled={!testable.length} onClick={() => setTest(true)}>Start card-type test</button>
+            {startSavedTest && <button type="button" disabled={!storable.length}
+              onClick={() => startSavedTest(deck, storable)}>Start saved test ({storable.length} {storable.length === 1 ? 'card' : 'cards'})</button>}
             {!deck.keepOrder && <button type="button" onClick={() => {
               setOrder(shuffleStudyCards(deck.cards));
               setShuffles(count => count + 1);
@@ -85,16 +91,18 @@ function DeckStudy({ deck, close }: { deck: StudyDeck; close: () => void }) {
   );
 }
 
-export function FlashcardStudy({ snapshot }: { snapshot: LegacyStudySnapshot }) {
+export function FlashcardStudy({ snapshot, startSavedTest }: { snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
-  const [selected, setSelected] = useState<StudyDeck | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   if (backup.status === 'invalid') return <p role="status">This backup has an unreadable flashcard library.</p>;
   if (backup.status !== 'ready') return <p>This backup has no flashcard library.</p>;
 
   const query = search.trim().toLowerCase();
   const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query));
-  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelected(null)} /> : (
+  const selected = backup.decks.find(deck => deck.id === selectedId);
+  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)}
+    {...(startSavedTest ? { startSavedTest } : {})} /> : (
     <>
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
       {backup.decks.length > 0 && <label>Search decks
@@ -103,7 +111,7 @@ export function FlashcardStudy({ snapshot }: { snapshot: LegacyStudySnapshot }) 
       {matching.length ? (
         <ul className="flashcard-decks">{matching.map(deck => (
           <li key={deck.id}>
-            <button type="button" onClick={() => setSelected(deck)}>{deck.topic}{deck.subject && ' · ' + deck.subject}</button>
+            <button type="button" onClick={() => setSelectedId(deck.id)}>{deck.topic}{deck.subject && ' · ' + deck.subject}</button>
             <span>{deck.cards.length} {deck.cards.length === 1 ? 'card' : 'cards'}</span>
           </li>
         ))}</ul>

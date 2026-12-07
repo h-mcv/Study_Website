@@ -4,9 +4,10 @@ import { type PlannerRepository, type PlannerRead } from './planner-repository.t
 import { PlannerCalendar } from './PlannerCalendar.tsx';
 import { PlannerTasks } from './PlannerTasks.tsx';
 import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
+import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
-const views = ['Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Planner settings'] as const;
+const views = ['Overview', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Planner settings'] as const;
 const noSubscription = () => () => {};
 const localSource = () => null;
 
@@ -30,6 +31,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
   }, [repository, source, loadVersion]);
 
   function reload() {
+    repository.refresh?.();
     setFeedback('');
     setConflict(false);
     setLoaded(null);
@@ -44,13 +46,15 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
     try {
       const result = await repository.commit(read.revision, command);
       if (result.status === 'saved') {
-        setLoaded({ source, repository, result: { status: 'ready', data: result.data, revision: result.revision } });
-        setFeedback('Saved on this device.');
+        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision } });
+        setFeedback(repository.account ? 'Saved to your staging account.' : 'Saved on this device.');
         return true;
       }
-      if (result.status === 'conflict') {
+      if (result.status === 'conflict' || result.status === 'unconfirmed') {
         setConflict(true);
-        setFeedback('The planner changed in another tab. Reload the planner to review the latest version.');
+        setFeedback(result.status === 'unconfirmed' ? 'The save could not be confirmed. Reload the planner and check whether it was saved.'
+          : repository.account ? 'The account changed elsewhere. Reload the planner to review the latest version.'
+            : 'The planner changed in another tab. Reload the planner to review the latest version.');
       } else {
         setFeedback(result.status === 'rejected' ? result.message : 'The planner could not save this change.');
       }
@@ -87,6 +91,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <button type="button" onClick={reload}>Reload planner</button>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
+        {view === 'Overview' && <PlannerOverview data={data} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}

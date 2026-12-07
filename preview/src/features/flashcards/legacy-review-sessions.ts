@@ -43,9 +43,11 @@ function isQuestion(value: unknown): value is Question {
 function buildQuestionIndex(snapshot: LegacyStudySnapshot) {
   const library = readLegacyFlashcardLibrary(snapshot);
   const cardsByDeck = new Map<string, Set<string>>();
+  const tombstones = snapshot.flashcardDeckTombstones;
   if (library.status === 'ready') {
     for (const deck of library.decks) {
-      if (deck.status !== 'identified') continue;
+      if (deck.status !== 'identified' || deck.raw._flashcardCardsMissing
+        || (isRecord(tombstones) && Object.hasOwn(tombstones, deck.raw.id))) continue;
       const cardIds = deck.cards.flatMap(card => card.status === 'identified' ? [card.raw.id] : []);
       cardsByDeck.set(deck.raw.id, new Set(cardIds));
     }

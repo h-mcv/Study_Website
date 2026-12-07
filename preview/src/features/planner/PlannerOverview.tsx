@@ -1,0 +1,56 @@
+import { dateKey } from '../../../../study-prep/model.js';
+import { calendarSegments, holidayOn } from './planner-calendar.ts';
+import { dayLabel, timeLabel, type PlannerData } from './planner-model.ts';
+
+type Destination = 'Calendar' | 'Tasks and study plan' | 'Exams';
+
+export function PlannerOverview({ data, open }: { data: PlannerData; open: (view: Destination) => void }) {
+  const today = dateKey();
+  const schedule = calendarSegments(data, today);
+  const holiday = holidayOn(data, today);
+  const openTasks = data.tasks.filter(task => !task.done);
+  const overdue = openTasks.filter(task => task.due && task.due < today).length;
+  const exams = data.exams.flatMap(exam => exam.sittings.map(sitting => ({ ...sitting, examId: exam.id, period: exam.name })))
+    .filter(sitting => sitting.date >= today)
+    .sort((left, right) => left.date.localeCompare(right.date) || (left.start ?? 0) - (right.start ?? 0));
+
+  return (
+    <section>
+      <h3>Study overview</h3>
+      <p>{dayLabel(today, 'full')}</p>
+      <div className="timetable-days">
+        <section aria-label="Today's agenda">
+          <h4>Today's agenda</h4>
+          {holiday && <p>{holiday.name} · {holiday.kind === 'holiday' ? 'Holiday' : 'School day off'}</p>}
+          {schedule.length > 0 ? <ul className="planner-list">{schedule.slice(0, 5).map(slot => (
+            <li key={JSON.stringify([slot.eventId, slot.slotIndex, slot.sourceDate, slot.start])}>
+              <span>{timeLabel(slot.start)}–{timeLabel(slot.end)}</span><strong>{slot.title}</strong><span>{slot.kind}</span>
+            </li>
+          ))}</ul> : <p>No timetable events today.</p>}
+          <button type="button" onClick={() => open('Calendar')}>Open dated planner</button>
+        </section>
+        <section aria-label="Task deadlines">
+          <h4>Task deadlines</h4>
+          {overdue > 0 && <p>{overdue} overdue</p>}
+          {openTasks.length > 0 ? <ul className="planner-list">{openTasks.slice(0, 4).map(task => (
+            <li key={task.id}>
+              <strong>{task.title}</strong>
+              {task.due && <time dateTime={task.due}>{dayLabel(task.due)}</time>}
+            </li>
+          ))}</ul> : <p>No open tasks.</p>}
+          <button type="button" onClick={() => open('Tasks and study plan')}>Open tasks and study plan</button>
+        </section>
+        <section aria-label="Upcoming exams">
+          <h4>Upcoming exams</h4>
+          {exams.length > 0 ? <ul className="planner-list">{exams.slice(0, 4).map(exam => (
+            <li key={JSON.stringify([exam.examId, exam.id])}>
+              <strong>{exam.subject} · {exam.period}</strong>
+              <time dateTime={exam.date}>{dayLabel(exam.date)}{exam.start !== null && ' · ' + timeLabel(exam.start)}</time>
+            </li>
+          ))}</ul> : <p>No upcoming exams.</p>}
+          <button type="button" onClick={() => open('Exams')}>Open exam calendar</button>
+        </section>
+      </div>
+    </section>
+  );
+}

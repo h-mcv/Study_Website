@@ -1,5 +1,6 @@
 import { asLegacyStudySnapshot, isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
+import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
 import { readPlannerData } from './backup-planner.ts';
 import { applyPlannerCommand, type PlannerCommand } from './planner-commands.ts';
 import { type PlannerData } from './planner-model.ts';
@@ -8,12 +9,14 @@ export type PlannerRead =
   | { status: 'ready'; data: PlannerData; revision: string | null }
   | { status: 'unavailable' | 'invalid' };
 export type PlannerWrite =
-  | { status: 'saved'; data: PlannerData; revision: string }
-  | { status: 'unavailable' | 'invalid' | 'conflict' | 'read-only' }
+  | { status: 'saved'; data: PlannerData; revision: string; source?: object }
+  | { status: 'unavailable' | 'invalid' | 'conflict' | 'read-only' | 'unconfirmed' }
   | { status: 'rejected'; message: string };
 
 export interface PlannerRepository {
   readonly writable: boolean;
+  readonly account?: boolean;
+  refresh?(): boolean;
   subscribe?(listener: () => void): () => void;
   getSource?(): object | null;
   load(): Promise<PlannerRead>;
@@ -45,9 +48,11 @@ export function createSnapshotPlannerRepository(snapshot: LegacyStudySnapshot): 
   };
 }
 
-export function createAccountPlannerRepository(session: VerifiedStudySession): PlannerRepository {
+export function createAccountPlannerRepository(session: VerifiedStudySession, writer?: AccountStudyWriter): PlannerRepository {
   return {
-    writable: false,
+    writable: !!writer,
+    account: true,
+    ...(writer ? { refresh: writer.refresh } : {}),
     subscribe: session.subscribe,
     getSource: session.getSnapshot,
     async load() {
@@ -58,7 +63,26 @@ export function createAccountPlannerRepository(session: VerifiedStudySession): P
       const data = readPlannerData(state.cloud.snapshot);
       return state === session.getSnapshot() ? { status: 'ready', data, revision: state.cloud.revision } : { status: 'unavailable' };
     },
-    async commit() { return { status: 'read-only' }; }
+    async commit(expected, command) {
+      if (!writer) return { status: 'read-only' };
+      const state = session.getSnapshot();
+      if (state.status !== 'account' || state.cloud.status !== 'ready') return { status: 'unavailable' };
+      const result = await writer.commit(expected, snapshot => {
+        if (['events', 'tasks', 'subjects', 'holidays', 'exams'].some(key =>
+          Object.hasOwn(snapshot, key) && !Array.isArray(snapshot[key]))) return { error: 'Planner data needs recovery before editing.' };
+        return applyPlannerCommand(snapshot, command);
+      });
+      if (result.status === 'saved') {
+        const confirmed = session.getSnapshot();
+        if (confirmed.status !== 'account' || confirmed.accountId !== state.accountId || confirmed.cloud.status !== 'ready'
+          || confirmed.cloud.snapshot !== result.snapshot || confirmed.cloud.revision !== result.revision) {
+          return { status: 'unavailable' };
+        }
+        return { status: 'saved', revision: result.revision, data: readPlannerData(result.snapshot), source: confirmed };
+      }
+      if (result.status === 'rejected') return result;
+      return { status: result.status === 'reload' ? 'unconfirmed' : result.status === 'superseded' ? 'unavailable' : result.status };
+    }
   };
 }
 

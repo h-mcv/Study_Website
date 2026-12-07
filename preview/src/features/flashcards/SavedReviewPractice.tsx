@@ -6,26 +6,7 @@ import { readLegacyReviewResponse } from './legacy-review-response.ts';
 import { type ReadySavedReview } from './legacy-review-sessions.ts';
 import { passingReviewScore } from './review-scheduling.ts';
 import { TimelineOrder } from './TimelineOrder.tsx';
-
-type Question = ReadySavedReview['current'];
-
-function studyQuestion(question: Question) {
-  const { answer, choices, taskData } = question;
-  if (question.type === 'timeline' && isRecord(taskData) && Array.isArray(taskData.timelineItems)) {
-    const items: unknown[] = taskData.timelineItems;
-    if (items.length >= 2 && items.length <= 50 && items.every(item => typeof item === 'string' && item.trim())
-      && new Set(items).size === items.length) return { kind: 'timeline', items: items as string[] } as const;
-  }
-  if (typeof answer !== 'string' || !answer.trim()) return null;
-  if (question.type === 'mcq' && Array.isArray(choices) && choices.length >= 2 && choices.length <= 12
-    && choices.every((choice: unknown) => typeof choice === 'string') && choices.includes(answer)) {
-    return { kind: 'choice', answer, choices: choices as string[] } as const;
-  }
-  if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
-    return { kind: 'text', answer } as const;
-  }
-  return null;
-}
+import { studyQuestion, type StoredQuestion as Question } from './stored-study-question.ts';
 
 function PracticeQuestion({ question, saved, next }: {
   question: Question; saved: ReadySavedReview | null; next: (score: number | null) => void;

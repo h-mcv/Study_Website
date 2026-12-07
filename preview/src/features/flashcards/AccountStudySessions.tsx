@@ -1,0 +1,126 @@
+import { useMemo, useState } from 'react';
+import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { startTimeline } from './backup-decks.ts';
+import { readLegacyReviewResponse } from './legacy-review-response.ts';
+import { readLegacyReviewSessions, type ReadySavedReview } from './legacy-review-sessions.ts';
+import { studyQuestion, type StudyAnswer } from './stored-study-question.ts';
+import { applyStoredStudyCommand, type StoredStudyCommand } from './stored-study-commands.ts';
+import { TimelineOrder } from './TimelineOrder.tsx';
+import { SavedReviewCopy } from './SavedReviewSessions.tsx';
+import { type SaveAccountChange } from './AccountFlashcardEditor.tsx';
+
+type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
+
+function SessionQuestion({ entry, save, close }: { entry: ReadySavedReview; save: SaveStudy; close: () => void }) {
+  const model = studyQuestion(entry.current);
+  const items = model?.kind === 'timeline' ? model.items : [];
+  const [answer, setAnswer] = useState(entry.pendingAnswer);
+  const [revealed, setRevealed] = useState(false);
+  const [order, setOrder] = useState(() => {
+    const saved = readLegacyReviewResponse(entry.current, entry.raw, entry.pendingAnswer);
+    return saved.kind === 'timeline' && items.length ? saved.items.map(item => items.indexOf(item)) : startTimeline(items);
+  });
+  const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
+  const cursor = { sessionId: entry.id, questionId: entry.current.id };
+
+  async function pause(response: StudyAnswer) {
+    if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
+  }
+  async function grade(response: StudyAnswer) {
+    await save({ kind: 'grade', ...cursor, answer: response });
+  }
+
+  return (
+    <section>
+      <button type="button" onClick={close}>Back to saved sessions</button>
+      <h3>{entry.label}</h3>
+      <p>Question {entry.index + 1} of {entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
+      <h4>{entry.current.question}</h4>
+      {!model ? <p>Use the original player for this question format.</p> : result ? (
+        <div className="flashcard-face">
+          <h4>Saved result{typeof result.score === 'number' && ' · ' + Math.round(result.score * 100) + '%'}</h4>
+          {typeof result.feedback === 'string' && <p>{result.feedback}</p>}
+          {entry.pendingAnswer && <p className="card-text">{entry.pendingAnswer}</p>}
+          {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
+            : <p className="card-text">{model.answer}</p>}
+          <button type="button" onClick={() => void save({ kind: 'advance', ...cursor })}>
+            {entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
+          </button>
+        </div>
+      ) : model.kind === 'choice' ? (
+        <div className="study-actions">{model.choices.map(choice => <button key={choice} type="button"
+          onClick={() => void grade({ kind: 'choice', selected: choice })}>{choice}</button>)}</div>
+      ) : model.kind === 'timeline' ? (
+        <>
+          <TimelineOrder items={items} order={order} change={setOrder} />
+          <div className="study-actions">
+            <button type="button" onClick={() => void grade({ kind: 'timeline', order: order.map(index => items[index]!) })}>Check and save</button>
+            <button type="button" onClick={() => void pause({ kind: 'timeline', order: order.map(index => items[index]!) })}>Save answer and pause</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
+            <textarea value={answer} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
+          </label>
+          {revealed && model.kind === 'text' && <div className="flashcard-face">
+            <h4>Model answer</h4>
+            <p className="card-text">{model.answer}</p>
+            <div className="study-actions">{([[1, 'Got it'], [0.5, 'Partly'], [0, 'Missed it']] as const).map(([score, label]) => (
+              <button type="button" key={score} disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer, selfScore: score })}>
+                {label}
+              </button>
+            ))}</div>
+          </div>}
+          <div className="study-actions">
+            {model.kind === 'list' ? <button type="button" disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</button>
+              : !revealed && <button type="button" disabled={!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</button>}
+            <button type="button" onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function AccountStudySessions({ snapshot, revision, selected, select, save }: {
+  snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
+  select: (id: string | null) => void; save: SaveAccountChange;
+}) {
+  const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
+  const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
+  const current = entries.find(entry => entry.id === selected);
+  const learning = isRecord(snapshot.flashcardLearning) ? snapshot.flashcardLearning : {};
+  const history: unknown[] = Array.isArray(learning.reviewHistory) ? learning.reviewHistory : [];
+  const sessions: unknown[] = Array.isArray(learning.sessions) ? learning.sessions : [];
+  const completed = sessions.filter(row => isRecord(row) && row.status === 'completed').slice(-10).reverse();
+  if (current) return (
+    <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
+      entry={current} save={command => save(revision, state => applyStoredStudyCommand(state, command))} close={() => select(null)} />
+  );
+
+  return (
+    <section>
+      {selected && completed.some(row => isRecord(row) && row.id === selected) && <p role="status">Saved test complete.</p>}
+      <h3>Saved study sessions</h3>
+      {entries.length ? <ul>{entries.map(entry => <li key={entry.id}>
+        <button type="button" onClick={() => select(entry.id)}>Resume {entry.label}</button>
+      </li>)}</ul> : <p>No tests waiting to resume.</p>}
+      {completed.length > 0 && <>
+        <h4>Completed tests</h4>
+        <ul>{completed.map((row, index) => {
+          if (!isRecord(row)) return null;
+          const scores = history.flatMap(record => isRecord(record) && record.sessionId === row.id
+            && typeof record.score === 'number' && Number.isFinite(record.score) ? [record.score] : []);
+          const average = scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) * 100 / scores.length) : null;
+          return <li key={index}>{String(row.scopeLabel ?? 'Saved test')}{average !== null && ' · ' + average + '% average'}
+            {typeof row.totalAnswered === 'number' && ' · ' + row.totalAnswered + ' answers'}</li>;
+        })}</ul>
+      </>}
+      <details>
+        <summary>Inspect original session data</summary>
+        <SavedReviewCopy snapshot={snapshot} />
+      </details>
+    </section>
+  );
+}

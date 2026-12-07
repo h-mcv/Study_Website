@@ -18,7 +18,7 @@ type Cloud = Extract<Account['cloud'], { status: 'ready' }>;
 const numericFields = ['attempts', 'successfulSessionStreak', 'correctSessionCount', 'intervalDays', 'ease', 'lapses'];
 const textFields = ['lastSessionId', 'type', 'dimension', 'difficulty'];
 
-function isWritableQuestion(record: Readonly<Record<string, unknown>>): record is ReviewQuestion {
+export function isWritableQuestion(record: Readonly<Record<string, unknown>>): record is ReviewQuestion {
   // The resume reader has already checked the complete source reference list.
   return typeof record.id === 'string'
     && numericFields.every(field => record[field] === undefined || Number.isFinite(record[field]))

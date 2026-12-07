@@ -1,0 +1,54 @@
+import { type LegacyStudySnapshot } from './legacy-snapshot.ts';
+import { type createStudySession } from './study-session.ts';
+import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
+import { writeStudySnapshot, type StudyStateWriteClient } from './study-state-write.ts';
+
+export type StudyMutation = (snapshot: LegacyStudySnapshot) => { snapshot: LegacyStudySnapshot } | { error: string };
+export type AccountWrite =
+  | { status: 'saved'; revision: string; snapshot: LegacyStudySnapshot }
+  | { status: 'conflict' | 'unconfirmed' | 'superseded' | 'unavailable' | 'reload' }
+  | { status: 'rejected'; message: string };
+
+type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refreshAccount' | 'acceptConfirmedWrite'>;
+
+/** Coordinate planner and flashcard commands over one verified account revision. */
+export function createAccountStudyWriter(
+  client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>
+) {
+  const submitted = new WeakSet();
+  let dispatching = false;
+  return {
+    refresh: () => !dispatching && session.refreshAccount(),
+    async commit(expected: string | null, change: StudyMutation): Promise<AccountWrite> {
+      const account = session.getSnapshot();
+      if (account.status !== 'account' || account.cloud.status !== 'ready' || account.cloud.ownerId !== account.accountId) {
+        return { status: 'unavailable' };
+      }
+      const { cloud, accountId } = account;
+      if (expected !== cloud.revision) return { status: 'conflict' };
+      if (submitted.has(cloud)) return { status: 'reload' };
+      if (!hasCompatibleLocalBaseline(storage, cloud)) {
+        return { status: 'rejected', message: 'Local study data needs review before saving to this account.' };
+      }
+      let next: ReturnType<StudyMutation>;
+      try {
+        next = change(cloud.snapshot);
+      } catch {
+        return { status: 'rejected', message: 'This change could not be applied to the saved account data.' };
+      }
+      if ('error' in next) return { status: 'rejected', message: next.error };
+      const isCurrent = () => session.getSnapshot() === account;
+      if (dispatching) return { status: 'reload' };
+      submitted.add(cloud);
+      dispatching = true;
+      try {
+        const result = await writeStudySnapshot(client, accountId, next.snapshot, cloud.revision, isCurrent);
+        if (result.status !== 'saved') return result;
+        return session.acceptConfirmedWrite(account, next.snapshot, result.revision)
+          ? { ...result, snapshot: next.snapshot } : { status: 'superseded' };
+      } finally { dispatching = false; }
+    }
+  };
+}
+
+export type AccountStudyWriter = ReturnType<typeof createAccountStudyWriter>;
