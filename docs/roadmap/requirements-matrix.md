@@ -208,9 +208,9 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-L.40 | [Personalised official examination timetable](master-spec.md#L3651) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-E.14 | [Examination questions by topic](master-spec.md#L3705) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Original sample practice set UI using the existing selector; verified question metadata and official/custom-paper assembly remain open; CI pending |
+| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | In-memory sample timed session with pause, expiry preservation, explicit submission, flagging and answer export; durable autosave and account integration remain open; CI pending |
+| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React manual allocator with reading/review reserves, weighted marks and one optional group; official structure service remains open; CI pending |
 | EDU-F.18 | [AI examination answer correction](master-spec.md#L3866) | 11, 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.19 | [Essay planning and feedback](master-spec.md#L3954) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.20 | [Command-word trainer](master-spec.md#L3975) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |

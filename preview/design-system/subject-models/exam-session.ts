@@ -3,7 +3,7 @@ export type ExamSession={version:1;id:string;mode:'strict'|'flexible';duration:n
 export type ExamAction={type:'start'|'tick'|'pause'|'resume'|'finish'}|{type:'select';id:string}|{type:'answer';id:string;value:string}|{type:'flag';id:string;value:boolean};
 export function createExamSession(id:string,questions:readonly string[],duration:number,mode:ExamSession['mode'],now:number):ExamSession{
  if(typeof id!=="string"||!id||id.length>120||!Array.isArray(questions)||!questions.length||questions.length>100||new Set(questions).size!==questions.length||questions.some(q=>typeof q!=="string"||!q||q.length>120)||!Number.isSafeInteger(duration)||duration<1||duration>86400||!["strict","flexible"].includes(mode)||!Number.isSafeInteger(now)||now<0)throw RangeError("Invalid examination session");
- return {version:1,id,mode,duration,remaining:duration,status:"ready",observedAt:now,activeQuestion:questions[0],questions:questions.map(id=>({id,answer:"",flagged:false,seconds:0})),revision:0};
+ return {version:1,id,mode,duration,remaining:duration,status:"ready",observedAt:now,activeQuestion:questions[0]!,questions:questions.map(id=>({id,answer:"",flagged:false,seconds:0})),revision:0};
 }
 export function transitionExam(state:ExamSession,action:ExamAction,now:number):ExamSession{
  validateExamSession(state);

@@ -24,7 +24,7 @@ export function buildPracticeSet(input:PracticeConstraints){
   if(!fit.length)break;
   const score=(c:typeof candidates[number])=>c.score+c.q.topics.filter(t=>(!topics.length||topics.includes(t))&&!covered.has(t)).length;
   fit.sort((a,b)=>score(b)-score(a)||a.tie-b.tie||(a.q.id<b.q.id?-1:1));
-  const q=fit[0].q;selected.push(q);marks+=q.marks;minutes+=q.minutes;q.topics.forEach(t=>covered.add(t));if(q.alternativeGroup)usedGroups.add(q.alternativeGroup);
+  const q=fit[0]!.q;selected.push(q);marks+=q.marks;minutes+=q.minutes;q.topics.forEach(t=>covered.add(t));if(q.alternativeGroup)usedGroups.add(q.alternativeGroup);
  }
  return {questionIds:selected.map(q=>q.id),marks,minutes,coveredTopics:[...covered].sort(),uncoveredTopics:[...new Set(topics)].filter(t=>!covered.has(t)),eligibleCount:candidates.length,unusedMarks:maxMarks-marks,unusedMinutes:maxMinutes-minutes,originCounts:{sec:selected.filter(q=>q.origin==="sec").length,teacher:selected.filter(q=>q.origin==="teacher").length,generated:selected.filter(q=>q.origin==="generated").length},notice:selected.length?"Suggested practice set, not an official paper; constraints are maxima.":"No eligible questions fit the supplied constraints."};
 }

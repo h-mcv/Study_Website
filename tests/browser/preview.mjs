@@ -333,6 +333,45 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkExamPractice(context,site,origin) {
+  const page=await context.newPage();
+  try{
+    await page.clock.install({time:new Date('2027-01-04T10:00:00Z')});
+    assert.equal((await page.goto(origin+'/tools/exam-time-allocation')).status(),200);
+    assert.equal(await page.title(),`Examination time allocation calculator | ${site.brand} Preview`);
+    await page.getByRole('button',{name:'Allocate time'}).click();
+    const table=page.getByRole('table',{name:'Question time allocations'});
+    await table.waitFor();
+    assert.equal(await table.getByRole('row').count(),4);
+    await page.getByLabel('Question 2 is optional').check();
+    await page.getByLabel('Question 3 is optional').check();
+    await page.getByLabel('Choose question 2').check();
+    await page.getByRole('button',{name:'Allocate time'}).click();
+    assert.equal(await table.getByRole('row').count(),3);
+    await page.getByRole('button',{name:'Open sample practice'}).click();
+    await page.getByLabel('Practice time (minutes)').fill('1');
+    await page.getByLabel('Maximum questions').fill('1');
+    await page.getByRole('button',{name:'Start sample practice'}).click();
+    const practice=page.getByRole('region',{name:'Sample exam session'});
+    await practice.getByLabel('Your working and answer').fill('My working');
+    await practice.getByLabel('Flag for review').check();
+    await practice.getByRole('button',{name:'Pause practice'}).click();
+    const remaining=await practice.getByRole('timer').textContent();
+    await page.clock.fastForward(30000);
+    assert.equal(await practice.getByRole('timer').textContent(),remaining);
+    await practice.getByRole('button',{name:'Resume practice'}).click();
+    await page.clock.fastForward(60000);
+    await practice.getByText(/Time is up/).waitFor();
+    assert.equal(await practice.getByLabel('Your working and answer').inputValue(),'My working');
+    await practice.getByLabel('Your working and answer').fill('Finished after expiry');
+    await practice.getByRole('button',{name:'Finish practice'}).click();
+    await practice.getByRole('button',{name:'Confirm submission'}).click();
+    await practice.getByRole('heading',{name:'Worked answer'}).waitFor();
+    await practice.getByText(/edited after time expired/).waitFor();
+    assert.equal(await practice.getByLabel('Your working and answer').isEditable(),false);
+  }finally{await page.close();}
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -382,6 +421,7 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/exam-time-allocation')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -403,6 +443,7 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkExamPractice(context, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
