@@ -7,7 +7,7 @@ function checks(){
  const p=planStudy(base);eq(p.blocks[0].activityId,"b");eq(p.plannedMinutes,40);eq(p.unallocatedMinutes,0);eq(p.essentialMinutesUnscheduled,0);
  eq(planStudy({...base,minutes:10}).essentialMinutesUnscheduled,20);eq(planStudy({...base,minutes:0}).unfinished.length,3);
  eq(planStudy({...base,minutes:100}).unallocatedMinutes,30);
- eq(JSON.stringify(p),JSON.stringify(planStudy({...base,candidates:[...candidates].reverse()}).blocks.length===p.blocks.length?{...planStudy({...base,candidates:[...candidates].reverse()}),unfinished:p.unfinished}:null));
+ eq(JSON.stringify(p),JSON.stringify(planStudy({...base,candidates:[...candidates].reverse()})));
  const balanced=planStudy({minutes:40,maxBlockMinutes:10,candidates:[c("a"),c("b",{subject:"physics"})]});eq(balanced.blocks.map(b=>b.subject).join(","),"maths,physics,maths,physics");
  reject(()=>planStudy({...base,minutes:-1}));reject(()=>planStudy({...base,candidates:[c("a"),c("a")]}));reject(()=>planStudy({...base,candidates:[c("a",{evidenceNeed:2})]}));
  for(let i=0;i<30;i++){
