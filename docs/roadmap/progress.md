@@ -125,3 +125,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 
 - Baseline combined commit `966730c` passed both push and PR workflows [47867986926](https://github.com/h-mcv/Study_Website/actions/runs/47867986926) and [47868015836](https://github.com/h-mcv/Study_Website/actions/runs/47868015836), including browser checks and preview artifacts.
 - EDU-O.54/58: expanded the existing React graph and probability tools. Reused the safe expression parser, plotter and verified distribution models. Up to three functions, domain bounds, zoom/pan, numerical inspection; normal intervals/tails, inclusive binomial ranges, grouped probability masses and standardised density chart. Node and both-brand browser assertions added; CI pending. No new public routes, storage or global styling. Advanced graph analysis and full parity remain open.
+
+## Shared chart variants
+
+- UI-19–20: optional reference lines and exact-observation inspection, grouped/horizontal bars and visibility toggles with stable scale and percentage denominators. Existing default chart APIs and missing-data semantics preserved. Playground examples and both-brand keyboard/touch tests added, CI pending. No global styling or data persistence changes. Further chart variants remain open.

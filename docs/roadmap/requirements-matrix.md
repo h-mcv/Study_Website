@@ -156,8 +156,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | UI-16 | [Navigation and breadcrumbs](master-spec.md#L2343) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-17 | [Notifications, banners and status messages](master-spec.md#L2356) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-18 | [Loading states, empty states and error states](master-spec.md#L2370) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Added optional target/reference lines and accessible exact-observation inspection preserving missing values. Time/categorical axes and zoom remain open; CI pending |
+| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Added grouped and horizontal variants plus interactive legend with fixed domain and percentage denominator; CI pending. Sorting and remaining variants open |
 | UI-21 | [Pie and doughnut charts](master-spec.md#L2413) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-22 | [Scatter plots and bubble charts](master-spec.md#L2425) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-23 | [Heatmaps and activity calendars](master-spec.md#L2438) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
