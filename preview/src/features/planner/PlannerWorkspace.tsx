@@ -4,10 +4,11 @@ import { type PlannerRepository, type PlannerRead } from './planner-repository.t
 import { PlannerCalendar } from './PlannerCalendar.tsx';
 import { PlannerTasks } from './PlannerTasks.tsx';
 import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
+import { FocusTimer } from './FocusTimer';
 import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
-const views = ['Overview', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Planner settings'] as const;
+const views = ['Overview', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Planner settings'] as const;
 const noSubscription = () => () => {};
 const localSource = () => null;
 
@@ -97,6 +98,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
         {view === 'Exams' && <PlannerExams data={data} save={commands} />}
+        <div hidden={view !== 'Focus timer'}><FocusTimer data={data} /></div>
       </fieldset>
     </>
   );
