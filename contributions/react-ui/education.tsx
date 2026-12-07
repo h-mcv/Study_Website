@@ -1,6 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Slider, Segmented, Switch, SelectField } from './controls';
-import { Card, ErrorState, Grid, Metric, Row, Stack } from './layout';
+import { ErrorState, Grid, Metric, Row, Stack } from './layout';
 import { solveCircuit } from '../subject-models/physics';
 import { linearMarket } from '../subject-models/economics';
 import { binomialDistribution } from '../subject-models/probability';
@@ -59,7 +59,7 @@ export function ProjectileExplorer({value,onChange}:{value:ProjectileParameters;
 export type CircuitParameters={voltage:number;r1:number;r2:number;topology:'series'|'parallel';closed:boolean};
 export function CircuitExplorer({value,onChange}:{value:CircuitParameters;onChange:(value:CircuitParameters)=>void}){
  const {voltage,r1,r2,topology,closed}=value;
- if(!between(voltage,0,24)||!between(r1,1,100)||!between(r2,1,100))return <ErrorState description="Invalid resistor or voltage values."/>;
+ if(!between(voltage,0,24)||!between(r1,1,100)||!between(r2,1,100)||(topology!=='series'&&topology!=='parallel')||typeof closed!=='boolean')return <ErrorState description="Invalid resistor or voltage values."/>;
  const m=solveCircuit(voltage,[r1,r2],topology,closed);
  const wire=closed&&voltage>0?'var(--sl-chart-1)':'var(--sl-secondary)';
  const resistor=(x:number,y:number,n:number)=><g><rect x={x} y={y-10} width={60} height={20} rx={2} fill="var(--sl-bg)" stroke="currentColor" strokeWidth="1.5"/><text x={x+30} y={y+4} className="sl-chart-label" textAnchor="middle">{n} Ω</text></g>;
