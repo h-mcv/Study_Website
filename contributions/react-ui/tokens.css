@@ -101,3 +101,17 @@
 .sl-ui .sl-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 @container (max-width:640px){.sl-ui .sl-playground-layout{grid-template-columns:minmax(0,1fr);}.sl-ui .sl-card{padding:var(--sl-space-3);}}
 @media(prefers-reduced-motion:reduce){.sl-ui *, .sl-ui *::before,.sl-ui *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+.sl-ui .sl-accordion-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:transparent;border:0;min-height:44px;font-weight:600;cursor:pointer;padding:8px 0;}
+.sl-ui .sl-search-results{list-style:none;padding:0;margin:0;max-height:300px;overflow:auto;display:grid;gap:4px;}
+.sl-ui .sl-search-result{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--sl-border);border-radius:var(--sl-radius);background:var(--sl-bg);cursor:pointer;}
+.sl-ui .sl-search-result[data-active="true"],.sl-ui .sl-search-result:hover{background:var(--sl-selected);}
+.sl-ui .sl-info-disclosure summary{min-height:44px;padding-block:10px;cursor:pointer;color:var(--sl-info);}
+.sl-ui .sl-dialog{color:var(--sl-text);background:var(--sl-raised);border:1px solid var(--sl-border);border-radius:var(--sl-radius-xl);padding:var(--sl-space-5);width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:var(--sl-shadow);}
+.sl-ui .sl-dialog::backdrop{background:rgb(0 0 0 / .48);}
+.sl-ui .sl-dialog[data-variant="drawer"]{margin:0 0 0 auto;max-height:100dvh;height:100dvh;border-radius:var(--sl-radius-lg) 0 0 var(--sl-radius-lg);}
+.sl-ui .sl-dialog[data-variant="sheet"]{margin:auto auto 0;border-radius:var(--sl-radius-xl) var(--sl-radius-xl) 0 0;width:min(760px,100%);}
+.sl-ui .sl-preview h2{font-size:var(--sl-section);}
+.sl-ui .sl-playground h1{font-size:var(--sl-page);line-height:1.2;}
+.sl-ui .sl-catalog-nav{max-height:70vh;overflow:auto;}
+@container(max-width:640px){.sl-ui .sl-catalog-nav{max-height:240px;}}
