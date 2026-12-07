@@ -333,6 +333,28 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkReferencing(page,site,origin){
+  assert.equal((await page.goto(origin+'/tools/bibliography-generator')).status(),200);
+  assert.equal(await page.title(),`Bibliography generator | ${site.brand} Preview`);
+  await page.getByLabel('Source title',{exact:true}).fill('Example study guide');
+  await page.getByLabel('Author or organisation',{exact:true}).fill('Murphy, A.');
+  await page.getByLabel('Publication year (blank if unknown)',{exact:true}).fill('2024');
+  await page.getByRole('button',{name:'Format reference'}).click();
+  await page.getByRole('button',{name:'Add to bibliography'}).click();
+  const bibliography=page.getByRole('region',{name:'Bibliography'});
+  await bibliography.getByText('Murphy, A. (2024) Example study guide.',{exact:true}).waitFor();
+  await bibliography.getByRole('button',{name:'Edit Example study guide'}).click();
+  await page.getByLabel('Publication year (blank if unknown)',{exact:true}).fill('2025');
+  await page.getByRole('button',{name:'Format reference'}).click();
+  await page.getByRole('button',{name:'Update bibliography entry'}).click();
+  await bibliography.getByText('Murphy, A. (2025) Example study guide.',{exact:true}).waitFor();
+  const download=page.waitForEvent('download');
+  await bibliography.getByRole('button',{name:'Download bibliography'}).click();
+  assert.match(await fs.readFile(await (await download).path(),'utf8'),/2025/);
+  await bibliography.getByRole('button',{name:'Remove Example study guide'}).click();
+  await bibliography.getByText('No references added yet.').waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -382,6 +404,7 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/bibliography-generator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -403,6 +426,7 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkReferencing(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
