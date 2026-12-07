@@ -240,11 +240,11 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Irish and Spanish React previews reuse the legacy engine with supported-form checks and local accent-sensitive recall. CI pending. Broader linguistic data and account integration remain open |
 | EDU-N.52 | [Translation and grammar integration](master-spec.md#L4597) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.53 | [Shared calculation infrastructure](master-spec.md#L4612) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React multi-function graph preview with per-function domains, zoom/pan, coordinate inspection and existing parser/plotter. CI pending. Numerical extrema/intersections and account integration remain open |
 | EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, power-rule working and tangent evaluation; Node/browser checks added, CI pending. Advanced rules, graph and Maths Helper integration remain open |
 | EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, antiderivatives and signed definite integrals; Node/browser checks added, CI pending. Graph area, other methods and practice integration remain open |
 | EDU-O.57 | [Matrix calculator](master-spec.md#L4688) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React binomial, Poisson and normal preview with inclusive binomial intervals, continuous probabilities and standardised density/mass charts. CI pending. Wider distribution parity remains open |
 | EDU-O.59 | [Chemical equation balancer](master-spec.md#L4717) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.60 | [Existing calculator improvements](master-spec.md#L4732) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.61 | [Shared simulation and diagram infrastructure](master-spec.md#L4757) | 15 | Web | NOT_STARTED | NOT_STARTED | — |

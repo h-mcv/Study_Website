@@ -299,9 +299,21 @@ async function checkGraph(page, site, origin) {
   assert.deepEqual(await page.getByRole('row').nth(3).getByRole('cell').allTextContents(), ['0', '2']);
   const graph = page.getByRole('img', { name: 'Graph of f(x)' });
   assert.ok(await graph.evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255));
+  await page.getByRole('button',{name:'Add function'}).click();
+  await page.getByLabel('Function g(x)',{exact:true}).fill('2x');
+  await page.getByLabel('Domain lower bound g(x)',{exact:true}).fill('0');
+  await page.getByRole('button',{name:'Plot function'}).click();
+  assert.equal(await page.getByRole('table',{name:'Sample values'}).getByRole('columnheader').count(),3);
+  await page.getByLabel('Inspect x-coordinate').fill('-1');
+  await page.getByRole('button',{name:'Inspect coordinate'}).click();
+  const coordinates=page.getByRole('table',{name:'Coordinate at x = -1'});
+  assert.deepEqual(await coordinates.getByRole('cell').allTextContents(),['6','undefined']);
+  await page.getByRole('button',{name:'Zoom in'}).click();
+  assert.equal(await page.getByLabel('Minimum x').inputValue(),'-2.5');
+  await page.getByRole('button',{name:'Reset axes'}).click();
   await page.getByLabel('Minimum x').fill('6');
   await page.getByRole('button', { name: 'Plot function' }).click();
-  await page.getByText('Use increasing x and y bounds within ±100 million.').waitFor();
+  await page.getByText(/Use increasing x and y bounds within ±100 million/).waitFor();
   assert.equal(await graph.count(), 0);
 }
 
@@ -322,6 +334,18 @@ async function checkAdditionalCalculators(page, site, origin) {
   const table = page.getByRole('table', { name: 'Poisson probability' });
   assert.deepEqual(await table.getByRole('cell').allTextContents(), ['1', '1', '0', '0']);
 
+  await page.getByLabel('Distribution').selectOption('normal');
+  await calculate.click();
+  await page.getByRole('heading',{name:'P(-1 ≤ X ≤ 1)',exact:true}).waitFor();
+  assert.ok(Math.abs(Number(await page.locator('.sl-metric').textContent())-.68268949)<1e-6);
+  await page.getByLabel('Probability event').selectOption('below');
+  await page.getByLabel('Upper bound',{exact:true}).fill('0');
+  await calculate.click();
+  assert.equal(await page.locator('.sl-metric').textContent(),'0.5');
+  await page.getByLabel('Distribution').selectOption('binomial');
+  await page.getByLabel('Calculate an inclusive range').check();
+  await calculate.click();
+  await page.getByRole('rowheader',{name:'Inclusive range probability'}).waitFor();
   await page.getByRole('link', { name: 'Chemical equation balancer' }).click();
   assert.equal(new URL(page.url()).pathname, '/tools/chemical-equation-balancer');
   assert.equal(await page.title(), `Chemical equation balancer | ${site.brand} Preview`);
