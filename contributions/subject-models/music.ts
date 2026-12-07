@@ -1,3 +1,4 @@
+function isArray(value: unknown): boolean { return Array.isArray(value); }
 export type NoteEvent = {pitch: number; startBeat: number; durationBeats: number};
 export type IntervalDirection = 'ascending' | 'descending' | 'harmonic';
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -17,7 +18,7 @@ function pitch(value: number): number {
   return value;
 }
 function choose<T>(items: readonly T[],random: () => number): T {
-  if(!Array.isArray(items)||items.length===0)throw new RangeError("Select at least one valid category");
+  if(!isArray(items)||items.length===0)throw new RangeError("Select at least one valid category");
   return items[Math.floor(random()*items.length)];
 }
 function unique<T>(items: readonly T[]): T[] {
@@ -99,7 +100,7 @@ export function dictationExercise(seed: number,bars: number,difficulty: Difficul
   return {seed,bars,beatsPerBar,difficulty,tonic,notes};
 }
 export function scoreDictation(expected: readonly NoteEvent[],submitted: readonly NoteEvent[]) {
-  if(!Array.isArray(expected)||!expected.length||!Array.isArray(submitted)||expected.length>128||submitted.length>128)throw new RangeError("Use 1–128 expected notes and up to 128 submitted notes");
+  if(!isArray(expected)||!expected.length||!isArray(submitted)||expected.length>128||submitted.length>128)throw new RangeError("Use 1–128 expected notes and up to 128 submitted notes");
   for(const note of [...expected,...submitted]){
     pitch(note.pitch);
     if(!Number.isFinite(note.startBeat)||note.startBeat<0||!Number.isFinite(note.durationBeats)||note.durationBeats<=0)throw new RangeError("Invalid note timing");
@@ -123,7 +124,7 @@ export function scoreDictation(expected: readonly NoteEvent[],submitted: readonl
 }
 export function toPlaybackEvents(notes: readonly NoteEvent[],bpm: number) {
   if(!Number.isFinite(bpm)||bpm<30||bpm>240)throw new RangeError("Tempo must be 30–240 BPM");
-  if(!Array.isArray(notes)||notes.length>256)throw new RangeError("Too many notes");
+  if(!isArray(notes)||notes.length>256)throw new RangeError("Too many notes");
   return notes.map(n=>{
     pitch(n.pitch);
     if(!Number.isFinite(n.startBeat)||n.startBeat<0||!Number.isFinite(n.durationBeats)||n.durationBeats<=0)throw new RangeError("Invalid note timing");
