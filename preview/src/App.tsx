@@ -1,16 +1,21 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { StudyBackup } from './features/StudyBackup';
 import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
-import { site, studySites, variant, type Surface } from './site';
+import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
+
+const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | undefined;
+const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
 
 export function App({ surface, tool }: { surface: Surface; tool: 'matrix' | 'graph' | null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
   const hub = variant === 'hub';
   const livePath = mobile ? '/mobile/' : '/';
+  const canOpenStaging = !hub && !!stagingKey && /^sb_publishable_[a-zA-Z0-9_-]+$/.test(stagingKey)
+    && !publicSiteOrigins.includes(window.location.origin);
   const [showPlanner, setShowPlanner] = useState(false);
   const [plannerVersion, setPlannerVersion] = useState(0);
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
@@ -54,6 +59,9 @@ export function App({ surface, tool }: { surface: Surface; tool: 'matrix' | 'gra
                 <a href={site.origin + livePath}>Open {site.brand}{mobile ? ' Mobile' : ''}</a>
               )}
             </div>
+            {canOpenStaging && stagingKey && StagingAccount && <Suspense fallback={<p role="status">Loading staging account…</p>}>
+              <StagingAccount publicKey={stagingKey} />
+            </Suspense>}
             {!hub && planner && <section className="study-panel" aria-labelledby="local-planner">
               <h2 id="local-planner">Local study planner</h2>
               <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>

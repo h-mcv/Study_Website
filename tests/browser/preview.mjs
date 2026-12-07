@@ -317,6 +317,7 @@ async function checkVariant(variant, site) {
   const output = path.join(temporary, variant);
   await build({ build: { outDir: output } });
   assert.equal(await fs.readFile(path.join(output, 'sw.js')).catch(error => error.code), 'ENOENT');
+  assert.ok(!(await fs.readdir(path.join(output, 'assets'))).some(name => name.startsWith('StagingAccount-')));
   const server = await preview({
     build: { outDir: output },
     preview: { host: '127.0.0.1', port: 0, strictPort: true }
@@ -338,6 +339,7 @@ async function checkVariant(variant, site) {
     assert.equal(response.status(), 200);
     assert.match(await response.text(), /name="robots" content="noindex, nofollow"/);
     assert.equal(await page.title(), `${site.brand} Preview`);
+    assert.equal(await page.getByRole('region', { name: 'Staging account' }).count(), 0);
     await page.getByRole('heading', { name: `${site.brand} Preview`, exact: true }).waitFor();
     await page.getByLabel('Appearance').selectOption('dark');
     assert.equal(await page.locator('.preview-shell').getAttribute('data-theme'), 'dark');
