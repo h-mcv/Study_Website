@@ -8,6 +8,54 @@ import sites from '../../config/site-variants.json' with { type: 'json' };
 
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'study-preview-test-'));
 let browser;
+const flashcardBackup = await fs.readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url));
+
+async function checkFlashcards(page) {
+  const file = page.getByLabel('Open flashcard backup');
+  await file.setInputFiles({ name: 'study-backup.json', mimeType: 'application/json', buffer: flashcardBackup });
+  const deck = page.getByRole('button', { name: /Fixture Arithmetic/ });
+  await deck.waitFor();
+  await page.getByText('Skipped decks: 1', { exact: false }).waitFor();
+  assert.equal(await page.getByRole('button', { name: /Fixture Recovery/ }).count(), 0);
+  const search = page.getByRole('searchbox', { name: 'Search decks' });
+  await search.fill('another subject');
+  await page.getByText('No matching decks.').waitFor();
+  await search.fill('mathematics');
+  await deck.click();
+  await page.getByText('Two plus two', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Show answer' }).click();
+  await page.getByText('Four', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await page.getByText('Three plus three', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Four', { exact: true }).count(), 0);
+  await page.getByRole('button', { name: 'Clear backup' }).click();
+  assert.equal(await page.getByText('Three plus three', { exact: true }).count(), 0);
+  await file.setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{') });
+  await page.getByText(/could not be read as a StudyLC/).waitFor();
+  assert.equal(await deck.count(), 0);
+}
+
+async function checkMatrix(page, site, origin) {
+  await page.getByRole('link', { name: 'Matrix calculator' }).click();
+  assert.equal(new URL(page.url()).pathname, '/tools/matrix-calculator');
+  assert.equal(await page.title(), `Matrix calculator | ${site.brand} Preview`);
+  const calculate = page.getByRole('button', { name: 'Calculate' });
+  await calculate.click();
+  const cells = page.getByRole('cell');
+  assert.deepEqual(await cells.allTextContents(), ['4', '4', '10', '8']);
+  const operation = page.getByLabel('Operation');
+  await operation.selectOption('determinant');
+  assert.equal(await page.getByLabel('Matrix B').isVisible(), false);
+  await calculate.click();
+  assert.deepEqual(await cells.allTextContents(), ['-2']);
+  await operation.selectOption('inverse');
+  await page.getByLabel('Matrix A').fill('1 2\n2 4');
+  await calculate.click();
+  await page.getByText('This matrix is singular.').waitFor();
+  assert.equal(await cells.count(), 0);
+  assert.equal((await page.goto(origin + '/tools/matrix-calculator')).status(), 200);
+  await page.getByRole('heading', { name: 'Matrix calculator' }).waitFor();
+}
 
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
@@ -50,18 +98,22 @@ async function checkVariant(variant, site) {
       assert.equal(await page.getByRole('link', { name: 'Open StudyLC' }).getAttribute('href'), sites.lc.origin + '/');
       assert.equal(await page.getByRole('link', { name: 'Open StudyJC' }).getAttribute('href'), sites.jc.origin + '/');
       assert.equal((await page.request.get(origin + '/mobile/')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/matrix-calculator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
+      await checkFlashcards(page);
       await page.getByRole('link', { name: 'Mobile', exact: true }).click();
       assert.equal(new URL(page.url()).pathname, '/mobile/');
       assert.equal(await page.title(), `${site.brand} Mobile Preview`);
       await page.getByRole('heading', { name: `${site.brand} Mobile Preview`, exact: true }).waitFor();
       assert.equal(await page.getByRole('link', { name: 'Mobile', exact: true }).getAttribute('aria-current'), 'page');
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand} Mobile` }).getAttribute('href'), site.origin + '/mobile/');
+      await checkFlashcards(page);
       assert.equal((await page.reload()).status(), 200);
       await page.getByRole('heading', { name: `${site.brand} Mobile Preview`, exact: true }).waitFor();
       await page.goBack();
       await page.getByRole('heading', { name: `${site.brand} Preview`, exact: true }).waitFor();
+      await checkMatrix(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

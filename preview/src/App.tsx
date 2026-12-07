@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { FlashcardStudy } from './features/flashcards/FlashcardStudy';
+import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { site, studySites, variant, type Surface } from './site';
 
-export function App({ surface }: { surface: Surface }) {
+export function App({ surface, matrix }: { surface: Surface; matrix: boolean }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
   const hub = variant === 'hub';
@@ -29,20 +31,25 @@ export function App({ surface }: { surface: Surface }) {
       </header>
       {!hub && (
         <nav className="preview-nav" aria-label="Preview">
-          <a href="/" aria-current={!mobile ? 'page' : undefined}>Web</a>
+          <a href="/" aria-current={!mobile && !matrix ? 'page' : undefined}>Web</a>
           <a href="/mobile/" aria-current={mobile ? 'page' : undefined}>Mobile</a>
+          <a href="/tools/matrix-calculator" aria-current={matrix ? 'page' : undefined}>Matrix calculator</a>
         </nav>
       )}
       <main className="preview-content" id="content" tabIndex={-1}>
-        <h1>{site.brand}{mobile ? ' Mobile' : ''} Preview</h1>
-        <p>Use the live site to access your study tools and saved work.</p>
-        <div className="preview-actions">
-          {hub ? studySites.map(({ brand, origin }) => (
-            <a key={brand} href={origin + '/'}>Open {brand}</a>
-          )) : (
-            <a href={site.origin + livePath}>Open {site.brand}{mobile ? ' Mobile' : ''}</a>
-          )}
-        </div>
+        {matrix ? <MatrixCalculator /> : (
+          <>
+            <h1>{site.brand}{mobile ? ' Mobile' : ''} Preview</h1>
+            <div className="preview-actions">
+              {hub ? studySites.map(({ brand, origin }) => (
+                <a key={brand} href={origin + '/'}>Open {brand}</a>
+              )) : (
+                <a href={site.origin + livePath}>Open {site.brand}{mobile ? ' Mobile' : ''}</a>
+              )}
+            </div>
+            {!hub && <FlashcardStudy />}
+          </>
+        )}
       </main>
     </div>
   );

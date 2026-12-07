@@ -58,7 +58,7 @@ body { margin: 0; }
 }
 
 .theme-control { display: flex; align-items: center; gap: 0.5rem; }
-select, button { font: inherit; padding: 0.4em; }
+select, button, input, textarea { font: inherit; padding: 0.4em; }
 
 .preview-nav a, .preview-actions a {
   display: inline-flex;
@@ -82,6 +82,34 @@ select, button { font: inherit; padding: 0.4em; }
 .preview-content p { line-height: 1.6; }
 .preview-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .preview-actions a { border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); }
+
+.study-panel {
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.study-panel h2 { margin-block-start: 0; }
+.study-panel label { display: grid; gap: 0.35rem; min-width: 0; }
+.study-panel input { box-sizing: border-box; max-width: 100%; }
+.study-panel button { min-height: 44px; }
+.study-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; margin-block-end: 1rem; }
+.flashcard-decks { list-style: none; padding: 0; }
+.flashcard-decks li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block: 0.5rem; }
+.flashcard-face { min-height: 8rem; padding: 1rem; border: 1px solid var(--line); margin-block: 1rem; }
+.flashcard-face p { margin: 0; }
+.flashcard-face p + p { margin-block-start: 1rem; font-size: 1.25rem; white-space: pre-wrap; }
+
+.matrix-form { display: grid; gap: 1rem; justify-items: start; }
+.matrix-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; width: 100%; }
+.matrix-inputs [hidden] { display: none; }
+.matrix-inputs textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.matrix-result { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.matrix-result caption { text-align: start; font-weight: 600; padding-block-end: 0.5rem; }
+.matrix-result td { border: 1px solid var(--line); background: var(--panel); text-align: end; padding: 0.5rem; }
 
 .skip-link { position: absolute; transform: translateY(-100%); }
 .skip-link:focus {

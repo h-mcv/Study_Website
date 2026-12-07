@@ -4,6 +4,9 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build:preview",
   "outputDirectory": "dist-preview",
+  "rewrites": [
+    { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
