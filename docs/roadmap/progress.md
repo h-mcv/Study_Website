@@ -83,3 +83,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent language conjugation preview
+
+- EDU-N.51 / ARCH-07.24: migrated Irish and Spanish conjugators to existing React tool slugs. Reuses existing verified-table/regular-pattern engine with bounded lookup, explicit confirmation for unknown future stems, accent-sensitive recall and unsupported-form fallback. Node and both-brand browser checks added; CI pending. Irish person-specific forms, wider languages, comprehensive validation and vocabulary/account integration remain open.
