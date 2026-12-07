@@ -12,6 +12,6 @@ fi
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT HUP INT TERM
 "$compiler" --strict --target ES2022 --module commonjs --moduleResolution node --outDir "$temp" "$root"/contributions/subject-models/*.ts
-for name in models chemistry music lab accounting-diagram; do
+for name in models chemistry music lab accounting-diagram assessment exam-time focus-timer statistics chart-data; do
   node "$temp/$name.check.js"
 done
