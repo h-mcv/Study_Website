@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { readStudyDecks } from '../preview/src/features/flashcards/backup-decks.ts';
 import { scoreList, scoreTimeline } from '../preview/src/features/flashcards/card-test-scoring.ts';
-import { readWeeklyTimetable, readBackupTasks } from '../preview/src/features/planner/backup-planner.ts';
+import { readPlannerData } from '../preview/src/features/planner/backup-planner.ts';
+import { weeklyTimetable } from '../preview/src/features/planner/planner-calendar.ts';
 
 test('legacy section references stay distinct and ambiguous or missing placements do not hide text cards', () => {
   const snapshot = { settings: {}, flashcardDeckTombstones: { deleted: 1 }, flashcardDecks: [
@@ -57,7 +58,7 @@ test('weekly timetable carries overnight slots through Sunday and excludes dated
     { id: 'exam', name: 'Exam revision', examPeriodId: 'exam-a', slots: [{ days: [0], start: '14:00', end: '15:00' }] },
     { id: 'broken', name: 'Unreadable', slots: [{ days: [0], start: '30:71', end: '12:00' }] }
   ] };
-  const week = readWeeklyTimetable(snapshot);
+  const week = weeklyTimetable(readPlannerData(snapshot));
   assert.deepEqual(week[0].map(({ title, start, end, kind }) => [title, start, end, kind]), [
     ['Rest', 0, 420, 'Sleep'], ['Study hall', 1020, 1080, 'Supervised study']
   ]);
@@ -71,7 +72,7 @@ test('projected task list retains valid due dates, original IDs and completion s
     { id: 'soon', title: 'Algebra', due: '2026-12-09', minutes: 25, subjectId: 'm' },
     { id: 'duplicate', title: 'Ambiguous' }, { id: 'duplicate', title: 'Also ambiguous' }
   ] };
-  assert.deepEqual(readBackupTasks(snapshot).map(({ id, due, subject, done }) => [id, due, subject, done]), [
+  assert.deepEqual(readPlannerData(snapshot).tasks.map(({ id, due, subject, done }) => [id, due, subject, done]), [
     ['soon', '2026-12-09', 'Maths', false], ['late', null, '', true]
   ]);
 });

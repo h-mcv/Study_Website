@@ -20,9 +20,9 @@ export default defineConfig(() => {
       name: 'study-preview-metadata',
       transformIndexHtml(html, context) {
         const mobile = context.path.startsWith('/mobile/') || context.filename.endsWith('/mobile/index.html');
-        const title = context.filename.endsWith('/tools/matrix-calculator.html')
-          ? `Matrix calculator | ${site.brand} Preview`
-          : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
+        const tool = context.filename.endsWith('/tools/matrix-calculator.html') ? 'Matrix calculator'
+          : context.filename.endsWith('/tools/graph-plotter.html') ? 'Graph plotter' : '';
+        const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
     }, react()],
@@ -36,7 +36,7 @@ export default defineConfig(() => {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
           : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
-            fromRoot('./preview/tools/matrix-calculator.html')]
+            fromRoot('./preview/tools/matrix-calculator.html'), fromRoot('./preview/tools/graph-plotter.html')]
       }
     }
   };

@@ -9,10 +9,11 @@ const mount = document.getElementById('app');
 if (!mount) throw new Error('Missing preview mount.');
 const requestedSurface = document.documentElement.dataset.surface;
 const surface = requestedSurface === 'mobile' && variant !== 'hub' ? 'mobile' : 'web';
-const matrix = document.documentElement.dataset.page === 'matrix' && variant !== 'hub';
+const requestedTool = document.documentElement.dataset.page;
+const tool = variant !== 'hub' && (requestedTool === 'matrix' || requestedTool === 'graph') ? requestedTool : null;
 
 createRoot(mount).render(
   <StrictMode>
-    <ErrorBoundary><App surface={surface} matrix={matrix} /></ErrorBoundary>
+    <ErrorBoundary><App surface={surface} tool={tool} /></ErrorBoundary>
   </StrictMode>
 );

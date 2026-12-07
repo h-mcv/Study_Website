@@ -1,0 +1,161 @@
+import { asLegacyStudySnapshot, isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
+import { readPlannerData } from './backup-planner.ts';
+import { applyPlannerCommand, type PlannerCommand } from './planner-commands.ts';
+import { type PlannerData } from './planner-model.ts';
+
+export type PlannerRead =
+  | { status: 'ready'; data: PlannerData; revision: string | null }
+  | { status: 'unavailable' | 'invalid' };
+export type PlannerWrite =
+  | { status: 'saved'; data: PlannerData; revision: string }
+  | { status: 'unavailable' | 'invalid' | 'conflict' | 'read-only' }
+  | { status: 'rejected'; message: string };
+
+export interface PlannerRepository {
+  readonly writable: boolean;
+  subscribe?(listener: () => void): () => void;
+  getSource?(): object | null;
+  load(): Promise<PlannerRead>;
+  commit(revision: string | null, command: PlannerCommand): Promise<PlannerWrite>;
+}
+export interface LocalPlannerRepository extends PlannerRepository {
+  initializeFromBackup(snapshot: LegacyStudySnapshot): Promise<PlannerWrite>;
+}
+
+type StoredPlanner = { revision: string; snapshot: LegacyStudySnapshot };
+export interface PlannerStorage {
+  read(): Promise<unknown>;
+  compareAndSwap(expected: string | null, next: StoredPlanner): Promise<'saved' | 'conflict' | 'invalid'>;
+}
+
+function storedPlanner(value: unknown): StoredPlanner | null {
+  if (!isRecord(value) || typeof value.revision !== 'string' || !value.revision) return null;
+  const snapshot = asLegacyStudySnapshot(value.snapshot);
+  if (!snapshot || ['events', 'tasks', 'subjects', 'holidays', 'exams'].some(key =>
+    Object.hasOwn(snapshot, key) && !Array.isArray(snapshot[key]))) return null;
+  return { revision: value.revision, snapshot };
+}
+
+export function createSnapshotPlannerRepository(snapshot: LegacyStudySnapshot): PlannerRepository {
+  return {
+    writable: false,
+    async load() { return { status: 'ready', data: readPlannerData(snapshot), revision: null }; },
+    async commit() { return { status: 'read-only' }; }
+  };
+}
+
+export function createAccountPlannerRepository(session: VerifiedStudySession): PlannerRepository {
+  return {
+    writable: false,
+    subscribe: session.subscribe,
+    getSource: session.getSnapshot,
+    async load() {
+      const state = session.getSnapshot();
+      if (state.status !== 'account' || state.cloud.status !== 'ready' || state.cloud.ownerId !== state.accountId) {
+        return { status: 'unavailable' };
+      }
+      const data = readPlannerData(state.cloud.snapshot);
+      return state === session.getSnapshot() ? { status: 'ready', data, revision: state.cloud.revision } : { status: 'unavailable' };
+    },
+    async commit() { return { status: 'read-only' }; }
+  };
+}
+
+export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlannerRepository {
+  return {
+    writable: true,
+    async load() {
+      try {
+        const raw = await storage.read();
+        if (raw === undefined) return { status: 'ready', data: readPlannerData({ settings: {} }), revision: null };
+        const stored = storedPlanner(raw);
+        return stored ? { status: 'ready', data: readPlannerData(stored.snapshot), revision: stored.revision } : { status: 'invalid' };
+      } catch {
+        return { status: 'unavailable' };
+      }
+    },
+    async commit(expected, command) {
+      try {
+        const raw = await storage.read();
+        const current = raw === undefined ? undefined : storedPlanner(raw);
+        if (current === null) return { status: 'invalid' };
+        if ((current?.revision ?? null) !== expected) return { status: 'conflict' };
+        const change = applyPlannerCommand(current?.snapshot ?? { settings: {} }, command);
+        if ('error' in change) return { status: 'rejected', message: change.error };
+        const revision = crypto.randomUUID();
+        const result = await storage.compareAndSwap(expected, { revision, snapshot: change.snapshot });
+        return result === 'saved' ? { status: 'saved', revision, data: readPlannerData(change.snapshot) } : { status: result };
+      } catch {
+        return { status: 'unavailable' };
+      }
+    },
+    async initializeFromBackup(source) {
+      try {
+        const existing = await storage.read();
+        if (existing !== undefined) return { status: storedPlanner(existing) ? 'conflict' : 'invalid' };
+        const entries = ['events', 'tasks', 'subjects', 'holidays', 'exams', 'reminders'].filter(key => Object.hasOwn(source, key));
+        if (!entries.length || entries.some(key => !Array.isArray(source[key]))) return { status: 'invalid' };
+        const snapshot: LegacyStudySnapshot = {
+          ...Object.fromEntries(entries.map(key => [key, source[key]])),
+          settings: Object.fromEntries(['termStart', 'termEnd'].filter(key => Object.hasOwn(source.settings, key))
+            .map(key => [key, source.settings[key]]))
+        };
+        const revision = crypto.randomUUID();
+        const result = await storage.compareAndSwap(null, { revision, snapshot });
+        return result === 'saved' ? { status: 'saved', revision, data: readPlannerData(snapshot) } : { status: result };
+      } catch {
+        return { status: 'unavailable' };
+      }
+    }
+  };
+}
+
+/** The preview owns only this database. Every write checks its revision in the same IndexedDB transaction. */
+export function createBrowserPlannerStorage(brand: 'lc' | 'jc'): PlannerStorage {
+  const storeName = 'planners';
+  function transaction<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore, finish: (value: T) => void) => void) {
+    return new Promise<T>((resolve, reject) => {
+      const open = indexedDB.open('studylc-react-preview-planner', 1);
+      let blocked = false;
+      open.onupgradeneeded = () => open.result.createObjectStore(storeName);
+      open.onerror = () => reject(open.error);
+      open.onblocked = () => {
+        blocked = true;
+        reject(new Error('Planner database is busy.'));
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (blocked) { db.close(); return; }
+        try {
+          const tx = db.transaction(storeName, mode);
+          let value: T;
+          tx.oncomplete = () => { db.close(); resolve(value); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+          action(tx.objectStore(storeName), result => { value = result; });
+        } catch (error) {
+          db.close();
+          reject(error);
+        }
+      };
+    });
+  }
+
+  return {
+    read: () => transaction('readonly', (store, finish) => {
+      const read = store.get(brand);
+      read.onsuccess = () => finish(read.result);
+    }),
+    compareAndSwap: (expected, next) => transaction('readwrite', (store, finish) => {
+      const read = store.get(brand);
+      read.onsuccess = () => {
+        const raw: unknown = read.result;
+        const current = raw === undefined ? undefined : storedPlanner(raw);
+        if (current === null) { finish('invalid'); return; }
+        if ((current?.revision ?? null) !== expected) { finish('conflict'); return; }
+        store.put(next, brand);
+        finish('saved');
+      };
+    })
+  };
+}

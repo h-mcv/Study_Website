@@ -5,7 +5,8 @@
   "buildCommand": "npm run build:preview",
   "outputDirectory": "dist-preview",
   "rewrites": [
-    { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" }
+    { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" },
+    { "source": "/tools/graph-plotter", "destination": "/tools/graph-plotter.html" }
   ],
   "headers": [
     {

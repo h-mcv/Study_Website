@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { applyPlannerCommand } from '../preview/src/features/planner/planner-commands.ts';
+import { createAccountPlannerRepository, createLocalPlannerRepository, createSnapshotPlannerRepository } from '../preview/src/features/planner/planner-repository.ts';
+import { calendarSegments } from '../preview/src/features/planner/planner-calendar.ts';
+import { readPlannerData } from '../preview/src/features/planner/backup-planner.ts';
+import { addDays, readTime, weekday } from '../preview/src/features/planner/planner-model.ts';
+import { freeIntervals, taskCushions } from '../preview/src/features/planner/planner-availability.ts';
+
+function scheduleEvent(id, name, start, end, extra = {}) {
+  return { id, name, type: 'study', slots: [{ id: id + '-slot', start, end, days: [0, 1, 2, 3, 4, 5, 6] }], ...extra };
+}
+
+test('dated segments match legacy term, skips, holidays, weekend and overnight rules', async () => {
+  const snapshot = {
+    settings: { termStart: '2027-03-25', termEnd: '2027-03-31' },
+    events: [
+      scheduleEvent('sleep', 'Sleep', '23:00', '07:00', { type: 'sleep', skipDates: ['2027-03-25'] }),
+      scheduleEvent('class', 'Class', '09:00', '10:00', { type: 'class' }),
+      scheduleEvent('study', 'Study', '10:00', '11:00'),
+      scheduleEvent('overnight', 'Activity', '22:30', '00:30', { type: 'activity' }),
+      scheduleEvent('once', 'One-off', '13:00', '14:00', { date: '2027-04-04' })
+    ],
+    holidays: [
+      { id: 'public', name: 'Holiday', start: '2027-03-26', end: '2027-03-26', kind: 'holiday' },
+      { id: 'school', name: 'School day off', start: '2027-03-29', end: '2027-03-29', kind: 'dayoff' }
+    ],
+    exams: [{ id: 'exam', name: 'Mocks', start: '2027-04-01', end: '2027-04-03', sittings: [] }]
+  };
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const relevant = page.slice(page.indexOf('function isHoliday(date)'), page.indexOf('// The Timetable page is a static'));
+  const legacy = runInNewContext(relevant + '\nsegmentsForDate', {
+    state: snapshot, addDays, mins: readTime, mondayIndex: weekday
+  });
+  const data = readPlannerData(snapshot);
+  for (let date = '2027-03-24'; date <= '2027-04-04'; date = addDays(date, 1)) {
+    const expected = Array.from(legacy(date), row => [row.event.id, row.start, row.end, row.sourceDate]);
+    assert.deepEqual(calendarSegments(data, date).map(row => [row.eventId, row.start, row.end, row.sourceDate]), expected, date);
+  }
+  assert.equal(calendarSegments(data, '2027-03-25', true).find(row => row.eventId === 'sleep')?.skipped, true);
+});
+
+test('commands protect supervised skips, reject overnight clashes, and preserve fields and slot identity', () => {
+  let snapshot = {
+    settings: { theme: 'dark' }, future: { retained: true },
+    events: [
+      scheduleEvent('sleep', 'Sleep', '23:30', '07:00', { type: 'sleep', date: '2027-01-04', future: true }),
+      scheduleEvent('study', 'Study hall', '16:00', '17:00', { studyKind: 'supervised' })
+    ]
+  };
+  assert.match(applyPlannerCommand(snapshot, { kind: 'skip-event', id: 'study', date: '2027-01-04', skipped: true }).error, /Supervised/);
+  const event = { slotIndex: 0, title: 'Early class', type: 'class', date: '2027-01-05',
+    start: '06:00', end: '06:30', days: [], subjectId: '', location: '', notes: '', inSchool: false, supervised: false };
+  assert.match(applyPlannerCommand(snapshot, { kind: 'save-event', event }).error, /overlaps with Sleep/);
+  const changed = applyPlannerCommand(snapshot, {
+    kind: 'save-event', event: { ...event, id: 'sleep', type: 'sleep', title: 'Rest', date: '2027-01-04', start: '23:45', end: '07:00' }
+  }).snapshot;
+  assert.equal(changed.events[0].slots[0].id, 'sleep-slot');
+  assert.equal(changed.events[0].future, true);
+  assert.deepEqual(changed.future, snapshot.future);
+  assert.equal(snapshot.events[0].name, 'Sleep');
+  snapshot = applyPlannerCommand(changed, { kind: 'skip-event', id: 'sleep', date: '2027-01-04', skipped: true }).snapshot;
+  snapshot = applyPlannerCommand(snapshot, { kind: 'save-event', event }).snapshot;
+  assert.match(applyPlannerCommand(snapshot, { kind: 'skip-event', id: 'sleep', date: '2027-01-04', skipped: false }).error, /Early class/);
+  assert.equal(calendarSegments(readPlannerData(snapshot), '2027-01-05', true).find(row => row.eventId === 'sleep').skipped, true);
+});
+
+test('repositories protect stale revisions and failed reads and keep imports and accounts read-only', async () => {
+  let raw;
+  let writes = 0;
+  let fail = false;
+  const local = createLocalPlannerRepository({
+    async read() { if (fail) throw new Error('Unavailable'); return raw; },
+    async compareAndSwap(expected, next) {
+      if ((raw?.revision ?? null) !== expected) return 'conflict';
+      raw = next;
+      writes++;
+      return 'saved';
+    }
+  });
+  assert.equal((await local.load()).revision, null);
+  const subject = { kind: 'save-subject', title: 'Mathematics' };
+  const results = await Promise.all([local.commit(null, subject), local.commit(null, { ...subject, title: 'French' })]);
+  assert.deepEqual(results.map(result => result.status).sort(), ['conflict', 'saved']);
+  assert.equal(writes, 1);
+  const snapshot = raw.snapshot;
+  const imported = createSnapshotPlannerRepository(snapshot);
+  assert.deepEqual((await imported.load()).data, (await local.load()).data);
+  assert.equal((await imported.commit(null, subject)).status, 'read-only');
+  let session = { status: 'account', accountId: 'owner', cloud: { status: 'ready', ownerId: 'owner', revision: 'r1', snapshot } };
+  const account = createAccountPlannerRepository({ getSnapshot: () => session, subscribe: () => () => {} });
+  assert.deepEqual((await account.load()).data, (await local.load()).data);
+  assert.equal((await account.commit('r1', subject)).status, 'read-only');
+  session = { ...session, accountId: 'other' };
+  assert.equal((await account.load()).status, 'unavailable');
+  raw = { ...raw, snapshot: { settings: {}, events: 'damaged' } };
+  assert.equal((await local.load()).status, 'invalid');
+  assert.equal((await local.commit(raw.revision, subject)).status, 'invalid');
+  fail = true;
+  assert.equal((await local.commit(null, subject)).status, 'unavailable');
+  assert.equal(writes, 1);
+});
+
+test('initializing a planner copies only planner domains and preserves original records and IDs', async () => {
+  let raw;
+  const local = createLocalPlannerRepository({
+    async read() { return raw; },
+    async compareAndSwap(expected, next) {
+      if ((raw?.revision ?? null) !== expected) return 'conflict';
+      raw = structuredClone(next);
+      return 'saved';
+    }
+  });
+  const scope = {
+    settings: { theme: 'dark', termStart: '2027-01-04', termEnd: '2027-02-01' },
+    tasks: [{ id: 'existing', title: 'Maths', due: '2027-01-06', future: { retained: true } }],
+    flashcardDecks: [{ id: 'private' }]
+  };
+  assert.equal((await local.initializeFromBackup({ ...scope, events: null })).status, 'invalid');
+  assert.equal(raw, undefined);
+  const copied = await local.initializeFromBackup(scope);
+  assert.equal(copied.status, 'saved');
+  assert.deepEqual(raw.snapshot, { settings: { termStart: '2027-01-04', termEnd: '2027-02-01' }, tasks: scope.tasks });
+  assert.equal((await local.initializeFromBackup({ ...scope, tasks: [] })).status, 'conflict');
+  await local.commit(copied.revision, { kind: 'complete-task', id: 'existing', done: true });
+  assert.equal(raw.snapshot.tasks[0].done, true);
+  assert.equal(raw.snapshot.tasks[0].future.retained, true);
+  assert.equal(scope.tasks[0].done, undefined);
+});
+
+test('deadline cushion excludes calendar events and exam sittings and counts outstanding estimates', () => {
+  const snapshot = {
+    settings: {}, subjects: [{ id: 'maths', name: 'Maths' }],
+    events: [
+      scheduleEvent('maths', 'Maths class', '10:00', '11:00', { type: 'class', subjectId: 'maths' }),
+      scheduleEvent('meal', 'Breakfast', '08:00', '09:00', { type: 'meal' })
+    ],
+    exams: [{ id: 'exam', sittings: [{ date: '2027-01-04', time: '13:00', end: '14:00' }] }],
+    tasks: [
+      { id: 'a', title: 'Problems', due: '2027-01-04', subjectId: 'maths', minutes: 45 },
+      { id: 'b', title: 'Report', due: '2027-01-04', minutes: 60, online: true },
+      { id: 'c', title: 'Completed', due: '2027-01-04', minutes: 90, done: true }
+    ]
+  };
+  const data = readPlannerData(snapshot);
+  assert.deepEqual(freeIntervals(data, '2027-01-04'), [[420, 480], [540, 600], [660, 780], [840, 1380]]);
+  assert.deepEqual([...taskCushions(data, '2027-01-04')], [['a', 75], ['b', 675]]);
+});

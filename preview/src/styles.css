@@ -115,14 +115,23 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .planner-list { margin-block: 0.5rem; padding: 0; list-style: none; }
 .planner-list li { display: grid; gap: 0.25rem; padding-block: 0.5rem; border-block-end: 1px solid var(--line); }
 .planner-list li:last-child { border-block-end: 0; }
+.planner-workspace { border: 0; margin: 0; padding: 0; min-width: 0; }
+.planner-workspace:disabled { opacity: 0.75; }
+.planner-form { display: grid; gap: 0.75rem; margin-block: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+.planner-form h4,.planner-form p { margin: 0; }
+.planner-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.study-panel .planner-check { display: flex; align-items: center; gap: 0.5rem; }
+.planner-weekdays { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.planner-workspace .planner-list button { justify-self: start; }
 
 .matrix-form { display: grid; gap: 1rem; justify-items: start; }
 .matrix-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; width: 100%; }
 .matrix-inputs [hidden] { display: none; }
 .matrix-inputs textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.graph-plot { display: block; max-width: 100%; height: auto; margin-block-end: 1rem; }
 .matrix-result { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .matrix-result caption { text-align: start; font-weight: 600; padding-block-end: 0.5rem; }
-.matrix-result td { border: 1px solid var(--line); background: var(--panel); text-align: end; padding: 0.5rem; }
+.matrix-result :is(th, td) { border: 1px solid var(--line); background: var(--panel); text-align: end; padding: 0.5rem; }
 
 .skip-link { position: absolute; transform: translateY(-100%); }
 .skip-link:focus {

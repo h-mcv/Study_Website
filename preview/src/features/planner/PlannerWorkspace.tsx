@@ -1,0 +1,98 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type PlannerCommand } from './planner-commands.ts';
+import { type PlannerRepository, type PlannerRead } from './planner-repository.ts';
+import { PlannerCalendar } from './PlannerCalendar.tsx';
+import { PlannerTasks } from './PlannerTasks.tsx';
+import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
+
+export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
+const views = ['Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Planner settings'] as const;
+const noSubscription = () => () => {};
+const localSource = () => null;
+
+export function PlannerWorkspace({ repository }: { repository: PlannerRepository }) {
+  const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
+  const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
+  const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
+  const [view, setView] = useState<(typeof views)[number]>('Calendar');
+  const [loadVersion, setLoadVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const [feedback, setFeedback] = useState('');
+  const [conflict, setConflict] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void repository.load().then(result => { if (active) setLoaded({ source, repository, result }); }, () => {
+      if (active) setLoaded({ source, repository, result: { status: 'unavailable' } });
+    });
+    return () => { active = false; };
+  }, [repository, source, loadVersion]);
+
+  function reload() {
+    setFeedback('');
+    setConflict(false);
+    setLoaded(null);
+    setLoadVersion(version => version + 1);
+  }
+
+  const save: SavePlanner = async command => {
+    if (read?.status !== 'ready' || !repository.writable || inFlight.current || conflict) return false;
+    inFlight.current = true;
+    setBusy(true);
+    setFeedback('');
+    try {
+      const result = await repository.commit(read.revision, command);
+      if (result.status === 'saved') {
+        setLoaded({ source, repository, result: { status: 'ready', data: result.data, revision: result.revision } });
+        setFeedback('Saved on this device.');
+        return true;
+      }
+      if (result.status === 'conflict') {
+        setConflict(true);
+        setFeedback('The planner changed in another tab. Reload the planner to review the latest version.');
+      } else {
+        setFeedback(result.status === 'rejected' ? result.message : 'The planner could not save this change.');
+      }
+      return false;
+    } catch {
+      setFeedback('The planner could not save this change.');
+      return false;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+
+  if (!read) return <p role="status">Loading planner…</p>;
+  if (read.status !== 'ready') return (
+    <>
+      <p role="status">{read.status === 'invalid' ? 'Saved planner data is unreadable.' : 'Planner storage is unavailable.'}</p>
+      <button type="button" onClick={reload}>Try again</button>
+    </>
+  );
+
+  const commands = repository.writable ? save : undefined;
+  const { data } = read;
+  return (
+    <>
+      <nav className="study-actions workspace-nav" aria-label="Planner views">
+        {views.filter(item => item !== 'Planner settings' || repository.writable).map(item => (
+          <button type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
+            setView(item);
+            if (!conflict) setFeedback('');
+          }}>{item}</button>
+        ))}
+      </nav>
+      {feedback && <p role="status">{feedback}</p>}
+      {conflict && <button type="button" onClick={reload}>Reload planner</button>}
+      <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
+        {(view === 'Calendar' || view === 'Timetable') &&
+          <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
+        {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
+        {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
+        {view === 'Exams' && <PlannerExams data={data} save={commands} />}
+      </fieldset>
+    </>
+  );
+}

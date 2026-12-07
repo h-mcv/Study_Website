@@ -1,0 +1,139 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { dateKey, daysTo, makeStudyPlan } from '../../../../study-prep/model.js';
+import { freeIntervals, taskCushions } from './planner-availability.ts';
+import { holidayOn } from './planner-calendar.ts';
+import { dayLabel, timeLabel, type PlannerData, type PlannerTask } from './planner-model.ts';
+import { SubjectPicker } from './PlannerCalendar.tsx';
+import { type SavePlanner } from './PlannerWorkspace.tsx';
+
+type PlanItem = { id: string; title: string; minutes: number };
+const timeInDublin = new Intl.DateTimeFormat('sv-SE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Dublin' });
+
+function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data: PlannerData; save: SavePlanner; close: () => void }) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const saved = await save({
+      kind: 'save-task', ...(task ? { id: task.id } : {}), title: String(form.get('title')),
+      category: form.get('category') === 'project' ? 'project' : 'homework',
+      subjectId: String(form.get('subject')), due: String(form.get('due')), minutes: Number(form.get('minutes')),
+      notes: String(form.get('notes')), online: form.has('online')
+    });
+    if (saved) close();
+  }
+  return (
+    <form className="planner-form" onSubmit={submit}>
+      <h4>{task ? 'Edit task' : 'Add task'}</h4>
+      <label>Task name<input name="title" defaultValue={task?.title} maxLength={160} required /></label>
+      <label>Task type<select name="category" defaultValue={task?.type === 'project' ? 'project' : 'homework'}>
+        <option value="homework">Homework</option><option value="project">Project</option>
+      </select></label>
+      <SubjectPicker data={data} initial={task?.subjectId ?? ''} />
+      <div className="planner-fields">
+        <label>Due date<input name="due" type="date" defaultValue={task?.due ?? dateKey()} required /></label>
+        <label>Time estimate (minutes)<input name="minutes" type="number" defaultValue={task?.minutes ?? 30} min={0} max={10000} required /></label>
+      </div>
+      <label className="planner-check"><input name="online" type="checkbox" defaultChecked={task?.online} /> Can submit online</label>
+      <label>Task notes<textarea name="notes" rows={2} defaultValue={task?.notes} maxLength={3000} /></label>
+      <div className="study-actions"><button type="submit">Save task</button><button type="button" onClick={close}>Cancel</button></div>
+    </form>
+  );
+}
+
+export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlanner | undefined }) {
+  const [filter, setFilter] = useState<'open' | 'done' | 'all'>('open');
+  const [budget, setBudget] = useState<number | null>(null);
+  const [booked, setBooked] = useState<string[]>([]);
+  const [editor, setEditor] = useState<PlannerTask | 'new' | null>(null);
+  const now = new Date();
+  const today = dateKey(now);
+  const cushions = useMemo(() => taskCushions(data, today), [data, today]);
+  const visible = data.tasks.filter(task => filter === 'all' || task.done === (filter === 'done'));
+  const pending = data.tasks.filter(task => !task.done && task.type !== 'test' && !booked.includes(task.id));
+  const plan: PlanItem[] | null = budget === null ? null : makeStudyPlan(pending.map(task => ({
+    ...task, days: task.due ? Math.max(0, daysTo(task.due, today)) : null,
+    kind: task.type === 'project' ? 'Coursework' : task.kind,
+    minutes: task.minutes == null ? 25 : Math.max(1, Math.ceil(task.minutes))
+  })), budget);
+  const [hour, minute] = timeInDublin.format(now).split(':').map(Number);
+  let cursor = (hour ?? 0) * 60 + (minute ?? 0);
+  const free = plan && save && holidayOn(data, today)?.kind !== 'holiday' ? freeIntervals(data, today) : [];
+  const slots = plan?.map(item => {
+    const interval = free.find(([start, end]) => end - Math.max(start, cursor) >= item.minutes);
+    if (!interval) return { ...item, start: null };
+    const start = Math.max(cursor, interval[0]);
+    cursor = start + item.minutes;
+    return { ...item, start };
+  });
+
+  async function book(item: PlanItem, start: number) {
+    if (!save) return;
+    const task = data.tasks.find(row => row.id === item.id);
+    if (!task) return;
+    const saved = await save({ kind: 'save-event', event: {
+      slotIndex: 0, title: task.title, type: 'study', date: today, days: [], subjectId: task.subjectId,
+      start: timeLabel(start), end: timeLabel(start + item.minutes), location: '', notes: '',
+      inSchool: false, supervised: false
+    } });
+    if (saved) {
+      setBudget(previous => previous === null ? null : Math.max(0, previous - item.minutes));
+      setBooked(previous => [...previous, item.id]);
+    }
+  }
+
+  return (
+    <section>
+      <h3>Tasks and study plan</h3>
+      {save && !editor && <button type="button" onClick={() => setEditor('new')}>Add task</button>}
+      {save && editor && <TaskForm task={editor === 'new' ? null : editor} data={data} save={save} close={() => setEditor(null)} />}
+      {pending.length > 0 && (
+        <form className="study-actions" onSubmit={event => {
+          event.preventDefault();
+          const minutes = Number(new FormData(event.currentTarget).get('minutes'));
+          if (Number.isInteger(minutes) && minutes >= 5 && minutes <= 480) setBudget(minutes);
+        }}>
+          <label>Time available today (minutes)<input name="minutes" type="number" min={5} max={480} required defaultValue={60} /></label>
+          <button type="submit">Build study plan</button>
+        </form>
+      )}
+      {slots && (
+        <div className="flashcard-face" aria-live="polite">
+          <h4>Study blocks for today</h4>
+          {slots.length ? <ol>{slots.map(item => (
+            <li key={item.id}>
+              <span>{item.title} · {item.minutes} min</span>
+              {save && (item.start !== null
+                ? <button type="button" onClick={() => void book(item, item.start!)}>Schedule at {timeLabel(item.start)}</button>
+                : <span> · No schedulable slot today</span>)}
+            </li>
+          ))}</ol> : <p>No more blocks fit the selected time.</p>}
+        </div>
+      )}
+      <label>Show tasks<select value={filter} onChange={event => {
+        const value = event.currentTarget.value;
+        if (value === 'open' || value === 'done' || value === 'all') setFilter(value);
+      }}>
+        <option value="open">Open tasks</option><option value="done">Completed tasks</option><option value="all">All tasks</option>
+      </select></label>
+      {visible.length ? <ul className="planner-list">{visible.map(task => {
+        const cushion = cushions.get(task.id);
+        return (
+          <li key={task.id}>
+            <strong>{task.title}</strong>
+            <span>{task.kind}{task.subject && ' · ' + task.subject}{task.minutes !== null && ' · ' + task.minutes + ' min'}</span>
+            {task.due && <span>{!task.done && task.due < today ? 'Overdue · ' : 'Due '}
+              <time dateTime={task.due}>{dayLabel(task.due)}</time></span>}
+            {cushion !== undefined && task.minutes !== null && <span>{Math.abs(cushion)} min {cushion < 0 ? 'short before deadline' : 'cushion'}</span>}
+            {task.done && <span>Completed</span>}
+            {task.notes && <details><summary>Task notes</summary><p className="card-text">{task.notes}</p></details>}
+            {save && !editor && <div className="study-actions">
+              {task.type !== 'test' && <button type="button" aria-label={'Edit ' + task.title} onClick={() => setEditor(task)}>Edit</button>}
+              <button type="button" aria-label={(task.done ? 'Reopen ' : 'Complete ') + task.title}
+                onClick={() => void save({ kind: 'complete-task', id: task.id, done: !task.done })}>{task.done ? 'Reopen' : 'Complete'}</button>
+            </div>}
+          </li>
+        );
+      })}</ul> : <p>No matching tasks.</p>}
+    </section>
+  );
+}

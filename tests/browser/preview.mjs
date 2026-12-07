@@ -120,13 +120,16 @@ async function checkStudyWorkspace(page) {
   await page.getByRole('button', { name: 'Copper', exact: true }).click();
   await page.getByText('100% correct', { exact: true }).filter({ visible: true }).waitFor();
 
-  await sections.getByRole('button', { name: 'Timetable', exact: true }).click();
+  await sections.getByRole('button', { name: 'Planner', exact: true }).click();
+  const views = page.getByRole('navigation', { name: 'Planner views' });
+  assert.equal(await page.getByRole('button', { name: 'Add event' }).count(), 0);
+  await views.getByRole('button', { name: 'Timetable', exact: true }).click();
   await page.getByLabel('Timetable day').selectOption({ label: 'Monday' });
   const monday = page.getByRole('region', { name: 'Monday', exact: true });
   await monday.getByText('00:00–07:00').waitFor();
   await monday.getByText('Supervised study', { exact: true }).waitFor();
   assert.equal(await monday.getByText('One-off class').count(), 0);
-  await sections.getByRole('button', { name: 'Tasks and study plan' }).click();
+  await views.getByRole('button', { name: 'Tasks and study plan' }).click();
   await page.getByLabel('Time available today (minutes)').fill('15');
   await page.getByRole('button', { name: 'Build study plan' }).click();
   await page.getByText('Finish the problem set · 15 min', { exact: true }).waitFor();
@@ -136,6 +139,133 @@ async function checkStudyWorkspace(page) {
   await page.getByText('100% correct', { exact: true }).filter({ visible: true }).waitFor();
   await page.getByRole('button', { name: 'Clear backup' }).click();
   assert.equal(await sections.count(), 0);
+}
+
+async function checkLocalPlanner(page, origin) {
+  await page.clock.setFixedTime(new Date('2027-01-04T08:00:00Z'));
+  const panel = page.getByRole('region', { name: 'Local study planner' });
+  await panel.getByRole('button', { name: 'Open local planner' }).click();
+  const nav = panel.getByRole('navigation', { name: 'Planner views' });
+  const settings = nav.getByRole('button', { name: 'Planner settings' });
+  const calendar = nav.getByRole('button', { name: 'Calendar', exact: true });
+  const saved = panel.getByRole('status').filter({ hasText: 'Saved on this device.' });
+  await settings.click();
+  await panel.getByLabel('Subject name').fill('Mathematics');
+  await panel.getByRole('button', { name: 'Add subject' }).click();
+  await saved.waitFor();
+  await panel.getByLabel('Term start').fill('2027-01-01');
+  await panel.getByLabel('Term end').fill('2027-01-31');
+  await panel.getByRole('button', { name: 'Save term dates' }).click();
+  await saved.waitFor();
+  await panel.getByRole('button', { name: 'Add holiday or day off' }).click();
+  await panel.getByLabel('Holiday name').fill('School closure');
+  await panel.getByLabel('Holiday start').fill('2027-01-05');
+  await panel.getByLabel('Holiday end').fill('2027-01-05');
+  await panel.getByRole('combobox', { name: /Pause/ }).selectOption('dayoff');
+  await panel.getByRole('button', { name: 'Save dates away' }).click();
+  await saved.waitFor();
+  await calendar.click();
+  const date = panel.getByLabel('Planner date');
+  await date.fill('2027-01-04');
+  await panel.getByRole('button', { name: 'Add event' }).click();
+  await panel.getByLabel('Name', { exact: true }).fill('Maths class');
+  await panel.getByLabel('Event type').selectOption('class');
+  await panel.getByRole('combobox', { name: /^Subject/ }).selectOption({ label: 'Mathematics' });
+  await panel.getByLabel('Repeat weekly').check();
+  await panel.getByLabel('Tuesday', { exact: true }).check();
+  await panel.getByRole('button', { name: 'Save event' }).click();
+  await panel.getByText('Maths class', { exact: true }).waitFor();
+  await panel.getByRole('button', { name: 'Skip Maths class' }).click();
+  await panel.getByRole('button', { name: 'Restore Maths class' }).waitFor();
+  await panel.getByRole('button', { name: 'Restore Maths class' }).click();
+  await panel.getByRole('button', { name: 'Skip Maths class' }).waitFor();
+  await date.fill('2027-01-05');
+  await panel.getByText('School closure · Day off').waitFor();
+  assert.equal(await panel.getByText('Maths class', { exact: true }).count(), 0);
+  await date.fill('2027-02-01');
+  await panel.getByText('No timetable events.').waitFor();
+  assert.equal(await panel.getByText('Maths class', { exact: true }).count(), 0);
+  await nav.getByRole('button', { name: 'Timetable', exact: true }).click();
+  await panel.getByLabel('Timetable day').selectOption({ label: 'Tuesday' });
+  await panel.getByText('Maths class', { exact: true }).waitFor();
+
+  await nav.getByRole('button', { name: 'Tasks and study plan' }).click();
+  await panel.getByRole('button', { name: 'Add task' }).click();
+  await panel.getByLabel('Task name').fill('Algebra worksheet');
+  await panel.getByLabel('Due date').fill('2027-01-04');
+  await panel.getByRole('button', { name: 'Save task' }).click();
+  await panel.getByLabel('Time available today (minutes)').fill('15');
+  await panel.getByRole('button', { name: 'Build study plan' }).click();
+  await panel.getByRole('button', { name: 'Schedule at 08:00' }).click();
+  await panel.getByText('No more blocks fit the selected time.').waitFor();
+  await calendar.click();
+  await panel.getByText('08:00–08:15').waitFor();
+  await panel.getByText('Algebra worksheet', { exact: true }).first().waitFor();
+  await nav.getByRole('button', { name: 'Tasks and study plan' }).click();
+  await panel.getByRole('button', { name: 'Complete Algebra worksheet' }).click();
+  await panel.getByLabel('Show tasks').selectOption('done');
+  await panel.getByText('Algebra worksheet').waitFor();
+
+  await nav.getByRole('button', { name: 'Exams', exact: true }).click();
+  await panel.getByRole('button', { name: 'Add exam sitting' }).click();
+  await panel.getByLabel('Exam name').fill('Mock exam');
+  await panel.getByRole('combobox', { name: /^Subject/ }).selectOption({ label: 'Mathematics' });
+  await panel.getByLabel('Exam date').fill('2027-06-03');
+  await panel.getByRole('button', { name: 'Save exam sitting' }).click();
+  await panel.getByText('Mathematics · Mock exam').waitFor();
+  const download = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Download exam calendar' }).click();
+  assert.match(await fs.readFile(await (await download).path(), 'utf8'), /DTSTART:20270603T083000Z/);
+
+  const peer = await page.context().newPage();
+  try {
+    peer.setDefaultTimeout(5000);
+    await peer.goto(origin + '/mobile/');
+    const peerPlanner = peer.getByRole('region', { name: 'Local study planner' });
+    await peerPlanner.getByRole('button', { name: 'Open local planner' }).click();
+    await peerPlanner.getByRole('button', { name: 'Planner settings' }).click();
+    await settings.click();
+    await panel.getByLabel('Subject name').fill('French');
+    await panel.getByRole('button', { name: 'Add subject' }).click();
+    await panel.getByText('French', { exact: true }).waitFor();
+    await peerPlanner.getByLabel('Subject name').fill('History');
+    await peerPlanner.getByRole('button', { name: 'Add subject' }).click();
+    await peerPlanner.getByText(/changed in another tab/).waitFor();
+    await peerPlanner.getByRole('button', { name: 'Reload planner' }).click();
+    await peerPlanner.getByText('French', { exact: true }).waitFor();
+    assert.equal(await peerPlanner.getByText('History', { exact: true }).count(), 0);
+  } finally {
+    await peer.close();
+  }
+  await page.reload();
+  await panel.getByRole('button', { name: 'Open local planner' }).click();
+  await nav.getByRole('button', { name: 'Tasks and study plan' }).click();
+  await panel.getByLabel('Show tasks').selectOption('done');
+  await panel.getByText('Algebra worksheet').waitFor();
+}
+
+async function checkCopyToEmptyPlanner(page) {
+  const backup = {
+    settings: { theme: 'dark', termStart: '2027-01-01', termEnd: '2027-01-31' },
+    tasks: [{ id: 'existing-id', title: 'Imported project', due: '2027-01-04', type: 'project', minutes: 45 }],
+    flashcardDecks: [{ id: 'private-deck', title: 'Keep in the open file' }]
+  };
+  await page.getByLabel('Open study backup').setInputFiles({
+    name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))
+  });
+  await page.getByRole('navigation', { name: 'Backup sections' }).getByRole('button', { name: 'Planner' }).click();
+  const copy = page.getByRole('button', { name: 'Copy to local planner' });
+  await copy.click();
+  await page.getByText('Copied to the local planner.').waitFor();
+  await copy.click();
+  await page.getByText('The local planner already contains saved data.').waitFor();
+  await page.getByRole('button', { name: 'Clear backup' }).click();
+  const panel = page.getByRole('region', { name: 'Local study planner' });
+  await panel.getByRole('button', { name: 'Tasks and study plan' }).click();
+  await panel.getByRole('button', { name: 'Edit Imported project' }).click();
+  await panel.getByLabel('Task name').fill('Edited project');
+  await panel.getByRole('button', { name: 'Save task' }).click();
+  await panel.getByText('Edited project', { exact: true }).waitFor();
 }
 
 async function checkMatrix(page, site, origin) {
@@ -158,6 +288,21 @@ async function checkMatrix(page, site, origin) {
   assert.equal(await cells.count(), 0);
   assert.equal((await page.goto(origin + '/tools/matrix-calculator')).status(), 200);
   await page.getByRole('heading', { name: 'Matrix calculator' }).waitFor();
+}
+
+async function checkGraph(page, site, origin) {
+  const response = await page.goto(origin + '/tools/graph-plotter');
+  assert.equal(response.status(), 200);
+  assert.equal(await page.title(), `Graph plotter | ${site.brand} Preview`);
+  await page.getByRole('button', { name: 'Plot function' }).click();
+  await page.getByRole('table', { name: 'Sample values' }).waitFor();
+  assert.deepEqual(await page.getByRole('row').nth(3).getByRole('cell').allTextContents(), ['0', '2']);
+  const graph = page.getByRole('img', { name: 'Graph of f(x)' });
+  assert.ok(await graph.evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255));
+  await page.getByLabel('Minimum x').fill('6');
+  await page.getByRole('button', { name: 'Plot function' }).click();
+  await page.getByText('Use increasing x and y bounds within ±100 million.').waitFor();
+  assert.equal(await graph.count(), 0);
 }
 
 async function closeServer(server) {
@@ -202,10 +347,12 @@ async function checkVariant(variant, site) {
       assert.equal(await page.getByRole('link', { name: 'Open StudyJC' }).getAttribute('href'), sites.jc.origin + '/');
       assert.equal((await page.request.get(origin + '/mobile/')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/matrix-calculator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
       if (variant === 'lc') await checkStudyWorkspace(page);
+      if (variant === 'lc') await checkLocalPlanner(page, origin);
       await page.getByRole('link', { name: 'Mobile', exact: true }).click();
       assert.equal(new URL(page.url()).pathname, '/mobile/');
       assert.equal(await page.title(), `${site.brand} Mobile Preview`);
@@ -214,11 +361,13 @@ async function checkVariant(variant, site) {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand} Mobile` }).getAttribute('href'), site.origin + '/mobile/');
       await checkFlashcards(page);
       if (variant === 'jc') await checkStudyWorkspace(page);
+      if (variant === 'jc') await checkCopyToEmptyPlanner(page);
       assert.equal((await page.reload()).status(), 200);
       await page.getByRole('heading', { name: `${site.brand} Mobile Preview`, exact: true }).waitFor();
       await page.goBack();
       await page.getByRole('heading', { name: `${site.brand} Preview`, exact: true }).waitFor();
       await checkMatrix(page, site, origin);
+      await checkGraph(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

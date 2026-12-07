@@ -1,20 +1,37 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
 import { FlashcardStudy } from './flashcards/FlashcardStudy.tsx';
 import { SavedReviewCopy } from './flashcards/SavedReviewSessions.tsx';
-import { BackupTasks, BackupTimetable } from './planner/BackupPlanner.tsx';
+import { PlannerWorkspace } from './planner/PlannerWorkspace.tsx';
+import { createSnapshotPlannerRepository, type LocalPlannerRepository } from './planner/planner-repository.ts';
 
 const views = {
   flashcards: 'Flashcards',
   reviews: 'Saved study sessions',
-  timetable: 'Timetable',
-  tasks: 'Tasks and study plan'
+  planner: 'Planner'
 };
 type View = keyof typeof views;
 
-function BackupWorkspace({ snapshot }: { snapshot: LegacyStudySnapshot }) {
+function BackupWorkspace({ snapshot, localPlanner, openLocal }: {
+  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void;
+}) {
   const [view, setView] = useState<View>('flashcards');
   const [opened, setOpened] = useState(() => new Set<View>(['flashcards']));
+  const planner = useMemo(() => createSnapshotPlannerRepository(snapshot), [snapshot]);
+  const [copying, setCopying] = useState(false);
+  const [copyMessage, setCopyMessage] = useState('');
+  async function copyPlanner() {
+    setCopying(true);
+    const result = await localPlanner.initializeFromBackup(snapshot);
+    setCopying(false);
+    if (result.status === 'saved') {
+      setCopyMessage('Copied to the local planner.');
+      openLocal();
+    } else {
+      setCopyMessage(result.status === 'conflict' ? 'The local planner already contains saved data.'
+        : 'Planner data could not be copied from this backup.');
+    }
+  }
   return (
     <>
       <nav className="study-actions workspace-nav" aria-label="Backup sections">
@@ -28,13 +45,17 @@ function BackupWorkspace({ snapshot }: { snapshot: LegacyStudySnapshot }) {
       </nav>
       <div hidden={view !== 'flashcards'}><FlashcardStudy snapshot={snapshot} /></div>
       {opened.has('reviews') && <div hidden={view !== 'reviews'}><SavedReviewCopy snapshot={snapshot} practice /></div>}
-      {opened.has('timetable') && <div hidden={view !== 'timetable'}><BackupTimetable snapshot={snapshot} /></div>}
-      {opened.has('tasks') && <div hidden={view !== 'tasks'}><BackupTasks snapshot={snapshot} /></div>}
+      {opened.has('planner') && <div hidden={view !== 'planner'}>
+        <p>Copy this timetable, tasks, subjects and exams into an empty local planner to edit them.</p>
+        <button type="button" disabled={copying} onClick={() => void copyPlanner()}>Copy to local planner</button>
+        {copyMessage && <p role="status">{copyMessage}</p>}
+        <PlannerWorkspace repository={planner} />
+      </div>}
     </>
   );
 }
 
-export function StudyBackup() {
+export function StudyBackup({ localPlanner, openLocal }: { localPlanner: LocalPlannerRepository; openLocal: () => void }) {
   const title = useId();
   const request = useRef(0);
   const [snapshot, setSnapshot] = useState<LegacyStudySnapshot | null>(null);
@@ -70,7 +91,7 @@ export function StudyBackup() {
   return (
     <section className="study-panel" id="flashcards" aria-labelledby={title}>
       <h2 id={title}>Study from a backup</h2>
-      <p>Open a JSON backup from Settings to study flashcards and view your timetable and tasks. Your data stays in this tab.</p>
+      <p>Open a JSON backup from Settings to study flashcards and view your timetable and tasks. Opening the file keeps it in this tab.</p>
       <div className="study-actions">
         <label>
           Open study backup
@@ -83,7 +104,7 @@ export function StudyBackup() {
         {(snapshot || message) && <button type="button" onClick={clearBackup}>Clear backup</button>}
       </div>
       {message && <p role="status">{message}</p>}
-      {snapshot && <BackupWorkspace snapshot={snapshot} />}
+      {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} />}
     </section>
   );
 }
