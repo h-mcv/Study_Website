@@ -14,6 +14,11 @@ This branch is a **non-shipping contribution** against the published master spec
 | lab.ts | EDU-P 64 | Ideal Hooke's law, small-angle pendulum, wave properties, Newton cooling, bounded sample generation, least-squares line and residuals. |
 | accounting.ts | EDU-P 68 | Seeded basic/extended double-entry worksheets, balanced journal and trial balance, income statement and financial position, integer minor units. |
 | diagram.ts | EDU-R 74 | Structured label assessment with explicit acceptable answers and stable IDs, partial/missing feedback. |
+| assessment.ts | EDU-J 34, Phase 10 | Weighted remaining marks, exact/estimated/unknown completed marks, best/worst/central scenarios, target for an individual component. |
+| exam-time.ts | EDU-E 17, Phase 10 | Required and selected optional questions, reading/review reserves, weighted time preferences, reconciled integer-second allocations and budget feedback. |
+| focus-timer.ts | EDU-H 29, Phase 10 | Serializable focus/break timer with explicit start, pause, resume, cancel, configuration, completion, restoration and elapsed-time tracking. |
+| statistics.ts | UI-22, UI-29, Phase 06 | Missing-aware descriptive statistics, population/sample variance, interpolated quartiles, box plots, histogram bins, paired Pearson correlation. |
+| chart-data.ts | UI-19–21, UI-28, Phase 06 | Pie segments, gap-preserving line segments, signed and percentage-stacked bars, bounded CSV escaping and common formula-injection mitigation. |
 
 All are pure functions and types without external dependencies, persistence, browser APIs or AI calls. They are intended to be reused by existing calculators, lessons, public tools, flashcards and Sparky model registrations, not as a second competing application. Invalid or unsupported data throws explicit errors for presentation adapters to handle. Keep assessment answers out of the student-facing view until submission.
 
@@ -29,11 +34,16 @@ All are pure functions and types without external dependencies, persistence, bro
 - Accounting uses a simplified perpetual inventory sole-trader exercise, no VAT, depreciation, accruals or tax. Journal amounts are integer cents. Worksheet data is synthetic, not an official exam or scheme.
 - Diagram feedback matches explicit accepted labels only, not freehand drawings or semantic/AI marking. Bind expected IDs to the correct diagram version. Unknown or duplicate IDs are rejected.
 
+- Assessment components use explicit user- or verified-registry-provided weights and percentage targets. They must total 100%. Estimates are scenario assumptions, not statistical confidence intervals. Unknown marks use 0–100 bounds and omit unsupported central estimates. No official cohort-specific grade rounding or assessment rules are built in.
+- Exam timing requires explicit question marks and selected options. It does not infer official choice rules. One second is reserved per included question; remaining seconds use largest-remainder allocation by marks and optional time preference. Reading/review time is excluded from work time. Use only as a strategy, not an official rule.
+- The focus timer is a pure state transition model, not an audio/notification/browser timer service. A trusted nondecreasing clock is injected. After a clock reversal the caller must handle the error, not silently rewrite history. No automatic break starts. Completed timer time is not mastery evidence. Persist transitions through the existing owner and avoid cross-tab duplicate session events using the actual activity/session ID.
+- Statistics use linear interpolation of ordered quantiles (type 7), Tukey fences, and complete-case Pearson correlation; nulls are missing, not zero. Sample variance is unavailable for fewer than two observations; constant series have no defined correlation. Histogram bins are left-inclusive, right-exclusive except the final upper boundary. Chart stack percentage denominators are separate for positive and negative values. CSV text may be prefixed with an apostrophe to mitigate common spreadsheet formula injection. CSV export still requires explicit user intent and existing privacy/permission checks.
+
 ## Verification so far
 
-The actual JavaScript function bodies used to generate these typed source files were run against **379 assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, and 164 accounting/diagram (including 50 generated accounting worksheets). These are regression assertions, not 379 independently named test cases.
+The actual JavaScript function bodies used to generate these typed source files were run against **686 assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, 164 accounting/diagram (including 50 generated accounting worksheets), 31 assessment, 113 exam timing, 100 focus timer, 31 statistics, and 32 chart/CSV. These are regression assertions, not 379 independently named test cases.
 
-The corresponding TypeScript check scripts are included. A separate static-type review addressed array narrowing while preserving runtime validation. The remote branch could not be cloned in this chat environment, and the final TypeScript files have **not** been run through the repository's compiler or full application tests. Run the included standalone checks after fetching the branch; use the existing project's TypeScript version. No claim is made of end-to-end verification or readiness to deploy.
+The corresponding TypeScript check scripts are included. A separate static-type review addressed array narrowing while preserving runtime validation. For the second batch, the exact JavaScript algorithm bodies were likewise executed before TypeScript annotation; the full generated files still require compilation. The remote branch could not be cloned in this chat environment, and the final TypeScript files have **not** been run through the repository's compiler or full application tests. Run the included standalone checks after fetching the branch; use the existing project's TypeScript version. No claim is made of end-to-end verification or readiness to deploy.
 
 From the repository root:
 
@@ -41,7 +51,7 @@ From the repository root:
 sh contributions/subject-models/check.sh
 ```
 
-The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the five check scripts, and deletes only that temporary directory. It installs nothing.
+The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the ten check scripts, and deletes only that temporary directory. It installs nothing.
 
 ## Integration handover for Codex
 
@@ -52,4 +62,4 @@ The check script uses the existing local TypeScript installation (or an already 
 5. Wire models to the existing React tool shell, validated interactive registry and approved UI components when their dependencies are ready. Keep one implementation for public/guest, signed-in, teaching and AI entry points. Integrate with graphing, audio, flashcards, planner and evidence only through existing interfaces.
 6. Add accessibility, responsive/mobile tests, interaction and boundary checks, correct public routes/metadata and LC/JC applicability according to the master specification and actual repository. Update the real roadmap tracker with verified evidence only. Keep production untouched.
 
-This contribution accelerates independent work; it does not replace the parity-first roadmap or authorise any production release.
+This contribution accelerates independent work; it does not replace the parity-first roadmap or authorise any production release. The second batch follows dependency-independent work from Phase 06 and Phase 10; it must not be used to bypass incomplete Phase 03–05 parity and design foundations.
