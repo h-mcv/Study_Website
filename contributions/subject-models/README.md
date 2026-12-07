@@ -1,0 +1,55 @@
+# Independent StudyLC subject-model contributions
+
+This branch is a **non-shipping contribution** against the published master specification, made while the actual React development branch was local and unavailable on GitHub. It deliberately adds only this directory. It does not modify production, Supabase, authentication, deployment, legacy index.html, account data, or any of Codex's in-progress files.
+
+## Contents and requirement traceability
+
+| Source | Master requirements | Implemented calculation / practice foundation |
+| --- | --- | --- |
+| probability.ts | EDU-O 58, UI-43 | Binomial PMF, inclusive range and cumulative probability (use a range starting at zero), mean, variance, SD; normal density and interval/tail probabilities. |
+| chemistry.ts | EDU-O 59 | Neutral formula parsing, element conservation, exact BigInt rational RREF, unique positive smallest-integer coefficients, original equation plus element counts. |
+| physics.ts | EDU-P 62, 63 | Ideal series and parallel resistor networks, single master switch, component currents, voltages and power; thin-lens image position, magnification and orientation. |
+| economics.ts | EDU-P 65 | Interior equilibrium of linear supply and demand, per-unit tax/subsidy, consumer/producer surplus, government revenue, point elasticities. |
+| music.ts | EDU-Q 69–72 | Seeded original interval, chord, major-key cadence and monophonic melody/rhythm exercises; pitch/rhythm feedback; tempo-to-frequency/time playback events. |
+| lab.ts | EDU-P 64 | Ideal Hooke's law, small-angle pendulum, wave properties, Newton cooling, bounded sample generation, least-squares line and residuals. |
+| accounting.ts | EDU-P 68 | Seeded basic/extended double-entry worksheets, balanced journal and trial balance, income statement and financial position, integer minor units. |
+| diagram.ts | EDU-R 74 | Structured label assessment with explicit acceptable answers and stable IDs, partial/missing feedback. |
+
+All are pure functions and types without external dependencies, persistence, browser APIs or AI calls. They are intended to be reused by existing calculators, lessons, public tools, flashcards and Sparky model registrations, not as a second competing application. Invalid or unsupported data throws explicit errors for presentation adapters to handle. Keep assessment answers out of the student-facing view until submission.
+
+## Important boundaries
+
+- No actual React pages, component registry entries, graph rendering, notation editor, audio synthesizer, evidence persistence, SEO pages or mobile UI are integrated yet. Do not mark an entire master requirement as implemented or verified.
+- Normal probabilities use a numerical complementary-error-function approximation, checked on reference examples. Extreme tails can underflow; tiny interval differences can lose precision. Binomial n is limited to 10,000. Display rounding belongs in the shared presentation layer.
+- Chemistry handles neutral, ordinary formulas with parentheses/brackets, optional phase suffixes, and unambiguous single-dimensional balances. It rejects charges, hydrates, leading coefficients and underdetermined reactions. It balances atoms, not chemical feasibility. Use a valid unique reaction and display unsupported inputs clearly.
+- Physics assumes ideal resistors and a single switch in the source loop. No arbitrary circuit topology, component tolerances, dynamic switching, real lamps or measured data. Lenses use the positive real-object distance convention; positive focal length is converging, negative diverging, positive image distance is real; null at the focal point represents image at infinity.
+- Economics is the linear interior model only; no nonpositive-price corners, price controls or general welfare allocation. Tax may be negative for a subsidy.
+- Music generates original note events, not recordings or copyrighted set-work content. Cadences use root-position major-key chords, not full SATB voice leading. Dictation assessment aligns onsets and independently scores rhythm and pitch; it is not a general notation parser. Use existing audio infrastructure for actual playback and stop/cleanup, with bounded duration/tempo and user-initiated playback.
+- Lab outputs are synthetic and must stay explicitly labelled simulated. Pendulum uses small-angle approximation at up to 10 degrees. No coursework measurement claims.
+- Accounting uses a simplified perpetual inventory sole-trader exercise, no VAT, depreciation, accruals or tax. Journal amounts are integer cents. Worksheet data is synthetic, not an official exam or scheme.
+- Diagram feedback matches explicit accepted labels only, not freehand drawings or semantic/AI marking. Bind expected IDs to the correct diagram version. Unknown or duplicate IDs are rejected.
+
+## Verification so far
+
+The actual JavaScript function bodies used to generate these typed source files were run against **379 assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, and 164 accounting/diagram (including 50 generated accounting worksheets). These are regression assertions, not 379 independently named test cases.
+
+The corresponding TypeScript check scripts are included. A separate static-type review addressed array narrowing while preserving runtime validation. The remote branch could not be cloned in this chat environment, and the final TypeScript files have **not** been run through the repository's compiler or full application tests. Run the included standalone checks after fetching the branch; use the existing project's TypeScript version. No claim is made of end-to-end verification or readiness to deploy.
+
+From the repository root:
+
+```sh
+sh contributions/subject-models/check.sh
+```
+
+The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the five check scripts, and deletes only that temporary directory. It installs nothing.
+
+## Integration handover for Codex
+
+1. Preserve all uncommitted changes on the actual `codex/studylc-next` branch. Finish the interrupted flashcard/offline milestone first; do not reset, rebase or overwrite.
+2. Fetch `origin/chatgpt/subject-models`. This branch is based on the older `docs/studylc-master-roadmap` commit, **not** the current local React branch. Bring across only `contributions/subject-models/` (review the diff first); do not merge older application files or restore unrelated paths.
+3. Run the standalone checks, resolve any TypeScript issues, inspect formulas and assumptions, and reconcile with the actual requirements matrix and existing model APIs. If an authoritative equivalent already exists, extend/reuse it, do not introduce duplicates.
+4. Move accepted models into the existing typed feature/service directories and adopt existing common validation and error conventions. Move their regression fixtures to the project's test runner and retain the reference cases.
+5. Wire models to the existing React tool shell, validated interactive registry and approved UI components when their dependencies are ready. Keep one implementation for public/guest, signed-in, teaching and AI entry points. Integrate with graphing, audio, flashcards, planner and evidence only through existing interfaces.
+6. Add accessibility, responsive/mobile tests, interaction and boundary checks, correct public routes/metadata and LC/JC applicability according to the master specification and actual repository. Update the real roadmap tracker with verified evidence only. Keep production untouched.
+
+This contribution accelerates independent work; it does not replace the parity-first roadmap or authorise any production release.
