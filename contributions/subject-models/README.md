@@ -19,6 +19,7 @@ This branch is a **non-shipping contribution** against the published master spec
 | focus-timer.ts | EDU-H 29, Phase 10 | Serializable focus/break timer with explicit start, pause, resume, cancel, configuration, completion, restoration and elapsed-time tracking. |
 | statistics.ts | UI-22, UI-29, Phase 06 | Missing-aware descriptive statistics, population/sample variance, interpolated quartiles, box plots, histogram bins, paired Pearson correlation. |
 | chart-data.ts | UI-19–21, UI-28, Phase 06 | Pie segments, gap-preserving line segments, signed and percentage-stacked bars, bounded CSV escaping and common formula-injection mitigation. |
+| math-notation.ts | UI-49, UI-E, mathematical input | Bounded LaTeX preflight, explicit mixed-text formula delimiters, source editing, 39 keyboard entries. |
 
 All are pure functions and types without external dependencies, persistence, browser APIs or AI calls. They are intended to be reused by existing calculators, lessons, public tools, flashcards and Sparky model registrations, not as a second competing application. Invalid or unsupported data throws explicit errors for presentation adapters to handle. Keep assessment answers out of the student-facing view until submission.
 
@@ -39,9 +40,11 @@ All are pure functions and types without external dependencies, persistence, bro
 - The focus timer is a pure state transition model, not an audio/notification/browser timer service. A trusted nondecreasing clock is injected. After a clock reversal the caller must handle the error, not silently rewrite history. No automatic break starts. Completed timer time is not mastery evidence. Persist transitions through the existing owner and avoid cross-tab duplicate session events using the actual activity/session ID.
 - Statistics use linear interpolation of ordered quantiles (type 7), Tukey fences, and complete-case Pearson correlation; nulls are missing, not zero. Sample variance is unavailable for fewer than two observations; constant series have no defined correlation. Histogram bins are left-inclusive, right-exclusive except the final upper boundary. Chart stack percentage denominators are separate for positive and negative values. CSV text may be prefixed with an apostrophe to mitigate common spreadsheet formula injection. CSV export still requires explicit user intent and existing privacy/permission checks.
 
+- Math notation checks are preliminary input restrictions and source handling, not a complete TeX grammar, semantic validator, sanitizer, or equation evaluator. Do not execute formula strings. Use the actual bounded renderer, dependency security review, and existing persistence owner. Mixed text recognizes explicit backslash-parenthesis, backslash-bracket and double-dollar delimiters, not single-dollar delimiters, to avoid currency ambiguity.
+
 ## Verification so far
 
-The actual JavaScript function bodies used to generate these typed source files were run against **686 assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, 164 accounting/diagram (including 50 generated accounting worksheets), 31 assessment, 113 exam timing, 100 focus timer, 31 statistics, and 32 chart/CSV. These are regression assertions, not 379 independently named test cases.
+The actual JavaScript function bodies used to generate these typed source files were run against **844 assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, 164 accounting/diagram (including 50 generated accounting worksheets), 31 assessment, 113 exam timing, 100 focus timer, 31 statistics, 32 chart/CSV, and 158 notation. These are regression assertions, not independently named test cases.
 
 The corresponding TypeScript check scripts are included. A separate static-type review addressed array narrowing while preserving runtime validation. For the second batch, the exact JavaScript algorithm bodies were likewise executed before TypeScript annotation; the full generated files still require compilation. The remote branch could not be cloned in this chat environment, and the final TypeScript files have **not** been run through the repository's compiler or full application tests. Run the included standalone checks after fetching the branch; use the existing project's TypeScript version. No claim is made of end-to-end verification or readiness to deploy.
 
@@ -51,7 +54,7 @@ From the repository root:
 sh contributions/subject-models/check.sh
 ```
 
-The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the ten check scripts, and deletes only that temporary directory. It installs nothing.
+The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the eleven check scripts, and deletes only that temporary directory. It installs nothing.
 
 ## Integration handover for Codex
 
