@@ -83,3 +83,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent planner focus timer
+
+- EDU-H.29 / ARCH-07.18: integrated the existing deterministic timer into the planner with configurable focus/break intervals, pause/resume, reset, optional subject/task association and minimal display. Uses monotonic elapsed time, stays mounted across views, records no account or mastery data. Reload/close resets the local session by design. Added both-brand clock-driven browser coverage; CI pending. Public timer route, durable scoped history and opt-in sound remain open.

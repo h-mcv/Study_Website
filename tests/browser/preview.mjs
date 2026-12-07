@@ -333,6 +333,38 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkFocusTimer(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.clock.install({time:new Date('2027-01-04T10:00:00Z')});
+    await page.goto(origin);
+    const planner=page.getByRole('region',{name:'Local study planner'});
+    await planner.getByRole('button',{name:'Open local planner'}).click();
+    const nav=planner.getByRole('navigation',{name:'Planner views'});
+    await nav.getByRole('button',{name:'Focus timer',exact:true}).click();
+    const timer=planner.getByRole('region',{name:'Focus session'});
+    await timer.getByLabel('Focus minutes').fill('1');
+    await timer.getByLabel('Break minutes').fill('1');
+    await timer.getByRole('button',{name:'Start focus'}).click();
+    await page.clock.fastForward(10000);
+    await timer.getByRole('button',{name:'Pause timer'}).click();
+    const remaining=await timer.getByRole('timer').textContent();
+    await page.clock.fastForward(20000);
+    assert.equal(await timer.getByRole('timer').textContent(),remaining);
+    await timer.getByRole('button',{name:'Resume timer'}).click();
+    await nav.getByRole('button',{name:'Overview',exact:true}).click();
+    await page.clock.fastForward(60000);
+    await nav.getByRole('button',{name:'Focus timer',exact:true}).click();
+    await timer.getByText('Focus interval complete.',{exact:true}).waitFor();
+    await timer.getByText(/Completed focus intervals: 1/).waitFor();
+    await timer.getByRole('button',{name:'Prepare break'}).click();
+    await timer.getByRole('button',{name:'Start break'}).click();
+    await page.clock.fastForward(60000);
+    await timer.getByText('Break interval complete.',{exact:true}).waitFor();
+    await timer.getByText(/Completed focus intervals: 1/).waitFor();
+  } finally { await page.close(); }
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -403,6 +435,7 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkFocusTimer(context, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
