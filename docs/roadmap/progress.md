@@ -14,23 +14,30 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Phase 00 baseline.** Static asset boundary, homepage metadata, guarded legacy storage/drafts and mobile swipe, local PWA scopes and cache updates. [Migration inventories and baselines](../migration/parity-baseline.md) retain the evidence. Hosted preview and installed-device verification carry to the parity gate.
 - **Phase 01 foundation.** Isolated React, strict TypeScript and Vite entry points for LC, JC, both mobile variants and hub. Three builds and local route smoke tests verified. Preview configuration and CI are available on the branch.
 - **Phase 02 local safety.** Typed compatibility readers, verified identity, cross-tab and offline/reconnect handling, CAS writes, guest import, structured draft and review inspection, and guarded private deck recovery from reviewed backups. Existing legacy sessions and IDs are preserved. Matrix checkpoint rows link earlier implementation and tests. The legacy app owns production writes.
-- **Phase 03 in progress.** LC and JC web and mobile previews accept a Settings backup and offer searchable text decks and flip-through study in memory. The matrix calculator shares the legacy maths module and runs at `/tools/matrix-calculator` in both branded previews. The hub chooser is included in browser verification.
+- **Phase 03 in progress.** LC and JC web and mobile previews open a single Settings backup for sectioned flashcards, card-type tests, saved question practice, weekly timetable and task planning. The matrix calculator uses the legacy maths module at `/tools/matrix-calculator` in both branded previews. The hub chooser is included in browser verification.
 
-## Checkpoint 2026-12-07
+## Earlier checkpoint 2026-12-07
 
 - Commit `04db7fc` recovered the interrupted owner-scoped Community and older shared-set inspection and export. Comparison treats same-ID prompt edits as conflicts and honours tombstoned title matches and incomplete destinations. Shared-copy recovery is read-only.
 - Guarded writes reject missing payloads with leftover sync metadata and reject device/cloud content mismatches even at the same revision. The isolated recovery view can compare and export a verified account's device copy with unmarked same-revision changes.
 - Exam-marking edits in `study-prep/routes.js`, `supabase/config.toml`, `exam-archive/`, `scripts/index-exam-questions.mjs`, `supabase/functions/exam-marking/` and migration `0025` predate this checkpoint and are separate.
 
+## Integrated study workspace checkpoint 2026-12-07
+
+- The flashcard player can flip and test a whole deck, section or subsection. It renders lists, timelines, info cards and saved drawings, uses legacy list scoring and lets students retry missed cards.
+- Saved study sessions reopen their original queue, current question, pending answer and retry queue. The workspace practises backed-up questions with local multiple-choice and timeline checks or manual comparison against the saved model answer. It keeps existing saved results and leaves account history and scheduling untouched.
+- The same backup exposes regular weekly timetable slots with overnight carry-over, a filterable task list, and today's study blocks from the existing study-plan logic. Opening or clearing a backup affects every view together. Boundaries between account, device and opened file are preserved.
+
 ### Verification
 
-- `npm run typecheck`, `npm run lint` and `git diff --check` passed. `SITE_VARIANT=lc npm run build`, `SITE_VARIANT=jc npm run build` and `SITE_VARIANT=hub npm run build` passed.
-- `npm test` passed 129/130 in the working tree. The existing catalogue failure is at `tests/study-prep.test.mjs:81`. The same command passed 130/130 in a disposable copy using `git show 16aaffa:study-prep/routes.js` for the one unrelated route file.
-- `npm run test:preview` and `npm run test:drafts` passed with `STUDY_CHROME_BIN` set to the installed Playwright Chromium headless shell (revision 1255). Coverage includes the new routes and backup flow, unmarked device recovery, account boundaries and cross-tab conflicts. The local macOS sandbox required an approved browser launch.
-- `STUDY_PGLITE_MODULE=/private/tmp/studylc-feature-db-check/node_modules/@electric-sql/pglite/dist/index.js node --test tests/integration/study-state-cas.test.mjs` passed. `node tests/browser/staging-auth.mjs` stopped before browser launch because isolated staging configuration is absent.
+- `node --test tests/preview-study-backup.test.mjs` passed 4/4, including parity with the desktop and mobile list scoring code. `npm run typecheck`, `npm run lint` and `git diff --check` passed.
+- `npm test` passed 133/134 in the working tree, with the pre-existing catalogue failure at `tests/study-prep.test.mjs:81`. It passed 134/134 in a disposable copy using `git show 24c478e:study-prep/routes.js` for the unrelated route file.
+- `SITE_VARIANT=lc npm run build`, `SITE_VARIANT=jc npm run build` and `SITE_VARIANT=hub npm run build` passed.
+- `npm run test:preview` and `npm run test:drafts` passed with `STUDY_CHROME_BIN` set to the installed Playwright Chromium headless shell (revision 1255). Browser coverage includes LC web and JC mobile workspace flows, both branded routes, hub, no external backup requests or storage writes, and existing account and recovery boundaries.
+- `STUDY_PGLITE_MODULE=/private/tmp/studylc-feature-db-check/node_modules/@electric-sql/pglite/dist/index.js node --test tests/integration/study-state-cas.test.mjs` passed. The earlier `node tests/browser/staging-auth.mjs` attempt stopped before launch because isolated staging configuration was absent.
 
 ## Blockers and next work
 
 - **Hosted P0.** The staging smoke check requires an isolated Supabase project, matching public configuration and two disposable accounts. Verify real SDK auth propagation, both directions of row isolation, deployed CAS/recovery rules and the deployed Community schema and policies before wiring private operations. Community has no checked-in schema. Hosted Vercel routing and an installed-device upgrade remain due before cutover.
 - **Deferred Phase 02.** Shared-copy writes need reviewed provenance and safe deletion semantics. Older shared sets omit stable card IDs. Linked history/media recovery, offline writes and full diagram interaction remain in their corresponding parity work. Existing viewers/downloads and the legacy player are available for those sources.
-- **Next independent P1.** Extend the React flashcard flow with sections and supported structured card reading, using the existing board renderer. Reuse the matrix route and preview coverage for the next self-contained public maths tool. Run the hosted checks when isolated resources are provisioned.
+- **Next independent P1.** Add a dated planner view using validated recurrence, skips, term boundaries and holidays. Continue independently with a backed-up exam calendar or the next self-contained public maths tool. Full adaptive question generation and AI marking, drawing input, specialised media, account-backed editing and sync remain in their parity work. Run the hosted checks when isolated resources are provisioned.

@@ -5,6 +5,7 @@ import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { ReviewCheckpointPanel, type ReviewActions } from './ReviewCheckpointPanel.tsx';
 import { readLegacyReviewResponse, type SavedReviewResponse } from './legacy-review-response.ts';
 import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
+import { SavedReviewPractice } from './SavedReviewPractice.tsx';
 
 type Props = {
   session: Pick<ReturnType<typeof createStudySession>, 'subscribe' | 'getSnapshot'>;
@@ -33,14 +34,24 @@ function ReadOnlyAnswer({ response }: { response: SavedReviewResponse }) {
   }
 }
 
-function ReviewCopy({ snapshot, reviewActions }: { snapshot: LegacyStudySnapshot; reviewActions: ReviewActions | undefined }) {
+export function SavedReviewCopy({ snapshot, reviewActions, practice = false }: {
+  snapshot: LegacyStudySnapshot; reviewActions?: ReviewActions | undefined; practice?: boolean;
+}) {
   const saved = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [continuePractice, setContinuePractice] = useState(false);
   if (saved.status === 'invalid') return <p role="status">Saved sessions need recovery.</p>;
   if (saved.status === 'missing' || saved.entries.length === 0) return <p>No saved study sessions.</p>;
 
   const selected = saved.entries.find(entry => entry.status === 'ready' && entry.id === selectedId);
   if (selected?.status === 'ready') {
+    if (practice && continuePractice) return (
+      <>
+        <button type="button" onClick={() => setContinuePractice(false)}>Back to saved position</button>
+        <h3>{selected.label}</h3>
+        <SavedReviewPractice key={selected.id} session={selected} />
+      </>
+    );
     const type = selected.current.type;
     const markable = type == null || type === 'short' || type === 'definition';
     const feedback = selected.raw.currentResult;
@@ -55,6 +66,7 @@ function ReviewCopy({ snapshot, reviewActions }: { snapshot: LegacyStudySnapshot
         {markable && feedback == null && selected.pendingAnswer.trim() && reviewActions && (
           <ReviewCheckpointPanel key={selected.id} sessionId={selected.id} actions={reviewActions} />
         )}
+        {practice && <button type="button" onClick={() => setContinuePractice(true)}>Practise saved questions</button>}
         <button type="button" onClick={() => setSelectedId(null)}>Back to saved sessions</button>
       </>
     );
@@ -107,7 +119,7 @@ function ReviewSources({ local, cloud, reviewActions }: {
           <button type="button" aria-pressed={source === 'account'} onClick={() => setChoice('account')}>Account copy</button>
         </fieldset>
       )}
-      <ReviewCopy key={source} snapshot={snapshot} reviewActions={source === 'account' ? reviewActions : undefined} />
+      <SavedReviewCopy key={source} snapshot={snapshot} reviewActions={source === 'account' ? reviewActions : undefined} />
     </>
   );
 }

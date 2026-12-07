@@ -7,20 +7,21 @@ type SavedSession = {
   label: string;
   raw: Readonly<Record<string, unknown>>;
 };
+export type ReadySavedReview = SavedSession & {
+  status: 'ready';
+  reviewSessionId: string;
+  queue: Question[];
+  retryQueue: Question[];
+  index: number;
+  current: Question;
+  pendingAnswer: string;
+};
 type RecoveryReason = 'invalid-session' | 'duplicate-session' | 'missing-deck'
   | 'unavailable-question' | 'invalid-position' | 'unlinked-answer';
 type SessionEntry =
   | { status: 'recovery-needed'; reason: RecoveryReason; raw: unknown; label?: string }
   | (SavedSession & { status: 'awaiting-questions' })
-  | (SavedSession & {
-    status: 'ready';
-    reviewSessionId: string;
-    queue: Question[];
-    retryQueue: Question[];
-    index: number;
-    current: Question;
-    pendingAnswer: string;
-  });
+  | ReadySavedReview;
 
 type SessionRead =
   | { status: 'missing' }

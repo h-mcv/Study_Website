@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlashcardStudy } from './features/flashcards/FlashcardStudy';
+import { StudyBackup } from './features/StudyBackup';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { site, studySites, variant, type Surface } from './site';
 
@@ -47,7 +47,7 @@ export function App({ surface, matrix }: { surface: Surface; matrix: boolean }) 
                 <a href={site.origin + livePath}>Open {site.brand}{mobile ? ' Mobile' : ''}</a>
               )}
             </div>
-            {!hub && <FlashcardStudy />}
+            {!hub && <StudyBackup />}
           </>
         )}
       </main>

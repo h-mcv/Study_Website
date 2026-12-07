@@ -27,4 +27,4 @@ SITE_VARIANT=lc npm run build:preview
 SITE_VARIANT=lc npm run preview
 ```
 
-The Vite commands bind to loopback by default. Replace `lc` with `jc` or `hub` to validate the other variants. Use the same variant when building and serving a preview. LC and JC serve backup-based text flashcard study at `/` and `/mobile/`, and the matrix calculator at `/tools/matrix-calculator`. The hub emits its chooser at `/`. Use the legacy app's Settings export with a synthetic deck to try the flashcard flow. Private data adapters run in isolated test fixtures. See [ADR 0002](adr/0002-isolated-vite-preview.md).
+The Vite commands bind to loopback by default. Replace `lc` with `jc` or `hub` to validate the other variants. Use the same variant when building and serving a preview. LC and JC serve the backup workspace at `/` and `/mobile/`, and the matrix calculator at `/tools/matrix-calculator`. The hub emits its chooser at `/`. Open a synthetic Settings export to try flashcards, saved question practice, weekly timetable and tasks. Preview practice is held in memory. Private account adapters run in isolated test fixtures. See [ADR 0002](adr/0002-isolated-vite-preview.md).

@@ -1,0 +1,38 @@
+import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
+import { type StudyCard } from './backup-decks.ts';
+
+export function StudyCardAnswer({ card }: { card: StudyCard }) {
+  const answer = card.answer;
+  switch (answer.kind) {
+    case 'list': {
+      const List = answer.ordered ? 'ol' : 'ul';
+      return <List>{answer.items.map((item, index) => <li key={index}>{item}</li>)}</List>;
+    }
+    case 'timeline': return (
+      <ol>{answer.events.map((event, index) => (
+        <li key={index}>{event.when && <><strong>{event.when}</strong> · </>}{event.label}</li>
+      ))}</ol>
+    );
+    case 'info': return answer.sections.map((section, index) => (
+      <div key={index}>
+        {section.heading && <h4>{section.heading}</h4>}
+        {section.points.length > 0 && <ul>{section.points.map((point, position) => (
+          <li key={position}>{point.text}{point.subs.length > 0 && <ul>{point.subs.map((sub, i) => <li key={i}>{sub}</li>)}</ul>}</li>
+        ))}</ul>}
+      </div>
+    ));
+    case 'graph': return (
+      <>
+        <LegacyBoardPreview board={answer.board} />
+        {answer.notes && <p className="card-text">{answer.notes}</p>}
+      </>
+    );
+    case 'fallback': return (
+      <>
+        <p className="card-text">{card.back}</p>
+        <p>Use the original player for the full card format.</p>
+      </>
+    );
+    case 'term': return <p className="card-text">{card.back}</p>;
+  }
+}

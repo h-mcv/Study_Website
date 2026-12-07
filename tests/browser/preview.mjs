@@ -11,7 +11,7 @@ let browser;
 const flashcardBackup = await fs.readFile(new URL('../fixtures/legacy-flashcard-state.json', import.meta.url));
 
 async function checkFlashcards(page) {
-  const file = page.getByLabel('Open flashcard backup');
+  const file = page.getByLabel('Open study backup');
   await file.setInputFiles({ name: 'study-backup.json', mimeType: 'application/json', buffer: flashcardBackup });
   const deck = page.getByRole('button', { name: /Fixture Arithmetic/ });
   await deck.waitFor();
@@ -33,6 +33,109 @@ async function checkFlashcards(page) {
   await file.setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{') });
   await page.getByText(/could not be read as a StudyLC/).waitFor();
   assert.equal(await deck.count(), 0);
+}
+
+async function checkStudyWorkspace(page) {
+  const backup = JSON.parse(flashcardBackup.toString());
+  const deckId = 'structured-deck';
+  const cards = [
+    { id: 'list', type: 'list', secId: 'methods', subId: 'recall', front: 'List the materials',
+      data: { items: ['Copper', 'Water'], ordered: false } },
+    { id: 'timeline', type: 'timeline', secId: 'methods', subId: 'recall', front: 'Order the trials',
+      data: { events: [{ when: 'Day one', label: 'Measure' }, { when: 'Day two', label: 'Record' }] } },
+    { id: 'info', type: 'info', secId: 'methods', front: 'Review notes',
+      data: { sections: [{ heading: 'Measurements', points: [{ text: 'Keep units', subs: ['Use grams'] }] }] } },
+    { id: 'graph', type: 'graph', secId: 'diagram', front: 'Draw the axes',
+      data: { board: { shapes: [
+        { t: 'line', x1: 20, y1: 100, x2: 90, y2: 100, sw: 6 },
+        { t: 'image', src: 'https://untrusted.example.test/pixel.png', x: 10, y: 10, w: 20, h: 20 }
+      ] }, notes: 'Label both axes' } }
+  ];
+  const ref = [{ deckId, cardId: 'list' }];
+  backup.flashcardDecks.push({
+    id: deckId, topic: 'Practical skills', keepOrder: true, cards,
+    sections: [{ id: 'methods', name: 'Methods', subs: [{ id: 'recall', name: 'Recall' }] }, { id: 'diagram', name: 'Drawing' }],
+    aiQuiz: { questions: [
+      { id: 'prior', type: 'mcq', question: 'Choose the metal', answer: 'Copper', choices: ['Water', 'Copper'], sourceRefs: ref },
+      { id: 'pending', type: 'short', question: 'Name a material', answer: 'Copper or water', sourceRefs: ref }
+    ] }
+  });
+  backup.flashcardLearning = { savedSessions: [{
+    id: 'session', scopeLabel: 'Lab review', status: 'paused', scopeDeckIds: [deckId],
+    queueIds: ['prior', 'pending'], retryQueueIds: ['prior'], index: 1, pendingAnswer: 'Copper'
+  }] };
+  backup.events = [
+    { id: 'overnight', name: 'Sleep', type: 'sleep', slots: [{ days: [6], start: '22:30', end: '07:00' }] },
+    { id: 'study', name: 'Study hall', type: 'study', studyKind: 'supervised', slots: [{ days: [0], start: '17:00', end: '18:00' }] },
+    { id: 'once', name: 'One-off class', type: 'class', date: '2026-12-07', slots: [{ days: [0], start: '12:00', end: '13:00' }] }
+  ];
+  backup.tasks = [
+    { id: 'task', title: 'Finish the problem set', type: 'homework', minutes: 25, due: '2000-12-01', subjectId: 'fixture-maths' },
+    { id: 'done', title: 'Read the chapter', type: 'homework', done: true }
+  ];
+  const bytes = Buffer.from(JSON.stringify(backup));
+  await page.getByLabel('Open study backup').setInputFiles({ name: 'workspace.json', mimeType: 'application/json', buffer: bytes });
+  await page.getByRole('button', { name: 'Practical skills' }).click();
+  const section = page.getByLabel('Study section');
+  await section.selectOption({ label: 'Methods' });
+  await page.getByText('Card 1 of 3', { exact: false }).waitFor();
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await page.getByRole('button', { name: 'Next card' }).click();
+  await page.getByRole('button', { name: 'Show answer' }).click();
+  await page.getByText('Use grams').waitFor();
+  await section.selectOption({ label: 'Drawing' });
+  await page.getByRole('button', { name: 'Show answer' }).click();
+  const drawing = page.getByRole('img', { name: 'Saved drawing' });
+  assert.ok(await drawing.evaluate(canvas => canvas.getContext('2d').getImageData(30, 100, 1, 1).data[3] > 0));
+  await page.getByText('Label both axes').waitFor();
+
+  await section.selectOption({ label: 'Methods › Recall' });
+  await page.getByRole('button', { name: 'Start card-type test' }).click();
+  await page.getByLabel('Item 1').fill('water');
+  await page.getByLabel('Item 2').fill('Coppr');
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await page.getByText('100% correct', { exact: true }).filter({ visible: true }).waitFor();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await page.getByText('0% correct', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'See results' }).click();
+  await page.getByRole('button', { name: 'Retry missed cards' }).click();
+  await page.getByRole('button', { name: 'Move Measure up' }).click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await page.getByText('100% correct', { exact: true }).filter({ visible: true }).waitFor();
+
+  const sections = page.getByRole('navigation', { name: 'Backup sections' });
+  await sections.getByRole('button', { name: 'Saved study sessions' }).click();
+  await page.getByRole('button', { name: 'Open Lab review' }).click();
+  assert.equal(await page.getByLabel('Saved answer').inputValue(), 'Copper');
+  await page.getByRole('button', { name: 'Practise saved questions' }).click();
+  await page.getByText('Question 2 of 2').waitFor();
+  assert.equal(await page.getByLabel('Your answer').inputValue(), 'Copper');
+  await page.getByRole('button', { name: 'Compare with model answer' }).click();
+  await page.getByRole('button', { name: 'Got it' }).click();
+  await page.getByRole('button', { name: 'Water', exact: true }).click();
+  await page.getByText('0% correct', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: 'Retry missed questions' }).click();
+  await page.getByRole('button', { name: 'Copper', exact: true }).click();
+  await page.getByText('100% correct', { exact: true }).filter({ visible: true }).waitFor();
+
+  await sections.getByRole('button', { name: 'Timetable', exact: true }).click();
+  await page.getByLabel('Timetable day').selectOption({ label: 'Monday' });
+  const monday = page.getByRole('region', { name: 'Monday', exact: true });
+  await monday.getByText('00:00–07:00').waitFor();
+  await monday.getByText('Supervised study', { exact: true }).waitFor();
+  assert.equal(await monday.getByText('One-off class').count(), 0);
+  await sections.getByRole('button', { name: 'Tasks and study plan' }).click();
+  await page.getByLabel('Time available today (minutes)').fill('15');
+  await page.getByRole('button', { name: 'Build study plan' }).click();
+  await page.getByText('Finish the problem set · 15 min', { exact: true }).waitFor();
+  await page.getByLabel('Show tasks').selectOption('done');
+  await page.getByText('Read the chapter', { exact: true }).waitFor();
+  await sections.getByRole('button', { name: 'Flashcards', exact: true }).click();
+  await page.getByText('100% correct', { exact: true }).filter({ visible: true }).waitFor();
+  await page.getByRole('button', { name: 'Clear backup' }).click();
+  assert.equal(await sections.count(), 0);
 }
 
 async function checkMatrix(page, site, origin) {
@@ -102,6 +205,7 @@ async function checkVariant(variant, site) {
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
+      if (variant === 'lc') await checkStudyWorkspace(page);
       await page.getByRole('link', { name: 'Mobile', exact: true }).click();
       assert.equal(new URL(page.url()).pathname, '/mobile/');
       assert.equal(await page.title(), `${site.brand} Mobile Preview`);
@@ -109,6 +213,7 @@ async function checkVariant(variant, site) {
       assert.equal(await page.getByRole('link', { name: 'Mobile', exact: true }).getAttribute('aria-current'), 'page');
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand} Mobile` }).getAttribute('href'), site.origin + '/mobile/');
       await checkFlashcards(page);
+      if (variant === 'jc') await checkStudyWorkspace(page);
       assert.equal((await page.reload()).status(), 200);
       await page.getByRole('heading', { name: `${site.brand} Mobile Preview`, exact: true }).waitFor();
       await page.goBack();
