@@ -83,3 +83,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent UI selection controls
+
+- UI-04–06: shared searchable inline multi-selector (grouped/disabled options, selection cap and removable chips), compact segments, vertical/RTL-aware tabs and paired range endpoints. Existing controls and theme owner retained. Playground examples and keyboard/touch browser assertions added. Verification pending CI; floating menus, unified dual-thumb track and remaining variants stay open. No account writes or global styling change.
