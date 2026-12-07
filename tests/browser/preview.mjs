@@ -333,6 +333,33 @@ async function checkAdditionalCalculators(page, site, origin) {
   await page.getByText(/Unrecognised element/).waitFor();
 }
 
+async function checkCalculus(page, site, origin) {
+  assert.equal((await page.goto(origin + '/tools/differentiation-calculator')).status(), 200);
+  assert.equal(await page.title(), `Differentiation calculator | ${site.brand} Preview`);
+  await page.getByRole('button', { name: 'Differentiate', exact: true }).click();
+  await page.getByText('6x − 2', { exact: true }).waitFor();
+  await page.getByLabel('Evaluate derivative and tangent at a point').check();
+  await page.getByRole('button', { name: 'Differentiate', exact: true }).click();
+  await page.getByText('Slope: 10', { exact: true }).waitFor();
+  await page.getByLabel('Polynomial in x').fill('sin(x)');
+  await page.getByRole('button', { name: 'Differentiate', exact: true }).click();
+  await page.getByText(/Use polynomial terms/).waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'Derivative', exact: true }).count(), 0);
+
+  await page.getByRole('link', { name: 'Integration calculator' }).click();
+  assert.equal(new URL(page.url()).pathname, '/tools/integration-calculator');
+  assert.equal(await page.title(), `Integration calculator | ${site.brand} Preview`);
+  await page.getByRole('button', { name: 'Integrate', exact: true }).click();
+  await page.getByText('x^3 − x^2 + 5x + C', { exact: true }).waitFor();
+  await page.getByLabel('Calculate a definite integral').check();
+  await page.getByRole('button', { name: 'Integrate', exact: true }).click();
+  await page.getByText('Signed integral: 14', { exact: true }).waitFor();
+  await page.getByLabel('Lower bound').fill('2');
+  await page.getByLabel('Upper bound').fill('0');
+  await page.getByRole('button', { name: 'Integrate', exact: true }).click();
+  await page.getByText('Signed integral: −14'.replace('−', '-'), { exact: true }).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -382,6 +409,8 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/chemical-equation-balancer')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/differentiation-calculator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/integration-calculator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -403,6 +432,7 @@ async function checkVariant(variant, site) {
       await checkMatrix(page, site, origin);
       await checkGraph(page, site, origin);
       await checkAdditionalCalculators(page, site, origin);
+      await checkCalculus(page, site, origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
