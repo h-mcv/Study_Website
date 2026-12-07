@@ -296,12 +296,14 @@ async function checkMatrixExtensions(page,site,origin){
  await page.getByLabel('Scalar',{exact:true}).fill('-2');
  await page.getByRole('button',{name:'Calculate',exact:true}).click();
  const scalar=page.getByRole('table',{name:'Scalar multiplication result'});
+ await scalar.waitFor();
  assert.deepEqual(await scalar.getByRole('cell').allTextContents(),['-2','-4','-6','-8']);
  await page.getByLabel('Operation',{exact:true}).selectOption('solve');
  await page.getByLabel('Matrix A',{exact:true}).fill('2 1\\n1 3'.replaceAll('\\n','\n'));
  await page.getByLabel('Matrix B',{exact:true}).fill('5\\n5'.replaceAll('\\n','\n'));
  await page.getByRole('button',{name:'Calculate',exact:true}).click();
  const solve=page.getByRole('table',{name:'Solve A × X = B result'});
+ await solve.waitFor();
  assert.deepEqual(await solve.getByRole('cell').allTextContents(),['2','1']);
  await page.getByLabel('Matrix A',{exact:true}).fill('1 2\\n2 4'.replaceAll('\\n','\n'));
  await page.getByRole('button',{name:'Calculate',exact:true}).click();
@@ -327,6 +329,7 @@ async function checkGraph(page, site, origin) {
   const coordinates=page.getByRole('table',{name:'Coordinate at x = -1'});
   assert.deepEqual(await coordinates.getByRole('cell').allTextContents(),['6','undefined']);
   await page.getByRole('button',{name:'Zoom in'}).click();
+  await page.getByRole('table',{name:'Sample values'}).getByRole('cell',{name:'-2.5',exact:true}).first().waitFor();
   assert.equal(await page.getByLabel('Minimum x').inputValue(),'-2.5');
   await page.getByRole('button',{name:'Reset axes'}).click();
   await page.getByLabel('Minimum x').fill('6');

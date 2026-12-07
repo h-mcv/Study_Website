@@ -11,12 +11,12 @@ const norm=(rows:number[][])=>Math.max(...rows.map(row=>row.reduce((sum,value)=>
 
 export function calculateMatrix(source:string,second:string,scalar:string,operation:MatrixOperation){
  if(!Object.hasOwn(matrixOperations,operation))throw new Error('Choose a supported operation.');
- const a=parseMatrix(source);
+ const a:number[][]=parseMatrix(source);
  if(operation==='scalar'){
   if(!scalar.trim()||!Number.isFinite(Number(scalar)))throw new Error('Enter a finite scalar.');
   return finite(a.map(row=>row.map(value=>value*Number(scalar))));
  }
- const b=needsSecondMatrix(operation)?parseMatrix(second):null;
+ const b:number[][]|null=needsSecondMatrix(operation)?parseMatrix(second):null;
  if(operation==='solve'){
   if(a.length!==a[0]!.length||!b||b.length!==a.length)throw new Error('Use a square coefficient matrix A and the same number of rows in B.');
   // Reuse the established pivoting and multiplication engine. This small
