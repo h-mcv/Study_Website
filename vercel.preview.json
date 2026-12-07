@@ -48,6 +48,10 @@
     {
       "source": "/tools/bibliography-generator",
       "destination": "/tools/bibliography-generator.html"
+    },
+    {
+      "source": "/tools/printable-study-timetable",
+      "destination": "/tools/printable-study-timetable.html"
     }
   ],
   "headers": [

@@ -138,3 +138,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 
 - Source commit `18d69ef` passed the complete [GitHub workflow 47870274270](https://github.com/h-mcv/Study_Website/actions/runs/47870274270): Node regressions, all legacy build variants, TypeScript, lint, subject models, all React preview builds, Chromium feature checks, draft safety, design-system interactions and attached preview artifacts. Earlier checks identified stricter imported-model typing, matrix result typing and a graph zoom bounds bug; all corrected without dropping coverage. The zoom regression now validates a plotted object containing function metadata as well as four numeric axes.
 - Move this verified source checkpoint into combined draft PR #71. No production changes. Remaining graph analysis, symbolic mathematics, exact matrix arithmetic, chart variants, public parity and persistence remain open. Next dependency-ready work: printable timetable and exam-period editing using the existing planner calendar, then additional shared component variants.
+
+## Printable timetable preview
+
+- EDU-H.28: added guest tool and planner view, using existing calendar/free-time engine with explicit subject targets, priorities, study windows, fixed activities, breaks and printable coverage. No automatic account transfer, persistence or account writes. Print target scoped to the selected timetable. Node and both-brand browser cases added; CI pending. Registered import consent and full parity remain open.

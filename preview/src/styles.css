@@ -162,3 +162,13 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .focus-timer-value{font-size:clamp(36px,8vw,64px);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;}
 .focus-timer-clock progress{width:100%;}
 .focus-timer-clock p{margin:0;}
+
+@media print {
+  body:has([data-print-active]) *:not([data-print-active]):not([data-print-active] *):not(:has([data-print-active])) { display: none !important; }
+  body:has([data-print-active]), body:has([data-print-active]) :has([data-print-active]), [data-print-active], [data-print-active] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  body:has([data-print-active]) :has([data-print-active]) { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; }
+  [data-print-active] .timetable-days { display: block; }
+  [data-print-active] .timetable-days section { break-inside: avoid; border: 1px solid #999; margin-block: 8pt; }
+  [data-print-active] .sl-table-scroll { overflow: visible; }
+  [data-print-active] { font-size: 11pt; }
+}

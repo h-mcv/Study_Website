@@ -221,7 +221,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-H.25 | [Guided study sessions](master-spec.md#L4147) | 10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.26 | [Intelligent study planner improvements](master-spec.md#L4164) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.27 | [Study catch-up planner](master-spec.md#L4183) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-H.28 | [Printable study timetable generator](master-spec.md#L4204) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.28 | [Printable study timetable generator](master-spec.md#L4204) | 10, 12 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Public-route preview and planner view using existing dated availability, weekly targets, priorities, fixed activities, breaks, target coverage and print. CI pending. Consent-based account transfer and full parity open |
 | EDU-H.29 | [Focus timer and distraction-reduced study mode](master-spec.md#L4220) | 10, 12 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Workspace-local focus/break timer with existing timer model, pause/resume and task/subject association. Clock-driven browser tests added, CI pending. Public route and durable history/sound remain open |
 | EDU-I.30 | [Automatic examination mistake tracker](master-spec.md#L4240) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-I.31 | [Study effectiveness insights](master-spec.md#L4299) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |

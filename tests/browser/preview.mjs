@@ -547,6 +547,24 @@ async function checkReferencing(page,site,origin){
   await bibliography.getByText('No references added yet.').waitFor();
 }
 
+async function checkPrintableTimetable(page,site,origin){
+ await page.goto(origin+'/tools/printable-study-timetable');
+ assert.equal(await page.title(),`Printable study timetable | ${site.brand} Preview`);
+ await page.getByLabel('Week starting Monday',{exact:true}).fill('2027-03-29');
+ await page.getByLabel('Weekly subject targets',{exact:true}).fill('Maths | 60 | 5');
+ await page.getByRole('button',{name:'Build timetable'}).click();
+ const coverage=page.getByRole('table',{name:'Weekly target coverage (minutes)'});
+ await coverage.waitFor();
+ assert.deepEqual(await coverage.getByRole('cell').allTextContents(),['60','60','0']);
+ await page.evaluate(()=>{window.print=()=>{window.__printed=Boolean(document.querySelector('[data-print-active]'));};});
+ await page.getByRole('button',{name:'Print timetable'}).click();
+ assert.equal(await page.evaluate(()=>window.__printed),true);
+ assert.equal(await page.locator('[data-print-active]').count(),0);
+ await page.getByLabel('Week starting Monday',{exact:true}).fill('2027-03-30');
+ await page.getByRole('button',{name:'Build timetable'}).click();
+ await page.getByRole('alert').getByText(/Choose a Monday/).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -603,6 +621,7 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/irish-verb-conjugator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/spanish-verb-conjugator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/bibliography-generator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/printable-study-timetable')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -631,6 +650,7 @@ async function checkVariant(variant, site) {
       await checkExamPractice(context, site, origin);
       await checkConjugation(page, site, origin);
       await checkReferencing(page, site, origin);
+      await checkPrintableTimetable(page,site,origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

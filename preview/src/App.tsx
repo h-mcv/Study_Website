@@ -10,6 +10,7 @@ import { ExamCountdown } from './features/tools/ExamCountdown';
 import { ExamTimeAllocation } from './features/tools/ExamTimeAllocation';
 import { IrishVerbConjugator, SpanishVerbConjugator } from './features/tools/ConjugationCalculator';
 import { ReferencingGenerator } from './features/tools/ReferencingGenerator';
+import { PrintableTimetableTool } from './features/planner/PrintableTimetable';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { designPreview, publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import { previewTools, type PreviewTool } from './tools';
@@ -28,7 +29,8 @@ const calculators = {
   'exam-time-allocation': ExamTimeAllocation,
   'irish-verb-conjugator': IrishVerbConjugator,
   'spanish-verb-conjugator': SpanishVerbConjugator,
-  'bibliography-generator': ReferencingGenerator
+  'bibliography-generator': ReferencingGenerator,
+  'printable-study-timetable': PrintableTimetableTool
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool }: { surface: Surface; tool: PreviewTool | null }) {
