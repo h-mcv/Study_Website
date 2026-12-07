@@ -148,3 +148,27 @@ test('deadline cushion excludes calendar events and exam sittings and counts out
   assert.deepEqual(freeIntervals(data, '2027-01-04'), [[420, 480], [540, 600], [660, 780], [840, 1380]]);
   assert.deepEqual([...taskCushions(data, '2027-01-04')], [['a', 75], ['b', 675]]);
 });
+
+test('exam period edits preserve unknown fields and sitting IDs, reject invalid ranges and overlapping sittings',()=>{
+ const snapshot={settings:{},subjects:[{id:'m',name:'Maths'}],exams:[{id:'p',name:'Mocks',start:'2027-01-04',end:'2027-01-08',extra:{keep:true},sittings:[{id:'s',subjectId:'m',subjectName:'Maths',date:'2027-01-05',time:'09:00',end:'10:00',notes:'Keep',future:true}]}]};
+ const edit={kind:'save-exam-period',id:'p',title:'Winter mocks',start:'2027-01-04',end:'2027-01-09'};
+ const renamed=applyPlannerCommand(snapshot,edit).snapshot;
+ assert.equal(renamed.exams[0].name,'Winter mocks');
+ assert.deepEqual(renamed.exams[0].extra,{keep:true});
+ assert.deepEqual(renamed.exams[0].sittings,snapshot.exams[0].sittings);
+ assert.match(applyPlannerCommand(snapshot,{...edit,start:'2027-01-06'}).error,/include every/);
+ assert.match(applyPlannerCommand({...snapshot,events:[{id:'link',examPeriodId:'p'}]},edit).error,/linked timetable/);
+ const sitting={kind:'save-exam',title:'Winter mocks',periodId:'p',sittingId:'s',subjectId:'m',date:'2027-01-05',start:'09:00',end:'10:00',notes:'Updated'};
+ const changed=applyPlannerCommand(renamed,sitting).snapshot;
+ assert.equal(changed.exams[0].sittings[0].id,'s');
+ assert.equal(changed.exams[0].sittings[0].future,true);
+ assert.equal(changed.exams[0].sittings[0].notes,'Updated');
+ assert.equal(snapshot.exams[0].sittings[0].notes,'Keep');
+ assert.match(applyPlannerCommand(changed,{...sitting,sittingId:undefined}).error,/another exam/);
+ assert.match(applyPlannerCommand(changed,{...sitting,date:'2027-01-10'}).error,/within the exam period/);
+ assert.match(applyPlannerCommand(changed,{...sitting,sittingId:'missing'}).error,/unavailable/);
+ const added=applyPlannerCommand(changed,{...sitting,sittingId:undefined,date:'2027-01-06'}).snapshot;
+ assert.equal(added.exams.length,1);assert.equal(added.exams[0].sittings.length,2);
+ const period=applyPlannerCommand(snapshot,{kind:'save-exam-period',title:'Summer',start:'2027-06-01',end:'2027-06-10'}).snapshot;
+ assert.equal(period.exams.length,2);assert.deepEqual(period.exams[1].sittings,[]);
+});

@@ -142,3 +142,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Printable timetable preview
 
 - EDU-H.28: added guest tool and planner view, using existing calendar/free-time engine with explicit subject targets, priorities, study windows, fixed activities, breaks and printable coverage. No automatic account transfer, persistence or account writes. Print target scoped to the selected timetable. Node and both-brand browser cases added; CI pending. Registered import consent and full parity remain open.
+
+## Local exam period editing
+
+- ARCH-07.18.04: added local period create/rename/date editing and stable-ID sitting editing/addition within existing periods. Preserves unknown fields, rejects missing/duplicate IDs, date ranges excluding existing sittings, linked-event range changes and overlapping times. New commands deliberately rejected by the account repository pending hosted compatibility checks. Existing standalone exam saves unchanged. Node and local browser cases added; CI pending. No deletion, automatic linked-event migration or production changes.

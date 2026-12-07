@@ -216,6 +216,25 @@ async function checkLocalPlanner(page, origin) {
   const download = page.waitForEvent('download');
   await panel.getByRole('button', { name: 'Download exam calendar' }).click();
   assert.match(await fs.readFile(await (await download).path(), 'utf8'), /DTSTART:20270603T083000Z/);
+  await panel.getByRole('button',{name:'Edit exam period Mock exam',exact:true}).click();
+  await panel.getByLabel('Period name',{exact:true}).fill('June mocks');
+  await panel.getByLabel('Period end',{exact:true}).fill('2027-06-10');
+  await panel.getByRole('button',{name:'Save exam period',exact:true}).click();
+  await panel.getByText('Mathematics · June mocks',{exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Edit sitting Mathematics · June mocks',exact:true}).click();
+  await panel.getByLabel('Exam date',{exact:true}).fill('2027-06-04');
+  await panel.getByRole('button',{name:'Save exam sitting',exact:true}).click();
+  await panel.getByRole('button',{name:'Add sitting to June mocks',exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Add sitting to June mocks',exact:true}).click();
+  await panel.getByRole('combobox',{name:/^Subject/}).selectOption({label:'Mathematics'});
+  await panel.getByLabel('Exam date',{exact:true}).fill('2027-06-07');
+  await panel.getByRole('button',{name:'Save exam sitting',exact:true}).click();
+  await panel.getByText(/2 sittings/).waitFor();
+  await nav.getByRole('button',{name:'Printable timetable',exact:true}).click();
+  await panel.getByLabel('Week starting Monday',{exact:true}).fill('2027-06-07');
+  await panel.getByRole('button',{name:'Build timetable',exact:true}).click();
+  await panel.getByRole('table',{name:'Weekly target coverage (minutes)'}).waitFor();
+
 
   const peer = await page.context().newPage();
   try {

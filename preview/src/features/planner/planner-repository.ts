@@ -65,6 +65,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
     },
     async commit(expected, command) {
       if (!writer) return { status: 'read-only' };
+      if (command.kind === 'save-exam-period' || (command.kind === 'save-exam' && (command.periodId || command.sittingId))) return { status: 'rejected', message: 'Exam-period editing is local-only until account compatibility is verified.' };
       const state = session.getSnapshot();
       if (state.status !== 'account' || state.cloud.status !== 'ready') return { status: 'unavailable' };
       const result = await writer.commit(expected, snapshot => {

@@ -18,7 +18,8 @@ export type PlannerCommand =
   | { kind: 'save-task'; id?: string; title: string; category: 'homework' | 'project'; subjectId: string;
       due: string; minutes: number; notes: string; online: boolean }
   | { kind: 'complete-task'; id: string; done: boolean }
-  | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string };
+  | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string; periodId?: string; sittingId?: string }
+  | { kind: 'save-exam-period'; id?: string; title: string; start: string; end: string };
 
 type Result = { snapshot: LegacyStudySnapshot } | { error: string };
 type Row = Readonly<Record<string, unknown>>;
@@ -152,6 +153,25 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       if (!old || typeof command.done !== 'boolean') return { error: 'This task is unavailable.' };
       return { snapshot: { ...snapshot, tasks: upsert(tasks, old, { ...old, done: command.done }) } };
     }
+    case 'save-exam-period': {
+      const exams = rowsOf(snapshot.exams);
+      const old = command.id ? findUnique(exams, command.id) : null;
+      if (!validTitle(command.title) || !validRange(command.start, command.end) || (command.id && !old)) {
+        return { error: 'Enter an exam period name and valid date range.' };
+      }
+      if (old && old.sittings !== undefined && !Array.isArray(old.sittings)) return { error: 'This exam period needs recovery before editing.' };
+      const sittings = rowsOf(old?.sittings);
+      if (sittings.some(sitting => !isRecord(sitting) || !readDate(sitting.date)
+        || String(sitting.date) < command.start || String(sitting.date) > command.end)) {
+        return { error: 'The period must include every existing exam sitting.' };
+      }
+      if (old && (old.start !== command.start || old.end !== command.end)
+        && rowsOf(snapshot.events).some(event => isRecord(event) && event.examPeriodId === old.id)) {
+        return { error: 'This period has linked timetable events. Change its dates in the original planner after reviewing those events.' };
+      }
+      const item = { ...old, id: command.id ?? newId(), name: command.title.trim(), start: command.start, end: command.end, sittings };
+      return { snapshot: { ...snapshot, exams: upsert(exams, old, item) } };
+    }
     case 'save-exam': {
       const start = readTime(command.start);
       const end = readTime(command.end);
@@ -161,18 +181,29 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
         return { error: 'Select a subject and enter a valid exam date and time.' };
       }
       const exams = rowsOf(snapshot.exams);
+      const period = command.periodId ? findUnique(exams, command.periodId) : null;
+      if ((command.periodId && !period) || (command.sittingId && !period)) return { error: 'This exam period is unavailable.' };
+      if (period && (!readDate(period.start) || !readDate(period.end) || command.date < String(period.start) || command.date > String(period.end))) {
+        return { error: 'Choose a sitting date within the exam period.' };
+      }
+      if (period && period.sittings !== undefined && !Array.isArray(period.sittings)) return { error: 'This exam period needs recovery before editing.' };
+      const oldSittings = rowsOf(period?.sittings);
+      const oldSitting = command.sittingId ? findUnique(oldSittings, command.sittingId) : null;
+      if (command.sittingId && !oldSitting) return { error: 'This exam sitting is unavailable.' };
       const data = readPlannerData(snapshot);
       const clash = calendarSegments(data, command.date).find(row => overlap(row, { start, end }));
       if (clash) return { error: 'This exam overlaps with ' + clash.title + '.' };
-      if (data.exams.some(exam => exam.sittings.some(sitting => sitting.date === command.date
-        && sitting.start !== null && sitting.end !== null && overlap({ start, end }, { start: sitting.start, end: sitting.end })))) {
+      if (data.exams.some(exam => exam.sittings.some(sitting => !(oldSitting && exam.id === command.periodId && sitting.id === command.sittingId)
+        && sitting.date === command.date && sitting.start !== null && sitting.end !== null
+        && overlap({ start, end }, { start: sitting.start, end: sitting.end })))) {
         return { error: 'This time overlaps with another exam.' };
       }
-      return { snapshot: { ...snapshot, exams: [...exams, {
-        id: newId(), name: command.title.trim(), start: command.date, end: command.date,
-        sittings: [{ id: newId(), subjectId: command.subjectId, subjectName: subject.name, date: command.date,
-          time: command.start, end: command.end, notes: command.notes }]
-      }] } };
+      const sitting = { ...oldSitting, id: command.sittingId ?? newId(), subjectId: command.subjectId, subjectName: subject.name,
+        date: command.date, time: command.start, end: command.end, notes: command.notes };
+      const item = period ? { ...period, sittings: upsert(oldSittings, oldSitting, sitting) } : {
+        id: newId(), name: command.title.trim(), start: command.date, end: command.date, sittings: [sitting]
+      };
+      return { snapshot: { ...snapshot, exams: upsert(exams, period, item) } };
     }
   }
 }

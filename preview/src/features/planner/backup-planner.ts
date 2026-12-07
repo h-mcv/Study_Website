@@ -56,6 +56,7 @@ function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod
       const end = readTime(sitting.end) ?? (start === null ? null : Math.min(start + 120, 1440));
       return [{
         id: string(sitting.id) || JSON.stringify([exam.id, index]), date,
+        subjectId: string(sitting.subjectId), editable: Boolean(string(sitting.id).trim()) && array(exam.sittings).filter(row => isRecord(row) && row.id === sitting.id).length === 1,
         start: start === 1440 ? null : start, end: start !== null && end !== null && end > start ? end : null,
         subject: string(sitting.subjectName) || subjects.get(string(sitting.subjectId)) || 'Subject', notes: string(sitting.notes)
       }];

@@ -15,7 +15,7 @@ export type PlannerTask = {
   done: boolean; type: 'homework' | 'project' | 'test' | 'other'; kind: string; notes: string; online: boolean;
 };
 export type Holiday = { id: string; name: string; start: string; end: string; kind: 'holiday' | 'dayoff' };
-export type Sitting = { id: string; subject: string; date: string; start: number | null; end: number | null; notes: string };
+export type Sitting = { id: string; subjectId?: string; editable?: boolean; subject: string; date: string; start: number | null; end: number | null; notes: string };
 export type ExamPeriod = { id: string; name: string; start: string | null; end: string | null; sittings: Sitting[] };
 export type PlannerData = {
   events: PlannerEvent[]; tasks: PlannerTask[]; holidays: Holiday[]; exams: ExamPeriod[];
