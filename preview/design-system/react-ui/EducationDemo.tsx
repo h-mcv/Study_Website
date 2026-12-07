@@ -36,7 +36,7 @@ export function EducationDemo({id}:{id:string}){
  case '39':return <TriangleExplorer value={triangle} onChange={setTriangle}/>;
  case '40':return <Stack><Segmented label="Physics model" options={[{id:'motion',label:'Projectile'},{id:'lens',label:'Thin lens'}]} value={physicsModel} onChange={setPhysicsModel}/>{physicsModel==='lens'?<LensExplorer value={lens} onChange={setLens}/>:<ProjectileExplorer value={projectile} onChange={setProjectile}/>}</Stack>;
  case '41':return <Stack><Segmented label="Electronics model" options={[{id:'circuit',label:'Resistors'},{id:'logic',label:'Logic gates'}]} value={mode} onChange={setMode}/>{mode==='circuit'?<CircuitExplorer value={circuit} onChange={setCircuit}/>:<LogicExplorer/>}</Stack>;
- case '42':return <MarketExplorer value={market} onChange={setMarket}/>;
+ case '42':return <MarketExplorer value={market} onChange={setMarket} expanded/>;
  case '43':return <ProbabilityExplorer/>;
  case '44':return <Stack><Switch label="Vertex labels" checked={labels} onChange={setLabels}/><WireframeViewer labels={labels}/></Stack>;
  case '45':return <SketchBoard marks={sketch} onChange={setSketch} label="Isolated graph drawing preview"/>;

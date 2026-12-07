@@ -60,6 +60,14 @@
     {
       "source": "/tools/ray-diagram-simulator",
       "destination": "/tools/ray-diagram-simulator.html"
+    },
+    {
+      "source": "/tools/economics-simulator",
+      "destination": "/tools/economics-simulator.html"
+    },
+    {
+      "source": "/tools/economics-graph-generator",
+      "destination": "/tools/economics-graph-generator.html"
     }
   ],
   "headers": [

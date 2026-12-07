@@ -12,7 +12,9 @@ export const previewTools = {
   'bibliography-generator': 'Bibliography generator',
   'printable-study-timetable': 'Printable study timetable',
   'circuit-simulator': 'Circuit simulator',
-  'ray-diagram-simulator': 'Ray diagram simulator'
+  'ray-diagram-simulator': 'Ray diagram simulator',
+  'economics-simulator': 'Economics simulator',
+  'economics-graph-generator': 'Economics graph generator'
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;

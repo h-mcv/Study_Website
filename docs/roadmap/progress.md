@@ -160,3 +160,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Circuit and ray diagram previews
 
 - EDU-P.62–63 / UI-40–41: mounted the existing two-resistor circuit explorer in its established preview route, added ideal meter readings and prediction, and implemented a shared lens diagram using `thinLens` with two principal rays, virtual extensions, equal physical scale, finite/infinite image handling and prediction mode. The same lens explorer appears in family 40. Added analytic ray-intersection and circuit-conservation tests plus both-brand browser flows. CI pending. No new account writes, official content or production routing. Mixed circuits, broader optical apparatus, drawing assessment and learning-evidence linkage remain open.
+
+## Economics simulator preview
+
+- EDU-P.65 / UI-42: extended the existing shared MarketExplorer using the same `linearMarket` model. Added supply intercept and slope controls, policy wedge, baseline/current welfare and point elasticity comparison, reset and prediction practice. Mounted both existing economics preview slugs and reused the component in the design playground. Node parameter-boundary/welfare invariants and both-brand browser cases added; CI pending. No new account or AI writes. Price floors/ceilings, PPF, wider models and assessment remain open.

@@ -12,6 +12,7 @@ import { IrishVerbConjugator, SpanishVerbConjugator } from './features/tools/Con
 import { ReferencingGenerator } from './features/tools/ReferencingGenerator';
 import { PrintableTimetableTool } from './features/planner/PrintableTimetable';
 import { CircuitSimulator, RayDiagramSimulator } from './features/tools/PhysicsSimulators';
+import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/EconomicsSimulator';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { designPreview, publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import { previewTools, type PreviewTool } from './tools';
@@ -33,7 +34,9 @@ const calculators = {
   'bibliography-generator': ReferencingGenerator,
   'printable-study-timetable': PrintableTimetableTool,
   'circuit-simulator': CircuitSimulator,
-  'ray-diagram-simulator': RayDiagramSimulator
+  'ray-diagram-simulator': RayDiagramSimulator,
+  'economics-simulator': EconomicsSimulator,
+  'economics-graph-generator': EconomicsGraphGenerator
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool }: { surface: Surface; tool: PreviewTool | null }) {

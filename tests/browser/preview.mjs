@@ -635,6 +635,26 @@ async function checkPhysicsSimulators(page,site,origin){
  await page.getByText(/outgoing principal rays are parallel/).waitFor();
 }
 
+async function checkEconomics(page,site,origin){
+ await page.goto(origin+'/tools/economics-simulator');
+ assert.equal(await page.title(),`Economics simulator | ${site.brand} Preview`);
+ await page.getByRole('img',{name:/equilibrium quantity 20, buyer price 60, seller price 60/}).waitFor();
+ await page.getByRole('slider',{name:'Tax per unit (negative = subsidy)',exact:true}).fill('20');
+ await page.getByRole('img',{name:/equilibrium quantity 15, buyer price 70, seller price 50/}).waitFor();
+ const comparison=page.getByRole('table',{name:'Equilibrium comparison'});
+ assert.deepEqual(await comparison.getByRole('row').filter({hasText:'Government revenue (negative = cost)'}).getByRole('cell').allTextContents(),['0','300']);
+ await page.getByRole('slider',{name:'Supply intercept',exact:true}).fill('30');
+ await page.getByRole('img',{name:/equilibrium quantity 12.5/}).waitFor();
+ await page.getByRole('button',{name:'Reset market',exact:true}).click();
+ await page.getByRole('img',{name:/equilibrium quantity 20, buyer price 60, seller price 60/}).waitFor();
+ await page.getByRole('radio',{name:'Decreases',exact:true}).check();
+ await page.getByRole('button',{name:'Check prediction',exact:true}).click();
+ await page.getByRole('status').filter({hasText:'Correct.'}).waitFor();
+ await page.getByRole('link',{name:'Economics graph generator',exact:true}).click();
+ assert.equal(await page.title(),`Economics graph generator | ${site.brand} Preview`);
+ await page.getByRole('table',{name:'Equilibrium comparison'}).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -694,6 +714,8 @@ async function checkVariant(variant, site) {
       assert.equal((await page.request.get(origin + '/tools/printable-study-timetable')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/circuit-simulator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/ray-diagram-simulator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/economics-simulator')).status(), 404);
+      assert.equal((await page.request.get(origin + '/tools/economics-graph-generator')).status(), 404);
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
@@ -724,6 +746,7 @@ async function checkVariant(variant, site) {
       await checkReferencing(page, site, origin);
       await checkPrintableTimetable(page,site,origin);
       await checkPhysicsSimulators(page,site,origin);
+      await checkEconomics(page,site,origin);
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
