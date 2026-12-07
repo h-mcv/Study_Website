@@ -146,3 +146,8 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Local exam period editing
 
 - ARCH-07.18.04: added local period create/rename/date editing and stable-ID sitting editing/addition within existing periods. Preserves unknown fields, rejects missing/duplicate IDs, date ranges excluding existing sittings, linked-event range changes and overlapping times. New commands deliberately rejected by the account repository pending hosted compatibility checks. Existing standalone exam saves unchanged. Node and local browser cases added; CI pending. No deletion, automatic linked-event migration or production changes.
+
+## Verified planner checkpoint
+
+- Source commit `b4840c4` passed [workflow 47936066101](https://github.com/h-mcv/Study_Website/actions/runs/47936066101), covering Node, TypeScript, lint, model checks, legacy and React builds, browser previews and design checks. Includes printable timetable and local exam-period editing. Account period edits, consent-based timetable import and production parity remain gated. Follow-up print-isolation and account writer guard tests are committed separately at `9b9f2bc`; their final browser workflow was still running when this verified checkpoint was selected.
+- Next: structured timetable input controls, further shared UI variants and remaining planner parity.
