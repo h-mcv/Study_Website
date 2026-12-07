@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, Checkbox, RadioGroup, Slider, TextInput } from './controls';
-import { Card, EmptyState, ErrorState, Grid, Notice, Progress, Row, Stack } from './layout';
+import { Button, Checkbox, RadioGroup, TextInput } from './controls';
+import { Card, ErrorState, Grid, Notice, Progress, Row, Stack } from './layout';
 import { QuadraticExplorer, ProjectileExplorer, MarketExplorer } from './education';
 import type { Quadratic, ProjectileParameters, MarketParameters } from './education';
 
