@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MathExpression, MathText } from './math-input';
 import type { ReactNode } from 'react';
 import { Button, Checkbox, RadioGroup, TextInput } from './controls';
 import { Card, ErrorState, Grid, Notice, Progress, Row, Stack } from './layout';
@@ -58,8 +59,8 @@ export function EducationalContent({blocks}:{blocks:readonly RichBlock[]}){
  return <Stack>{blocks.map((b,i)=>{
   switch(b.kind){
    case 'heading':return <h3 key={i} className="sl-card-heading">{b.text}</h3>;
-   case 'paragraph':return <p key={i}>{b.text}</p>;
-   case 'equation':return <div key={i} className="sl-equation" aria-label={b.label??b.text}>{b.text}</div>;
+   case 'paragraph':return <p key={i}><MathText text={b.text}/></p>;
+   case 'equation':return <div key={i} className="sl-equation" aria-label={b.label}><MathExpression latex={b.text} display/></div>;
    case 'code':return <pre key={i} className="sl-code"><code>{b.text}</code></pre>;
    case 'definition':return <Card key={i} title={b.label??'Definition'}>{b.text}</Card>;
    case 'list':return <ul key={i}>{b.items.slice(0,100).map((text,j)=><li key={j}>{text}</li>)}</ul>;
