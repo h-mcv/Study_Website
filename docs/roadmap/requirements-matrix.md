@@ -141,9 +141,9 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | UI-01 | [Buttons and action controls](master-spec.md#L2136) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-02 | [Text inputs and text areas](master-spec.md#L2154) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-03 | [Search fields and searchable selectors](master-spec.md#L2170) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Searchable grouped multi-select with selected chips and caps; browser interaction checks added, CI pending. Floating positioned menus remain open |
+| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Compact segments, vertical and RTL-aware tabs; browser keyboard checks added, CI pending |
+| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Paired bounded range inputs with shared range indicator; keyboard checks added, CI pending. Single-track dual-thumb and nonlinear scales remain open |
 | UI-07 | [Checkboxes, radio buttons and switches](master-spec.md#L2225) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-08 | [Date and time pickers](master-spec.md#L2236) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-09 | [Colour pickers and visual customisation controls](master-spec.md#L2250) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
