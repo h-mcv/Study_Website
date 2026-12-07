@@ -1,3 +1,4 @@
+function isArray(value: unknown): boolean { return Array.isArray(value); }
 export type Observation = {x: number; y: number};
 function finite(value: number,label: string): number {if(!Number.isFinite(value))throw new RangeError(label+" must be finite");return value;}
 function positive(value: number,label: string): number {finite(value,label);if(value<=0)throw new RangeError(label+" must be positive");return value;}
@@ -37,7 +38,7 @@ export function sampleExperiment(start: number,end: number,count: number,model: 
  });
 }
 export function leastSquares(points: readonly Observation[]) {
- if(!Array.isArray(points)||points.length<2||points.length>10000)throw new RangeError("Use 2–10000 observations");
+ if(!isArray(points)||points.length<2||points.length>10000)throw new RangeError("Use 2–10000 observations");
  let meanX=0,meanY=0,sxx=0,syy=0,sxy=0;
  for(let i=0;i<points.length;i++){
    const {x,y}=points[i];
