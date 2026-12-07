@@ -1,4 +1,5 @@
 import { useState, useId } from 'react';
+import type { ReactNode } from 'react';
 import { Button, Slider, SelectField, TextInput } from './controls';
 import { Card, EmptyState, ErrorState, Grid, Row, Stack, Progress } from './layout';
 
@@ -9,7 +10,7 @@ function graphValid(nodes:readonly Node[],edges:readonly Edge[]){
  return nodes.length>0&&nodes.length<=50&&edges.length<=150&&ids.size===nodes.length&&new Set(edges.map(e=>e.id)).size===edges.length&&edges.every(e=>ids.has(e.from)&&ids.has(e.to)&&e.from!==e.to);
 }
 export function Flowchart({title,nodes,edges,orientation='vertical'}:{title:string;nodes:readonly Node[];edges:readonly Edge[];orientation?:'horizontal'|'vertical'}){
- const [active,setActive]=useState<string|null>(null);const marker=useId();
+ const [active,setActive]=useState<string|null>(null);const marker=useId().replace(/[^a-zA-Z0-9_-]/g,'');
  if(!graphValid(nodes,edges))return <ErrorState title={title} description="Invalid graph or duplicate IDs."/>;
  const layers:Node[][]=[];const pending=new Set(nodes.map(n=>n.id));const ranks=new Map<string,number>();
  while(pending.size){
@@ -32,7 +33,7 @@ export function MindMap({title,root}:{title:string;root:Concept}){
   const ids=new Set<string>();let count=0;
   function verify(n:Concept,depth:number){if(depth>8||++count>150||ids.has(n.id))throw Error();ids.add(n.id);n.children?.forEach(c=>verify(c,depth+1));}
   verify(root,0);
-  function render(n:Concept){const closed=collapsed.includes(n.id);return <li key={n.id}><div className="sl-mind-node"><Button variant={selected===n.id?'secondary':'outline'} aria-pressed={selected===n.id} onClick={()=>setSelected(n.id)}>{n.label}</Button>{n.children?.length?<Button variant="ghost" aria-label={(closed?'Expand ':'Collapse ')+n.label} aria-expanded={!closed} onClick={()=>setCollapsed(s=>closed?s.filter(x=>x!==n.id):[...s,n.id])}>{closed?'+':'−'}</Button>:null}</div>{selected===n.id&&n.description&&<p className="sl-help">{n.description}</p>}{!closed&&n.children?.length?<ul>{n.children.map(render)}</ul>:null}</li>;}
+  function render(n:Concept):ReactNode{const closed=collapsed.includes(n.id);return <li key={n.id}><div className="sl-mind-node"><Button variant={selected===n.id?'secondary':'outline'} aria-pressed={selected===n.id} onClick={()=>setSelected(n.id)}>{n.label}</Button>{n.children?.length?<Button variant="ghost" aria-label={(closed?'Expand ':'Collapse ')+n.label} aria-expanded={!closed} onClick={()=>setCollapsed(s=>closed?s.filter(x=>x!==n.id):[...s,n.id])}>{closed?'+':'−'}</Button>:null}</div>{selected===n.id&&n.description&&<p className="sl-help">{n.description}</p>}{!closed&&n.children?.length?<ul>{n.children.map(render)}</ul>:null}</li>;}
   return <Stack><strong>{title}</strong><div className="sl-mind"><ul>{render(root)}</ul></div></Stack>;
  }catch{return <ErrorState title={title} description="Invalid concept tree or duplicate IDs."/>;}
 }
