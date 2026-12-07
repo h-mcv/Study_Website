@@ -329,8 +329,11 @@ async function checkGraph(page, site, origin) {
   const coordinates=page.getByRole('table',{name:'Coordinate at x = -1'});
   assert.deepEqual(await coordinates.getByRole('cell').allTextContents(),['6','undefined']);
   await page.getByRole('button',{name:'Zoom in'}).click();
-  await page.getByRole('table',{name:'Sample values'}).getByRole('cell',{name:'-2.5',exact:true}).first().waitFor();
-  assert.equal(await page.getByLabel('Minimum x').inputValue(),'-2.5');
+  const minimumX=page.getByLabel('Minimum x',{exact:true});
+  await page.waitForFunction(input=>input.value==='-2.5',await minimumX.elementHandle());
+  const firstSample=page.getByRole('table',{name:'Sample values'}).getByRole('row').nth(1).getByRole('cell').first();
+  assert.equal(await firstSample.textContent(),'-2.5');
+  assert.equal(await minimumX.inputValue(),'-2.5');
   await page.getByRole('button',{name:'Reset axes'}).click();
   await page.getByLabel('Minimum x').fill('6');
   await page.getByRole('button', { name: 'Plot function' }).click();
