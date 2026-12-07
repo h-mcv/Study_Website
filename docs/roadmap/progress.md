@@ -151,3 +151,8 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 
 - Source commit `b4840c4` passed [workflow 47936066101](https://github.com/h-mcv/Study_Website/actions/runs/47936066101), covering Node, TypeScript, lint, model checks, legacy and React builds, browser previews and design checks. Includes printable timetable and local exam-period editing. Account period edits, consent-based timetable import and production parity remain gated. Follow-up print-isolation and account writer guard tests are committed separately at `9b9f2bc`; their final browser workflow was still running when this verified checkpoint was selected.
 - Next: structured timetable input controls, further shared UI variants and remaining planner parity.
+
+## Structured timetable editing
+
+- Follow-up planner source `9b9f2bc` passed complete workflow [47936233284](https://github.com/h-mcv/Study_Website/actions/runs/47936233284). Ported its print-isolation, stale preview and account-write guard changes into this branch.
+- EDU-H.28: replaced delimiter-based subject/activity input with shared labelled fields, priority selection, add/remove rows and stable local row keys. Added visual target progress and retained the numerical coverage table. Reuses the existing planner availability and printable plan engine. Updated both-brand browser checks; CI pending. No new persisted formats or account writes.

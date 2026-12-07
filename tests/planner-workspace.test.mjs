@@ -172,3 +172,12 @@ test('exam period edits preserve unknown fields and sitting IDs, reject invalid 
  const period=applyPlannerCommand(snapshot,{kind:'save-exam-period',title:'Summer',start:'2027-06-01',end:'2027-06-10'}).snapshot;
  assert.equal(period.exams.length,2);assert.deepEqual(period.exams[1].sittings,[]);
 });
+
+test('unverified exam-period commands never invoke the account writer',async()=>{
+ const state={status:'account',accountId:'owner',cloud:{status:'ready',ownerId:'owner',revision:'r1',snapshot:{settings:{}}}};
+ let writes=0;
+ const repository=createAccountPlannerRepository({getSnapshot:()=>state,subscribe:()=>()=>{}},{commit:async()=>{writes++;throw Error('Unexpected account write');},refresh:()=>false});
+ assert.equal((await repository.commit('r1',{kind:'save-exam-period',title:'Mocks',start:'2027-01-04',end:'2027-01-08'})).status,'rejected');
+ assert.equal((await repository.commit('r1',{kind:'save-exam',periodId:'p',title:'Mocks',subjectId:'m',date:'2027-01-05',start:'09:00',end:'10:00',notes:''})).status,'rejected');
+ assert.equal(writes,0);
+});
