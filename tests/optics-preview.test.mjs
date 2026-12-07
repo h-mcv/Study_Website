@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {lensDiagram} from '../preview/design-system/subject-models/optics-diagram.ts';
-import {solveCircuit} from '../preview/design-system/subject-models/physics.ts';
+import {lensDiagram,solveCircuit} from '../preview/design-system/subject-models/physics.ts';
 
 test('principal rays intersect at the calculated image for converging and diverging lenses',()=>{
  for(const f of [-30,-10,-5,5,10,30])for(const u of [5,6,9,10,11,20,29,30,31,60]){

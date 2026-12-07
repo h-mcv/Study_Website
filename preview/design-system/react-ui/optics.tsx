@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Button, Checkbox, RadioGroup, Segmented, Slider } from '../../src/ui/controls';
 import { ErrorState, Grid, Metric, Row, Stack } from './layout';
-import { lensDiagram, type LensParameters } from '../subject-models/optics-diagram';
+import { lensDiagram, type LensParameters } from '../subject-models/physics';
 
 const format=(value:number)=>new Intl.NumberFormat('en-IE',{maximumFractionDigits:2}).format(value);
 export const initialLens:LensParameters={focalLength:10,objectDistance:20,objectHeight:5};
