@@ -44,7 +44,7 @@ All are pure functions and types without external dependencies, persistence, bro
 
 ## Verification so far
 
-The actual JavaScript function bodies used to generate these typed source files were run against **844 assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, 164 accounting/diagram (including 50 generated accounting worksheets), 31 assessment, 113 exam timing, 100 focus timer, 31 statistics, 32 chart/CSV, and 158 notation. These are regression assertions, not independently named test cases.
+The actual JavaScript function bodies used to generate these typed source files were run against **844 earlier assertions** in an isolated JavaScript execution environment: 73 probability/physics/economics, 21 chemistry, 88 music, 33 labs, 164 accounting/diagram (including 50 generated accounting worksheets), 31 assessment, 113 exam timing, 100 focus timer, 31 statistics, 32 chart/CSV, and 158 notation. These are regression assertions, not independently named test cases.
 
 The corresponding TypeScript check scripts are included. A separate static-type review addressed array narrowing while preserving runtime validation. For the second batch, the exact JavaScript algorithm bodies were likewise executed before TypeScript annotation; the full generated files still require compilation. The remote branch could not be cloned in this chat environment, and the final TypeScript files have **not** been run through the repository's compiler or full application tests. Run the included standalone checks after fetching the branch; use the existing project's TypeScript version. No claim is made of end-to-end verification or readiness to deploy.
 
@@ -54,7 +54,7 @@ From the repository root:
 sh contributions/subject-models/check.sh
 ```
 
-The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the eleven check scripts, and deletes only that temporary directory. It installs nothing.
+The check script uses the existing local TypeScript installation (or an already installed global compiler), compiles to a new temporary directory, runs the fifteen check scripts, and deletes only that temporary directory. It installs nothing.
 
 ## Integration handover for Codex
 
@@ -66,3 +66,6 @@ The check script uses the existing local TypeScript installation (or an already 
 6. Add accessibility, responsive/mobile tests, interaction and boundary checks, correct public routes/metadata and LC/JC applicability according to the master specification and actual repository. Update the real roadmap tracker with verified evidence only. Keep production untouched.
 
 This contribution accelerates independent work; it does not replace the parity-first roadmap or authorise any production release. The second batch follows dependency-independent work from Phase 06 and Phase 10; it must not be used to bypass incomplete Phase 03–05 parity and design foundations.
+
+## Exam practice and study intelligence
+Four additional models and their tests are documented in [PRACTICE-AND-PLANNING.md](PRACTICE-AND-PLANNING.md). The latest batch adds 457 algorithm assertions (1,301 cumulative across batches); final TypeScript files and application integration remain unverified. The new models do not replace the authoritative learning engine, planner, or question-bank infrastructure.
