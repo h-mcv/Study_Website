@@ -50,7 +50,7 @@ export function LineChart({title,series,area=false,references=[],inspectable=fal
       {selectedX!==undefined&&<line x1={x(selectedX)} x2={x(selectedX)} y1={T} y2={H-B} stroke="currentColor" strokeDasharray="3 3" opacity=".45"/>}
       {data.map((s,i)=><g key={s.id}>{s.segments.map((seg,j)=>{
         const points=seg.map(p=>x(p.x)+','+y(p.y)).join(' ');
-        return <g key={j}>{area&&seg.length>1&&<polygon points={x(seg[0].x)+','+y(0)+' '+points+' '+x(seg[seg.length-1].x)+','+y(0)} fill={color(i)} opacity=".15"/>}<polyline points={points} fill="none" stroke={color(i)} strokeWidth={2}/>{seg.length===1&&<circle cx={x(seg[0].x)} cy={y(seg[0].y)} r={3} fill={color(i)}/>}</g>;
+        return <g key={j}>{area&&seg.length>1&&<polygon points={x(seg[0]!.x)+','+y(0)+' '+points+' '+x(seg[seg.length-1]!.x)+','+y(0)} fill={color(i)} opacity=".15"/>}<polyline points={points} fill="none" stroke={color(i)} strokeWidth={2}/>{seg.length===1&&<circle cx={x(seg[0]!.x)} cy={y(seg[0]!.y)} r={3} fill={color(i)}/>}</g>;
       })}</g>)}
     </Frame><div className="sl-row">{series.map((s,i)=><span key={s.id} className="sl-legend-item"><span style={{background:color(i)}}/>{s.label}</span>)}</div>
     {!!references.length&&<div className="sl-stack">{references.map(line=><span key={line.id} className="sl-help">{line.label}: {fmt(line.value)} (dashed reference)</span>)}</div>}
@@ -74,7 +74,7 @@ export function BarChart({title,categories,mode='absolute',layout='stacked',orie
   const ids=[...new Set(categories.flatMap(c=>c.values.map(v=>v.id)))];
   const grouped=layout==='grouped',horizontal=orientation==='horizontal';
   const values=categories.flatMap(category=>category.values.flatMap(item=>item.value===null?[]:[item.value]));
-  const [min,max]=grouped?bounds(Math.min(0,...values),Math.max(0,...values)):bounds(data.domain[0],data.domain[1]);
+  const [min,max]=grouped?bounds(Math.min(0,...values),Math.max(0,...values)):bounds(data.domain[0]!,data.domain[1]!);
   // The domain is intentionally independent of legend visibility. Hiding a
   // segment does not recalculate other percentages or stack positions.
   const y=(v:number)=>T+(max-v)/(max-min)*(H-T-B);
@@ -119,7 +119,7 @@ export function ProportionChart({title,items,doughnut=true}:{title:string;items:
         {result.segments.map((s,i)=>s.fraction>0&&<circle key={s.id} cx={90} cy={90} r={radius} fill="none" stroke={color(i)} strokeWidth={thickness} strokeDasharray={`${Math.max(0,s.endFraction-s.startFraction)*circ} ${circ}`} strokeDashoffset={-s.startFraction*circ} transform="rotate(-90 90 90)" opacity={active&&active.id!==s.id?0.45:1}/>)}
         {doughnut&&<text x={90} y={96} textAnchor="middle" fill="currentColor" fontSize={18}>{active?Math.round(active.fraction*100)+'%':fmt(result.total)}</text>}
       </svg>
-      <div className="sl-stack">{items.map((item,i)=><button type="button" className="sl-search-result" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(previous=>previous===item.id?null:item.id)}><span className="sl-legend-item"><span style={{background:color(i)}}/>{item.label}</span><span>{fmt(item.value)} · {fmt(result.segments[i].fraction*100)}%</span></button>)}</div>
+      <div className="sl-stack">{items.map((item,i)=><button type="button" className="sl-search-result" key={item.id} aria-pressed={selected===item.id} onClick={()=>setSelected(previous=>previous===item.id?null:item.id)}><span className="sl-legend-item"><span style={{background:color(i)}}/>{item.label}</span><span>{fmt(item.value)} · {fmt(result.segments[i]!.fraction*100)}%</span></button>)}</div>
     </figure>;
   }catch{return <ErrorState title={title} description="Proportions require valid nonnegative values."/>;}
 }

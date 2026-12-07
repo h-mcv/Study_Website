@@ -9,10 +9,10 @@ export function binomialDistribution(n: number, p: number) {
   else {
     const mode=Math.min(n,Math.floor((n+1)*p));
     probabilities[mode]=1;
-    for(let k=mode;k>0;k--) probabilities[k-1]=probabilities[k]*(k/(n-k+1))*((1-p)/p);
-    for(let k=mode;k<n;k++) probabilities[k+1]=probabilities[k]*((n-k)/(k+1))*(p/(1-p));
+    for(let k=mode;k>0;k--) probabilities[k-1]=probabilities[k]!*(k/(n-k+1))*((1-p)/p);
+    for(let k=mode;k<n;k++) probabilities[k+1]=probabilities[k]!* ((n-k)/(k+1))*(p/(1-p));
     const sum=probabilities.reduce((s,v)=>s+v,0);
-    for(let k=0;k<=n;k++) probabilities[k]/=sum;
+    for(let k=0;k<=n;k++) probabilities[k]=probabilities[k]!/sum;
   }
   const variance=n*p*(1-p);
   return {n,p,probabilities,mean:n*p,variance,standardDeviation:Math.sqrt(variance)};
@@ -21,7 +21,7 @@ export function binomialRange(n: number, p: number, lower: number, upper: number
   if(!Number.isInteger(lower)||!Number.isInteger(upper)||lower>upper) throw new RangeError("Use ordered integer inclusive bounds");
   const {probabilities}=binomialDistribution(n,p);
   let sum=0;
-  for(let k=Math.max(0,lower);k<=Math.min(n,upper);k++) sum+=probabilities[k];
+  for(let k=Math.max(0,lower);k<=Math.min(n,upper);k++) sum+=probabilities[k]!;
   return Math.min(1,Math.max(0,sum));
 }
 function normalTail(z: number): number {
