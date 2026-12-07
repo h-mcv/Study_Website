@@ -8,7 +8,9 @@
     { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" },
     { "source": "/tools/graph-plotter", "destination": "/tools/graph-plotter.html" },
     { "source": "/tools/probability-distribution", "destination": "/tools/probability-distribution.html" },
-    { "source": "/tools/chemical-equation-balancer", "destination": "/tools/chemical-equation-balancer.html" }
+    { "source": "/tools/chemical-equation-balancer", "destination": "/tools/chemical-equation-balancer.html" },
+    { "source": "/tools/differentiation-calculator", "destination": "/tools/differentiation-calculator.html" },
+    { "source": "/tools/integration-calculator", "destination": "/tools/integration-calculator.html" }
   ],
   "headers": [
     {

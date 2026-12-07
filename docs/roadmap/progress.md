@@ -83,3 +83,8 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent GitHub milestone — polynomial calculus preview
+
+- ARCH-07.25 / EDU-O.55–56: added differentiation and integration routes in the React preview using the shared polynomial engine, with steps, tangent evaluation and signed definite integrals. Both branded previews have direct routes; hub remains excluded. No production routing or persistence changed.
+- Added targeted Node and browser cases; CI verification pending at commit creation. Advanced symbolic differentiation/integration, graph comparison and public parity remain open. Next dependency-ready work: inspect branch CI, then extend the calculator or move to the next independent backlog slice.

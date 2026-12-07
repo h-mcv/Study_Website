@@ -241,8 +241,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-N.52 | [Translation and grammar integration](master-spec.md#L4597) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.53 | [Shared calculation infrastructure](master-spec.md#L4612) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, power-rule working and tangent evaluation; Node/browser checks added, CI pending. Advanced rules, graph and Maths Helper integration remain open |
+| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, antiderivatives and signed definite integrals; Node/browser checks added, CI pending. Graph area, other methods and practice integration remain open |
 | EDU-O.57 | [Matrix calculator](master-spec.md#L4688) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.59 | [Chemical equation balancer](master-spec.md#L4717) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
