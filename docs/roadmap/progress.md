@@ -83,3 +83,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent examination practice preview
+
+- EDU-E.15–17: added a manual exam-time allocator (one optional-choice group, reading/review reserves and per-question weighting) and an explicitly original sample practice flow using the existing selection, time allocation and session models. Supports pause/resume, expiry preserving answers, explicit submission, flags, per-question timing and answer export. Both-brand browser cases added; CI pending. No official paper extraction, saved account attempts, grading or mastery updates. Durable autosave, verified metadata, full examination structures and production routing remain open.
