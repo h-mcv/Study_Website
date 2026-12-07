@@ -1,5 +1,17 @@
 import { LegacyBoardPreview } from './LegacyBoardPreview.tsx';
 import { type StudyCard } from './backup-decks.ts';
+import { type InfoSection } from './structured-card-editor.ts';
+
+function InfoSections({ sections }: { sections: InfoSection[] }) {
+  return sections.map((section, index) => (
+    <div key={index}>
+      {section.heading && <h4>{section.heading}</h4>}
+      {section.points.length > 0 && <ul>{section.points.map((point, position) => (
+        <li key={position}>{point.text}{point.subs.length > 0 && <ul>{point.subs.map((sub, i) => <li key={i}>{sub}</li>)}</ul>}</li>
+      ))}</ul>}
+    </div>
+  ));
+}
 
 export function StudyCardAnswer({ card }: { card: StudyCard }) {
   const answer = card.answer;
@@ -13,14 +25,18 @@ export function StudyCardAnswer({ card }: { card: StudyCard }) {
         <li key={index}>{event.when && <><strong>{event.when}</strong> · </>}{event.label}</li>
       ))}</ol>
     );
-    case 'info': return answer.sections.map((section, index) => (
-      <div key={index}>
-        {section.heading && <h4>{section.heading}</h4>}
-        {section.points.length > 0 && <ul>{section.points.map((point, position) => (
-          <li key={position}>{point.text}{point.subs.length > 0 && <ul>{point.subs.map((sub, i) => <li key={i}>{sub}</li>)}</ul>}</li>
-        ))}</ul>}
-      </div>
-    ));
+    case 'info': return <InfoSections sections={answer.sections} />;
+    case 'music': return (
+      <>
+        {answer.title && <h4>{answer.title}</h4>}
+        {answer.composer && <p>{answer.composer}</p>}
+        <InfoSections sections={answer.sections} />
+        {answer.accepted.length > 0 && <><h4>Possible answers</h4>
+          <ul>{answer.accepted.map((item, index) => <li key={index}>{item}</li>)}</ul></>}
+        {answer.uncertainties.length > 0 && <><h4>Details to check</h4>
+          <ul>{answer.uncertainties.map((item, index) => <li key={index}>{item}</li>)}</ul></>}
+      </>
+    );
     case 'graph': return (
       <>
         <LegacyBoardPreview board={answer.board} />

@@ -14,6 +14,9 @@ import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
+import { downloadStudyBackup } from './download-study-backup.ts';
+import { useOfflineDeckEdits } from '../flashcards/use-offline-deck-edits.ts';
+import { isOwnedRecording } from '../flashcards/music-file.ts';
 import { variant } from '../../site.ts';
 
 const stagingUrl = 'https://qsvttqhjbrxoqynwvqwt.supabase.co';
@@ -38,6 +41,10 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
   const cloud = account?.cloud.status === 'ready' && account.cloud.ownerId === account.accountId ? account.cloud : null;
+  const drafts = useOfflineDeckEdits(variant === 'jc' ? 'jc' : 'lc', snapshot, cloud);
+  const activeOwner = cloud?.ownerId ?? drafts.offline?.ownerId;
+  const displayedDecks = cloud?.snapshot ?? drafts.offlineData;
+  const deckRevision = cloud?.revision ?? drafts.offline?.revision;
 
   useEffect(() => {
     if (!cloud) return;
@@ -155,37 +162,65 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">Reconnect to view staging account data.</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? 'This staging account has no saved study data.' : 'Saved account data is unavailable.'}</p>}
-      {account && cloud && !busy && (
-        <div key={account.accountId}>
-          {remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
-          {studyStatus?.owner === account.accountId && <p role="status">{studyStatus.message}</p>}
+      {activeOwner && !busy && (
+        <div key={activeOwner}>
+          {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
+          {studyStatus?.owner === activeOwner && <p role="status">{studyStatus.message}</p>}
+          {drafts.notice && <p role="status">{drafts.notice}</p>}
+          {drafts.unavailable && <p role="status">Saved offline edits could not be read from this browser.</p>}
+          {drafts.pending && <div className="flashcard-face">
+            <h3>Offline flashcard edits</h3>
+            <ul>{drafts.pending.edits.map(edit => <li key={edit.next.id}>{String(edit.next.topic ?? 'Private deck')}</li>)}</ul>
+            <div className="study-actions">
+              {cloud && <button type="button" disabled={drafts.working || studyBusy || studyStatus?.reload}
+                onClick={() => void drafts.sync(saveStudy)}>Sync offline edits</button>}
+              <button type="button" onClick={() => downloadStudyBackup(JSON.stringify(drafts.pending), 'studylc-offline-edits.json')}>Download device copy</button>
+              <button type="button" disabled={drafts.working} onClick={() => {
+                if (window.confirm('Discard the offline flashcard edits saved on this device?')) void drafts.discard();
+              }}>Discard device copy</button>
+            </div>
+          </div>}
           <nav className="study-actions workspace-nav" aria-label="Staging study views">
-            <button type="button" aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</button>
+            <button type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</button>
             <button type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</button>
-            <button type="button" aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</button>
-            <button type="button" aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</button>
+            <button type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</button>
+            <button type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</button>
           </nav>
-          {view === 'planner' && <PlannerWorkspace repository={planner} />}
-          {view === 'flashcards' && <fieldset className="planner-workspace" aria-label="Account flashcards"
-            disabled={studyBusy || (studyStatus?.owner === account.accountId && studyStatus.reload)}>
-            <AccountFlashcardEditor snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} />
-            <FlashcardStudy snapshot={cloud.snapshot} startSavedTest={async (deck, cards) => {
+          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} />}
+          {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
+            disabled={studyBusy || drafts.working || (cloud
+              ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
+            <AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
+              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} uploadRecording={cloud ? async (file, duration) => {
+                if (session.getSnapshot() !== account) return null;
+                const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
+                const { data, error } = await client.storage.from('music-audio').upload(path, file, {
+                  contentType: 'audio/mpeg', cacheControl: '0', upsert: false
+                });
+                return !error && data.path === path && session.getSnapshot() === account
+                  ? { audioPath: path, audioName: file.name.slice(0, 200), durationSeconds: duration } : null;
+              } : undefined} />
+            <FlashcardStudy snapshot={displayedDecks} {...(cloud ? { readRecording: async (path, signal) => {
+              if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
+              const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
+              return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
+            }, startSavedTest: async (deck, cards) => {
               const sessionId = crypto.randomUUID();
               if (await saveStudy(cloud.revision, current => applyStoredStudyCommand(current, {
                 kind: 'start', sessionId, deckId: deck.id, cardIds: cards.map(card => card.id)
               }))) {
-                setSelection({ owner: account.accountId, id: sessionId });
+                setSelection({ owner: activeOwner, id: sessionId });
                 setView('review');
               }
-            }} />
+            } } : {})} />
           </fieldset>}
-          {view === 'review' && <fieldset className="planner-workspace" aria-label="Saved account tests"
-            disabled={studyBusy || (studyStatus?.owner === account.accountId && studyStatus.reload)}>
+          {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
+            disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
             <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy}
-              selected={selection?.owner === account.accountId ? selection.id : null}
-              select={id => setSelection({ owner: account.accountId, id })} />
+              selected={selection?.owner === activeOwner ? selection.id : null}
+              select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
-          {view === 'recovery' && <>
+          {view === 'recovery' && cloud && <>
             <AccountHistoryPanel history={history} session={session} />
             <SharedCopiesPanel service={shared} session={session} />
           </>}

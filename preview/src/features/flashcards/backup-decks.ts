@@ -1,14 +1,16 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
+import { readInfoSections, type InfoSection } from './structured-card-editor.ts';
 
 type NamedSection = { id: string; name: string };
 type Section = NamedSection & { subs: NamedSection[] };
-type InfoSection = { heading: string; points: { text: string; subs: string[] }[] };
 type StructuredAnswer =
   | { kind: 'list'; items: string[]; ordered: boolean }
   | { kind: 'timeline'; events: { when: string; label: string }[] }
   | { kind: 'info'; sections: InfoSection[] }
-  | { kind: 'graph'; board: unknown; notes: string };
+  | { kind: 'graph'; board: unknown; notes: string }
+  | { kind: 'music'; title: string; composer: string; sections: InfoSection[]; extract: boolean;
+      audioPath: string; start: number; end: number | null; accepted: string[]; uncertainties: string[] };
 
 export type StudyCard = {
   id: string; front: string; back: string; sectionId: string | null; subId: string | null;
@@ -25,24 +27,6 @@ function text(value: unknown): value is string {
 
 function lines(value: unknown): value is string[] {
   return Array.isArray(value) && value.length > 0 && value.every(text);
-}
-
-function infoSections(value: unknown): InfoSection[] | null {
-  if (!Array.isArray(value) || !value.length) return null;
-  const sections: InfoSection[] = [];
-  for (const section of value as unknown[]) {
-    if (!isRecord(section) || !Array.isArray(section.points)) return null;
-    const points: InfoSection['points'] = [];
-    for (const point of section.points as unknown[]) {
-      if (text(point)) points.push({ text: point, subs: [] });
-      else if (isRecord(point) && text(point.text)) {
-        points.push({ text: point.text, subs: Array.isArray(point.subs) ? (point.subs as unknown[]).filter(text) : [] });
-      } else return null;
-    }
-    const heading = typeof section.heading === 'string' ? section.heading : '';
-    if (heading || points.length) sections.push({ heading, points });
-  }
-  return sections.some(section => section.points.length) ? sections : null;
 }
 
 function readAnswer(type: unknown, data: unknown): StudyCard['answer'] {
@@ -62,7 +46,7 @@ function readAnswer(type: unknown, data: unknown): StudyCard['answer'] {
       return { kind: 'timeline', events };
     }
     case 'info': {
-      const sections = infoSections(data.sections);
+      const sections = readInfoSections(data.sections);
       if (sections) return { kind: 'info', sections };
       break;
     }
@@ -71,8 +55,29 @@ function readAnswer(type: unknown, data: unknown): StudyCard['answer'] {
         return { kind: 'graph', board: data.board, notes: typeof data.notes === 'string' ? data.notes : '' };
       }
       break;
+    case 'music-set-work':
+    case 'music-extract': {
+      const extract = type === 'music-extract';
+      const sections = readInfoSections(extract ? data.analysis : data.sections);
+      if (!sections) break;
+      const start = extract && typeof data.startSeconds === 'number' && Number.isFinite(data.startSeconds)
+        ? Math.max(0, data.startSeconds) : 0;
+      const end = extract && typeof data.endSeconds === 'number' && Number.isFinite(data.endSeconds) && data.endSeconds > start
+        ? data.endSeconds : null;
+      return { kind: 'music', extract, sections, start, end, title: typeof data.pieceTitle === 'string' ? data.pieceTitle : '',
+        composer: typeof data.composer === 'string' ? data.composer : '',
+        audioPath: typeof data.audioPath === 'string' ? data.audioPath : '',
+        accepted: Array.isArray(data.acceptedAnswers) ? (data.acceptedAnswers as unknown[]).filter(text) : [],
+        uncertainties: Array.isArray(data.uncertainties) ? (data.uncertainties as unknown[]).filter(text) : [] };
+    }
   }
   return { kind: 'fallback' };
+}
+
+export function readDeckSections(value: unknown): Section[] {
+  return uniqueSections(value).map(({ id, name, subs }) => ({
+    id, name, subs: uniqueSections(subs).map(sub => ({ id: sub.id, name: sub.name }))
+  }));
 }
 
 function uniqueSections(value: unknown): (NamedSection & { subs: unknown })[] {
@@ -100,9 +105,7 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
   for (const deck of library.decks) {
     if (deck.status !== 'identified' || deck.raw._flashcardCardsMissing
       || (isRecord(tombstones) && Object.hasOwn(tombstones, deck.raw.id))) continue;
-    const sections = uniqueSections(deck.raw.sections).map(({ id, name, subs }) => ({
-      id, name, subs: uniqueSections(subs).map(sub => ({ id: sub.id, name: sub.name }))
-    }));
+    const sections = readDeckSections(deck.raw.sections);
     const byId = new Map(sections.map(section => [section.id, section]));
     const cards: StudyCard[] = [];
     for (const card of deck.cards) {

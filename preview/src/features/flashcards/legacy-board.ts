@@ -2,6 +2,11 @@ import { isRecord } from '../../data/legacy-snapshot.ts';
 import { legacyRasterUrl } from './legacy-raster.ts';
 
 type Point = [number, number];
+export type BoardAddition =
+  | { id: string; t: 'pen'; pts: Point[]; color: string; sw: number }
+  | { id: string; t: 'line'; x1: number; y1: number; x2: number; y2: number; color: string; sw: number }
+  | { id: string; t: 'text'; x: number; y: number; text: string; color: string; fs: number }
+  | { id: string; t: 'image'; x: number; y: number; w: number; h: number; src: string };
 type Style = { color: string; width: number; dash: 'solid' | 'dashed' | 'dotted' };
 type BoxType = 'rect' | 'oval' | 'triangle' | 'rhombus' | 'blockarrow';
 type Shape =

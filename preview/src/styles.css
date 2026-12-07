@@ -129,6 +129,9 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .matrix-inputs [hidden] { display: none; }
 .matrix-inputs textarea { resize: vertical; font-family: ui-monospace, monospace; }
 .graph-plot { display: block; max-width: 100%; height: auto; margin-block-end: 1rem; }
+.editable-drawing canvas { touch-action: none; cursor: crosshair; }
+.editable-drawing figure { margin-inline: 0; }
+.card-board-editor { min-width: 0; }
 .matrix-result { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .matrix-result caption { text-align: start; font-weight: 600; padding-block-end: 0.5rem; }
 .matrix-result :is(th, td) { border: 1px solid var(--line); background: var(--panel); text-align: end; padding: 0.5rem; }

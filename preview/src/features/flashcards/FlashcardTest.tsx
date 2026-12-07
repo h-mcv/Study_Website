@@ -85,7 +85,7 @@ function CardQuestion({ card, onNext, last }: { card: StudyCard; onNext: (score:
 
 export function canTestCard(card: StudyCard) {
   const { answer } = card;
-  return answer.kind !== 'fallback'
+  return answer.kind !== 'fallback' && answer.kind !== 'music'
     && (answer.kind !== 'timeline' || (answer.events.length > 1 && answer.events.length <= 50
       && new Set(answer.events.map(event => event.label)).size === answer.events.length))
     && (answer.kind !== 'list' || answer.items.length <= 50);

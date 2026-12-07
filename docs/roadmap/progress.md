@@ -55,9 +55,15 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - The planner overview links today's agenda, open deadlines and upcoming exams to the existing planner views. The local and staging repositories use the same overview.
 - `node tests/browser/staging-preview.mjs --write` passed on `qsvttqhjbrxoqynwvqwt` with two disposable accounts and independent browser contexts. It verifies conflicting writes, a response dropped after a real commit, private deck and card edits, and resumed answers and results across devices. The standard preview and recovery Chromium suites, all three static builds, type checking, lint and local PostgreSQL passed. `node --test tests/{account-study-writer,planner-workspace,study-session,review-checkpoint,legacy-review-sessions}.test.mjs` passed 32/32. `npm test` passed 142/143 in the working tree and 143/143 in a disposable copy using `git show ee3d662:study-prep/routes.js`.
 
+## Structured flashcard checkpoint 2026-12-07
+
+- The staging editor supports deck sections and subsections, card placement and ordering, text, lists, timelines, notes, drawings and both legacy music formats. Private MP3 extracts use the existing owner-only bucket and keep trim bounds with the card.
+- A previously verified account can save private deck edits in IndexedDB during an outage and explicitly sync on reconnect. Unrelated cloud writes survive reconciliation. A competing edit to the same deck keeps both copies and offers a device download. Cold offline account access, offline planner/testing writes and complete drawing parity remain open.
+- `node tests/browser/staging-preview.mjs --write` passed against isolated staging with disposable accounts. It covered sectioned list and drawing saves, private MP3 upload and trim playback, reconnection after an unrelated cloud write, and a competing same-deck save. No schema change was needed.
+
 ## Blockers and next work
 
 - **Release P0.** Hosted Supabase staging evidence is available above. Hosted Vercel routing, an installed-device upgrade and rollback remain due before cutover. The standalone legacy-write revocation and edge-function deployment are outside the staging schema baseline.
 - **Deferred Phase 02.** Shared-copy writes need reviewed provenance and safe deletion semantics. Older shared sets omit stable card IDs. Linked history/media recovery, offline writes and full diagram interaction remain in their corresponding parity work. Existing viewers/downloads and the legacy player are available for those sources.
-- **Next independent P1.** Extend the authenticated editors to sections, structured cards and full exam periods. Reuse the planner repository for dated reminders and manual rearrangement. Empty-account onboarding, offline write reconciliation, photo/AI import and full adaptive tests remain open.
+- **Next independent P1.** Build the integrated React and design-system preview, then extend the planner to full exam periods, dated reminders and manual rearrangement. Empty-account onboarding, photo/AI import and full adaptive tests remain open.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Resolve the pre-existing exam catalogue regression in `tests/study-prep.test.mjs:81` with the separate exam-marking work before a merge or release.

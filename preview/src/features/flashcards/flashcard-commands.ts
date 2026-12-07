@@ -1,11 +1,17 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
+import { buildStructuredCard, readCardFields, type CardFields } from './structured-card-editor.ts';
+
+type Placement = { sectionId: string; subId: string };
+type CardInput = { front: string; back: string; fields?: CardFields };
 
 export type FlashcardCommand =
-  | { kind: 'create-deck'; topic: string; subjectId: string; front: string; back: string }
+  | ({ kind: 'create-deck'; topic: string; subjectId: string } & CardInput)
   | { kind: 'rename-deck'; deckId: string; topic: string }
-  | { kind: 'save-card'; deckId: string; cardId?: string; front: string; back: string };
+  | ({ kind: 'save-card'; deckId: string; cardId?: string; placement?: Placement } & CardInput)
+  | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
+  | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 };
 
 export function editableFlashcardDecks(snapshot: LegacyStudySnapshot) {
   const library = readLegacyFlashcardLibrary(snapshot);
@@ -25,6 +31,15 @@ export function deckSyncStamp(deck: Readonly<Record<string, unknown>>, now: numb
     ? previous + 1 : 0);
 }
 
+function findSection(rows: unknown[], id: string) {
+  const found = rows.filter(row => isRecord(row) && row.id === id);
+  return found.length === 1 && isRecord(found[0]) ? found[0] : null;
+}
+
+function cardInput(command: CardInput) {
+  return { ...(command.fields ?? readCardFields()!), front: command.front, back: command.back };
+}
+
 export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: FlashcardCommand): ReturnType<StudyMutation> {
   const { flashcardDecks } = snapshot;
   if (Object.hasOwn(snapshot, 'flashcardDecks') && !Array.isArray(flashcardDecks)
@@ -36,20 +51,68 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
   if (command.kind !== 'create-deck' && !target) return { error: 'Choose an available private deck.' };
 
   const now = Date.now();
-  if (command.kind === 'save-card' && target) {
-    if (!text(command.front, 2000) || !text(command.back, 6000)) return { error: 'Enter a prompt and an answer.' };
-    const previous = command.cardId ? target.cards.find(card => card.status === 'identified' && card.raw.id === command.cardId) : null;
-    if (command.cardId && (!previous || previous.status !== 'identified'
-      || (previous.raw.type != null && previous.raw.type !== 'term') || previous.raw.data != null
-      || previous.raw.backHtml != null)) return { error: 'This card format needs the original editor.' };
-    const card = { ...(previous?.status === 'identified' ? previous.raw : {}),
-      id: command.cardId ?? crypto.randomUUID(), front: command.front.trim(), back: command.back.trim() };
-    const cards: unknown[] = Array.isArray(target.raw.cards) ? target.raw.cards : [];
-    const nextCards = previous ? cards.map(record => record === previous.raw ? card : record) : [...cards, card];
-    const updated = { ...target.raw, cards: nextCards, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
+  function updateDeck(changes: Readonly<Record<string, unknown>>) {
+    if (!target) return { error: 'Choose an available private deck.' };
+    const updated = { ...target.raw, ...changes, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
     return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
   }
-  if (command.kind === 'save-card') return { error: 'Choose an available private deck.' };
+  if (command.kind === 'save-section' && target) {
+    if (!text(command.name, 100) || (Object.hasOwn(target.raw, 'sections') && !Array.isArray(target.raw.sections))) {
+      return { error: 'Enter a section name. Existing unreadable sections need recovery.' };
+    }
+    const sections: unknown[] = Array.isArray(target.raw.sections) ? target.raw.sections : [];
+    const parent = command.parentId ? findSection(sections, command.parentId) : null;
+    if (command.parentId && (!parent || (Object.hasOwn(parent, 'subs') && !Array.isArray(parent.subs)))) {
+      return { error: 'Choose an available parent section.' };
+    }
+    const entries: unknown[] = parent ? Array.isArray(parent.subs) ? parent.subs : [] : sections;
+    const existing = command.id ? findSection(entries, command.id) : null;
+    const name = command.name.trim();
+    if ((command.id && !existing) || entries.some(row => row !== existing && isRecord(row)
+      && typeof row.name === 'string' && row.name.trim().toLowerCase() === name.toLowerCase())) {
+      return { error: 'This section name is already in use or the section is unavailable.' };
+    }
+    const next = { ...existing, id: command.id ?? crypto.randomUUID(), name, ...(!existing && !parent ? { subs: [] } : {}) };
+    const updated = existing ? entries.map(row => row === existing ? next : row) : [...entries, next];
+    return updateDeck({ sections: parent ? sections.map(row => row === parent ? { ...parent, subs: updated } : row) : updated });
+  }
+  if (command.kind === 'move-card' && target && (command.step === -1 || command.step === 1)) {
+    const cards: unknown[] = Array.isArray(target.raw.cards) ? target.raw.cards.slice() : [];
+    const index = target.cards.findIndex(card => card.status === 'identified' && card.raw.id === command.cardId);
+    const neighbor = index + command.step;
+    if (index < 0 || target.cards[neighbor]?.status !== 'identified') return { error: 'This card cannot move further.' };
+    [cards[index], cards[neighbor]] = [cards[neighbor], cards[index]];
+    return updateDeck({ cards });
+  }
+  if (command.kind === 'save-card' && target) {
+    const previous = command.cardId ? target.cards.find(card => card.status === 'identified' && card.raw.id === command.cardId) : null;
+    if (command.cardId && previous?.status !== 'identified') return { error: 'This card needs recovery before editing.' };
+    const built = buildStructuredCard(cardInput(command), previous?.status === 'identified' ? previous.raw : undefined);
+    if ('error' in built) return { error: built.error };
+    const { placement } = command;
+    const nextPlacement: { secId?: string; subId?: string } = {};
+    if (placement) {
+      const sections: unknown[] = Array.isArray(target.raw.sections) ? target.raw.sections : [];
+      const section = placement.sectionId ? findSection(sections, placement.sectionId) : null;
+      if ((placement.sectionId && !section)
+        || (placement.subId && (!Array.isArray(section?.subs) || !findSection(section.subs, placement.subId)))) {
+        return { error: 'Choose an available section.' };
+      }
+      if (placement.sectionId) nextPlacement.secId = placement.sectionId;
+      if (placement.subId) nextPlacement.subId = placement.subId;
+    }
+    const card: Record<string, unknown> = { ...(previous?.status === 'identified' ? previous.raw : {}),
+      id: command.cardId ?? crypto.randomUUID(), ...built.card };
+    if (placement) {
+      delete card.secId;
+      delete card.subId;
+      Object.assign(card, nextPlacement);
+    }
+    const cards: unknown[] = Array.isArray(target.raw.cards) ? target.raw.cards : [];
+    const nextCards = previous ? cards.map(record => record === previous.raw ? card : record) : [...cards, card];
+    return updateDeck({ cards: nextCards });
+  }
+  if (command.kind !== 'create-deck' && command.kind !== 'rename-deck') return { error: 'Choose an available private deck.' };
   const subjectId = command.kind === 'create-deck' ? command.subjectId : target?.raw.subjectId;
   if (!text(command.topic, 120)) return { error: 'Enter a name for the deck.' };
   const topic = command.topic.trim();
@@ -58,17 +121,17 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     return { error: 'This subject already has a deck with that name.' };
   }
   if (target) {
-    const updated = { ...target.raw, topic, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
-    return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
+    return updateDeck({ topic });
   }
-  if (command.kind !== 'create-deck' || !text(command.front, 2000) || !text(command.back, 6000)
-    || typeof subjectId !== 'string' || (subjectId && (!Array.isArray(snapshot.subjects)
+  if (command.kind !== 'create-deck' || typeof subjectId !== 'string' || (subjectId && (!Array.isArray(snapshot.subjects)
       || snapshot.subjects.filter(subject => isRecord(subject) && subject.id === subjectId).length !== 1))) {
     return { error: 'Enter the first card and choose an available subject.' };
   }
+  const built = buildStructuredCard(cardInput(command));
+  if ('error' in built) return { error: built.error };
   const deck = {
     id: crypto.randomUUID(), subjectId, topic, isPrivate: true, keepOrder: true, createdAt: now, _syncUpdatedAt: now,
-    cards: [{ id: crypto.randomUUID(), front: command.front.trim(), back: command.back.trim() }]
+    cards: [{ id: crypto.randomUUID(), ...built.card }]
   };
   return { snapshot: { ...snapshot, flashcardDecks: [...decks, deck] } };
 }

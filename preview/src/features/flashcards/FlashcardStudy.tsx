@@ -4,10 +4,11 @@ import { readStudyDecks, shuffleStudyCards, type StudyCard, type StudyDeck } fro
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
 import { StudyCardAnswer } from './StudyCardAnswer.tsx';
 import { canStoreStudyCard } from './stored-study-question.ts';
+import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 
-function FlipThrough({ cards }: { cards: StudyCard[] }) {
+function FlipThrough({ cards, readRecording }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[index];
@@ -28,6 +29,9 @@ function FlipThrough({ cards }: { cards: StudyCard[] }) {
       <div className="flashcard-face" aria-live="polite">
         <p>Card {index + 1} of {cards.length} · {flipped ? 'Answer' : 'Prompt'}</p>
         {flipped ? <StudyCardAnswer key={card.id} card={card} /> : <p className="card-text">{card.front}</p>}
+        {card.answer.kind === 'music' && (card.answer.extract || flipped)
+          && <MusicRecording key={JSON.stringify([card.id, card.answer.audioPath, !!readRecording])}
+            path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording ? { read: readRecording } : {})} />}
       </div>
       <div className="study-actions">
         <button type="button" disabled={index === 0} onClick={() => move(index - 1)}>Previous card</button>
@@ -38,16 +42,21 @@ function FlipThrough({ cards }: { cards: StudyCard[] }) {
   );
 }
 
-function DeckStudy({ deck, close, startSavedTest }: { deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest }) {
+function DeckStudy({ deck, close, startSavedTest, readRecording }: {
+  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;
+}) {
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
     ...section.subs.map(sub => ({ label: section.name + ' › ' + sub.name, sectionId: section.id, subId: sub.id }))
-  ])];
-  const [scopeIndex, setScopeIndex] = useState(0);
-  const [order, setOrder] = useState(() => deck.keepOrder ? deck.cards : shuffleStudyCards(deck.cards));
+  ])].map(scope => ({ ...scope, key: JSON.stringify([scope.sectionId, scope.subId]) }));
+  const [scopeKey, setScopeKey] = useState(scopes[0]!.key);
+  const [orderIds, setOrderIds] = useState(() => shuffleStudyCards(deck.cards).map(card => card.id));
   const [shuffles, setShuffles] = useState(0);
   const [test, setTest] = useState(false);
-  const scope = scopes[scopeIndex]!;
+  const scope = scopes.find(entry => entry.key === scopeKey) ?? scopes[0]!;
+  const byId = new Map(deck.cards.map(card => [card.id, card]));
+  const order = deck.keepOrder ? deck.cards : [...new Set([...orderIds, ...byId.keys()])]
+    .map(id => byId.get(id)).filter(card => card !== undefined);
   const cards = scope.sectionId === null ? order : order.filter(card => card.sectionId === scope.sectionId
     && (scope.subId === null || card.subId === scope.subId));
   const testable = cards.filter(canTestCard);
@@ -71,19 +80,19 @@ function DeckStudy({ deck, close, startSavedTest }: { deck: StudyDeck; close: ()
           {deck.skipped > 0 && <p>Some cards could not be read from this backup ({deck.skipped} skipped).</p>}
           <div className="study-actions">
             {scopes.length > 1 && <label>Study section
-              <select value={scopeIndex} onChange={event => setScopeIndex(Number(event.currentTarget.value))}>
-                {scopes.map((entry, index) => <option key={index} value={index}>{entry.label}</option>)}
+              <select value={scope.key} onChange={event => setScopeKey(event.currentTarget.value)}>
+                {scopes.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
               </select>
             </label>}
             <button type="button" disabled={!testable.length} onClick={() => setTest(true)}>Start card-type test</button>
             {startSavedTest && <button type="button" disabled={!storable.length}
               onClick={() => startSavedTest(deck, storable)}>Start saved test ({storable.length} {storable.length === 1 ? 'card' : 'cards'})</button>}
             {!deck.keepOrder && <button type="button" onClick={() => {
-              setOrder(shuffleStudyCards(deck.cards));
+              setOrderIds(shuffleStudyCards(deck.cards).map(card => card.id));
               setShuffles(count => count + 1);
             }}>Shuffle</button>}
           </div>
-          {cards.length > 0 ? <FlipThrough key={scopeIndex + '/' + shuffles} cards={cards} />
+          {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} />
             : <p>This section has no readable cards.</p>}
         </>
       )}
@@ -91,7 +100,9 @@ function DeckStudy({ deck, close, startSavedTest }: { deck: StudyDeck; close: ()
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest }: { snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest }) {
+export function FlashcardStudy({ snapshot, startSavedTest, readRecording }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;
+}) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -101,7 +112,7 @@ export function FlashcardStudy({ snapshot, startSavedTest }: { snapshot: LegacyS
   const query = search.trim().toLowerCase();
   const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query));
   const selected = backup.decks.find(deck => deck.id === selectedId);
-  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)}
+  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording}
     {...(startSavedTest ? { startSavedTest } : {})} /> : (
     <>
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}

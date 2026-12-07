@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { isStagingSmokeRequest, readStagingAuthConfig } from './staging-auth-config.mjs';
 import { checkStagingWrites } from './staging-writes-check.mjs';
+import { checkStructuredOffline } from './staging-structured-check.mjs';
 
 const staging = 'qsvttqhjbrxoqynwvqwt';
 assert.equal(process.env.STUDY_STAGING_PROJECT_REF, staging, 'Use the isolated StudyLC staging project.');
@@ -39,6 +40,9 @@ try {
       '/rest/v1/community_decks'].includes(url.pathname) && ['GET', 'OPTIONS'].includes(request.method())) return route.continue();
     if (writes && url.origin === config.origin && url.pathname === '/rest/v1/rpc/save_study_state'
       && ['POST', 'OPTIONS'].includes(request.method())) return route.continue();
+    const audio = /^\/storage\/v1\/object\/music-audio\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.mp3$/.exec(url.pathname);
+    if (writes && url.origin === config.origin && audio
+      && ['GET', 'POST', 'OPTIONS'].includes(request.method())) return route.continue();
     unexpected.push(url.origin + url.pathname);
     return route.abort();
   };
@@ -102,6 +106,7 @@ try {
         const device = await open('/mobile/', separate);
         await signIn(device.account, config.first);
         changes = await checkStagingWrites({ web, device, stageOrigin: config.origin });
+        await checkStructuredOffline({ web, device, deckName: changes.renamed });
         await device.account.getByRole('button', { name: 'Sign out of staging' }).click();
       } finally { await separate.close(); }
     }
@@ -118,6 +123,7 @@ try {
     assert.deepEqual(unexpected, []);
     console.log('Verified the built React staging planner and recovery views, web/mobile session propagation and account switching.');
     if (writes) console.log('Verified hosted planner conflicts and lost receipts, private flashcard edits, and persistent tests across separate browsers.');
+    if (writes) console.log('Verified structured edits, offline durability and preservation of competing deck copies in staging.');
   } finally {
     await mobile.account.getByRole('button', { name: 'Sign out of staging' }).click({ timeout: 2000 }).catch(() => {});
   }
