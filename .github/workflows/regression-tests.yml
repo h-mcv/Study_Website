@@ -2,22 +2,27 @@ name: Regression checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   legacy:
+    name: Node and legacy builds
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm test
-      - run: |
+      - name: Node regressions
+        run: npm test
+      - name: Build StudyLC, StudyJC and hub
+        run: |
           for variant in lc jc hub; do
             SITE_VARIANT="$variant" npm run build || exit 1
           done
   preview:
+    name: React preview and design system
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,10 +30,38 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:preview
-      - run: npm run test:drafts
-      - run: npm run test:design
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript application checks
+        run: npm run typecheck
+      - name: Lint application and playground
+        run: npm run lint
+      - name: Subject models, design TypeScript and catalogue
+        run: sh contributions/react-ui/check-ui.sh
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build and verify StudyLC, StudyJC and hub previews
+        run: npm run test:preview
+      - name: Browser draft recovery and account isolation
+        run: npm run test:drafts
+      - name: Browser design-system checks on both brands
+        run: node tests/browser/design-system.mjs
+      - name: Package development preview builds
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
+        env:
+          STUDY_DESIGN_PREVIEW: '1'
+          VITE_STUDY_STAGING_PUBLIC_KEY: ''
+        run: |
+          for variant in lc jc; do
+            SITE_VARIANT="$variant" npm run build:preview -- --outDir "$GITHUB_WORKSPACE/dist-preview/$variant" || exit 1
+          done
+      - name: Attach StudyLC and StudyJC static previews
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-react-previews
+          path: |
+            dist-preview/lc/
+            dist-preview/jc/
+          if-no-files-found: error
+          retention-days: 7

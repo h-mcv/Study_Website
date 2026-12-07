@@ -2,7 +2,7 @@
 
 The source is the [master specification](master-spec.md). Each numbered contract and component has a stable ID. A row includes every subrequirement until the next numbered contract in that section. Before marking a row verified, split its acceptance criteria into stable child IDs and link the code and tests for each. Existing legacy behaviour does not count as completion of a new roadmap contract.
 
-The phase column links each requirement to §0.6. The [progress tracker](progress.md) sets P0–P3 execution priorities. Independent slices may proceed while an unrelated gate is pending. Safety, parity and approval gates still apply to the work that depends on them. All applicable rows are required. Separate implementation and verification columns use the status vocabulary defined in §0.5. A dash in evidence means it still needs to be recorded.
+The phase column links each requirement to §0.6. The [progress tracker](progress.md) sets P0–P3 execution priorities. The [independent backlog](chatgpt-backlog.md) identifies fixture-driven work that can proceed from GitHub. Safety, parity and approval gates still apply to the work that depends on them. All applicable rows are required. Separate implementation and verification columns use the status vocabulary defined in §0.5. A dash in evidence means it still needs to be recorded.
 
 Surface labels are applicability, not test results. **All** covers LC, JC, both flashcard PWAs and ordinary mobile browser, with guest and signed-in where relevant. **Web** covers LC and JC web including ordinary mobile browser. **LC web** is Leaving Certificate only because the underlying curriculum or CAO rules are LC-specific. **Private** denotes account data or privileged actions. **By use** means a shared component or contract whose exact applicable routes and access modes follow its consuming feature. The [route inventory](../migration/route-inventory.md) tracks existing entry points separately.
 
@@ -293,7 +293,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-13.42 | [Integration tests](master-spec.md#L5646) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-13.43 | [End-to-end tests](master-spec.md#L5659) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-13.44 | [Data integrity regression tests](master-spec.md#L5687) | 00–04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-13.44.01–04 verify legacy retention and competing preference writes. ARCH-05.12.06 verifies the isolated offline session. Full offline sync, review history, hosted multi-tab and draft verification remain open |
-| ARCH-13.45 | [Build and code quality checks](master-spec.md#L5703) | 00–04, 17 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-13.45 | [Build and code quality checks](master-spec.md#L5703) | 00–04, 17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Branch workflow](../../.github/workflows/regression-tests.yml) covers Node, strict TypeScript, lint, model and catalogue checks, built variants and Chromium. Release acceptance remains open |
 | UI-J.16 | [Required testing](master-spec.md#L5731) | 05–08, 17 | By use | NOT_STARTED | NOT_STARTED | — |
 | UI-J.17 | [Acceptance criteria](master-spec.md#L5766) | 05–08, 17 | By use | NOT_STARTED | NOT_STARTED | — |
 | EDU-X.97 | [Automated testing](master-spec.md#L5792) | 10–17 | All | NOT_STARTED | NOT_STARTED | — |

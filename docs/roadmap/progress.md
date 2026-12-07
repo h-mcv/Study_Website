@@ -70,10 +70,16 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - `npm run test:design` passed 1,301 model assertions, TypeScript catalogue checks and all 50 demos in Chromium on both brands, two themes and 390/768/1200px viewports. Browser checks cover touch, keyboard, reduced motion styles, dirty dialog focus, token import/export and the math editor's blocked-command fallback.
 - `npm run typecheck`, `npm run lint`, `npm run test:preview`, `npm run test:drafts`, the three static builds, legacy Chromium and service-worker checks, and the PGlite CAS test passed. Disposable staging passed `staging-auth.mjs`, `staging-rest.mjs` and `staging-preview.mjs --write`. `npm test` passed 147/147 from the staged tree export and 146/147 in the active checkout with the tracked exam catalogue failure.
 
+## GitHub development handover
+
+- Start with [development contracts](../CHATGPT-DEVELOPMENT.md) and the [prioritised independent backlog](chatgpt-backlog.md). Both use the committed React architecture and synthetic fixtures. The unfinished exam archive, indexer and marking schema/function are separate local work.
+- The catalogue failure came from the local `study-prep/routes.js` experiment. Stash `5d9b7c9` preserves its exact patch under “Local exam catalogue experiment before ChatGPT handover”. The checkout and GitHub baseline use the verified catalogue. `npm test` passed 147/147 in the checkout.
+- GitHub passed [Regression checks for the integrated preview](https://github.com/h-mcv/Study_Website/actions/runs/47854729582). The handover workflow names the model, TypeScript, lint, compatibility build, browser and design checks. Development branch pushes also package both guest-only design builds. [Deployment](../deployment.md#react-preview-configuration) records the Vercel setup and verification steps.
+
 ## Blockers and next work
 
 - **Release P0.** Hosted Supabase staging evidence is available above. Hosted Vercel routing, an installed-device upgrade and rollback remain due before cutover. The standalone legacy-write revocation and edge-function deployment are outside the staging schema baseline.
 - **Deferred Phase 02.** Shared-copy writes need reviewed provenance and safe deletion semantics. Older shared sets omit stable card IDs. Linked history/media recovery, offline planner/testing writes and full diagram interaction remain in their corresponding parity work. Existing viewers/downloads and the legacy player are available for those sources.
-- **Next independent P1.** Extend the planner to full exam periods, dated reminders and manual rearrangement. Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
+- **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
-- **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Resolve the pre-existing exam catalogue regression in `tests/study-prep.test.mjs:81` with the separate exam-marking work before a merge or release.
+- **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.

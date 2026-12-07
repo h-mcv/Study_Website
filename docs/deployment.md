@@ -10,4 +10,17 @@ GitHub recorded successful Vercel status checks for rollback revision `2d0b1f5` 
 
 ## React preview configuration
 
-`vercel.preview.json` is an alternative config for a separate, authorised development project. It installs the lockfile, builds `dist-preview/` with the selected `SITE_VARIANT`, and sets a noindex header. Use it through Vercel's `--local-config` option only against an isolated preview project. Existing `vercel.json` settings still select the legacy build and `dist/`. The preview has no authentication or production data dependencies. Local serving is verified. A remote Vercel deployment remains untested. [Vercel CLI local configuration](https://vercel.com/docs/cli/global-options#local-config).
+`vercel.preview.json` installs the lockfile, builds `dist-preview/`, maps clean tool URLs and sets a noindex header. The legacy production projects use `vercel.json`. GitHub Actions attaches `study-react-previews` to successful development-branch runs. The archive has account-free `lc/` and `jc/` builds with the design system enabled. To serve an extracted build after `npm ci`, run `npm run preview -- --outDir /absolute/path/to/lc`.
+
+Hosted preview requires a separate Vercel project without production domain aliases, inherited credentials or production Git deployments. Create or identify that project in the authorised team. From a clean checkout of the intended GitHub commit, verify the project and run the preview deployment using an authenticated Vercel CLI.
+
+```sh
+study_preview_project='your-isolated-preview-project'
+study_preview_team='your-authorised-team'
+vercel project inspect "$study_preview_project" --scope "$study_preview_team"
+vercel deploy --project "$study_preview_project" --scope "$study_preview_team" \
+  --local-config vercel.preview.json \
+  --build-env SITE_VARIANT=lc --build-env STUDY_DESIGN_PREVIEW=1
+```
+
+Keep the preview project's `VITE_STUDY_STAGING_PUBLIC_KEY` unset for guest-only review. Use a separate preview project and `SITE_VARIANT=jc` if a persistent second brand is needed. Verify the generated URL serves `/`, `/design-system/`, `/mobile/` and the clean tool paths with the expected brand and noindex header, and confirm the staging-account panel is absent. Share the generated preview URL through the project's access controls. Local and CI builds are verified. No hosted React preview has been verified. [Vercel deployment and project selection](https://vercel.com/docs/cli/deploy) · [Local configuration and project targeting](https://vercel.com/docs/cli/global-options).
