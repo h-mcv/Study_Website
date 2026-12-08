@@ -30,11 +30,12 @@ function sectionsOf(value:unknown):Section[]|null{
 function graphData(value:Row){
  const board=value.board;
  if(!isRecord(board)||!Array.isArray(board.shapes)||board.shapes.length>1000)return null;
+ const original=board.shapes as unknown[];
  const parsed=readLegacyBoard(board);
  if(!parsed||parsed.skipped||!parsed.shapes.length)return null;
  const shapes:Row[]=parsed.shapes.map((shape,i)=>{
-  const raw=board.shapes[i] as Row;
-  const style={id:crypto.randomUUID(),color:shape.color,sw:shape.width,dash:shape.dash};
+  const raw=original[i] as Row;
+  const style={id:'shape-'+(i+1),color:shape.color,sw:shape.width,dash:shape.dash};
   if(shape.kind==='image')return {...style,t:'image',src:shape.url,x:shape.at[0],y:shape.at[1],w:shape.size[0],h:shape.size[1],text:shape.text,fs:shape.font};
   if(shape.kind==='text')return {...style,t:'text',x:shape.at[0],y:shape.at[1],text:shape.text,fs:shape.font};
   if(shape.kind==='box')return {...style,t:shape.type,x:shape.at[0],y:shape.at[1],w:shape.size[0],h:shape.size[1],fill:shape.fill===1?2:shape.fill>0?1:0,text:shape.text,fs:shape.font};
@@ -77,7 +78,7 @@ export function inspectCommunitySnapshot(raw:unknown):CommunityInspection|null{
 /** A community copy is always a new independent private deck. All identifiers
  * are local; no owner IDs, sync signatures, study history or audio paths cross.
  */
-export function importCommunityDeck(account:LegacyStudySnapshot,source:CommunityDeckSnapshot,title:string,subjectId:string,now=Date.now()){
+export function importCommunityDeck(account:LegacyStudySnapshot,source:CommunityDeckSnapshot,title:string,subjectId:string,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(!text(title,120)||!Number.isSafeInteger(now)||now<0||typeof subjectId!=='string')return {error:'Choose a title and subject.'};
  if(!Array.isArray(account.flashcardDecks)&&account.flashcardDecks!==undefined||account.flashcardDeckTombstones!==undefined&&!isRecord(account.flashcardDeckTombstones))return {error:'The flashcard library needs recovery.'};
  const subjects=Array.isArray(account.subjects)?account.subjects:[];
