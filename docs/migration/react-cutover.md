@@ -96,3 +96,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Timetable photo extraction
 
 - Native examination wizard offers photo extraction only through the verified account AI port. JPEG/PNG/WebP input is locally re-encoded with bounded size, no filename or metadata; explicit Extract action submits the prepared image. Schema-checked rows remain a draft, unmatched names use custom subjects, missing dates/times stay blank, and no inferred year or schedule is persisted until the normal review/save flow. Live staging provider and real-world OCR accuracy are unverified. Model tests added; browser coverage pending.
+
+## Community publication service
+
+- Added explicit review tokens tied to the verified account revision. Publication strips owner/card IDs, study history and unsupported media; validates a safe public snapshot, then uses the existing guarded study writer to set public visibility, followed by an owner/deck/revision-filtered remote insert or update. Unpublish marks the local deck private first, then deletes the exact owned remote row. No automatic public sharing, no schema migration, no live database writes in development. These are two separate existing persistence contracts: failures after the first write are explicitly partial/unconfirmed, not represented as a successful public write/removal. Missing or incomplete local decks cannot be modified by this flow. Model tests added; UI and mocked mutation verification follow.

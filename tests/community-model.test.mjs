@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectCommunitySnapshot,importCommunityDeck} from '../preview/src/features/flashcards/community-model.ts';
+import {inspectCommunitySnapshot,importCommunityDeck,publicDeckDraft,setDeckCommunityVisibility} from '../preview/src/features/flashcards/community-model.ts';
 import {createStudyCommunity} from '../preview/src/data/study-community.ts';
 
 const source={sections:[{id:'s',name:'Algebra',subs:[{id:'sub',name:'Roots'}]}],cards:[{id:'external-card',front:'What is x?',back:'2',secId:'s',subId:'sub',owner_id:'foreign',learning:{score:1}},{front:'List',back:'One, two',type:'list',data:{items:['One','Two'],ordered:true}}]};
@@ -38,4 +38,19 @@ test('directory reads metadata first, requires reviewed current-account source b
  assert.equal((await service.copy(review.review,'Copy','maths')).status,'saved');assert.deepEqual(writes,['r1']);
  current={...current,accountId:'44444444-4444-4444-4444-444444444444'};for(const listener of listeners)listener();
  assert.equal((await service.copy(review.review,'Copy 2','maths')).status,'unavailable');assert.equal(writes.length,1);
+});
+
+test('publish review strips private data and explicit visibility preserves cards and recovery markers',()=>{
+ const deck={id:'private',topic:'Algebra',subjectId:'maths',isPrivate:true,communitySig:'old',cards:[{id:'one',front:'Question',back:'Answer',learning:{score:1},owner_id:'private-id'}]};
+ const state={...account,flashcardDecks:[deck],settings:{communityPublishedIds:['private']}};
+ const draft=publicDeckDraft(state,'private',' Student ');
+ assert.ok(draft);assert.equal(draft.author,'Student');assert.equal(draft.subject,'Maths');
+ assert.equal(draft.deck.snapshot.cards[0].id,undefined);assert.equal(draft.deck.snapshot.cards[0].learning,undefined);
+ const publicState=setDeckCommunityVisibility(state,'private',false).snapshot;
+ assert.equal(publicState.flashcardDecks[0].isPrivate,false);assert.deepEqual(publicState.flashcardDecks[0].cards,deck.cards);
+ assert.equal(state.flashcardDecks[0].isPrivate,true);
+ const privateState=setDeckCommunityVisibility(publicState,'private',true).snapshot;
+ assert.deepEqual(privateState.settings.communityPublishedIds,['private']);assert.equal(privateState.flashcardDecks[0].isPrivate,true);
+ assert.equal(publicDeckDraft({...state,flashcardDecks:[{...deck,cards:[]}]},'private','Student'),null);
+ assert.ok('error' in setDeckCommunityVisibility({...state,flashcardDecks:[deck,deck]},'private',false));
 });

@@ -104,3 +104,27 @@ export function publishableCommunityDecks(snapshot:LegacyStudySnapshot){
   return [{id:deck.raw.id,topic:deck.raw.topic,subjectId:typeof deck.raw.subjectId==='string'?deck.raw.subjectId:'',count:checked.total,snapshot:checked.snapshot,isPrivate:deck.raw.isPrivate===true}];
  });
 }
+
+export type PublishableDeck=ReturnType<typeof publishableCommunityDecks>[number];
+export type PublicDeckDraft={deck:PublishableDeck;subject:string;author:string};
+export function publicDeckDraft(account:LegacyStudySnapshot,deckId:string,author:string):PublicDeckDraft|null{
+ if(!text(author,40))return null;
+ const matches=publishableCommunityDecks(account).filter(d=>d.id===deckId);
+ if(matches.length!==1||!matches[0]||!safeId(matches[0].id))return null;
+ const deck=matches[0],subjects=Array.isArray(account.subjects)?account.subjects:[];
+ const subject=deck.subjectId?subjects.filter(s=>isRecord(s)&&s.id===deck.subjectId&&s.active!==false):[];
+ if(deck.subjectId&&(subject.length!==1||!isRecord(subject[0])||!text(subject[0].name,120)))return null;
+ return {deck,subject:isRecord(subject[0])?String(subject[0].name):'General',author:author.trim()};
+}
+export function setDeckCommunityVisibility(account:LegacyStudySnapshot,deckId:string,isPrivate:boolean):{snapshot:LegacyStudySnapshot}|{error:string}{
+ if(!Array.isArray(account.flashcardDecks)||typeof isPrivate!=='boolean'||!safeId(deckId))return {error:'Saved library needs review.'};
+ const matches=account.flashcardDecks.filter(d=>isRecord(d)&&d.id===deckId),deck=matches.length===1&&isRecord(matches[0])?matches[0]:null;
+ if(!deck||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||!deck.cards.length||isRecord(account.flashcardDeckTombstones)&&Object.hasOwn(account.flashcardDeckTombstones,deckId))return {error:'This deck needs recovery before changing visibility.'};
+ if(!isPrivate&&!publicDeckDraft(account,deckId,'Student'))return {error:'This deck cannot be shared safely.'};
+ const published=account.settings.communityPublishedIds;
+ if(published!==undefined&&(!Array.isArray(published)||published.some(x=>typeof x!=='string')))return {error:'Saved sharing preferences need recovery.'};
+ // Keep the published marker on privacy changes until the separate remote
+ // removal is confirmed; older clients can still reconcile a failed removal.
+ const {communitySig:discarded,...fields}=deck;void discarded;
+ return {snapshot:{...account,flashcardDecks:account.flashcardDecks.map(d=>d===deck?{...fields,isPrivate}:d)}};
+}
