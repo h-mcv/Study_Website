@@ -203,3 +203,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 
 - Source `a7bde79` passed [workflow 48048441880](https://github.com/h-mcv/Study_Website/actions/runs/48048441880) and was advanced into combined PR #71. Same-source due-review recommendations are verified.
 - Added a shared React application shell with sidebar, searchable tool directory, neutral design tokens, responsive layout and eight direct workspace preview routes. Planner and backup views reuse their existing repository interfaces; no new account writer or persisted format. Unmigrated sections link explicitly to the original website rather than being described as migrated. Both-brand route/interaction coverage added; CI pending. Production config and PWA untouched. Full parity, user visual approval and cutover remain open.
+
+## Past paper migration
+
+- ARCH-07.20: added native React paper catalogue and direct preview route, using the existing 1,444-row public exam archive manifest. Validated document paths/cycle/identities and explicit scheme candidates by subject, year, level and language. Search, filters, paged results, direct PDF and responsive split-view. No document pairing asserted automatically, no exam answer persistence or official grade claims. Node and both-brand browser fixtures added; CI pending. Existing question finder, exam response storage, marking, recents and full viewer parity remain on legacy.

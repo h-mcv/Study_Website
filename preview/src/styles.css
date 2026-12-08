@@ -203,3 +203,9 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .app-page-heading .app-nav-caption{padding-inline:0;}
 @media(max-width:800px){.app-body{display:block;}.app-shell .app-sidebar{position:static;max-height:240px;border-inline-end:0;border-block-end:1px solid var(--line);padding:12px;gap:12px;}.app-shell .app-sidebar .app-nav-group{flex-direction:row;flex-wrap:wrap;align-items:center;}.app-shell .app-sidebar .app-nav-caption{width:100%;}.app-shell .app-sidebar a{min-height:44px;}.app-shell .preview-header{padding:10px 12px;}.app-shell .preview-content{padding:16px;}}
 @media print{body:has([data-print-active]) .app-body{display:block!important;}}
+
+.paper-viewers{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+.paper-viewers-split{grid-template-columns:repeat(2,minmax(0,1fr));}
+.paper-viewer{min-width:0;}
+.paper-pdf{width:100%;height:65vh;min-height:320px;border:1px solid var(--sl-border);border-radius:8px;background:var(--sl-surface);}
+@media(max-width:850px){.paper-viewers-split{grid-template-columns:minmax(0,1fr);}}

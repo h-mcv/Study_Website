@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
 import { workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
@@ -79,6 +80,7 @@ export function App({ surface, tool, workspace=null }: { surface: Surface; tool:
         {route.kind==='planner'&&localPanel}
         {route.kind==='backup'&&<>{backup}{showPlanner&&localPanel}</>}
         {route.kind==='tools'&&<ToolDirectory/>}
+        {route.kind==='papers'&&<PastPapers/>}
         {route.kind==='account'&&(staging??<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards">Open a backup</a><a href="/study-planner">Open planner</a></div></section>)}
        </>:<>
         <h1>{site.brand}{mobile?' Mobile':''} Preview</h1>

@@ -104,6 +104,10 @@
     {
       "source": "/account-preview",
       "destination": "/account-preview.html"
+    },
+    {
+      "source": "/past-papers",
+      "destination": "/past-papers.html"
     }
   ],
   "headers": [

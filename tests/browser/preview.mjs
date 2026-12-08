@@ -815,7 +815,22 @@ async function checkVariant(variant, site) {
       await page.goto(origin+'/account-preview');
       await page.getByRole('heading',{name:'Guest preview'}).waitFor();
       assert.equal(await page.getByRole('region',{name:'Staging account'}).count(),0);
-      assert.equal(await page.getByRole('navigation',{name:'Preview',exact:true}).getByRole('link',{name:/Past papers/}).getAttribute('href'),site.origin+'/past-papers');
+
+      assert.equal(await page.getByRole('navigation',{name:'Preview',exact:true}).getByRole('link',{name:'Past papers',exact:true}).getAttribute('href'),'/past-papers');
+      const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
+      const examDoc={level:variant,subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level, Paper 1',language:'english-version',file:variant+'/maths/2025/paper-one.pdf',bytes:1000};
+      await page.route(archive+'manifest.json',route=>route.fulfill({json:[examDoc,{...examDoc,label:'Marking Scheme - Higher Level',file:variant+'/maths/2025/scheme.pdf'}]}));
+      await page.route(archive+'**/*.pdf',route=>route.fulfill({contentType:'text/html',body:'Synthetic PDF viewer fixture'}));
+      await page.goto(origin+'/past-papers');
+      await page.getByRole('status').filter({hasText:'1 matching documents'}).waitFor();
+      await page.getByRole('combobox',{name:'Subject',exact:true}).selectOption('maths');
+      await page.getByRole('button',{name:/Preview Mathematics 2025/}).click();
+      await page.getByRole('combobox',{name:'Possible marking schemes'}).selectOption(variant+'/maths/2025/scheme.pdf');
+      await page.getByRole('region',{name:'Selected marking scheme',exact:true}).waitFor();
+      assert.equal(await page.locator('iframe[title="Selected marking scheme PDF"]').getAttribute('src'),archive+variant+'/maths/2025/scheme.pdf');
+      await page.getByRole('button',{name:'Close document viewer'}).click();
+      await page.getByRole('combobox',{name:'Document type'}).selectOption('scheme');
+      await page.getByRole('button',{name:/Preview Mathematics 2025 Marking Scheme/}).waitFor();
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
