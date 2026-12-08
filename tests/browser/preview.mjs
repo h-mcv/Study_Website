@@ -940,7 +940,11 @@ async function checkVariant(variant, site) {
       assert.equal(await directory.getByRole('link').count(),1);
       await directory.getByRole('link',{name:/Circuit simulator/}).click();
       await page.getByRole('heading',{name:'Circuit simulator',exact:true}).waitFor();
-      await page.goto(origin+'/maths-helper');
+      await page.goto(origin+'/tools');
+      await directory.getByLabel('Search tool directory').fill('maths helper');
+      assert.equal(await directory.getByRole('link').count(),1);
+      await directory.getByRole('link',{name:/Maths Helper/}).click();
+      assert.equal(new URL(page.url()).pathname,'/maths-helper');
       const tutor=page.getByRole('region',{name:'Maths Helper workspace'});
       await tutor.getByLabel('Maths question').waitFor();
       assert.equal(await tutor.getByRole('combobox',{name:'Course',exact:true}).inputValue(),variant);
