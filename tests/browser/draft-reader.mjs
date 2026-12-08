@@ -729,6 +729,65 @@ async function checkMathsHelper(browser) {
   } finally {await page.close();}
 }
 
+async function checkSparky(browser) {
+  const page=await openFixture(browser,'./fixtures/sparky.tsx',true);
+  try {
+    const sparky=page.getByRole('region',{name:'Sparky assistant'});
+    const input=sparky.getByLabel('Ask Sparky');
+    const share=sparky.getByRole('checkbox',{name:'Include a limited summary of my study data'});
+    const proposed=sparky.getByRole('region',{name:'Proposed task'});
+    const confirm=proposed.getByRole('button',{name:'Confirm task creation'});
+    const calls=[];
+    const task={kind:'create-task',title:'Practise algebra',category:'homework',subject:'Maths',due:'2026-12-10',minutes:30,notes:'Questions 1–5',online:false};
+    await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
+      const payload=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
+      calls.push(payload);
+      const proposal=payload.question.startsWith('Create')?task:null;
+      await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify({reply:'Reply to '+payload.question,proposal})}]}}]}});
+    });
+    const read=()=>page.evaluate(async()=>(await import('/fixture.js')).result());
+    const send=async(question)=>{
+      await input.fill(question);
+      await sparky.getByRole('button',{name:'Send',exact:true}).click();
+      await sparky.getByText('Reply to '+question,{exact:true}).waitFor();
+    };
+    assert.equal(await share.isChecked(),false);
+    await send('Explain revision');
+    assert.equal('studyContext' in calls[0],false);
+    await share.check();
+    await send('Create first task');
+    await proposed.getByText('Practise algebra',{exact:true}).waitFor();
+    assert.deepEqual(calls[1].studyContext.subjects,['Maths']);
+    assert.equal(JSON.stringify(calls[1]).includes('subject-private'),false);
+    assert.equal((await read()).writes,0);
+    await proposed.getByRole('button',{name:'Discard proposal'}).click();
+    assert.equal(await proposed.count(),0);
+    assert.equal((await read()).writes,0);
+    await send('Create stale task');
+    await page.evaluate(async()=>(await import('/fixture.js')).revise());
+    await proposed.getByText(/source revision changed/).waitFor();
+    assert.equal(await confirm.isDisabled(),true);
+    assert.equal((await read()).writes,0);
+    await send('Create fresh task');
+    await confirm.click();
+    await sparky.getByText('Task saved to your staging account. Open Tasks to review it.').waitFor();
+    const saved=await read();
+    assert.equal(saved.writes,1);
+    assert.equal(saved.snapshot.tasks.length,1);
+    assert.equal(saved.snapshot.tasks[0].subjectId,'subject-private');
+    assert.equal(saved.snapshot.tasks[0].title,'Practise algebra');
+    await share.uncheck();
+    await send('General study advice');
+    assert.equal('studyContext' in calls[4],false);
+    assert.deepEqual(calls[4].recent.map(row=>row.question),['Explain revision']);
+    await page.evaluate(async()=>(await import('/fixture.js')).signOut());
+    await sparky.getByText(/AI requests require a verified staging account/).waitFor();
+    assert.equal(await sparky.getByRole('article').count(),0);
+    assert.equal(await sparky.getByRole('button',{name:'Send',exact:true}).isDisabled(),true);
+    assert.equal(await page.evaluate(()=>localStorage.length),0);
+  } finally {await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -823,6 +882,8 @@ try {
   console.log('Verified metadata-only account history listing, selected download and sign-out isolation in Chromium.');
   await checkMathsHelper(browser);
   console.log('Verified Maths Helper structured responses, modes, follow-up context and sign-out isolation in Chromium.');
+  await checkSparky(browser);
+  console.log('Verified Sparky opt-in context, proposal discard, stale revision, confirmed task creation and sign-out isolation in Chromium.');
   await checkSharedCopies(browser);
   console.log('Verified owner-scoped shared copies, recovery comparison and independent source failures in Chromium.');
 } finally {
