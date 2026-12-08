@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { type createStudySharedCopies, type SharedCopy } from '../../data/study-shared-copies.ts';
 import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
@@ -76,22 +77,22 @@ function CopyList({ service, kind }: { service: Props['service']; kind: SharedCo
             </ul>
           )}
           {selected.comparison.counts.unreadable > 0 && <p>Incomplete cards in this copy: {selected.comparison.counts.unreadable}</p>}
-          <button type="button" onClick={download}>Download shared copy</button>
-          <button type="button" onClick={() => setSelected(null)}>Back to shared copies</button>
+          <NativeButton type="button" onClick={download}>Download shared copy</NativeButton>
+          <NativeButton type="button" onClick={() => setSelected(null)}>Back to shared copies</NativeButton>
         </>
       ) : (
         <>
-          <button type="button" disabled={loading} onClick={() => void list()}>Find {labels[kind].toLowerCase()}</button>
+          <NativeButton type="button" disabled={loading} onClick={() => void list()}>Find {labels[kind].toLowerCase()}</NativeButton>
           {entries && (entries.length ? (
             <ul>{entries.map(entry => (
               <li key={entry.id}>
-                <button type="button" disabled={loading} onClick={() => void inspect(entry)}>
+                <NativeButton type="button" disabled={loading} onClick={() => void inspect(entry)}>
                   View {entry.topic}{entry.subject && ' (' + entry.subject + ')'}
-                </button>
+                </NativeButton>
               </li>
             ))}</ul>
           ) : <p>No saved copies are available from this source.</p>)}
-          {next && <button type="button" disabled={loading} onClick={() => void list(next)}>Find more {labels[kind].toLowerCase()}</button>}
+          {next && <NativeButton type="button" disabled={loading} onClick={() => void list(next)}>Find more {labels[kind].toLowerCase()}</NativeButton>}
         </>
       )}
     </section>

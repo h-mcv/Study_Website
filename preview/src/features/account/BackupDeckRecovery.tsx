@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { useState } from 'react';
 import { type createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
 
@@ -37,14 +38,14 @@ export function BackupDeckRecovery({ command, source }: Props) {
 
   return (
     <>
-      {!review && !feedback && <button type="button" onClick={prepare}>Find decks to recover</button>}
+      {!review && !feedback && <NativeButton type="button" onClick={prepare}>Find decks to recover</NativeButton>}
       {review && (review.choices.length ? (
         <fieldset disabled={working}>
           <legend>Recover private flashcard copies</legend>
           <ul>{review.choices.map(deck => (
             <li key={deck.id}>
               <label>
-                <input type="checkbox" checked={selected.includes(deck.id)} onChange={event => {
+                <NativeInput type="checkbox" checked={selected.includes(deck.id)} onChange={event => {
                   const checked = event.currentTarget.checked;
                   setSelected(previous => checked ? [...previous, deck.id] : previous.filter(id => id !== deck.id));
                 }} />
@@ -52,7 +53,7 @@ export function BackupDeckRecovery({ command, source }: Props) {
               </label>
             </li>
           ))}</ul>
-          <button type="button" disabled={!selected.length} onClick={() => void restore()}>Recover selected decks</button>
+          <NativeButton type="button" disabled={!selected.length} onClick={() => void restore()}>Recover selected decks</NativeButton>
         </fieldset>
       ) : <p>No independent decks can be added from this backup.</p>)}
       {working && <p role="status">Recovering selected decks…</p>}

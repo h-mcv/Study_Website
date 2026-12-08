@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useId, useState, useSyncExternalStore } from 'react';
 import { type createStudyRecovery } from '../../data/study-recovery.ts';
 import { type createStudySession } from '../../data/study-session.ts';
@@ -32,14 +33,14 @@ export function DeviceBackupPanel({ recovery, session, deckRecovery }: Props) {
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>Saved device backup</h2>
-      <button type="button" onClick={() => {
+      <NativeButton type="button" onClick={() => {
         const result = recovery.reviewSavedBackup();
         setLast(previous => ({ state, reviewNumber: (previous?.reviewNumber ?? 0) + 1, result }));
-      }}>Find saved device backup</button>
+      }}>Find saved device backup</NativeButton>
       {result?.status === 'ready' ? (
         <>
           {result.backup.deckCount !== null && <p>Flashcard decks in this copy: {result.backup.deckCount}</p>}
-          <button type="button" onClick={download}>Download saved device backup</button>
+          <NativeButton type="button" onClick={download}>Download saved device backup</NativeButton>
           {deckRecovery && state.status === 'account' && (
             <BackupDeckRecovery key={last?.reviewNumber} command={deckRecovery} source={{ kind: 'device', backup: result.backup }} />
           )}

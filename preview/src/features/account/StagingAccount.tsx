@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { browserStudyConnectivity } from '../../data/study-connectivity.ts';
@@ -140,22 +141,22 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
       {message && <p role="status">{message}</p>}
       {snapshot.status === 'guest' && (
         <form className="planner-form" onSubmit={signIn}>
-          <label>Staging email<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
-          <label>Staging password<input name="password" type="password" autoComplete="current-password" required maxLength={500} /></label>
-          <button type="submit" disabled={busy}>Sign in to staging</button>
+          <label>Staging email<NativeInput name="email" type="email" autoComplete="username" required maxLength={254} /></label>
+          <label>Staging password<NativeInput name="password" type="password" autoComplete="current-password" required maxLength={500} /></label>
+          <NativeButton type="submit" disabled={busy}>Sign in to staging</NativeButton>
         </form>
       )}
       {signedIn && (
         <div className="study-actions">
-          <button type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</button>
-          {account && <button type="button" disabled={busy || studyBusy} onClick={refresh}>Refresh account data</button>}
+          <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</NativeButton>
+          {account && <NativeButton type="button" disabled={busy || studyBusy} onClick={refresh}>Refresh account data</NativeButton>}
         </div>
       )}
       {snapshot.status === 'auth-unavailable' && (
         <>
           <p role="status">The staging session could not be verified.</p>
-          <button type="button" onClick={() => session.retryAuth()}>Retry verification</button>
-          <button type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</button>
+          <NativeButton type="button" onClick={() => session.retryAuth()}>Retry verification</NativeButton>
+          <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</NativeButton>
         </>
       )}
       {(snapshot.status === 'restoring' || snapshot.status === 'account-loading') && <p role="status">Verifying the staging session…</p>}
@@ -172,19 +173,19 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
             <h3>Offline flashcard edits</h3>
             <ul>{drafts.pending.edits.map(edit => <li key={edit.next.id}>{String(edit.next.topic ?? 'Private deck')}</li>)}</ul>
             <div className="study-actions">
-              {cloud && <button type="button" disabled={drafts.working || studyBusy || studyStatus?.reload}
-                onClick={() => void drafts.sync(saveStudy)}>Sync offline edits</button>}
-              <button type="button" onClick={() => downloadStudyBackup(JSON.stringify(drafts.pending), 'studylc-offline-edits.json')}>Download device copy</button>
-              <button type="button" disabled={drafts.working} onClick={() => {
+              {cloud && <NativeButton type="button" disabled={drafts.working || studyBusy || studyStatus?.reload}
+                onClick={() => void drafts.sync(saveStudy)}>Sync offline edits</NativeButton>}
+              <NativeButton type="button" onClick={() => downloadStudyBackup(JSON.stringify(drafts.pending), 'studylc-offline-edits.json')}>Download device copy</NativeButton>
+              <NativeButton type="button" disabled={drafts.working} onClick={() => {
                 if (window.confirm('Discard the offline flashcard edits saved on this device?')) void drafts.discard();
-              }}>Discard device copy</button>
+              }}>Discard device copy</NativeButton>
             </div>
           </div>}
           <nav className="study-actions workspace-nav" aria-label="Staging study views">
-            <button type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</button>
-            <button type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</button>
-            <button type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</button>
-            <button type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</button>
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton>
+            <NativeButton type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</NativeButton>
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</NativeButton>
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton>
           </nav>
           {view === 'planner' && cloud && <PlannerWorkspace repository={planner} />}
           {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
@@ -248,9 +249,9 @@ export default function StagingAccount({ publicKey }: { publicKey: string }) {
       <p>Use a disposable staging account to edit your planner and private flashcards, and save tests.</p>
       {client && session ? <AccountWorkspace client={client} session={session} />
         : client ? <p role="status">Opening the staging session…</p> : (
-          <button type="button" onClick={() => setClient(createClient(stagingUrl, publicKey, {
+          <NativeButton type="button" onClick={() => setClient(createClient(stagingUrl, publicKey, {
             auth: { storageKey: 'studylc-react-staging-' + variant, detectSessionInUrl: false }
-          }))}>Open staging account</button>
+          }))}>Open staging account</NativeButton>
         )}
     </section>
   );

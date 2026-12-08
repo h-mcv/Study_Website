@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { type createStudyHistory, type HistoryEntry } from '../../data/study-history.ts';
 import { type createStudySession } from '../../data/study-session.ts';
@@ -76,26 +77,26 @@ function HistoryBrowser({ history, deckRecovery }: {
         <>
           <p>Backup from {dateFormat.format(new Date(selected.entry.savedAt))}</p>
           {selected.deckCount !== null && <p>Flashcard decks in this copy: {selected.deckCount}</p>}
-          <button type="button" onClick={download}>Download account backup</button>
+          <NativeButton type="button" onClick={download}>Download account backup</NativeButton>
           {deckRecovery && <BackupDeckRecovery key={selected.entry.id} command={deckRecovery}
             source={{ kind: 'history', backup: selected }} />}
-          <button type="button" onClick={() => setSelected(null)}>Back to account backups</button>
+          <NativeButton type="button" onClick={() => setSelected(null)}>Back to account backups</NativeButton>
         </>
       ) : (
         <>
           {entries === null ? (
-            <button type="button" disabled={loading} onClick={() => void list()}>Find older account copies</button>
+            <NativeButton type="button" disabled={loading} onClick={() => void list()}>Find older account copies</NativeButton>
           ) : entries.length ? (
             <ul>{entries.map(entry => (
               <li key={entry.id}>
-                <button type="button" disabled={loading} onClick={() => void inspect(entry)}>
+                <NativeButton type="button" disabled={loading} onClick={() => void inspect(entry)}>
                   View backup from {dateFormat.format(new Date(entry.savedAt))}
-                </button>
+                </NativeButton>
               </li>
             ))}</ul>
           ) : <p>No older account backups are available.</p>}
           {next && entries && (
-            <button type="button" disabled={loading} onClick={() => void list(next)}>Find more account backups</button>
+            <NativeButton type="button" disabled={loading} onClick={() => void list(next)}>Find more account backups</NativeButton>
           )}
         </>
       )}
