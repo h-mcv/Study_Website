@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { previewMobileAssets } from './scripts/preview-mobile-assets.ts';
 import sites from './config/site-variants.json' with { type: 'json' };
 import { isWorkspaceRoute, workspaceRoutes } from './preview/src/workspace-routes.ts';
 import { isPreviewTool, previewTools, previewToolPath, toolAvailable, type PreviewTool } from './preview/src/tools.ts';
@@ -32,7 +33,7 @@ export default defineConfig(({ command }) => {
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react()],
+    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview)
