@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inspectCommunitySnapshot,importCommunityDeck} from '../preview/src/features/flashcards/community-model.ts';
+import {createStudyCommunity} from '../preview/src/data/study-community.ts';
+
+const source={sections:[{id:'s',name:'Algebra',subs:[{id:'sub',name:'Roots'}]}],cards:[{id:'external-card',front:'What is x?',back:'2',secId:'s',subId:'sub',owner_id:'foreign',learning:{score:1}},{front:'List',back:'One, two',type:'list',data:{items:['One','Two'],ordered:true}}]};
+const account={subjects:[{id:'maths',name:'Maths'}],flashcardDecks:[{id:'old',topic:'Old',subjectId:'maths',cards:[{id:'oldcard',front:'Old',back:'Old'}]}],flashcardDeckTombstones:{deleted:100},settings:{communityPublishedIds:['old']}};
+test('copies are private, independent and preserve existing data',()=>{
+ const review=inspectCommunitySnapshot(source);assert.ok(review.snapshot);assert.equal(review.total,2);
+ const result=importCommunityDeck(account,review.snapshot,'Imported','maths',1234);assert.ok(result.snapshot);
+ const deck=result.snapshot.flashcardDecks.at(-1);assert.equal(deck.isPrivate,true);assert.equal(deck.subjectId,'maths');assert.equal(deck.topic,'Imported');
+ assert.equal(deck.cards[0].secId,deck.sections[0].id);assert.equal(deck.cards[0].subId,deck.sections[0].subs[0].id);
+ assert.notEqual(deck.sections[0].id,'s');assert.notEqual(deck.cards[0].id,'external-card');assert.equal(deck.cards[0].owner_id,undefined);assert.equal(deck.cards[0].learning,undefined);
+ assert.deepEqual(result.snapshot.flashcardDecks[0],account.flashcardDecks[0]);assert.deepEqual(result.snapshot.settings,account.settings);
+ assert.ok(importCommunityDeck(result.snapshot,review.snapshot,'imported','maths').error);
+ assert.ok(importCommunityDeck(account,review.snapshot,'Imported','missing').error);
+ assert.equal(account.flashcardDecks.length,1);
+});
+test('unknown card types and external recordings block the entire import',()=>{
+ for(const card of [{front:'x',back:'y',type:'music-extract',data:{audioPath:'foreign/file.mp3'}},{front:'x',back:'y',type:'new-type',data:{}},{front:'x',back:'y',secId:'not-present'},{front:'x',back:'y',type:'graph',data:{board:{shapes:[{t:'image',src:'https://example.com/image.jpg',x:0,y:0,w:10,h:10}]}}}]){
+  const review=inspectCommunitySnapshot({...source,cards:[...source.cards,card]});assert.ok(review);assert.equal(review.snapshot,null);
+ }
+ assert.equal(inspectCommunitySnapshot({cards:[]}),null);
+});
+test('directory reads metadata first, requires reviewed current-account source before saving',async()=>{
+ const row={id:'11111111-1111-1111-1111-111111111111',owner_id:'22222222-2222-2222-2222-222222222222',owner_name:'Author',subject_name:'Maths',topic:'Shared',card_count:2,copies:4,updated_at:'2026-01-01T00:00:00Z',snapshot:source};
+ let current={status:'account',accountId:'33333333-3333-3333-3333-333333333333',cloud:{status:'ready',revision:'r1',snapshot:account}};
+ const calls=[],writes=[];const listeners=new Set();
+ const session={getSnapshot:()=>current,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}};
+ const client={from(table){calls.push(table);return {select(cols){calls.push(cols);return this;},order(){return this;},limit(){return this;},eq(col,val){calls.push([col,val]);return this;},abortSignal(){return this;},maybeSingle(){return Promise.resolve({data:row,error:null});},then(resolve){return Promise.resolve({data:[row],error:null}).then(resolve);}};}};
+ const writer={async commit(rev,change){writes.push(rev);const res=change(account);return res.snapshot?{status:'saved',revision:'r2',snapshot:res.snapshot}:{status:'rejected',message:res.error};}};
+ const service=createStudyCommunity(client,session,writer);
+ const list=await service.list('recent');assert.equal(list.status,'ready');assert.equal(list.entries.length,1);assert.equal(calls[1].includes('snapshot'),false);assert.equal(list.entries[0].mine,false);
+ assert.equal((await service.inspect({...list.entries[0]})).status,'cancelled');
+ const review=await service.inspect(list.entries[0]);assert.equal(review.status,'ready');
+ assert.ok(calls.some(v=>typeof v==='string'&&v.endsWith(',snapshot')));
+ assert.equal((await service.copy({...review.review},'Copy','maths')).status,'unavailable');
+ assert.equal((await service.copy(review.review,'Copy','maths')).status,'saved');assert.deepEqual(writes,['r1']);
+ current={...current,accountId:'44444444-4444-4444-4444-444444444444'};for(const listener of listeners)listener();
+ assert.equal((await service.copy(review.review,'Copy 2','maths')).status,'unavailable');assert.equal(writes.length,1);
+});
