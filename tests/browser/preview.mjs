@@ -717,7 +717,7 @@ async function checkLegacyCalculators(page,site,origin){
  await page.getByRole('button',{name:'Calculate',exact:true}).click();
  await page.getByRole('img',{name:/Box plot/}).waitFor();
  await page.goto(origin+'/periodic-table');
- await page.getByLabel('Find element').fill('Copper');
+ await page.getByRole('textbox',{name:'Find element',exact:true}).fill('Copper');
  await page.getByRole('button',{name:'Copper (Cu)',exact:true}).click();
  await page.getByText('Copper (Cu)',{exact:true}).waitFor();
 }
@@ -727,12 +727,12 @@ async function checkScientificAndCao(page,site,origin,variant){
  assert.equal(await page.title(),'Scientific calculator | '+site.brand+' Preview');
  await page.getByLabel('Calculator expression').fill('sin(30)');
  await page.getByRole('button',{name:'Calculate',exact:true}).click();
- await page.locator('output').getByText('0.5',{exact:true}).waitFor();
+ await page.locator('output').filter({hasText:/^0\.5$/}).waitFor();
  await page.getByRole('button',{name:'fx-85GT CW',exact:true}).click();
  await page.getByRole('button',{name:'RAD',exact:true}).click();
  await page.getByLabel('Calculator expression').fill('sin(pi/2)');
  await page.getByRole('button',{name:'Calculate',exact:true}).click();
- await page.locator('output').getByText('1',{exact:true}).waitFor();
+ await page.locator('output').filter({hasText:/^1$/}).waitFor();
  if(variant==='lc'){
   await page.goto(origin+'/cao-points-calculator');
   await page.getByText('125 points',{exact:true}).first().waitFor();
