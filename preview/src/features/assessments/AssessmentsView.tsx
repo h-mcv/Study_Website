@@ -3,7 +3,9 @@ import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls'
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {dayLabel} from '../planner/planner-model.ts';
 import {gradeLabel,jcGrades,readAssessments,validateResult,type ResultInput,type ResultCommand} from './assessment-model.ts';
-type Props={snapshot:LegacyStudySnapshot;saveResult?:(command:ResultCommand)=>Promise<boolean>};
+import {Coursework} from './Coursework';
+import {type CourseworkCommand} from './coursework-model';
+type Props={snapshot:LegacyStudySnapshot;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>};
 type Assessment=ReturnType<typeof readAssessments>['assessments'][number];
 type Sitting=Assessment['sittings'][number];
 function ResultEditor({exam,sitting,save,close}:{exam:Assessment;sitting:Sitting;save:(command:ResultCommand)=>Promise<boolean>;close:()=>void}){
@@ -25,9 +27,9 @@ function ResultEditor({exam,sitting,save,close}:{exam:Assessment;sitting:Sitting
  {error&&<p role="alert">{error}</p>}<div className="sl-row"><Button type="submit" disabled={busy||clearing}>Save result</Button><Button variant="outline" disabled={busy} onClick={close}>Cancel</Button>{r&&!clearing&&<Button variant="danger" disabled={busy} onClick={()=>setClearing(true)}>Clear result</Button>}</div>
  {clearing&&<div className="sl-stack"><p>Clear this recorded grade? Existing logged study work will be retained.</p><Button variant="danger" disabled={busy} onClick={()=>void submit(true)}>Confirm clear result</Button><Button variant="outline" disabled={busy} onClick={()=>setClearing(false)}>Keep result</Button></div>}</form>;
 }
-export function AssessmentsView({snapshot,saveResult}:Props){
- const {assessments,coursework}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);
+export function AssessmentsView({snapshot,saveResult,saveCoursework}:Props){
+ const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);
  return <section className="sl-stack" aria-label="Saved assessments"><p>Review your existing tests, examinations and coursework. {saveResult?'Result edits use the verified staging account writer.':'This backup is read-only.'}</p>
  <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(group=><section className="sl-card sl-stack" key={group}><h2>{group}</h2>{assessments.filter(a=>a.group===group).length===0?<p className="sl-help">None recorded.</p>:assessments.filter(a=>a.group===group).map(a=><div key={a.key} className="sl-stack"><strong>{a.name}</strong><span className="sl-help">{a.start?dayLabel(a.start):'No date set'}{a.end&&a.end!==a.start?' – '+dayLabel(a.end):''}</span>{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong><span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span><span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<ResultEditor exam={a} sitting={s} save={saveResult} close={()=>setEditing(null)}/>:<Button variant="outline" onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</div>)}</section>)}</div>
- <section className="sl-card sl-stack"><h2>Exam tasks and coursework</h2>{coursework.length===0?<p>None recorded.</p>:coursework.map(t=><div className="sl-card sl-stack" key={t.key}><strong>{t.title}</strong><span>{[t.subject,t.date?dayLabel(t.date):'No deadline',t.done?'Complete':'Incomplete'].filter(Boolean).join(' · ')}</span>{t.milestones.length>0&&<><progress max={t.milestones.length} value={t.milestones.filter(m=>m.done).length}/><ul>{t.milestones.map((m,i)=><li key={i}>{m.done?'✓ ':''}{m.label}</li>)}</ul></>}</div>)}</section></section>;
+ <Coursework snapshot={snapshot} {...(saveCoursework?{save:saveCoursework}:{})}/></section>;
 }

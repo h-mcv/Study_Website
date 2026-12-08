@@ -65,3 +65,8 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 - Learned tense preferences now use the original `wordbankLearnedTenses` structure, original Irish and default language catalogues, shared checkbox controls and the existing staging writer. Unknown saved IDs and all other language preferences and conjugations are preserved; malformed preferences are not overwritten. Read-only backups display saved preferences. Added model/browser checks. No AI conjugation generation or mastery inference added; verification pending.
 
 - Topic detail disclosures now show original creation/last-study dates and recent personal difficulty check-ins. Easy/Normal/Challenging appends to the original `difficultyRatings` array without changing grades, mastery, topic confidence or future study plans, matching the legacy handler. Invalid history and ambiguous identities are rejected; read-only backups retain display. Model and browser tests added, verification pending.
+
+## Coursework management
+
+- Prior learned-tense and difficulty commits `793f12a` and `23312e6` passed complete regression runs 48179113281 and 48179289040.
+- Added native coursework creation, editing, completion, milestone creation/completion and confirmed deletion via the guarded staging writer. Milestones create original-schema 45-minute project tasks; completion and removal update the exact linked task in the same mutation. Ambiguous, shared or missing links reject the change; subject changes are blocked while milestones exist. No automatic planner-to-milestone reverse synchronization, no timed undo, no official deadline claims. Backup display remains read-only. Tests added; verification pending.
