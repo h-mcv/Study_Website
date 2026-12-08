@@ -167,13 +167,14 @@ export function Tabs({ label, options, value, onChange, children, orientation='h
     {selectedIndex>=0 && <div role="tabpanel" id={id+'-panel'} aria-labelledby={id+'-tab-'+selectedIndex} tabIndex={0}>{children}</div>}
   </div>;
 }
-export function Slider({ label, min, max, step = 1, value, onChange, unit = '', disabled, description }: { label: string; min: number; max: number; step?: number; value: number; onChange: (value: number)=>void; unit?: string; disabled?: boolean; description?: string }) {
+export function Slider({ label, min, max, step = 1, value, onChange, unit = '', disabled, description, formatValue }: { label: string; min: number; max: number; step?: number; value: number; onChange: (value: number)=>void; unit?: string; disabled?: boolean; description?: string; formatValue?: (value: number) => string }) {
   const id=useId();
   if (![min,max,step,value].every(Number.isFinite)||min>=max||step<=0||value<min||value>max) return <p className="sl-error">Invalid slider configuration.</p>;
+  const format=(number:number)=>formatValue?formatValue(number):String(number)+(unit?' '+unit:'');
   return <Field label={label} id={id} description={description}>
-    <output htmlFor={id} className="sl-num">{value}{unit && ' '+unit}</output>
-    <input id={id} type="range" className="sl-range" min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={String(value)+(unit?' '+unit:'')} aria-describedby={description?id+'-description':undefined} onChange={event=>onChange(event.target.valueAsNumber)}/>
-    <div className="sl-row sl-help"><span>{min} {unit}</span><span className="sl-grow"/><span>{max} {unit}</span></div>
+    <output htmlFor={id} className="sl-num">{format(value)}</output>
+    <input id={id} type="range" className="sl-range" min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={format(value)} aria-describedby={description?id+'-description':undefined} onChange={event=>onChange(event.target.valueAsNumber)}/>
+    <div className="sl-row sl-help"><span>{format(min)}</span><span className="sl-grow"/><span>{format(max)}</span></div>
   </Field>;
 }
 export function Checkbox({ label, description, checked, onChange, indeterminate = false, disabled }: { label: string; description?: string; checked: boolean; onChange: (value: boolean)=>void; indeterminate?: boolean; disabled?: boolean }) {
