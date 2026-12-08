@@ -24,7 +24,7 @@ test('unknown card types and external recordings block the entire import',()=>{
 });
 test('directory reads metadata first, requires reviewed current-account source before saving',async()=>{
  const row={id:'11111111-1111-1111-1111-111111111111',owner_id:'22222222-2222-2222-2222-222222222222',owner_name:'Author',subject_name:'Maths',topic:'Shared',card_count:2,copies:4,updated_at:'2026-01-01T00:00:00Z',snapshot:source};
- let current={status:'account',accountId:'33333333-3333-3333-3333-333333333333',cloud:{status:'ready',revision:'r1',snapshot:account}};
+ let current={status:'account',accountId:'33333333-3333-3333-3333-333333333333',cloud:{status:'ready',ownerId:'33333333-3333-3333-3333-333333333333',revision:'r1',snapshot:account}};
  const calls=[],writes=[];const listeners=new Set();
  const session={getSnapshot:()=>current,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}};
  const client={from(table){calls.push(table);return {select(cols){calls.push(cols);return this;},order(){return this;},limit(){return this;},eq(col,val){calls.push([col,val]);return this;},abortSignal(){return this;},maybeSingle(){return Promise.resolve({data:row,error:null});},then(resolve){return Promise.resolve({data:[row],error:null}).then(resolve);}};}};
