@@ -46,7 +46,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote}:{snapshot
  const [selected,setSelected]=useState('');const [tab,setTab]=useState('topics');const [query,setQuery]=useState('');
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved classes">
-  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic, manual wordbank and plain notebook editing use the guarded staging writer. Rich notes and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
+  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic, manual wordbank and supported rich notebook editing use the guarded staging writer. Unsupported notebook formats and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
   {subject?<><Button variant="ghost" onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
    <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},{id:'notes',label:'Notes'},{id:'specification',label:'Course specification'}]} value={tab} onChange={setTab}>
     {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject}/>}
