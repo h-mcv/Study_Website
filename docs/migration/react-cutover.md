@@ -1,6 +1,6 @@
 # React cutover ledger — verified preview checkpoint
 
-Checkpoint: `49fd177`, regression workflow [48119441722](https://github.com/h-mcv/Study_Website/actions/runs/48119441722). The existing Vercel production configuration still uses the original static app. This ledger is not permission to deploy or a statement of full parity.
+Checkpoint: `a996ffb`, regression workflow [48121994754](https://github.com/h-mcv/Study_Website/actions/runs/48121994754). The existing Vercel production configuration still uses the original static app. This ledger is not permission to deploy or a statement of full parity.
 
 ## Existing workspaces
 
@@ -15,7 +15,7 @@ Checkpoint: `49fd177`, regression workflow [48119441722](https://github.com/h-mc
 | CAO planner (LC) | Historical points, shortlist reads, staged create/edit/reorder | Deletion, full eligibility and deadline parity. Existing recurring dates were not asserted as authoritative; official CAO link provided instead. |
 | Formula book (LC) | 86 original page assets, 111 entries, 27 sections, search/navigation/zoom | AI search fallback |
 | Tools | 48 native tool routes in preview/src/tools.ts | Remaining legacy workflows, aliases and SEO verification |
-| Maths Helper | Original site link | Native request, reference ingestion, structured response, image, mode and conversation parity |
+| Maths Helper | Native LC/JC workspace, four-stop explanation slider, shared authenticated AI port, structured KaTeX answers, bounded recent context, step follow-up drafting, equation templates; local photo compression and explicit vision attachment added after checkpoint | Verify latest photo and discovery changes, hosted staging AI availability, automatic marking-scheme/formula-book reference ingestion, full MathLive editor and notebook crop bridge |
 | Sparky chat and wardrobe | Original site link | Global assistant, all tool declarations, read/write/confirmation dispatcher, history and wardrobe |
 | Games and openkrillion | Eight native games including Snake, Whack-a-Mole and Block Blast; local session scores | Twelve remaining games and persistent score/leaderboard/multiplayer parity |
 | Auth/settings/onboarding | Explicit staging account panel; direct workspace initial view | Production auth/session, callback and account lifecycle, preferences, onboarding |
@@ -24,7 +24,7 @@ Checkpoint: `49fd177`, regression workflow [48119441722](https://github.com/h-mc
 
 ## Remaining public routes
 
-Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper and Sparky remain legacy links. Verify exam prep and feature requests, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
+Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper now has a native `/maths-helper` preview workspace, with the original editor still linked. Sparky remains a legacy link. Verify exam prep and feature requests, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
 
 ## UI completion gate
 
@@ -42,4 +42,6 @@ New staging topic/CAO mutations have model and regression coverage, not fresh ho
 
 ## Latest verification notes
 
-The full regression workflow at `49fd177` passed, including Node tests, TypeScript, lint, both site preview builds and browser checks. The paper ink editor intentionally uses a separate annotation canvas; direct drawing on PDF pages is not implemented. An earlier run failed intermittently in the existing account-reconnection fixture; the subsequent full run passed. Test-only changes at `ddad2b9` return the observed account state atomically instead of separating the wait from the assertion. This change is subject to its own CI result. Hosted staging writes and installed mobile verification are still outstanding.
+The full regression workflow at `49fd177` passed, including Node tests, TypeScript, lint, both site preview builds and browser checks. The paper ink editor intentionally uses a separate annotation canvas; direct drawing on PDF pages is not implemented. An earlier run failed intermittently in the existing account-reconnection fixture; the subsequent full run passed. Test-only changes at `ddad2b9` return the observed account state atomically instead of separating the wait from the assertion. The subsequent full workflow at `e3381dd` passed. Hosted staging writes and installed mobile verification are still outstanding.
+
+Maths Helper checkpoints `b71437b` (workflow [48121354495](https://github.com/h-mcv/Study_Website/actions/runs/48121354495)) and `a996ffb` (workflow [48121994754](https://github.com/h-mcv/Study_Website/actions/runs/48121994754)) passed complete regressions. The browser fixture verifies structured responses, solve-only output, follow-up context, invalid-response handling and sign-out isolation using a mocked provider, not a live staging provider. Photo support re-encodes locally into bounded JPEG input, strips metadata, keeps previous photos local, and preserves the existing edge-function request envelope. Photo and directory changes after `a996ffb` are awaiting latest regression verification. No production deployment or database migration was made.
