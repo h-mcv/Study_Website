@@ -8,6 +8,7 @@ import { type StudyStateWriteClient } from '../../data/study-state-write.ts';
 import { createStudyHistory, type StudyHistoryClient } from '../../data/study-history.ts';
 import { createStudySharedCopies, type SharedCopiesClient } from '../../data/study-shared-copies.ts';
 import { createAccountPlannerRepository } from '../planner/planner-repository.ts';
+import { applyTopicCommand } from '../classes/class-topic-commands.ts';
 import { ClassesView } from '../classes/ClassesView';
 import { InsightsView } from '../insights/InsightsView';
 import { PlannerWorkspace } from '../planner/PlannerWorkspace.tsx';
@@ -225,7 +226,7 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
-          {view==='classes'&&cloud&&<ClassesView snapshot={cloud.snapshot}/>}
+          {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))}/></fieldset>}
           {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}
           {view === 'recovery' && cloud && <>
             <AccountHistoryPanel history={history} session={session} />

@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyTopicCommand} from '../preview/src/features/classes/class-topic-commands.ts';
+const today='2026-12-08';
+const snapshot={settings:{},subjects:[{id:'s',active:true,name:'Maths'}],classTopics:[{id:'t',subjectId:'s',label:'Algebra',status:'learning',extra:'keep'}],studyPlans:{'2026-12-07':{blocks:[{items:[{id:'old',logged:false}]}]},[today]:{extra:1,blocks:[{id:'block',items:[{id:'logged',logged:true},{id:'suggestion',logged:false}]}]}},unrelated:{a:1}};
+test('topic transitions preserve ids, unknown fields, past study and logged work',()=>{
+ const before=JSON.stringify(snapshot);
+ const result=applyTopicCommand(snapshot,{kind:'status',subjectId:'s',id:'t',status:'done'},today);
+ assert.ok('snapshot' in result);
+ const s=result.snapshot;assert.equal(s.classTopics[0].id,'t');assert.equal(s.classTopics[0].extra,'keep');assert.equal(s.classTopics[0].completedDate,today);assert.equal(s.classTopics[0].rating,'ok');
+ assert.deepEqual(s.studyPlans[today].blocks[0].items,[{id:'logged',logged:true}]);assert.equal(s.studyPlans[today].extra,1);
+ assert.deepEqual(s.studyPlans['2026-12-07'],snapshot.studyPlans['2026-12-07']);assert.deepEqual(s.unrelated,snapshot.unrelated);assert.equal(JSON.stringify(snapshot),before);
+ const rated=applyTopicCommand(s,{kind:'rating',subjectId:'s',id:'t',rating:'good'},today);assert.equal(rated.snapshot.classTopics[0].rating,'good');
+ const back=applyTopicCommand(rated.snapshot,{kind:'status',subjectId:'s',id:'t',status:'learning'},today);assert.equal(back.snapshot.classTopics[0].completedDate,null);
+ const added=applyTopicCommand(back.snapshot,{kind:'add',subjectId:'s',label:'Geometry'},today);assert.equal(added.snapshot.classTopics.length,2);assert.equal(added.snapshot.classTopics[1].label,'Geometry');
+});
+test('reject invalid transitions, duplicate ids, foreign topics and unreadable plans',()=>{
+ const command={kind:'rename',subjectId:'s',id:'t',label:'New'};
+ for(const candidate of [{...snapshot,classTopics:[...snapshot.classTopics,...snapshot.classTopics]},{...snapshot,studyPlans:{[today]:{blocks:[{items:[{logged:'unknown'}]}]}}},{...snapshot,classTopics:[{...snapshot.classTopics[0],subjectId:'other'}]}])assert.ok('error' in applyTopicCommand(candidate,command,today));
+ assert.ok('error' in applyTopicCommand(snapshot,{kind:'rating',subjectId:'s',id:'t',rating:'good'},today));
+});
