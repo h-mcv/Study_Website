@@ -180,6 +180,30 @@
     {
       "source": "/tools/chemistry-calculator",
       "destination": "/tools/chemistry-calculator.html"
+    },
+    {
+      "source": "/quadratic-solver",
+      "destination": "/quadratic-solver.html"
+    },
+    {
+      "source": "/tools/quadratic-solver",
+      "destination": "/tools/quadratic-solver.html"
+    },
+    {
+      "source": "/simultaneous-equation-solver",
+      "destination": "/simultaneous-equation-solver.html"
+    },
+    {
+      "source": "/tools/simultaneous-equation-solver",
+      "destination": "/tools/simultaneous-equation-solver.html"
+    },
+    {
+      "source": "/periodic-table",
+      "destination": "/periodic-table.html"
+    },
+    {
+      "source": "/tools/periodic-table",
+      "destination": "/tools/periodic-table.html"
     }
   ],
   "headers": [

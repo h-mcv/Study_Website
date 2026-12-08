@@ -6,6 +6,9 @@ export const previewTools = {
   'trigonometry-solver': 'Trigonometry solver',
   'suvat-calculator': 'SUVAT calculator',
   'chemistry-calculator': 'Chemistry calculator',
+  'quadratic-solver': 'Quadratic solver',
+  'simultaneous-equation-solver': 'Simultaneous equation solver',
+  'periodic-table': 'Periodic table',
   'matrix-calculator': 'Matrix calculator',
   'graph-plotter': 'Graph plotter',
   'probability-distribution': 'Probability distribution calculator',
@@ -31,4 +34,4 @@ export function isPreviewTool(value: string | undefined): value is PreviewTool {
   return value !== undefined && Object.hasOwn(previewTools, value);
 }
 
-export const directToolAliases = ["unit-converter","word-counter","significant-figures-calculator","statistics-calculator","trigonometry-solver","suvat-calculator","chemistry-calculator"] as const;
+export const directToolAliases = ["unit-converter","word-counter","significant-figures-calculator","statistics-calculator","trigonometry-solver","suvat-calculator","chemistry-calculator","quadratic-solver","simultaneous-equation-solver","periodic-table"] as const;

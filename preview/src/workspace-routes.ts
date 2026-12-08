@@ -19,8 +19,8 @@ export function isWorkspaceRoute(value:string|undefined):value is WorkspaceRoute
  return value!==undefined&&Object.hasOwn(workspaceRoutes,value);
 }
 export const toolGroups=[
- {label:'Mathematics',slugs:['matrix-calculator','graph-plotter','probability-distribution','differentiation-calculator','integration-calculator','statistics-calculator','trigonometry-solver','significant-figures-calculator']},
- {label:'Science',slugs:['chemical-equation-balancer','circuit-simulator','ray-diagram-simulator','physics-virtual-lab','suvat-calculator','chemistry-calculator','unit-converter']},
+ {label:'Mathematics',slugs:['matrix-calculator','graph-plotter','probability-distribution','differentiation-calculator','integration-calculator','statistics-calculator','trigonometry-solver','significant-figures-calculator','quadratic-solver','simultaneous-equation-solver']},
+ {label:'Science',slugs:['chemical-equation-balancer','circuit-simulator','ray-diagram-simulator','physics-virtual-lab','suvat-calculator','chemistry-calculator','unit-converter','periodic-table']},
  {label:'Economics',slugs:['economics-simulator','economics-graph-generator']},
  {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator']},
  {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter']}

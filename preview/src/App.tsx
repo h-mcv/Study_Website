@@ -7,6 +7,8 @@ import './ui/tokens.css';
 import { StudyBackup } from './features/StudyBackup';
 import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
+import { QuadraticSolver, SimultaneousSolver } from './features/tools/EquationSolvers';
+import { PeriodicTable } from './features/tools/PeriodicTable';
 import { UnitConverter, WordCounter, SignificantFigures, StatisticsCalculator, TrigonometrySolver, SuvatCalculator, ChemistryCalculator } from './features/tools/LegacyCalculators';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
@@ -30,6 +32,9 @@ const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | und
 const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
 
 const calculators = {
+  'quadratic-solver': QuadraticSolver,
+  'simultaneous-equation-solver': SimultaneousSolver,
+  'periodic-table': PeriodicTable,
   'unit-converter': UnitConverter,
   'word-counter': WordCounter,
   'significant-figures-calculator': SignificantFigures,
