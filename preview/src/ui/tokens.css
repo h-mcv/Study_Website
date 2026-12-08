@@ -202,3 +202,8 @@
 .sl-ui .sl-segments[data-size="sm"] button{padding-inline:8px;font-size:var(--sl-small);}
 .sl-ui .sl-segments[data-orientation="vertical"]{flex-direction:column;align-items:stretch;}
 .sl-ui .sl-segments[data-orientation="vertical"] button{text-align:start;white-space:normal;overflow-wrap:anywhere;}
+
+.sl-ui .sl-native-choice{width:18px;height:18px;accent-color:var(--sl-accent);margin:2px;flex:none;}
+.sl-ui .sl-native-file{max-width:100%;min-height:44px;font:inherit;}
+.sl-ui .sl-native-file::file-selector-button{font:inherit;min-height:40px;padding:8px 12px;border:1px solid var(--sl-border-strong);border-radius:var(--sl-radius);background:var(--sl-surface);color:var(--sl-text);cursor:pointer;margin-inline-end:8px;}
+.sl-ui .workspace-nav .sl-button[aria-pressed=true]{background:var(--sl-selected);border-color:var(--sl-border-strong);color:var(--sl-text);}

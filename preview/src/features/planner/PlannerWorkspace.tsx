@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type PlannerCommand } from './planner-commands.ts';
 import { type PlannerRepository, type PlannerRead } from './planner-repository.ts';
@@ -75,7 +76,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar' }: { repos
   if (read.status !== 'ready') return (
     <>
       <p role="status">{read.status === 'invalid' ? 'Saved planner data is unreadable.' : 'Planner storage is unavailable.'}</p>
-      <button type="button" onClick={reload}>Try again</button>
+      <NativeButton type="button" onClick={reload}>Try again</NativeButton>
     </>
   );
 
@@ -85,14 +86,14 @@ export function PlannerWorkspace({ repository, initialView='Calendar' }: { repos
     <>
       <nav className="study-actions workspace-nav" aria-label="Planner views">
         {views.filter(item => item !== 'Planner settings' || repository.writable).map(item => (
-          <button type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
+          <NativeButton type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
             setView(item);
             if (!conflict) setFeedback('');
-          }}>{item}</button>
+          }}>{item}</NativeButton>
         ))}
       </nav>
       {feedback && <p role="status">{feedback}</p>}
-      {conflict && <button type="button" onClick={reload}>Reload planner</button>}
+      {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} />}

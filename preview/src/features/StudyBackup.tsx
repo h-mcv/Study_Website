@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput } from '../ui/native-controls';
 import { useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
 import { FlashcardStudy } from './flashcards/FlashcardStudy.tsx';
@@ -37,17 +38,17 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView }: {
       <nav className="study-actions workspace-nav" aria-label="Backup sections">
         {Object.keys(views).map(key => {
           const item = key as View;
-          return <button key={key} type="button" aria-pressed={view === item} onClick={() => {
+          return <NativeButton key={key} type="button" aria-pressed={view === item} onClick={() => {
             setView(item);
             if (!opened.has(item)) setOpened(new Set([...opened, item]));
-          }}>{views[item]}</button>;
+          }}>{views[item]}</NativeButton>;
         })}
       </nav>
       <div hidden={view !== 'flashcards'}><FlashcardStudy snapshot={snapshot} /></div>
       {opened.has('reviews') && <div hidden={view !== 'reviews'}><SavedReviewCopy snapshot={snapshot} practice /></div>}
       {opened.has('planner') && <div hidden={view !== 'planner'}>
         <p>Copy this timetable, tasks, subjects and exams into an empty local planner to edit them.</p>
-        <button type="button" disabled={copying} onClick={() => void copyPlanner()}>Copy to local planner</button>
+        <NativeButton type="button" disabled={copying} onClick={() => void copyPlanner()}>Copy to local planner</NativeButton>
         {copyMessage && <p role="status">{copyMessage}</p>}
         <PlannerWorkspace repository={planner} />
       </div>}
@@ -95,13 +96,13 @@ export function StudyBackup({ localPlanner, openLocal, initialView='flashcards' 
       <div className="study-actions">
         <label>
           Open study backup
-          <input type="file" accept=".json,application/json" onChange={event => {
+          <NativeInput type="file" accept=".json,application/json" onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
             if (file) void openBackup(file);
           }} />
         </label>
-        {(snapshot || message) && <button type="button" onClick={clearBackup}>Clear backup</button>}
+        {(snapshot || message) && <NativeButton type="button" onClick={clearBackup}>Clear backup</NativeButton>}
       </div>
       {message && <p role="status">{message}</p>}
       {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} />}

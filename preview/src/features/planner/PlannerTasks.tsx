@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { useMemo, useState, type FormEvent } from 'react';
 import { dateKey, daysTo, makeStudyPlan } from '../../../../study-prep/model.js';
 import { freeIntervals, taskCushions } from './planner-availability.ts';
@@ -24,18 +25,18 @@ function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data:
   return (
     <form className="planner-form" onSubmit={submit}>
       <h4>{task ? 'Edit task' : 'Add task'}</h4>
-      <label>Task name<input name="title" defaultValue={task?.title} maxLength={160} required /></label>
-      <label>Task type<select name="category" defaultValue={task?.type === 'project' ? 'project' : 'homework'}>
+      <label>Task name<NativeInput name="title" defaultValue={task?.title} maxLength={160} required /></label>
+      <label>Task type<NativeSelect name="category" defaultValue={task?.type === 'project' ? 'project' : 'homework'}>
         <option value="homework">Homework</option><option value="project">Project</option>
-      </select></label>
+      </NativeSelect></label>
       <SubjectPicker data={data} initial={task?.subjectId ?? ''} />
       <div className="planner-fields">
-        <label>Due date<input name="due" type="date" defaultValue={task?.due ?? dateKey()} required /></label>
-        <label>Time estimate (minutes)<input name="minutes" type="number" defaultValue={task?.minutes ?? 30} min={0} max={10000} required /></label>
+        <label>Due date<NativeInput name="due" type="date" defaultValue={task?.due ?? dateKey()} required /></label>
+        <label>Time estimate (minutes)<NativeInput name="minutes" type="number" defaultValue={task?.minutes ?? 30} min={0} max={10000} required /></label>
       </div>
-      <label className="planner-check"><input name="online" type="checkbox" defaultChecked={task?.online} /> Can submit online</label>
-      <label>Task notes<textarea name="notes" rows={2} defaultValue={task?.notes} maxLength={3000} /></label>
-      <div className="study-actions"><button type="submit">Save task</button><button type="button" onClick={close}>Cancel</button></div>
+      <label className="planner-check"><NativeInput name="online" type="checkbox" defaultChecked={task?.online} /> Can submit online</label>
+      <label>Task notes<NativeTextArea name="notes" rows={2} defaultValue={task?.notes} maxLength={3000} /></label>
+      <div className="study-actions"><NativeButton type="submit">Save task</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div>
     </form>
   );
 }
@@ -84,7 +85,7 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
   return (
     <section>
       <h3>Tasks and study plan</h3>
-      {save && !editor && <button type="button" onClick={() => setEditor('new')}>Add task</button>}
+      {save && !editor && <NativeButton type="button" onClick={() => setEditor('new')}>Add task</NativeButton>}
       {save && editor && <TaskForm task={editor === 'new' ? null : editor} data={data} save={save} close={() => setEditor(null)} />}
       {pending.length > 0 && (
         <form className="study-actions" onSubmit={event => {
@@ -92,8 +93,8 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
           const minutes = Number(new FormData(event.currentTarget).get('minutes'));
           if (Number.isInteger(minutes) && minutes >= 5 && minutes <= 480) setBudget(minutes);
         }}>
-          <label>Time available today (minutes)<input name="minutes" type="number" min={5} max={480} required defaultValue={60} /></label>
-          <button type="submit">Build study plan</button>
+          <label>Time available today (minutes)<NativeInput name="minutes" type="number" min={5} max={480} required defaultValue={60} /></label>
+          <NativeButton type="submit">Build study plan</NativeButton>
         </form>
       )}
       {slots && (
@@ -103,18 +104,18 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
             <li key={item.id}>
               <span>{item.title} · {item.minutes} min</span>
               {save && (item.start !== null
-                ? <button type="button" onClick={() => void book(item, item.start!)}>Schedule at {timeLabel(item.start)}</button>
+                ? <NativeButton type="button" onClick={() => void book(item, item.start!)}>Schedule at {timeLabel(item.start)}</NativeButton>
                 : <span> · No schedulable slot today</span>)}
             </li>
           ))}</ol> : <p>No more blocks fit the selected time.</p>}
         </div>
       )}
-      <label>Show tasks<select value={filter} onChange={event => {
+      <label>Show tasks<NativeSelect value={filter} onChange={event => {
         const value = event.currentTarget.value;
         if (value === 'open' || value === 'done' || value === 'all') setFilter(value);
       }}>
         <option value="open">Open tasks</option><option value="done">Completed tasks</option><option value="all">All tasks</option>
-      </select></label>
+      </NativeSelect></label>
       {visible.length ? <ul className="planner-list">{visible.map(task => {
         const cushion = cushions.get(task.id);
         return (
@@ -127,9 +128,9 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
             {task.done && <span>Completed</span>}
             {task.notes && <details><summary>Task notes</summary><p className="card-text">{task.notes}</p></details>}
             {save && !editor && <div className="study-actions">
-              {task.type !== 'test' && <button type="button" aria-label={'Edit ' + task.title} onClick={() => setEditor(task)}>Edit</button>}
-              <button type="button" aria-label={(task.done ? 'Reopen ' : 'Complete ') + task.title}
-                onClick={() => void save({ kind: 'complete-task', id: task.id, done: !task.done })}>{task.done ? 'Reopen' : 'Complete'}</button>
+              {task.type !== 'test' && <NativeButton type="button" aria-label={'Edit ' + task.title} onClick={() => setEditor(task)}>Edit</NativeButton>}
+              <NativeButton type="button" aria-label={(task.done ? 'Reopen ' : 'Complete ') + task.title}
+                onClick={() => void save({ kind: 'complete-task', id: task.id, done: !task.done })}>{task.done ? 'Reopen' : 'Complete'}</NativeButton>
             </div>}
           </li>
         );

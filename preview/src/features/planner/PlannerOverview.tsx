@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { dateKey } from '../../../../study-prep/model.js';
 import { nextPersonalExam } from './exam-countdown';
 import { calendarSegments, holidayOn } from './planner-calendar.ts';
@@ -19,7 +20,7 @@ export function PlannerOverview({ data, open }: { data: PlannerData; open: (view
   return (
     <section>
       <h3>Study overview</h3>
-      <button type="button" onClick={()=>open('Recommended study')}>What should I study today?</button>
+      <NativeButton type="button" onClick={()=>open('Recommended study')}>What should I study today?</NativeButton>
       <p>{dayLabel(today, 'full')}</p>
       <div className="timetable-days">
         <section aria-label="Today's agenda">
@@ -30,7 +31,7 @@ export function PlannerOverview({ data, open }: { data: PlannerData; open: (view
               <span>{timeLabel(slot.start)}–{timeLabel(slot.end)}</span><strong>{slot.title}</strong><span>{slot.kind}</span>
             </li>
           ))}</ul> : <p>No timetable events today.</p>}
-          <button type="button" onClick={() => open('Calendar')}>Open dated planner</button>
+          <NativeButton type="button" onClick={() => open('Calendar')}>Open dated planner</NativeButton>
         </section>
         <section aria-label="Task deadlines">
           <h4>Task deadlines</h4>
@@ -41,7 +42,7 @@ export function PlannerOverview({ data, open }: { data: PlannerData; open: (view
               {task.due && <time dateTime={task.due}>{dayLabel(task.due)}</time>}
             </li>
           ))}</ul> : <p>No open tasks.</p>}
-          <button type="button" onClick={() => open('Tasks and study plan')}>Open tasks and study plan</button>
+          <NativeButton type="button" onClick={() => open('Tasks and study plan')}>Open tasks and study plan</NativeButton>
         </section>
         <section aria-label="Upcoming exams">
           <h4>Upcoming exams</h4>
@@ -52,7 +53,7 @@ export function PlannerOverview({ data, open }: { data: PlannerData; open: (view
               <time dateTime={exam.date}>{dayLabel(exam.date)}{exam.start !== null && ' · ' + timeLabel(exam.start)}</time>
             </li>
           ))}</ul> : <p>No upcoming exams.</p>}
-          <button type="button" onClick={() => open('Exams')}>Open exam calendar</button>
+          <NativeButton type="button" onClick={() => open('Exams')}>Open exam calendar</NativeButton>
         </section>
       </div>
     </section>

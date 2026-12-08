@@ -1,3 +1,4 @@
+import { NativeButton } from './ui/native-controls';
 import { Component, type ReactNode } from 'react';
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -12,7 +13,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
       return (
         <main className="preview-content" role="alert">
           <h1>Preview unavailable</h1>
-          <button type="button" onClick={() => location.reload()}>Reload preview</button>
+          <NativeButton type="button" onClick={() => location.reload()}>Reload preview</NativeButton>
         </main>
       );
     }

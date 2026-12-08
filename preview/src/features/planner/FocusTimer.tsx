@@ -1,3 +1,4 @@
+import { NativeSelect } from '../../ui/native-controls';
 import { useEffect, useState } from 'react';
 import { Button, Checkbox, TextInput } from '../../ui/controls';
 import { createTimer, timerProgress, transitionTimer, type TimerAction } from '../../../design-system/subject-models/focus-timer';
@@ -65,10 +66,10 @@ export function FocusTimer({ data, visible }: { data: PlannerData; visible: bool
         <TextInput label="Focus minutes" type="number" min={1} max={180} step={1} value={focusMinutes} onChange={event=>setFocusMinutes(event.target.value)}/>
         <TextInput label="Break minutes" type="number" min={1} max={60} step={1} value={breakMinutes} onChange={event=>setBreakMinutes(event.target.value)}/>
       </div>
-      {timer.phase==='focus' && <label>Associate with a subject or task<select value={activities.some(option=>option.id===activity)?activity:''} onChange={event=>setActivity(event.target.value)}>
+      {timer.phase==='focus' && <label>Associate with a subject or task<NativeSelect value={activities.some(option=>option.id===activity)?activity:''} onChange={event=>setActivity(event.target.value)}>
         <option value="">No association</option>
         {activities.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
-      </select></label>}
+      </NativeSelect></label>}
     </div>}
     <div className="focus-timer-clock">
       <span className="sl-help">{label}{activeLabel&&timer.phase==='focus'&&timer.status!=='ready'&&' · '+activeLabel}</span>
