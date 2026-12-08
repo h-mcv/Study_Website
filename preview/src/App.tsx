@@ -37,6 +37,7 @@ import { publicSiteOrigins, site, studySites, variant, type Surface } from './si
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
+const Sparky=lazy(()=>import('./features/assistant/Sparky'));
 const MathsHelper=lazy(()=>import('./features/assistant/MathsHelper'));
 const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
 const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | undefined;
@@ -115,7 +116,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
   planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:previous.planner,
   backup:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
   account:route?.kind==='backup'||route?.kind==='assistant'?{view:route.view,request:previous.account.request+1}:
-   route?.kind==='planner'||route?.kind==='account'||(!route&&previous.account.view==='maths')?{view:'planner',request:previous.account.request+1}:previous.account,
+   route?.kind==='planner'||route?.kind==='account'||(!route&&(previous.account.view==='maths'||previous.account.view==='sparky'))?{view:'planner',request:previous.account.request+1}:previous.account,
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
   backupOpened:previous.backupOpened||!route||route.kind==='backup'};
 }
@@ -186,7 +187,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='papers'&&<PastPapers/>}
         {route.kind==='games'&&<Games/>}
-        {route.kind==='assistant'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
+        {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
+        {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
         {route.kind==='formula'&&FormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
         {route.kind==='account'&&!staging&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
        </>:<>
