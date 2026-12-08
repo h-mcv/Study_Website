@@ -785,6 +785,26 @@ async function checkSubjectPractice(page,site,origin,variant){
  await page.getByText('0 / 2 correct transactions',{exact:true}).waitFor();
 }
 
+async function checkMusicLanguage(page,site,origin){
+ for(const [slug,title] of [["music-interval-trainer","Music interval trainer"],["music-chord-trainer","Music chord trainer"],["music-theory-trainer","Music theory trainer"],["oral-practice","Oral practice"],["listening-practice","Listening practice"]]){
+  assert.equal((await page.goto(origin+'/tools/'+slug)).status(),200);
+  assert.equal(await page.title(),title+' | '+site.brand+' Preview');
+  await page.getByRole('heading',{name:title,exact:true}).waitFor();
+ }
+ await page.goto(origin+'/tools/listening-practice');
+ await page.getByLabel('Your answer',{exact:true}).fill('five');
+ await page.getByRole('button',{name:'Check answer',exact:true}).click();
+ await page.getByText('Correct!',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Reveal transcript',exact:true}).click();
+ await page.getByText('The library opens at nine and closes at five.',{exact:true}).waitFor();
+ await page.goto(origin+'/tools/music-interval-trainer');
+ await page.getByLabel('Your answer',{exact:true}).selectOption('P1');
+ await page.getByRole('button',{name:'Check answer',exact:true}).click();
+ await page.getByText(/Session score: [01] \/ 1/).waitFor();
+ await page.getByRole('button',{name:'Next exercise',exact:true}).click();
+ assert.equal(await page.getByLabel('Your answer',{exact:true}).inputValue(),'');
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -885,6 +905,7 @@ async function checkVariant(variant, site) {
       await checkScientificAndCao(page,site,origin,variant);
       await checkOrganisationTools(page,site,origin,variant);
       await checkSubjectPractice(page,site,origin,variant);
+      await checkMusicLanguage(page,site,origin);
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();

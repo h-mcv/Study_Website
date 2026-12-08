@@ -39,7 +39,12 @@ export const previewTools = {
   "marks-needed-calculator": "Marks-needed calculator",
   "applied-maths-simulator": "Applied Maths simulator",
   "accounting-worksheet": "Accounting worksheet generator",
-  "biology-diagram-trainer": "Biology diagram trainer"
+  "biology-diagram-trainer": "Biology diagram trainer",
+  "music-interval-trainer": "Music interval trainer",
+  "music-chord-trainer": "Music chord trainer",
+  "music-theory-trainer": "Music theory trainer",
+  "oral-practice": "Oral practice",
+  "listening-practice": "Listening practice"
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;

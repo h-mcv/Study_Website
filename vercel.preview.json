@@ -220,6 +220,26 @@
     {
       "source": "/tools/biology-diagram-trainer",
       "destination": "/tools/biology-diagram-trainer.html"
+    },
+    {
+      "source": "/tools/music-interval-trainer",
+      "destination": "/tools/music-interval-trainer.html"
+    },
+    {
+      "source": "/tools/music-chord-trainer",
+      "destination": "/tools/music-chord-trainer.html"
+    },
+    {
+      "source": "/tools/music-theory-trainer",
+      "destination": "/tools/music-theory-trainer.html"
+    },
+    {
+      "source": "/tools/oral-practice",
+      "destination": "/tools/oral-practice.html"
+    },
+    {
+      "source": "/tools/listening-practice",
+      "destination": "/tools/listening-practice.html"
     }
   ],
   "headers": [

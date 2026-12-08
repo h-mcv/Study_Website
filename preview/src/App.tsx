@@ -24,6 +24,8 @@ import { ScientificCalculator } from './features/tools/ScientificCalculator';
 import { CaoPointsCalculator } from './features/tools/CaoPointsCalculator';
 import { GradeBoundaries, StudyCatchUp, EssayPlanner, PomodoroTimer, CourseworkDeadlines, SubjectChoice, CaoEligibility, SraithRandomiser, MarksNeeded } from './features/tools/OrganisationTools';
 import { AppliedMathsSimulator, AccountingWorksheet, BiologyDiagrams } from './features/tools/SubjectPracticeTools';
+import { MusicIntervals, MusicChords, MusicTheory } from './features/tools/MusicPracticeTools';
+import { OralPractice, ListeningPractice } from './features/tools/LanguagePracticeTools';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
@@ -74,7 +76,12 @@ const calculators = {
   "marks-needed-calculator": MarksNeeded,
   "applied-maths-simulator": AppliedMathsSimulator,
   "accounting-worksheet": AccountingWorksheet,
-  "biology-diagram-trainer": BiologyDiagrams
+  "biology-diagram-trainer": BiologyDiagrams,
+  "music-interval-trainer": MusicIntervals,
+  "music-chord-trainer": MusicChords,
+  "music-theory-trainer": MusicTheory,
+  "oral-practice": OralPractice,
+  "listening-practice": ListeningPractice
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
