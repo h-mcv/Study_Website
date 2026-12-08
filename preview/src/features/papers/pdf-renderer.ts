@@ -1,0 +1,62 @@
+import { documentUrl, type PaperDocument } from './paper-catalogue.ts';
+
+/** Explicitly loaded only when the student opens positioned paper editing.
+ * Version-pinned PDF.js module and worker, separate from the legacy viewer.
+ * No answer data is sent to the archive or PDF renderer.
+ */
+export const pdfModuleUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs';
+export const pdfWorkerUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs';
+const maximumBytes=32*1024*1024;
+type Viewport={width:number;height:number};
+type Rendering={promise:Promise<unknown>;cancel():void};
+type PdfPage={getViewport(input:{scale:number}):Viewport;render(input:{canvas:HTMLCanvasElement;viewport:Viewport;annotationMode:number}):Rendering;cleanup():void};
+export type RenderedPdf={numPages:number;getPage(number:number):Promise<PdfPage>;destroy():Promise<void>};
+type LoadingTask={promise:Promise<RenderedPdf>;destroy():Promise<void>};
+type PdfLibrary={GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean}):LoadingTask};
+let loaded:Promise<PdfLibrary>|null=null;
+function library(){
+ if(!loaded){
+  loaded=import(/* @vite-ignore */ pdfModuleUrl).then((value:unknown)=>{
+   const module=value as PdfLibrary;
+   if(typeof module.getDocument!=='function'||!module.GlobalWorkerOptions)throw Error('The PDF renderer is unavailable.');
+   module.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
+   return module;
+  }).catch((error:unknown)=>{loaded=null;throw error;});
+ }
+ return loaded;
+}
+async function pdfBytes(document:PaperDocument,signal:AbortSignal){
+ if(document.bytes>maximumBytes)throw Error('This PDF is too large for the positioned editor. Use the original viewer.');
+ const response=await fetch(documentUrl(document),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!response.ok||Number(response.headers.get('content-length'))>maximumBytes)throw Error('The PDF could not be loaded or is too large.');
+ const reader=response.body?.getReader();
+ if(!reader)throw Error('PDF streaming is unavailable.');
+ const parts:Uint8Array[]=[];let length=0;
+ try{
+  while(true){const next=await reader.read();if(next.done)break;if(next.value){length+=next.value.length;if(length>maximumBytes)throw Error('The PDF exceeds 32 MB.');parts.push(next.value);}}
+ }catch(error){void reader.cancel().catch(()=>{});throw error;}
+ finally{reader.releaseLock();}
+ const data=new Uint8Array(length);let offset=0;
+ for(const part of parts){data.set(part,offset);offset+=part.length;}
+ if(!new TextDecoder().decode(data.slice(0,1024)).includes('%PDF-'))throw Error('The archive did not return a PDF document.');
+ return data;
+}
+export async function openRenderedPdf(document:PaperDocument,signal:AbortSignal):Promise<RenderedPdf>{
+ const [pdf,data]=await Promise.all([library(),pdfBytes(document,signal)]);
+ if(signal.aborted)throw Error('PDF loading cancelled.');
+ const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false});
+ const cancel=()=>{void task.destroy().catch(()=>{});};
+ signal.addEventListener('abort',cancel,{once:true});
+ try{
+  const result=await task.promise;
+  if(signal.aborted||!Number.isInteger(result.numPages)||result.numPages<1||result.numPages>1000){await result.destroy().catch(()=>{});throw Error('The PDF has an unsupported page count.');}
+  return result;
+ }catch(error){cancel();throw error;}
+ finally{signal.removeEventListener('abort',cancel);}
+}
+export function pageRenderSize(viewport:Viewport){
+ const {width,height}=viewport;
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width>20000||height>20000)throw Error('Unsupported PDF page dimensions.');
+ const scale=Math.min(2,1500/width,1800/height,Math.sqrt(2_500_000/(width*height)));
+ return {scale,width:Math.max(1,Math.floor(width*scale)),height:Math.max(1,Math.floor(height*scale))};
+}
