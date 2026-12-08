@@ -1134,8 +1134,7 @@ async function checkVariant(variant, site) {
       const geometry=await surface.boundingBox();
       assert.ok(geometry);
       await surface.click({position:{x:Math.round(geometry.width*.6),y:Math.round(geometry.height*.7)}});
-      assert.ok(Math.abs(Number(await answers.getByLabel('Box 1 left (%)',{exact:true}).inputValue())-60)<1);
-      assert.ok(Math.abs(Number(await answers.getByLabel('Box 1 top (%)',{exact:true}).inputValue())-70)<1);
+      await page.waitForFunction(()=>{const inputs=[...document.querySelectorAll('input[type=number]')];const x=inputs.find(e=>e.labels?.[0]?.textContent?.includes('Box 1 left'));const y=inputs.find(e=>e.labels?.[0]?.textContent?.includes('Box 1 top'));return x&&y&&Math.abs(Number(x.value)-60)<1&&Math.abs(Number(y.value)-70)<1;},{},{timeout:5000}).catch(async error=>{throw new Error('PDF placement: '+JSON.stringify({x:await answers.getByLabel('Box 1 left (%)',{exact:true}).inputValue(),y:await answers.getByLabel('Box 1 top (%)',{exact:true}).inputValue(),geometry,after:await surface.boundingBox()})+' '+error.message);});
       await answers.getByLabel('Box 1 left (%)',{exact:true}).fill('22');
       await answers.getByLabel('Box 1 top (%)',{exact:true}).fill('31');
       await answers.getByRole('button',{name:'Apply position for box 1'}).click();
