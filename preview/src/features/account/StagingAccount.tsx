@@ -30,12 +30,13 @@ import { isOwnedRecording } from '../flashcards/music-file.ts';
 import { variant, site } from '../../site.ts';
 import { createStudyAiJson } from '../../data/study-ai-json';
 import MathsHelper from '../assistant/MathsHelper';
+import Sparky from '../assistant/Sparky';
 
 const stagingUrl = 'https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const emptyLegacyStorage = { getItem: () => null };
 type Session = ReturnType<typeof createStudySession>;
 
-export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths';
+export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky';
 function AccountWorkspace({ client, session, initialView, plannerView, viewRequest, plannerRequest }: { client: SupabaseClient; session: Session; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
@@ -177,6 +178,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">Reconnect to view staging account data.</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? 'This staging account has no saved study data.' : 'Saved account data is unavailable.'}</p>}
+      {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {activeOwner && !busy && (
         <div key={activeOwner}>
@@ -197,6 +199,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
             </div>
           </div>}
           <nav className="study-actions workspace-nav" aria-label="Staging study views">
+            <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>setView('sparky')}>Sparky</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>setView('maths')}>Maths Helper</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton>
             <NativeButton type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</NativeButton>
@@ -277,6 +280,7 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
             auth: { storageKey: 'studylc-react-staging-' + variant, detectSessionInUrl: false }
           }))}>Open staging account</NativeButton>
         )}
+      {!client&&initialView==='sparky'&&<Sparky originalUrl={site.origin}/>}
       {!client&&initialView==='maths'&&<MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/>}
     </section>
   );
