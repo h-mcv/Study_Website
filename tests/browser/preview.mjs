@@ -976,7 +976,17 @@ async function checkVariant(variant, site) {
       const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
       const examDoc={level:variant,subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level, Paper 1',language:'english-version',file:variant+'/maths/2025/paper-one.pdf',bytes:1000};
       await page.route(archive+'manifest.json',route=>route.fulfill({json:[examDoc,{...examDoc,label:'Marking Scheme - Higher Level',file:variant+'/maths/2025/scheme.pdf'}]}));
-      await page.route(archive+'**/*.pdf',route=>route.fulfill({contentType:'text/html',body:'Synthetic PDF viewer fixture'}));
+      await page.route(archive+'**/*.pdf',route=>route.fulfill({contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:'%PDF-1.7\nSynthetic renderer fixture'}));
+      // Exercise the real annotation UI against a deterministic PDF.js API
+      // fixture. This does not claim that a real remote PDF was decoded.
+      await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',route=>route.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`
+        export const GlobalWorkerOptions={};
+        export function getDocument(options){
+          if(options.data[0]!==37)throw Error('Missing PDF header');
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          return {promise:Promise.resolve(document),async destroy(){}};
+        }`
+      }));
       await page.goto(origin+'/tests-and-exams');
       const assessmentBackup=JSON.parse(flashcardBackup.toString());
       assessmentBackup.exams=[{id:'fixture-exam',assessmentType:'test',name:'Algebra test',start:'2026-01-02',sittings:[{subjectId:'fixture-maths',result:{markingType:'letter',letter:'A',percent:93}}]}];
@@ -1105,6 +1115,27 @@ async function checkVariant(variant, site) {
       await answers.getByRole('button',{name:'Start new answer draft'}).click();
       await answers.getByRole('button',{name:'Add answer box'}).click();
       await answers.getByLabel('Answer box 1',{exact:true}).fill('My working');
+      await answers.getByLabel('Box 1 left (%)',{exact:true}).fill('22');
+      await answers.getByLabel('Box 1 top (%)',{exact:true}).fill('31');
+      await answers.getByRole('button',{name:'Apply position for box 1'}).click();
+      await answers.getByRole('button',{name:'Enable positioned PDF editor'}).click();
+      await answers.getByText('PDF loaded · 2 pages',{exact:true}).waitFor();
+      const rendered=answers.getByRole('img',{name:'Rendered PDF page 1',exact:true});
+      await rendered.waitFor();
+      assert.equal(await rendered.getAttribute('width'),'1200');
+      assert.equal(await rendered.getAttribute('height'),'1600');
+      await answers.getByRole('button',{name:'Position answers',exact:true}).click();
+      const overlay=answers.getByRole('textbox',{name:'Positioned answer box 1',exact:true});
+      await overlay.fill('Direct PDF working');
+      assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'Direct PDF working');
+      await answers.getByLabel('Answer box 1',{exact:true}).fill('My working');
+      const surface=answers.getByRole('img',{name:'Ink drawing area',exact:true});
+      await surface.scrollIntoViewIfNeeded();
+      const geometry=await surface.boundingBox();
+      assert.ok(geometry);
+      await surface.click({position:{x:Math.round(geometry.width*.6),y:Math.round(geometry.height*.7)}});
+      assert.ok(Math.abs(Number(await answers.getByLabel('Box 1 left (%)',{exact:true}).inputValue())-60)<1);
+      assert.ok(Math.abs(Number(await answers.getByLabel('Box 1 top (%)',{exact:true}).inputValue())-70)<1);
       await answers.getByLabel('Box 1 left (%)',{exact:true}).fill('22');
       await answers.getByLabel('Box 1 top (%)',{exact:true}).fill('31');
       await answers.getByRole('button',{name:'Apply position for box 1'}).click();
