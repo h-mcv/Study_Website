@@ -1,12 +1,17 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 
+import { editableNoteHtml } from './rich-note.ts';
+
 type NoteIdentity={subjectId:string};
 export type NoteCommand=NoteIdentity&(
  {kind:'add-section';name:string}|
  {kind:'rename-section';id:string;name:string}|
  {kind:'add-note';sectionId:string;title:string;text:string}|
  {kind:'organise-note';id:string;sectionId:string;title:string}|
- {kind:'edit-text';id:string;text:string}
+ {kind:'edit-text';id:string;text:string}|
+ {kind:'edit-rich';id:string;html:string;expectedHtml:string}|
+ {kind:'page-layout';id:string;pageStyle:'blank'|'lined';marginEnabled:boolean}|
+ {kind:'edit-margin';id:string;html:string;expectedHtml:string}
 );
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const label=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
@@ -49,16 +54,26 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   const entry={id:crypto.randomUUID(),subjectId:command.subjectId,sectionId:command.sectionId,title:command.title.trim(),type:'document',html:plainNoteHtml(command.text),marginHtml:'',pageStyle:'blank',marginEnabled:false,board:{shapes:[]},blocks:[],ink:[],gridSize:28,createdAt:now,updatedAt:now};
   return {snapshot:{...snapshot,subjectNotes:[...notes,entry]}};
  }
- if(command.kind!=='organise-note'&&command.kind!=='edit-text')return {error:'Unsupported notebook action.'};
+ if(!['organise-note','edit-text','edit-rich','page-layout','edit-margin'].includes(command.kind))return {error:'Unsupported notebook action.'};
  const old=unique(notes,command.id);
  if(!old||old.subjectId!==command.subjectId)return {error:'Note unavailable or ambiguous.'};
  let patch:Record<string,unknown>;
  if(command.kind==='organise-note'){
   if(!label(command.title,120)||!ownSection(command.sectionId))return {error:'Enter a title and an available section.'};
   patch={title:command.title.trim(),sectionId:command.sectionId};
- }else{
+ }else if(command.kind==='edit-text'){
   if(old.type!=='document'||plainNoteText(old.html)===null||!validText(command.text))return {error:'This content requires the original rich editor.'};
   patch={html:plainNoteHtml(command.text)};
- }
+ }else if(command.kind==='edit-rich'){
+  if(old.type!=='document'||old.html!==command.expectedHtml||!editableNoteHtml(old.html)||!editableNoteHtml(command.html))return {error:'The document changed or contains formatting that requires the original editor.'};
+  patch={html:command.html};
+ }else if(command.kind==='edit-margin'){
+  const prior=old.marginHtml??'';
+  if(old.type!=='document'||prior!==command.expectedHtml||!editableNoteHtml(prior)||!editableNoteHtml(command.html))return {error:'The margin changed or contains unsupported formatting.'};
+  patch={marginHtml:command.html};
+ }else if(command.kind==='page-layout'){
+  if(old.type!=='document'||!['blank','lined'].includes(command.pageStyle)||typeof command.marginEnabled!=='boolean')return {error:'Choose a valid document layout.'};
+  patch={pageStyle:command.pageStyle,marginEnabled:command.marginEnabled};
+ }else return {error:'Unsupported notebook action.'};
  return {snapshot:{...snapshot,subjectNotes:notes.map(row=>row===old?{...old,...patch,updatedAt:now}:row)}};
 }
