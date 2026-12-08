@@ -5,7 +5,7 @@ export const workspaceRoutes = {
   'tasks': {label:'Tasks',kind:'planner',view:'Tasks and study plan'},
   'study': {label:'Recommended study',kind:'planner',view:'Recommended study'},
   'flashcards': {label:'Flashcards',kind:'backup',view:'flashcards'},
-  'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'reviews'},
+  'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'assessments'},
   'cao-planner': {label:'CAO planner',kind:'backup',view:'cao',lcOnly:true},
   'formula-book': {label:'Formula book',kind:'formula',view:null,lcOnly:true},
   'classes': {label:'Classes',kind:'backup',view:'classes'},

@@ -870,6 +870,16 @@ async function checkVariant(variant, site) {
       const examDoc={level:variant,subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level, Paper 1',language:'english-version',file:variant+'/maths/2025/paper-one.pdf',bytes:1000};
       await page.route(archive+'manifest.json',route=>route.fulfill({json:[examDoc,{...examDoc,label:'Marking Scheme - Higher Level',file:variant+'/maths/2025/scheme.pdf'}]}));
       await page.route(archive+'**/*.pdf',route=>route.fulfill({contentType:'text/html',body:'Synthetic PDF viewer fixture'}));
+      await page.goto(origin+'/tests-and-exams');
+      const assessmentBackup=JSON.parse(flashcardBackup.toString());
+      assessmentBackup.exams=[{id:'fixture-exam',assessmentType:'test',name:'Algebra test',start:'2026-01-02',sittings:[{subjectId:'fixture-maths',result:{markingType:'letter',letter:'A',percent:93}}]}];
+      assessmentBackup.examTasks=[{title:'Research project',milestones:[{title:'Draft',done:true}]}];
+      await page.getByLabel('Open study backup').setInputFiles({name:'assessments.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(assessmentBackup))});
+      const assessments=page.getByRole('region',{name:'Saved assessments'});
+      await assessments.getByText('Algebra test',{exact:true}).waitFor();
+      await assessments.getByText('A · 93%',{exact:true}).waitFor();
+      await assessments.getByText('Research project',{exact:true}).waitFor();
+      assert.equal(await assessments.getByRole('button',{name:/Edit .* result/}).count(),0);
       await page.goto(origin+'/insights');
       const insightBackup=JSON.parse(flashcardBackup.toString());
       insightBackup.exams=[{kind:'mock',end:'2026-03-10',sittings:[{subjectId:'fixture-maths',result:{markingType:'lc',level:'H',band:2}}]}];

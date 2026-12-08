@@ -9,7 +9,7 @@ export type TopicCommand=
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const validLabel=(v:unknown)=>typeof v==='string'&&v.trim().length>0&&v.length<=160;
 function dateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
-function invalidatePlans(plans:unknown,today:string){
+export function invalidatePlans(plans:unknown,today:string){
  if(plans===undefined)return {value:undefined};
  if(!isRecord(plans))return {error:'Saved study plans need recovery before topic changes.'};
  const next:Record<string,unknown>={...plans};

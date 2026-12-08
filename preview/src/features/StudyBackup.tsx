@@ -1,6 +1,7 @@
 import { NativeButton, NativeInput } from '../ui/native-controls';
 import { useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
+import { AssessmentsView } from './assessments/AssessmentsView';
 import { CaoView } from './cao/CaoView';
 import { variant } from '../site';
 import { ClassesView } from './classes/ClassesView';
@@ -13,6 +14,7 @@ import { createSnapshotPlannerRepository, type LocalPlannerRepository } from './
 const views = {
   flashcards: 'Flashcards',
   reviews: 'Saved study sessions',
+  assessments: 'Tests and exams',
   planner: 'Planner',
   insights: 'Insights',
   classes: 'Classes',
@@ -52,6 +54,7 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView }: {
         })}
       </nav>
       <div hidden={view !== 'flashcards'}><FlashcardStudy snapshot={snapshot} /></div>
+      {opened.has('assessments')&&<div hidden={view!=='assessments'}><AssessmentsView snapshot={snapshot}/></div>}
       {opened.has('reviews') && <div hidden={view !== 'reviews'}><SavedReviewCopy snapshot={snapshot} practice /></div>}
       {variant==='lc'&&opened.has('cao')&&<div hidden={view!=='cao'}><CaoView snapshot={snapshot}/></div>}
       {opened.has('classes')&&<div hidden={view!=='classes'}><ClassesView snapshot={snapshot}/></div>}
