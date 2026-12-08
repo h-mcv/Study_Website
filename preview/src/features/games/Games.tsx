@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Segmented } from '../../ui/controls';
-import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
+import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
 import { site } from '../../site';
 
 function TicTacToe(){
@@ -88,10 +88,93 @@ function Simon(){
  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}} role="group" aria-label="Simon pads">{colors.map((color,i)=><Button key={color} className="react-simon-pad" disabled={phase!=='play'} style={{background:colorValues[i],color:'white',opacity:phase==='watch'&&lit!==i?0.45:1,outline:lit===i?'4px solid currentColor':undefined}} onClick={()=>tap(i)}>{color}</Button>)}</div>
  <Button variant="outline" onClick={start}>{phase==='idle'?'Start':'Restart Simon'}</Button></div>;
 }
+
+const snakeSpeeds={slow:160,normal:110,fast:75,extreme:50} as const;
+const snakeSizes={small:12,medium:18,large:26} as const;
+const snakeKeys:Record<string,Direction>={...arrows,w:'up',a:'left',s:'down',d:'right'};
+function Snake(){
+ const [speed,setSpeed]=useState<keyof typeof snakeSpeeds>('normal');
+ const [size,setSize]=useState<keyof typeof snakeSizes>('medium');
+ const [walls,setWalls]=useState('solid');
+ const [state,setState]=useState(()=>startSnake());
+ const [started,setStarted]=useState(false),[best,setBest]=useState(0);
+ const pending=useRef<Direction>('right'),boardRef=useRef<HTMLDivElement>(null);
+ const touch=useRef<{x:number;y:number}|null>(null);
+ const running=started&&state.status==='playing';
+ useEffect(()=>{
+  if(!running)return;
+  const timer=window.setInterval(()=>{
+   const requested=pending.current,random=Math.random();
+   setState(current=>tickSnake(current,requested,walls==='wrap',()=>random));
+  },snakeSpeeds[speed]);
+  return()=>window.clearInterval(timer);
+ },[running,speed,walls]);
+ function turn(direction:Direction){if(running)pending.current=snakeDirection(state.direction,direction);}
+ function start(){setBest(v=>Math.max(v,state.score));pending.current='right';setState(startSnake(snakeSizes[size]));setStarted(true);boardRef.current?.focus();}
+ return <div className="sl-stack">
+  <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
+  <div ref={boardRef} tabIndex={0} role="group" aria-label="Snake board" style={{width:'100%',maxWidth:480,touchAction:'none'}}
+   onKeyDown={e=>{const direction=snakeKeys[e.key.toLowerCase()]??snakeKeys[e.key];if(direction&&running){e.preventDefault();turn(direction);}}}
+   onTouchStart={e=>{const point=e.touches[0];if(point)touch.current={x:point.clientX,y:point.clientY};}}
+   onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.max(Math.abs(dx),Math.abs(dy))>=20)turn(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up');}}>
+    <svg viewBox={'0 0 '+state.size+' '+state.size} width="100%" role="img" aria-label={'Snake length '+state.body.length+', board '+state.size+' by '+state.size} style={{display:'block',background:'var(--sl-surface-2, #eee)',border:'1px solid currentColor',borderRadius:8}}>
+     {Array.from({length:state.size-1},(_,i)=><g key={i} stroke="currentColor" strokeOpacity=".09" strokeWidth=".04"><path d={'M '+(i+1)+' 0 V '+state.size}/><path d={'M 0 '+(i+1)+' H '+state.size}/></g>)}
+     {state.food!==null&&<circle cx={state.food%state.size+.5} cy={Math.floor(state.food/state.size)+.5} r=".38" fill="#c43b45"/>}
+     {state.body.map((cell,i)=><rect key={cell} x={cell%state.size+.06} y={Math.floor(cell/state.size)+.06} width=".88" height=".88" rx=".15" fill={i===0?'#229b59':'#237d53'}/>)}
+    </svg>
+  </div>
+  <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':'Collect apples without hitting the snake or solid walls.'}</p>
+  {running?<div className="sl-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}</div>:<>
+   <Segmented label="Speed" value={speed} options={[{id:'slow',label:'Slow'},{id:'normal',label:'Normal'},{id:'fast',label:'Fast'},{id:'extreme',label:'Extreme'}]} onChange={v=>{if(Object.hasOwn(snakeSpeeds,v))setSpeed(v as keyof typeof snakeSpeeds);}}/>
+   <Segmented label="Board size" value={size} options={[{id:'small',label:'Small'},{id:'medium',label:'Medium'},{id:'large',label:'Large'}]} onChange={v=>{if(Object.hasOwn(snakeSizes,v)){setBest(b=>Math.max(b,state.score));const next=v as keyof typeof snakeSizes;setSize(next);setState(startSnake(snakeSizes[next]));setStarted(false);}}}/>
+   <Segmented label="Walls" value={walls} options={[{id:'solid',label:'Solid'},{id:'wrap',label:'Wrap around'}]} onChange={setWalls}/>
+   <Button onClick={start}>{started?'Play again':'Start Snake'}</Button>
+  </>}
+  <p className="sl-help">Focus the board and use arrows or WASD, swipe, or use the on-screen arrows. Settings and best score are for this visit.</p>
+ </div>;
+}
+function WhackAMole(){
+ const [state,setState]=useState<MoleState>({score:0,hole:null,phase:'idle'});
+ const [remaining,setRemaining]=useState(30),[best,setBest]=useState(0);
+ const delay=useRef(400),deadline=useRef(0);
+ const running=state.phase==='visible'||state.phase==='waiting';
+ useEffect(()=>{
+  if(!running)return;
+  const update=()=>setRemaining(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)));
+  const ticker=window.setInterval(update,200);
+  const end=window.setTimeout(()=>{setRemaining(0);setState(finishMole);},Math.max(0,deadline.current-Date.now()));
+  return()=>{window.clearInterval(ticker);window.clearTimeout(end);};
+ },[running]);
+ useEffect(()=>{
+  if(!running)return;
+  const visible=state.phase==='visible';
+  const timer=window.setTimeout(()=>{
+   if(Date.now()>=deadline.current){setRemaining(0);setState(finishMole);return;}
+   if(visible){delay.current=300+Math.random()*500;setState(hideMole);}
+   else{const random=Math.random();setState(current=>showMole(current,()=>random));}
+  },visible?600+Math.random()*500:delay.current);
+  return()=>window.clearTimeout(timer);
+ },[running,state.phase]);
+ function start(){setBest(v=>Math.max(v,state.score));deadline.current=Date.now()+30000;delay.current=400;setRemaining(30);setState(startMole());}
+ function hit(i:number){
+  if(Date.now()>=deadline.current||!running)return;
+  const next=hitMole(state,i);
+  if(next!==state){delay.current=200+Math.random()*400;setState(next);}
+ }
+ return <div className="sl-stack">
+  <p>Score: {state.score} · Time: {remaining}s · Best this visit: {Math.max(best,state.score)}</p>
+  <p role="status">{state.phase==='idle'?'Press Start to begin.':state.phase==='finished'?'Time is up! Final score: '+state.score:'Tap the mole when it appears.'}</p>
+  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(3,minmax(0,1fr))'}} role="group" aria-label="Whack-a-Mole board">
+   {Array.from({length:9},(_,i)=><Button key={i} variant={state.hole===i?'primary':'outline'} className="react-game-cell" disabled={!running} aria-label={'Hole '+(i+1)+(state.hole===i?', mole':', empty')} onClick={()=>hit(i)}>{state.hole===i?'🐹':'·'}</Button>)}
+  </div>
+  {!running&&<Button onClick={start}>{state.phase==='finished'?'Play again':'Start Whack-a-Mole'}</Button>}
+ </div>;
+}
+
 const catalogue=[
  ['solitaire','Solitaire'],['blackjack','Blackjack'],['higherlower','Higher or Lower'],['snake','Snake'],['2048','2048'],['tictactoe','Tic-Tac-Toe'],['simon','Simon Says'],['whackamole','Whack-a-Mole'],['minesweeper','Minesweeper'],['breakout','Breakout'],['flappybird','Flappy Bird'],['blockblast','Block Blast'],['wordle','Wordle'],['crossword','Crossword'],['connections','Connections'],['ultimatettt','Ultimate Tic-Tac-Toe'],['wordassoc','Word Solitaire'],['jellybusters','Jelly Busters'],['crossyroad','Crossy Road'],['openkrillion','OpenKrillion']
 ] as const;
-const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon};
+const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole};
 type GameId=keyof typeof migrated;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
 export function Games(){
