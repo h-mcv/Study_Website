@@ -217,7 +217,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-G.21 | [Personalised syllabus tracker](master-spec.md#L3997) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-G.22 | [Diagnostic knowledge tests](master-spec.md#L4059) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-G.23 | [Examination readiness assessment](master-spec.md#L4089) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-H.24 | [Today’s recommended study](master-spec.md#L4112) | 10, 12 | Web, Private where user records are involved | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Read-only daily recommendation from actual planner tasks, estimates, deadlines, free window and optional upcoming exam revision; existing study-plan heuristic, explicit evidence limits and unfinished-work reporting. CI pending. Due cards, mastery, guided sessions and rescheduling remain open |
+| EDU-H.24 | [Today’s recommended study](master-spec.md#L4112) | 10, 12 | Web, Private where user records are involved | IN_PROGRESS | PARTIALLY_VERIFIED | Read-only daily recommendation from actual planner tasks, estimates, deadlines, free window and optional upcoming exam revision; existing study-plan heuristic, explicit evidence limits and unfinished-work reporting. Verified source d957feb / workflow 48047168630. Due cards, mastery, guided sessions and rescheduling remain open |
 | EDU-H.25 | [Guided study sessions](master-spec.md#L4147) | 10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.26 | [Intelligent study planner improvements](master-spec.md#L4164) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.27 | [Study catch-up planner](master-spec.md#L4183) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |

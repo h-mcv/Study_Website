@@ -182,3 +182,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Daily study recommendation preview
 
 - EDU-H.24: integrated the existing deterministic `planStudy` prioritisation model with the planner's actual open tasks, time estimates, due dates, optional upcoming personal exams and one available Dublin-time window. Includes adjustable session/break budget, explicit priority, reasons, unfinished work and missing-estimate reporting. No inferred mastery, due-card claims, automatic scheduling or account writes. Uses existing task and focus views for next actions. Added Node and local planner browser checks; CI pending. Evidence adapters, guided sessions, cross-window scheduling and rescheduling remain open.
+
+## Verified daily recommendation checkpoint
+
+- Source `d957feb` passed the complete [workflow 48047168630](https://github.com/h-mcv/Study_Website/actions/runs/48047168630), including Node, legacy builds, TypeScript, lint, model checks, preview builds and browser suites. Daily recommendations use the existing planner's free intervals and task estimates with the existing study prioritisation heuristic. No mastery inference or new account writes. Integrated into draft PR #71. Next: read-only projection of existing flashcard schedules and evidence, then guided learning activities with explicit persistence gates.
