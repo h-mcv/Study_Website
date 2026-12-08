@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole} from '../preview/src/features/games/game-model.ts';
+import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole,startBlocks,blockShapes,canPlaceBlock,canPlaceAnyBlock,placeBlock} from '../preview/src/features/games/game-model.ts';
 const random=()=>.2;
 test('tic-tac-toe computer wins or blocks using the original priority',()=>{
  assert.equal(ticWinner(['X','X','X',null,null,null,null,null,null]),'X');
@@ -63,4 +63,31 @@ test('Whack-a-Mole scores only the active hole once, clears misses and ignores f
  const missed=hideMole(showMole(hit,random));assert.equal(missed.score,1);assert.equal(missed.phase,'waiting');
  const finished=finishMole(missed);assert.equal(finished.phase,'finished');assert.equal(showMole(finished,random),finished);assert.equal(hitMole(finished,8),finished);
  assert.deepEqual(startMole(),waiting);
+});
+
+test('Block Blast preserves all original shapes and rejects occupied or out-of-bounds placements',()=>{
+ assert.equal(blockShapes.length,16);
+ const state=startBlocks(()=>0);
+ assert.equal(state.pieces.length,3);assert.equal(state.grid.length,64);
+ assert.equal(canPlaceBlock(state.grid,[[0,0],[0,1]],0,7),false);
+ assert.equal(canPlaceBlock(state.grid,[[0,0]],-1,0),false);
+ const next=placeBlock(state,0,0,0,()=>0);
+ assert.equal(next.grid[0],0);assert.equal(next.score,1);assert.equal(next.pieces[0].used,true);
+ assert.equal(placeBlock(next,1,0,0),next);assert.equal(state.grid[0],null);
+});
+test('Block Blast clears simultaneous rows and columns, scores both, and refills after three placements',()=>{
+ const state=startBlocks(()=>0),grid=state.grid.map((_,i)=>i!==0&&(i<8||i%8===0)?1:null);
+ const next=placeBlock({...state,grid},0,0,0,()=>0);
+ assert.equal(next.score,17);assert.ok(next.grid.every(v=>v===null));
+ const second=placeBlock(next,1,1,1,()=>0),third=placeBlock(second,2,2,2,()=>0);
+ assert.ok(third.pieces.every(p=>!p.used));assert.equal(third.score,19);
+ assert.equal(canPlaceAnyBlock(Array(64).fill(0),third.pieces),false);
+});
+test('Block Blast stops when all remaining pieces are blocked',()=>{
+ const base=startBlocks(()=>0),grid=Array.from({length:64},(_,i)=>(i+Math.floor(i/8))%2===0?0:null);
+ const piece={shape:[[0,0],[0,1]],color:2,used:false};
+ const state={...base,grid,pieces:[base.pieces[0],piece,piece]};
+ const next=placeBlock(state,0,0,1,()=>0);
+ assert.equal(next.over,true);assert.equal(next.score,1);
+ assert.equal(placeBlock(next,1,0,3),next);
 });
