@@ -16,7 +16,7 @@ function entryOf(v:unknown,owner:string):CommunityEntry|null{
  return {id:v.id,title:v.topic,subject:v.subject_name,author:v.owner_name,count:v.card_count,copies:v.copies,updated:v.updated_at,mine:v.owner_id===owner};
 }
 export function createStudyCommunity(client:CommunityClient,session:VerifiedStudySession,writer:Pick<AccountStudyWriter,'commit'>){
- const visible=new WeakMap<CommunityEntry,VerifiedStudyAccount>(),reviewed=new WeakMap<CommunityReview,VerifiedStudyAccount>(),publishReviews=new WeakMap<CommunityPublishReview,VerifiedStudyAccount>();
+ const visible=new WeakMap<CommunityEntry,VerifiedStudyAccount>(),reviewed=new WeakMap<CommunityReview,VerifiedStudyAccount>(),publishReviews=new WeakMap<CommunityPublishReview,{account:VerifiedStudyAccount;fingerprint:string}>();
  let changing=false;
  function confirmedOwner(owner:string){const current=session.getSnapshot();return current.status==='account'&&current.accountId===owner&&current.cloud.status==='ready'&&current.cloud.ownerId===owner?current:null;}
  async function mutation(account:VerifiedStudyAccount,query:()=>PromiseLike<StudyReadResponse>,decode:(data:unknown)=>boolean):Promise<CommunityPublishResult>{
@@ -36,12 +36,12 @@ export function createStudyCommunity(client:CommunityClient,session:VerifiedStud
    return readForVerifiedAccount(session,account,s=>client.from('community_decks').select(columns).eq('owner_id',account.accountId).eq('deck_id',deckId).abortSignal(s).maybeSingle(),data=>{
     const existing=data===null?null:entryOf(data,account.accountId);
     if(data!==null&&(!existing||!existing.mine||!isRecord(data)||data.deck_id!==deckId))return {status:'unavailable'} as const;
-    const review={draft,existing};publishReviews.set(review,account);return {status:'ready',review} as const;
+    const review={draft,existing};publishReviews.set(review,{account,fingerprint:JSON.stringify(review)});return {status:'ready',review} as const;
    },signal);
   },
   async publish(review:CommunityPublishReview):Promise<CommunityPublishResult>{
    const account=session.getSnapshot();
-   if(changing||account.status!=='account'||publishReviews.get(review)!==account||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return {status:'cancelled'};
+   if(changing||account.status!=='account'||publishReviews.get(review)?.account!==account||publishReviews.get(review)?.fingerprint!==JSON.stringify(review)||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return {status:'cancelled'};
    publishReviews.delete(review);changing=true;
    try{
     const owner=account.accountId,deckId=review.draft.deck.id,expected=JSON.stringify(review.draft);

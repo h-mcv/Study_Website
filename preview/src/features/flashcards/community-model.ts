@@ -126,5 +126,5 @@ export function setDeckCommunityVisibility(account:LegacyStudySnapshot,deckId:st
  // Keep the published marker on privacy changes until the separate remote
  // removal is confirmed; older clients can still reconcile a failed removal.
  const {communitySig:discarded,...fields}=deck;void discarded;
- return {snapshot:{...account,flashcardDecks:account.flashcardDecks.map(d=>d===deck?{...fields,isPrivate}:d)}};
+ return {snapshot:{...account,flashcardDecks:account.flashcardDecks.map(d=>d===deck?{...fields,isPrivate}:d),...(!isPrivate?{settings:{...account.settings,communityPublishedIds:[...new Set([...(Array.isArray(published)?published:[]),deckId])]}}:{})}};
 }

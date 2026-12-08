@@ -54,3 +54,28 @@ test('publish review strips private data and explicit visibility preserves cards
  assert.equal(publicDeckDraft({...state,flashcardDecks:[{...deck,cards:[]}]},'private','Student'),null);
  assert.ok('error' in setDeckCommunityVisibility({...state,flashcardDecks:[deck,deck]},'private',false));
 });
+
+test('community publication is owner- and revision-scoped, confirms remote writes and reports partial failures',async()=>{
+ const owner='33333333-3333-3333-3333-333333333333',id='11111111-1111-1111-1111-111111111111';
+ let snapshot={...account,flashcardDecks:[{id:'private',topic:'Algebra',subjectId:'maths',isPrivate:true,cards:[{id:'c',front:'Question',back:'Answer',learning:{score:1}}]}]};
+ let current={status:'account',accountId:owner,cloud:{status:'ready',ownerId:owner,revision:'r1',snapshot}},row=null,fail=false,revision=1;
+ const listeners=new Set(),calls=[];
+ const session={getSnapshot:()=>current,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}};
+ const client={from(table){assert.equal(table,'community_decks');let action='read',payload,filters=[];const q={select(){return q;},eq(col,val){filters.push([col,val]);return q;},abortSignal(){return q;},order(){return q;},limit(){return q;},insert(value){action='insert';payload=value;return q;},update(value){action='update';payload=value;return q;},delete(){action='delete';return q;},async maybeSingle(){calls.push({action,filters,payload});if(action==='read')return {data:row,error:null};if(fail)return {data:null,error:'failed'};if(action==='delete'){const prior=row;row=null;return {data:prior,error:null};}row={...payload,id,copies:row?.copies??0};return {data:row,error:null};},then(resolve){return Promise.resolve({data:row?[row]:[],error:null}).then(resolve);}};return q;}};
+ const writer={async commit(expected,change){assert.equal(expected,current.cloud.revision);const changed=change(snapshot);if('error' in changed)return {status:'rejected',message:changed.error};snapshot=changed.snapshot;current={...current,cloud:{...current.cloud,revision:'r'+(++revision),snapshot}};for(const listener of listeners)listener();return {status:'saved',revision:current.cloud.revision,snapshot};}};
+ const service=createStudyCommunity(client,session,writer);
+ const prepared=await service.preparePublish('private','Student');assert.equal(prepared.status,'ready');
+ assert.equal((await service.publish({...prepared.review})).status,'cancelled');
+ assert.equal((await service.publish(prepared.review)).status,'published');
+ assert.equal(row.owner_id,owner);assert.equal(row.deck_id,'private');assert.equal(row.snapshot.cards[0].learning,undefined);
+ assert.equal(snapshot.flashcardDecks[0].isPrivate,false);assert.ok(snapshot.settings.communityPublishedIds.includes('private'));
+ assert.equal((await service.publish(prepared.review)).status,'cancelled');
+ const update=await service.preparePublish('private','New display');assert.equal(update.status,'ready');
+ assert.equal((await service.publish(update.review)).status,'published');
+ assert.ok(calls.some(c=>c.action==='update'&&c.filters.some(([k,v])=>k==='owner_id'&&v===owner)&&c.filters.some(([k])=>k==='updated_at')));
+ const list=await service.list('recent');const review=await service.inspect(list.entries[0]);assert.equal(review.status,'ready');
+ fail=true;const partial=await service.unpublish(review.review);assert.equal(partial.status,'partial');assert.equal(snapshot.flashcardDecks[0].isPrivate,true);assert.ok(row);
+ fail=false;const reloaded=await service.list('recent');const retry=await service.inspect(reloaded.entries[0]);
+ assert.equal((await service.unpublish(retry.review)).status,'unpublished');assert.equal(row,null);
+ const next=await service.preparePublish('private','Student');current={...current,accountId:'44444444-4444-4444-4444-444444444444'};assert.equal((await service.publish(next.review)).status,'cancelled');
+});
