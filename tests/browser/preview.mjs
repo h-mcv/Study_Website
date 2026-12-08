@@ -192,6 +192,13 @@ async function checkLocalPlanner(page, origin) {
   await panel.getByRole('button', { name: 'Restore Maths class' }).waitFor();
   await panel.getByRole('button', { name: 'Restore Maths class' }).click();
   await panel.getByRole('button', { name: 'Skip Maths class' }).waitFor();
+  await panel.getByRole('button',{name:'Add reminder for Maths class',exact:true}).click();
+  await panel.getByLabel('Reminder text',{exact:true}).fill('Bring calculator');
+  await panel.getByLabel('Important reminder',{exact:true}).check();
+  await panel.getByRole('button',{name:'Save reminder',exact:true}).click();
+  await panel.getByText('Important · Bring calculator',{exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Dismiss Bring calculator',exact:true}).click();
+  await panel.getByText('Important · Bring calculator',{exact:true}).waitFor({state:'detached'});
   await date.fill('2027-01-05');
   await panel.getByText('School closure · Day off').waitFor();
   assert.equal(await panel.getByText('Maths class', { exact: true }).count(), 0);
@@ -205,6 +212,7 @@ async function checkLocalPlanner(page, origin) {
   await nav.getByRole('button', { name: 'Tasks and study plan' }).click();
   await panel.getByRole('button', { name: 'Add task' }).click();
   await panel.getByLabel('Task name').fill('Algebra worksheet');
+  await panel.getByRole('combobox',{name:/^Subject/}).selectOption({label:'Mathematics'});
   await panel.getByLabel('Due date').fill('2027-01-04');
   await panel.getByRole('button', { name: 'Save task' }).click();
   await nav.getByRole('button',{name:'Recommended study',exact:true}).click();
@@ -225,6 +233,10 @@ async function checkLocalPlanner(page, origin) {
   await panel.getByRole('button', { name: 'Complete Algebra worksheet' }).click();
   await panel.getByLabel('Show tasks').selectOption('done');
   await panel.getByText('Algebra worksheet').waitFor();
+  await calendar.click();
+  await panel.getByText('Bring in: Algebra worksheet',{exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Dismiss Bring in: Algebra worksheet',exact:true}).click();
+  await panel.getByText('Bring in: Algebra worksheet',{exact:true}).waitFor({state:'detached'});
 
   await nav.getByRole('button', { name: 'Exams', exact: true }).click();
   await panel.getByRole('button', { name: 'Add exam sitting' }).click();
