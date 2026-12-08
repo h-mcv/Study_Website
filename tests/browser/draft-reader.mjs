@@ -902,6 +902,12 @@ async function checkScopedRecordDeletion(browser){
     await classes.getByRole('button',{name:'Delete topic Grammar'}).waitFor({state:'detached'});
     assert.deepEqual((await read()).classTopics,[initial.classTopics[1]]);
     assert.deepEqual((await read()).studyPlans['2026-12-08'].blocks[0].items,[{id:'logged',logged:true}]);
+    const beforeRating=await read();
+    await classes.getByText('Topic details and difficulty',{exact:true}).click();
+    await classes.getByRole('group',{name:'Difficulty of Writing'}).getByRole('button',{name:'Challenging',exact:true}).click();
+    await classes.getByText('2026-12-08 · challenging',{exact:true}).waitFor();
+    assert.deepEqual((await read()).classTopics,[{...beforeRating.classTopics[0],difficultyRatings:[{date:'2026-12-08',rating:'challenging'}]}]);
+    assert.deepEqual((await read()).studyPlans,beforeRating.studyPlans);
     await classes.getByRole('tab',{name:'Wordbank'}).click();
     await confirm(classes.getByRole('button',{name:'Delete hola',exact:true}),false);
     assert.deepEqual((await read()).wordbankVocab,initial.wordbankVocab);

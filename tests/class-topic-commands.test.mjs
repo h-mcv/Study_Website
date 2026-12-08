@@ -31,3 +31,15 @@ test('topic deletion is scoped to one subject and retains logged and past study 
  for(const candidate of [{...original,classTopics:[...original.classTopics,original.classTopics[0]]},{...original,classTopics:[{...original.classTopics[0],subjectId:'other'}]},{...original,studyPlans:{[today]:{blocks:[{items:[{logged:'unknown'}]}]}}}])assert.ok('error' in applyTopicCommand(candidate,{kind:'delete',subjectId:'s',id:'t'},today));
  assert.equal(original.classTopics.length,2);
 });
+
+test('difficulty check-ins append only to the exact topic and leave study plans intact',()=>{
+ const prior={...snapshot.classTopics[0],difficultyRatings:[{date:'2026-12-07',rating:'easy',custom:'keep'}]};
+ const original={...snapshot,classTopics:[prior]};
+ const command={kind:'difficulty',subjectId:'s',id:'t',rating:'challenging'};
+ const result=applyTopicCommand(original,command,today);
+ assert.deepEqual(result.snapshot,{...original,classTopics:[{...prior,difficultyRatings:[...prior.difficultyRatings,{date:today,rating:'challenging'}]}]});
+ assert.ok('error' in applyTopicCommand(original,{...command,rating:'invalid'},today));
+ assert.ok('error' in applyTopicCommand({...original,classTopics:[{...prior,difficultyRatings:[{date:'unknown',rating:'easy'}]}]},command,today));
+ assert.ok('error' in applyTopicCommand({...original,classTopics:[prior,prior]},command,today));
+ assert.equal(prior.difficultyRatings.length,1);
+});

@@ -23,3 +23,11 @@ test('class records project the original language tense options and preserve unk
  assert.ok(spanish.tenseOptions.some(t=>t.id==='preterite'));
  assert.equal(readClassRecords({...snapshot,wordbankLearnedTenses:{i:[null]}})[0].learnedTenses,null);
 });
+
+test('class topic projection exposes valid personal difficulty check-ins without mutating saved rows',()=>{
+ const row={id:'t',subjectId:'s',label:'Grammar',status:'learning',difficultyRatings:[{date:'2026-12-08',rating:'normal',custom:true}]};
+ const state={settings:{},subjects:[{id:'s',name:'Spanish'}],classTopics:[row]};
+ assert.deepEqual(readClassRecords(state)[0].topics[0].difficultyRatings,[{date:'2026-12-08',rating:'normal'}]);
+ assert.equal(readClassRecords({...state,classTopics:[{...row,difficultyRatings:[null]}]})[0].topics[0].difficultyRatings,null);
+ assert.equal(row.difficultyRatings[0].custom,true);
+});

@@ -6,7 +6,8 @@ export type TopicCommand=
  | {kind:'rename';subjectId:string;id:string;label:string}
  | {kind:'status';subjectId:string;id:string;status:'learning'|'paused'|'done'}
  | {kind:'rating';subjectId:string;id:string;rating:'good'|'ok'|'bad'}
- | {kind:'delete';subjectId:string;id:string};
+ | {kind:'delete';subjectId:string;id:string}
+ | {kind:'difficulty';subjectId:string;id:string;rating:'easy'|'normal'|'challenging'};
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const validLabel=(v:unknown)=>typeof v==='string'&&v.trim().length>0&&v.length<=160;
 function dateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -43,6 +44,15 @@ export function applyTopicCommand(snapshot:LegacyStudySnapshot,command:TopicComm
   const matching=rows.filter(r=>isRecord(r)&&r.id===command.id);
   const old=matching.length===1&&isRecord(matching[0])?matching[0]:null;
   if(!old||old.subjectId!==command.subjectId||!['learning','paused','done'].includes(String(old.status)))return {error:'This topic is unavailable.'};
+  if(command.kind==='difficulty'){
+   if(!['easy','normal','challenging'].includes(command.rating))return {error:'Choose a valid difficulty.'};
+   const prior=old.difficultyRatings;
+   if(prior!==undefined&&(!Array.isArray(prior)||prior.some(item=>!isRecord(item)||!readDate(item.date)||!['easy','normal','challenging'].includes(String(item.rating)))))return {error:'Saved difficulty history needs recovery.'};
+   const updated={...old,difficultyRatings:[...(Array.isArray(prior)?prior:[]),{date:today,rating:command.rating}]};
+   // The original check-in only appends a personal rating. It does not
+   // invalidate future study plans or change confidence/mastery.
+   return {snapshot:{...snapshot,classTopics:rows.map(r=>r===old?updated:r)}};
+  }
   if(command.kind==='delete')topics=rows.filter(r=>r!==old);
   else{
   let updated:Readonly<Record<string,unknown>>;

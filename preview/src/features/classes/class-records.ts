@@ -1,4 +1,5 @@
 import type { LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { readDate } from '../planner/planner-model.ts';
 import { readLearnedTenses, tenseCatalogue } from './learned-tenses.ts';
 import { legacyCanvasPending } from './note-board.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
@@ -10,7 +11,7 @@ export function readClassRecords(snapshot:LegacyStudySnapshot){
  const subjects=unique(snapshot.subjects).filter(s=>s.active!==false&&str(s.name)).map(s=>({id:str(s.id),name:str(s.name),exam:s.examSubject!==false,language:s.category==='language'&&s.taxonomyId!=='english',taxonomyId:str(s.taxonomyId)})).sort((a,b)=>a.name.localeCompare(b.name));
  return subjects.map(subject=>{
    const owned=(value:unknown)=>unique(value).filter(row=>row.subjectId===subject.id);
-   const topics=owned(snapshot.classTopics).filter(t=>str(t.label)&&['learning','paused','done'].includes(str(t.status))).map(t=>({id:str(t.id),label:str(t.label),status:str(t.status),rating:str(t.rating),createdDate:str(t.createdDate),completedDate:str(t.completedDate),lastStudied:str(t.lastStudied)}));
+   const topics=owned(snapshot.classTopics).filter(t=>str(t.label)&&['learning','paused','done'].includes(str(t.status))).map(t=>({id:str(t.id),label:str(t.label),status:str(t.status),rating:str(t.rating),createdDate:str(t.createdDate),completedDate:str(t.completedDate),lastStudied:str(t.lastStudied),difficultyRatings:t.difficultyRatings===undefined?[]:Array.isArray(t.difficultyRatings)&&t.difficultyRatings.every(item=>isRecord(item)&&readDate(item.date)&&['easy','normal','challenging'].includes(str(item.rating)))?t.difficultyRatings.filter(isRecord).map(item=>({date:str(item.date),rating:str(item.rating)})):null}));
    const vocab=owned(snapshot.wordbankVocab).filter(v=>str(v.phrase)&&str(v.english)).map(v=>({id:str(v.id),phrase:str(v.phrase),english:str(v.english)}));
    const verbs=owned(snapshot.wordbankVerbs).filter(v=>str(v.infinitive)&&str(v.english)).map(v=>({id:str(v.id),infinitive:str(v.infinitive),english:str(v.english),tenses:Object.entries(isRecord(v.conjugations)?v.conjugations:{}).filter(([,t])=>isRecord(t)).map(([id,t])=>({id,note:isRecord(t)?str(t.note):'',forms:isRecord(t)?rows(t.forms).filter(f=>str(f.form)).map(f=>({pronoun:str(f.pronoun),form:str(f.form)})):[]}))}));
    const synonyms=owned(snapshot.wordbankSynonyms).filter(v=>str(v.word)&&Array.isArray(v.synonyms)).map(v=>({id:str(v.id),word:str(v.word),synonyms:(Array.isArray(v.synonyms)?v.synonyms:[]).filter((s):s is string=>typeof s==='string')}));
