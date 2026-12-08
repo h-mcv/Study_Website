@@ -23,6 +23,7 @@ import { QuadraticSolver, SimultaneousSolver, SuvatCalculator, TrigonometrySolve
 import { ScientificCalculator } from './features/tools/ScientificCalculator';
 import { CaoPointsCalculator } from './features/tools/CaoPointsCalculator';
 import { GradeBoundaries, StudyCatchUp, EssayPlanner, PomodoroTimer, CourseworkDeadlines, SubjectChoice, CaoEligibility, SraithRandomiser, MarksNeeded } from './features/tools/OrganisationTools';
+import { AppliedMathsSimulator, AccountingWorksheet, BiologyDiagrams } from './features/tools/SubjectPracticeTools';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
@@ -70,7 +71,10 @@ const calculators = {
   "subject-choice-adviser": SubjectChoice,
   "cao-eligibility-checker": CaoEligibility,
   "sraith-pictiur-randomiser": SraithRandomiser,
-  "marks-needed-calculator": MarksNeeded
+  "marks-needed-calculator": MarksNeeded,
+  "applied-maths-simulator": AppliedMathsSimulator,
+  "accounting-worksheet": AccountingWorksheet,
+  "biology-diagram-trainer": BiologyDiagrams
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {

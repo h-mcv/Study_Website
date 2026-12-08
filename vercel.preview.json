@@ -208,6 +208,18 @@
     {
       "source": "/tools/marks-needed-calculator",
       "destination": "/tools/marks-needed-calculator.html"
+    },
+    {
+      "source": "/tools/applied-maths-simulator",
+      "destination": "/tools/applied-maths-simulator.html"
+    },
+    {
+      "source": "/tools/accounting-worksheet",
+      "destination": "/tools/accounting-worksheet.html"
+    },
+    {
+      "source": "/tools/biology-diagram-trainer",
+      "destination": "/tools/biology-diagram-trainer.html"
     }
   ],
   "headers": [

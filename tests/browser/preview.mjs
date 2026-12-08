@@ -767,6 +767,24 @@ async function checkOrganisationTools(page,site,origin,variant){
  }
 }
 
+async function checkSubjectPractice(page,site,origin,variant){
+ for(const [slug,title,lcOnly] of [["applied-maths-simulator","Applied Maths simulator",true],["accounting-worksheet","Accounting worksheet generator",false],["biology-diagram-trainer","Biology diagram trainer",false]]){
+  if(lcOnly&&variant==='jc'){assert.equal((await page.request.get(origin+'/tools/'+slug)).status(),404);continue;}
+  assert.equal((await page.goto(origin+'/tools/'+slug)).status(),200);
+  assert.equal(await page.title(),title+' | '+site.brand+' Preview');
+  await page.getByRole('heading',{name:title,exact:true}).waitFor();
+ }
+ await page.goto(origin+'/tools/biology-diagram-trainer');
+ for(const [i,answer] of ['Cell wall','Nucleus','Vacuole','Chloroplast'].entries())await page.getByLabel('Label '+(i+1),{exact:true}).fill(answer);
+ await page.getByRole('button',{name:'Check labels',exact:true}).click();
+ await page.getByText('4 / 4 correct',{exact:true}).waitFor();
+ await page.goto(origin+'/tools/accounting-worksheet');
+ await page.getByLabel('Transactions',{exact:true}).fill('2');
+ await page.getByRole('button',{name:'Generate worksheet',exact:true}).click();
+ await page.getByRole('button',{name:'Check answers / reveal key',exact:true}).click();
+ await page.getByText('0 / 2 correct transactions',{exact:true}).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -866,6 +884,7 @@ async function checkVariant(variant, site) {
       await checkLegacyCalculators(page,site,origin);
       await checkScientificAndCao(page,site,origin,variant);
       await checkOrganisationTools(page,site,origin,variant);
+      await checkSubjectPractice(page,site,origin,variant);
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();
