@@ -124,6 +124,62 @@
     {
       "source": "/cao-planner",
       "destination": "/cao-planner.html"
+    },
+    {
+      "source": "/unit-converter",
+      "destination": "/unit-converter.html"
+    },
+    {
+      "source": "/tools/unit-converter",
+      "destination": "/tools/unit-converter.html"
+    },
+    {
+      "source": "/word-counter",
+      "destination": "/word-counter.html"
+    },
+    {
+      "source": "/tools/word-counter",
+      "destination": "/tools/word-counter.html"
+    },
+    {
+      "source": "/significant-figures-calculator",
+      "destination": "/significant-figures-calculator.html"
+    },
+    {
+      "source": "/tools/significant-figures-calculator",
+      "destination": "/tools/significant-figures-calculator.html"
+    },
+    {
+      "source": "/statistics-calculator",
+      "destination": "/statistics-calculator.html"
+    },
+    {
+      "source": "/tools/statistics-calculator",
+      "destination": "/tools/statistics-calculator.html"
+    },
+    {
+      "source": "/trigonometry-solver",
+      "destination": "/trigonometry-solver.html"
+    },
+    {
+      "source": "/tools/trigonometry-solver",
+      "destination": "/tools/trigonometry-solver.html"
+    },
+    {
+      "source": "/suvat-calculator",
+      "destination": "/suvat-calculator.html"
+    },
+    {
+      "source": "/tools/suvat-calculator",
+      "destination": "/tools/suvat-calculator.html"
+    },
+    {
+      "source": "/chemistry-calculator",
+      "destination": "/chemistry-calculator.html"
+    },
+    {
+      "source": "/tools/chemistry-calculator",
+      "destination": "/tools/chemistry-calculator.html"
     }
   ],
   "headers": [

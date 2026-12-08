@@ -1,4 +1,11 @@
 export const previewTools = {
+  'unit-converter': 'Unit converter',
+  'word-counter': 'Word counter and readability',
+  'significant-figures-calculator': 'Significant figures and scientific notation',
+  'statistics-calculator': 'Statistics calculator',
+  'trigonometry-solver': 'Trigonometry solver',
+  'suvat-calculator': 'SUVAT calculator',
+  'chemistry-calculator': 'Chemistry calculator',
   'matrix-calculator': 'Matrix calculator',
   'graph-plotter': 'Graph plotter',
   'probability-distribution': 'Probability distribution calculator',
@@ -23,3 +30,5 @@ export type PreviewTool = keyof typeof previewTools;
 export function isPreviewTool(value: string | undefined): value is PreviewTool {
   return value !== undefined && Object.hasOwn(previewTools, value);
 }
+
+export const directToolAliases = ["unit-converter","word-counter","significant-figures-calculator","statistics-calculator","trigonometry-solver","suvat-calculator","chemistry-calculator"] as const;

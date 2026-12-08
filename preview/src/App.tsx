@@ -7,6 +7,7 @@ import './ui/tokens.css';
 import { StudyBackup } from './features/StudyBackup';
 import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
+import { UnitConverter, WordCounter, SignificantFigures, StatisticsCalculator, TrigonometrySolver, SuvatCalculator, ChemistryCalculator } from './features/tools/LegacyCalculators';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
 import { ProbabilityCalculator } from './features/tools/ProbabilityCalculator';
@@ -29,6 +30,13 @@ const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | und
 const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
 
 const calculators = {
+  'unit-converter': UnitConverter,
+  'word-counter': WordCounter,
+  'significant-figures-calculator': SignificantFigures,
+  'statistics-calculator': StatisticsCalculator,
+  'trigonometry-solver': TrigonometrySolver,
+  'suvat-calculator': SuvatCalculator,
+  'chemistry-calculator': ChemistryCalculator,
   'matrix-calculator': MatrixCalculator,
   'graph-plotter': GraphPlotter,
   'probability-distribution': ProbabilityCalculator,

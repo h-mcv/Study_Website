@@ -794,6 +794,10 @@ async function checkVariant(variant, site) {
       await checkPhysicsSimulators(page,site,origin);
       await checkEconomics(page,site,origin);
       await checkVirtualLab(page,site,origin);
+      for(const [slug,label] of [["unit-converter","Unit converter"],["word-counter","Word counter and readability"],["significant-figures-calculator","Significant figures and scientific notation"],["statistics-calculator","Statistics calculator"],["trigonometry-solver","Trigonometry solver"],["suvat-calculator","SUVAT calculator"],["chemistry-calculator","Chemistry calculator"]]){await page.goto(origin+'/'+slug);await page.getByRole('heading',{name:label,exact:true}).waitFor();assert.equal(await page.title(),label+' | '+site.brand+' Preview');}
+      await page.goto(origin+'/unit-converter');await page.getByLabel('To',{exact:true}).selectOption('cm');await page.getByRole('region',{name:'Results',exact:true}).getByText('100',{exact:true}).waitFor();
+      await page.goto(origin+'/word-counter');await page.getByRole('textbox',{name:'Your text',exact:true}).fill('Hello world.');await page.getByRole('region',{name:'Results',exact:true}).getByText('Words',{exact:true}).waitFor();
+      await page.goto(origin+'/statistics-calculator');await page.getByRole('textbox',{name:'Observations',exact:true}).fill('1,2,3,4,5');await page.getByRole('img',{name:/Box plot: minimum 1, Q1 1.5/}).waitFor();
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();
