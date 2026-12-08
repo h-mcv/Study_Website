@@ -24,7 +24,8 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
        {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
-    {search&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
+    {search&&'maths helper'.includes(search)&&<a href="/maths-helper" onClick={onNavigate} aria-current={workspace==='maths-helper'?'page':undefined}>Maths Helper</a>}
+    {search&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
    </div>
    <div className="app-nav-group app-legacy-links">
     <span className="app-nav-caption">Still on the original site</span>
@@ -43,7 +44,8 @@ export function ToolDirectory(){
    const matches=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLowerCase().includes(q));
    return matches.length>0?<section className="sl-stack" key={group.label}><h2>{group.label}</h2><div className="app-tool-grid">{matches.map(slug=><a className="app-tool-tile" key={slug} href={previewToolPath(slug)}><strong>{previewTools[slug]}</strong><span>Open tool →</span></a>)}</div></section>:null;
   })}
-  {q&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
+  {(!q||'maths helper'.includes(q))&&<section className="sl-stack"><h2>AI study assistant</h2><div className="app-tool-grid"><a className="app-tool-tile" href="/maths-helper"><strong>Maths Helper</strong><span>Open tutor →</span></a></div></section>}
+  {q&&!'maths helper'.includes(q)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
   {q&&<Button variant="outline" onClick={()=>setQuery('')}>Clear directory search</Button>}
  </section>;
 }
