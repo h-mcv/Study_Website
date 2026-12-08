@@ -18,6 +18,7 @@ export type PlannerCommand =
   | { kind: 'save-task'; id?: string; title: string; category: 'homework' | 'project'; subjectId: string;
       due: string; minutes: number; notes: string; online: boolean }
   | { kind: 'complete-task'; id: string; done: boolean }
+  | { kind: 'reschedule-task'; id: string; due: string }
   | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string; periodId?: string; sittingId?: string }
   | { kind: 'save-exam-period'; id?: string; title: string; start: string; end: string };
 
@@ -152,6 +153,12 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       const old = findUnique(tasks, command.id);
       if (!old || typeof command.done !== 'boolean') return { error: 'This task is unavailable.' };
       return { snapshot: { ...snapshot, tasks: upsert(tasks, old, { ...old, done: command.done }) } };
+    }
+    case 'reschedule-task': {
+      const tasks = rowsOf(snapshot.tasks);
+      const old = findUnique(tasks, command.id);
+      if (!old || old.done === true || (old.type !== 'homework' && old.type !== 'project') || !readDate(command.due) || old.due === command.due) return { error: 'Select an unfinished homework or project and a different valid deadline.' };
+      return { snapshot: { ...snapshot, tasks: upsert(tasks, old, { ...old, due: command.due }) } };
     }
     case 'save-exam-period': {
       const exams = rowsOf(snapshot.exams);

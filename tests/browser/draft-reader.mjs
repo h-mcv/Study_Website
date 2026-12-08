@@ -742,7 +742,7 @@ async function checkSparky(browser) {
     await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
       const payload=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
       calls.push(payload);
-      const proposal=payload.question.startsWith('Create')?task:payload.question.startsWith('Complete')?{kind:'complete-task',title:task.title,subject:task.subject,due:task.due}:null;
+      const proposal=payload.question.startsWith('Create')?task:payload.question.startsWith('Complete')?{kind:'complete-task',title:task.title,subject:task.subject,due:task.due}:payload.question.startsWith('Reschedule')?{kind:'reschedule-task',title:task.title,subject:task.subject,due:task.due,newDue:'2026-12-18'}:null;
       await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify({reply:'Reply to '+payload.question,proposal})}]}}]}});
     });
     const read=()=>page.evaluate(async()=>(await import('/fixture.js')).result());
@@ -804,6 +804,19 @@ async function checkSparky(browser) {
     await sparky.getByText(/Completion requires an exact unfinished homework or project/).waitFor();
     assert.equal(await proposed.count(),0);
     assert.equal((await read()).writes,2);
+    await send('Create task to reschedule');
+    await confirm.click();
+    await sparky.getByText('Task saved to your staging account. Open Tasks to review it.').waitFor();
+    const beforeReschedule=await read();
+    assert.equal(beforeReschedule.writes,3);
+    await send('Reschedule task');
+    await proposed.getByText('2026-12-18',{exact:true}).waitFor();
+    assert.equal((await read()).writes,3);
+    await proposed.getByRole('button',{name:'Confirm deadline change'}).click();
+    await sparky.getByText('Task deadline updated in your staging account. Open Tasks to review it.').waitFor();
+    const rescheduled=await read();
+    assert.equal(rescheduled.writes,4);
+    assert.deepEqual(rescheduled.snapshot.tasks,[beforeReschedule.snapshot.tasks[0],{...beforeReschedule.snapshot.tasks[1],due:'2026-12-18'}]);
     await page.evaluate(async()=>(await import('/fixture.js')).signOut());
     await sparky.getByText(/AI requests require a verified staging account/).waitFor();
     assert.equal(await sparky.getByRole('article').count(),0);

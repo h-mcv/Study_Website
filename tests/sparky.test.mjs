@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSparkyRequest, decodeSparkyAnswer, sparkyContext, sparkyTaskCommand, sparkyCompletionCommand, localStudyDate } from '../preview/src/features/assistant/sparky-model.ts';
+import { buildSparkyRequest, decodeSparkyAnswer, sparkyContext, sparkyTaskCommand, sparkyCompletionCommand, sparkyRescheduleCommand, localStudyDate } from '../preview/src/features/assistant/sparky-model.ts';
 import { applyPlannerCommand } from '../preview/src/features/planner/planner-commands.ts';
 
 const today='2026-12-08';
@@ -73,4 +73,23 @@ test('Sparky completion resolves exactly one open homework or project and preser
  assert.equal(decodeSparkyAnswer({reply:'Bad',proposal:{...proposal,due:'2026-02-31'}}),undefined);
  assert.match(buildSparkyRequest('Complete it',today,[],undefined,true).system,/Do not propose completing existing tasks/);
  assert.match(buildSparkyRequest('Complete it',today,[],sparkyContext(snapshot,today),true).system,/propose completion of exactly one task/);
+});
+
+test('Sparky reschedules a uniquely matched open task without rewriting other fields',()=>{
+ const proposal={kind:'reschedule-task',title:'Algebra questions',subject:'Maths',due:'2026-12-10',newDue:'2026-12-15'};
+ const withExtras={...snapshot,tasks:[{...snapshot.tasks[0],custom:{keep:true},online:true},snapshot.tasks[1]]};
+ const decoded=decodeSparkyAnswer({reply:'Review deadline',proposal:{...proposal,id:'untrusted-id'}});
+ assert.deepEqual(decoded.proposal,proposal);
+ const command=sparkyRescheduleCommand(proposal,withExtras);
+ assert.deepEqual(command,{kind:'reschedule-task',id:'secret-task-id',due:'2026-12-15'});
+ const result=applyPlannerCommand(withExtras,command);
+ assert.ok('snapshot' in result);
+ assert.deepEqual(result.snapshot,{...withExtras,tasks:[{...withExtras.tasks[0],due:'2026-12-15'},withExtras.tasks[1]]});
+ assert.equal(sparkyRescheduleCommand(proposal,result.snapshot),null);
+ assert.equal(sparkyRescheduleCommand(proposal,{...withExtras,tasks:[{...withExtras.tasks[0],done:true}]}),null);
+ assert.equal(sparkyRescheduleCommand(proposal,{...withExtras,tasks:[...withExtras.tasks,{...withExtras.tasks[0],id:'another'}]}),null);
+ for(const newDue of ['2026-12-10','2026-02-31',null])assert.equal(decodeSparkyAnswer({reply:'Bad',proposal:{...proposal,newDue}}),undefined);
+ for(const old of [{...withExtras.tasks[0],done:true},{...withExtras.tasks[0],type:'test'}])assert.ok('error' in applyPlannerCommand({...withExtras,tasks:[old]},command));
+ assert.match(buildSparkyRequest('Change deadline',today,[],sparkyContext(snapshot,today),true).system,/propose reschedule-task/);
+ assert.match(buildSparkyRequest('Change deadline',today,[],undefined,true).system,/Do not propose deadline changes/);
 });
