@@ -207,3 +207,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Past paper migration
 
 - ARCH-07.20: added native React paper catalogue and direct preview route, using the existing 1,444-row public exam archive manifest. Validated document paths/cycle/identities and explicit scheme candidates by subject, year, level and language. Search, filters, paged results, direct PDF and responsive split-view. No document pairing asserted automatically, no exam answer persistence or official grade claims. Node and both-brand browser fixtures added; CI pending. Existing question finder, exam response storage, marking, recents and full viewer parity remain on legacy.
+
+## Insights migration
+
+- ARCH-07.22: extracted the legacy percentage/midpoint, CAO-style top-six and inclusive logged-study-window calculations into typed read-only projections. Shared chart and scatter components render real saved results on the dedicated Insights route and inside the existing backup and staging account views. Malformed or ambiguous records are excluded; absent history is unknown, duplicate-subject CAO periods are not counted. Preserves legacy midpoint and fallback-date semantics with explicit estimate labels. Node and both-brand browser fixtures added; CI pending. No new grades, mastery, student-data writes or production changes.

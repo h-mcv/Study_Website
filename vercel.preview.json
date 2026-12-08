@@ -108,6 +108,10 @@
     {
       "source": "/past-papers",
       "destination": "/past-papers.html"
+    },
+    {
+      "source": "/insights",
+      "destination": "/insights.html"
     }
   ],
   "headers": [
