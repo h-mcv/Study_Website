@@ -1025,10 +1025,13 @@ async function checkVariant(variant, site) {
       assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
       await page.evaluate(()=>window.confirm=()=>true);
       await page.getByRole('button',{name:'Close document viewer'}).click();
-
-      await page.getByRole('button',{name:'Close document viewer'}).click();
       await page.getByRole('combobox',{name:'Document type'}).selectOption('scheme');
       await page.getByRole('button',{name:/Preview Mathematics 2025 Marking Scheme/}).waitFor();
+      const stored=await page.evaluate(()=>Object.keys(localStorage));
+      assert.deepEqual(stored,['studylc-react-preview:'+variant+':paper-recents']);
+      const recent=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),stored[0]);
+      assert.deepEqual(recent.map(item=>item.file),[examDoc.file]);
+      await page.evaluate(key=>localStorage.removeItem(key),stored[0]);
     }
     if(variant==='hub')assert.equal((await page.request.get(origin+'/scientific-calculator')).status(),404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
