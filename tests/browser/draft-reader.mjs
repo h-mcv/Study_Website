@@ -792,12 +792,17 @@ async function checkNotebook(browser){
   const page=await openFixture(browser,'./fixtures/notebook.tsx',true);
   try{
     await page.getByRole('button',{name:'Algebra · document',exact:true}).click();
-    await page.locator('.sl-note-paper b').getByText('Important',{exact:true}).waitFor();
+    await page.locator('.sl-note-paper b').getByText('formula',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Format document',exact:true}).click();
     const editor=page.getByRole('textbox',{name:'Rich document',exact:true});
     await editor.fill('New revision text');
     await editor.press('Control+a');
-    await page.getByRole('group',{name:'Document formatting'}).getByRole('button',{name:'Bold',exact:true}).click();
+    const bold=page.getByRole('group',{name:'Document formatting'}).getByRole('button',{name:'Bold',exact:true});
+    // Replacing an existing rich selection can inherit its font weight. Test
+    // both the toggle off and toggle on paths rather than assuming it is plain.
+    if(await editor.locator('b,strong').count()){await bold.click();assert.equal(await editor.locator('b,strong').count(),0);await editor.press('Control+a');}
+    await bold.click();
+    assert.match(await editor.innerHTML(),/<(?:b|strong)>New revision text<\/(?:b|strong)>/);
     await page.getByRole('button',{name:'Save',exact:true}).click();
     await page.getByText('Saved to staging account.',{exact:true}).waitFor();
     const current=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
