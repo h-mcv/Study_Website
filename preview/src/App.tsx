@@ -165,14 +165,14 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={navigation.account.view} viewRequest={navigation.account.request} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
+  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
     {navigation.plannerOpened?<PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
-  const showLocal=!route||route.kind==='planner'||route.kind==='backup'&&showPlanner;
+  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const showLocal=!mobile&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
   const showBackup=!route||route.kind==='backup';
   return (
    <div className="preview-shell sl-ui app-shell" data-theme={theme}>
@@ -182,7 +182,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
       <SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>
     </header>
     <div className={hub?'app-body app-hub':'app-body'}>
-      {!hub&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate}/>}
+      {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
@@ -198,11 +198,12 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
         <div className="preview-actions">
          {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>}
         </div>
-        {!hub&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
+        {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
+        {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
        </>}
        {core&&<>
         {staging}
-        {(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
+        {!mobile&&(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
         {navigation.backupOpened&&<div className="app-persistent-panel" hidden={!showBackup}>{backup}</div>}
        </>}
       </main>
