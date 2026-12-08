@@ -38,6 +38,46 @@ export function appendPaperAnswer(draft:PaperDraft,pageId:string,kind:'text'|'ch
  const box={id:crypto.randomUUID(),type:kind,page:pageId,x:10,y:10,...(kind==='text'?{w:26,value:''}:{value:false})};
  return {...draft,updatedAt:now,data:{...draft.data,boxes:[...draft.data.boxes,box]}};
 }
+
+/** Legacy answer geometry is stored as percentages of the page, not pixels.
+ * Edit only recognized box types; retain fitting metadata and unrelated fields. */
+export function movePaperAnswer(draft:PaperDraft,id:string,x:number,y:number,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt||![x,y].every(v=>Number.isFinite(v)&&v>=0&&v<=97))throw Error('Choose a position from 0 to 97%.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||!['text','checkbox'].includes(String(box.type)))throw Error('Choose an editable answer box.');
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?{...b,x,y,auto:false}:b)}};
+}
+export function insertBlankPaperPage(draft:PaperDraft,after:string,now:number):{draft:PaperDraft;pageId:string}{
+ const index=draft.data.pageOrder.indexOf(after);
+ if(index<0||draft.data.pageOrder.length>=1000||!date(now)||now<draft.updatedAt)throw Error('Cannot insert a blank page here.');
+ const pageId='blank-'+crypto.randomUUID(),pageOrder=[...draft.data.pageOrder];
+ pageOrder.splice(index+1,0,pageId);
+ return {pageId,draft:{...draft,updatedAt:now,data:{...draft.data,pageOrder}}};
+}
+export function removeBlankPaperPage(draft:PaperDraft,pageId:string,now:number):PaperDraft{
+ if(!pageId.startsWith('blank-')||!draft.data.pageOrder.includes(pageId)||draft.data.pageOrder.length<=1||!date(now)||now<draft.updatedAt)throw Error('Only inserted blank pages can be removed.');
+ return {...draft,updatedAt:now,data:{...draft.data,pageOrder:draft.data.pageOrder.filter(p=>p!==pageId),boxes:draft.data.boxes.filter(b=>b.page!==pageId),strokes:draft.data.strokes.filter(s=>!isRecord(s)||s.page!==pageId)}};
+}
+export type InkPoint=readonly [number,number];
+export type PaperInk={id:string;page:string;color:string;width:number;points:InkPoint[]};
+export const paperInkColors=['#20202b','#bd3f53','#2E63F6'] as const;
+const inkPoint=(v:unknown):v is InkPoint=>Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100);
+export function readablePaperInk(draft:PaperDraft,pageId:string):PaperInk[]{
+ return draft.data.strokes.filter((s):s is PaperInk=>isRecord(s)&&s.page===pageId&&bounded(s.id,180)&&typeof s.color==='string'&&/^#[a-fA-F0-9]{6}$/.test(s.color)&&typeof s.width==='number'&&Number.isFinite(s.width)&&s.width>0&&s.width<=30&&Array.isArray(s.points)&&s.points.length>=2&&s.points.length<=10000&&s.points.every(inkPoint));
+}
+export function appendPaperInk(draft:PaperDraft,pageId:string,color:string,width:number,points:readonly InkPoint[],now:number):PaperDraft{
+ if(!draft.data.pageOrder.includes(pageId)||draft.data.strokes.length>=20000||!date(now)||now<draft.updatedAt||!paperInkColors.some(c=>c===color)||!Number.isFinite(width)||width<1||width>12||points.length<2||points.length>10000||!points.every(inkPoint))throw Error('Invalid ink stroke.');
+ const stroke:PaperInk={id:crypto.randomUUID(),page:pageId,color,width,points:points.map(p=>[p[0],p[1]])};
+ return {...draft,updatedAt:now,data:{...draft.data,strokes:[...draft.data.strokes,stroke]}};
+}
+export function undoPaperInk(draft:PaperDraft,pageId:string,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt||!draft.data.pageOrder.includes(pageId))throw Error('Invalid ink edit.');
+ const stroke=readablePaperInk(draft,pageId).at(-1);
+ if(!stroke)return draft;
+ const index=draft.data.strokes.lastIndexOf(stroke);
+ return {...draft,updatedAt:now,data:{...draft.data,strokes:draft.data.strokes.filter((_,i)=>i!==index)}};
+}
+
 export function recentPapers(raw:unknown,docs:readonly PaperDocument[]){
  if(!Array.isArray(raw)||raw.length>100)return [];
  const available=new Map(docs.map(doc=>[doc.id,doc])),seen=new Set<string>();
