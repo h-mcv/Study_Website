@@ -788,6 +788,43 @@ async function checkSparky(browser) {
   } finally {await page.close();}
 }
 
+async function checkNotebook(browser){
+  const page=await openFixture(browser,'./fixtures/notebook.tsx',true);
+  try{
+    await page.getByRole('button',{name:'Algebra · document',exact:true}).click();
+    await page.locator('.sl-note-paper b').getByText('Important',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Format document',exact:true}).click();
+    const editor=page.getByRole('textbox',{name:'Rich document',exact:true});
+    await editor.fill('New revision text');
+    await editor.press('Control+a');
+    await page.getByRole('group',{name:'Document formatting'}).getByRole('button',{name:'Bold',exact:true}).click();
+    await page.getByRole('button',{name:'Save',exact:true}).click();
+    await page.getByText('Saved to staging account.',{exact:true}).waitFor();
+    const current=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+    const changed=await current();
+    assert.match(changed.subjectNotes[0].html,/<(?:b|strong)>New revision text<\/(?:b|strong)>/);
+    assert.equal(changed.subjectNotes[0].custom,'preserve');
+    assert.equal(changed.subjectNotes[0].marginHtml,'<p>Margin note</p>');
+    await page.getByRole('button',{name:'Page layout',exact:true}).click();
+    await page.getByRole('combobox',{name:'Page style',exact:true}).selectOption('lined');
+    await page.getByRole('checkbox',{name:'Show margin',exact:true}).check();
+    await page.getByRole('button',{name:'Save',exact:true}).click();
+    await page.getByRole('button',{name:'Edit margin',exact:true}).click();
+    await page.getByRole('textbox',{name:'Margin content',exact:true}).fill('Updated margin');
+    await page.getByRole('button',{name:'Save',exact:true}).click();
+    await page.getByText('Updated margin',{exact:true}).waitFor();
+    const margin=await current();
+    assert.equal(margin.subjectNotes[0].pageStyle,'lined');
+    assert.equal(margin.subjectNotes[0].marginEnabled,true);
+    assert.match(margin.subjectNotes[0].marginHtml,/Updated margin/);
+    assert.equal(margin.subjectNotes[0].html,changed.subjectNotes[0].html);
+    await page.getByRole('button',{name:'Original asset · document',exact:true}).click();
+    assert.equal(await page.getByRole('button',{name:'Format document',exact:true}).count(),0);
+    assert.equal(await page.locator('img[src*="invalid.example.test"]').count(),0);
+    assert.equal((await current()).subjectNotes[1].html,'<img src="https://invalid.example.test/private.png">');
+  }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -884,6 +921,8 @@ try {
   console.log('Verified Maths Helper structured responses, modes, follow-up context and sign-out isolation in Chromium.');
   await checkSparky(browser);
   console.log('Verified Sparky opt-in context, proposal discard, stale revision, confirmed task creation and sign-out isolation in Chromium.');
+  await checkNotebook(browser);
+  console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
   console.log('Verified owner-scoped shared copies, recovery comparison and independent source failures in Chromium.');
 } finally {
