@@ -22,8 +22,8 @@ export const toolGroups=[
  {label:'Mathematics',slugs:['matrix-calculator','graph-plotter','probability-distribution','differentiation-calculator','integration-calculator','scientific-calculator','quadratic-solver','simultaneous-equation-solver','trigonometry-solver','significant-figures-calculator','statistics-calculator']},
  {label:'Science',slugs:['chemical-equation-balancer','circuit-simulator','ray-diagram-simulator','physics-virtual-lab','suvat-calculator','chemistry-calculator','unit-converter','periodic-table']},
  {label:'Economics',slugs:['economics-simulator','economics-graph-generator']},
- {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator']},
- {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator']}
+ {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator','sraith-pictiur-randomiser']},
+ {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","marks-needed-calculator"]}
 ] as const;
 export const legacyRoutes=[
  {label:'Sparky AI',path:'/sparky-closet'},

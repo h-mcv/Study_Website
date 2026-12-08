@@ -172,6 +172,42 @@
     {
       "source": "/cao-points-calculator",
       "destination": "/cao-points-calculator.html"
+    },
+    {
+      "source": "/tools/grade-boundaries",
+      "destination": "/tools/grade-boundaries.html"
+    },
+    {
+      "source": "/tools/study-catch-up-planner",
+      "destination": "/tools/study-catch-up-planner.html"
+    },
+    {
+      "source": "/tools/essay-planner",
+      "destination": "/tools/essay-planner.html"
+    },
+    {
+      "source": "/tools/pomodoro-timer",
+      "destination": "/tools/pomodoro-timer.html"
+    },
+    {
+      "source": "/tools/coursework-deadlines",
+      "destination": "/tools/coursework-deadlines.html"
+    },
+    {
+      "source": "/tools/subject-choice-adviser",
+      "destination": "/tools/subject-choice-adviser.html"
+    },
+    {
+      "source": "/tools/cao-eligibility-checker",
+      "destination": "/tools/cao-eligibility-checker.html"
+    },
+    {
+      "source": "/tools/sraith-pictiur-randomiser",
+      "destination": "/tools/sraith-pictiur-randomiser.html"
+    },
+    {
+      "source": "/tools/marks-needed-calculator",
+      "destination": "/tools/marks-needed-calculator.html"
     }
   ],
   "headers": [

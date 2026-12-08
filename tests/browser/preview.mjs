@@ -745,6 +745,28 @@ async function checkScientificAndCao(page,site,origin,variant){
  }else assert.equal((await page.request.get(origin+'/cao-points-calculator')).status(),404);
 }
 
+async function checkOrganisationTools(page,site,origin,variant){
+ for(const [slug,title,lcOnly] of [["grade-boundaries","Grade boundaries",false],["study-catch-up-planner","Study catch-up planner",false],["essay-planner","Essay planner",false],["pomodoro-timer","Pomodoro focus timer",false],["coursework-deadlines","Coursework deadline calendar",true],["subject-choice-adviser","Subject choice adviser",true],["cao-eligibility-checker","CAO eligibility checker",true],["sraith-pictiur-randomiser","Sraith Pictiúr randomiser",true],["marks-needed-calculator","Marks-needed calculator",true]]){
+  if(lcOnly&&variant==='jc'){assert.equal((await page.request.get(origin+'/tools/'+slug)).status(),404);continue;}
+  assert.equal((await page.goto(origin+'/tools/'+slug)).status(),200);
+  assert.equal(await page.title(),title+' | '+site.brand+' Preview');
+  await page.getByRole('heading',{name:title,exact:true}).waitFor();
+ }
+ await page.goto(origin+'/tools/grade-boundaries');
+ await page.getByLabel('Percentage',{exact:true}).fill('91');
+ await page.getByLabel('Grade scale').selectOption('H');
+ await page.locator('.sl-metric').filter({hasText:/^H1$/}).waitFor();
+ await page.goto(origin+'/tools/study-catch-up-planner');
+ await page.getByRole('button',{name:'Build plan',exact:true}).click();
+ await page.getByRole('heading',{name:'3 topics scheduled',exact:true}).waitFor();
+ if(variant==='lc'){
+ await page.goto(origin+'/tools/marks-needed-calculator');
+ await page.getByLabel('Coursework mark (%)',{exact:true}).fill('100');
+ await page.getByRole('button',{name:'Calculate written mark',exact:true}).click();
+ await page.locator('.sl-metric').filter({hasText:/^83\.34%$/}).waitFor();
+ }
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -843,6 +865,7 @@ async function checkVariant(variant, site) {
       await checkVirtualLab(page,site,origin);
       await checkLegacyCalculators(page,site,origin);
       await checkScientificAndCao(page,site,origin,variant);
+      await checkOrganisationTools(page,site,origin,variant);
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();

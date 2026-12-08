@@ -27,7 +27,16 @@ export const previewTools = {
   'statistics-calculator': 'Statistics calculator',
   'periodic-table': 'Periodic table',
   'scientific-calculator': 'Scientific calculator',
-  'cao-points-calculator': 'CAO points calculator'
+  'cao-points-calculator': 'CAO points calculator',
+  "grade-boundaries": "Grade boundaries",
+  "study-catch-up-planner": "Study catch-up planner",
+  "essay-planner": "Essay planner",
+  "pomodoro-timer": "Pomodoro focus timer",
+  "coursework-deadlines": "Coursework deadline calendar",
+  "subject-choice-adviser": "Subject choice adviser",
+  "cao-eligibility-checker": "CAO eligibility checker",
+  "sraith-pictiur-randomiser": "Sraith Pictiúr randomiser",
+  "marks-needed-calculator": "Marks-needed calculator"
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;
@@ -39,4 +48,4 @@ export function isPreviewTool(value: string | undefined): value is PreviewTool {
 export const directPreviewTools = new Set<PreviewTool>(['quadratic-solver','simultaneous-equation-solver','suvat-calculator','trigonometry-solver','chemistry-calculator','significant-figures-calculator','unit-converter','word-counter','statistics-calculator','periodic-table','scientific-calculator','cao-points-calculator']);
 export function previewToolPath(tool:PreviewTool){return (directPreviewTools.has(tool)?'/':'/tools/')+tool;}
 
-export function toolAvailable(tool:PreviewTool,variant:string){return variant!=='hub'&&(tool!=='cao-points-calculator'||variant==='lc');}
+export function toolAvailable(tool:PreviewTool,variant:string){return variant!=='hub'&&(variant==='lc'||!new Set<PreviewTool>(['cao-points-calculator',"coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","sraith-pictiur-randomiser","marks-needed-calculator"]).has(tool));}

@@ -22,6 +22,7 @@ import { VirtualLabTool } from './features/tools/VirtualLabTool';
 import { QuadraticSolver, SimultaneousSolver, SuvatCalculator, TrigonometrySolver, ChemistryCalculator, SignificantFiguresCalculator, UnitConverter, WordCounter, StatisticsCalculator, PeriodicTable } from './features/tools/LegacyCalculators';
 import { ScientificCalculator } from './features/tools/ScientificCalculator';
 import { CaoPointsCalculator } from './features/tools/CaoPointsCalculator';
+import { GradeBoundaries, StudyCatchUp, EssayPlanner, PomodoroTimer, CourseworkDeadlines, SubjectChoice, CaoEligibility, SraithRandomiser, MarksNeeded } from './features/tools/OrganisationTools';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
@@ -60,7 +61,16 @@ const calculators = {
   'statistics-calculator': StatisticsCalculator,
   'periodic-table': PeriodicTable,
   'scientific-calculator': ScientificCalculator,
-  'cao-points-calculator': CaoPointsCalculator
+  'cao-points-calculator': CaoPointsCalculator,
+  "grade-boundaries": GradeBoundaries,
+  "study-catch-up-planner": StudyCatchUp,
+  "essay-planner": EssayPlanner,
+  "pomodoro-timer": PomodoroTimer,
+  "coursework-deadlines": CourseworkDeadlines,
+  "subject-choice-adviser": SubjectChoice,
+  "cao-eligibility-checker": CaoEligibility,
+  "sraith-pictiur-randomiser": SraithRandomiser,
+  "marks-needed-calculator": MarksNeeded
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
