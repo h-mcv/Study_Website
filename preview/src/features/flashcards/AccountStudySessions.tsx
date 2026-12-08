@@ -1,3 +1,4 @@
+import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useMemo, useState } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { startTimeline } from './backup-decks.ts';
@@ -32,7 +33,7 @@ function SessionQuestion({ entry, save, close }: { entry: ReadySavedReview; save
 
   return (
     <section>
-      <button type="button" onClick={close}>Back to saved sessions</button>
+      <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
       <h3>{entry.label}</h3>
       <p>Question {entry.index + 1} of {entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
       <h4>{entry.current.question}</h4>
@@ -43,39 +44,39 @@ function SessionQuestion({ entry, save, close }: { entry: ReadySavedReview; save
           {entry.pendingAnswer && <p className="card-text">{entry.pendingAnswer}</p>}
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
-          <button type="button" onClick={() => void save({ kind: 'advance', ...cursor })}>
+          <NativeButton type="button" onClick={() => void save({ kind: 'advance', ...cursor })}>
             {entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
-          </button>
+          </NativeButton>
         </div>
       ) : model.kind === 'choice' ? (
-        <div className="study-actions">{model.choices.map(choice => <button key={choice} type="button"
-          onClick={() => void grade({ kind: 'choice', selected: choice })}>{choice}</button>)}</div>
+        <div className="study-actions">{model.choices.map(choice => <NativeButton key={choice} type="button"
+          onClick={() => void grade({ kind: 'choice', selected: choice })}>{choice}</NativeButton>)}</div>
       ) : model.kind === 'timeline' ? (
         <>
           <TimelineOrder items={items} order={order} change={setOrder} />
           <div className="study-actions">
-            <button type="button" onClick={() => void grade({ kind: 'timeline', order: order.map(index => items[index]!) })}>Check and save</button>
-            <button type="button" onClick={() => void pause({ kind: 'timeline', order: order.map(index => items[index]!) })}>Save answer and pause</button>
+            <NativeButton type="button" onClick={() => void grade({ kind: 'timeline', order: order.map(index => items[index]!) })}>Check and save</NativeButton>
+            <NativeButton type="button" onClick={() => void pause({ kind: 'timeline', order: order.map(index => items[index]!) })}>Save answer and pause</NativeButton>
           </div>
         </>
       ) : (
         <>
           <label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
-            <textarea value={answer} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
+            <NativeTextArea value={answer} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
           </label>
           {revealed && model.kind === 'text' && <div className="flashcard-face">
             <h4>Model answer</h4>
             <p className="card-text">{model.answer}</p>
             <div className="study-actions">{([[1, 'Got it'], [0.5, 'Partly'], [0, 'Missed it']] as const).map(([score, label]) => (
-              <button type="button" key={score} disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer, selfScore: score })}>
+              <NativeButton type="button" key={score} disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer, selfScore: score })}>
                 {label}
-              </button>
+              </NativeButton>
             ))}</div>
           </div>}
           <div className="study-actions">
-            {model.kind === 'list' ? <button type="button" disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</button>
-              : !revealed && <button type="button" disabled={!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</button>}
-            <button type="button" onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</button>
+            {model.kind === 'list' ? <NativeButton type="button" disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
+              : !revealed && <NativeButton type="button" disabled={!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</NativeButton>}
+            <NativeButton type="button" onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</NativeButton>
           </div>
         </>
       )}
@@ -104,7 +105,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
       {selected && completed.some(row => isRecord(row) && row.id === selected) && <p role="status">Saved test complete.</p>}
       <h3>Saved study sessions</h3>
       {entries.length ? <ul>{entries.map(entry => <li key={entry.id}>
-        <button type="button" onClick={() => select(entry.id)}>Resume {entry.label}</button>
+        <NativeButton type="button" onClick={() => select(entry.id)}>Resume {entry.label}</NativeButton>
       </li>)}</ul> : <p>No tests waiting to resume.</p>}
       {completed.length > 0 && <>
         <h4>Completed tests</h4>

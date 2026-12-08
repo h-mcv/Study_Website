@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { useRef, useState, type Dispatch, type PointerEvent, type SetStateAction } from 'react';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { boardSize, type BoardAddition } from './legacy-board.ts';
@@ -96,15 +97,15 @@ export function CardBoardEditor({ board, additions, change }: {
         <LegacyBoardPreview board={preview} />
       </div>
       <div className="study-actions">
-        <button type="button" onClick={() => append(line([110, 510], [920, 510]), line([110, 510], [110, 65]))}>Add axes</button>
-        <label>Drawing label<input value={label} maxLength={100} onChange={event => setLabel(event.currentTarget.value)} /></label>
-        <button type="button" disabled={!label.trim()} onClick={() => {
+        <NativeButton type="button" onClick={() => append(line([110, 510], [920, 510]), line([110, 510], [110, 65]))}>Add axes</NativeButton>
+        <label>Drawing label<NativeInput value={label} maxLength={100} onChange={event => setLabel(event.currentTarget.value)} /></label>
+        <NativeButton type="button" disabled={!label.trim()} onClick={() => {
           append({ id: crypto.randomUUID(), t: 'text', x: 145, y: 90 + additions.length * 22, text: label.trim(), color, fs: 24 });
           setLabel('');
-        }}>Add label</button>
-        <button type="button" disabled={!additions.length} onClick={() => change(additions.slice(0, -1))}>Undo addition</button>
+        }}>Add label</NativeButton>
+        <NativeButton type="button" disabled={!additions.length} onClick={() => change(additions.slice(0, -1))}>Undo addition</NativeButton>
       </div>
-      <label>Add drawing image<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={event => {
+      <label>Add drawing image<NativeInput type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={event => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = '';
         if (file) void addImage(file);

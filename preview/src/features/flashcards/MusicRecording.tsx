@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useRef, useState } from 'react';
 
 export type ReadRecording = (path: string, signal: AbortSignal) => Promise<Blob | null>;
@@ -59,7 +60,7 @@ export function MusicRecording({ path, start, end, read }: { path: string; start
           if (end !== null && player.currentTime >= end && !player.paused) player.pause();
         }}
         onError={() => setFeedback('This recording could not be played.')} />
-        : <button type="button" disabled={loading} onClick={() => void load()}>{loading ? 'Loading recording…' : 'Load recording'}</button>}
+        : <NativeButton type="button" disabled={loading} onClick={() => void load()}>{loading ? 'Loading recording…' : 'Load recording'}</NativeButton>}
       {feedback && <p role="status">{feedback}</p>}
     </div>
   );

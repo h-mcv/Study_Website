@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { useId, useState, useSyncExternalStore } from 'react';
 import { type createDraftRecovery } from './draft-recovery.ts';
 import { type DraftInspection } from './legacy-draft-inspection.ts';
@@ -35,7 +36,7 @@ function DraftInspectionView({ inspection, back }: { inspection: DraftInspection
                 {card.parts !== null && <p>{card.parts} saved diagram {card.parts === 1 ? 'element' : 'elements'}.</p>}
                 {card.parts !== null && (
                   selectedBoard === label + index ? <LegacyBoardPreview board={card.board} /> : (
-                    <button type="button" onClick={() => setSelectedBoard(label + index)}>View diagram</button>
+                    <NativeButton type="button" onClick={() => setSelectedBoard(label + index)}>View diagram</NativeButton>
                   )
                 )}
               </li>
@@ -43,16 +44,16 @@ function DraftInspectionView({ inspection, back }: { inspection: DraftInspection
           </ul>
         </section>
       ))}
-      {inspection.notes && <label>Saved notes <textarea value={inspection.notes} readOnly /></label>}
-      {inspection.pasted && <label>Pasted text <textarea value={inspection.pasted} readOnly /></label>}
+      {inspection.notes && <label>Saved notes <NativeTextArea value={inspection.notes} readOnly /></label>}
+      {inspection.pasted && <label>Pasted text <NativeTextArea value={inspection.pasted} readOnly /></label>}
       {inspection.images.length > 0 && (
         <ul aria-label="Saved images">
           {inspection.images.map((item, index) => (
             <li key={index}>
               {item.url ? (
-                <button type="button" onClick={() => { setSelectedImage(index); setUnreadable(false); }}>
+                <NativeButton type="button" onClick={() => { setSelectedImage(index); setUnreadable(false); }}>
                   View {item.name}
-                </button>
+                </NativeButton>
               ) : <>{item.name} is available in the existing editor.</>}
             </li>
           ))}
@@ -62,7 +63,7 @@ function DraftInspectionView({ inspection, back }: { inspection: DraftInspection
         <img key={selectedImage} src={image.url} alt={image.name} style={{ maxWidth: '100%', height: 'auto' }}
           onError={() => setUnreadable(true)} />
       ))}
-      <button type="button" onClick={back}>Back to backups</button>
+      <NativeButton type="button" onClick={back}>Back to backups</NativeButton>
     </>
   );
 }
@@ -76,9 +77,9 @@ export function DraftRecoveryEditor({ recovery, subjectId, accountReviewAvailabl
       {state.status === 'locked' ? <p role="status">Waiting for the study session.</p> : (
         <>
           {accountReviewAvailable && (
-            <button type="button" onClick={() => void recovery.reviewAccount(subjectId)}>Find my drafts</button>
+            <NativeButton type="button" onClick={() => void recovery.reviewAccount(subjectId)}>Find my drafts</NativeButton>
           )}
-          <button type="button" onClick={() => void recovery.reviewUnowned(subjectId)}>Review unowned backups</button>
+          <NativeButton type="button" onClick={() => void recovery.reviewUnowned(subjectId)}>Review unowned backups</NativeButton>
         </>
       )}
       {state.status === 'loading' && <p role="status">Reading backups…</p>}
@@ -91,9 +92,9 @@ export function DraftRecoveryEditor({ recovery, subjectId, accountReviewAvailabl
             <ul>
               {state.drafts.map(backup => (
                 <li key={backup.id}>
-                  <button type="button" onClick={() => recovery.restore(backup.id)}>
+                  <NativeButton type="button" onClick={() => recovery.restore(backup.id)}>
                     Restore {typeof backup.snapshot.topic === 'string' && backup.snapshot.topic ? backup.snapshot.topic : 'untitled draft'}
-                  </button>
+                  </NativeButton>
                 </li>
               ))}
             </ul>
@@ -103,7 +104,7 @@ export function DraftRecoveryEditor({ recovery, subjectId, accountReviewAvailabl
       {state.status === 'unsupported' && (
         <>
           <p role="alert">This draft needs the existing flashcard editor. Its backup is still available there.</p>
-          <button type="button" onClick={recovery.back}>Back to backups</button>
+          <NativeButton type="button" onClick={recovery.back}>Back to backups</NativeButton>
         </>
       )}
       {state.status === 'inspection' && (
@@ -113,15 +114,15 @@ export function DraftRecoveryEditor({ recovery, subjectId, accountReviewAvailabl
         <fieldset key={state.draft._backupId}>
           <legend>Restored draft</legend>
           <p>Edits here stay in this preview.</p>
-          <label>Topic <input defaultValue={state.draft.topic} /></label>
+          <label>Topic <NativeInput defaultValue={state.draft.topic} /></label>
           {state.draft.cards.map((card, index) => (
             <fieldset key={index}>
               <legend>Card {index + 1}</legend>
-              <label>Front <textarea defaultValue={card.front} /></label>
-              <label>Back <textarea defaultValue={card.back} /></label>
+              <label>Front <NativeTextArea defaultValue={card.front} /></label>
+              <label>Back <NativeTextArea defaultValue={card.back} /></label>
             </fieldset>
           ))}
-          <button type="button" onClick={recovery.back}>Back to backups</button>
+          <NativeButton type="button" onClick={recovery.back}>Back to backups</NativeButton>
         </fieldset>
       )}
     </section>
