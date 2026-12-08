@@ -190,3 +190,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Read-only flashcard evidence projection
 
 - EDU-G.21 / EDU-H.24 dependency: added a saved-review overview in the flashcard library. Projects existing dueAt fields and recorded history only for unique questions with intact source references in readable decks; deduplicates question/session pairs, distinguishes missing schedules/history and excludes malformed, deleted, ambiguous and multi-deck references. Includes due-deck filter and explicit refresh. Does not assign mastery or change review schedules, grades, question bank or account storage. Node tests and both-brand backup workspace browser assertions added; CI pending. Curriculum mapping and using these counts in a combined planner recommendation remain open.
+
+## Verified flashcard evidence checkpoint
+
+- Source `7c46de8` passed the complete [workflow 48047755453](https://github.com/h-mcv/Study_Website/actions/runs/48047755453), including Node, all builds, TypeScript, lint, model checks and both browser jobs. Integrated into draft PR #71. Read-only schedule counts and question/session evidence exclude invalid links and repeated pairs; no grading, mastery inference or new account writes. Next: same-source planner recommendation integration.
