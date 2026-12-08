@@ -961,6 +961,13 @@ async function checkVariant(variant, site) {
       assert.equal(await tutor.getByRole('button',{name:'Send question'}).isDisabled(),true);
       await tutor.getByRole('button',{name:'Clear conversation'}).click();
       assert.equal(await tutor.getByLabel('Maths question').inputValue(),'');
+      await page.getByRole('navigation',{name:'Preview',exact:true}).getByRole('link',{name:'Sparky',exact:true}).click();
+      assert.equal(new URL(page.url()).pathname,'/sparky');
+      const sparky=page.getByRole('region',{name:'Sparky assistant'});
+      await sparky.getByLabel('Ask Sparky').fill('How should I revise?');
+      assert.equal(await sparky.getByRole('button',{name:'Send',exact:true}).isDisabled(),true);
+      assert.equal(await sparky.getByRole('checkbox').count(),0);
+      assert.equal(await sparky.getByRole('region',{name:'Proposed task'}).count(),0);
       await page.goto(origin+'/account-preview');
       await page.getByRole('heading',{name:'Guest preview'}).waitFor();
       assert.equal(await page.getByRole('region',{name:'Staging account'}).count(),0);
