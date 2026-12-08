@@ -106,7 +106,7 @@ export function createStudyCommunity(client:CommunityClient,session:VerifiedStud
   },
   async copy(review:CommunityReview,title:string,subjectId:string):Promise<AccountWrite>{
    const account=session.getSnapshot();
-   if(account.status!=='account'||reviewed.get(review)!==account||account.cloud.status!=='ready'||!review.inspection.snapshot)return {status:'unavailable'};
+   if(changing||account.status!=='account'||reviewed.get(review)?.account!==account||reviewed.get(review)?.fingerprint!==JSON.stringify(review)||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId||!review.inspection.snapshot)return {status:'unavailable'};
    const source=review.inspection.snapshot;
    reviewed.delete(review);changing=true;
    try{
