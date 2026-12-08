@@ -13,6 +13,7 @@ export const workspaceRoutes = {
   'past-papers': {label:'Past papers',kind:'papers',view:null},
   'games': {label:'Games',kind:'games',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
+  'sparky': {label:'Sparky',kind:'assistant',view:'sparky'},
   'maths-helper': {label:'Maths Helper',kind:'assistant',view:'maths'},
   'account-preview': {label:'Account and recovery',kind:'account',view:null}
 } as const;
@@ -29,5 +30,5 @@ export const toolGroups=[
  {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","marks-needed-calculator","leaving-cert-grade-explorer"]}
 ] as const;
 export const legacyRoutes=[
- {label:'Sparky AI',path:'/sparky-closet'},
+ {label:'Sparky’s Closet',path:'/sparky-closet'},
 ] as const;
