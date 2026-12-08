@@ -1,6 +1,6 @@
 # React cutover ledger — verified preview checkpoint
 
-Checkpoint: `3971f7f`, regression workflow [48097331213](https://github.com/h-mcv/Study_Website/actions/runs/48097331213). The existing Vercel production configuration still uses the original static app. This ledger is not permission to deploy or a statement of full parity.
+Checkpoint: `49fd177`, regression workflow [48119441722](https://github.com/h-mcv/Study_Website/actions/runs/48119441722). The existing Vercel production configuration still uses the original static app. This ledger is not permission to deploy or a statement of full parity.
 
 ## Existing workspaces
 
@@ -9,22 +9,22 @@ Checkpoint: `3971f7f`, regression workflow [48097331213](https://github.com/h-mc
 | Home, planner, tasks, timetable, study | Shared application shell, direct pages, local and staging planner, study recommendations | Exact legacy planner heuristics, integrated account navigation and all contextual actions |
 | Flashcards | Typed library, editor, saved test player, recovery, offline draft handling, review history | Full structured/media editing and AI test parity, all recovery and community flows |
 | Tests and exams | Saved review sessions and personal exams in planner | Original assessment workspace, result editing, official timetable, question/answer parity |
-| Past papers | Native catalogue, filters, PDF and split marking scheme view | Exact pairing, PDF viewer state, annotations, answer storage, recents, question finder and mock builder |
-| Classes and course specifications | Topics, staged topic edits, vocabulary/verbs/synonyms, notebook records, 41 original course spec links | Topic deletion, editable notes/wordbanks, curriculum cache analysis/import, mastery mapping |
+| Past papers | Native catalogue, filters, PDF and split marking scheme view, recents, editable answer data, blank pages, separate ink canvas, compatible JSON import/export | Exact pairing, direct PDF overlay/geometry, hosted answer storage, question finder and mock builder |
+| Classes and course specifications | Topics, staged topic edits, editable wordbanks, native notebook section/document management and plain-text editing, 41 original course spec links | Topic deletion, full rich note editing, curriculum cache analysis/import, mastery mapping |
 | Insights | Legacy result projections and charts, read-only study history | Remaining legacy statistics, mastery and course coverage |
 | CAO planner (LC) | Historical points, shortlist reads, staged create/edit/reorder | Deletion, full eligibility and deadline parity. Existing recurring dates were not asserted as authoritative; official CAO link provided instead. |
 | Formula book (LC) | 86 original page assets, 111 entries, 27 sections, search/navigation/zoom | AI search fallback |
-| Tools | 17 native routes listed in preview/src/tools.ts | Every remaining tool in original route inventory, aliases and SEO |
+| Tools | 48 native tool routes in preview/src/tools.ts | Remaining legacy workflows, aliases and SEO verification |
 | Maths Helper | Original site link | Native request, reference ingestion, structured response, image, mode and conversation parity |
 | Sparky chat and wardrobe | Original site link | Global assistant, all tool declarations, read/write/confirmation dispatcher, history and wardrobe |
-| Games and openkrillion | Original site | Game and score/leaderboard parity |
+| Games and openkrillion | Eight native games including Snake, Whack-a-Mole and Block Blast; local session scores | Twelve remaining games and persistent score/leaderboard/multiplayer parity |
 | Auth/settings/onboarding | Explicit staging account panel; direct workspace initial view | Production auth/session, callback and account lifecycle, preferences, onboarding |
 | Community | Staging read/recovery compatibility | Publishing, imports, sync and deletion, permissions |
 | Mobile | Responsive React preview | Installed flashcard-only PWA, offline cache, worker upgrade, account and draft parity |
 
 ## Remaining public routes
 
-Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. Unmigrated direct tools include scientific calculator, CAO points calculator, quadratic solver, translation, SUVAT, statistics, periodic table, unit converter, word counter, simultaneous equations, trigonometry, chemistry calculations, significant figures, LC grade explorer, exam prep and feature requests. Unmigrated catalogue tools include grade boundaries, catch-up planner, essay planner, Pomodoro route, coursework deadlines, subject choice, CAO eligibility, sraith pictiur, accounting, music trainers, biology diagrams, applied maths, marks needed, oral/listening practice. Reference pages, original aliases, manifests, service workers and auth callbacks must remain available until replacement checks pass.
+Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper and Sparky remain legacy links. Verify exam prep and feature requests, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
 
 ## UI completion gate
 
@@ -40,6 +40,6 @@ Compare [the existing route inventory](route-inventory.md) with `preview/src/too
 
 New staging topic/CAO mutations have model and regression coverage, not fresh hosted-write certification.
 
-## Additional calculator migration (verification pending)
+## Latest verification notes
 
-Ten original direct routes have been added to the React preview: quadratic solver, simultaneous equation solver, SUVAT calculator, trigonometry solver, chemistry calculator, significant figures calculator, unit converter, word counter, statistics calculator and periodic table. They use shared UI controls. Until CI and parity review, these do not clear the production cutover gate. Scientific calculator, translation, CAO points and grade explorer remain open alongside the broader legacy-only workflows.
+The full regression workflow at `49fd177` passed, including Node tests, TypeScript, lint, both site preview builds and browser checks. The paper ink editor intentionally uses a separate annotation canvas; direct drawing on PDF pages is not implemented. An earlier run failed intermittently in the existing account-reconnection fixture; the subsequent full run passed. Test-only changes at `ddad2b9` return the observed account state atomically instead of separating the wait from the assertion. This change is subject to its own CI result. Hosted staging writes and installed mobile verification are still outstanding.
