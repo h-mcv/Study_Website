@@ -1169,6 +1169,15 @@ async function checkVariant(variant, site) {
       assert.equal(await games.getByRole('button',{name:'Board 2, cell 1, empty',exact:true}).isEnabled(),false);
       await games.getByRole('button',{name:'New local match'}).click();
       await games.getByRole('button',{name:'← All games'}).click();
+      await games.getByRole('button',{name:'Jelly Busters',exact:true}).click();
+      await games.getByRole('img',{name:'Jelly Busters playfield'}).waitFor();
+      await games.getByRole('button',{name:'Start or resume'}).click();
+      const launch=games.getByRole('group',{name:'Jelly launch queues'}).getByRole('button').first();
+      await launch.click();
+      await games.getByRole('button',{name:'Pause',exact:true}).click();
+      await games.getByRole('button',{name:'Start or resume'}).waitFor();
+      assert.equal(await launch.isEnabled(),false);
+      await games.getByRole('button',{name:'← All games'}).click();
       await page.goto(origin+'/community');
       await page.getByRole('region',{name:'Community flashcards'}).getByText('Sign in to a verified staging account',{exact:false}).waitFor();
       assert.equal(await page.getByRole('button',{name:'Browse Community',exact:true}).count(),0);
