@@ -104,3 +104,45 @@ export function revealMine(state:MineState,i:number,random:Random=Math.random):M
  }
  return {...state,mines,revealed:[...revealed],status:revealed.size===71?'won':'playing'};
 }
+
+/** Snake uses the original speed, board-size and wall options. A full board
+ * ends in a win instead of repeatedly attempting to spawn an apple. */
+export type SnakeState={size:number;body:number[];direction:Direction;food:number|null;score:number;status:'playing'|'lost'|'won'};
+const opposite:Record<Direction,Direction>={left:'right',right:'left',up:'down',down:'up'};
+export function snakeDirection(current:Direction,requested:Direction){return requested===opposite[current]?current:requested;}
+function snakeFood(size:number,body:readonly number[],random:Random){
+ const occupied=new Set(body),empty=Array.from({length:size*size},(_,i)=>i).filter(i=>!occupied.has(i));
+ return empty.length?empty[randomIndex(empty.length,random)]!:null;
+}
+export function startSnake(size=18,random:Random=Math.random):SnakeState{
+ if(![12,18,26].includes(size))throw Error('Invalid snake board size.');
+ const middle=Math.floor(size/2),head=middle*size+middle,body=[head,head-1,head-2];
+ return {size,body,direction:'right',food:snakeFood(size,body,random),score:0,status:'playing'};
+}
+export function tickSnake(state:SnakeState,requested:Direction,wrap:boolean,random:Random=Math.random):SnakeState{
+ if(state.status!=='playing')return state;
+ const {size,body}=state,head=body[0]!,direction=snakeDirection(state.direction,requested);
+ let x=head%size,y=Math.floor(head/size);
+ if(direction==='left')x--;else if(direction==='right')x++;else if(direction==='up')y--;else y++;
+ if(wrap){x=(x+size)%size;y=(y+size)%size;}
+ else if(x<0||x>=size||y<0||y>=size)return {...state,direction,status:'lost'};
+ const next=y*size+x;
+ if(body.includes(next))return {...state,direction,status:'lost'};
+ const eating=next===state.food,nextBody=[next,...(eating?body:body.slice(0,-1))];
+ const food=eating?snakeFood(size,nextBody,random):state.food;
+ return {...state,direction,body:nextBody,food,score:state.score+Number(eating),status:food===null?'won':'playing'};
+}
+export type MoleState={score:number;hole:number|null;phase:'idle'|'waiting'|'visible'|'finished'};
+export const startMole=():MoleState=>({score:0,hole:null,phase:'waiting'});
+export function showMole(state:MoleState,random:Random=Math.random):MoleState{
+ return state.phase==='waiting'?{...state,phase:'visible',hole:randomIndex(9,random)}:state;
+}
+export function hideMole(state:MoleState):MoleState{
+ return state.phase==='visible'?{...state,phase:'waiting',hole:null}:state;
+}
+export function hitMole(state:MoleState,hole:number):MoleState{
+ return state.phase==='visible'&&state.hole===hole?{...state,score:state.score+1,phase:'waiting',hole:null}:state;
+}
+export function finishMole(state:MoleState):MoleState{
+ return {...state,phase:'finished',hole:null};
+}
