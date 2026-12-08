@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks, shuffleStudyCards, type StudyCard, type StudyDeck } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
@@ -11,10 +11,11 @@ import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 
-function FlipThrough({ cards, readRecording }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined }) {
+function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[index];
+  const touch=useRef<{x:number;y:number}|null>(null);
 
   function move(to: number) {
     setIndex(to);
@@ -29,7 +30,7 @@ function FlipThrough({ cards, readRecording }: { cards: StudyCard[]; readRecordi
   );
   return (
     <>
-      <div className="flashcard-face" aria-live="polite">
+      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} onTouchStart={e=>{if(mobile&&e.touches[0])touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!mobile||!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(Math.max(0,Math.min(cards.length,index+(dx<0?1:-1))));}} onTouchCancel={()=>{touch.current=null;}}>
         <p>Card {index + 1} of {cards.length} · {flipped ? 'Answer' : 'Prompt'}</p>
         {flipped ? <StudyCardAnswer key={card.id} card={card} /> : <p className="card-text">{card.front}</p>}
         {card.answer.kind === 'music' && (card.answer.extract || flipped)
@@ -45,8 +46,8 @@ function FlipThrough({ cards, readRecording }: { cards: StudyCard[]; readRecordi
   );
 }
 
-function DeckStudy({ deck, close, startSavedTest, readRecording }: {
-  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;
+function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }: {
+  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
 }) {
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
@@ -87,7 +88,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording }: {
                 {scopes.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
               </NativeSelect>
             </label>}
-            <NativeButton type="button" disabled={!testable.length} onClick={() => setTest(true)}>Start card-type test</NativeButton>
+            <NativeButton type="button" disabled={!testable.length} onClick={() => setTest(true)}>{mobile?'Test':'Start card-type test'}</NativeButton>
             {startSavedTest && <NativeButton type="button" disabled={!storable.length}
               onClick={() => startSavedTest(deck, storable)}>Start saved test ({storable.length} {storable.length === 1 ? 'card' : 'cards'})</NativeButton>}
             {!deck.keepOrder && <NativeButton type="button" onClick={() => {
@@ -95,7 +96,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording }: {
               setShuffles(count => count + 1);
             }}>Shuffle</NativeButton>}
           </div>
-          {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} />
+          {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} mobile={mobile} />
             : <p>This section has no readable cards.</p>}
         </>
       )}
@@ -103,8 +104,8 @@ function DeckStudy({ deck, close, startSavedTest, readRecording }: {
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, readRecording }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;
+export function FlashcardStudy({ snapshot, startSavedTest, readRecording, mobile=false }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -119,7 +120,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, readRecording }: {
   const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
   const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
   const selected = backup.decks.find(deck => deck.id === selectedId);
-  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording}
+  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile}
     {...(startSavedTest ? { startSavedTest } : {})} /> : (
     <>
       {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
