@@ -110,3 +110,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Sparky’s Closet
 
 - Migrated all 10 original collectible expressions, 25 subject expressions, 6 colour themes and their original embedded artwork. Uses existing coin balance and unlocked IDs, revision-checked account writes, explicit purchase confirmation and insufficient-balance protection. Subject expression purchases resolve against the subject catalogue (the original handler only searched the general expression catalogue). No extra coins are created. Global assistant theme application and exact legacy earning parity still require review. Browser and model regressions added; hosted account writes not yet verified.
+
+## OpenKrillion native practice checkpoint
+
+- Added native seven-prompt practice using the original bundled independent bank and matching/scoring rules, three-second preview, 25-second answer window, correction confirmation and per-round/final results. Original daily game remains linked; daily persistence, review sheets, ocean effects, settings and score sharing are not migrated. Verification pending. No production changes.

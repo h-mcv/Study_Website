@@ -7,6 +7,7 @@ import { Breakout, FlappyBird, CrossyRoad } from './ArcadeGames';
 import { Blackjack, Solitaire } from './CardGames';
 import { Wordle, Connections, Crossword } from './WordPuzzleGames';
 import { site } from '../../site';
+import { OpenKrillion } from './OpenKrillion';
 
 function TicTacToe(){
  const [board,setBoard]=useState<TicCell[]>(()=>Array<TicCell>(9).fill(null));
@@ -211,7 +212,7 @@ function BlockBlast(){
 const catalogue=[
  ['solitaire','Solitaire'],['blackjack','Blackjack'],['higherlower','Higher or Lower'],['snake','Snake'],['2048','2048'],['tictactoe','Tic-Tac-Toe'],['simon','Simon Says'],['whackamole','Whack-a-Mole'],['minesweeper','Minesweeper'],['breakout','Breakout'],['flappybird','Flappy Bird'],['blockblast','Block Blast'],['wordle','Wordle'],['crossword','Crossword'],['connections','Connections'],['ultimatettt','Ultimate Tic-Tac-Toe'],['wordassoc','Word Solitaire'],['jellybusters','Jelly Busters'],['crossyroad','Crossy Road'],['openkrillion','OpenKrillion']
 ] as const;
-const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters};
+const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
 type GameId=keyof typeof migrated;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
 export function Games(){
@@ -221,7 +222,7 @@ export function Games(){
   <p>Take a short study break. These games are for recreation, not learning evidence. Preview scores stay in this visit and are not published to leaderboards.</p>
   {Game?<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2><Game/></>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
-   <h2>Remaining original games</h2><div className="app-tool-grid">{catalogue.filter(([id])=>!isMigrated(id)).map(([id,label])=><a className="app-tool-tile" key={id} href={site.origin+(id==='openkrillion'?'/openkrillion/':'/games')}><strong>{label}</strong><span>Open original website ↗</span></a>)}</div>
+   <p><a href={site.origin+'/openkrillion/'}>Original OpenKrillion daily game and settings ↗</a></p>
   </>}
  </section>;
 }
