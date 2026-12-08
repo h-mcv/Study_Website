@@ -1103,6 +1103,9 @@ async function checkVariant(variant, site) {
       await games.getByRole('button',{name:'Restart Block Blast'}).click();
       assert.equal(await blocks.getByRole('button',{name:/, empty$/}).count(),64);
       await games.getByRole('button',{name:'← All games'}).click();
+      await page.goto(origin+'/community');
+      await page.getByRole('region',{name:'Community flashcards'}).getByText('Sign in to a verified staging account',{exact:false}).waitFor();
+      assert.equal(await page.getByRole('button',{name:'Browse Community',exact:true}).count(),0);
       await page.goto(origin+'/past-papers');
       await page.getByRole('status').filter({hasText:'1 matching documents'}).waitFor();
       await page.getByRole('combobox',{name:'Subject',exact:true}).selectOption('maths');
