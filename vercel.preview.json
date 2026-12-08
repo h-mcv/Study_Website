@@ -6,6 +6,10 @@
   "outputDirectory": "dist-preview",
   "rewrites": [
     {
+      "source": "/community",
+      "destination": "/community.html"
+    },
+    {
       "source": "/sparky",
       "destination": "/sparky.html"
     },
