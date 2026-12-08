@@ -224,15 +224,15 @@ async function checkConcurrentSettings(browser) {
     assert.equal(await second.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
 
     await context.setOffline(true);
-    await second.waitForFunction(async () => (await import('/fixture.js')).snapshot().status === 'account-offline');
-    const offline = await second.evaluate(async () => (await import('/fixture.js')).snapshot());
+    const offline = await second.evaluate(async () => (await import('/fixture.js')).waitForStatus('account-offline'));
+    assert.equal(offline.status, 'account-offline');
     assert.equal(offline.local.sync.dirty, true);
     assert.equal(Object.hasOwn(offline, 'cloud'), false);
     assert.deepEqual(await second.evaluate(async () => (await import('/fixture.js')).save('collapsed')),
       { status: 'blocked', reason: 'session' });
     await context.setOffline(false);
-    await second.waitForFunction(async () => (await import('/fixture.js')).snapshot().status === 'account');
-    const reconnected = await second.evaluate(async () => (await import('/fixture.js')).snapshot());
+    const reconnected = await second.evaluate(async () => (await import('/fixture.js')).waitForStatus('account'));
+    assert.equal(reconnected.status, 'account');
     assert.equal(reconnected.cloud.revision, saved);
     assert.equal(reconnected.local.sync.dirty, true);
     assert.equal(await second.evaluate(() => localStorage.getItem('simple-study-v1')), raw);
