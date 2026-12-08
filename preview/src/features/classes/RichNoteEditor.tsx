@@ -27,7 +27,7 @@ export function RichNoteEditor({initial,change,disabled=false,label='Rich docume
  }
  function format(command:string,value:string){
   const node=ref.current;if(!node||disabled)return;
-  node.focus();const selection=window.getSelection();
+  capture();node.focus();const selection=window.getSelection();
   if(selection&&range.current&&node.contains(range.current.commonAncestorContainer)){selection.removeAllRanges();selection.addRange(range.current);}
   document.execCommand('styleWithCSS',false,'false');
   document.execCommand(command,false,value||undefined);
@@ -37,7 +37,7 @@ export function RichNoteEditor({initial,change,disabled=false,label='Rich docume
   <div className="sl-row" role="group" aria-label="Document formatting">{tools.map(([name,command,value])=><Button key={name} type="button" size="sm" variant="outline" disabled={disabled} onMouseDown={e=>e.preventDefault()} onClick={()=>format(command,value)}>{name}</Button>)}</div>
   <div ref={ref} className="sl-note-paper" contentEditable={!disabled} role="textbox" aria-label={label} aria-multiline="true" aria-disabled={disabled}
    style={{minHeight:200,overflowWrap:'anywhere',whiteSpace:'pre-wrap',border:'1px solid var(--sl-border)',borderRadius:8,padding:12}}
-   onInput={read} onKeyUp={capture} onMouseUp={capture}
+   onInput={read} onKeyUp={capture} onMouseUp={capture} onSelect={capture}
    onPaste={e=>{e.preventDefault();if(!disabled){document.execCommand('insertText',false,e.clipboardData.getData('text/plain').slice(0,100000));read();}}}
    onDrop={e=>e.preventDefault()}/>
   {warning&&<p role="alert">{warning}</p>}
