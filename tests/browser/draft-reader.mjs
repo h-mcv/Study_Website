@@ -822,6 +822,26 @@ async function checkNotebook(browser){
     assert.equal(await page.getByRole('button',{name:'Format document',exact:true}).count(),0);
     assert.equal(await page.locator('img[src*="invalid.example.test"]').count(),0);
     assert.equal((await current()).subjectNotes[1].html,'<img src="https://invalid.example.test/private.png">');
+    await page.getByRole('button',{name:'New maths page',exact:true}).click();
+    await page.getByRole('textbox',{name:'Note title',exact:true}).fill('Quadratic graph');
+    await page.getByRole('button',{name:'Save',exact:true}).click();
+    await page.getByRole('button',{name:'Quadratic graph · maths',exact:true}).click();
+    const board=page.getByRole('img',{name:'Saved drawing',exact:true});
+    await board.waitFor();
+    assert.equal(await board.getAttribute('width'),'2200');
+    assert.equal(await board.getAttribute('height'),'1600');
+    await page.getByRole('button',{name:'Edit drawing',exact:true}).click();
+    await page.getByRole('button',{name:'Add axes',exact:true}).click();
+    await page.getByLabel('Drawing label').fill('x-axis');
+    await page.getByRole('button',{name:'Add label',exact:true}).click();
+    await page.getByRole('button',{name:'Save',exact:true}).click();
+    await page.getByRole('button',{name:'Edit drawing',exact:true}).waitFor();
+    const saved=(await current()).subjectNotes.at(-1);
+    assert.equal(saved.type,'maths');
+    assert.equal(saved.board.shapes.length,3);
+    assert.equal(saved.board.shapes[2].text,'x-axis');
+    assert.equal(saved.board.canvasWidth,2200);
+    assert.equal(saved.board.canvasHeight,1600);
   }finally{await page.close();}
 }
 
