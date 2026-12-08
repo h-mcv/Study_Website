@@ -1158,6 +1158,17 @@ async function checkVariant(variant, site) {
       await games.getByRole('button',{name:'Pause',exact:true}).click();
       await games.getByRole('button',{name:'Resume',exact:true}).click();
       await games.getByRole('button',{name:'← All games'}).click();
+      await games.getByRole('button',{name:'Word Solitaire',exact:true}).click();
+      await games.getByRole('button',{name:'Everyday Basics',exact:true}).click();
+      assert.equal(await games.getByRole('group',{name:'Word piles'}).getByRole('button').count(),4);
+      await games.getByRole('button',{name:'Restart level'}).click();
+      await games.getByRole('button',{name:'← All games'}).click();
+      await games.getByRole('button',{name:'Ultimate Tic-Tac-Toe',exact:true}).click();
+      await games.getByRole('button',{name:'Board 1, cell 5, empty',exact:true}).click();
+      await games.getByRole('status').filter({hasText:'O to move · Board 5'}).waitFor();
+      assert.equal(await games.getByRole('button',{name:'Board 2, cell 1, empty',exact:true}).isEnabled(),false);
+      await games.getByRole('button',{name:'New local match'}).click();
+      await games.getByRole('button',{name:'← All games'}).click();
       await page.goto(origin+'/community');
       await page.getByRole('region',{name:'Community flashcards'}).getByText('Sign in to a verified staging account',{exact:false}).waitFor();
       assert.equal(await page.getByRole('button',{name:'Browse Community',exact:true}).count(),0);
