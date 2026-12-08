@@ -699,8 +699,11 @@ async function checkMathsHelper(browser) {
     assert.equal(await solved.locator('ol').count(),0);
     assert.equal(await solved.getByText('Final answer',{exact:true}).count(),1);
     assert.equal(calls[1].recent[0].question,'Find x if x+2=5');
-    await tutor.getByLabel('Attach a question photo (optional)').setInputFiles({name:'question.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZlYkAAAAASUVORK5CYII=','base64')});
-    await tutor.getByRole('img',{name:'Prepared question photo'}).waitFor();
+    const png=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=200;canvas.height=120;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,200,120);ctx.fillStyle='black';ctx.font='20px sans-serif';ctx.fillText('x + 2 = 5',10,40);return canvas.toDataURL('image/png').split(',')[1];});
+    await tutor.getByLabel('Attach a question photo (optional)').setInputFiles({name:'question.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+    const prepared=tutor.getByRole('img',{name:'Prepared question photo'});
+    await prepared.or(tutor.getByRole('alert')).waitFor();
+    assert.equal(await prepared.isVisible(),true,await tutor.getByRole('alert').allTextContents().then(x=>x.join(' ')));
     assert.equal(await parts.length,2);
     await tutor.getByRole('button',{name:'Send question'}).click();
     await tutor.getByRole('img',{name:'Submitted question photo'}).waitFor();
