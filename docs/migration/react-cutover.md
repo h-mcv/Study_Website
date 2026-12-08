@@ -114,3 +114,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## OpenKrillion native practice checkpoint
 
 - Added native seven-prompt practice using the original bundled independent bank and matching/scoring rules, three-second preview, 25-second answer window, correction confirmation and per-round/final results. Original daily game remains linked; daily persistence, review sheets, ocean effects, settings and score sharing are not migrated. Verification pending. No production changes.
+
+## Isolated staging package
+
+- `SITE_VARIANT=lc npm run build:staging` (or `jc`) creates a separate `dist-staging/<variant>` directory with actual React assets, direct static routes, a temporary alias configuration and noindex safeguards. CI builds both and attaches them separately from development previews. Production `npm run build`, root Vercel configuration, existing public domains and database remain unchanged. The package is for a separate static Vercel project only; no hosted route or staging sign-in result is implied. Production auth, SEO, missing legacy workflows and PWA cutover remain release gates. Verification pending.
