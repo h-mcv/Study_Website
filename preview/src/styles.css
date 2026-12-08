@@ -176,7 +176,7 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 /* Integrated preview shell. Shared design tokens, not the legacy production theme. */
 .preview-shell.app-shell{--surface:#f7f7f8;--panel:#fff;--ink:#18181b;--accent:#2563eb;--line:#e4e4e7;background:var(--surface);color:var(--ink);font:400 14px/1.5 var(--sl-font);}
 .preview-shell.app-shell[data-theme=dark]{--surface:#171717;--panel:#212121;--ink:#ececec;--accent:#93c5fd;--line:#3f3f46;}
-@media(prefers-color-scheme:dark){.preview-shell.app-shell[data-theme=system]{--surface:#171717;--panel:#212121;--ink:#ececec;--accent:#93c5fd;--line:#3f3f46;--sl-bg:#212121;--sl-surface:#292929;--sl-raised:#262626;--sl-hover:#303030;--sl-selected:#3a3a3a;--sl-text:#ececec;--sl-secondary:#b4b4b4;--sl-muted:#a1a1aa;--sl-border:#3f3f46;--sl-border-strong:#71717a;--sl-accent:#60a5fa;--sl-on-accent:#111827;--sl-focus:#93c5fd;--sl-chart-1:#60a5fa;--sl-chart-2:#5eead4;--sl-chart-3:#fbbf24;--sl-chart-4:#c4b5fd;color-scheme:dark;}}
+@media(prefers-color-scheme:dark){.preview-shell.app-shell[data-theme=system]{--surface:#171717;--panel:#212121;--ink:#ececec;--accent:#93c5fd;--line:#3f3f46;--sl-bg:#212121;--sl-surface:#292929;--sl-raised:#262626;--sl-hover:#303030;--sl-selected:#3a3a3a;--sl-text:#ececec;--sl-secondary:#b4b4b4;--sl-muted:#a1a1aa;--sl-border:#3f3f46;--sl-border-strong:#71717a;--sl-accent:#60a5fa;--sl-on-accent:#111827;--sl-focus:#93c5fd;--sl-chart-1:#60a5fa;--sl-chart-2:#5eead4;--sl-chart-3:#fbbf24;--sl-chart-4:#c4b5fd;--sl-danger:#fca5a5;--sl-success:#86efac;--sl-warning:#fcd34d;--sl-info:#93c5fd;--sl-danger-bg:#3e2525;--sl-success-bg:#203329;--sl-warning-bg:#382e1d;--sl-info-bg:#20324a;color-scheme:dark;}}
 .app-shell .preview-header{padding:12px 24px;min-height:64px;gap:12px;}
 .app-shell .preview-header .brand{display:flex;align-items:center;gap:10px;font-size:20px;}
 .app-version{font-size:11px;letter-spacing:0;font-weight:500;color:var(--sl-secondary);border:1px solid var(--line);border-radius:999px;padding:2px 8px;}
@@ -209,3 +209,7 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .paper-viewer{min-width:0;}
 .paper-pdf{width:100%;height:65vh;min-height:320px;border:1px solid var(--sl-border);border-radius:8px;background:var(--sl-surface);}
 @media(max-width:850px){.paper-viewers-split{grid-template-columns:minmax(0,1fr);}}
+
+/* Nested feature scopes inherit the application appearance instead of resetting to light. */
+.preview-shell.app-shell .sl-ui:not([data-theme]){--sl-bg:inherit;--sl-surface:inherit;--sl-raised:inherit;--sl-hover:inherit;--sl-selected:inherit;--sl-text:inherit;--sl-secondary:inherit;--sl-muted:inherit;--sl-border:inherit;--sl-border-strong:inherit;--sl-accent:inherit;--sl-on-accent:inherit;--sl-focus:inherit;--sl-danger:inherit;--sl-success:inherit;--sl-warning:inherit;--sl-info:inherit;--sl-danger-bg:inherit;--sl-success-bg:inherit;--sl-warning-bg:inherit;--sl-info-bg:inherit;--sl-chart-1:inherit;--sl-chart-2:inherit;--sl-chart-3:inherit;--sl-chart-4:inherit;color-scheme:inherit;background:transparent;}
+.class-record-row{display:flex;flex-direction:column;gap:4px;padding-block:8px;border-block-end:1px solid var(--sl-border);}

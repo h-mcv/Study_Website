@@ -1,6 +1,7 @@
 import { NativeButton, NativeInput } from '../ui/native-controls';
 import { useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
+import { ClassesView } from './classes/ClassesView';
 import { InsightsView } from './insights/InsightsView';
 import { FlashcardStudy } from './flashcards/FlashcardStudy.tsx';
 import { SavedReviewCopy } from './flashcards/SavedReviewSessions.tsx';
@@ -11,7 +12,8 @@ const views = {
   flashcards: 'Flashcards',
   reviews: 'Saved study sessions',
   planner: 'Planner',
-  insights: 'Insights'
+  insights: 'Insights',
+  classes: 'Classes'
 };
 type View = keyof typeof views;
 
@@ -48,6 +50,7 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView }: {
       </nav>
       <div hidden={view !== 'flashcards'}><FlashcardStudy snapshot={snapshot} /></div>
       {opened.has('reviews') && <div hidden={view !== 'reviews'}><SavedReviewCopy snapshot={snapshot} practice /></div>}
+      {opened.has('classes')&&<div hidden={view!=='classes'}><ClassesView snapshot={snapshot}/></div>}
       {opened.has('insights')&&<div hidden={view!=='insights'}><InsightsView snapshot={snapshot}/></div>}
       {opened.has('planner') && <div hidden={view !== 'planner'}>
         <p>Copy this timetable, tasks, subjects and exams into an empty local planner to edit them.</p>

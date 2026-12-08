@@ -112,6 +112,10 @@
     {
       "source": "/insights",
       "destination": "/insights.html"
+    },
+    {
+      "source": "/classes",
+      "destination": "/classes.html"
     }
   ],
   "headers": [

@@ -6,6 +6,7 @@ export const workspaceRoutes = {
   'study': {label:'Recommended study',kind:'planner',view:'Recommended study'},
   'flashcards': {label:'Flashcards',kind:'backup',view:'flashcards'},
   'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'reviews'},
+  'classes': {label:'Classes',kind:'backup',view:'classes'},
   'insights': {label:'Insights',kind:'backup',view:'insights'},
   'past-papers': {label:'Past papers',kind:'papers',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
@@ -25,7 +26,6 @@ export const toolGroups=[
 export const legacyRoutes=[
  {label:'Sparky AI',path:'/sparky-closet'},
  {label:'Maths Helper',path:'/maths-helper'},
- {label:'Classes',path:'/classes'},
  {label:'Games',path:'/games'},
  {label:'CAO planner',path:'/cao-planner',lcOnly:true},
  {label:'Formula book',path:'/formula-book',lcOnly:true}

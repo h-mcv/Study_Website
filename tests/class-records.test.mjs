@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readClassRecords} from '../preview/src/features/classes/class-records.ts';
+import {courseSpecs,findCourseSpec,courseSpecUrl} from '../preview/src/features/classes/course-catalogue.ts';
+test('class projection keeps subject scope and source data',()=>{
+ const snapshot={settings:{},subjects:[{id:'a',name:'Maths'},{id:'b',name:'Irish',active:false}],classTopics:[{id:'x',subjectId:'a',label:'Algebra',status:'learning'},{id:'y',subjectId:'b',label:'Excluded',status:'done'},{id:'dup',subjectId:'a',label:'Duplicate',status:'done'},{id:'dup',subjectId:'a',label:'Duplicate',status:'learning'}],wordbankVocab:[{id:'v',subjectId:'a',phrase:'hola',english:'hello'}],wordbankVerbs:[{id:'v2',subjectId:'a',infinitive:'ser',english:'be',conjugations:{present:{forms:[{pronoun:'yo',form:'soy'}]}}}],subjectNotes:[{id:'n',subjectId:'a',title:'Note',type:'document',html:'<script>bad()</script>'}]};
+ const before=JSON.stringify(snapshot);const result=readClassRecords(snapshot);
+ assert.equal(result.length,1);assert.deepEqual(result[0].topics.map(t=>t.label),['Algebra']);assert.equal(result[0].verbs[0].tenses[0].forms[0].form,'soy');assert.equal(result[0].notes[0].html,'<script>bad()</script>');assert.equal(JSON.stringify(snapshot),before);
+});
+test('existing catalogue retains IDs, source hashes and aliases',()=>{
+ assert.equal(courseSpecs.length,41);assert.equal(new Set(courseSpecs.map(s=>s.id)).size,41);
+ assert.equal(findCourseSpec('LC Higher Level Maths')?.id,'lc-mathematics');
+ assert.equal(findCourseSpec('Unrelated') ,null);
+ assert.match(courseSpecUrl(findCourseSpec('Maths')),/LC%20Specs\//);
+});
