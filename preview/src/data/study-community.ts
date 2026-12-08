@@ -4,7 +4,7 @@ import { type AccountStudyWriter, type AccountWrite } from './account-study-writ
 import { inspectCommunitySnapshot, importCommunityDeck, publishableCommunityDecks, publicDeckDraft, setDeckCommunityVisibility, type CommunityInspection, type PublicDeckDraft } from '../features/flashcards/community-model.ts';
 
 type Query=PromiseLike<StudyReadResponse>&{insert(value:Record<string,unknown>):Query;update(value:Record<string,unknown>):Query;delete():Query;select(columns:string):Query;eq(column:string,value:string):Query;order(column:string,options:{ascending:boolean}):Query;limit(count:number):Query;abortSignal(signal:AbortSignal):Query;maybeSingle():PromiseLike<StudyReadResponse>};
-export type CommunityClient={from(table:'community_decks'):Query};
+export type CommunityClient={from(table:'community_decks'):Query;rpc?(name:'increment_community_copies',args:{p_id:string}):PromiseLike<StudyReadResponse>};
 export type CommunityEntry={id:string;title:string;subject:string;author:string;count:number;copies:number;updated:string;mine:boolean};
 export type CommunityReview={entry:CommunityEntry;inspection:CommunityInspection};
 export type CommunityPublishReview={draft:PublicDeckDraft;existing:CommunityEntry|null};
@@ -16,7 +16,7 @@ function entryOf(v:unknown,owner:string):CommunityEntry|null{
  return {id:v.id,title:v.topic,subject:v.subject_name,author:v.owner_name,count:v.card_count,copies:v.copies,updated:v.updated_at,mine:v.owner_id===owner};
 }
 export function createStudyCommunity(client:CommunityClient,session:VerifiedStudySession,writer:Pick<AccountStudyWriter,'commit'>){
- const visible=new WeakMap<CommunityEntry,VerifiedStudyAccount>(),reviewed=new WeakMap<CommunityReview,VerifiedStudyAccount>(),publishReviews=new WeakMap<CommunityPublishReview,{account:VerifiedStudyAccount;fingerprint:string}>();
+ const visible=new WeakMap<CommunityEntry,VerifiedStudyAccount>(),reviewed=new WeakMap<CommunityReview,{account:VerifiedStudyAccount;fingerprint:string}>(),publishReviews=new WeakMap<CommunityPublishReview,{account:VerifiedStudyAccount;fingerprint:string}>();
  let changing=false;
  function confirmedOwner(owner:string){const current=session.getSnapshot();return current.status==='account'&&current.accountId===owner&&current.cloud.status==='ready'&&current.cloud.ownerId===owner?current:null;}
  async function mutation(account:VerifiedStudyAccount,query:()=>PromiseLike<StudyReadResponse>,decode:(data:unknown)=>boolean):Promise<CommunityPublishResult>{
@@ -62,7 +62,7 @@ export function createStudyCommunity(client:CommunityClient,session:VerifiedStud
   },
   async unpublish(review:CommunityReview):Promise<CommunityPublishResult>{
    const account=session.getSnapshot();
-   if(changing||account.status!=='account'||reviewed.get(review)!==account||!review.entry.mine||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return {status:'cancelled'};
+   if(changing||account.status!=='account'||(reviewed.get(review)?.account!==account||reviewed.get(review)?.fingerprint!==JSON.stringify(review))||!review.entry.mine||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return {status:'cancelled'};
    reviewed.delete(review);changing=true;
    try{
     const owner=account.accountId;
@@ -100,7 +100,7 @@ export function createStudyCommunity(client:CommunityClient,session:VerifiedStud
     const inspection=inspectCommunitySnapshot(data.snapshot);
     if(!inspection||inspection.total!==current.count)return {status:'unavailable'} as const;
     const review={entry:current,inspection};
-    reviewed.set(review,account);
+    reviewed.set(review,{account,fingerprint:JSON.stringify(review)});
     return {status:'ready',review} as const;
    },signal);
   },
@@ -108,7 +108,17 @@ export function createStudyCommunity(client:CommunityClient,session:VerifiedStud
    const account=session.getSnapshot();
    if(account.status!=='account'||reviewed.get(review)!==account||account.cloud.status!=='ready'||!review.inspection.snapshot)return {status:'unavailable'};
    const source=review.inspection.snapshot;
-   return writer.commit(account.cloud.revision,snapshot=>importCommunityDeck(snapshot,source,title,subjectId));
+   reviewed.delete(review);changing=true;
+   try{
+    const saved=await writer.commit(account.cloud.revision,snapshot=>importCommunityDeck(snapshot,source,title,subjectId));
+    const current=confirmedOwner(account.accountId);
+    // The local copy is authoritative; popularity accounting is best-effort.
+    // Do not retry an uncertain counter increment or send it under another account.
+    if(saved.status==='saved'&&!review.entry.mine&&current?.cloud.status==='ready'&&current.cloud.revision===saved.revision&&client.rpc){
+     try{await client.rpc('increment_community_copies',{p_id:review.entry.id});}catch{/* The confirmed copy remains saved. */}
+    }else if(saved.status==='rejected'&&session.getSnapshot()===account){reviewed.set(review,{account,fingerprint:JSON.stringify(review)});}
+    return saved;
+   }finally{changing=false;}
   }
  };
 }

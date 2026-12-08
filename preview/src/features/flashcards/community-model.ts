@@ -2,6 +2,7 @@ import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.t
 import { readLegacyBoard } from './legacy-board.ts';
 import { readInfoSections } from './structured-card-editor.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
+import { deckSyncStamp } from './flashcard-commands.ts';
 
 type Row=Readonly<Record<string,unknown>>;
 type Section={id:string;name:string;subs:{id:string;name:string}[]};
@@ -116,8 +117,8 @@ export function publicDeckDraft(account:LegacyStudySnapshot,deckId:string,author
  if(deck.subjectId&&(subject.length!==1||!isRecord(subject[0])||!text(subject[0].name,120)))return null;
  return {deck,subject:isRecord(subject[0])?String(subject[0].name):'General',author:author.trim()};
 }
-export function setDeckCommunityVisibility(account:LegacyStudySnapshot,deckId:string,isPrivate:boolean):{snapshot:LegacyStudySnapshot}|{error:string}{
- if(!Array.isArray(account.flashcardDecks)||typeof isPrivate!=='boolean'||!safeId(deckId))return {error:'Saved library needs review.'};
+export function setDeckCommunityVisibility(account:LegacyStudySnapshot,deckId:string,isPrivate:boolean,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
+ if(!Array.isArray(account.flashcardDecks)||typeof isPrivate!=='boolean'||!safeId(deckId)||!Number.isSafeInteger(now)||now<0)return {error:'Saved library needs review.'};
  const matches=account.flashcardDecks.filter(d=>isRecord(d)&&d.id===deckId),deck=matches.length===1&&isRecord(matches[0])?matches[0]:null;
  if(!deck||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||!deck.cards.length||isRecord(account.flashcardDeckTombstones)&&Object.hasOwn(account.flashcardDeckTombstones,deckId))return {error:'This deck needs recovery before changing visibility.'};
  if(!isPrivate&&!publicDeckDraft(account,deckId,'Student'))return {error:'This deck cannot be shared safely.'};
@@ -126,5 +127,5 @@ export function setDeckCommunityVisibility(account:LegacyStudySnapshot,deckId:st
  // Keep the published marker on privacy changes until the separate remote
  // removal is confirmed; older clients can still reconcile a failed removal.
  const {communitySig:discarded,...fields}=deck;void discarded;
- return {snapshot:{...account,flashcardDecks:account.flashcardDecks.map(d=>d===deck?{...fields,isPrivate}:d),...(!isPrivate?{settings:{...account.settings,communityPublishedIds:[...new Set([...(Array.isArray(published)?published:[]),deckId])]}}:{})}};
+ return {snapshot:{...account,flashcardDecks:account.flashcardDecks.map(d=>d===deck?{...fields,isPrivate,_syncUpdatedAt:deckSyncStamp(deck,now)}:d),...(!isPrivate?{settings:{...account.settings,communityPublishedIds:[...new Set([...(Array.isArray(published)?published:[]),deckId])]}}:{})}};
 }
