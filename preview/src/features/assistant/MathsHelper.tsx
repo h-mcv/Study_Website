@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { Button, Segmented, SelectField, TextArea } from '../../ui/controls';
+import { Button, Segmented, SelectField, Slider, TextArea } from '../../ui/controls';
 import { type createStudyAiJson } from '../../data/study-ai-json';
-import { buildMathsRequest, decodeMathsAnswer, equationKeys, mathsModeDescriptions, mathsModeLabels, mathsModes, mathsLevelAvailable, type MathsCourse, type MathsLevel, type MathsMode, type MathsExchange } from './maths-helper-model';
+import { buildMathsRequest, buildMathsStepQuestion, decodeMathsAnswer, equationKeys, mathsModeDescriptions, mathsModeLabels, mathsModes, mathsLevelAvailable, type MathsCourse, type MathsLevel, type MathsMode, type MathsExchange } from './maths-helper-model';
 
 type Request=ReturnType<typeof createStudyAiJson>;
 function Equation({value,display=false}:{value:string;display?:boolean}){
@@ -71,7 +71,7 @@ export default function MathsHelper({initialCourse,request,originalUrl}:{initial
    <SelectField label="Course" options={[{id:'lc',label:'Leaving Certificate'},{id:'jc',label:'Junior Cycle'}]} value={course} disabled={busy} onChange={v=>{if(v==='lc'||v==='jc')changeCourse(v,v==='jc'?'common':'higher');}}/>
    <SelectField label="Exam level" options={course==='jc'?[{id:'common',label:'Common Level'}]:levels} value={level} disabled={busy} onChange={v=>changeCourse(course,v as MathsLevel)}/>
   </div>
-  <Segmented label="Explanation level" options={mathsModes.map(id=>({id,label:mathsModeLabels[id]}))} value={mode} onChange={v=>{if(mathsModes.includes(v as MathsMode))setMode(v as MathsMode);}}/>
+  <Slider label="Explanation level" min={0} max={3} step={1} value={mathsModes.indexOf(mode)} onChange={v=>{const next=mathsModes[v];if(next)setMode(next);}} formatValue={v=>mathsModeLabels[mathsModes[v]??'help']} disabled={busy}/>
   <p className="sl-help">{mathsModeDescriptions[mode]}</p>
   <div className="sl-stack" aria-label="Maths conversation">
    {history.length===0&&<p>What are you working on? Type a question or build an expression using the equation editor.</p>}
@@ -86,6 +86,7 @@ export default function MathsHelper({initialCourse,request,originalUrl}:{initial
      {step.why&&<Prose value={'Why: '+step.why}/>}
      {step.rule&&<Prose value={'Rule: '+step.rule}/>}
      {step.check&&<Prose value={'Check: '+step.check}/>}
+     <Button variant="outline" disabled={busy} onClick={()=>{const next=buildMathsStepQuestion(exchange,i);if(question.trim()&&!window.confirm('Replace the current question draft?'))return;setQuestion(next);if(mode==='solve'||mode==='normal')setMode('help');}}>Ask about step {i+1}</Button>
     </li>)}</ol>}
     {exchange.answer.finalAnswer&&<div className="sl-notice" data-tone="info"><strong>Final answer</strong>{/[\\=^_{}0-9]/.test(exchange.answer.finalAnswer)?<Equation value={exchange.answer.finalAnswer} display/>:<Prose value={exchange.answer.finalAnswer}/>}</div>}
     {exchange.answer.note&&<Prose value={exchange.answer.note}/>}
