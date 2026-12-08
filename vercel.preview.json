@@ -240,6 +240,14 @@
     {
       "source": "/tools/listening-practice",
       "destination": "/tools/listening-practice.html"
+    },
+    {
+      "source": "/translate",
+      "destination": "/translate.html"
+    },
+    {
+      "source": "/leaving-cert-grade-explorer",
+      "destination": "/leaving-cert-grade-explorer.html"
     }
   ],
   "headers": [

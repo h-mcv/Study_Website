@@ -26,6 +26,8 @@ import { GradeBoundaries, StudyCatchUp, EssayPlanner, PomodoroTimer, CourseworkD
 import { AppliedMathsSimulator, AccountingWorksheet, BiologyDiagrams } from './features/tools/SubjectPracticeTools';
 import { MusicIntervals, MusicChords, MusicTheory } from './features/tools/MusicPracticeTools';
 import { OralPractice, ListeningPractice } from './features/tools/LanguagePracticeTools';
+import { TranslationTool } from './features/tools/TranslationTool';
+import { GradeExplorer } from './features/tools/GradeExplorer';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
@@ -81,7 +83,9 @@ const calculators = {
   "music-chord-trainer": MusicChords,
   "music-theory-trainer": MusicTheory,
   "oral-practice": OralPractice,
-  "listening-practice": ListeningPractice
+  "listening-practice": ListeningPractice,
+  "translate": TranslationTool,
+  "leaving-cert-grade-explorer": GradeExplorer
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {

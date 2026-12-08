@@ -22,9 +22,9 @@ export const toolGroups=[
  {label:'Mathematics',slugs:['matrix-calculator','graph-plotter','probability-distribution','differentiation-calculator','integration-calculator','scientific-calculator','quadratic-solver','simultaneous-equation-solver','trigonometry-solver','significant-figures-calculator','statistics-calculator','applied-maths-simulator']},
  {label:'Science',slugs:['chemical-equation-balancer','circuit-simulator','ray-diagram-simulator','physics-virtual-lab','suvat-calculator','chemistry-calculator','unit-converter','periodic-table','biology-diagram-trainer']},
  {label:'Economics',slugs:['economics-simulator','economics-graph-generator','accounting-worksheet']},
- {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator','sraith-pictiur-randomiser','oral-practice','listening-practice']},
+ {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator','sraith-pictiur-randomiser','oral-practice','listening-practice','translate']},
  {label:'Music',slugs:['music-interval-trainer','music-chord-trainer','music-theory-trainer']},
- {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","marks-needed-calculator"]}
+ {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","marks-needed-calculator","leaving-cert-grade-explorer"]}
 ] as const;
 export const legacyRoutes=[
  {label:'Sparky AI',path:'/sparky-closet'},

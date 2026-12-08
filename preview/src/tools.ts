@@ -44,7 +44,9 @@ export const previewTools = {
   "music-chord-trainer": "Music chord trainer",
   "music-theory-trainer": "Music theory trainer",
   "oral-practice": "Oral practice",
-  "listening-practice": "Listening practice"
+  "listening-practice": "Listening practice",
+  "translate": "Translate",
+  "leaving-cert-grade-explorer": "Leaving Certificate grade explorer"
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;
@@ -53,7 +55,7 @@ export function isPreviewTool(value: string | undefined): value is PreviewTool {
   return value !== undefined && Object.hasOwn(previewTools, value);
 }
 
-export const directPreviewTools = new Set<PreviewTool>(['quadratic-solver','simultaneous-equation-solver','suvat-calculator','trigonometry-solver','chemistry-calculator','significant-figures-calculator','unit-converter','word-counter','statistics-calculator','periodic-table','scientific-calculator','cao-points-calculator']);
+export const directPreviewTools = new Set<PreviewTool>(['quadratic-solver','simultaneous-equation-solver','suvat-calculator','trigonometry-solver','chemistry-calculator','significant-figures-calculator','unit-converter','word-counter','statistics-calculator','periodic-table','scientific-calculator','cao-points-calculator','translate','leaving-cert-grade-explorer']);
 export function previewToolPath(tool:PreviewTool){return (directPreviewTools.has(tool)?'/':'/tools/')+tool;}
 
-export function toolAvailable(tool:PreviewTool,variant:string){return variant!=='hub'&&(variant==='lc'||!new Set<PreviewTool>(['cao-points-calculator',"coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","sraith-pictiur-randomiser","marks-needed-calculator","applied-maths-simulator"]).has(tool));}
+export function toolAvailable(tool:PreviewTool,variant:string){return variant!=='hub'&&(variant==='lc'||!new Set<PreviewTool>(['cao-points-calculator',"coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","sraith-pictiur-randomiser","marks-needed-calculator","applied-maths-simulator","leaving-cert-grade-explorer"]).has(tool));}

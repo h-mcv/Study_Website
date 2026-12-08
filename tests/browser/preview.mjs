@@ -805,6 +805,20 @@ async function checkMusicLanguage(page,site,origin){
  assert.equal(await page.getByLabel('Your answer',{exact:true}).inputValue(),'');
 }
 
+async function checkReferenceTools(page,site,origin,variant){
+ let calls=0;
+ const provider=async route=>{calls++;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify([[['Hola','Hello']]])});};
+ await page.route('https://translate.googleapis.com/**',provider);
+ await page.goto(origin+'/translate');await page.getByRole('heading',{name:'Translate',exact:true}).waitFor();
+ await page.getByLabel('Text to translate',{exact:true}).fill('Hello');assert.equal(calls,0);
+ await page.getByRole('button',{name:'Translate',exact:true}).click();
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('textarea')).some(e=>e.value==='Hola'));
+ assert.equal(calls,1);await page.unroute('https://translate.googleapis.com/**',provider);
+ if(variant==='jc'){assert.equal((await page.request.get(origin+'/leaving-cert-grade-explorer')).status(),404);return;}
+ await page.goto(origin+'/leaving-cert-grade-explorer');await page.getByRole('heading',{name:'Leaving Certificate grade explorer',exact:true}).waitFor();await page.getByLabel('Search subjects',{exact:true}).fill('Mathematics');
+ await page.getByRole('button',{name:/Mathematics H1:/}).click();await page.getByRole('status').filter({hasText:'Mathematics · H1:'}).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -906,6 +920,7 @@ async function checkVariant(variant, site) {
       await checkOrganisationTools(page,site,origin,variant);
       await checkSubjectPractice(page,site,origin,variant);
       await checkMusicLanguage(page,site,origin);
+      await checkReferenceTools(page,site,origin,variant);
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();
