@@ -1,12 +1,16 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 
 import { editableNoteHtml } from './rich-note.ts';
+import { appendNoteDrawing,legacyCanvasPending } from './note-board.ts';
+import { type BoardAddition } from '../flashcards/legacy-board.ts';
 
 type NoteIdentity={subjectId:string};
 export type NoteCommand=NoteIdentity&(
  {kind:'add-section';name:string}|
  {kind:'rename-section';id:string;name:string}|
  {kind:'add-note';sectionId:string;title:string;text:string}|
+ {kind:'add-board';sectionId:string;title:string;noteType:'whiteboard'|'maths'}|
+ {kind:'append-board';id:string;expectedCount:number;additions:BoardAddition[]}|
  {kind:'organise-note';id:string;sectionId:string;title:string}|
  {kind:'edit-text';id:string;text:string}|
  {kind:'edit-rich';id:string;html:string;expectedHtml:string}|
@@ -54,13 +58,23 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   const entry={id:crypto.randomUUID(),subjectId:command.subjectId,sectionId:command.sectionId,title:command.title.trim(),type:'document',html:plainNoteHtml(command.text),marginHtml:'',pageStyle:'blank',marginEnabled:false,board:{shapes:[]},blocks:[],ink:[],gridSize:28,createdAt:now,updatedAt:now};
   return {snapshot:{...snapshot,subjectNotes:[...notes,entry]}};
  }
- if(!['organise-note','edit-text','edit-rich','page-layout','edit-margin'].includes(command.kind))return {error:'Unsupported notebook action.'};
+ if(command.kind==='add-board'){
+  if(!label(command.title,120)||!ownSection(command.sectionId)||!['whiteboard','maths'].includes(command.noteType))return {error:'Choose a title, section and board type.'};
+  const entry={id:crypto.randomUUID(),subjectId:command.subjectId,sectionId:command.sectionId,title:command.title.trim(),type:command.noteType,html:'',marginHtml:'',pageStyle:'blank',marginEnabled:false,board:{shapes:[],canvasWidth:2200,canvasHeight:command.noteType==='maths'?1600:1450},blocks:[],ink:[],gridSize:28,canvasVersion:2,createdAt:now,updatedAt:now};
+  return {snapshot:{...snapshot,subjectNotes:[...notes,entry]}};
+ }
+ if(!['append-board','organise-note','edit-text','edit-rich','page-layout','edit-margin'].includes(command.kind))return {error:'Unsupported notebook action.'};
  const old=unique(notes,command.id);
  if(!old||old.subjectId!==command.subjectId)return {error:'Note unavailable or ambiguous.'};
  let patch:Record<string,unknown>;
  if(command.kind==='organise-note'){
   if(!label(command.title,120)||!ownSection(command.sectionId))return {error:'Enter a title and an available section.'};
   patch={title:command.title.trim(),sectionId:command.sectionId};
+ }else if(command.kind==='append-board'){
+  if((old.type!=='maths'&&old.type!=='whiteboard')||legacyCanvasPending(old))return {error:'This drawing requires its original editor before new elements can be added.'};
+  const next=appendNoteDrawing(old.board,command.additions,command.expectedCount);
+  if(!next)return {error:'The drawing changed or an addition is invalid.'};
+  patch={board:next};
  }else if(command.kind==='edit-text'){
   if(old.type!=='document'||plainNoteText(old.html)===null||!validText(command.text))return {error:'This content requires the original rich editor.'};
   patch={html:plainNoteHtml(command.text)};
