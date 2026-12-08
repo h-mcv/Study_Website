@@ -8,7 +8,7 @@ async function bundleFixture(entry) {
   const [bundle] = await build({
     configFile: false,
     logLevel: 'error',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+    define: { 'process.env.NODE_ENV': JSON.stringify('production'), __STUDY_SITE_VARIANT__: JSON.stringify('lc'), __STUDY_DESIGN_PREVIEW__: 'false' },
     build: {
       write: false,
       lib: { entry: fileURLToPath(new URL(entry, import.meta.url)), formats: ['es'] }
