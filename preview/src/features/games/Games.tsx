@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Segmented } from '../../ui/controls';
-import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
+import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, startBlocks, blockColors, canPlaceBlock, placeBlock, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
 import { site } from '../../site';
 
 function TicTacToe(){
@@ -171,10 +171,42 @@ function WhackAMole(){
  </div>;
 }
 
+
+function BlockBlast(){
+ const [state,setState]=useState(()=>startBlocks());
+ const [selected,setSelected]=useState<number|null>(null),[best,setBest]=useState(0);
+ const [message,setMessage]=useState('');
+ function place(i:number){
+  if(selected===null){setMessage('Select a piece first.');return;}
+  if(state.over)return;
+  const next=placeBlock(state,selected,Math.floor(i/8),i%8);
+  if(next===state){setMessage('That piece does not fit here.');return;}
+  setState(next);setSelected(null);setMessage('');
+ }
+ function reset(){setBest(v=>Math.max(v,state.score));setState(startBlocks());setSelected(null);setMessage('');}
+ const piece=selected===null?null:state.pieces[selected];
+ return <div className="sl-stack">
+  <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
+  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(8,minmax(0,1fr))',maxWidth:480}} role="group" aria-label="Block Blast board">
+   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell]}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':'■'}</Button>)}
+  </div>
+  <div className="sl-row" role="group" aria-label="Available pieces">
+   {state.pieces.map((p,i)=>{
+    const rows=Math.max(...p.shape.map(([r])=>r))+1,cols=Math.max(...p.shape.map(([,c])=>c))+1;
+    return <Button key={i} variant={selected===i?'primary':'outline'} disabled={p.used||state.over} aria-pressed={selected===i} aria-label={'Piece '+(i+1)+', '+p.shape.length+' blocks'+(p.used?', used':'')} onClick={()=>{setSelected(selected===i?null:i);setMessage('');}}>
+     <svg viewBox={'0 0 '+cols+' '+rows} width={cols*16} height={rows*16} aria-hidden="true">{p.shape.map(([r,c])=><rect key={r+':'+c} x={c+.05} y={r+.05} width=".9" height=".9" fill={blockColors[p.color]} stroke="currentColor" strokeWidth=".04"/>)}</svg>
+    </Button>;
+   })}
+  </div>
+  <p role="status">{state.over?'No moves left — game over.':message||'Pick a piece and choose the top-left placement cell. Full rows and columns clear.'}</p>
+  <Button variant="outline" onClick={reset}>Restart Block Blast</Button>
+ </div>;
+}
+
 const catalogue=[
  ['solitaire','Solitaire'],['blackjack','Blackjack'],['higherlower','Higher or Lower'],['snake','Snake'],['2048','2048'],['tictactoe','Tic-Tac-Toe'],['simon','Simon Says'],['whackamole','Whack-a-Mole'],['minesweeper','Minesweeper'],['breakout','Breakout'],['flappybird','Flappy Bird'],['blockblast','Block Blast'],['wordle','Wordle'],['crossword','Crossword'],['connections','Connections'],['ultimatettt','Ultimate Tic-Tac-Toe'],['wordassoc','Word Solitaire'],['jellybusters','Jelly Busters'],['crossyroad','Crossy Road'],['openkrillion','OpenKrillion']
 ] as const;
-const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole};
+const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast};
 type GameId=keyof typeof migrated;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
 export function Games(){
