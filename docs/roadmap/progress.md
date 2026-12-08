@@ -186,3 +186,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Verified daily recommendation checkpoint
 
 - Source `d957feb` passed the complete [workflow 48047168630](https://github.com/h-mcv/Study_Website/actions/runs/48047168630), including Node, legacy builds, TypeScript, lint, model checks, preview builds and browser suites. Daily recommendations use the existing planner's free intervals and task estimates with the existing study prioritisation heuristic. No mastery inference or new account writes. Integrated into draft PR #71. Next: read-only projection of existing flashcard schedules and evidence, then guided learning activities with explicit persistence gates.
+
+## Read-only flashcard evidence projection
+
+- EDU-G.21 / EDU-H.24 dependency: added a saved-review overview in the flashcard library. Projects existing dueAt fields and recorded history only for unique questions with intact source references in readable decks; deduplicates question/session pairs, distinguishes missing schedules/history and excludes malformed, deleted, ambiguous and multi-deck references. Includes due-deck filter and explicit refresh. Does not assign mastery or change review schedules, grades, question bank or account storage. Node tests and both-brand backup workspace browser assertions added; CI pending. Curriculum mapping and using these counts in a combined planner recommendation remain open.

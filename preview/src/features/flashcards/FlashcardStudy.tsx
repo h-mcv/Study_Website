@@ -4,6 +4,8 @@ import { readStudyDecks, shuffleStudyCards, type StudyCard, type StudyDeck } fro
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
 import { StudyCardAnswer } from './StudyCardAnswer.tsx';
 import { canStoreStudyCard } from './stored-study-question.ts';
+import { ReviewOverview } from './ReviewOverview';
+import { readReviewSummary } from './review-summary';
 import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
@@ -106,15 +108,20 @@ export function FlashcardStudy({ snapshot, startSavedTest, readRecording }: {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [dueOnly,setDueOnly]=useState(false);
+  const [asOf,setAsOf]=useState(()=>Date.now());
+  const summary=useMemo(()=>readReviewSummary(snapshot,asOf),[snapshot,asOf]);
   if (backup.status === 'invalid') return <p role="status">This backup has an unreadable flashcard library.</p>;
   if (backup.status !== 'ready') return <p>This backup has no flashcard library.</p>;
 
   const query = search.trim().toLowerCase();
-  const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query));
+  const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
+  const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
   const selected = backup.decks.find(deck => deck.id === selectedId);
   return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording}
     {...(startSavedTest ? { startSavedTest } : {})} /> : (
     <>
+      {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
       {backup.decks.length > 0 && <label>Search decks
         <input type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} />

@@ -56,11 +56,11 @@ async function checkStudyWorkspace(page) {
     id: deckId, topic: 'Practical skills', keepOrder: true, cards,
     sections: [{ id: 'methods', name: 'Methods', subs: [{ id: 'recall', name: 'Recall' }] }, { id: 'diagram', name: 'Drawing' }],
     aiQuiz: { questions: [
-      { id: 'prior', type: 'mcq', question: 'Choose the metal', answer: 'Copper', choices: ['Water', 'Copper'], sourceRefs: ref },
+      { id: 'prior', type: 'mcq', question: 'Choose the metal', answer: 'Copper', choices: ['Water', 'Copper'], sourceRefs: ref, dueAt: 1 },
       { id: 'pending', type: 'short', question: 'Name a material', answer: 'Copper or water', sourceRefs: ref }
     ] }
   });
-  backup.flashcardLearning = { savedSessions: [{
+  backup.flashcardLearning = { reviewHistory:[{id:'evidence-1',questionId:'prior',sessionId:'old-session',sourceRefs:ref,at:1,score:.5},{id:'evidence-2',questionId:'prior',sessionId:'old-session',sourceRefs:ref,at:2,score:1}], savedSessions: [{
     id: 'session', scopeLabel: 'Lab review', status: 'paused', scopeDeckIds: [deckId],
     queueIds: ['prior', 'pending'], retryQueueIds: ['prior'], index: 1, pendingAnswer: 'Copper'
   }] };
@@ -75,6 +75,12 @@ async function checkStudyWorkspace(page) {
   ];
   const bytes = Buffer.from(JSON.stringify(backup));
   await page.getByLabel('Open study backup').setInputFiles({ name: 'workspace.json', mimeType: 'application/json', buffer: bytes });
+  const evidence=page.getByRole('region',{name:'Saved review overview'});
+  await evidence.getByText('1 recorded question/session pairs linked to currently readable cards.',{exact:false}).waitFor();
+  await evidence.getByRole('checkbox',{name:'Show only decks with known due questions'}).check();
+  assert.equal(await page.getByRole('button',{name:/Fixture Arithmetic/}).count(),0);
+  await evidence.getByRole('checkbox',{name:'Show only decks with known due questions'}).uncheck();
+  await page.getByRole('button',{name:/Fixture Arithmetic/}).waitFor();
   await page.getByRole('button', { name: 'Practical skills' }).click();
   const section = page.getByLabel('Study section');
   await section.selectOption({ label: 'Methods' });

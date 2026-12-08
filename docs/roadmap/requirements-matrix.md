@@ -214,7 +214,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-F.18 | [AI examination answer correction](master-spec.md#L3866) | 11, 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.19 | [Essay planning and feedback](master-spec.md#L3954) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.20 | [Command-word trainer](master-spec.md#L3975) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-G.21 | [Personalised syllabus tracker](master-spec.md#L3997) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-G.21 | [Personalised syllabus tracker](master-spec.md#L3997) | 09, 12 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Read-only saved flashcard question schedules and deduplicated recorded evidence projection; no inferred mastery. CI pending. Official curriculum mapping and mastery aggregation remain open |
 | EDU-G.22 | [Diagnostic knowledge tests](master-spec.md#L4059) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-G.23 | [Examination readiness assessment](master-spec.md#L4089) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.24 | [Today’s recommended study](master-spec.md#L4112) | 10, 12 | Web, Private where user records are involved | IN_PROGRESS | PARTIALLY_VERIFIED | Read-only daily recommendation from actual planner tasks, estimates, deadlines, free window and optional upcoming exam revision; existing study-plan heuristic, explicit evidence limits and unfinished-work reporting. Verified source d957feb / workflow 48047168630. Due cards, mastery, guided sessions and rescheduling remain open |
