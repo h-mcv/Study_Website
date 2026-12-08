@@ -18,6 +18,8 @@ export type PlannerCommand =
   | { kind: 'save-task'; id?: string; title: string; category: 'homework' | 'project'; subjectId: string;
       due: string; minutes: number; notes: string; online: boolean }
   | { kind: 'complete-task'; id: string; done: boolean }
+  | { kind: 'add-reminder'; eventId:string; date:string; text:string; important:boolean }
+  | { kind: 'dismiss-reminder'; id:string }
   | { kind: 'reschedule-task'; id: string; due: string }
   | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string; periodId?: string; sittingId?: string }
   | { kind: 'save-exam-period'; id?: string; title: string; start: string; end: string };
@@ -72,7 +74,9 @@ function findEventClash(snapshot: LegacyStudySnapshot, eventId: string, sourceDa
   return null;
 }
 
-export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand): Result {
+function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');}
+
+export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday()): Result {
   switch (command.kind) {
     case 'save-event': {
       const { event } = command;
@@ -152,7 +156,34 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       const tasks = rowsOf(snapshot.tasks);
       const old = findUnique(tasks, command.id);
       if (!old || typeof command.done !== 'boolean') return { error: 'This task is unavailable.' };
-      return { snapshot: { ...snapshot, tasks: upsert(tasks, old, { ...old, done: command.done }) } };
+      const updated={...snapshot,tasks:upsert(tasks,old,{...old,done:command.done})};
+      if(!command.done||old.type==='test'||typeof old.subjectId!=='string'||!old.subjectId||typeof old.title!=='string')return {snapshot:updated};
+      if(snapshot.reminders!==undefined&&!Array.isArray(snapshot.reminders))return {error:'Saved reminders need recovery.'};
+      const reminders=rowsOf(snapshot.reminders);
+      if(reminders.some(r=>isRecord(r)&&r.taskId===old.id))return {snapshot:updated};
+      const data=readPlannerData(snapshot),subjectId=old.subjectId;
+      const classEvents=data.events.filter(e=>e.type==='class'&&e.subjectId===subjectId);
+      if(!classEvents.length||!readDate(today))return {snapshot:updated};
+      // Unlike the legacy fallback, do not invent an occurrence when no actual
+      // visible class can be found within the next 120 days.
+      for(let offset=0;offset<=120;offset++){
+        const date=addDays(today,offset);
+        const occurrence=calendarSegments(data,date).find(s=>s.sourceDate===date&&s.event.type==='class'&&s.event.subjectId===subjectId);
+        if(occurrence)return {snapshot:{...updated,reminders:[...reminders,{id:newId(),eventId:occurrence.eventId,targetDate:date,subjectId,text:'Bring in: '+old.title,importance:false,createdDate:today,taskId:old.id,dismissed:false}]}};
+      }
+      return {snapshot:updated};
+    }
+    case 'add-reminder': {
+      if(!readDate(today)||!readDate(command.date)||!validTitle(command.text)||typeof command.important!=='boolean'||snapshot.reminders!==undefined&&!Array.isArray(snapshot.reminders))return {error:'Enter a valid reminder for a scheduled occurrence.'};
+      const occurrence=calendarSegments(readPlannerData(snapshot),command.date).find(s=>s.sourceDate===command.date&&s.eventId===command.eventId);
+      if(!occurrence||['sleep','study'].includes(occurrence.event.type))return {error:'This event occurrence cannot accept a reminder.'};
+      return {snapshot:{...snapshot,reminders:[...rowsOf(snapshot.reminders),{id:newId(),eventId:command.eventId,targetDate:command.date,subjectId:occurrence.event.subjectId,text:command.text.trim(),importance:command.important,createdDate:today,taskId:null,dismissed:false}]}};
+    }
+    case 'dismiss-reminder': {
+      if(!Array.isArray(snapshot.reminders))return {error:'Saved reminders are unavailable.'};
+      const old=findUnique(snapshot.reminders,command.id);
+      if(!old||old.dismissed===true)return {error:'This reminder is unavailable.'};
+      return {snapshot:{...snapshot,reminders:upsert(snapshot.reminders,old,{...old,dismissed:true})}};
     }
     case 'reschedule-task': {
       const tasks = rowsOf(snapshot.tasks);

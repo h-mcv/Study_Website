@@ -70,6 +70,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
   const [day, setDay] = useState('week');
   const [datedWeek, setDatedWeek] = useState(false);
   const [editor, setEditor] = useState<EventEditor | null>(null);
+  const [reminder,setReminder]=useState<{eventId:string;date:string}|null>(null);
   const today = dateKey();
   const days = useMemo(() => {
     if (weekly) return weeklyTimetable(data).map((slots, index) => ({
@@ -121,6 +122,8 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
                   <strong>{slot.title}</strong>
                   <span>{slot.kind}{slot.location && ' · ' + slot.location}</span>
                   {slot.event.notes && <details><summary>Event notes</summary><p>{slot.event.notes}</p></details>}
+                  {!weekly && slot.sourceDate && current.date===slot.sourceDate && (data.reminders??[]).filter(r=>r.eventId===slot.eventId&&r.date===slot.sourceDate&&!r.dismissed).length>0&&<div className="sl-stack" aria-label={'Reminders for '+slot.title}>{(data.reminders??[]).filter(r=>r.eventId===slot.eventId&&r.date===slot.sourceDate&&!r.dismissed).map(r=><div key={r.id} className="study-actions"><span>{r.important?'Important · ':''}{r.text}</span>{save&&<NativeButton type="button" aria-label={'Dismiss '+r.text} onClick={()=>void save({kind:'dismiss-reminder',id:r.id})}>Dismiss</NativeButton>}</div>)}</div>}
+                  {save && !editor && !weekly && !slot.skipped && slot.sourceDate===current.date && !['sleep','study'].includes(slot.event.type) && (reminder?.eventId===slot.eventId&&reminder.date===slot.sourceDate?<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget);if(await save({kind:'add-reminder',eventId:slot.eventId,date:slot.sourceDate,text:String(fields.get('text')??''),important:fields.has('important')}))setReminder(null);}}><label>Reminder text<NativeInput name="text" maxLength={160} required/></label><label className="planner-check"><NativeInput name="important" type="checkbox"/> Important reminder</label><div className="study-actions"><NativeButton type="submit">Save reminder</NativeButton><NativeButton type="button" onClick={()=>setReminder(null)}>Cancel reminder</NativeButton></div></form>:<NativeButton type="button" aria-label={'Add reminder for '+slot.title} onClick={()=>setReminder({eventId:slot.eventId,date:slot.sourceDate})}>Add reminder</NativeButton>)}
                   {save && !editor && <div className="study-actions">
                     {!slot.event.examPeriodId && <NativeButton type="button" aria-label={'Edit ' + slot.title}
                       onClick={() => setEditor({ segment: slot, date: slot.sourceDate || date, weekly })}>Edit</NativeButton>}

@@ -181,3 +181,23 @@ test('unverified exam-period commands never invoke the account writer',async()=>
  assert.equal((await repository.commit('r1',{kind:'save-exam',periodId:'p',title:'Mocks',subjectId:'m',date:'2027-01-05',start:'09:00',end:'10:00',notes:''})).status,'rejected');
  assert.equal(writes,0);
 });
+
+test('task completion creates one real class reminder, manual reminders are occurrence-scoped and dismissal preserves records',()=>{
+ const today='2027-01-04';
+ const base={settings:{},subjects:[{id:'m',name:'Maths'}],events:[scheduleEvent('c','Maths class','09:00','10:00',{type:'class',subjectId:'m',skipDates:[today]}),scheduleEvent('sleep','Sleep','23:00','07:00',{type:'sleep'})],tasks:[{id:'t',type:'homework',title:'Algebra',subjectId:'m',done:false}],reminders:[{id:'keep',text:'Keep',future:true}]};
+ const complete=applyPlannerCommand(base,{kind:'complete-task',id:'t',done:true},today).snapshot;
+ assert.equal(complete.tasks[0].done,true);
+ const r=complete.reminders[1];assert.equal(r.text,'Bring in: Algebra');assert.equal(r.eventId,'c');assert.equal(r.targetDate,'2027-01-05');assert.equal(r.taskId,'t');
+ assert.deepEqual(complete.reminders[0],base.reminders[0]);assert.equal(base.tasks[0].done,false);
+ const reopen=applyPlannerCommand(complete,{kind:'complete-task',id:'t',done:false},today).snapshot;
+ assert.equal(applyPlannerCommand(reopen,{kind:'complete-task',id:'t',done:true},today).snapshot.reminders.length,2);
+ const manual=applyPlannerCommand(complete,{kind:'add-reminder',eventId:'c',date:'2027-01-05',text:'Bring calculator',important:true},today).snapshot;
+ const item=manual.reminders[2];assert.equal(item.importance,true);assert.equal(item.taskId,null);
+ assert.equal(readPlannerData(manual).reminders.find(x=>x.id===item.id).important,true);
+ const dismissed=applyPlannerCommand(manual,{kind:'dismiss-reminder',id:item.id},today).snapshot;
+ assert.equal(dismissed.reminders[2].dismissed,true);assert.equal(dismissed.reminders[2].text,'Bring calculator');
+ assert.ok('error' in applyPlannerCommand(base,{kind:'add-reminder',eventId:'c',date:today,text:'Invalid',important:false},today));
+ assert.ok('error' in applyPlannerCommand(base,{kind:'add-reminder',eventId:'sleep',date:today,text:'Invalid',important:false},today));
+ assert.ok('error' in applyPlannerCommand({...base,reminders:{}},{kind:'complete-task',id:'t',done:true},today));
+ assert.ok('error' in applyPlannerCommand({...manual,reminders:[item,item]},{kind:'dismiss-reminder',id:item.id},today));
+});

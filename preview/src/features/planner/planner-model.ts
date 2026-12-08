@@ -17,7 +17,9 @@ export type PlannerTask = {
 export type Holiday = { id: string; name: string; start: string; end: string; kind: 'holiday' | 'dayoff' };
 export type Sitting = { id: string; subjectId?: string; editable?: boolean; subject: string; date: string; start: number | null; end: number | null; notes: string };
 export type ExamPeriod = { id: string; name: string; start: string | null; end: string | null; sittings: Sitting[] };
+export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
+  reminders?: PlannerReminder[];
   events: PlannerEvent[]; tasks: PlannerTask[]; holidays: Holiday[]; exams: ExamPeriod[];
   subjects: { id: string; name: string }[]; term: { start: string; end: string } | null;
 };
