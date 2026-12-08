@@ -50,3 +50,21 @@ test('rich document and margin edits preserve metadata and reject unsupported or
  assert.equal(margin.subjectNotes[0].html,command.html);
  assert.deepEqual(snapshot.subjectNotes[0],{...base.subjectNotes[0],marginHtml:'<p>Margin</p>'});
 });
+
+test('native maths and whiteboard pages retain the original coordinate system and only append approved shapes',()=>{
+ const made=applyNoteCommand(base,{kind:'add-board',subjectId:'m',sectionId:'s',title:'Maths notes',noteType:'maths'},900).snapshot;
+ const board=made.subjectNotes.at(-1);
+ assert.equal(board.type,'maths');assert.equal(board.canvasVersion,2);
+ assert.deepEqual(board.board,{shapes:[],canvasWidth:2200,canvasHeight:1600});
+ const line={id:'line1',t:'line',x1:100,y1:200,x2:2000,y2:1400,color:'#2356a8',sw:4};
+ const command={kind:'append-board',subjectId:'m',id:board.id,expectedCount:0,additions:[line]};
+ const added=applyNoteCommand(made,command,901).snapshot;
+ assert.deepEqual(added.subjectNotes.at(-1).board,{...board.board,shapes:[line]});
+ assert.deepEqual(added.subjectNotes[0],base.subjectNotes[0]);
+ assert.ok(applyNoteCommand(added,command,902).error);
+ assert.ok(applyNoteCommand(added,{...command,expectedCount:1},903).error);
+ assert.ok(applyNoteCommand(made,{...command,additions:[{...line,color:'url(x)'}]},904).error);
+ assert.ok(applyNoteCommand(made,{...command,additions:[{id:'image1',t:'image',src:'https://example.com/image.jpg',x:10,y:10,w:20,h:20}]},905).error);
+ assert.ok(applyNoteCommand({...made,subjectNotes:[...made.subjectNotes.slice(0,-1),{...board,ink:[{points:[[10,10],[20,20]]}]}]},command,906).error);
+ assert.deepEqual(made.subjectNotes.at(-1).board.shapes,[]);
+});
