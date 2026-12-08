@@ -194,6 +194,13 @@ async function checkLocalPlanner(page, origin) {
   await panel.getByLabel('Task name').fill('Algebra worksheet');
   await panel.getByLabel('Due date').fill('2027-01-04');
   await panel.getByRole('button', { name: 'Save task' }).click();
+  await nav.getByRole('button',{name:'Recommended study',exact:true}).click();
+  await panel.getByLabel('Session time including breaks (minutes)',{exact:true}).fill('20');
+  await panel.getByRole('button',{name:'Recommend study session',exact:true}).click();
+  const recommendation=panel.getByRole('region',{name:'Recommended session'});
+  await recommendation.getByText('Algebra worksheet',{exact:true}).waitFor();
+  await recommendation.getByText('20 study minutes · 0 break minutes · 0 unused minutes',{exact:true}).waitFor();
+  await recommendation.getByRole('button',{name:'Review tasks',exact:true}).click();
   await panel.getByLabel('Time available today (minutes)').fill('15');
   await panel.getByRole('button', { name: 'Build study plan' }).click();
   await panel.getByRole('button', { name: 'Schedule at 08:00' }).click();

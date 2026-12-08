@@ -178,3 +178,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Verified virtual laboratory checkpoint
 
 - Source `99a2dbc4` passed the complete [workflow 47943754108](https://github.com/h-mcv/Study_Website/actions/runs/47943754108), including Node, TypeScript, lint, model checks, all builds and both-brand browser checks. Integrated its source tree into PR #71, preserving prior simulator verification records. Hooke and pendulum experiments are now verified in the React preview. Simulated readings are explicitly distinguished from real lab measurements. Remaining experiments, curriculum and evidence links stay open.
+
+## Daily study recommendation preview
+
+- EDU-H.24: integrated the existing deterministic `planStudy` prioritisation model with the planner's actual open tasks, time estimates, due dates, optional upcoming personal exams and one available Dublin-time window. Includes adjustable session/break budget, explicit priority, reasons, unfinished work and missing-estimate reporting. No inferred mastery, due-card claims, automatic scheduling or account writes. Uses existing task and focus views for next actions. Added Node and local planner browser checks; CI pending. Evidence adapters, guided sessions, cross-window scheduling and rescheduling remain open.

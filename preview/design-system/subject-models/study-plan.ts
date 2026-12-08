@@ -22,7 +22,7 @@ export function planStudy(input:StudyPlanInput){
    const score=3*c.priority+3*urgency+2*c.evidenceNeed+(c.essential?4:0)-(c.subject===lastSubject?0.75:0)-(allocated.get(c.id)??0)/maxBlockMinutes*.3;
    return {c,score,urgency};
   }).sort((a,b)=>b.score-a.score||(a.c.id<b.c.id?-1:a.c.id>b.c.id?1:0));
-  const {c,urgency}=options[0];
+  const {c,urgency}=options[0]!;
   const length=Math.min(budget,maxBlockMinutes,c.left);
   const reasons=[];
   if(c.essential)reasons.push("Essential activity");

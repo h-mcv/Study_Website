@@ -3,7 +3,7 @@ import { nextPersonalExam } from './exam-countdown';
 import { calendarSegments, holidayOn } from './planner-calendar.ts';
 import { dayLabel, timeLabel, type PlannerData } from './planner-model.ts';
 
-type Destination = 'Calendar' | 'Tasks and study plan' | 'Exams';
+type Destination = 'Recommended study' | 'Calendar' | 'Tasks and study plan' | 'Exams';
 
 export function PlannerOverview({ data, open }: { data: PlannerData; open: (view: Destination) => void }) {
   const today = dateKey();
@@ -19,6 +19,7 @@ export function PlannerOverview({ data, open }: { data: PlannerData; open: (view
   return (
     <section>
       <h3>Study overview</h3>
+      <button type="button" onClick={()=>open('Recommended study')}>What should I study today?</button>
       <p>{dayLabel(today, 'full')}</p>
       <div className="timetable-days">
         <section aria-label="Today's agenda">

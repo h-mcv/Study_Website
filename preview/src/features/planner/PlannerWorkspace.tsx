@@ -5,11 +5,12 @@ import { PlannerCalendar } from './PlannerCalendar.tsx';
 import { PlannerTasks } from './PlannerTasks.tsx';
 import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
 import { PrintableTimetable } from './PrintableTimetable';
+import { DailyStudy } from './DailyStudy';
 import { FocusTimer } from './FocusTimer';
 import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
-const views = ['Overview', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
+const views = ['Overview', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
 const noSubscription = () => () => {};
 const localSource = () => null;
 
@@ -94,6 +95,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
       {conflict && <button type="button" onClick={reload}>Reload planner</button>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} />}
+        {view === 'Recommended study' && <DailyStudy data={data} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
