@@ -1,4 +1,5 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { readLearnedTenses, tenseCatalogue } from './learned-tenses.ts';
 import { readDate } from '../planner/planner-model.ts';
 
 type Identity={subjectId:string;id?:string};
@@ -6,7 +7,7 @@ export type WordbankCommand=Identity&(
  {kind:'vocab';phrase:string;english:string}|
  {kind:'verb';infinitive:string;english:string}|
  {kind:'synonyms';word:string;synonyms:string[]}
-)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'};
+)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'}|{kind:'learned-tense';subjectId:string;tenseId:string;learned:boolean};
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const fields={vocab:'wordbankVocab',verb:'wordbankVerbs',synonyms:'wordbankSynonyms'} as const;
 const valid=(value:unknown,max=500):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
@@ -19,6 +20,14 @@ export function applyWordbankCommand(snapshot:LegacyStudySnapshot,command:Wordba
  const subjects=snapshot.subjects.filter(s=>isRecord(s)&&s.id===command.subjectId);
  const subject=subjects.length===1&&isRecord(subjects[0])?subjects[0]:null;
  if(!subject||subject.active===false||subject.category!=='language'||subject.taxonomyId==='english')return {error:'Choose an available language subject.'};
+ if(command.kind==='learned-tense'){
+  if(typeof command.learned!=='boolean'||!tenseCatalogue(subject.taxonomyId).some(t=>t.id===command.tenseId))return {error:'Choose a valid tense for this language.'};
+  const learned=readLearnedTenses(snapshot.wordbankLearnedTenses,command.subjectId);
+  if(!learned)return {error:'Saved tense preferences need recovery.'};
+  const next=command.learned?[...new Set([...learned,command.tenseId])]:learned.filter(id=>id!==command.tenseId);
+  const old=isRecord(snapshot.wordbankLearnedTenses)?snapshot.wordbankLearnedTenses:{};
+  return {snapshot:{...snapshot,wordbankLearnedTenses:{...old,[command.subjectId]:next}}};
+ }
  const kind=command.kind==='delete'?command.entryKind:command.kind;
  if(!Object.hasOwn(fields,kind))return {error:'Unsupported wordbank action.'};
  const field=fields[kind],stored=snapshot[field];

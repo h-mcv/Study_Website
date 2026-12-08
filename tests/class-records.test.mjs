@@ -13,3 +13,13 @@ test('existing catalogue retains IDs, source hashes and aliases',()=>{
  assert.equal(findCourseSpec('Unrelated') ,null);
  assert.match(courseSpecUrl(findCourseSpec('Maths')),/LC%20Specs\//);
 });
+
+test('class records project the original language tense options and preserve unknown selections',()=>{
+ const snapshot={settings:{},subjects:[{id:'i',name:'Irish',category:'language',taxonomyId:'irish'},{id:'s',name:'Spanish',category:'language',taxonomyId:'spanish'}],wordbankLearnedTenses:{i:['habitual-past','old-id'],s:['future']}};
+ const [irish,spanish]=readClassRecords(snapshot);
+ assert.deepEqual(irish.learnedTenses,['habitual-past','old-id']);
+ assert.ok(irish.tenseOptions.some(t=>t.id==='habitual-past'));
+ assert.ok(!irish.tenseOptions.some(t=>t.id==='preterite'));
+ assert.ok(spanish.tenseOptions.some(t=>t.id==='preterite'));
+ assert.equal(readClassRecords({...snapshot,wordbankLearnedTenses:{i:[null]}})[0].learnedTenses,null);
+});

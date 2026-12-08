@@ -909,6 +909,13 @@ async function checkScopedRecordDeletion(browser){
     await classes.getByRole('button',{name:'Delete hola',exact:true}).waitFor({state:'detached'});
     assert.deepEqual((await read()).wordbankVocab,[initial.wordbankVocab[1]]);
     await classes.getByRole('tab',{name:'Verbs'}).click();
+    await classes.getByText('Tenses learnt (0)',{exact:true}).click();
+    await classes.getByRole('checkbox',{name:'Present',exact:true}).check();
+    await classes.getByText('Tense preference saved.',{exact:true}).waitFor();
+    assert.deepEqual((await read()).wordbankLearnedTenses,{spanish:['present']});
+    assert.deepEqual((await read()).wordbankVerbs,initial.wordbankVerbs);
+    await classes.getByRole('checkbox',{name:'Present',exact:true}).uncheck();
+    assert.deepEqual((await read()).wordbankLearnedTenses,{spanish:[]});
     await confirm(classes.getByRole('button',{name:'Delete ser',exact:true}),true);
     await classes.getByRole('button',{name:'Delete ser',exact:true}).waitFor({state:'detached'});
     assert.deepEqual((await read()).wordbankVerbs,[]);

@@ -36,3 +36,17 @@ test('confirmed wordbank deletions affect only the exact category and subject en
   assert.equal(snapshot[field].length,1);
  }
 });
+
+test('learned tense edits preserve unknown IDs, other subjects and saved conjugations',()=>{
+ const original={...snapshot,wordbankLearnedTenses:{s:['present','custom-tense'],other:['future']}};
+ const add=applyWordbankCommand(original,{kind:'learned-tense',subjectId:'s',tenseId:'future',learned:true},today);
+ assert.deepEqual(add.snapshot,{...original,wordbankLearnedTenses:{s:['present','custom-tense','future'],other:['future']}});
+ const remove=applyWordbankCommand(add.snapshot,{kind:'learned-tense',subjectId:'s',tenseId:'present',learned:false},today);
+ assert.deepEqual(remove.snapshot.wordbankLearnedTenses.s,['custom-tense','future']);
+ assert.deepEqual(remove.snapshot.wordbankVerbs,original.wordbankVerbs);
+ assert.ok('error' in applyWordbankCommand(original,{kind:'learned-tense',subjectId:'s',tenseId:'habitual-past',learned:true},today));
+ assert.ok('error' in applyWordbankCommand({...original,wordbankLearnedTenses:{s:'invalid'}},{kind:'learned-tense',subjectId:'s',tenseId:'future',learned:true},today));
+ const irish={...original,subjects:[{id:'s',name:'Irish',category:'language',taxonomyId:'irish'}]};
+ assert.ok('snapshot' in applyWordbankCommand(irish,{kind:'learned-tense',subjectId:'s',tenseId:'habitual-past',learned:true},today));
+ assert.ok('error' in applyWordbankCommand(irish,{kind:'learned-tense',subjectId:'s',tenseId:'preterite',learned:true},today));
+});

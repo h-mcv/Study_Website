@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Button, TextInput, TextArea, Tabs, SelectField } from '../../ui/controls';
+import { Button, TextInput, TextArea, Tabs, SelectField, Checkbox } from '../../ui/controls';
 import { type ClassRecord } from './class-records';
 import { parseSynonyms, type WordbankCommand } from './wordbank-commands';
 
 export type WordbankSave=(command:WordbankCommand)=>Promise<boolean>;
-type Kind=Exclude<WordbankCommand['kind'],'delete'>;
+type Kind=Exclude<WordbankCommand['kind'],'delete'|'learned-tense'>;
 type Entry={id:string;front:string;back:string};
 const normalize=(value:string)=>value.normalize('NFC').trim().toLocaleLowerCase().replace(/\s+/g,' ');
 
@@ -46,10 +46,17 @@ export function Wordbank({subject,save}:{subject:ClassRecord;save?:WordbankSave}
   try{if(await save({kind:'delete',entryKind:kind,subjectId:subject.id,id:entry.id}))setMessage('Entry deleted from the staging account.');else setMessage('Deletion not confirmed. Review the account status before retrying.');}
   catch{setMessage('The change could not be saved.');}finally{setBusy(false);}
  }
+ async function changeTense(tenseId:string,learned:boolean){
+  if(!save||busy)return;
+  setBusy(true);setMessage('');
+  try{if(await save({kind:'learned-tense',subjectId:subject.id,tenseId,learned}))setMessage('Tense preference saved.');else setMessage('Change not confirmed. Review the account status.');}
+  catch{setMessage('The change could not be saved.');}finally{setBusy(false);}
+ }
  return <div className="sl-stack">
   <Tabs label="Wordbank categories" options={[{id:'vocab',label:'Vocabulary'},{id:'verb',label:'Verbs'},{id:'synonyms',label:'Synonyms'}]} value={kind} onChange={v=>{if(!busy&&(v==='vocab'||v==='verb'||v==='synonyms')){setKind(v);setEditing(null);setPractice(false);setMessage('');}}}>
-   {save&&subject.language&&<p className="sl-help">Manual additions, edits and confirmed deletions use the guarded staging writer. AI lookup, photo import and learned-tense editing remain in the original site.</p>}
+   {save&&subject.language&&<p className="sl-help">Manual additions, edits and confirmed deletions use the guarded staging writer. Learned-tense preferences are also supported. AI lookup and photo import remain in the original site.</p>}
    {message&&<p role="status">{message}</p>}
+   {kind==='verb'&&subject.language&&<details className="sl-card sl-disclosure"><summary>Tenses learnt ({subject.learnedTenses?.length??'unavailable'})</summary>{subject.learnedTenses===null?<p role="status">Saved tense preferences are unreadable. Recover them before editing.</p>:<div className="sl-stack"><p className="sl-help">Choose the tenses you have studied. Existing verb conjugations are preserved; changing a preference does not generate forms or assign mastery.</p>{['Present','Past','Future','Other'].map(group=>{const options=subject.tenseOptions.filter(t=>t.group===group);return options.length>0&&<fieldset className="sl-fieldset sl-stack" key={group}><legend>{group}</legend>{options.map(t=><Checkbox key={t.id} label={t.label} checked={subject.learnedTenses?.includes(t.id)??false} disabled={!save||busy} onChange={v=>void changeTense(t.id,v)}/>)}</fieldset>;})}{subject.learnedTenses.some(id=>!subject.tenseOptions.some(t=>t.id===id))&&<p className="sl-help">Additional saved tense IDs are retained without editing them here.</p>}</div>}</details>}
    {!practice&&<><TextInput label="Search wordbank" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
    <SelectField label="Sort wordbank" options={[{id:'front',label:'Term'},{id:'back',label:'Meaning'}]} value={sort} onChange={setSort}/></>}
    <div className="sl-row">
