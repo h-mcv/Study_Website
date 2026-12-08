@@ -33,3 +33,20 @@ test('empty data and opt-out do not generate fake learning activities',()=>{
  assert.equal(revision.blocks[0].source,'exam');
  assert.equal(recommendDailyStudy({...data,exams:[]},{...options,minutes:5}).essentialMinutesUnscheduled,45);
 });
+
+test('only same-source supplied review evidence generates optional revision blocks',()=>{
+ const review={status:'ready',asOf:1,ignoredQuestions:0,ignoredHistory:0,historyStatus:'missing',decks:[
+ {deckId:'due',topic:'Algebra',subject:'Maths',cards:3,due:3,scheduledLater:1,noSavedDate:2,linkedCards:3,dueCards:2,recordedPairs:0,reviewedCards:0,lastReview:null},
+ {deckId:'unknown',topic:'Unknown',subject:'Maths',cards:4,due:0,scheduledLater:0,noSavedDate:4,linkedCards:4,dueCards:0,recordedPairs:0,reviewedCards:0,lastReview:null}
+ ]};
+ const planner={...data,tasks:[],exams:[]};
+ const selection={...options,includeDueReview:true,includeExamRevision:false};
+ assert.equal(recommendDailyStudy(planner,selection).blocks.length,0);
+ const result=recommendDailyStudy(planner,selection,review);
+ assert.equal(result.studyMinutes,6);
+ assert.equal(result.blocks[0].title,'Review Algebra');
+ assert.equal(result.blocks[0].source,'review');
+ assert.match(result.blocks[0].reasons.join(' '),/3 known due questions/);
+ assert.equal(recommendDailyStudy(planner,{...selection,includeDueReview:false},review).blocks.length,0);
+ assert.equal(recommendDailyStudy(planner,selection,{status:'unavailable'}).blocks.length,0);
+});

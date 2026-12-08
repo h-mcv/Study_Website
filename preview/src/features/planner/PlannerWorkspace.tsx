@@ -49,7 +49,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
     try {
       const result = await repository.commit(read.revision, command);
       if (result.status === 'saved') {
-        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision } });
+        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision, ...(result.review ? {review:result.review} : {}) } });
         setFeedback(repository.account ? 'Saved to your staging account.' : 'Saved on this device.');
         return true;
       }
@@ -95,7 +95,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
       {conflict && <button type="button" onClick={reload}>Reload planner</button>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} />}
-        {view === 'Recommended study' && <DailyStudy data={data} open={setView} />}
+        {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}

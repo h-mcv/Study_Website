@@ -194,3 +194,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Verified flashcard evidence checkpoint
 
 - Source `7c46de8` passed the complete [workflow 48047755453](https://github.com/h-mcv/Study_Website/actions/runs/48047755453), including Node, all builds, TypeScript, lint, model checks and both browser jobs. Integrated into draft PR #71. Read-only schedule counts and question/session evidence exclude invalid links and repeated pairs; no grading, mastery inference or new account writes. Next: same-source planner recommendation integration.
+
+## Same-source due-review recommendations
+
+- EDU-H.24 / EDU-G.21 dependency: planner read projections may include the read-only review summary of the exact opened backup or verified account snapshot. Local planner copies deliberately exclude flashcards. Daily recommendations can suggest bounded optional review time from known due questions, with explicit estimated time, opt-out and no inferred mastery. No new write operations, data formats, provider calls or cross-source merging. Added projection, isolation and browser checks; CI pending. Guided review sequencing, actual question launch, live due scheduling and mastery remain open.

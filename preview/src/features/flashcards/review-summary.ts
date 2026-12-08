@@ -9,7 +9,7 @@ type ReadyReviewSummary={
  status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
  historyStatus:'ready'|'missing'|'unavailable'
 };
-type ReviewSummary=ReadyReviewSummary|{status:'missing'|'unavailable'};
+export type ReviewSummary=ReadyReviewSummary|{status:'missing'|'unavailable'};
 type QuestionLink={deckId:string;cards:string[]};
 const id=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0;
 const timestamp=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;

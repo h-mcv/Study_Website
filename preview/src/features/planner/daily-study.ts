@@ -1,18 +1,19 @@
+import type { ReviewSummary } from '../flashcards/review-summary.ts';
 import { daysTo } from '../../../../study-prep/model.js';
 import { planStudy, type StudyCandidate } from '../../../design-system/subject-models/study-plan.ts';
 import { freeIntervals } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';
 import { readDate, type PlannerData } from './planner-model.ts';
 
-type Candidate = StudyCandidate & { title:string; actualMinutes:number; source:'task'|'exam'; date:string|null };
-export type DailyStudyOptions={date:string;nowMinute:number;start:number;end:number;minutes:number;blockMinutes:number;breakMinutes:number;prioritySubject:string;includeExamRevision:boolean};
+type Candidate = StudyCandidate & { title:string; actualMinutes:number; source:'task'|'exam'|'review'; date:string|null; dueCount?:number };
+export type DailyStudyOptions={date:string;nowMinute:number;start:number;end:number;minutes:number;blockMinutes:number;breakMinutes:number;prioritySubject:string;includeExamRevision:boolean;includeDueReview?:boolean};
 function integer(n:number,min:number,max:number){return Number.isSafeInteger(n)&&n>=min&&n<=max;}
 export function dailyStudyWindows(data:PlannerData,date:string,nowMinute:number){
  if(!readDate(date)||!integer(nowMinute,0,1440))throw Error('Choose a valid date and time.');
  if(holidayOn(data,date)?.kind==='holiday')return [];
  return freeIntervals(data,date).map(([start,end])=>({start:Math.max(nowMinute,start),end})).filter(w=>w.end-w.start>=5);
 }
-export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions){
+export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,review?:ReviewSummary){
  const {date,nowMinute,start,end,minutes,blockMinutes,breakMinutes,prioritySubject,includeExamRevision}=options;
  if(!integer(start,0,1439)||!integer(end,1,1440)||end<=start||!integer(minutes,5,480)||!integer(blockMinutes,5,90)||!integer(breakMinutes,0,30))throw Error('Choose a valid study window, duration and breaks.');
  if(!dailyStudyWindows(data,date,nowMinute).some(window=>start>=window.start&&end<=window.end))throw Error('The selected window is no longer available.');
@@ -42,6 +43,16 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions){
    candidates.push({id:'exam:'+JSON.stringify([period.id,sitting.id]),title:'Revise for '+sitting.subject+' · '+period.name,subject:sitting.subject||'Exam revision',kind:'exam-practice',minutes:25,actualMinutes:25,source:'exam',date:sitting.date,priority:priority(sitting.subjectId??''),essential:false,daysUntilDeadline:daysTo(sitting.date,date),evidenceNeed:0});
   }
  }
+ if(options.includeDueReview&&review?.status==='ready'){
+  for(const deck of review.decks.filter(d=>d.due>0)){
+   const subjectIds=data.subjects.filter(s=>s.name===deck.subject);
+   const subjectId=subjectIds.length===1?subjectIds[0]!.id:'';
+   const allowance=Math.min(25,Math.max(5,deck.due*2));
+   candidates.push({id:'review:'+deck.deckId,title:'Review '+deck.topic,subject:deck.subject||'Flashcards',kind:'recall',
+    minutes:allowance,actualMinutes:allowance,source:'review',date:null,dueCount:deck.due,
+    priority:Math.max(.7,priority(subjectId)),essential:false,daysUntilDeadline:null,evidenceNeed:0});
+  }
+ }
  if(candidates.length>1000)throw Error('Too many activities for this preview. Review the open tasks first.');
  const limit=Math.min(minutes,end-start);
  const ranked=planStudy({minutes:limit,candidates,maxBlockMinutes:blockMinutes});
@@ -54,7 +65,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions){
   if(!candidate)continue;
   const length=Math.min(item.minutes,start+limit-cursor);
   if(length<=0)break;
-  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':'Upcoming personal exam; suggested 25-minute revision allowance'];
+  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' known due questions in the saved schedule; suggested '+candidate.actualMinutes+'-minute review block':'Upcoming personal exam; suggested 25-minute revision allowance'];
   blocks.push({id:item.activityId,title:candidate.title,subject:item.subject,source:candidate.source,start:cursor,end:cursor+length,minutes:length,reasons});
   allocated.set(item.activityId,(allocated.get(item.activityId)??0)+length);
   cursor+=length+breakMinutes;

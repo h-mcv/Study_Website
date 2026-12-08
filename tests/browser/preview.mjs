@@ -129,6 +129,13 @@ async function checkStudyWorkspace(page) {
   await sections.getByRole('button', { name: 'Planner', exact: true }).click();
   const views = page.getByRole('navigation', { name: 'Planner views' });
   assert.equal(await page.getByRole('button', { name: 'Add event' }).count(), 0);
+  await page.clock.setFixedTime(new Date('2027-01-04T08:00:00Z'));
+  await views.getByRole('button',{name:'Recommended study',exact:true}).click();
+  const daily=page.getByRole('region',{name:'Daily study recommendations'});
+  await daily.getByText('1 known due questions as of the loaded snapshot.',{exact:false}).waitFor();
+  await daily.getByRole('checkbox',{name:'Include optional due flashcard revision'}).uncheck();
+  await daily.getByRole('checkbox',{name:'Include optional due flashcard revision'}).check();
+
   await views.getByRole('button', { name: 'Timetable', exact: true }).click();
   await page.getByLabel('Timetable day').selectOption({ label: 'Monday' });
   const monday = page.getByRole('region', { name: 'Monday', exact: true });

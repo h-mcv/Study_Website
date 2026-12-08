@@ -34,3 +34,17 @@ test('malformed, deleted and duplicate questions cannot create due claims',()=>{
  assert.equal(readReviewSummary({settings:{}},now).status,'missing');
  assert.throws(()=>readReviewSummary(snapshot,NaN));
 });
+
+test('backup planner projects review evidence without copying private flashcards into local storage',async()=>{
+ const {createSnapshotPlannerRepository,createLocalPlannerRepository}=await import('../preview/src/features/planner/planner-repository.ts');
+ const snapshot={settings:{},subjects:[],flashcardDecks:[deck]};
+ const backup=await createSnapshotPlannerRepository(snapshot).load();
+ assert.equal(backup.review.status,'ready');
+ assert.ok(backup.review.decks[0].due>=1);
+ let stored;
+ const local=createLocalPlannerRepository({read:async()=>stored,compareAndSwap:async(expected,next)=>{assert.equal(expected,null);stored=next;return 'saved';}});
+ const copied=await local.initializeFromBackup(snapshot);
+ assert.equal(copied.status,'saved');
+ assert.equal(Object.hasOwn(stored.snapshot,'flashcardDecks'),false);
+ assert.equal((await local.load()).review,undefined);
+});
