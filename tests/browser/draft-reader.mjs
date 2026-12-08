@@ -666,6 +666,52 @@ async function checkSharedCopies(browser) {
   }
 }
 
+async function checkMathsHelper(browser) {
+  const page=await openFixture(browser,'./fixtures/maths-helper.tsx',true);
+  try {
+    const tutor=page.getByRole('region',{name:'Maths Helper workspace'});
+    const calls=[];
+    let releaseSlow;
+    const slow=new Promise(resolve=>{releaseSlow=resolve;});
+    const answer={summary:'Subtract two.',steps:[{title:'Isolate x',math:'x=3',explanation:'Subtract 2.',why:'Equality is preserved.',rule:'Subtraction',check:'3+2=5'}],finalAnswer:'x=3',note:''};
+    await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
+      const body=route.request().postDataJSON();
+      const input=JSON.parse(body.contents[0].parts[0].text);
+      calls.push(input);
+      if(input.question==='Wait for sign out')await slow;
+      const response=input.question==='Invalid answer'?{wrong:'format'}:answer;
+      await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+    });
+    const composer=tutor.getByLabel('Maths question');
+    await composer.fill('Find x if x+2=5');
+    await tutor.getByRole('button',{name:'Send question'}).click();
+    await tutor.getByText('Why: Equality is preserved.',{exact:true}).waitFor();
+    assert.equal(calls.length,1);
+    assert.deepEqual(calls[0].recent,[]);
+    await tutor.getByRole('button',{name:'Solve',exact:true}).click();
+    await composer.fill('Check again');
+    await tutor.getByRole('button',{name:'Send question'}).click();
+    const solved=tutor.getByRole('article').last();
+    await solved.getByRole('heading',{name:'Maths Helper · Solve'}).waitFor();
+    assert.equal(await solved.locator('ol').count(),0);
+    assert.equal(await solved.getByText('Final answer',{exact:true}).count(),1);
+    assert.equal(calls[1].recent[0].question,'Find x if x+2=5');
+    await composer.fill('Invalid answer');
+    await tutor.getByRole('button',{name:'Send question'}).click();
+    await tutor.getByRole('alert').getByText('The AI did not return valid structured mathematics. Try asking again.').waitFor();
+    assert.equal(await composer.inputValue(),'Invalid answer');
+    await composer.fill('Wait for sign out');
+    await tutor.getByRole('button',{name:'Send question'}).click();
+    await tutor.getByRole('button',{name:'Cancel request'}).waitFor();
+    await page.evaluate(async()=>{(await import('/fixture.js')).signOut();});
+    releaseSlow();
+    await tutor.getByText(/AI requests require a verified staging account/).waitFor();
+    assert.equal(await tutor.getByRole('article').count(),0);
+    assert.equal(await tutor.getByRole('button',{name:'Send question'}).isDisabled(),true);
+    assert.equal(await page.evaluate(()=>localStorage.length),0);
+  } finally {await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -758,6 +804,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountHistory(browser);
   console.log('Verified metadata-only account history listing, selected download and sign-out isolation in Chromium.');
+  await checkMathsHelper(browser);
+  console.log('Verified Maths Helper structured responses, modes, follow-up context and sign-out isolation in Chromium.');
   await checkSharedCopies(browser);
   console.log('Verified owner-scoped shared copies, recovery comparison and independent source failures in Chromium.');
 } finally {
