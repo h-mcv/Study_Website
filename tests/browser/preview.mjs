@@ -1055,6 +1055,15 @@ async function checkVariant(variant, site) {
       await games.getByRole('button',{name:'Start Whack-a-Mole'}).click();
       await holes.getByRole('button',{name:/, mole$/}).waitFor();
       await games.getByRole('button',{name:'← All games'}).click();
+      await games.getByRole('button',{name:'Block Blast',exact:true}).click();
+      const blocks=games.getByRole('group',{name:'Block Blast board'});
+      assert.equal(await blocks.getByRole('button').count(),64);
+      await games.getByRole('group',{name:'Available pieces'}).getByRole('button',{name:/^Piece 1,/}).click();
+      await blocks.getByRole('button',{name:'Row 1, column 1, empty, fits selected piece',exact:true}).click();
+      await games.getByRole('group',{name:'Available pieces'}).getByRole('button',{name:/^Piece 1,.*used$/}).waitFor();
+      await games.getByRole('button',{name:'Restart Block Blast'}).click();
+      assert.equal(await blocks.getByRole('button',{name:/, empty$/}).count(),64);
+      await games.getByRole('button',{name:'← All games'}).click();
       await page.goto(origin+'/past-papers');
       await page.getByRole('status').filter({hasText:'1 matching documents'}).waitFor();
       await page.getByRole('combobox',{name:'Subject',exact:true}).selectOption('maths');
