@@ -1146,6 +1146,18 @@ async function checkVariant(variant, site) {
       await games.getByRole('button',{name:'New deal'}).click();
       await games.getByRole('button',{name:'Draw (24)',exact:true}).waitFor();
       await games.getByRole('button',{name:'← All games'}).click();
+      await games.getByRole('button',{name:'Flappy Bird',exact:true}).click();
+      await games.getByRole('img',{name:'Flappy Bird playfield'}).waitFor();
+      await games.getByRole('button',{name:'Start Flappy Bird'}).click();
+      await games.getByRole('button',{name:'Pause',exact:true}).click();
+      await games.getByRole('button',{name:'Resume',exact:true}).click();
+      await games.getByRole('button',{name:'← All games'}).click();
+      await games.getByRole('button',{name:'Breakout',exact:true}).click();
+      await games.getByRole('img',{name:'Breakout playfield'}).waitFor();
+      await games.getByRole('button',{name:'Start Breakout'}).click();
+      await games.getByRole('button',{name:'Pause',exact:true}).click();
+      await games.getByRole('button',{name:'Resume',exact:true}).click();
+      await games.getByRole('button',{name:'← All games'}).click();
       await page.goto(origin+'/community');
       await page.getByRole('region',{name:'Community flashcards'}).getByText('Sign in to a verified staging account',{exact:false}).waitFor();
       assert.equal(await page.getByRole('button',{name:'Browse Community',exact:true}).count(),0);
