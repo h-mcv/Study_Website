@@ -32,6 +32,4 @@ export const toolGroups=[
  {label:'Music',slugs:['music-interval-trainer','music-chord-trainer','music-theory-trainer']},
  {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","marks-needed-calculator","leaving-cert-grade-explorer"]}
 ] as const;
-export const legacyRoutes=[
-
-] as const;
+export const legacyRoutes: readonly {label:string;path:string;lcOnly?:boolean}[]=[];

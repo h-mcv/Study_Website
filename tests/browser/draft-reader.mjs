@@ -1200,6 +1200,24 @@ async function checkFeatureRequests(browser){
  }finally{await page.close();}
 }
 
+async function checkCloset(browser){
+ const page=await openFixture(browser,'./fixtures/closet.tsx',true);
+ try{
+  const area=page.getByRole('region',{name:'Sparky’s Closet'});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+  const buy=area.getByRole('button',{name:'Unlock Mathematics · 50 coins',exact:true});
+  await buy.waitFor();page.once('dialog',d=>d.dismiss());await buy.click();assert.equal((await read()).coins,100);
+  page.once('dialog',d=>d.accept());await buy.click();
+  await area.getByRole('button',{name:'Preview Mathematics',exact:true}).waitFor();assert.equal((await read()).coins,50);
+  assert.equal(await area.getByRole('button',{name:'Unlock Forest · 60 coins',exact:true}).isDisabled(),true);
+  page.once('dialog',d=>d.accept());await area.getByRole('button',{name:'Unlock Quiet Reading · 30 coins',exact:true}).click();
+  await area.getByRole('button',{name:'Preview Quiet Reading',exact:true}).waitFor();
+  await area.getByRole('button',{name:'Preview Mathematics',exact:true}).click();
+  await area.getByText('Mathematics saved.',{exact:true}).waitFor();
+  const saved=await read();assert.equal(saved.coins,20);assert.equal(saved.closetPreviewPose,'sub_maths');assert.deepEqual(saved.tasks,[{id:'unchanged'}]);
+ }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1310,6 +1328,8 @@ try {
   console.log('Verified explicit Community publication consent and owner-scoped unpublication in Chromium.');
   await checkFeatureRequests(browser);
   console.log('Verified moderated feature request submission, vote removal, guest restrictions and sign-out isolation in Chromium.');
+  await checkCloset(browser);
+  console.log('Verified confirmed closet purchases, subject expressions, saved previews and insufficient coin protection in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);

@@ -16,7 +16,7 @@ Checkpoint: `63ab4ac` passed the complete [48186879554](https://github.com/h-mcv
 | Formula book (LC) | 86 original page assets, 111 entries, 27 sections, search/navigation/zoom | AI search fallback |
 | Tools | 48 native tool routes in preview/src/tools.ts | Remaining legacy workflows, aliases and SEO verification |
 | Maths Helper | Native LC/JC workspace, four-stop explanation slider, shared authenticated AI port, structured KaTeX answers, bounded recent context, step follow-up drafting, equation templates, local photo compression, explicit vision attachment and tool directory discovery | Hosted staging AI availability, automatic marking-scheme/formula-book reference ingestion, full MathLive editor and notebook crop bridge |
-| Sparky chat and wardrobe | Native LC/JC `/sparky` chat, verified staging AI port, optional bounded planner context, account-scoped in-memory history and one explicitly confirmed task-creation command | Complete browser verification, hosted staging AI/write checks, global assistant overlay, remaining action dispatcher, persistent history and wardrobe |
+| Sparky chat and wardrobe | Native LC/JC `/sparky` chat and `/sparky-closet` rewards, verified staging AI port, optional bounded planner context, account-scoped in-memory history and one explicitly confirmed task-creation command | Complete browser verification, hosted staging AI/write checks, global assistant overlay, remaining action dispatcher, persistent history and global mascot colour integration |
 | Games and openkrillion | 19 native games; local session scores | OpenKrillion and persistent score/leaderboard/multiplayer parity |
 | Auth/settings/onboarding | Explicit staging account panel; direct workspace initial view | Production auth/session, callback and account lifecycle, preferences, onboarding |
 | Community | Staging directory, preview, private import, explicit publication consent and owner-scoped unpublication | Automatic reconciliation, reporting backend, production permissions and live writes; copy-count regression pending |
@@ -25,7 +25,7 @@ Checkpoint: `63ab4ac` passed the complete [48186879554](https://github.com/h-mcv
 
 ## Remaining public routes
 
-Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper now has a native `/maths-helper` preview workspace, with the original editor still linked. Sparky has a native `/sparky` workspace; its wardrobe remains on the original site. Verify exam prep, feature-request hosted behavior, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
+Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper now has a native `/maths-helper` preview workspace, with the original editor still linked. Sparky has native `/sparky` and `/sparky-closet` workspaces. Verify exam prep, feature-request hosted behavior, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
 
 ## UI completion gate
 
@@ -106,3 +106,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 
 - Native `/feature-requests` on both brands uses the original three moderation/voting RPCs from migration `0024`, without exposing author/voter IDs or changing server-side permissions. Guest listing is available only through the explicitly connected staging service; writes require verified accounts. Tests use mock RPCs, not real requests or votes. No production changes.
 - Community visibility updates now advance the existing deck revision stamp. Foreign-deck copy counts use the existing RPC only after a confirmed account save and are best-effort, with no automatic retries on uncertainty. Publication and unpublication remain two separately confirmed writes; partial results are surfaced to the user. Reporting cannot be certified against the checked-in database migrations. Automatic reconciliation remains outstanding.
+
+## Sparky’s Closet
+
+- Migrated all 10 original collectible expressions, 25 subject expressions, 6 colour themes and their original embedded artwork. Uses existing coin balance and unlocked IDs, revision-checked account writes, explicit purchase confirmation and insufficient-balance protection. Subject expression purchases resolve against the subject catalogue (the original handler only searched the general expression catalogue). No extra coins are created. Global assistant theme application and exact legacy earning parity still require review. Browser and model regressions added; hosted account writes not yet verified.

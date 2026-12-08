@@ -26,11 +26,11 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
     })}
     {search&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
    </div>
-   <div className="app-nav-group app-legacy-links">
+   {legacyRoutes.length>0&&<div className="app-nav-group app-legacy-links">
     <span className="app-nav-caption">Still on the original site</span>
     {legacyRoutes.filter(item=>!('lcOnly' in item)||variant==='lc').map(item=><a key={item.path} href={site.origin+item.path}>{item.label} <span aria-label="Original website">↗</span></a>)}
     <span className="sl-help">These links leave the preview. Production data is not connected here.</span>
-   </div>
+   </div>}
  </nav>;
 }
 
