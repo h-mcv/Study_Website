@@ -1149,6 +1149,29 @@ async function checkExamPhotoAndNewTopics(browser){
  }finally{await page.close();}
 }
 
+async function checkCommunityPublication(browser){
+ const page=await openFixture(browser,'./fixtures/community-publication.tsx',true);
+ try{
+  const area=page.getByRole('region',{name:'Community flashcards'});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+  await area.getByRole('button',{name:'Choose deck to publish'}).click();
+  await area.getByLabel('Public display name').fill('Test student');
+  await area.getByRole('button',{name:'Review publication'}).click();
+  const confirm=area.getByRole('button',{name:'Confirm publication'});
+  await confirm.waitFor();assert.equal(await confirm.isDisabled(),true);
+  assert.equal((await read()).row,null);assert.equal((await read()).snapshot.flashcardDecks[0].isPrivate,true);
+  await area.getByRole('checkbox',{name:'I want to share this deck and display name with signed-in Community users'}).check();
+  await confirm.click();await area.getByText('Public copy published.',{exact:true}).waitFor();
+  const published=await read();assert.equal(published.row.owner_name,'Test student');assert.equal(published.row.snapshot.cards[0].learning,undefined);assert.equal(published.snapshot.flashcardDecks[0].isPrivate,false);
+  await area.getByRole('button',{name:'Browse Community'}).click();
+  await area.getByRole('button',{name:'Preview Algebra'}).click();
+  const unpublish=area.getByRole('button',{name:'Make private and unpublish'});
+  await unpublish.waitFor();page.once('dialog',d=>d.dismiss());await unpublish.click();assert.equal((await read()).snapshot.flashcardDecks[0].isPrivate,false);
+  page.once('dialog',d=>d.accept());await unpublish.click();await area.getByText('Deck made private and public copy removed.',{exact:true}).waitFor();
+  const removed=await read();assert.equal(removed.row,null);assert.equal(removed.snapshot.flashcardDecks[0].isPrivate,true);assert.deepEqual(removed.snapshot.flashcardDecks[0].cards,published.snapshot.flashcardDecks[0].cards);
+ }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1255,6 +1278,8 @@ try {
   console.log('Verified multi-subject examination setup, linked supervised study and atomic rejection in Chromium.');
   await checkExamPhotoAndNewTopics(browser);
   console.log('Verified review-only photo extraction, required uncertain dates and atomic inline topic creation in Chromium.');
+  await checkCommunityPublication(browser);
+  console.log('Verified explicit Community publication consent and owner-scoped unpublication in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
