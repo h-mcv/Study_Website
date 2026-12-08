@@ -9,6 +9,7 @@ import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 
 function BoxPosition({box,index,onMove}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void}){
  const [x,setX]=useState(String(typeof box.x==='number'?box.x:10)),[y,setY]=useState(String(typeof box.y==='number'?box.y:10));
+ useEffect(()=>{setX(String(typeof box.x==='number'?box.x:10));setY(String(typeof box.y==='number'?box.y:10));},[box.x,box.y]);
  const valid=x.trim()!==''&&y.trim()!==''&&[Number(x),Number(y)].every(n=>Number.isFinite(n)&&n>=0&&n<=97);
  return <div className="sl-stack">
   <div className="planner-fields">
