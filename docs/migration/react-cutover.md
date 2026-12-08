@@ -1,6 +1,6 @@
 # React cutover ledger — verified preview checkpoint
 
-Checkpoint: `3f0d3d5`, regression workflow [48123015001](https://github.com/h-mcv/Study_Website/actions/runs/48123015001). Later Sparky commits have passed Node/TypeScript/lint checks, with final browser regressions still pending at this record. The existing Vercel production configuration still uses the original static app. This ledger is not permission to deploy or a statement of full parity.
+Checkpoint: `63ab4ac` passed the complete [48186879554](https://github.com/h-mcv/Study_Website/actions/runs/48186879554) regression workflow. Later Community popularity and feature-request changes are pending verification at this record; two intermediate Community-copy revisions failed checks and the copy guard was corrected at `7744c39`. The existing Vercel production configuration still uses the original static app. This ledger is not permission to deploy or a statement of full parity.
 
 ## Existing workspaces
 
@@ -8,23 +8,24 @@ Checkpoint: `3f0d3d5`, regression workflow [48123015001](https://github.com/h-mc
 | --- | --- | --- |
 | Home, planner, tasks, timetable, study | Shared application shell, direct pages, local and staging planner, study recommendations | Exact legacy planner heuristics, integrated account navigation and all contextual actions |
 | Flashcards | Typed library, editor, saved test player, recovery, offline draft handling, review history | Full structured/media editing and AI test parity, all recovery and community flows |
-| Tests and exams | Saved review sessions and personal exams in planner | Original assessment workspace, result editing, official timetable, question/answer parity |
+| Tests and exams | Native assessments, result and coursework editing, personal tests, multi-subject exam setup and editing, inline topics and reviewed photo import | Multi-paper same-subject coverage, official timetable, editing/removal of linked study blocks, live AI and hosted writes |
 | Past papers | Native catalogue, filters, PDF and split marking scheme view, recents, editable answer data, blank pages, separate ink canvas, compatible JSON import/export | Exact pairing, direct PDF overlay/geometry, hosted answer storage, question finder and mock builder |
-| Classes and course specifications | Topics, staged topic edits, editable wordbanks, native notebook section/document management and plain-text editing, 41 original course spec links | Topic deletion, full rich note editing, curriculum cache analysis/import, mastery mapping |
+| Classes and course specifications | Topics, scoped deletion, editable wordbanks, native rich notebook editing, 41 original course spec links | Remaining rich note parity, curriculum cache analysis/import, mastery mapping |
 | Insights | Legacy result projections and charts, read-only study history | Remaining legacy statistics, mastery and course coverage |
-| CAO planner (LC) | Historical points, shortlist reads, staged create/edit/reorder | Deletion, full eligibility and deadline parity. Existing recurring dates were not asserted as authoritative; official CAO link provided instead. |
+| CAO planner (LC) | Historical points, shortlist reads, staged create/edit/reorder | Full eligibility and deadline parity. Existing recurring dates were not asserted as authoritative; official CAO link provided instead. |
 | Formula book (LC) | 86 original page assets, 111 entries, 27 sections, search/navigation/zoom | AI search fallback |
 | Tools | 48 native tool routes in preview/src/tools.ts | Remaining legacy workflows, aliases and SEO verification |
 | Maths Helper | Native LC/JC workspace, four-stop explanation slider, shared authenticated AI port, structured KaTeX answers, bounded recent context, step follow-up drafting, equation templates, local photo compression, explicit vision attachment and tool directory discovery | Hosted staging AI availability, automatic marking-scheme/formula-book reference ingestion, full MathLive editor and notebook crop bridge |
 | Sparky chat and wardrobe | Native LC/JC `/sparky` chat, verified staging AI port, optional bounded planner context, account-scoped in-memory history and one explicitly confirmed task-creation command | Complete browser verification, hosted staging AI/write checks, global assistant overlay, remaining action dispatcher, persistent history and wardrobe |
-| Games and openkrillion | Eight native games including Snake, Whack-a-Mole and Block Blast; local session scores | Twelve remaining games and persistent score/leaderboard/multiplayer parity |
+| Games and openkrillion | 19 native games; local session scores | OpenKrillion and persistent score/leaderboard/multiplayer parity |
 | Auth/settings/onboarding | Explicit staging account panel; direct workspace initial view | Production auth/session, callback and account lifecycle, preferences, onboarding |
-| Community | Staging read/recovery compatibility | Publishing, imports, sync and deletion, permissions |
-| Mobile | Responsive React preview | Installed flashcard-only PWA, offline cache, worker upgrade, account and draft parity |
+| Community | Staging directory, preview, private import, explicit publication consent and owner-scoped unpublication | Automatic reconciliation, reporting backend, production permissions and live writes; copy-count regression pending |
+| Feature requests | Native LC/JC route with approved ideas, moderated submission and vote toggle using existing RPCs | Complete regression and deployed staging verification, admin moderation parity |
+| Mobile | Responsive React preview and isolated installable flashcard-only shell | Installed-device testing, offline cache and worker upgrade, account and draft parity |
 
 ## Remaining public routes
 
-Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper now has a native `/maths-helper` preview workspace, with the original editor still linked. Sparky has a native `/sparky` workspace; its wardrobe remains on the original site. Verify exam prep and feature requests, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
+Compare [the existing route inventory](route-inventory.md) with `preview/src/tools.ts` and `preview/src/workspace-routes.ts`. The 48 native tool routes include the original calculator additions, translation, CAO points and grade explorer. Maths Helper now has a native `/maths-helper` preview workspace, with the original editor still linked. Sparky has a native `/sparky` workspace; its wardrobe remains on the original site. Verify exam prep, feature-request hosted behavior, reference pages, aliases, manifests, service workers and auth callbacks against the legacy inventory; keep original routes available until their replacement checks pass.
 
 ## UI completion gate
 
@@ -100,3 +101,8 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Community publication service
 
 - Added explicit review tokens tied to the verified account revision. Publication strips owner/card IDs, study history and unsupported media; validates a safe public snapshot, then uses the existing guarded study writer to set public visibility, followed by an owner/deck/revision-filtered remote insert or update. Unpublish marks the local deck private first, then deletes the exact owned remote row. No automatic public sharing, no schema migration, no live database writes in development. These are two separate existing persistence contracts: failures after the first write are explicitly partial/unconfirmed, not represented as a successful public write/removal. Missing or incomplete local decks cannot be modified by this flow. Model tests added; UI and mocked mutation verification follow.
+
+## Feature request and Community follow-up
+
+- Native `/feature-requests` on both brands uses the original three moderation/voting RPCs from migration `0024`, without exposing author/voter IDs or changing server-side permissions. Guest listing is available only through the explicitly connected staging service; writes require verified accounts. Tests use mock RPCs, not real requests or votes. No production changes.
+- Community visibility updates now advance the existing deck revision stamp. Foreign-deck copy counts use the existing RPC only after a confirmed account save and are best-effort, with no automatic retries on uncertainty. Publication and unpublication remain two separately confirmed writes; partial results are surfaced to the user. Reporting cannot be certified against the checked-in database migrations. Automatic reconciliation remains outstanding.

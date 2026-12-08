@@ -11,6 +11,7 @@ export function FeatureRequests({service,session}:{service:ReturnType<typeof cre
  const generation=useRef(0);
  useEffect(()=>{
   let active=true;const request=++generation.current;
+  setBusy(false);setLoading(true);setIdeas([]);setTitle('');setDetail('');
   void service.list().then(result=>{if(!active||request!==generation.current)return;setIdeas(result.status==='ready'?result.ideas:[]);setLoading(false);setMessage(result.status==='ready'?'':'The feature board is unavailable.');});
   return()=>{active=false;generation.current++;};
  },[service,snapshot]);

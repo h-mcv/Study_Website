@@ -1172,6 +1172,34 @@ async function checkCommunityPublication(browser){
  }finally{await page.close();}
 }
 
+async function checkFeatureRequests(browser){
+ const page=await openFixture(browser,'./fixtures/feature-requests.tsx',true);
+ try{
+  const area=page.getByRole('region',{name:'Feature request board'});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+  await area.getByText('More practice',{exact:true}).waitFor();
+  assert.equal(await area.getByRole('button',{name:'Vote · 2',exact:true}).isDisabled(),true);
+  assert.equal(await area.getByLabel('Feature title').count(),0);
+  await page.evaluate(async()=>(await import('/fixture.js')).login());
+  await area.getByRole('button',{name:'Vote · 2',exact:true}).click();
+  await area.getByRole('button',{name:'Remove vote · 3',exact:true}).click();
+  await area.getByRole('button',{name:'Vote · 2',exact:true}).waitFor();
+  assert.deepEqual((await read()).writes.map(w=>w.args.p_voted),[true,false]);
+  await area.getByLabel('Feature title').fill('Study notes');
+  await area.getByLabel('What should it do?').fill('Add a new study notebook.');
+  await area.getByRole('button',{name:'Submit suggestion'}).click();
+  await area.getByText('Suggestion submitted for moderation. It will appear only after approval.',{exact:true}).waitFor();
+  assert.equal(await area.getByLabel('Feature title').inputValue(),'');
+  assert.equal((await read()).writes.length,3);
+  await area.getByLabel('Feature title').fill('Private draft');
+  await page.evaluate(async()=>(await import('/fixture.js')).logout());
+  await area.getByText('Sign in to suggest or vote on features.',{exact:true}).waitFor();
+  await page.evaluate(async()=>(await import('/fixture.js')).login());
+  await area.getByLabel('Feature title').waitFor();
+  assert.equal(await area.getByLabel('Feature title').inputValue(),'');
+ }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1280,6 +1308,8 @@ try {
   console.log('Verified review-only photo extraction, required uncertain dates and atomic inline topic creation in Chromium.');
   await checkCommunityPublication(browser);
   console.log('Verified explicit Community publication consent and owner-scoped unpublication in Chromium.');
+  await checkFeatureRequests(browser);
+  console.log('Verified moderated feature request submission, vote removal, guest restrictions and sign-out isolation in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
