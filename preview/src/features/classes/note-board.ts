@@ -19,7 +19,10 @@ export function appendNoteDrawing(board:unknown,additions:readonly BoardAddition
  let bytes=0;
  const clean:BoardAddition[]=[];
  for(const raw of additions){
-  if(!isRecord(raw)||typeof raw.id!=='string'||!raw.id.trim()||raw.id.length>120||ids.has(raw.id)||!['pen','line','text','image'].includes(String(raw.t))||readLegacyBoard({shapes:[raw]})?.shapes.length!==1)return null;
+  if(!isRecord(raw)||typeof raw.id!=='string'||!/^[A-Za-z0-9_-]{1,120}$/.test(raw.id)||ids.has(raw.id)||!['pen','line','text','image'].includes(String(raw.t))||readLegacyBoard({shapes:[raw]})?.shapes.length!==1)return null;
+  if(raw.t!=='image'&&(typeof raw.color!=='string'||!/^#[0-9a-f]{6}$/i.test(raw.color)))return null;
+  if((raw.t==='line'||raw.t==='pen')&&(!Number.isFinite(raw.sw)||raw.sw<1||raw.sw>32))return null;
+  if(raw.t==='text'&&(!Number.isFinite(raw.fs)||raw.fs<1||raw.fs>96))return null;
   ids.add(raw.id);
   if(raw.t==='image'){
    if(typeof raw.src!=='string')return null;
