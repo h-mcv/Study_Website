@@ -6,6 +6,10 @@
   "outputDirectory": "dist-preview",
   "rewrites": [
     {
+      "source": "/maths-helper",
+      "destination": "/maths-helper.html"
+    },
+    {
       "source": "/tools/matrix-calculator",
       "destination": "/tools/matrix-calculator.html"
     },
