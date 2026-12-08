@@ -21,5 +21,7 @@ test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/feature-requests','lc'),{workspace:'feature-requests'});
  assert.deepEqual(resolveCoreLocation('/feature-requests','jc'),{workspace:'feature-requests'});
  assert.equal(resolveCoreLocation('/feature-requests','hub'),null);
+ assert.deepEqual(resolveCoreLocation('/sparky-closet','lc'),{workspace:'sparky-closet'});
+ assert.deepEqual(resolveCoreLocation('/sparky-closet','jc'),{workspace:'sparky-closet'});
  assert.equal(coreTitle('classes','StudyJC'),'Classes | StudyJC Preview');
 });

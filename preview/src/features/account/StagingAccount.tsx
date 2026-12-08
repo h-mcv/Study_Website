@@ -34,6 +34,8 @@ import { variant, site } from '../../site.ts';
 import { createStudyAiJson } from '../../data/study-ai-json';
 import MathsHelper from '../assistant/MathsHelper';
 import Sparky from '../assistant/Sparky';
+import { Closet, ClosetGuest } from '../rewards/Closet';
+import { applyClosetCommand } from '../rewards/closet-model';
 import { FeatureRequests, FeatureRequestsGuest } from '../feedback/FeatureRequests';
 import { createFeatureRequests, type FeatureRequestClient } from '../../data/feature-requests';
 import { Community, CommunityGuest } from '../flashcards/Community';
@@ -43,7 +45,7 @@ const stagingUrl = 'https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const emptyLegacyStorage = { getItem: () => null };
 type Session = ReturnType<typeof createStudySession>;
 
-export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests';
+export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
 function AccountWorkspace({ client, session, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
@@ -187,6 +189,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">Reconnect to view staging account data.</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? 'This staging account has no saved study data.' : 'Saved account data is unavailable.'}</p>}
+      {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
@@ -210,7 +213,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
             </div>
           </div>}
           <nav className="study-actions workspace-nav" aria-label="Staging study views">
-            {!mobile&&<><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>setView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
+            {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>setView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>setView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>setView('sparky')}>Sparky</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>setView('maths')}>Maths Helper</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton></>}
@@ -259,6 +262,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
           {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={cloud.ownerId} snapshot={cloud.snapshot} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} photoRequest={mathsRequest}/></fieldset>}
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={cloud.ownerId} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}
+          {view==='closet'&&cloud&&<fieldset className="planner-workspace" aria-label="Account closet" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Closet key={cloud.ownerId} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyClosetCommand(current,command))}/></fieldset>}
           {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}
           {view === 'recovery' && cloud && <>
             <AccountHistoryPanel history={history} session={session} />
@@ -292,6 +296,7 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
             auth: { storageKey: 'studylc-react-staging-' + variant, detectSessionInUrl: false }
           }))}>Open staging account</NativeButton>
         )}
+      {!client&&initialView==='closet'&&<ClosetGuest originalUrl={site.origin}/>}
       {!client&&initialView==='requests'&&<FeatureRequestsGuest originalUrl={site.origin}/>}
       {!client&&initialView==='community'&&<CommunityGuest originalUrl={site.origin}/>}
       {!client&&initialView==='sparky'&&<Sparky originalUrl={site.origin}/>}
