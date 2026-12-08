@@ -65,6 +65,26 @@ export async function loaded() {
   });
 }
 
+// Return the observed snapshot atomically, rather than polling a status and
+// reading a potentially different session state in a second browser call.
+export function waitForStatus(expected: 'account' | 'account-offline') {
+  return new Promise<ReturnType<typeof session.getSnapshot>>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      unsubscribe();
+      reject(new Error('Expected ' + expected + ', observed ' + session.getSnapshot().status));
+    }, 5000);
+    function current() {
+      const state = session.getSnapshot();
+      if (state.status !== expected) return;
+      clearTimeout(timer);
+      unsubscribe();
+      resolve(state);
+    }
+    const unsubscribe = session.subscribe(current);
+    current();
+  });
+}
+
 export const refresh = session.refreshAccount;
 export const save = writer.setSidebarMode;
 export const snapshot = session.getSnapshot;
