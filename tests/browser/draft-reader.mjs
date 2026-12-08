@@ -887,6 +887,44 @@ async function checkNotebook(browser){
   }finally{await page.close();}
 }
 
+async function checkScopedRecordDeletion(browser){
+  const page=await openFixture(browser,'./fixtures/record-deletions.tsx',true);
+  try{
+    const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+    const initial=await read();
+    const classes=page.getByRole('region',{name:'Saved classes'});
+    const cao=page.getByRole('region',{name:'Saved CAO planner'});
+    async function confirm(button,accept){page.once('dialog',dialog=>accept?dialog.accept():dialog.dismiss());await button.click();}
+    await classes.getByRole('button',{name:'Spanish · 2 in progress'}).click();
+    await confirm(classes.getByRole('button',{name:'Delete topic Grammar'}),false);
+    assert.deepEqual(await read(),initial);
+    await confirm(classes.getByRole('button',{name:'Delete topic Grammar'}),true);
+    await classes.getByRole('button',{name:'Delete topic Grammar'}).waitFor({state:'detached'});
+    assert.deepEqual((await read()).classTopics,[initial.classTopics[1]]);
+    assert.deepEqual((await read()).studyPlans['2026-12-08'].blocks[0].items,[{id:'logged',logged:true}]);
+    await classes.getByRole('tab',{name:'Wordbank'}).click();
+    await confirm(classes.getByRole('button',{name:'Delete hola',exact:true}),false);
+    assert.deepEqual((await read()).wordbankVocab,initial.wordbankVocab);
+    await confirm(classes.getByRole('button',{name:'Delete hola',exact:true}),true);
+    await classes.getByRole('button',{name:'Delete hola',exact:true}).waitFor({state:'detached'});
+    assert.deepEqual((await read()).wordbankVocab,[initial.wordbankVocab[1]]);
+    await classes.getByRole('tab',{name:'Verbs'}).click();
+    await confirm(classes.getByRole('button',{name:'Delete ser',exact:true}),true);
+    await classes.getByRole('button',{name:'Delete ser',exact:true}).waitFor({state:'detached'});
+    assert.deepEqual((await read()).wordbankVerbs,[]);
+    await classes.getByRole('tab',{name:'Synonyms'}).click();
+    await confirm(classes.getByRole('button',{name:'Delete bonito',exact:true}),true);
+    await classes.getByRole('button',{name:'Delete bonito',exact:true}).waitFor({state:'detached'});
+    assert.deepEqual((await read()).wordbankSynonyms,[]);
+    await confirm(cao.getByRole('button',{name:'Remove Example A',exact:true}),false);
+    assert.deepEqual((await read()).caoCourses,initial.caoCourses);
+    await confirm(cao.getByRole('button',{name:'Remove Example A',exact:true}),true);
+    await cao.getByRole('button',{name:'Remove Example A',exact:true}).waitFor({state:'detached'});
+    assert.deepEqual((await read()).caoCourses,[initial.caoCourses[1]]);
+    assert.deepEqual((await read()).unrelated,initial.unrelated);
+  }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -983,6 +1021,8 @@ try {
   console.log('Verified Maths Helper structured responses, modes, follow-up context and sign-out isolation in Chromium.');
   await checkSparky(browser);
   console.log('Verified Sparky opt-in context, proposal discard, stale revision, confirmed task creation and sign-out isolation in Chromium.');
+  await checkScopedRecordDeletion(browser);
+  console.log('Verified confirmed topic, wordbank and CAO deletion and cancellation in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
