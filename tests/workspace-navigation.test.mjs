@@ -15,5 +15,8 @@ test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/sparky','lc'),{workspace:'sparky'});
  assert.deepEqual(resolveCoreLocation('/sparky','jc'),{workspace:'sparky'});
  assert.equal(resolveCoreLocation('/sparky','hub'),null);
+ assert.deepEqual(resolveCoreLocation('/community','lc'),{workspace:'community'});
+ assert.deepEqual(resolveCoreLocation('/community','jc'),{workspace:'community'});
+ assert.equal(resolveCoreLocation('/community','hub'),null);
  assert.equal(coreTitle('classes','StudyJC'),'Classes | StudyJC Preview');
 });
