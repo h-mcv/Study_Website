@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSparkyRequest, decodeSparkyAnswer, sparkyContext, sparkyTaskCommand, localStudyDate } from '../preview/src/features/assistant/sparky-model.ts';
+import { buildSparkyRequest, decodeSparkyAnswer, sparkyContext, sparkyTaskCommand, sparkyCompletionCommand, localStudyDate } from '../preview/src/features/assistant/sparky-model.ts';
 import { applyPlannerCommand } from '../preview/src/features/planner/planner-commands.ts';
 
 const today='2026-12-08';
@@ -53,4 +53,24 @@ test('Sparky only accepts a typed new-task proposal and resolves an exact existi
  assert.deepEqual(result.snapshot.tasks.slice(0,-1),snapshot.tasks);
  assert.deepEqual(result.snapshot.flashcardDecks,snapshot.flashcardDecks);
  assert.deepEqual(result.snapshot.settings,snapshot.settings);
+});
+
+test('Sparky completion resolves exactly one open homework or project and preserves all other data',()=>{
+ const proposal={kind:'complete-task',title:'Algebra questions',subject:'Maths',due:'2026-12-10'};
+ const answer=decodeSparkyAnswer({reply:'Review completion',proposal:{...proposal,id:'untrusted-id'}});
+ assert.deepEqual(answer.proposal,proposal);
+ const command=sparkyCompletionCommand(proposal,snapshot);
+ assert.deepEqual(command,{kind:'complete-task',id:'secret-task-id',done:true});
+ const result=applyPlannerCommand(snapshot,command);
+ assert.ok('snapshot' in result);
+ assert.deepEqual(result.snapshot,{...snapshot,tasks:[{...snapshot.tasks[0],done:true},snapshot.tasks[1]]});
+ assert.equal(sparkyCompletionCommand(proposal,result.snapshot),null);
+ assert.equal(sparkyCompletionCommand({...proposal,title:'Algebra'},snapshot),null);
+ assert.equal(sparkyCompletionCommand({...proposal,subject:'Other'},snapshot),null);
+ assert.equal(sparkyCompletionCommand({...proposal,due:null},snapshot),null);
+ assert.equal(sparkyCompletionCommand(proposal,{...snapshot,tasks:[...snapshot.tasks,{...snapshot.tasks[0],id:'duplicate-title'}]}),null);
+ assert.equal(sparkyCompletionCommand(proposal,{...snapshot,tasks:[{...snapshot.tasks[0],type:'test'}]}),null);
+ assert.equal(decodeSparkyAnswer({reply:'Bad',proposal:{...proposal,due:'2026-02-31'}}),undefined);
+ assert.match(buildSparkyRequest('Complete it',today,[],undefined,true).system,/Do not propose completing existing tasks/);
+ assert.match(buildSparkyRequest('Complete it',today,[],sparkyContext(snapshot,today),true).system,/propose completion of exactly one task/);
 });
