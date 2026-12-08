@@ -7,7 +7,7 @@ import { RichNoteEditor, RichNoteView } from './RichNoteEditor';
 import { site } from '../../site';
 
 export type NoteSave=(command:NoteCommand)=>Promise<boolean>;
-type Draft={kind:'section';id:string;name:string}|{kind:'new';sectionId:string;title:string;text:string}|{kind:'organise';id:string;sectionId:string;title:string}|{kind:'text';id:string;text:string}|{kind:'rich'|'margin';id:string;html:string;expectedHtml:string}|{kind:'layout';id:string;pageStyle:'blank'|'lined';marginEnabled:boolean};
+type Draft={kind:'section';id:string;name:string}|{kind:'new';sectionId:string;title:string;text:string}|{kind:'organise';id:string;sectionId:string;title:string}|{kind:'text';id:string;text:string}|{kind:'rich';id:string;html:string;expectedHtml:string}|{kind:'margin';id:string;html:string;expectedHtml:string}|{kind:'layout';id:string;pageStyle:'blank'|'lined';marginEnabled:boolean};
 export function Notes({subject,save}:{subject:ClassRecord;save?:NoteSave}){
  const [section,setSection]=useState('');const [selected,setSelected]=useState('');const [query,setQuery]=useState('');const [draft,setDraft]=useState<Draft|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  const options=subject.sections.map(s=>({id:s.id,label:s.name}));
