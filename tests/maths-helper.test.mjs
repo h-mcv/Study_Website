@@ -59,3 +59,20 @@ test('Maths Helper uses the existing authenticated JSON service and rejects stal
  assert.equal(listener,undefined);
  assert.equal(calls,2);
 });
+
+test('AI port rejects oversized or invalid photo data and keeps the existing vision routing',async()=>{
+ const session={getSnapshot:()=>({status:'account',accountId:'test'}),subscribe:()=>()=>{}};
+ let sent;
+ const request=createStudyAiJson({async invoke(name,{body}){sent=body;return {data:{candidates:[{content:{parts:[{text:JSON.stringify(raw)}]}}]},error:null};}},session);
+ const input=buildMathsRequest('Read the image','lc','higher','help',[]);
+ const decode=value=>decodeMathsAnswer(value,'help');
+ for(const image of [{mimeType:'image/svg+xml',data:'/9j/'},{mimeType:'image/jpeg',data:'not base64'},{mimeType:'image/jpeg',data:'/9j/'+'A'.repeat(150000)}]){
+  assert.deepEqual(await request({...input,image},decode),{status:'invalid-request'});
+ }
+ assert.equal(sent,undefined);
+ const image={mimeType:'image/jpeg',data:'/9j/AA=='};
+ assert.deepEqual(await request({...input,image,preferProvider:'groq'},decode),{status:'ready',value:raw});
+ assert.deepEqual(sent.contents[0].parts[1],{inlineData:image});
+ assert.equal(sent.preferProvider,undefined);
+ assert.ok(JSON.stringify(sent).length<190000);
+});
