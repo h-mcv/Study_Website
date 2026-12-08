@@ -1,0 +1,51 @@
+import {useState} from 'react';
+import {Button,Checkbox,MultiSelectField,SelectField,TextArea,TextInput} from '../../ui/controls';
+import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
+import {todayInIreland} from './assessment-model';
+import {examKinds,examSubjects,type ExamKind,type ExamSetupCommand,type ExamSittingDraft,type SupervisedDraft} from './exam-setup-model';
+import {testTopics} from './test-model';
+
+export function ExamSetup({snapshot,save}:{snapshot:LegacyStudySnapshot;save:(command:ExamSetupCommand)=>Promise<boolean>}){
+ const subjects=examSubjects(snapshot),today=todayInIreland();
+ const [open,setOpen]=useState(false),[step,setStep]=useState(0),[kind,setKind]=useState<ExamKind>('mock'),[name,setName]=useState(''),[start,setStart]=useState(today),[end,setEnd]=useState(today);
+ const [sittings,setSittings]=useState<ExamSittingDraft[]>([]),[supervised,setSupervised]=useState<SupervisedDraft[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ function reset(){setOpen(false);setStep(0);setKind('mock');setName('');setStart(today);setEnd(today);setSittings([]);setSupervised([]);}
+ function addSitting(){setSittings(rows=>[...rows,{subjectId:subjects[0]?.id??'',customName:'',date:start,start:'09:30',end:'11:30',notes:'',topicIds:[],topicsUnknown:true}]);}
+ function updateSitting(i:number,patch:Partial<ExamSittingDraft>){setSittings(rows=>rows.map((r,j)=>i===j?{...r,...patch}:r));}
+ function updateStudy(i:number,patch:Partial<SupervisedDraft>){setSupervised(rows=>rows.map((r,j)=>i===j?{...r,...patch}:r));}
+ async function submit(){if(busy)return;setBusy(true);setMessage('');try{if(await save({kind,name,start,end,sittings,supervised})){reset();setMessage('Exam schedule saved.');}else setMessage('Schedule not confirmed. Check dates, overlaps and account status.');}catch{setMessage('Schedule could not be saved.');}finally{setBusy(false);}}
+ return <section className="sl-card sl-stack" aria-label="Set up examinations"><h2>Set up examinations</h2>{!open?<Button onClick={()=>{setOpen(true);setMessage('');}}>New exam schedule</Button>:<>
+ <p className="sl-help">Step {step+1} of 3 · {['Exam period','Subject sittings','Supervised study and review'][step]}</p>
+ {step===0?<form className="sl-stack" onSubmit={e=>{e.preventDefault();if(!sittings.length)addSitting();setStep(1);}}>
+  <SelectField label="Exam kind" options={examKinds} value={kind} onChange={v=>{const k=examKinds.find(x=>x.id===v);if(k)setKind(k.id);}}/>
+  {kind==='other'&&<TextInput label="Custom exam name" value={name} onChange={e=>setName(e.target.value)} required maxLength={160}/>}
+  <TextInput label="Exam period start" type="date" value={start} onChange={e=>setStart(e.target.value)} required/>
+  <TextInput label="Exam period end" type="date" value={end} onChange={e=>setEnd(e.target.value)} min={start} required/>
+  <Button type="submit" disabled={!start||!end||end<start||kind==='other'&&!name.trim()}>Continue to sittings</Button>
+ </form>:step===1?<form className="sl-stack" onSubmit={e=>{e.preventDefault();setStep(2);}}>
+  {sittings.map((s,i)=><fieldset className="sl-card sl-stack" key={i}><legend>Sitting {i+1}</legend>
+   <SelectField label={'Subject '+(i+1)} options={[...subjects,{id:'',label:'Custom subject'}]} value={s.subjectId} onChange={v=>updateSitting(i,{subjectId:v,topicIds:[]})}/>
+   {!s.subjectId&&<TextInput label={'Custom subject '+(i+1)} value={s.customName} onChange={e=>updateSitting(i,{customName:e.target.value})} required maxLength={160}/>}
+   <TextInput label={'Sitting date '+(i+1)} type="date" min={start} max={end} value={s.date} onChange={e=>updateSitting(i,{date:e.target.value})} required/>
+   <div className="sl-row"><TextInput label={'Start time '+(i+1)} type="time" value={s.start} onChange={e=>updateSitting(i,{start:e.target.value})} required/><TextInput label={'End time '+(i+1)} type="time" value={s.end} onChange={e=>updateSitting(i,{end:e.target.value})} required/></div>
+   <TextArea label={'Sitting notes '+(i+1)} value={s.notes} onChange={e=>updateSitting(i,{notes:e.target.value})} maxLength={3000}/>
+   <Checkbox label={'Topics unknown '+(i+1)} checked={s.topicsUnknown} onChange={v=>updateSitting(i,{topicsUnknown:v})}/>
+   {!s.topicsUnknown&&!!s.subjectId&&<MultiSelectField label={'Covered topics '+(i+1)} options={testTopics(snapshot,s.subjectId)} value={s.topicIds} maxSelected={200} onChange={v=>updateSitting(i,{topicIds:v})}/>}
+   <Button variant="outline" onClick={()=>setSittings(rows=>rows.filter((_,j)=>i!==j))}>Remove sitting {i+1}</Button>
+  </fieldset>)}
+  <Button variant="outline" disabled={sittings.length>=60} onClick={addSitting}>Add another sitting</Button>
+  <div className="sl-row"><Button variant="outline" onClick={()=>setStep(0)}>Back</Button><Button type="submit" disabled={!sittings.length||sittings.some(s=>!s.date||s.date<start||s.date>end||!s.start||!s.end||s.end<=s.start||!s.subjectId&&!s.customName.trim())}>Continue to supervised study</Button></div>
+ </form>:<form className="sl-stack" onSubmit={e=>{e.preventDefault();void submit();}}>
+  <p>{sittings.length} sitting(s) · {start} to {end}</p><p className="sl-help">Optional exam-linked blocks are non-skippable. Review the timetable after saving; the ordinary weekly timetable is preserved.</p>
+  {sittings.map((s,i)=><p key={i}>{subjects.find(x=>x.id===s.subjectId)?.label??s.customName} · {s.date} · {s.start}–{s.end}</p>)}
+  {supervised.map((s,i)=><fieldset className="sl-card sl-stack" key={i}><legend>Supervised block {i+1}</legend>
+   <TextInput label={'Study date '+(i+1)} type="date" min={start} max={end} value={s.date} required disabled={busy} onChange={e=>updateStudy(i,{date:e.target.value})}/>
+   <div className="sl-row"><TextInput label={'Study start '+(i+1)} type="time" value={s.start} required disabled={busy} onChange={e=>updateStudy(i,{start:e.target.value})}/><TextInput label={'Study end '+(i+1)} type="time" value={s.end} required disabled={busy} onChange={e=>updateStudy(i,{end:e.target.value})}/></div>
+   <Button variant="outline" disabled={busy} onClick={()=>setSupervised(rows=>rows.filter((_,j)=>i!==j))}>Remove supervised block {i+1}</Button>
+  </fieldset>)}
+  <Button variant="outline" disabled={busy||supervised.length>=120} onClick={()=>setSupervised(rows=>[...rows,{date:start,start:'16:00',end:'17:00'}])}>Add supervised study</Button>
+  <div className="sl-row"><Button variant="outline" disabled={busy} onClick={()=>setStep(1)}>Back</Button><Button type="submit" disabled={busy}>Save exam schedule</Button></div>
+ </form>}
+ <Button variant="ghost" disabled={busy} onClick={()=>{reset();setMessage('');}}>Cancel exam setup</Button>
+ </>}{message&&<p role="status">{message}</p>}</section>;
+}

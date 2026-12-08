@@ -47,7 +47,7 @@ function plannerEvents(value: unknown): PlannerEvent[] {
 
 function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod[] {
   return distinctRecords(value).map(exam => ({
-    id: exam.id, name: string(exam.name) || 'Exam period', start: readDate(exam.start), end: readDate(exam.end),
+    id: exam.id, name: string(exam.name) || ({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[string(exam.kind)] || 'Exam period', start: readDate(exam.start), end: readDate(exam.end),
     sittings: array(exam.sittings).flatMap((sitting, index): Sitting[] => {
       if (!isRecord(sitting)) return [];
       const date = readDate(sitting.date);
