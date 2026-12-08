@@ -1074,6 +1074,13 @@ async function checkExamSetup(browser){
   assert.deepEqual(await read(),saved);
   await page.getByRole('button',{name:'Toggle read-only'}).click();
   assert.equal(await area.count(),0);
+  assert.equal(await page.getByRole('button',{name:'Delete assessment Mock exams'}).count(),0);
+  await page.getByRole('button',{name:'Toggle read-only'}).click();
+  const remove=page.getByRole('button',{name:'Delete assessment Mock exams'});
+  page.once('dialog',dialog=>dialog.dismiss());await remove.click();assert.deepEqual(await read(),saved);
+  page.once('dialog',dialog=>dialog.accept());await remove.click();
+  await page.getByText('Assessment deleted.',{exact:true}).waitFor();
+  assert.deepEqual(await read(),{...initial,exams:[]});
  }finally{await page.close();}
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readAssessments,applyResultCommand,applyTopicOutcomeCommand} from '../preview/src/features/assessments/assessment-model.ts';
+import {readAssessments,applyResultCommand,applyTopicOutcomeCommand,deleteAssessment} from '../preview/src/features/assessments/assessment-model.ts';
 const today='2026-12-08';
 const snapshot={settings:{},subjects:[{id:'m',name:'Maths'}],exams:[{id:'t',assessmentType:'test',start:'2026-12-07',end:'2026-12-07',sittings:[{subjectId:'m',topics:['a'],topicResults:{a:'right'},result:{markingType:'letter',letter:'A',percent:92,custom:'keep'}}]},{id:'u',assessmentType:'test',start:'2026-12-09',sittings:[{subjectId:'m'}]},{id:'w',assessmentType:'test',start:'2026-12-06',sittings:[{subjectId:'m'}]},{id:'e',kind:'mock',sittings:[{subjectId:'m'}]}],examTasks:[{title:'Project',subjectId:'m',milestones:[{title:'Research',done:true}]}],studyPlans:{'2026-12-07':{blocks:[{items:[{logged:false}]}]},[today]:{blocks:[{items:[{logged:true},{logged:false}]}]}}};
 test('assessment grouping and coursework preserve saved evidence',()=>{const r=readAssessments(snapshot,today);assert.deepEqual(new Set(r.assessments.map(a=>a.group)),new Set(['Completed tests','Upcoming tests','Waiting for results','Exams']));assert.equal(r.coursework[0].milestones[0].done,true);});
@@ -21,4 +21,16 @@ test('topic outcomes follow legacy confidence rules and preserve recorded grades
  assert.equal(readAssessments(correct,today).assessments.find(a=>a.id==='t').sittings[0].topicOutcomes[0].outcome,'right');
  for(const candidate of [{...state,classTopics:[...state.classTopics,...state.classTopics]},{...state,classTopics:[{...state.classTopics[0],subjectId:'other'}]},{...state,exams:[{...state.exams[0],sittings:[{...state.exams[0].sittings[0],result:null}]}]}])assert.ok('error' in applyTopicOutcomeCommand(candidate,cmd,today));
  assert.ok('error' in applyTopicOutcomeCommand(state,{...cmd,topicId:'unknown'},today));
+});
+
+test('assessment removal retains other exams and logged work and removes only uniquely linked supervised blocks',()=>{
+ const study={id:'linked',examPeriodId:'t',type:'study',studyKind:'supervised',skippable:false},other={id:'other',type:'study',examPeriodId:'e'};
+ const state={...snapshot,events:[study,other],classTopics:[{id:'a',rating:'good'}]};
+ const removed=deleteAssessment(state,'t',today).snapshot;
+ assert.deepEqual(removed.exams,state.exams.slice(1));assert.deepEqual(removed.events,[other]);assert.deepEqual(removed.classTopics,state.classTopics);
+ assert.deepEqual(removed.studyPlans[today].blocks[0].items,[{logged:true}]);assert.deepEqual(removed.studyPlans['2026-12-07'],state.studyPlans['2026-12-07']);
+ assert.ok('error' in deleteAssessment({...state,events:[{...study,type:'class'}]},'t',today));
+ assert.ok('error' in deleteAssessment({...state,events:[study,study]},'t',today));
+ assert.ok('error' in deleteAssessment({...state,exams:[...state.exams,state.exams[0]]},'t',today));
+ assert.ok('error' in deleteAssessment(state,'unknown',today));assert.equal(state.exams.length,4);
 });

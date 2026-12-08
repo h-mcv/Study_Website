@@ -31,7 +31,7 @@ export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIrelan
   const date=readDate(e.start)??readDate(e.end);
   const completed=test&&isRecord(sittings[0])&&isRecord(sittings[0].result);
   const group=test?(completed?'Completed tests':date&&date<today?'Waiting for results':'Upcoming tests'):'Exams';
-  return [{key:String(index),id,name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
+  return [{key:String(index),id,deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
    if(!isRecord(s))return [];
    const subjectId=text(s.subjectId),result=isRecord(s.result)?s.result:null;
    return [{key:String(i),subjectId,subject:text(s.subjectName)||subjects.get(subjectId)||'Subject',date:readDate(s.date),time:text(s.time),end:text(s.end),notes:text(s.notes),result,topicOutcomes:topicOutcomes(snapshot,s),editable:!!id&&!!subjectId&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&sittings.filter(x=>isRecord(x)&&x.subjectId===subjectId).length===1&&(s.result===undefined||s.result===null||isRecord(s.result))}];
@@ -93,4 +93,16 @@ export function applyTopicOutcomeCommand(snapshot:LegacyStudySnapshot,command:To
  const rating=command.outcome==='wrong'?'bad':command.outcome==='mixed'?(topic.rating==='bad'?'bad':'ok'):(!topic.rating||topic.rating==='ok'?'good':topic.rating);
  const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
  return {snapshot:{...snapshot,exams:exams.map(e=>e===exam?{...exam,sittings:(exam.sittings as unknown[]).map(s=>s===sitting?updated:s)}:e),classTopics:topics.map(t=>t===topic?{...topic,rating}:t),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+}
+
+export function deleteAssessment(snapshot:LegacyStudySnapshot,id:string,today=todayInIreland()):{snapshot:LegacyStudySnapshot}|{error:string}{
+ if(!id||!readDate(today)||!Array.isArray(snapshot.exams)||snapshot.events!==undefined&&!Array.isArray(snapshot.events))return {error:'Saved assessments or timetable need recovery.'};
+ const exams=snapshot.exams,matching=exams.filter(e=>isRecord(e)&&e.id===id),exam=matching.length===1&&isRecord(matching[0])?matching[0]:null;
+ if(!exam||!Array.isArray(exam.sittings)||exam.sittings.some(s=>!isRecord(s)))return {error:'Assessment identity is missing or ambiguous.'};
+ const events=rows(snapshot.events),linked=events.filter(e=>isRecord(e)&&e.examPeriodId===id);
+ // Only remove the supervised blocks made by the original exam wizard.
+ // An unfamiliar linked event needs review rather than silently deleting it.
+ if(linked.some(e=>!isRecord(e)||!text(e.id)||events.filter(x=>isRecord(x)&&x.id===e.id).length!==1||e.type!=='study'||(e.studyKind!=='supervised'&&!(e.studyKind==null&&e.skippable===false))))return {error:'Review the linked timetable events before removing this assessment.'};
+ const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
+ return {snapshot:{...snapshot,exams:exams.filter(e=>e!==exam),...(linked.length?{events:events.filter(e=>!linked.includes(e))}:{}),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
 }
