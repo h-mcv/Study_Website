@@ -9,8 +9,8 @@ export type NoteCommand=NoteIdentity&(
  {kind:'edit-text';id:string;text:string}
 );
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
-const label=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
-const validText=(v:unknown):v is string=>typeof v==='string'&&v.length<=100000&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v);
+const label=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
+const validText=(v:unknown):v is string=>typeof v==='string'&&v.length<=100000&&!Array.from(v).some(c=>{const code=c.charCodeAt(0);return code===127||(code<32&&code!==9&&code!==10&&code!==13);});
 const escape=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 export function plainNoteHtml(text:string){
  return text===''?'':text.replace(/\r\n?/g,'\n').split('\n').map(line=>'<p>'+(line?escape(line):'<br>')+'</p>').join('');
