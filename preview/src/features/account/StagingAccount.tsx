@@ -27,13 +27,15 @@ import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
 import { downloadStudyBackup } from './download-study-backup.ts';
 import { useOfflineDeckEdits } from '../flashcards/use-offline-deck-edits.ts';
 import { isOwnedRecording } from '../flashcards/music-file.ts';
-import { variant } from '../../site.ts';
+import { variant, site } from '../../site.ts';
+import { createStudyAiJson } from '../../data/study-ai-json';
+import MathsHelper from '../assistant/MathsHelper';
 
 const stagingUrl = 'https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const emptyLegacyStorage = { getItem: () => null };
 type Session = ReturnType<typeof createStudySession>;
 
-export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao';
+export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths';
 function AccountWorkspace({ client, session, initialView, plannerView, viewRequest, plannerRequest }: { client: SupabaseClient; session: Session; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
@@ -52,6 +54,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   const [selection, setSelection] = useState<{ owner: string; id: string | null } | null>(null);
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
+  const mathsRequest = useMemo(() => createStudyAiJson(client.functions, session), [client, session]);
   const cloud = account?.cloud.status === 'ready' && account.cloud.ownerId === account.accountId ? account.cloud : null;
   const drafts = useOfflineDeckEdits(variant === 'jc' ? 'jc' : 'lc', snapshot, cloud);
   const activeOwner = cloud?.ownerId ?? drafts.offline?.ownerId;
@@ -174,6 +177,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">Reconnect to view staging account data.</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? 'This staging account has no saved study data.' : 'Saved account data is unavailable.'}</p>}
+      {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {activeOwner && !busy && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
@@ -193,6 +197,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
             </div>
           </div>}
           <nav className="study-actions workspace-nav" aria-label="Staging study views">
+            <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>setView('maths')}>Maths Helper</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton>
             <NativeButton type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</NativeButton>
@@ -272,6 +277,7 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
             auth: { storageKey: 'studylc-react-staging-' + variant, detectSessionInUrl: false }
           }))}>Open staging account</NativeButton>
         )}
+      {!client&&initialView==='maths'&&<MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/>}
     </section>
   );
 }
