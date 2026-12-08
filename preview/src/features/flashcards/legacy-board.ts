@@ -158,10 +158,12 @@ function drawArrow(ctx: CanvasRenderingContext2D, to: Point, from: Point | undef
 }
 
 export function paintLegacyBoard(
-  ctx: CanvasRenderingContext2D, board: LegacyBoard, images: ReadonlyMap<string, HTMLImageElement> = new Map()
+  ctx: CanvasRenderingContext2D, board: LegacyBoard, images: ReadonlyMap<string, HTMLImageElement> = new Map(),
+  size: {width:number;height:number}=boardSize, grid=0
 ) {
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, boardSize.width, boardSize.height);
+  ctx.fillRect(0, 0, size.width, size.height);
+  if(Number.isFinite(grid)&&grid>=12&&grid<=100){ctx.beginPath();ctx.strokeStyle='#e3e7ed';ctx.lineWidth=1;ctx.setLineDash([]);for(let x=grid;x<size.width;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,size.height);}for(let y=grid;y<size.height;y+=grid){ctx.moveTo(0,y);ctx.lineTo(size.width,y);}ctx.stroke();}
   for (const shape of board.shapes) {
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = shape.color;
