@@ -69,6 +69,7 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
    {isPdf&&<div style={{position:'absolute',inset:0}}><PositionedPdfPage pdf={pdf!} number={Number(pageId.slice(4))} onState={setRender}/></div>}
    <svg role="img" aria-label="Ink drawing area" viewBox={'0 0 100 '+(100*ratio)} style={{position:'absolute',inset:0,width:'100%',height:'100%',display:'block',touchAction:'none',cursor:positioned?'crosshair':'wait'}}
    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={clear} onLostPointerCapture={clear}>
+   <rect width="100" height={100*ratio} fill="transparent" pointerEvents="all"/>
    {strokes.map((stroke,i)=><polyline key={stroke.id+':'+i} points={line(stroke.points)} stroke={stroke.color} strokeWidth={stroke.width/5} fill="none" strokeLinecap="round" strokeLinejoin="round"/>)}
    {preview.length>0&&<polyline points={line(preview)} stroke={color} strokeWidth=".4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}
   </svg>
