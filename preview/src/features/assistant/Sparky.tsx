@@ -20,7 +20,7 @@ export default function Sparky({request,source,originalUrl}:{request?:Request;so
  function clear(){cancel();setHistory([]);setQuestion('');setProposal(null);setError('');setMessage('');}
  async function send(){
   if(!request||pending.current||writePending.current||!question.trim())return;
-  const text=question.trim(),revision=source?.revision,today=localStudyDate();
+  const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
   let input:ReturnType<typeof buildSparkyRequest>;
   try{input=buildSparkyRequest(text,today,history,share&&source?sparkyContext(source.snapshot,today):undefined,!!source);}
   catch(e){setError(e instanceof Error?e.message:'Could not prepare this request.');return;}
@@ -30,7 +30,7 @@ export default function Sparky({request,source,originalUrl}:{request?:Request;so
    if(pending.current!==controller||controller.signal.aborted)return;
    if(result.status!=='ready'){setError(requestErrors[result.status]??requestErrors.unavailable!);return;}
    const answer=result.value;
-   setHistory(old=>[...old,{question:text,answer}].slice(-30));setQuestion('');
+   setHistory(old=>[...old,{question:text,answer,sharedContext}].slice(-30));setQuestion('');
    if(answer.proposal&&revision!==undefined)setProposal({revision,task:answer.proposal});
    else if(answer.proposal)setMessage('No account changes are available in this preview.');
   }catch{if(pending.current===controller&&!controller.signal.aborted)setError(requestErrors.unavailable!);}
@@ -54,12 +54,12 @@ export default function Sparky({request,source,originalUrl}:{request?:Request;so
   <h2>Sparky</h2>
   <p>Your study assistant. Ask about revision, organisation, your study plan or a subject you are learning.</p>
   {!request&&<p className="sl-help">AI requests require a verified staging account. <a href={originalUrl}>Open the original website</a> for the existing assistant.</p>}
-  {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the staging AI service when you choose Send. Do not enter private information. This chat is not stored. No account change is made unless you explicitly confirm it below.</p>}
+  {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the staging AI service when you choose Send. Do not enter private information. This chat is not stored. Turning off study-data sharing excludes earlier context-grounded exchanges from future requests. No account change is made unless you explicitly confirm it below.</p>}
   {source&&<Checkbox label="Include a limited summary of my study data" description="Shares subject names, up to 20 unfinished tasks, 15 upcoming exam sittings and three days of timetable events. Does not send account IDs, raw notes, flashcards or profile settings." checked={share} onChange={setShare} disabled={busy||saving}/>}
   {request&&!source&&<p className="sl-help">Verified planner data is unavailable, so Sparky can answer general questions but cannot make account changes.</p>}
   <div className="sl-stack" aria-label="Sparky conversation">
    {!history.length&&<p>What would you like help with today?</p>}
-   {history.map((exchange,index)=><article className="sl-card sl-stack" key={index}><h3>You</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.question}</p><h3>Sparky</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.answer.reply}</p></article>)}
+   {history.map((exchange,index)=><article className="sl-card sl-stack" key={index}><h3>You</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.question}</p><h3>Sparky</h3>{exchange.sharedContext&&<span className="sl-help">Used your selected planner summary</span>}<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.answer.reply}</p></article>)}
   </div>
   {proposal&&<section className="sl-card sl-stack" aria-label="Proposed task">
    <h3>Review task before saving</h3>
