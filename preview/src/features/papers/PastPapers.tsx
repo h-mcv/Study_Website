@@ -85,6 +85,6 @@ export function PastPapers(){
     {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} dirty={dirty} onDirty={setDirty}/>}
    </section>}
   </>}
-  <p className="sl-help">Account-synchronised answers, positioned PDF overlays and automatic marking remain on the original site.</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">Account-synchronised answers, automatic box detection and automatic marking remain on the original site. Positioned editing is optional in this preview.</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }
