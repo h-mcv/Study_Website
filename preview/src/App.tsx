@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useMobileInstall } from './mobile-install';
 import { Games } from './features/games/Games';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
@@ -121,6 +122,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
   backupOpened:previous.backupOpened||!route||route.kind==='backup'};
 }
+function MobileInstallStatus(){const status=useMobileInstall();return <p role="status">{status==='ready'?'Offline app shell ready. Open a flashcard backup to study without a network.':status==='preparing'?'Preparing offline app shell…':status==='error'?'Offline installation could not be completed. You can still study an open backup.':'Flashcard-only mobile preview. Installation is available in secure built previews.'}</p>;}
 export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
@@ -198,6 +200,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
         <div className="preview-actions">
          {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>}
         </div>
+        {mobile&&<MobileInstallStatus/>}
         {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
         {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
        </>}
