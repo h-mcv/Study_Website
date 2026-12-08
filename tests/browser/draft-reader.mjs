@@ -670,14 +670,14 @@ async function checkMathsHelper(browser) {
   const page=await openFixture(browser,'./fixtures/maths-helper.tsx',true);
   try {
     const tutor=page.getByRole('region',{name:'Maths Helper workspace'});
-    const calls=[];
+    const calls=[],parts=[];
     let releaseSlow;
     const slow=new Promise(resolve=>{releaseSlow=resolve;});
     const answer={summary:'Subtract two.',steps:[{title:'Isolate x',math:'x=3',explanation:'Subtract 2.',why:'Equality is preserved.',rule:'Subtraction',check:'3+2=5'}],finalAnswer:'x=3',note:''};
     await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
       const body=route.request().postDataJSON();
       const input=JSON.parse(body.contents[0].parts[0].text);
-      calls.push(input);
+      calls.push(input);parts.push(body.contents[0].parts);
       if(input.question==='Wait for sign out')await slow;
       const response=input.question==='Invalid answer'?{wrong:'format'}:answer;
       await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
@@ -699,10 +699,21 @@ async function checkMathsHelper(browser) {
     assert.equal(await solved.locator('ol').count(),0);
     assert.equal(await solved.getByText('Final answer',{exact:true}).count(),1);
     assert.equal(calls[1].recent[0].question,'Find x if x+2=5');
+    await tutor.getByLabel('Attach a question photo (optional)').setInputFiles({name:'question.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZlYkAAAAASUVORK5CYII=','base64')});
+    await tutor.getByRole('img',{name:'Prepared question photo'}).waitFor();
+    assert.equal(await parts.length,2);
+    await tutor.getByRole('button',{name:'Send question'}).click();
+    await tutor.getByRole('img',{name:'Submitted question photo'}).waitFor();
+    assert.equal(parts[2][1].inlineData.mimeType,'image/jpeg');
+    assert.match(parts[2][1].inlineData.data,/^\/9j\//);
+    assert.ok(parts[2][1].inlineData.data.length<=150000);
+    assert.equal(calls[2].question,'Please solve the attached mathematics question.');
     await composer.fill('Invalid answer');
     await tutor.getByRole('button',{name:'Send question'}).click();
     await tutor.getByRole('alert').getByText('The AI did not return valid structured mathematics. Try asking again.').waitFor();
     assert.equal(await composer.inputValue(),'Invalid answer');
+    assert.equal(parts[3].length,1);
+    assert.equal(JSON.stringify(calls[3]).includes(parts[2][1].inlineData.data),false);
     await composer.fill('Wait for sign out');
     await tutor.getByRole('button',{name:'Send question'}).click();
     await tutor.getByRole('button',{name:'Cancel request'}).waitFor();
