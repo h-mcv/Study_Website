@@ -9,5 +9,8 @@ test('core navigation is restricted to known workspace and brand routes',()=>{
  for(const path of ['/mobile/','/tools','/games','/past-papers','/tools/matrix-calculator','/classes?anything','/unknown','//classes'])assert.equal(resolveCoreLocation(path,'lc'),null);
  assert.equal(resolveCoreLocation('/classes','hub'),null);
  assert.equal(coreWorkspace('account-preview','jc'),true);
+ assert.deepEqual(resolveCoreLocation('/maths-helper','lc'),{workspace:'maths-helper'});
+ assert.deepEqual(resolveCoreLocation('/maths-helper','jc'),{workspace:'maths-helper'});
+ assert.equal(resolveCoreLocation('/maths-helper','hub'),null);
  assert.equal(coreTitle('classes','StudyJC'),'Classes | StudyJC Preview');
 });
