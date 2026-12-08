@@ -13,7 +13,7 @@ export function readClassRecords(snapshot:LegacyStudySnapshot){
    const verbs=owned(snapshot.wordbankVerbs).filter(v=>str(v.infinitive)&&str(v.english)).map(v=>({id:str(v.id),infinitive:str(v.infinitive),english:str(v.english),tenses:Object.entries(isRecord(v.conjugations)?v.conjugations:{}).filter(([,t])=>isRecord(t)).map(([id,t])=>({id,note:isRecord(t)?str(t.note):'',forms:isRecord(t)?rows(t.forms).filter(f=>str(f.form)).map(f=>({pronoun:str(f.pronoun),form:str(f.form)})):[]}))}));
    const synonyms=owned(snapshot.wordbankSynonyms).filter(v=>str(v.word)&&Array.isArray(v.synonyms)).map(v=>({id:str(v.id),word:str(v.word),synonyms:(Array.isArray(v.synonyms)?v.synonyms:[]).filter((s):s is string=>typeof s==='string')}));
    const sections=owned(snapshot.subjectNoteSections).map(s=>({id:str(s.id),name:str(s.name)||'Untitled section'}));
-   const notes=owned(snapshot.subjectNotes).map(n=>({id:str(n.id),sectionId:str(n.sectionId),title:str(n.title)||'Untitled note',type:str(n.type),html:str(n.html),updatedAt:typeof n.updatedAt==='number'&&Number.isFinite(n.updatedAt)?n.updatedAt:null}));
+   const notes=owned(snapshot.subjectNotes).map(n=>({id:str(n.id),sectionId:str(n.sectionId),title:str(n.title)||'Untitled note',type:str(n.type),html:str(n.html),marginHtml:str(n.marginHtml),pageStyle:n.pageStyle==='lined'?'lined' as const:'blank' as const,marginEnabled:n.marginEnabled===true,board:n.board,blocks:n.blocks,ink:n.ink,updatedAt:typeof n.updatedAt==='number'&&Number.isFinite(n.updatedAt)?n.updatedAt:null}));
    return {...subject,topics,vocab,verbs,synonyms,sections,notes};
  });
 }
