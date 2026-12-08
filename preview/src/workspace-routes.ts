@@ -15,6 +15,7 @@ export const workspaceRoutes = {
   'tools': {label:'Study tools',kind:'tools',view:null},
   'sparky': {label:'Sparky',kind:'assistant',view:'sparky'},
   'maths-helper': {label:'Maths Helper',kind:'assistant',view:'maths'},
+  'feature-requests': {label:'Feature requests',kind:'account',view:'requests'},
   'community': {label:'Community',kind:'account',view:'community'},
   'account-preview': {label:'Account and recovery',kind:'account',view:null}
 } as const;
