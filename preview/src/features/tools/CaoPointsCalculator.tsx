@@ -1,0 +1,19 @@
+import { useState } from 'react';
+import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
+import { bestSix, caoPoints, lcvpPoints, targetCombinations } from '../cao/points';
+type Row={id:string;name:string;grade:string;maths:boolean};
+const grades=Object.keys(caoPoints).map(id=>({id,label:id}));
+export function CaoPointsCalculator(){
+ const [rows,setRows]=useState<Row[]>([{id:'maths',name:'Mathematics',grade:'H1',maths:true}]),[target,setTarget]=useState('500'),[bonus,setBonus]=useState(true),[scenarios,setScenarios]=useState<ReturnType<typeof targetCombinations>|null>(null),[error,setError]=useState('');
+ const score=bestSix(rows);
+ const update=(id:string,patch:Partial<Row>)=>setRows(old=>old.map(r=>r.id===id?{...r,...patch}:r));
+ return <><h1>CAO points calculator</h1><p>Calculate a points scenario from the original StudyLC grading table. Check the rules for your admission year and any course-specific minimum requirements.</p>
+ <section className="study-panel sl-stack"><div className="sl-card sl-stack"><span className="sl-help">Best six results</span><strong className="sl-metric" aria-label="Total points">{score.total} points</strong><progress className="sl-progress" value={score.total} max={625}/><p>{rows.length<6?'Fewer than six results entered.':'Six highest point values counted.'}</p></div>
+ {rows.map((row,i)=><div className="sl-card sl-stack" key={row.id}><div className="sl-row"><strong>{row.name}</strong><span className="sl-grow"/><span>{score.rows[i]!.points} points · {score.counted.has(row.id)?'Counted':'Not counted'}</span><Button variant="ghost" onClick={()=>setRows(old=>old.filter(r=>r.id!==row.id))}>Remove result {i+1}</Button></div>
+ <div className="planner-fields"><TextInput label={'Subject '+(i+1)} value={row.name} onChange={e=>update(row.id,{name:e.target.value})} maxLength={100}/><SelectField label={'Grade '+(i+1)} value={row.grade} options={[...grades,...(!row.maths?Object.keys(lcvpPoints).filter(()=>Object.hasOwn(lcvpPoints,row.grade)||!rows.some(r=>Object.hasOwn(lcvpPoints,r.grade))).map(id=>({id,label:'LCVP '+({D:'Distinction',M:'Merit',P:'Pass'} as Record<string,string>)[id]})):[])]} onChange={grade=>update(row.id,{grade})}/></div>
+ <Checkbox label={'Mathematics result '+(i+1)} checked={row.maths} disabled={Object.hasOwn(lcvpPoints,row.grade)||!row.maths&&rows.some(r=>r.maths)} onChange={maths=>update(row.id,{maths})}/></div>)}
+ <Button variant="outline" disabled={rows.length>=10} onClick={()=>setRows(old=>[...old,{id:crypto.randomUUID(),name:'Subject '+(old.length+1),grade:'H1',maths:false}])}>Add result</Button>
+ <p className="sl-help">The +25 Higher Level Mathematics bonus applies to H1–H6 and is included before selecting the best six.</p></section>
+ <section className="study-panel sl-stack"><h2>Work towards a target</h2><TextInput label="Target points" type="number" min={0} max={625} value={target} onChange={e=>{setTarget(e.target.value);setScenarios(null);setError('');}}/><Checkbox label="Allow eligible Higher Level Mathematics bonus" checked={bonus} onChange={v=>{setBonus(v);setScenarios(null);}}/><Button onClick={()=>{try{if(!target.trim())throw Error('Enter a target.');setScenarios(targetCombinations(Number(target),bonus));setError('');}catch(e){setScenarios(null);setError(e instanceof Error?e.message:'Check target.');}}}>Find grade combinations</Button>
+ {error&&<p role="alert">{error}</p>}{scenarios&&<div className="sl-stack">{scenarios.length?<ul className="planner-list">{scenarios.map(s=><li key={s.total}><strong>{s.total} points</strong><span>{s.label}</span></li>)}</ul>:<p>No eligible combination reaches this target.</p>}<p className="sl-help">Illustrative six-subject Higher Level combinations, not a course offer or prediction.</p></div>}<a href="https://www.cao.ie/" target="_blank" rel="noopener noreferrer">Check CAO admission rules</a></section></>;
+}

@@ -224,3 +224,5 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Original calculator route migration
 
 - ARCH-07.25: added ten original direct calculator routes to the React build, using shared controls, typed numeric and exact fraction logic, original motion/unit/element/readability source and explicit data limits. Includes quadratic and simultaneous equations, SUVAT, trigonometry, chemistry pH/molarity, significant figures, unit conversion, statistics, word counter and periodic table. Node and both-brand browser cases added; CI pending. Legacy production unchanged. Original automatic live-result behaviour, some exact surd simplification and graph presentation remain parity gaps.
+
+- Scientific calculator and CAO points calculator migrated to typed React preview with shared keypad controls, expression parser, degree/radian modes, history and best-six/target calculations. CAO is LC-only. Points table shared with Insights. Direct routes, browser and numerical tests added; workflow verification pending. Existing production routes unchanged.

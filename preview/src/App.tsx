@@ -20,6 +20,8 @@ import { CircuitSimulator, RayDiagramSimulator } from './features/tools/PhysicsS
 import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/EconomicsSimulator';
 import { VirtualLabTool } from './features/tools/VirtualLabTool';
 import { QuadraticSolver, SimultaneousSolver, SuvatCalculator, TrigonometrySolver, ChemistryCalculator, SignificantFiguresCalculator, UnitConverter, WordCounter, StatisticsCalculator, PeriodicTable } from './features/tools/LegacyCalculators';
+import { ScientificCalculator } from './features/tools/ScientificCalculator';
+import { CaoPointsCalculator } from './features/tools/CaoPointsCalculator';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
@@ -56,7 +58,9 @@ const calculators = {
   'unit-converter': UnitConverter,
   'word-counter': WordCounter,
   'statistics-calculator': StatisticsCalculator,
-  'periodic-table': PeriodicTable
+  'periodic-table': PeriodicTable,
+  'scientific-calculator': ScientificCalculator,
+  'cao-points-calculator': CaoPointsCalculator
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {

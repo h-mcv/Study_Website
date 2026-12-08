@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, TextInput } from './controls';
 import { workspaceRoutes, toolGroups, legacyRoutes, type WorkspaceRoute } from '../workspace-routes';
-import { previewTools, previewToolPath, type PreviewTool } from '../tools';
+import { previewTools, previewToolPath, toolAvailable, type PreviewTool } from '../tools';
 import { designPreview, site, variant } from '../site';
 
 export function ApplicationNavigation({mobile,tool,workspace}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null}){
@@ -18,13 +18,13 @@ export function ApplicationNavigation({mobile,tool,workspace}:{mobile:boolean;to
    <div className="app-nav-group">
     <TextInput label="Find a study tool" type="search" value={query} onChange={event=>setQuery(event.target.value)} onClear={()=>setQuery('')}/>
     {toolGroups.map(group=>{
-      const slugs=group.slugs.filter(slug=>previewTools[slug].toLocaleLowerCase().includes(search));
+      const slugs=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLocaleLowerCase().includes(search));
       return slugs.length>0?<div key={group.label} className="app-nav-group">
        <span className="app-nav-caption">{group.label}</span>
        {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
-    {search&&!Object.values(previewTools).some(label=>label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
+    {search&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
    </div>
    <div className="app-nav-group app-legacy-links">
     <span className="app-nav-caption">Still on the original site</span>
@@ -40,10 +40,10 @@ export function ToolDirectory(){
  return <section className="study-panel sl-stack" aria-label="Study tool directory">
   <TextInput label="Search tool directory" value={query} onChange={event=>setQuery(event.target.value)} type="search"/>
   {toolGroups.map(group=>{
-   const matches=group.slugs.filter(slug=>previewTools[slug].toLowerCase().includes(q));
+   const matches=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLowerCase().includes(q));
    return matches.length>0?<section className="sl-stack" key={group.label}><h2>{group.label}</h2><div className="app-tool-grid">{matches.map(slug=><a className="app-tool-tile" key={slug} href={previewToolPath(slug)}><strong>{previewTools[slug]}</strong><span>Open tool →</span></a>)}</div></section>:null;
   })}
-  {q&&!Object.values(previewTools).some(label=>label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
+  {q&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
   {q&&<Button variant="outline" onClick={()=>setQuery('')}>Clear directory search</Button>}
  </section>;
 }

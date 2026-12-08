@@ -164,6 +164,14 @@
     {
       "source": "/periodic-table",
       "destination": "/periodic-table.html"
+    },
+    {
+      "source": "/scientific-calculator",
+      "destination": "/scientific-calculator.html"
+    },
+    {
+      "source": "/cao-points-calculator",
+      "destination": "/cao-points-calculator.html"
     }
   ],
   "headers": [

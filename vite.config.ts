@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import sites from './config/site-variants.json' with { type: 'json' };
 import { isWorkspaceRoute, workspaceRoutes } from './preview/src/workspace-routes.ts';
-import { isPreviewTool, previewTools, previewToolPath, type PreviewTool } from './preview/src/tools.ts';
+import { isPreviewTool, previewTools, previewToolPath, toolAvailable, type PreviewTool } from './preview/src/tools.ts';
 
 const fromRoot = (location: string) => fileURLToPath(new URL(location, import.meta.url));
 
@@ -44,7 +44,7 @@ export default defineConfig(({ command }) => {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
           : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
-            ...Object.keys(previewTools).map(tool => fromRoot(`./preview${previewToolPath(tool as PreviewTool)}.html`)),
+            ...Object.keys(previewTools).filter(tool=>toolAvailable(tool as PreviewTool,variant)).map(tool => fromRoot(`./preview${previewToolPath(tool as PreviewTool)}.html`)),
             ...Object.keys(workspaceRoutes).filter(route=>!('lcOnly' in workspaceRoutes[route as keyof typeof workspaceRoutes])||variant==='lc').map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]
       }

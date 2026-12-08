@@ -722,6 +722,29 @@ async function checkLegacyCalculators(page,site,origin){
  await page.getByText('Copper (Cu)',{exact:true}).waitFor();
 }
 
+async function checkScientificAndCao(page,site,origin,variant){
+ await page.goto(origin+'/scientific-calculator');
+ assert.equal(await page.title(),'Scientific calculator | '+site.brand+' Preview');
+ await page.getByLabel('Calculator expression').fill('sin(30)');
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ await page.locator('output').getByText('0.5',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'fx-85GT CW',exact:true}).click();
+ await page.getByRole('button',{name:'RAD',exact:true}).click();
+ await page.getByLabel('Calculator expression').fill('sin(pi/2)');
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ await page.locator('output').getByText('1',{exact:true}).waitFor();
+ if(variant==='lc'){
+  await page.goto(origin+'/cao-points-calculator');
+  await page.getByText('125 points',{exact:true}).first().waitFor();
+  await page.getByRole('button',{name:'Add result',exact:true}).click();
+  await page.getByLabel('Grade 2',{exact:true}).selectOption('H2');
+  await page.getByText('213 points',{exact:true}).first().waitFor();
+  await page.getByLabel('Target points').fill('625');
+  await page.getByRole('button',{name:'Find grade combinations'}).click();
+  await page.getByText('6×H1 (+25 eligible HL Maths bonus)',{exact:true}).waitFor();
+ }else assert.equal((await page.request.get(origin+'/cao-points-calculator')).status(),404);
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -819,6 +842,7 @@ async function checkVariant(variant, site) {
       await checkEconomics(page,site,origin);
       await checkVirtualLab(page,site,origin);
       await checkLegacyCalculators(page,site,origin);
+      await checkScientificAndCao(page,site,origin,variant);
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();
@@ -893,7 +917,7 @@ async function checkVariant(variant, site) {
       await page.getByRole('combobox',{name:'Document type'}).selectOption('scheme');
       await page.getByRole('button',{name:/Preview Mathematics 2025 Marking Scheme/}).waitFor();
     }
-    assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
+    if(variant==='hub')assert.equal((await page.request.get(origin+'/scientific-calculator')).status(),404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpectedRequests, []);

@@ -1,3 +1,4 @@
+import { caoPoints, gradePoints } from '../cao/points.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { addDays, readDate } from '../planner/planner-model.ts';
 
@@ -5,7 +6,6 @@ type RecordValue=Readonly<Record<string,unknown>>;
 const rows=(value:unknown):readonly unknown[]=>Array.isArray(value)?value:[];
 const text=(value:unknown)=>typeof value==='string'?value.trim().slice(0,200):'';
 const finite=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value);
-const caoPoints:Readonly<Record<string,number>>={H1:100,H2:88,H3:77,H4:66,H5:56,H6:46,H7:37,H8:0,O1:56,O2:46,O3:37,O4:28,O5:20,O6:12,O7:0,O8:0};
 const lcMidpoints=[95,84.5,74.5,64.5,54.5,44.5,34.5,14.5];
 const jcMidpoints:Readonly<Record<string,number>>={distinction:92.5,higherMerit:77,merit:62,achieved:47,partiallyAchieved:29.5,notGraded:9.5};
 const letterMidpoints:Readonly<Record<string,number>>={A:92,B:82,C:72,D:62,E:52,F:35};
@@ -78,8 +78,7 @@ export function readLegacyInsights(snapshot:LegacyStudySnapshot){
    if(sitting.result.markingType==='lc'){
     const grade=String(sitting.result.level??'')+String(sitting.result.band??'');
     if(!Object.hasOwn(caoPoints,grade)||!subjects.has(subjectId)){complete=false;continue;}
-    const points=caoPoints[grade]!;
-    eligible.push(points+(subjects.get(subjectId)?.taxonomyId==='maths'&&/^H[1-6]$/.test(grade)?25:0));
+    eligible.push(gradePoints(grade,subjects.get(subjectId)?.taxonomyId==='maths'));
    }
   }
   if(exam.kind==='lc'||exam.kind==='mock'){
