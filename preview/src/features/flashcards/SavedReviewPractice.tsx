@@ -1,3 +1,4 @@
+import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useState } from 'react';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { startTimeline } from './backup-decks.ts';
@@ -36,12 +37,12 @@ function PracticeQuestion({ question, saved, next }: {
         <>
           <p>Your backup already has a result for this question.</p>
           {isRecord(result) && typeof result.feedback === 'string' && <p>{result.feedback}</p>}
-          <button type="button" onClick={() => next(null)}>Continue to next question</button>
+          <NativeButton type="button" onClick={() => next(null)}>Continue to next question</NativeButton>
         </>
       ) : !model ? (
         <>
           <p>This question format is available in the original player.</p>
-          <button type="button" onClick={() => next(null)}>Skip this question</button>
+          <NativeButton type="button" onClick={() => next(null)}>Skip this question</NativeButton>
         </>
       ) : revealed ? (
         <>
@@ -54,29 +55,29 @@ function PracticeQuestion({ question, saved, next }: {
             {typeof question.rationale === 'string' && <p>{question.rationale}</p>}
             {score !== null && <p>{Math.round(score * 100)}% correct</p>}
           </div>
-          {score !== null ? <button type="button" onClick={() => next(score)}>Continue</button> : (
+          {score !== null ? <NativeButton type="button" onClick={() => next(score)}>Continue</NativeButton> : (
             <div className="study-actions">
-              <button type="button" onClick={() => next(1)}>Got it</button>
-              <button type="button" onClick={() => next(0.5)}>Partly</button>
-              <button type="button" onClick={() => next(0)}>Missed it</button>
+              <NativeButton type="button" onClick={() => next(1)}>Got it</NativeButton>
+              <NativeButton type="button" onClick={() => next(0.5)}>Partly</NativeButton>
+              <NativeButton type="button" onClick={() => next(0)}>Missed it</NativeButton>
             </div>
           )}
         </>
       ) : model.kind === 'choice' ? (
         <div className="study-actions">{model.choices.map((choice, index) => (
-          <button key={index} type="button" onClick={() => check(Number(choice === model.answer), choice)}>{choice}</button>
+          <NativeButton key={index} type="button" onClick={() => check(Number(choice === model.answer), choice)}>{choice}</NativeButton>
         ))}</div>
       ) : model.kind === 'timeline' ? (
         <>
           <TimelineOrder items={items} order={order} change={setOrder} />
-          <button type="button" onClick={() => check(scoreTimeline(order) / items.length, order.map(index => items[index]).join('\n'))}>
+          <NativeButton type="button" onClick={() => check(scoreTimeline(order) / items.length, order.map(index => items[index]).join('\n'))}>
             Check answer
-          </button>
+          </NativeButton>
         </>
       ) : (
         <>
-          <label>Your answer<textarea value={response} onChange={event => setResponse(event.currentTarget.value)} rows={4} maxLength={3000} /></label>
-          <button type="button" onClick={() => setRevealed(true)}>Compare with model answer</button>
+          <label>Your answer<NativeTextArea value={response} onChange={event => setResponse(event.currentTarget.value)} rows={4} maxLength={3000} /></label>
+          <NativeButton type="button" onClick={() => setRevealed(true)}>Compare with model answer</NativeButton>
         </>
       )}
     </div>
@@ -112,12 +113,12 @@ export function SavedReviewPractice({ session }: { session: ReadySavedReview }) 
       ) : (
         <>
           <h4>End of saved questions</h4>
-          {missed.size > 0 && <button type="button" onClick={() => {
+          {missed.size > 0 && <NativeButton type="button" onClick={() => {
             setQueue([...missed.values()]);
             setMissed(new Map());
             setPosition(0);
             setResume(false);
-          }}>Retry missed questions</button>}
+          }}>Retry missed questions</NativeButton>}
         </>
       )}
     </>
