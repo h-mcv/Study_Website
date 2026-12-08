@@ -84,3 +84,5 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Dated planner reminders
 
 - Exam setup, browser tests and confirmed deletion passed workflows 48183956593, 48184038463 and 48184208669. Native dated planner reminders use the original records and manual add/dismiss actions. Completing homework/project via the shared planner command (including Sparky) creates one Bring in reminder for an actual upcoming class. Unlike the legacy fallback, no imaginary class occurrence is created when there is no visible class within 120 days. Existing reminders remain on reopen, matching legacy. Model coverage added; verification pending.
+
+- Native planner deletion controls now cover whole timetable series, a single identified recurring slot, ordinary tasks and holiday ranges. Confirmations are required. Coursework-linked tasks must be removed through their own workspace, and exam-linked study through assessments. Logged study records and original reminders are retained. The deletion of a study slot also invalidates unlogged future plans. Model coverage added; verification pending.

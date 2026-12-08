@@ -201,3 +201,19 @@ test('task completion creates one real class reminder, manual reminders are occu
  assert.ok('error' in applyPlannerCommand({...base,reminders:{}},{kind:'complete-task',id:'t',done:true},today));
  assert.ok('error' in applyPlannerCommand({...manual,reminders:[item,item]},{kind:'dismiss-reminder',id:item.id},today));
 });
+
+test('scoped planner deletions preserve other records, protect linked tasks and retain logged study',()=>{
+ const today='2027-01-04',event=scheduleEvent('study','Study','10:00','11:00',{slots:[{id:'one',start:'10:00',end:'11:00',days:[0]},{id:'two',start:'12:00',end:'13:00',days:[1]}]});
+ const state={settings:{},events:[event,{id:'linked',examPeriodId:'exam',type:'study',slots:[]}],tasks:[{id:'a',title:'Homework'},{id:'b',type:'project',title:'Milestone'}],examTasks:[{id:'course',milestones:[{taskId:'b'}]}],holidays:[{id:'holiday',name:'Away'},{id:'keep',name:'Other'}],studyPlans:{[today]:{blocks:[{items:[{logged:true},{logged:false}]}]}},reminders:[{id:'r',eventId:'study'}]};
+ const slot=applyPlannerCommand(state,{kind:'delete-event',id:'study',slotId:'one'},today).snapshot;
+ assert.deepEqual(slot.events[0].slots,[event.slots[1]]);assert.deepEqual(slot.studyPlans[today].blocks[0].items,[{logged:true}]);assert.deepEqual(slot.reminders,state.reminders);
+ const series=applyPlannerCommand(slot,{kind:'delete-event',id:'study'},today).snapshot;
+ assert.deepEqual(series.events,[state.events[1]]);
+ assert.ok('error' in applyPlannerCommand(state,{kind:'delete-event',id:'linked'},today));
+ assert.ok('error' in applyPlannerCommand(state,{kind:'delete-event',id:'study',slotId:'missing'},today));
+ assert.ok('error' in applyPlannerCommand(state,{kind:'delete-task',id:'b'},today));
+ const task=applyPlannerCommand(state,{kind:'delete-task',id:'a'},today).snapshot;
+ assert.deepEqual(task.tasks,[state.tasks[1]]);assert.deepEqual(task.examTasks,state.examTasks);
+ assert.deepEqual(applyPlannerCommand(state,{kind:'delete-holiday',id:'holiday'},today).snapshot.holidays,[state.holidays[1]]);
+ assert.equal(state.events[0].slots.length,2);
+});

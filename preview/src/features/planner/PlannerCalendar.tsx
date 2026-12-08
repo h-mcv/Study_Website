@@ -127,6 +127,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
                   {save && !editor && <div className="study-actions">
                     {!slot.event.examPeriodId && <NativeButton type="button" aria-label={'Edit ' + slot.title}
                       onClick={() => setEditor({ segment: slot, date: slot.sourceDate || date, weekly })}>Edit</NativeButton>}
+                    {!slot.event.examPeriodId && <><NativeButton type="button" aria-label={'Delete series '+slot.title} onClick={()=>{if(window.confirm('Delete the entire series for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId});}}>Delete series</NativeButton>{slot.event.slots.length>1&&slot.event.slots.find(s=>s.index===slot.slotIndex)?.id&&<NativeButton type="button" aria-label={'Delete time '+slot.title} onClick={()=>{const slotId=slot.event.slots.find(s=>s.index===slot.slotIndex)?.id;if(slotId&&window.confirm('Delete only this scheduled time for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId,slotId});}}>Delete time</NativeButton>}</>}
                     {!weekly && (!slot.event.supervised || slot.skipped) && <NativeButton type="button"
                       aria-label={(slot.skipped ? 'Restore ' : 'Skip ') + slot.title} onClick={() => void save({
                         kind: 'skip-event', id: slot.eventId, date: slot.sourceDate, skipped: !slot.skipped

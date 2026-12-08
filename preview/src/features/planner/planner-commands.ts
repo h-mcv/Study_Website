@@ -1,5 +1,6 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from './backup-planner.ts';
+import { invalidatePlans } from '../classes/class-topic-commands.ts';
 import { calendarSegments, scheduledOn, weeklyTimetable } from './planner-calendar.ts';
 import { addDays, eventKinds, readDate, readTime, type EventKind } from './planner-model.ts';
 
@@ -12,6 +13,9 @@ type EventDraft = {
 export type PlannerCommand =
   | { kind: 'save-event'; event: EventDraft }
   | { kind: 'skip-event'; id: string; date: string; skipped: boolean }
+  | { kind: 'delete-event'; id:string; slotId?:string }
+  | { kind: 'delete-task'; id:string }
+  | { kind: 'delete-holiday'; id:string }
   | { kind: 'save-holiday'; id?: string; title: string; start: string; end: string; category: 'holiday' | 'dayoff' }
   | { kind: 'set-term'; start: string; end: string }
   | { kind: 'save-subject'; title: string }
@@ -78,6 +82,41 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday()): Result {
   switch (command.kind) {
+    case 'delete-event': {
+      if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
+      const events=snapshot.events,old=findUnique(events,command.id);
+      if(!old||old.examPeriodId||!Array.isArray(old.slots)||old.slots.some(s=>!isRecord(s)))return {error:'This event is unavailable or belongs to an exam period.'};
+      const slot=command.slotId?findUnique(old.slots,command.slotId):null;
+      if(command.slotId&&!slot)return {error:'This timetable slot is unavailable.'};
+      const remaining=slot?old.slots.filter(s=>s!==slot):[];
+      const next=remaining.length?upsert(events,old,{...old,slots:remaining}):events.filter(e=>e!==old);
+      // Keep original reminders and historical log references rather than deleting
+      // data that may belong to another occurrence of the series.
+      if(old.type==='study'){
+        const plans=invalidatePlans(snapshot.studyPlans,today);
+        if('error' in plans)return {error:plans.error??'Study plans need review.'};
+        return {snapshot:{...snapshot,events:next,...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+      }
+      return {snapshot:{...snapshot,events:next}};
+    }
+    case 'delete-task': {
+      if(!Array.isArray(snapshot.tasks))return {error:'Saved tasks need recovery.'};
+      const tasks=snapshot.tasks,old=findUnique(tasks,command.id);
+      if(!old||old.type==='test')return {error:'This task is unavailable.'};
+      if(snapshot.examTasks!==undefined&&!Array.isArray(snapshot.examTasks))return {error:'Coursework needs recovery.'};
+      for(const course of rowsOf(snapshot.examTasks)){
+        if(!isRecord(course)||course.milestones!==undefined&&!Array.isArray(course.milestones))return {error:'Coursework needs recovery.'};
+        if(rowsOf(course.milestones).some(m=>!isRecord(m)||m.taskId===command.id))return {error:'Manage linked milestone tasks in Coursework instead.'};
+      }
+      const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
+      return {snapshot:{...snapshot,tasks:tasks.filter(t=>t!==old),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+    }
+    case 'delete-holiday': {
+      if(!Array.isArray(snapshot.holidays))return {error:'Saved dates away need recovery.'};
+      const old=findUnique(snapshot.holidays,command.id);
+      if(!old)return {error:'This date range is unavailable.'};
+      return {snapshot:{...snapshot,holidays:snapshot.holidays.filter(h=>h!==old)}};
+    }
     case 'save-event': {
       const { event } = command;
       const events = rowsOf(snapshot.events);

@@ -129,6 +129,7 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
             {task.notes && <details><summary>Task notes</summary><p className="card-text">{task.notes}</p></details>}
             {save && !editor && <div className="study-actions">
               {task.type !== 'test' && <NativeButton type="button" aria-label={'Edit ' + task.title} onClick={() => setEditor(task)}>Edit</NativeButton>}
+              {task.type!=='test'&&<NativeButton type="button" aria-label={'Delete task '+task.title} onClick={()=>{if(window.confirm('Delete '+task.title+'? Logged study history will be retained.'))void save({kind:'delete-task',id:task.id});}}>Delete</NativeButton>}
               <NativeButton type="button" aria-label={(task.done ? 'Reopen ' : 'Complete ') + task.title}
                 onClick={() => void save({ kind: 'complete-task', id: task.id, done: !task.done })}>{task.done ? 'Reopen' : 'Complete'}</NativeButton>
             </div>}

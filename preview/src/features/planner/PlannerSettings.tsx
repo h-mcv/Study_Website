@@ -56,7 +56,7 @@ export function PlannerSettings({ data, save }: { data: PlannerData; save: SaveP
         : <NativeButton type="button" onClick={() => setHoliday('new')}>Add holiday or day off</NativeButton>}
       {data.holidays.length > 0 && <ul className="planner-list">{data.holidays.map(row => (
         <li key={row.id}><strong>{row.name}</strong><span>{dayLabel(row.start)}–{dayLabel(row.end)}</span>
-          {!holiday && <NativeButton type="button" aria-label={'Edit ' + row.name} onClick={() => setHoliday(row)}>Edit</NativeButton>}
+          {!holiday && <div className="study-actions"><NativeButton type="button" aria-label={'Edit ' + row.name} onClick={() => setHoliday(row)}>Edit</NativeButton><NativeButton type="button" aria-label={'Delete dates away '+row.name} onClick={()=>{if(window.confirm('Delete '+row.name+'? Its dates will no longer be marked away.'))void save({kind:'delete-holiday',id:row.id});}}>Delete</NativeButton></div>}
         </li>
       ))}</ul>}
       <form className="planner-form" onSubmit={async event => {
