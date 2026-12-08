@@ -24,3 +24,13 @@ test('editing tests preserves existing results, IDs and metadata; rejects ambigu
  assert.ok('error' in applyTestCommand(withResult,{...draft,id:e.id,topicIds:[],topicsUnknown:true},today));
  assert.ok('error' in applyTestCommand({...withResult,exams:[...withResult.exams,...withResult.exams]},{...draft,id:e.id},today));
 });
+
+test('new assessment topics are added atomically as completed class topics',()=>{
+ const next=applyTestCommand(state,{...draft,newTopicLabels:['Quadratics','Functions']},today).snapshot;
+ assert.equal(next.classTopics.length,state.classTopics.length+2);
+ assert.equal(next.classTopics[2].status,'done');assert.equal(next.classTopics[2].completedDate,today);
+ assert.deepEqual(next.exams[0].sittings[0].topics,['a',...next.classTopics.slice(2).map(t=>t.id)]);
+ assert.ok('error' in applyTestCommand(state,{...draft,newTopicLabels:['algebra']},today));
+ assert.ok('error' in applyTestCommand(state,{...draft,date:'2026-12-09',newTopicLabels:['Never created']},today));
+ assert.equal(state.classTopics.length,2);
+});

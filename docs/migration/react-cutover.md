@@ -90,3 +90,5 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Exam schedule editing
 
 - Native examination setup now reopens compatible existing exam periods (including custom subjects and original records without sitting IDs) and saves in place, preserving exam identity, result evidence, unknown metadata and existing supervised blocks. Existing subjects/graded topic sets and linked study blocks cannot be removed or reassigned in this editor; add new sittings/blocks or use confirmed whole-exam deletion. This intentionally avoids unverified historical study rewrites. Multi-paper same-subject and photo import are not yet covered. Model tests added, verification pending.
+
+- Test and exam editors now create new class topics inline, as completed topics with the original date/rating fields. Draft labels are not persisted until the assessment save succeeds; duplicates and new topics for graded or unknown-coverage sittings are rejected. This differs from the original immediate topic save, to prevent abandoned drafts from modifying Classes. Model coverage added.

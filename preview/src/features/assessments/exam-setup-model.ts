@@ -3,10 +3,11 @@ import {readDate,readTime,timeLabel} from '../planner/planner-model.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 import {todayInIreland} from './assessment-model.ts';
 import {testTopics} from './test-model.ts';
+import {createAssessmentTopics} from './assessment-topics.ts';
 
 export const examKinds=[{id:'christmas',label:'Christmas exams'},{id:'summer',label:'Summer exams'},{id:'mock',label:'Mock exams'},{id:'jc',label:'Junior Cycle'},{id:'lc',label:'Leaving Certificate'},{id:'other',label:'Other'}] as const;
 export type ExamKind=typeof examKinds[number]['id'];
-export type ExamSittingDraft={priorSubjectId?:string;hasResults?:boolean;subjectId:string;customName:string;date:string;start:string;end:string;notes:string;topicIds:string[];topicsUnknown:boolean};
+export type ExamSittingDraft={priorSubjectId?:string;hasResults?:boolean;newTopicLabels?:string[];subjectId:string;customName:string;date:string;start:string;end:string;notes:string;topicIds:string[];topicsUnknown:boolean};
 export type SupervisedDraft={existingEventId?:string;date:string;start:string;end:string};
 export type ExamSetupCommand={existingId?:string;kind:ExamKind;name:string;start:string;end:string;sittings:ExamSittingDraft[];supervised:SupervisedDraft[]};
 type Row=Readonly<Record<string,unknown>>;
@@ -64,6 +65,7 @@ export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCom
   if(slots.some(x=>x.date===date&&x.start<e&&s<x.end))return false;
   slots.push({date,start:s,end:e});return true;
  }
+ let working=snapshot,topicsAdded=false;
  const used=new Set<string>(),sittings=[];
  for(const s of command.sittings){
   if(!s||!timeSlot(s.date,s.start,s.end)||typeof s.notes!=='string'||s.notes.length>3000||typeof s.topicsUnknown!=='boolean'||!Array.isArray(s.topicIds)||s.topicIds.length>200||new Set(s.topicIds).size!==s.topicIds.length)return {error:'Each sitting needs valid, non-overlapping times within the period.'};
@@ -79,7 +81,12 @@ export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCom
    retainedSubjects.add(str(previous.subjectId));
    if(previous.result!=null||isRecord(previous.topicResults)&&Object.keys(previous.topicResults).length){const oldTopics=rows(previous.topics);if((previous.topicsUnknown===true)!==s.topicsUnknown||oldTopics.length!==topics.length||oldTopics.some(t=>!topics.includes(String(t))))return {error:'Keep the recorded topics for a sitting with results.'};}
   }
-  sittings.push({...previous,id:previous?.id??crypto.randomUUID(),subjectId:previous?.subjectId??subject?.id??'custom-'+crypto.randomUUID(),...(subject?{}:{subjectName:s.customName.trim()}),date:s.date,time:s.start,end:s.end,notes:s.notes.trim(),topics,topicsUnknown:s.topicsUnknown});
+  const labels=s.newTopicLabels??[];
+  if(!Array.isArray(labels)||labels.length&&(!subject||s.topicsUnknown||previous&&(previous.result!=null||isRecord(previous.topicResults)&&Object.keys(previous.topicResults).length)))return {error:'New topics require a saved subject, known coverage and no recorded results.'};
+  const created=labels.length&&subject?createAssessmentTopics(working,subject.id,labels,today):null;
+  if(created&&'error' in created)return {error:created.error??'New topics need review.'};
+  if(created){working={...working,classTopics:created.topics};topicsAdded=true;}
+  sittings.push({...previous,id:previous?.id??crypto.randomUUID(),subjectId:previous?.subjectId??subject?.id??'custom-'+crypto.randomUUID(),...(subject?{}:{subjectName:s.customName.trim()}),date:s.date,time:s.start,end:s.end,notes:s.notes.trim(),topics:[...topics,...(created?.ids??[])],topicsUnknown:s.topicsUnknown});
  }
  if(priorSittings.length!==retainedSubjects.size)return {error:'Retain existing sittings in this editor; remove an exam through the confirmed deletion action.'};
  for(const s of command.supervised){
@@ -116,5 +123,5 @@ export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCom
  const exam={...prior,id,assessmentType:'exam',kind:command.kind,name,start:command.start,end:command.end,sittings};
  const supervised=command.supervised.filter(s=>!s.existingEventId).map(s=>({id:crypto.randomUUID(),type:'study',studyKind:'supervised',skippable:false,name:'Supervised study',subjectId:'',color:'#1F8A7A',inSchool:true,details:'Supervised study for '+examName(command.kind,name)+'.',date:s.date,skipDates:[],examPeriodId:id,slots:[{id:crypto.randomUUID(),days:[],start:s.start,end:s.end}]}));
  const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
- return {snapshot:{...snapshot,exams:prior?exams.map(e=>e===prior?exam:e):[...exams,exam],...(supervised.length?{events:[...events,...supervised]}:{}),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+ return {snapshot:{...snapshot,exams:prior?exams.map(e=>e===prior?exam:e):[...exams,exam],...(topicsAdded?{classTopics:working.classTopics}:{}),...(supervised.length?{events:[...events,...supervised]}:{}),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
 }

@@ -38,3 +38,12 @@ test('existing exam edits retain evidence, custom subject identity, original stu
  assert.ok('error' in applyExamSetup(graded,{...draft,sittings:[{...draft.sittings[0],topicIds:[],topicsUnknown:true},draft.sittings[1]]},today));
  assert.ok('error' in applyExamSetup(graded,{...draft,supervised:[{...draft.supervised[0],start:'15:00',end:'16:00'}]},today));
 });
+
+test('new exam topics save in the same mutation and rejected schedules never create them',()=>{
+ const next=applyExamSetup(state,{...command,sittings:[{...first,newTopicLabels:['Motion']}]},today).snapshot;
+ assert.equal(next.classTopics[1].label,'Motion');assert.equal(next.classTopics[1].status,'done');
+ assert.deepEqual(next.exams[0].sittings[0].topics,['f',next.classTopics[1].id]);
+ assert.ok('error' in applyExamSetup(state,{...command,sittings:[{...first,newTopicLabels:['forces']}]},today));
+ assert.ok('error' in applyExamSetup(state,{...command,sittings:[{...first,newTopicLabels:['Motion']}],supervised:[{date:today,start:'10:00',end:'11:00'}]},today));
+ assert.equal(state.classTopics.length,1);
+});

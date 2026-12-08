@@ -5,6 +5,7 @@ import {calendarSegments} from '../planner/planner-calendar.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 import {todayInIreland} from './assessment-model.ts';
 import {courseworkSubjects} from './coursework-model.ts';
+import {createAssessmentTopics} from './assessment-topics.ts';
 type Row=Readonly<Record<string,unknown>>;
 const rows=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
 const str=(v:unknown)=>typeof v==='string'?v:'';
@@ -12,7 +13,7 @@ function unique(list:unknown[],id:string):Row|null{
  const found=list.filter(r=>isRecord(r)&&r.id===id);
  return id&&found.length===1&&isRecord(found[0])?found[0]:null;
 }
-export type TestCommand={kind:'save-test';id?:string;subjectId:string;name:string;date:string;topicIds:string[];topicsUnknown:boolean};
+export type TestCommand={kind:'save-test';id?:string;subjectId:string;name:string;date:string;topicIds:string[];topicsUnknown:boolean;newTopicLabels?:string[]};
 export function testTopics(snapshot:LegacyStudySnapshot,subjectId:string){
  const all=rows(snapshot.classTopics);
  return all.flatMap(t=>isRecord(t)&&str(t.id)&&str(t.label)&&t.subjectId===subjectId&&unique(all,str(t.id))===t?[{id:str(t.id),label:str(t.label)}]:[]);
@@ -44,6 +45,10 @@ export function applyTestCommand(snapshot:LegacyStudySnapshot,command:TestComman
  const all=rows(snapshot.exams),old=command.id?unique(all,command.id):null;
  const editable=command.id?readEditableTests(snapshot).find(t=>t.id===command.id):null;
  if(command.id&&(!old||!editable||editable.subjectId!==command.subjectId))return {error:'This test needs review before editing. Existing subjects cannot be changed here.'};
+ const labels=command.newTopicLabels??[];
+ if(!Array.isArray(labels)||command.topicsUnknown&&labels.length||editable?.hasResults&&labels.length)return {error:'New topics require known coverage and no recorded results.'};
+ const created=labels.length?createAssessmentTopics(snapshot,command.subjectId,labels,today):null;
+ if(created&&'error' in created)return {error:created.error??'New topics need review.'};
  const topicIds=command.topicsUnknown?[]:command.topicIds;
  if(topicIds.some(id=>!testTopics(snapshot,command.subjectId).some(t=>t.id===id)))return {error:'One or more selected topics are unavailable.'};
  if(editable?.hasResults&&(editable.topicsUnknown!==command.topicsUnknown||editable.topicIds.length!==topicIds.length||editable.topicIds.some(id=>!topicIds.includes(id))))return {error:'Retain the recorded topics when a test already has results.'};
@@ -51,8 +56,8 @@ export function applyTestCommand(snapshot:LegacyStudySnapshot,command:TestComman
  const retainedTime=previous&&previous.date===command.date&&readTime(previous.time)!==null&&readTime(previous.time)!<1440?str(previous.time):null;
  const time=retainedTime??testTime(snapshot,command.subjectId,command.date).time;
  if(!time)return {error:'Choose a day with a scheduled class for this subject.'};
- const sitting={...previous,subjectId:command.subjectId,date:command.date,time,topics:topicIds,topicsUnknown:command.topicsUnknown};
+ const sitting={...previous,subjectId:command.subjectId,date:command.date,time,topics:[...topicIds,...(created?.ids??[])],topicsUnknown:command.topicsUnknown};
  const updated={...(old??{id:crypto.randomUUID()}),assessmentType:'test',kind:'test',name:command.name.trim(),start:command.date,end:command.date,sittings:[sitting]};
  const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
- return {snapshot:{...snapshot,exams:old?all.map(e=>e===old?updated:e):[...all,updated],...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+ return {snapshot:{...snapshot,exams:old?all.map(e=>e===old?updated:e):[...all,updated],...(created?{classTopics:created.topics}:{}),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
 }
