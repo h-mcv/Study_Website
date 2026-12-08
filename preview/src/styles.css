@@ -219,3 +219,13 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .periodic-scroll{overflow:auto;max-width:100%;padding:4px;}.periodic-grid{display:grid;grid-template-columns:repeat(18,54px);grid-template-rows:repeat(9,58px);gap:4px;width:max-content;}.periodic-grid .sl-button{display:flex;flex-direction:column;gap:0;min-width:0;padding:2px;line-height:1.2;}.periodic-grid .sl-button span{font-size:10px;}.periodic-grid .sl-button[aria-pressed=true]{background:var(--sl-selected);outline:2px solid var(--sl-focus);}
 
 .scientific-keypad{display:grid;gap:6px;max-width:560px;}.scientific-keypad .sl-button{padding:4px;min-width:0;font-size:12px;}
+
+.react-game-grid{display:grid;gap:6px;max-width:420px;width:100%;margin-inline:auto;}
+.react-game-cell,.react-game-tile{min-width:0;min-height:0;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(16px,5vw,26px);padding:0!important;}
+.react-game-tile{border:1px solid var(--sl-border);border-radius:8px;font-variant-numeric:tabular-nums;font-weight:650;}
+.react-tile-grid{touch-action:pan-y;}
+.react-mine-grid{gap:3px;}
+.react-mine-grid .react-game-cell{font-size:clamp(11px,3vw,16px);min-height:30px;}
+.react-simon-pad{min-height:88px!important;}
+.react-playing-card{border:1px solid var(--sl-border);border-radius:12px;background:#fff;color:#20242a;min-width:112px;align-self:center;display:grid;place-items:center;gap:10px;padding:20px;font-size:36px;}
+.react-playing-card[data-red=true]{color:#a12c3c;}

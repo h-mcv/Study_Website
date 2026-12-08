@@ -11,6 +11,7 @@ export const workspaceRoutes = {
   'classes': {label:'Classes',kind:'backup',view:'classes'},
   'insights': {label:'Insights',kind:'backup',view:'insights'},
   'past-papers': {label:'Past papers',kind:'papers',view:null},
+  'games': {label:'Games',kind:'games',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
   'account-preview': {label:'Account and recovery',kind:'account',view:null}
 } as const;
@@ -29,5 +30,4 @@ export const toolGroups=[
 export const legacyRoutes=[
  {label:'Sparky AI',path:'/sparky-closet'},
  {label:'Maths Helper',path:'/maths-helper'},
- {label:'Games',path:'/games'},
 ] as const;

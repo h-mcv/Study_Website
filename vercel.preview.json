@@ -248,6 +248,10 @@
     {
       "source": "/leaving-cert-grade-explorer",
       "destination": "/leaving-cert-grade-explorer.html"
+    },
+    {
+      "source": "/games",
+      "destination": "/games.html"
     }
   ],
   "headers": [

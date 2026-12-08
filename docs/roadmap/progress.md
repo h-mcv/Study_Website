@@ -244,3 +244,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Past paper continuity migration
 
 - ARCH-07.20: added bounded preview-only recents resolved against the trusted archive catalogue and a tab-local answer workspace using the legacy pageOrder/boxes/strokes wrapper. Explicit import/export with exact paper identity (legacy unbound wrapper requires confirmation), text/check editing, default-position additions and preservation of unknown fields and ink. No legacy storage or account writes, no automatic marking. Node/browser cases added; CI pending. PDF.js overlays, detection, drawing, page insertion, account storage and scroll restoration remain open.
+
+## Games workspace migration
+
+- Migrated the original Games directory and first five recreation games (Tic-Tac-Toe, Higher or Lower, 2048, Minesweeper and Simon) into React/TypeScript using existing rules, shared controls and explicit lifecycle cleanup. Remaining 15 games link to the original site, not falsely marked migrated. Scores are in-memory only; no leaderboards, multiplayer, account or settings writes. Node mechanics and both-brand browser cases added; CI pending. Production routes unchanged.
