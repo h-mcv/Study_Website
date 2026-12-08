@@ -76,7 +76,7 @@ export function App({ surface, tool, workspace=null }: { surface: Surface; tool:
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
   const Calculator = tool ? calculators[tool] : null;
 
-  const accountView:AccountView=route?.kind==='backup'?(route.view==='reviews'?'review':route.view):'planner';
+  const accountView:AccountView=route?.kind==='backup'?route.view:'planner';
   const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={accountView} {...(route?.kind==='planner'?{plannerView:route.view}:{})}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
