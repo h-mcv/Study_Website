@@ -293,6 +293,27 @@ async function checkLocalPlanner(page, origin) {
   await nav.getByRole('button', { name: 'Tasks and study plan' }).click();
   await panel.getByLabel('Show tasks').selectOption('done');
   await panel.getByText('Algebra worksheet').waitFor();
+  await panel.getByRole('button',{name:'Add task',exact:true}).click();
+  await panel.getByLabel('Task name').fill('Temporary task');
+  await panel.getByLabel('Due date').fill('2027-01-04');
+  await panel.getByRole('button',{name:'Save task',exact:true}).click();
+  await panel.getByLabel('Show tasks').selectOption('all');
+  const deleteTask=panel.getByRole('button',{name:'Delete task Temporary task',exact:true});
+  page.once('dialog',d=>d.dismiss());await deleteTask.click();
+  await deleteTask.waitFor();
+  page.once('dialog',d=>d.accept());await deleteTask.click();
+  await deleteTask.waitFor({state:'detached'});
+  await settings.click();
+  const deleteHoliday=panel.getByRole('button',{name:'Delete dates away School closure',exact:true});
+  page.once('dialog',d=>d.accept());await deleteHoliday.click();
+  await deleteHoliday.waitFor({state:'detached'});
+  await calendar.click();
+  await panel.getByLabel('Planner date').fill('2027-01-05');
+  await panel.getByText('Maths class',{exact:true}).waitFor();
+  const deleteSeries=panel.getByRole('button',{name:'Delete series Maths class',exact:true});
+  page.once('dialog',d=>d.dismiss());await deleteSeries.click();await deleteSeries.waitFor();
+  page.once('dialog',d=>d.accept());await deleteSeries.click();
+  await deleteSeries.waitFor({state:'detached'});
 }
 
 async function checkCopyToEmptyPlanner(page) {
