@@ -2,12 +2,12 @@ import {useState} from 'react';
 import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {dayLabel} from '../planner/planner-model.ts';
-import {gradeLabel,jcGrades,readAssessments,validateResult,type ResultInput,type ResultCommand} from './assessment-model.ts';
+import {gradeLabel,jcGrades,readAssessments,validateResult,type ResultInput,type ResultCommand,type TopicOutcomeCommand} from './assessment-model.ts';
 import {Coursework} from './Coursework';
 import {type CourseworkCommand} from './coursework-model';
 import {TestEditor} from './TestEditor';
 import {type TestCommand} from './test-model';
-type Props={snapshot:LegacyStudySnapshot;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>};
+type Props={snapshot:LegacyStudySnapshot;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>};
 type Assessment=ReturnType<typeof readAssessments>['assessments'][number];
 type Sitting=Assessment['sittings'][number];
 function ResultEditor({exam,sitting,save,close}:{exam:Assessment;sitting:Sitting;save:(command:ResultCommand)=>Promise<boolean>;close:()=>void}){
@@ -29,10 +29,23 @@ function ResultEditor({exam,sitting,save,close}:{exam:Assessment;sitting:Sitting
  {error&&<p role="alert">{error}</p>}<div className="sl-row"><Button type="submit" disabled={busy||clearing}>Save result</Button><Button variant="outline" disabled={busy} onClick={close}>Cancel</Button>{r&&!clearing&&<Button variant="danger" disabled={busy} onClick={()=>setClearing(true)}>Clear result</Button>}</div>
  {clearing&&<div className="sl-stack"><p>Clear this recorded grade? Existing logged study work will be retained.</p><Button variant="danger" disabled={busy} onClick={()=>void submit(true)}>Confirm clear result</Button><Button variant="outline" disabled={busy} onClick={()=>setClearing(false)}>Keep result</Button></div>}</form>;
 }
-export function AssessmentsView({snapshot,saveResult,saveCoursework,saveTest}:Props){
+function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save?: (command:TopicOutcomeCommand)=>Promise<boolean>}){
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ if(!sitting.topicOutcomes.length)return null;
+ async function change(topicId:string,outcome:string){
+  if(!save||busy||(outcome!=='right'&&outcome!=='mixed'&&outcome!=='wrong'))return;
+  setBusy(true);setMessage('');
+  try{setMessage(await save({examId:exam.id,subjectId:sitting.subjectId,topicId,outcome})?'Topic outcome saved.':'Save not confirmed. Review account status before retrying.');}
+  catch{setMessage('Topic outcome could not be saved.');}finally{setBusy(false);}
+ }
+ return <div className="sl-stack"><h4>Covered topics</h4>{save&&sitting.result&&<p className="sl-help">Recording an outcome also updates the existing topic confidence using the original rules. It does not change the recorded grade.</p>}
+ {sitting.topicOutcomes.map(t=><div key={t.id}>{save&&sitting.result&&sitting.editable&&t.editable?<SelectField label={'Outcome for '+t.label} options={[{id:'',label:'Not recorded',disabled:true},{id:'right',label:'Correct'},{id:'mixed',label:'Mixed'},{id:'wrong',label:'Incorrect'}]} value={t.outcome??''} disabled={busy} onChange={v=>void change(t.id,v)}/>:<p>{t.label} · {t.outcome==='right'?'Correct':t.outcome==='mixed'?'Mixed':t.outcome==='wrong'?'Incorrect':'Not recorded'}</p>}</div>)}
+ {message&&<p role="status">{message}</p>}</div>;
+}
+export function AssessmentsView({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome}:Props){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);
  return <section className="sl-stack" aria-label="Saved assessments"><p>Review your existing tests, examinations and coursework. {saveResult?'Result edits use the verified staging account writer.':'This backup is read-only.'}</p>
  {saveTest&&<TestEditor snapshot={snapshot} save={saveTest}/>}
- <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(group=><section className="sl-card sl-stack" key={group}><h2>{group}</h2>{assessments.filter(a=>a.group===group).length===0?<p className="sl-help">None recorded.</p>:assessments.filter(a=>a.group===group).map(a=><div key={a.key} className="sl-stack"><strong>{a.name}</strong><span className="sl-help">{a.start?dayLabel(a.start):'No date set'}{a.end&&a.end!==a.start?' – '+dayLabel(a.end):''}</span>{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong><span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span><span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<ResultEditor exam={a} sitting={s} save={saveResult} close={()=>setEditing(null)}/>:<Button variant="outline" onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</div>)}</section>)}</div>
+ <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(group=><section className="sl-card sl-stack" key={group}><h2>{group}</h2>{assessments.filter(a=>a.group===group).length===0?<p className="sl-help">None recorded.</p>:assessments.filter(a=>a.group===group).map(a=><div key={a.key} className="sl-stack"><strong>{a.name}</strong><span className="sl-help">{a.start?dayLabel(a.start):'No date set'}{a.end&&a.end!==a.start?' – '+dayLabel(a.end):''}</span>{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong><span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span><span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}<TopicOutcomes exam={a} sitting={s} {...(saveTopicOutcome?{save:saveTopicOutcome}:{})}/>{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<ResultEditor exam={a} sitting={s} save={saveResult} close={()=>setEditing(null)}/>:<Button variant="outline" onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</div>)}</section>)}</div>
  <Coursework snapshot={snapshot} {...(saveCoursework?{save:saveCoursework}:{})}/></section>;
 }

@@ -1015,8 +1015,12 @@ async function checkTestCreation(browser){
     await page.getByLabel('Grade',{exact:true}).selectOption('B');
     await page.getByRole('button',{name:'Save result',exact:true}).click();
     await page.getByRole('button',{name:'Edit Physics result',exact:true}).waitFor();
+    assert.equal((await read()).exams[0].sittings[0].result.letter,'B');
+    await page.getByLabel('Outcome for Forces',{exact:true}).selectOption('wrong');
+    await page.getByText('Topic outcome saved.',{exact:true}).waitFor();
     const graded=await read();
-    assert.equal(graded.exams[0].sittings[0].result.letter,'B');
+    assert.equal(graded.classTopics[0].rating,'bad');
+    assert.equal(graded.exams[0].sittings[0].topicResults.forces,'wrong');
     await area.getByRole('button',{name:'Edit test Forces test',exact:true}).click();
     assert.equal(await area.getByRole('checkbox',{name:'Forces',exact:true}).isDisabled(),true);
     assert.equal(await area.getByLabel('Test subject').isDisabled(),true);
