@@ -229,3 +229,6 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .react-simon-pad{min-height:88px!important;}
 .react-playing-card{border:1px solid var(--sl-border);border-radius:12px;background:#fff;color:#20242a;min-width:112px;align-self:center;display:grid;place-items:center;gap:10px;padding:20px;font-size:36px;}
 .react-playing-card[data-red=true]{color:#a12c3c;}
+
+.app-persistent-panel[hidden]{display:none!important;}
+.app-persistent-panel:not([hidden]){display:contents;}

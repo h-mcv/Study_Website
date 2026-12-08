@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput } from '../ui/native-controls';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
 import { AssessmentsView } from './assessments/AssessmentsView';
 import { CaoView } from './cao/CaoView';
@@ -20,13 +20,15 @@ const views = {
   classes: 'Classes',
   cao:'CAO planner'
 };
-type View = keyof typeof views;
+export type BackupView = keyof typeof views;
+type View = BackupView;
 
-function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView }: {
-  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void; initialView:View;
+function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView, viewRequest }: {
+  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void; initialView:View;viewRequest:number;
 }) {
   const [view, setView] = useState<View>(initialView);
   const [opened, setOpened] = useState(() => new Set<View>(['flashcards',initialView]));
+  useEffect(()=>{setView(initialView);setOpened(previous=>new Set([...previous,initialView]));},[initialView,viewRequest]);
   const planner = useMemo(() => createSnapshotPlannerRepository(snapshot), [snapshot]);
   const [copying, setCopying] = useState(false);
   const [copyMessage, setCopyMessage] = useState('');
@@ -69,7 +71,7 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView }: {
   );
 }
 
-export function StudyBackup({ localPlanner, openLocal, initialView='flashcards' }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View }) {
+export function StudyBackup({ localPlanner, openLocal, initialView='flashcards', viewRequest=0 }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View;viewRequest?:number }) {
   const title = useId();
   const request = useRef(0);
   const [snapshot, setSnapshot] = useState<LegacyStudySnapshot | null>(null);
@@ -118,7 +120,7 @@ export function StudyBackup({ localPlanner, openLocal, initialView='flashcards' 
         {(snapshot || message) && <NativeButton type="button" onClick={clearBackup}>Clear backup</NativeButton>}
       </div>
       {message && <p role="status">{message}</p>}
-      {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} />}
+      {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} viewRequest={viewRequest} />}
     </section>
   );
 }

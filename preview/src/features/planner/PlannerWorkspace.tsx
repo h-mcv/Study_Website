@@ -16,11 +16,12 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar' }: { repository: PlannerRepository; initialView?: (typeof views)[number] }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0 }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number }) {
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
   const [view, setView] = useState<(typeof views)[number]>(initialView);
+  useEffect(()=>setView(initialView),[initialView,viewRequest]);
   const [loadVersion, setLoadVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);

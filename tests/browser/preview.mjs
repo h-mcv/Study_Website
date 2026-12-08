@@ -989,6 +989,23 @@ async function checkVariant(variant, site) {
       await classes.getByRole('button',{name:'Show saved entries'}).click();
       assert.equal(await classes.getByRole('button',{name:'Add phrase',exact:true}).count(),0);
 
+      const workspaceNav=page.getByRole('navigation',{name:'Preview',exact:true});
+      await page.evaluate(()=>{window.__coreNavigationFixture='same-document';});
+      await workspaceNav.getByRole('link',{name:'Insights',exact:true}).click();
+      await page.getByRole('heading',{name:'Insights',exact:true}).waitFor();
+      await page.getByRole('region',{name:'Saved study insights'}).waitFor();
+      assert.equal(await page.evaluate(()=>window.__coreNavigationFixture),'same-document');
+      assert.equal(await page.title(),'Insights | '+site.brand+' Preview');
+      await workspaceNav.getByRole('link',{name:'Timetable',exact:true}).click();
+      await page.getByRole('heading',{name:'Timetable',exact:true}).waitFor();
+      assert.equal(await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Timetable',exact:true}).getAttribute('aria-pressed'),'true');
+      await page.goBack();
+      await page.getByRole('heading',{name:'Insights',exact:true}).waitFor();
+      await page.goBack();
+      await page.getByRole('heading',{name:'Classes',exact:true}).waitFor();
+      await classes.getByText('hola',{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>window.__coreNavigationFixture),'same-document');
+      assert.equal(await page.getByRole('button',{name:'Clear backup',exact:true}).isVisible(),true);
       await classes.getByRole('tab',{name:'Course specification'}).click();
       if(variant==='lc')await classes.getByRole('link',{name:'Open archived specification PDF'}).waitFor();
       else await classes.getByText(/No matching specification document/).waitFor();

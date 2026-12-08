@@ -1,18 +1,18 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Button, TextInput } from './controls';
 import { workspaceRoutes, toolGroups, legacyRoutes, type WorkspaceRoute } from '../workspace-routes';
 import { previewTools, previewToolPath, toolAvailable, type PreviewTool } from '../tools';
 import { designPreview, site, variant } from '../site';
 
-export function ApplicationNavigation({mobile,tool,workspace}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null}){
+export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null;onNavigate?:(event:MouseEvent<HTMLAnchorElement>)=>void}){
  const [query,setQuery]=useState('');
  const search=query.trim().toLocaleLowerCase();
  return <nav className="preview-nav app-sidebar" aria-label="Preview">
    <div className="app-nav-group">
     <span className="app-nav-caption">Workspace</span>
-    <a href="/" aria-current={!mobile&&!tool&&!workspace?'page':undefined}>Web</a>
+    <a href="/" onClick={onNavigate} aria-current={!mobile&&!tool&&!workspace?'page':undefined}>Web</a>
     <a href="/mobile/" aria-current={mobile?'page':undefined}>Mobile</a>
-    {Object.entries(workspaceRoutes).filter(([,item])=>!('lcOnly' in item)||variant==='lc').map(([id,item])=><a key={id} href={'/'+id} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
+    {Object.entries(workspaceRoutes).filter(([,item])=>!('lcOnly' in item)||variant==='lc').map(([id,item])=><a key={id} href={'/'+id} onClick={onNavigate} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
     {designPreview&&<a href="/design-system/">Design system</a>}
    </div>
    <div className="app-nav-group">

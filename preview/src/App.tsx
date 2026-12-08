@@ -1,8 +1,11 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { Games } from './features/games/Games';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
+import { coreWorkspace, coreTitle, resolveCoreLocation } from './workspace-navigation';
+import type { PlannerView } from './features/planner/PlannerWorkspace';
+import type { BackupView } from './features/StudyBackup';
 import { workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
 import './ui/tokens.css';
 import { StudyBackup } from './features/StudyBackup';
@@ -89,55 +92,112 @@ const calculators = {
   "leaving-cert-grade-explorer": GradeExplorer
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
-export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
+
+type NavigationState={
+ workspace:WorkspaceRoute|null;
+ planner:{view:PlannerView|undefined;request:number};
+ backup:{view:BackupView;request:number};
+ account:{view:AccountView;request:number};
+ plannerOpened:boolean;
+ backupOpened:boolean;
+};
+function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
+ const route=workspace?workspaceRoutes[workspace]:null;
+ return {workspace,planner:{view:route?.kind==='planner'?route.view:undefined,request:0},
+  backup:{view:route?.kind==='backup'?route.view:'flashcards',request:0},
+  account:{view:route?.kind==='backup'?route.view:'planner',request:0},
+  plannerOpened:route?.kind==='planner',backupOpened:!route||route.kind==='backup'};
+}
+function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):NavigationState{
+ const route=workspace?workspaceRoutes[workspace]:null;
+ return {...previous,workspace,
+  planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:previous.planner,
+  backup:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
+  account:route?.kind==='backup'?{view:route.view,request:previous.account.request+1}:
+   route?.kind==='planner'||route?.kind==='account'?{view:'planner',request:previous.account.request+1}:previous.account,
+  plannerOpened:previous.plannerOpened||route?.kind==='planner',
+  backupOpened:previous.backupOpened||!route||route.kind==='backup'};
+}
+export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
   const hub = variant === 'hub';
   const livePath = mobile ? '/mobile/' : '/';
+  const core=!tool&&coreWorkspace(initialWorkspace,variant);
+  const clientNavigation=core&&!mobile;
+  const [navigation,setNavigation]=useState(()=>initialNavigation(initialWorkspace));
+  const workspace=navigation.workspace;
+  const route=workspace?workspaceRoutes[workspace]:null;
   const canOpenStaging = !hub && !!stagingKey && /^sb_publishable_[a-zA-Z0-9_-]+$/.test(stagingKey)
     && !publicSiteOrigins.includes(window.location.origin);
   const [showPlanner, setShowPlanner] = useState(false);
-  const route=workspace?workspaceRoutes[workspace]:null;
   const [plannerVersion, setPlannerVersion] = useState(0);
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
   const Calculator = tool ? calculators[tool] : null;
-
-  const accountView:AccountView=route?.kind==='backup'?route.view:'planner';
-  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={accountView} {...(route?.kind==='planner'?{plannerView:route.view}:{})}/></Suspense>:null;
+  const applyLocation=useCallback((target:WorkspaceRoute|null)=>{
+    // Never leave media playing in a view that is about to be hidden.
+    document.querySelectorAll<HTMLMediaElement>('#content audio, #content video').forEach(element=>element.pause());
+    setNavigation(previous=>nextNavigation(previous,target));
+    document.title=coreTitle(target,site.brand);
+    window.scrollTo(0,0);
+    document.getElementById('content')?.focus({preventScroll:true});
+  },[]);
+  useEffect(()=>{
+    if(!clientNavigation)return;
+    const pop=()=>{const location=resolveCoreLocation(window.location.pathname,variant);if(location)applyLocation(location.workspace);};
+    window.addEventListener('popstate',pop);
+    return()=>window.removeEventListener('popstate',pop);
+  },[applyLocation,clientNavigation]);
+  function navigate(event:MouseEvent<HTMLAnchorElement>){
+    if(!clientNavigation||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;
+    const url=new URL(event.currentTarget.href,window.location.href);
+    if(url.origin!==window.location.origin||url.search||url.hash)return;
+    const target=resolveCoreLocation(url.pathname,variant);
+    if(!target)return;
+    event.preventDefault();
+    if(url.pathname!==window.location.pathname||window.location.search||window.location.hash)window.history.pushState(null,'',url.pathname);
+    applyLocation(target.workspace);
+  }
+  function openLocal(){
+    setShowPlanner(true);
+    setNavigation(previous=>({...previous,plannerOpened:true}));
+  }
+  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={navigation.account.view} viewRequest={navigation.account.request} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
-    {showPlanner||route?.kind==='planner'?<PlannerWorkspace repository={planner} key={plannerVersion} {...(route?.kind==='planner'?{initialView:route.view}:{})}/>:<Button onClick={()=>setShowPlanner(true)}>Open local planner</Button>}
+    {navigation.plannerOpened?<PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<StudyBackup localPlanner={planner} {...(route?.kind==='backup'?{initialView:route.view}:{})} openLocal={()=>{setShowPlanner(true);setPlannerVersion(version=>version+1);}}/>;
+  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const showLocal=!route||route.kind==='planner'||route.kind==='backup'&&showPlanner;
+  const showBackup=!route||route.kind==='backup';
   return (
    <div className="preview-shell sl-ui app-shell" data-theme={theme}>
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="preview-header">
-      <a className="brand" href="/">{site.brand}<span className="app-version">2.0 preview</span></a>
+      <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">2.0 preview</span></a>
       <SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>
     </header>
     <div className={hub?'app-body app-hub':'app-body'}>
-      {!hub&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace}/>}
+      {!hub&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
-        {(route.kind==='planner'||route.kind==='backup')&&staging}
-        {route.kind==='planner'&&localPanel}
-        {route.kind==='backup'&&<>{backup}{showPlanner&&localPanel}</>}
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='papers'&&<PastPapers/>}
         {route.kind==='games'&&<Games/>}
         {route.kind==='formula'&&FormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
-        {route.kind==='account'&&(staging??<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards">Open a backup</a><a href="/study-planner">Open planner</a></div></section>)}
+        {route.kind==='account'&&!staging&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
        </>:<>
         <h1>{site.brand}{mobile?' Mobile':''} Preview</h1>
         <div className="preview-actions">
          {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>}
         </div>
-        {!hub&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
+        {!hub&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
+       </>}
+       {core&&<>
         {staging}
-        {!hub&&localPanel}
-        {!hub&&backup}
+        {(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
+        {navigation.backupOpened&&<div className="app-persistent-panel" hidden={!showBackup}>{backup}</div>}
        </>}
       </main>
     </div>

@@ -248,3 +248,8 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Games workspace migration
 
 - Migrated the original Games directory and first five recreation games (Tic-Tac-Toe, Higher or Lower, 2048, Minesweeper and Simon) into React/TypeScript using existing rules, shared controls and explicit lifecycle cleanup. Remaining 15 games link to the original site, not falsely marked migrated. Scores are in-memory only; no leaderboards, multiplayer, account or settings writes. Node mechanics and both-brand browser cases added; CI pending. Production routes unchanged.
+
+## Core workspace navigation continuity
+
+- Source `5c7d13b` wordbank passed workflow 48114227579; paper answer/recents checkpoint `64ba3b8` passed workflow 48114929792; five-game source `b5d5c1e` passed workflow 48115300360. Continued migration on the combined branch.
+- Added same-document navigation for web core routes only (home, planner/timetable/tasks/study, backup-backed classes/flashcards/assessments/insights/CAO, staging account). Retains the opened backup and staging session in the same React shell, uses history/back/forward, updates page titles and requested workspace views, preserves cycle restrictions and pauses media on navigation. Core planner stays mounted; hidden panels excluded from interaction. Tools, papers, games, formula book, mobile, external and query/hash routes retain ordinary navigation. No new storage or account writes. Node and both-brand browser cases added; CI pending. Hosted account-navigation tests and cross-tool/mobile continuity remain open.
