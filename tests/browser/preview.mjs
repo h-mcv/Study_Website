@@ -850,7 +850,7 @@ async function checkVariant(variant, site) {
       if(variant==='lc'){
         await page.goto(origin+'/formula-book');
         const book=page.getByRole('region',{name:'Formula book'});
-        await book.getByLabel('Search formula or table').fill('suvat equations');
+        await book.getByRole('textbox',{name:'Search formula or table',exact:true}).fill('suvat equations');
         await book.getByRole('button',{name:'Search',exact:true}).click();
         await book.getByText('Printed page 53 ·',{exact:false}).waitFor();
         const img=book.getByRole('img',{name:/page 53/});
