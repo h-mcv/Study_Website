@@ -801,8 +801,8 @@ async function checkSparky(browser) {
     assert.equal(completed.writes,2);
     assert.deepEqual(completed.snapshot.tasks,[{...saved.snapshot.tasks[0],done:true}]);
     await send('Complete already finished task');
-    await proposed.getByText(/could not be uniquely resolved/).waitFor();
-    assert.equal(await completion.isDisabled(),true);
+    await sparky.getByText(/Completion requires an exact unfinished homework or project/).waitFor();
+    assert.equal(await proposed.count(),0);
     assert.equal((await read()).writes,2);
     await page.evaluate(async()=>(await import('/fixture.js')).signOut());
     await sparky.getByText(/AI requests require a verified staging account/).waitFor();

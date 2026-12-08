@@ -21,8 +21,8 @@ export default function Sparky({request,source,originalUrl}:{request?:Request;so
  async function send(){
   if(!request||pending.current||writePending.current||!question.trim())return;
   const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
-  let input:ReturnType<typeof buildSparkyRequest>;
-  try{input=buildSparkyRequest(text,today,history,share&&source?sparkyContext(source.snapshot,today):undefined,!!source);}
+  let input:ReturnType<typeof buildSparkyRequest>,context:ReturnType<typeof sparkyContext>|undefined;
+  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;input=buildSparkyRequest(text,today,history,context,!!source);}
   catch(e){setError(e instanceof Error?e.message:'Could not prepare this request.');return;}
   const controller=new AbortController();pending.current=controller;setBusy(true);setError('');setMessage('');setProposal(null);
   try{
@@ -31,8 +31,11 @@ export default function Sparky({request,source,originalUrl}:{request?:Request;so
    if(result.status!=='ready'){setError(requestErrors[result.status]??requestErrors.unavailable!);return;}
    const answer=result.value;
    setHistory(old=>[...old,{question:text,answer,sharedContext}].slice(-30));setQuestion('');
-   if(answer.proposal&&revision!==undefined&&(answer.proposal.kind==='create-task'||sharedContext))setProposal({revision,task:answer.proposal});
-   else if(answer.proposal)setMessage('No account changes are available in this preview.');
+   const action=answer.proposal;
+   if(action&&revision!==undefined){
+    if(action.kind==='create-task'||context?.tasks.some(task=>task.title.trim()===action.title&&task.subject.trim()===action.subject&&task.due===action.due&&(task.category==='homework'||task.category==='project')))setProposal({revision,task:action});
+    else setMessage('Completion requires an exact unfinished homework or project from the shared planner summary.');
+   }else if(action)setMessage('No account changes are available in this preview.');
   }catch{if(pending.current===controller&&!controller.signal.aborted)setError(requestErrors.unavailable!);}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
