@@ -28,3 +28,25 @@ test('notebook commands retain legacy record shapes and metadata',()=>{
  assert.ok(applyNoteCommand({...base,subjectNotes:[...base.subjectNotes,base.subjectNotes[0]]},{kind:'edit-text',subjectId:'m',id:'rich',text:'x'},500).error);
  assert.equal(base.subjectNotes[0].title,'Rich');
 });
+
+test('rich document and margin edits preserve metadata and reject unsupported or stale HTML',()=>{
+ const snapshot={...base,subjectNotes:[{...base.subjectNotes[0],marginHtml:'<p>Margin</p>'}]};
+ const expectedHtml=snapshot.subjectNotes[0].html;
+ const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml,html:'<h2>Topic</h2><p><strong>Important</strong> x<sup>2</sup></p><ul><li>Practice</li></ul>'};
+ const changed=applyNoteCommand(snapshot,command,600).snapshot;
+ assert.equal(changed.subjectNotes[0].html,command.html);
+ assert.deepEqual(changed.subjectNotes[0].board,snapshot.subjectNotes[0].board);
+ assert.equal(changed.subjectNotes[0].marginHtml,'<p>Margin</p>');
+ assert.ok(applyNoteCommand(changed,command,601).error);
+ for(const html of ['<script>alert(1)</script>','<img src=x onerror=alert(1)>','<svg><script>alert(1)</script></svg>','<p onclick="alert(1)">x</p>','<p><b>x</p></b>','<math-field>x</math-field>','<a href="https://example.com">x</a>','<span style="color:red">x</span>']){
+  assert.ok(applyNoteCommand(snapshot,{...command,html},602).error,html);
+  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...snapshot.subjectNotes[0],html}]},{...command,expectedHtml:html},603).error,html);
+ }
+ const layout=applyNoteCommand(changed,{kind:'page-layout',subjectId:'m',id:'rich',pageStyle:'lined',marginEnabled:true},700).snapshot;
+ assert.equal(layout.subjectNotes[0].pageStyle,'lined');
+ assert.equal(layout.subjectNotes[0].marginEnabled,true);
+ const margin=applyNoteCommand(layout,{kind:'edit-margin',subjectId:'m',id:'rich',expectedHtml:'<p>Margin</p>',html:'<p><em>Key point</em></p>'},800).snapshot;
+ assert.equal(margin.subjectNotes[0].marginHtml,'<p><em>Key point</em></p>');
+ assert.equal(margin.subjectNotes[0].html,command.html);
+ assert.deepEqual(snapshot.subjectNotes[0],{...base.subjectNotes[0],marginHtml:'<p>Margin</p>'});
+});
