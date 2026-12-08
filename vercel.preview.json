@@ -6,6 +6,10 @@
   "outputDirectory": "dist-preview",
   "rewrites": [
     {
+      "source": "/sparky",
+      "destination": "/sparky.html"
+    },
+    {
       "source": "/maths-helper",
       "destination": "/maths-helper.html"
     },
