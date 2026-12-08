@@ -24,7 +24,6 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
        {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
-    {search&&'maths helper'.includes(search)&&<a href="/maths-helper" onClick={onNavigate} aria-current={workspace==='maths-helper'?'page':undefined}>Maths Helper</a>}
     {search&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
    </div>
    <div className="app-nav-group app-legacy-links">
