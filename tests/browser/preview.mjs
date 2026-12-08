@@ -1009,6 +1009,23 @@ async function checkVariant(variant, site) {
       await page.getByRole('combobox',{name:'Possible marking schemes'}).selectOption(variant+'/maths/2025/scheme.pdf');
       await page.getByRole('region',{name:'Selected marking scheme',exact:true}).waitFor();
       assert.equal(await page.locator('iframe[title="Selected marking scheme PDF"]').getAttribute('src'),archive+variant+'/maths/2025/scheme.pdf');
+      const answers=page.getByRole('region',{name:'Paper answer workspace'});
+      await answers.getByLabel('PDF page count').fill('2');
+      await answers.getByRole('button',{name:'Start new answer draft'}).click();
+      await answers.getByRole('button',{name:'Add answer box'}).click();
+      await answers.getByLabel('Answer box 1',{exact:true}).fill('My working');
+      const exported=page.waitForEvent('download');
+      await answers.getByRole('button',{name:'Download answer JSON'}).click();
+      const saved=JSON.parse(await fs.readFile(await (await exported).path(),'utf8'));
+      assert.equal(saved.file,examDoc.file);assert.equal(saved.draft.data.boxes[0].value,'My working');
+      await page.getByRole('button',{name:'Close document viewer'}).click();
+      await page.getByRole('region',{name:'Recently opened documents'}).getByRole('button').first().click();
+      await page.getByRole('region',{name:'Paper answer workspace'}).getByLabel('Import answer JSON').setInputFiles({name:'answers.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
+      await answers.getByLabel('Answer box 1',{exact:true}).waitFor();
+      assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
+      await page.evaluate(()=>window.confirm=()=>true);
+      await page.getByRole('button',{name:'Close document viewer'}).click();
+
       await page.getByRole('button',{name:'Close document viewer'}).click();
       await page.getByRole('combobox',{name:'Document type'}).selectOption('scheme');
       await page.getByRole('button',{name:/Preview Mathematics 2025 Marking Scheme/}).waitFor();

@@ -240,3 +240,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Wordbank migration extension
 
 - ARCH-07.24: moved manual vocabulary, verb and synonym additions/edits into the existing React Classes workspace using the revision-guarded staging writer. Preserves IDs, metadata, unrelated records and existing verb conjugations; existing infinitives cannot be renamed. Backup view remains read-only. Added shared search, sorting, editing and local recall controls. Node and backup browser tests added; CI pending. Hosted compatibility, AI/photo import, learned-tense editing and explicit deletion still require work. Production unchanged.
+
+## Past paper continuity migration
+
+- ARCH-07.20: added bounded preview-only recents resolved against the trusted archive catalogue and a tab-local answer workspace using the legacy pageOrder/boxes/strokes wrapper. Explicit import/export with exact paper identity (legacy unbound wrapper requires confirmation), text/check editing, default-position additions and preservation of unknown fields and ink. No legacy storage or account writes, no automatic marking. Node/browser cases added; CI pending. PDF.js overlays, detection, drawing, page insertion, account storage and scroll restoration remain open.

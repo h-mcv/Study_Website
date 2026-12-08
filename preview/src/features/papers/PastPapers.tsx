@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, SelectField, TextInput } from '../../ui/controls';
 import { documentUrl, manifestUrl, readPaperCatalogue, schemeCandidates, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import { PaperAnswers } from './PaperAnswers';
+import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
 import { site, variant } from '../../site';
 
 type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
@@ -20,6 +22,9 @@ export function PastPapers(){
  const [loadVersion,setLoadVersion]=useState(0);
  const [subject,setSubject]=useState(''),[year,setYear]=useState(''),[level,setLevel]=useState(''),[language,setLanguage]=useState('');
  const [kind,setKind]=useState('paper'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
+ const recentKey='studylc-react-preview:'+cycle+':paper-recents';
+ const [recents,setRecents]=useState<RecentPaper[]>(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(recentKey)??'[]');return Array.isArray(raw)&&raw.length<=100?raw:[];}catch{return [];}});
+ const [dirty,setDirty]=useState(false);
  const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
  useEffect(()=>{
   let active=true;const abort=new AbortController();
@@ -43,12 +48,21 @@ export function PastPapers(){
  const results=docs.filter(doc=>(!subject||doc.subjectId===subject)&&(!year||String(doc.year)===year)&&(!level||doc.level===level)&&(!language||doc.language===language)&&(!kind||doc.kind===kind)&&(!q||(doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language).toLowerCase().includes(q)));
  const candidates=paper?schemeCandidates(paper,docs):[];
  const clearPage=()=>setPage(0);
- const open=(doc:PaperDocument)=>{setPaper(doc);setScheme(null);};
+ const visibleRecents=recentPapers(recents,docs);
+ const canLeave=()=>!dirty||window.confirm('Leave this paper? Unexported answers will be lost.');
+ const open=(doc:PaperDocument)=>{
+  if(paper?.id===doc.id||!canLeave())return;
+  const next=touchRecent(recents,doc,docs,Date.now());
+  setRecents(next);
+  try{localStorage.setItem(recentKey,JSON.stringify(next));}catch{/* In-memory recents still work. */}
+  setPaper(doc);setScheme(null);setDirty(false);
+ };
  const section=new URLSearchParams(location.search).get('section');
  return <section className="study-panel sl-stack" aria-label="Past papers">
   <p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>
   {section&&section!=='papers'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
   {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
+   {visibleRecents.length>0&&<section className="sl-card sl-stack" aria-label="Recently opened documents"><h2>Continue where you left off</h2>{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <Button key={doc.id} variant="outline" onClick={()=>open(doc)}>{doc.subjectName} · {doc.year} · {doc.label}</Button>;})}<p className="sl-help">Recent documents are stored separately for this preview and cycle.</p></section>}
    <div className="planner-fields">
     <SelectField label="Subject" options={[{id:'',label:'All subjects'},...subjects.map(([id,label])=>({id,label}))]} value={subject} onChange={v=>{setSubject(v);setYear('');clearPage();}}/>
     <SelectField label="Year" options={[{id:'',label:'All years'},...years.map(y=>({id:String(y),label:String(y)}))]} value={year} onChange={v=>{setYear(v);clearPage();}}/>
@@ -65,11 +79,12 @@ export function PastPapers(){
    </article>)}</div>
    {results.length>PAGE_SIZE&&<div className="sl-row"><Button variant="outline" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Previous page</Button><span>Page {page+1} of {Math.ceil(results.length/PAGE_SIZE)}</span><Button variant="outline" disabled={(page+1)*PAGE_SIZE>=results.length} onClick={()=>setPage(p=>p+1)}>Next page</Button></div>}
    {paper&&<section className="sl-card sl-stack" aria-label="Selected exam document">
-    <div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={()=>{setPaper(null);setScheme(null);}}>Close document viewer</Button></div>
+    <div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>Close document viewer</Button></div>
     {paper.kind==='paper'&&<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...candidates.map(doc=>({id:doc.id,label:doc.label+' · '+doc.language+' · '+doc.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?'Possible matches use subject, year, level and language. Verify the paper number and SEC code before marking; no match is assumed automatically.':'No same-edition scheme is identified. Browse marking schemes separately or open the original SEC archive.'}</p></>}
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} title={paper.kind==='paper'?'Exam paper':'Marking scheme'}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme"/>}</div>
+    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} dirty={dirty} onDirty={setDirty}/>}
    </section>}
   </>}
-  <p className="sl-help">Paper answer storage, recents and automatic marking remain on the original site.</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">Account-synchronised answers, positioned PDF overlays and automatic marking remain on the original site.</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }
