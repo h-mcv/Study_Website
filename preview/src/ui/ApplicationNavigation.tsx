@@ -12,7 +12,7 @@ export function ApplicationNavigation({mobile,tool,workspace}:{mobile:boolean;to
     <span className="app-nav-caption">Workspace</span>
     <a href="/" aria-current={!mobile&&!tool&&!workspace?'page':undefined}>Web</a>
     <a href="/mobile/" aria-current={mobile?'page':undefined}>Mobile</a>
-    {Object.entries(workspaceRoutes).map(([id,item])=><a key={id} href={'/'+id} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
+    {Object.entries(workspaceRoutes).filter(([,item])=>!('lcOnly' in item)||variant==='lc').map(([id,item])=><a key={id} href={'/'+id} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
     {designPreview&&<a href="/design-system/">Design system</a>}
    </div>
    <div className="app-nav-group">

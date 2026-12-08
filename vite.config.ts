@@ -44,7 +44,7 @@ export default defineConfig(({ command }) => {
           ? fromRoot('./preview/index.html')
           : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
             ...Object.keys(previewTools).map(tool => fromRoot(`./preview/tools/${tool}.html`)),
-            ...Object.keys(workspaceRoutes).map(route=>fromRoot(`./preview/${route}.html`)),
+            ...Object.keys(workspaceRoutes).filter(route=>!('lcOnly' in workspaceRoutes[route as keyof typeof workspaceRoutes])||variant==='lc').map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]
       }
     }

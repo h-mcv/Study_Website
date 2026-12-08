@@ -116,6 +116,10 @@
     {
       "source": "/classes",
       "destination": "/classes.html"
+    },
+    {
+      "source": "/formula-book",
+      "destination": "/formula-book.html"
     }
   ],
   "headers": [

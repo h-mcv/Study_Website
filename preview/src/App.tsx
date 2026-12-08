@@ -23,6 +23,7 @@ import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import { type PreviewTool } from './tools';
 
+const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
 const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | undefined;
 const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
 
@@ -81,6 +82,7 @@ export function App({ surface, tool, workspace=null }: { surface: Surface; tool:
         {route.kind==='backup'&&<>{backup}{showPlanner&&localPanel}</>}
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='papers'&&<PastPapers/>}
+        {route.kind==='formula'&&FormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
         {route.kind==='account'&&(staging??<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards">Open a backup</a><a href="/study-planner">Open planner</a></div></section>)}
        </>:<>
         <h1>{site.brand}{mobile?' Mobile':''} Preview</h1>
