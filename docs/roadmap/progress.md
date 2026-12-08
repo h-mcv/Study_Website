@@ -211,3 +211,12 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Insights migration
 
 - ARCH-07.22: extracted the legacy percentage/midpoint, CAO-style top-six and inclusive logged-study-window calculations into typed read-only projections. Shared chart and scatter components render real saved results on the dedicated Insights route and inside the existing backup and staging account views. Malformed or ambiguous records are excluded; absent history is unknown, duplicate-subject CAO periods are not counted. Preserves legacy midpoint and fallback-date semantics with explicit estimate labels. Node and both-brand browser fixtures added; CI pending. No new grades, mastery, student-data writes or production changes.
+
+## Verified application migration checkpoint
+
+- Shared React shell, direct workspace navigation, 226 shared control instances and native paper browser: [48093397818](https://github.com/h-mcv/Study_Website/actions/runs/48093397818).
+- Insights: [48094539160](https://github.com/h-mcv/Study_Website/actions/runs/48094539160).
+- Classes, original course catalogue, LC formula book, staging topic commands, shared-control guard and theme inheritance: [48096704148](https://github.com/h-mcv/Study_Website/actions/runs/48096704148).
+- CAO shortlist and historical results: [48096992436](https://github.com/h-mcv/Study_Website/actions/runs/48096992436).
+- Direct route staging account workspace selection: [48097331213](https://github.com/h-mcv/Study_Website/actions/runs/48097331213). Same-source daily study extension verified earlier in 48048441880.
+- All of these remain development preview changes; no production deployment or database migration. Class and CAO commands preserve existing record IDs and fields, but fresh hosted write verification remains outstanding. See the [cutover ledger](../migration/react-cutover.md) for precise remaining gaps. Full website migration is not complete.
