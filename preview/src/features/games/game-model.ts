@@ -146,3 +146,40 @@ export function hitMole(state:MoleState,hole:number):MoleState{
 export function finishMole(state:MoleState):MoleState{
  return {...state,phase:'finished',hole:null};
 }
+
+export type BlockShape=readonly (readonly [number,number])[];
+export const blockShapes:readonly BlockShape[]=[
+ [[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
+ [[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],
+ [[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[0,1],[1,1],[1,2]],
+ [[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[1,1],[2,1]],
+ [[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]]
+];
+export const blockColors=['#3498db','#e74c3c','#2ecc71','#f1c40f','#9b59b6','#e67e22','#1abc9c'] as const;
+export type BlockPiece={shape:BlockShape;color:number;used:boolean};
+export type BlockState={grid:(number|null)[];pieces:BlockPiece[];score:number;over:boolean};
+function blockPieces(random:Random):BlockPiece[]{return Array.from({length:3},()=>({shape:blockShapes[randomIndex(blockShapes.length,random)]!,color:randomIndex(blockColors.length,random),used:false}));}
+export function startBlocks(random:Random=Math.random):BlockState{return {grid:Array<number|null>(64).fill(null),pieces:blockPieces(random),score:0,over:false};}
+export function canPlaceBlock(grid:readonly (number|null)[],shape:BlockShape,row:number,col:number){
+ return Number.isInteger(row)&&Number.isInteger(col)&&row>=0&&row<8&&col>=0&&col<8&&shape.length>0&&shape.every(([dr,dc])=>{
+  const r=row+dr,c=col+dc;return r>=0&&r<8&&c>=0&&c<8&&grid[r*8+c]===null;
+ });
+}
+export function canPlaceAnyBlock(grid:readonly (number|null)[],pieces:readonly BlockPiece[]){
+ return pieces.some(piece=>!piece.used&&grid.some((_,i)=>canPlaceBlock(grid,piece.shape,Math.floor(i/8),i%8)));
+}
+export function placeBlock(state:BlockState,index:number,row:number,col:number,random:Random=Math.random):BlockState{
+ const piece=state.pieces[index];
+ if(state.over||!piece||piece.used||!canPlaceBlock(state.grid,piece.shape,row,col))return state;
+ const grid=[...state.grid];
+ for(const [dr,dc] of piece.shape)grid[(row+dr)*8+col+dc]=piece.color;
+ const rows=new Set<number>(),cols=new Set<number>();
+ for(let i=0;i<8;i++){
+  if(Array.from({length:8},(_,j)=>grid[i*8+j]).every(v=>v!==null))rows.add(i);
+  if(Array.from({length:8},(_,j)=>grid[j*8+i]).every(v=>v!==null))cols.add(i);
+ }
+ for(let i=0;i<64;i++)if(rows.has(Math.floor(i/8))||cols.has(i%8))grid[i]=null;
+ const updated=state.pieces.map((p,i)=>i===index?{...p,used:true}:p);
+ const pieces=updated.every(p=>p.used)?blockPieces(random):updated;
+ return {grid,pieces,score:state.score+piece.shape.length+8*(rows.size+cols.size),over:!canPlaceAnyBlock(grid,pieces)};
+}
