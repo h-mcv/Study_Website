@@ -259,7 +259,7 @@ async function checkLocalPlanner(page, origin) {
   const peer = await page.context().newPage();
   try {
     peer.setDefaultTimeout(5000);
-    await peer.goto(origin + '/mobile/');
+    await peer.goto(origin + '/');
     const peerPlanner = peer.getByRole('region', { name: 'Local study planner' });
     await peerPlanner.getByRole('button', { name: 'Open local planner' }).click();
     await peerPlanner.getByRole('button', { name: 'Planner settings' }).click();
@@ -887,7 +887,8 @@ async function checkVariant(variant, site) {
     } else {
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand}`, exact: true }).getAttribute('href'), site.origin + '/');
       await checkFlashcards(page);
-      if (variant === 'lc') await checkStudyWorkspace(page);
+      await checkStudyWorkspace(page);
+      if (variant === 'jc') await checkCopyToEmptyPlanner(page);
       if (variant === 'lc') await checkLocalPlanner(page, origin);
       await page.getByRole('link', { name: 'Mobile', exact: true }).click();
       assert.equal(new URL(page.url()).pathname, '/mobile/');
@@ -896,8 +897,15 @@ async function checkVariant(variant, site) {
       assert.equal(await page.getByRole('link', { name: 'Mobile', exact: true }).getAttribute('aria-current'), 'page');
       assert.equal(await page.getByRole('link', { name: `Open ${site.brand} Mobile` }).getAttribute('href'), site.origin + '/mobile/');
       await checkFlashcards(page);
-      if (variant === 'jc') await checkStudyWorkspace(page);
-      if (variant === 'jc') await checkCopyToEmptyPlanner(page);
+      assert.equal(await page.getByRole('region',{name:'Local study planner'}).count(),0);
+      assert.equal(await page.getByRole('navigation',{name:'Backup sections'}).count(),0);
+      assert.equal(await page.getByRole('link',{name:'Matrix calculator',exact:true}).count(),0);
+      const manifest=await page.request.get(origin+'/mobile/manifest.json');assert.equal(manifest.status(),200);const metadata=await manifest.json();assert.equal(metadata.name,site.brand+' Flashcards Preview');assert.equal(metadata.scope,'/mobile/');assert.equal(metadata.display,'standalone');
+      await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/mobile/react-preview-sw.js'),{},{timeout:20000});
+      const cached=await page.evaluate(async()=>{const names=await caches.keys();const name=names.find(n=>n.startsWith('studylc-react-mobile-'));const cache=await caches.open(name);return (await cache.keys()).map(r=>new URL(r.url).pathname);});
+      assert.ok(cached.includes('/mobile/'));assert.ok(cached.some(p=>p.endsWith('.js')));assert.ok(cached.every(p=>p.startsWith('/assets/')||p.startsWith('/mobile/')));
+      await context.setOffline(true);
+      try{await page.reload();await page.getByRole('heading',{name:site.brand+' Mobile Preview',exact:true}).waitFor();await checkFlashcards(page);}finally{await context.setOffline(false);}
       assert.equal((await page.reload()).status(), 200);
       await page.getByRole('heading', { name: `${site.brand} Mobile Preview`, exact: true }).waitFor();
       await page.goBack();
