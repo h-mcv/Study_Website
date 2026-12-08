@@ -21,16 +21,16 @@ export function OpenKrillion(){
   if(settled.current||!prompt||phase!=='answer')return;
   const late=Date.now()>=deadline.current;
   if(late&&!timeout)return;
-  const match=raw.trim()?matchAnswer(raw,prompt.answers):null;
+  const match=raw.trim()&&(!timeout||Date.now()<=deadline.current+1500)?matchAnswer(raw,prompt.answers):null;
   if(!match&&!timeout){setMessage('Not in the built-in answer bank. Try again.');setCorrection('');return;}
   if(match?.correction&&!timeout&&correction!==raw){setAnswer(match.answer);setCorrection(match.answer);setMessage('Suggested correction: '+match.answer+'. Submit again to confirm.');return;}
   const tier=match?.tier as Tier|undefined;
   settled.current=true;
-  setResults(previous=>[...previous,{prompt:prompt.text,answer:match?.answer??'',score:tier?TIERS[tier].score:0,tier:tier?TIERS[tier].name:'Miss'}]);setPhase('landed');
+  setResults(previous=>[...previous,{prompt:prompt.text??'',answer:match?.answer??'',score:tier?TIERS[tier].score:0,tier:tier?TIERS[tier].name:'Miss'}]);setPhase('landed');
  }
  useEffect(()=>{
   if(phase!=='preview'&&phase!=='answer')return;
-  const tick=()=>{const left=deadline.current-Date.now();if(phase==='preview'&&left<=0){deadline.current=Date.now()+ROUND_MS;setPhase('answer');}else if(phase==='answer')setRemaining(Math.max(0,Math.ceil(left/1000)));};
+  const tick=()=>{const left=deadline.current-Date.now();if(phase==='preview'&&left<=0){deadline.current+=ROUND_MS;setRemaining(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)));setPhase('answer');}else if(phase==='answer')setRemaining(Math.max(0,Math.ceil(left/1000)));};
   const timer=window.setInterval(tick,100);return()=>window.clearInterval(timer);
  },[phase]);
  useEffect(()=>{if(phase==='answer'&&remaining===0)finish(answer,true);},[phase,remaining,answer]);
@@ -40,6 +40,6 @@ export function OpenKrillion(){
   {phase==='idle'&&<Button onClick={start}>Start practice dive</Button>}
   {(phase==='preview'||phase==='answer')&&prompt&&<><h3>Prompt {results.length+1} of 7</h3><p>{prompt.text}</p><p role="status">{phase==='preview'?'Read the prompt…':remaining+' seconds remaining'}</p><form className="sl-stack" onSubmit={event=>{event.preventDefault();finish(answer,false);}}><TextInput label="Your answer" value={answer} maxLength={256} disabled={phase!=='answer'} onChange={event=>{setAnswer(event.target.value);setCorrection('');setMessage('');}}/><Button type="submit" disabled={phase!=='answer'||!answer.trim()}>Submit answer</Button></form>{message&&<p role="status">{message}</p>}</>}
   {phase==='landed'&&<><p role="status">{results.at(-1)?.tier}: {results.at(-1)?.answer||'No answer'} · +{results.at(-1)?.score} points</p><Button onClick={()=>results.length===7?setPhase('done'):nextRound()}>{results.length===7?'View results':'Next prompt'}</Button></>}
-  {phase==='done'&&<><h3>{bandFor(score).name} — {score}/700</h3><ol>{results.map((result,i)=><li key={i}>{result.prompt}: {result.answer||'No answer'} ({result.score})</li>)}</ol><Button onClick={start}>New practice dive</Button></>}
+  {phase==='done'&&<><h3>{bandFor(score)?.name??'Plankton'} — {score}/700</h3><ol>{results.map((result,i)=><li key={i}>{result.prompt}: {result.answer||'No answer'} ({result.score})</li>)}</ol><Button onClick={start}>New practice dive</Button></>}
  </div>;
 }
