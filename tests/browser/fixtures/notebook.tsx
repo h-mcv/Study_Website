@@ -5,7 +5,7 @@ import { readClassRecords } from '../../../preview/src/features/classes/class-re
 import { Notes } from '../../../preview/src/features/classes/Notes';
 import { applyNoteCommand, type NoteCommand } from '../../../preview/src/features/classes/note-commands';
 
-let snapshot:LegacyStudySnapshot={settings:{},subjects:[{id:'m',name:'Maths'}],subjectNoteSections:[{id:'s',subjectId:'m',name:'General'}],subjectNotes:[{id:'n',subjectId:'m',sectionId:'s',title:'Algebra',type:'document',html:'<p><b>Important</b></p>',marginHtml:'<p>Margin note</p>',marginEnabled:false,pageStyle:'blank',board:{shapes:[]},custom:'preserve'},{id:'unsupported',subjectId:'m',sectionId:'s',title:'Original asset',type:'document',html:'<img src="https://invalid.example.test/private.png">'}]};
+let snapshot:LegacyStudySnapshot={settings:{},subjects:[{id:'m',name:'Maths'}],subjectNoteSections:[{id:'s',subjectId:'m',name:'General'}],subjectNotes:[{id:'n',subjectId:'m',sectionId:'s',title:'Algebra',type:'document',html:'<p>Important <b>formula</b></p>',marginHtml:'<p>Margin note</p>',marginEnabled:false,pageStyle:'blank',board:{shapes:[]},custom:'preserve'},{id:'unsupported',subjectId:'m',sectionId:'s',title:'Original asset',type:'document',html:'<img src="https://invalid.example.test/private.png">'}]};
 export function read(){return snapshot;}
 function Fixture(){
  const [current,setCurrent]=useState(snapshot);
