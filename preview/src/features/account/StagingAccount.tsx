@@ -39,7 +39,7 @@ const emptyLegacyStorage = { getItem: () => null };
 type Session = ReturnType<typeof createStudySession>;
 
 export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community';
-function AccountWorkspace({ client, session, initialView, plannerView, viewRequest, plannerRequest }: { client: SupabaseClient; session: Session; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number }) {
+function AccountWorkspace({ client, session, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
     emptyLegacyStorage), [client, session]);
@@ -48,8 +48,8 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   const history = useMemo(() => createStudyHistory(client as unknown as StudyHistoryClient, session), [client, session]);
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session), [client, session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
-  const [view, setView] = useState<AccountView>(initialView);
-  useEffect(()=>setView(initialView),[initialView,viewRequest]);
+  const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
+  useEffect(()=>setView(mobile?'flashcards':initialView),[initialView,viewRequest,mobile]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [studyStatus, setStudyStatus] = useState<{ owner: string; message: string; reload?: boolean } | null>(null);
@@ -203,23 +203,23 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
             </div>
           </div>}
           <nav className="study-actions workspace-nav" aria-label="Staging study views">
-            <NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
+            {!mobile&&<><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>setView('sparky')}>Sparky</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>setView('maths')}>Maths Helper</NativeButton>
-            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton>
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton></>}
             <NativeButton type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</NativeButton>
-            <NativeButton type="button" disabled={!cloud} aria-pressed={view==='assessments'} onClick={()=>setView('assessments')}>Tests and exams</NativeButton>
+            {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='assessments'} onClick={()=>setView('assessments')}>Tests and exams</NativeButton>
             {variant==='lc'&&<NativeButton type="button" disabled={!cloud} aria-pressed={view === 'cao'} onClick={()=>setView('cao')}>CAO planner</NativeButton>}
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'classes'} onClick={()=>setView('classes')}>Classes</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>setView('insights')}>Insights</NativeButton>
-            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton>
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
           {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
-            <AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
+            {!mobile&&<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
               save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} uploadRecording={cloud ? async (file, duration) => {
                 if (session.getSnapshot() !== account) return null;
                 const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
@@ -228,8 +228,8 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
                 });
                 return !error && data.path === path && session.getSnapshot() === account
                   ? { audioPath: path, audioName: file.name.slice(0, 200), durationSeconds: duration } : null;
-              } : undefined} />
-            <FlashcardStudy snapshot={displayedDecks} {...(cloud ? { readRecording: async (path, signal) => {
+              } : undefined} />}
+            <FlashcardStudy mobile={mobile} snapshot={displayedDecks} {...(cloud ? { readRecording: async (path, signal) => {
               if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
@@ -263,7 +263,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   );
 }
 
-export default function StagingAccount({ publicKey, initialView='planner', plannerView, viewRequest=0, plannerRequest=0 }: { publicKey: string; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number }) {
+export default function StagingAccount({ publicKey, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { publicKey: string; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [session, setSession] = useState<Session | null>(null);
 
@@ -279,7 +279,7 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
     <section className="study-panel" aria-labelledby="staging-account">
       <h2 id="staging-account">Staging account</h2>
       <p>Use a disposable staging account to open and edit supported study data. This does not connect to your production account.</p>
-      {client && session ? <AccountWorkspace client={client} session={session} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} {...(plannerView?{plannerView}:{})}/>
+      {client && session ? <AccountWorkspace client={client} session={session} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
         : client ? <p role="status">Opening the staging session…</p> : (
           <NativeButton type="button" onClick={() => setClient(createClient(stagingUrl, publicKey, {
             auth: { storageKey: 'studylc-react-staging-' + variant, detectSessionInUrl: false }
