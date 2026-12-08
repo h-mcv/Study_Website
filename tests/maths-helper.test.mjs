@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildMathsRequest,decodeMathsAnswer,equationKeys,mathsLevelAvailable,mathsModes} from '../preview/src/features/assistant/maths-helper-model.ts';
+import {buildMathsRequest,buildMathsStepQuestion,decodeMathsAnswer,equationKeys,mathsLevelAvailable,mathsModes} from '../preview/src/features/assistant/maths-helper-model.ts';
 import {createStudyAiJson} from '../preview/src/data/study-ai-json.ts';
 
 const raw={summary:'Solve the equation',steps:[{title:'Subtract 2',math:'x=3',explanation:'Subtract 2 from both sides.',why:'Equality is preserved.',rule:'Subtraction',check:'3+2=5'}],finalAnswer:'x=3',note:'Check your result.'};
@@ -21,6 +21,12 @@ test('Maths Helper validates course, level and all four answer modes',()=>{
  assert.equal(decodeMathsAnswer({...raw,steps:[{math:'x=3'}]},'help'),undefined);
  assert.equal(decodeMathsAnswer({...raw,steps:Array(41).fill(raw.steps[0])},'help'),undefined);
  assert.ok(equationKeys.some(([label,latex])=>label==='Fraction'&&latex==='\\frac{a}{b}'));
+});
+test('Step follow-up retains only the selected working and original question',()=>{
+ const exchange={question:'Find x',mode:'help',answer:raw};
+ assert.match(buildMathsStepQuestion(exchange,0),/Original question: Find x/);
+ assert.match(buildMathsStepQuestion(exchange,0),/Working: x=3/);
+ assert.throws(()=>buildMathsStepQuestion(exchange,1));
 });
 test('Maths Helper limits history and sends no other study data',()=>{
  const history=Array.from({length:5},(_,i)=>({question:'question '+i,mode:'help',answer:raw}));
