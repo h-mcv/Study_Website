@@ -13,6 +13,7 @@ export const workspaceRoutes = {
   'past-papers': {label:'Past papers',kind:'papers',view:null},
   'games': {label:'Games',kind:'games',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
+  'maths-helper': {label:'Maths Helper',kind:'assistant',view:'maths'},
   'account-preview': {label:'Account and recovery',kind:'account',view:null}
 } as const;
 export type WorkspaceRoute=keyof typeof workspaceRoutes;
@@ -29,5 +30,4 @@ export const toolGroups=[
 ] as const;
 export const legacyRoutes=[
  {label:'Sparky AI',path:'/sparky-closet'},
- {label:'Maths Helper',path:'/maths-helper'},
 ] as const;
