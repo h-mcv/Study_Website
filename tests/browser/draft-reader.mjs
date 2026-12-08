@@ -994,6 +994,43 @@ async function checkCoursework(browser){
   }finally{await page.close();}
 }
 
+async function checkTestCreation(browser){
+  const page=await openFixture(browser,'./fixtures/coursework.tsx',true);
+  try{
+    const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+    const area=page.getByRole('region',{name:'Manage tests'});
+    await area.getByRole('button',{name:'Add test',exact:true}).click();
+    await area.getByLabel('Test subject').selectOption('p');
+    await area.getByLabel('Test name').fill('Forces test');
+    await area.getByLabel('Test date').fill('2027-01-06');
+    assert.equal(await area.getByRole('button',{name:'Save test'}).isDisabled(),true);
+    await area.getByLabel('Test date').fill('2027-01-05');
+    await area.getByText(/Suggested start: 10:00/).waitFor();
+    await area.getByRole('checkbox',{name:'Forces',exact:true}).check();
+    await area.getByRole('button',{name:'Save test',exact:true}).click();
+    await area.getByRole('button',{name:'Edit test Forces test',exact:true}).waitFor();
+    const initial=await read();
+    assert.deepEqual(initial.exams[0].sittings,[{subjectId:'p',date:'2027-01-05',time:'10:00',topics:['forces'],topicsUnknown:false}]);
+    await page.getByRole('button',{name:'Edit Physics result',exact:true}).click();
+    await page.getByLabel('Grade',{exact:true}).selectOption('B');
+    await page.getByRole('button',{name:'Save result',exact:true}).click();
+    await page.getByRole('button',{name:'Edit Physics result',exact:true}).waitFor();
+    const graded=await read();
+    assert.equal(graded.exams[0].sittings[0].result.letter,'B');
+    await area.getByRole('button',{name:'Edit test Forces test',exact:true}).click();
+    assert.equal(await area.getByRole('checkbox',{name:'Forces',exact:true}).isDisabled(),true);
+    assert.equal(await area.getByLabel('Test subject').isDisabled(),true);
+    await area.getByLabel('Test name').fill('Revised forces test');
+    await area.getByRole('button',{name:'Save test',exact:true}).click();
+    await area.getByRole('button',{name:'Edit test Revised forces test',exact:true}).waitFor();
+    const revised=await read();
+    assert.equal(revised.exams[0].id,graded.exams[0].id);
+    assert.deepEqual(revised.exams[0].sittings,graded.exams[0].sittings);
+    await page.getByRole('button',{name:'Toggle read-only'}).click();
+    assert.equal(await area.count(),0);
+  }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1094,6 +1131,8 @@ try {
   console.log('Verified confirmed topic, wordbank and CAO deletion and cancellation in Chromium.');
   await checkCoursework(browser);
   console.log('Verified coursework and linked planner milestone creation, completion, cancellation and deletion in Chromium.');
+  await checkTestCreation(browser);
+  console.log('Verified manual test creation, class-time validation and grade-preserving edits in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
