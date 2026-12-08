@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
-import { NativeInput } from '../../ui/native-controls';
+import { NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
+import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
+import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 
 
 function BoxPosition({box,index,onMove}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void}){
@@ -16,10 +18,18 @@ function BoxPosition({box,index,onMove}:{box:Readonly<Record<string,unknown>>;in
   <Button variant="outline" disabled={!valid} onClick={()=>onMove(Number(x),Number(y))}>Apply position for box {index}</Button>
  </div>;
 }
-function InkPad({draft,pageId,onAdd,onUndo}:{draft:PaperDraft;pageId:string;onAdd:(color:string,points:InkPoint[])=>void;onUndo:()=>void}){
+function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraft;pageId:string;pdf:RenderedPdf|null;onAdd:(color:string,points:InkPoint[])=>void;onUndo:()=>void;onMove:(id:string,x:number,y:number)=>void;onUpdate:(id:string,value:string|boolean)=>void}){
  const [color,setColor]=useState<string>(paperInkColors[0]),[preview,setPreview]=useState<InkPoint[]>([]);
  const active=useRef<{pointer:number;points:InkPoint[]}|null>(null);
  const strokes=readablePaperInk(draft,pageId);
+ const [mode,setMode]=useState('ink'),[selected,setSelected]=useState('');
+ const [render,setRender]=useState<PageRenderState>({status:'loading'});
+ const isPdf=!!pdf&&pageId.startsWith('pdf-');
+ const ratio=isPdf&&render.status==='ready'?render.ratio:1.414;
+ const positioned=!isPdf||render.status==='ready';
+ const boxes=draft.data.boxes.filter(box=>box.page===pageId&&['text','checkbox'].includes(String(box.type)));
+ const boxId=boxes.some(box=>box.id===selected)?selected:String(boxes[0]?.id??'');
+ const numeric=(value:unknown,fallback:number,min:number,max:number)=>typeof value==='number'&&Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;
  function point(e:PointerEvent<SVGSVGElement>):InkPoint{
   const rect=e.currentTarget.getBoundingClientRect();
   const percent=(n:number,d:number)=>Math.round(Math.max(0,Math.min(100,n/Math.max(1,d)*100))*100)/100;
@@ -27,7 +37,9 @@ function InkPad({draft,pageId,onAdd,onUndo}:{draft:PaperDraft;pageId:string;onAd
  }
  const clear=()=>{active.current=null;setPreview([]);};
  function down(e:PointerEvent<SVGSVGElement>){
-  if(e.button!==0||active.current||draft.data.strokes.length>=20000)return;
+  if(e.button!==0||active.current||!positioned)return;
+  if(mode==='answers'){if(boxId){const [x,y]=point(e);onMove(boxId,Math.min(97,x),Math.min(97,y));}return;}
+  if(draft.data.strokes.length>=20000)return;
   e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
   const points=[point(e)];active.current={pointer:e.pointerId,points};setPreview(points);
  }
@@ -42,16 +54,30 @@ function InkPad({draft,pageId,onAdd,onUndo}:{draft:PaperDraft;pageId:string;onAd
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   if(points.length>=2)onAdd(color,points);
  }
- const line=(points:readonly InkPoint[])=>points.map(([x,y])=>x+','+(y*1.414)).join(' ');
+ const line=(points:readonly InkPoint[])=>points.map(([x,y])=>x+','+(y*ratio)).join(' ');
  return <section className="sl-stack" aria-label="Page ink workspace">
-  <h4>{pageId.startsWith('blank-')?'Blank writing page':'Ink coordinate preview'}</h4>
-  <p className="sl-help">{pageId.startsWith('blank-')?'Draw on this inserted blank page.':'This is a coordinate-only ink preview, not the underlying rendered PDF. Use the original editor for exact alignment to printed questions.'}</p>
-  <Segmented label="Pen colour" options={[{id:paperInkColors[0],label:'Black'},{id:paperInkColors[1],label:'Red'},{id:paperInkColors[2],label:'Blue'}]} value={color} onChange={setColor}/>
-  <svg role="img" aria-label="Ink drawing area" viewBox="0 0 100 141.4" style={{width:'100%',maxWidth:400,display:'block',border:'1px solid #bbb',background:'#fff',touchAction:'none',cursor:'crosshair'}}
+  <h4>{pageId.startsWith('blank-')?'Blank writing page':isPdf?'Positioned PDF annotation':'Ink coordinate preview'}</h4>
+  <p className="sl-help">{pageId.startsWith('blank-')?'Draw or position answer boxes on this inserted blank page.':isPdf?'Ink and answer-box positions use percentages of the actual rendered PDF page.':'Coordinate-only preview. Enable the positioned PDF editor to align to the actual question.'}</p>
+  {isPdf&&render.status==='loading'&&<p role="status">Rendering PDF page…</p>}
+  {isPdf&&render.status==='error'&&<p role="alert">{render.message} Turn off the positioned editor to continue using coordinate controls.</p>}
+  <Segmented label="Page tool" options={[{id:'ink',label:'Draw ink'},{id:'answers',label:'Position answers'}]} value={mode} onChange={v=>{clear();setMode(v);}}/>
+  {mode==='answers'&&boxes.length>0&&<><SelectField label="Box to position" options={boxes.map((box,i)=>({id:String(box.id),label:'Answer box '+(i+1)}))} value={boxId} onChange={setSelected}/><p className="sl-help">Click an empty area of the page to position the selected box, or edit the answer directly on the page.</p></>}
+  {mode==='answers'&&!boxes.length&&<p>Add an answer box before positioning it.</p>}
+  {mode==='ink'&&<Segmented label="Pen colour" options={[{id:paperInkColors[0],label:'Black'},{id:paperInkColors[1],label:'Red'},{id:paperInkColors[2],label:'Blue'}]} value={color} onChange={setColor}/>}
+  <div style={{position:'relative',width:'100%',maxWidth:isPdf?720:400,aspectRatio:'1 / '+ratio,border:'1px solid #bbb',background:'#fff',overflow:'hidden'}}>
+   {isPdf&&<div style={{position:'absolute',inset:0}}><PositionedPdfPage pdf={pdf!} number={Number(pageId.slice(4))} onState={setRender}/></div>}
+   <svg role="img" aria-label="Ink drawing area" viewBox={'0 0 100 '+(100*ratio)} style={{position:'absolute',inset:0,width:'100%',height:'100%',display:'block',touchAction:'none',cursor:positioned?'crosshair':'wait'}}
    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={clear} onLostPointerCapture={clear}>
    {strokes.map((stroke,i)=><polyline key={stroke.id+':'+i} points={line(stroke.points)} stroke={stroke.color} strokeWidth={stroke.width/5} fill="none" strokeLinecap="round" strokeLinejoin="round"/>)}
    {preview.length>0&&<polyline points={line(preview)} stroke={color} strokeWidth=".4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}
   </svg>
+   {positioned&&boxes.map((box,i)=>{
+    const x=numeric(box.x,10,0,97),y=numeric(box.y,10,0,97),width=numeric(box.w,26,3,100-x),edit=mode==='answers';
+    return <div key={String(box.id)} style={{position:'absolute',left:x+'%',top:y+'%',width:box.type==='text'?width+'%':'auto',maxWidth:(100-x)+'%',pointerEvents:edit?'auto':'none',opacity:edit?1:.8}}>
+     {box.type==='text'&&typeof box.value==='string'?<NativeTextArea aria-label={'Positioned answer box '+(i+1)} value={box.value} maxLength={20000} rows={2} readOnly={!edit} tabIndex={edit?0:-1} onChange={e=>onUpdate(String(box.id),e.target.value)} style={{display:'block',width:'100%',minWidth:0,padding:2,resize:'vertical',border:'1px solid #2e63f6',background:'#ffffffd9',color:'#20202b',fontSize:'clamp(10px, 2.2vw, 15px)'}}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<NativeInput type="checkbox" aria-label={'Positioned answer checkbox '+(i+1)} checked={box.value} disabled={!edit} onChange={e=>onUpdate(String(box.id),e.target.checked)}/>:null}
+    </div>;
+   })}
+  </div>
   <Button variant="outline" disabled={!strokes.length} onClick={onUndo}>Undo last visible stroke on this page</Button>
   <p className="sl-help">{strokes.length} readable strokes on this page. Unrecognised imported ink is retained.</p>
  </section>;
@@ -60,6 +86,13 @@ function InkPad({draft,pageId,onAdd,onUndo}:{draft:PaperDraft;pageId:string;onAd
 export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;dirty:boolean;onDirty:(value:boolean)=>void}){
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
+ const [positioned,setPositioned]=useState(false),[pdf,setPdf]=useState<RenderedPdf|null>(null),[pdfMessage,setPdfMessage]=useState('');
+ useEffect(()=>{
+  if(!positioned){setPdf(null);setPdfMessage('');return;}
+  let active=true;let opened:RenderedPdf|null=null;const controller=new AbortController();setPdf(null);setPdfMessage('Loading PDF renderer…');
+  void openRenderedPdf(document,controller.signal).then(result=>{if(!active){void result.destroy().catch(()=>{});return;}opened=result;setPdf(result);setPages(String(result.numPages));setPdfMessage('PDF loaded · '+result.numPages+' pages');}).catch((e:unknown)=>{if(active)setPdfMessage(e instanceof Error?e.message:'PDF renderer unavailable.');});
+  return()=>{active=false;controller.abort();if(opened)void opened.destroy().catch(()=>{});};
+ },[document,positioned]);
  useEffect(()=>()=>{request.current++;},[]);
  useEffect(()=>{
   if(!dirty)return;
@@ -98,11 +131,13 @@ export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;di
  function update(id:string,value:string|boolean){if(!draft)return;setDraft(changePaperAnswer(draft,id,value,time()));onDirty(true);}
  return <section className="sl-card sl-stack" aria-label="Paper answer workspace">
   <h3>Paper answers</h3>
-  <p>Work with the existing answer-box format beside the PDF. This preview supports editing legacy answer coordinates, inserted blank pages and ink. The separate PDF viewer does not yet have positioned overlays.</p>
+  <p>Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.</p>
+  <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
+  {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
   {!draft&&<>
    <label>Import answer JSON <NativeInput type="file" accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
-    <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} required description="Check the page count shown in your PDF viewer."/>
+    <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} readOnly={!!pdf} required description={pdf?'Page count verified by the renderer.':'Check the page count shown in your PDF viewer.'}/>
     <Button type="submit">Start new answer draft</Button>
    </form>
   </>}
@@ -117,8 +152,8 @@ export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;di
     {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{setDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}}/>}
    </div>)}
    <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{setDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
-   <InkPad key={currentPage} draft={draft} pageId={currentPage} onAdd={(color,points)=>{try{setDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{setDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>
-   <p className="sl-help">{draft.data.strokes.length} ink records retained in the draft. New boxes use default positions; exact PDF overlays and automatic detection remain in the original editor.</p>
+   <InkPad key={currentPage+':'+(pdf?'pdf':'coordinates')} draft={draft} pageId={currentPage} pdf={pdf} onUpdate={update} onMove={(id,x,y)=>{setDraft(movePaperAnswer(draft,id,x,y,time()));onDirty(true);}} onAdd={(color,points)=>{try{setDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{setDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>
+   <p className="sl-help">{draft.data.strokes.length} ink records retained in the draft. New boxes use default positions; automatic question-box detection remains in the original editor.</p>
    <Button onClick={download}>Download answer JSON</Button>
   </>}
   {message&&<p role="status">{message}</p>}
