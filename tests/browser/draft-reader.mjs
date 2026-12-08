@@ -688,7 +688,10 @@ async function checkMathsHelper(browser) {
     await tutor.getByText('Why: Equality is preserved.',{exact:true}).waitFor();
     assert.equal(calls.length,1);
     assert.deepEqual(calls[0].recent,[]);
-    await tutor.getByRole('button',{name:'Solve',exact:true}).click();
+    await tutor.getByRole('button',{name:'Ask about step 1'}).click();
+    assert.match(await composer.inputValue(),/Explain step 1 in more detail/);
+    assert.match(await composer.inputValue(),/Working: x=3/);
+    await tutor.getByRole('slider',{name:'Explanation level'}).fill('0');
     await composer.fill('Check again');
     await tutor.getByRole('button',{name:'Send question'}).click();
     const solved=tutor.getByRole('article').last();
