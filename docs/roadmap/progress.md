@@ -257,3 +257,12 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Notebook migration extension
 
 - Core navigation source `aff9248` passed workflow 48116145136 (Node, React/design-system and browser verification). Native Classes notebook now supports staging section creation/renaming, document creation, title/section moves, search and exact round-trip plain text edits using guarded revision commands. Existing rich documents and drawings retain original data; no conversion, deletion, unsafe HTML injection or backup writes. Tests added for compatibility, subject/identity checks and read-only notebook display. CI pending. Full rich editor, canvas, math fields, attachments and hosted account verification remain open.
+
+## Verified notebook checkpoint and native game extension
+
+- Notebook source `224e2bd` passed [48117066792](https://github.com/h-mcv/Study_Website/actions/runs/48117066792), including Node, TypeScript, lint, preview builds and browser checks. Original rich content and account safeguards remain intact.
+- Ported Snake, Whack-a-Mole and Block Blast from their original game rules. Snake retains three board sizes, four speeds, wall settings and keyboard/touch controls, with a safe full-board win. Whack-a-Mole uses the original 30-second round and randomized target timing. Block Blast retains the 16 original shapes, three-piece refill and simultaneous row/column scoring. Shared React controls, timer teardown and deterministic model tests plus both-brand browser checks. Combined source `adec5ed` passed the complete [48118858864](https://github.com/h-mcv/Study_Website/actions/runs/48118858864). Eight native games; twelve still on legacy. Persistent settings, leaderboard reporting and multiplayer remain gated.
+
+## Paper annotation data and blank-page editing
+
+- ARCH-07.20: added bounded percentage position editing for recognized text/checkbox fields, blank-page insertion/removal with explicit confirmation, pen colour selection and pointer ink drawing on a separate coordinate preview. Uses the original stroke shape and page IDs, preserves unknown ink and fitting metadata, and supports page-scoped undo. Drafts remain tab-local, with explicit import/export and no account writes. Model and both-brand browser tests added; source `36b57bf` awaits complete workflow verification. This is not a PDF.js overlay: exact printed-page alignment, original automatic detection, legacy answer-store integration and marking remain open.
