@@ -975,6 +975,8 @@ async function checkVariant(variant, site) {
       const classBackup=JSON.parse(flashcardBackup.toString());
       classBackup.classTopics=[{id:'topic-a',subjectId:'fixture-maths',label:'Algebra',status:'learning'}];
       classBackup.wordbankVocab=[{id:'word-a',subjectId:'fixture-maths',phrase:'hola',english:'hello'}];
+      classBackup.subjectNoteSections=[{id:'section-a',subjectId:'fixture-maths',name:'General'}];
+      classBackup.subjectNotes=[{id:'note-a',subjectId:'fixture-maths',sectionId:'section-a',title:'Algebra notes',type:'document',html:'<p>Equation &lt; 5</p>'}];
       await page.getByLabel('Open study backup').setInputFiles({name:'classes.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(classBackup))});
       const classes=page.getByRole('region',{name:'Saved classes'});
       await classes.getByRole('button',{name:/Mathematics · 1 in progress/}).click();
@@ -1006,6 +1008,10 @@ async function checkVariant(variant, site) {
       await classes.getByText('hola',{exact:true}).waitFor();
       assert.equal(await page.evaluate(()=>window.__coreNavigationFixture),'same-document');
       assert.equal(await page.getByRole('button',{name:'Clear backup',exact:true}).isVisible(),true);
+      await classes.getByRole('tab',{name:'Notes',exact:true}).click();
+      await classes.getByRole('button',{name:'Algebra notes · document',exact:true}).click();
+      await classes.getByText('Equation < 5',{exact:true}).waitFor();
+      assert.equal(await classes.getByRole('button',{name:'Edit text',exact:true}).count(),0);
       await classes.getByRole('tab',{name:'Course specification'}).click();
       if(variant==='lc')await classes.getByRole('link',{name:'Open archived specification PDF'}).waitFor();
       else await classes.getByText(/No matching specification document/).waitFor();

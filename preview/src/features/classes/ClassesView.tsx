@@ -4,6 +4,7 @@ import { Button, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
 import { findCourseSpec, courseSpecUrl } from './course-catalogue.ts';
 import { type TopicCommand } from './class-topic-commands.ts';
+import { Notes, type NoteSave } from './Notes';
 import { Wordbank, type WordbankSave } from './Wordbank';
 import { site, variant } from '../../site';
 
@@ -40,25 +41,15 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   </section>;
  })}</div>;
 }
-function Notes({subject}:{subject:ClassRecord}){
- const [section,setSection]=useState('');const [selected,setSelected]=useState('');
- const notes=subject.notes.filter(n=>!section||n.sectionId===section);const note=notes.find(n=>n.id===selected);
- return <div className="sl-stack">
-  <SelectField label="Notebook section" options={[{id:'',label:'All sections'},...subject.sections.map(s=>({id:s.id,label:s.name}))]} value={section} onChange={v=>{setSection(v);setSelected('');}}/>
-  {notes.map(n=><Button variant="outline" aria-pressed={selected===n.id} key={n.id} onClick={()=>setSelected(n.id)}>{n.title} · {n.type||'note'}</Button>)}
-  {!notes.length&&<p>No saved notes in this section.</p>}
-  {note&&<section className="sl-card sl-stack"><h4>{note.title}</h4><p>Saved {note.type||'note'} record. The original rich editor and drawing layers have not yet been migrated.</p>{note.type==='document'&&note.html&&<details className="sl-disclosure"><summary>View saved document source</summary><pre className="sl-code">{note.html}</pre></details>}<a href={site.origin+'/classes'}>Open original notebook</a></section>}
- </div>;
-}
-export function ClassesView({snapshot,saveTopic,saveWordbank}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave}){
+export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave}){
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState('');const [tab,setTab]=useState('topics');const [query,setQuery]=useState('');
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved classes">
-  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic and manual wordbank editing use the guarded staging writer. Notebook editing and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
+  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic, manual wordbank and plain notebook editing use the guarded staging writer. Rich notes and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
   {subject?<><Button variant="ghost" onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
    <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},{id:'notes',label:'Notes'},{id:'specification',label:'Course specification'}]} value={tab} onChange={setTab}>
-    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject}/>:<CourseView subject={subject}/>}
+    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject}/>}
    </Tabs></>:<>
     <TextInput label="Search subjects" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
     {([true,false] as const).map(exam=>{const group=filtered.filter(s=>s.exam===exam);return group.length>0&&<div className="sl-stack" key={String(exam)}><h4>{exam?'Exam subjects':'Non-exam subjects'}</h4><div className="sl-grid">{group.map(s=><Button key={s.id} variant="outline" onClick={()=>{setSelected(s.id);setTab('topics');}}>{s.name} · {s.topics.filter(t=>t.status==='learning').length} in progress</Button>)}</div></div>;})}

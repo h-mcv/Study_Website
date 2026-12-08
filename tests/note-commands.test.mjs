@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyNoteCommand,plainNoteHtml,plainNoteText} from '../preview/src/features/classes/note-commands.ts';
+const base={subjects:[{id:'m'},{id:'other'}],subjectNoteSections:[{id:'s',subjectId:'m',name:'General',order:0},{id:'x',subjectId:'other',name:'Other'}],subjectNotes:[{id:'rich',subjectId:'m',sectionId:'s',type:'document',title:'Rich',html:'<p><b>Important</b></p>',marginHtml:'keep',board:{shapes:[{id:'a'}]}}]};
+test('plain text round-trips safely without flattening rich documents',()=>{
+ const text='a < b & "quote" \'\n\nnext';
+ assert.equal(plainNoteText(plainNoteHtml(text)),text);
+ assert.equal(plainNoteText('<p><b>Important</b></p>'),null);
+ assert.equal(plainNoteText('<img src=x onerror=alert(1)>'),null);
+ assert.equal(plainNoteText('<p>&lt;script&gt;</p>'),'<script>');
+ assert.equal(plainNoteText(''), '');
+});
+test('notebook commands retain legacy record shapes and metadata',()=>{
+ const add=applyNoteCommand(base,{kind:'add-section',subjectId:'m',name:'Algebra'},100).snapshot;
+ const id=add.subjectNoteSections.at(-1).id;
+ assert.equal(add.subjectNoteSections.at(-1).order,1);
+ const made=applyNoteCommand(add,{kind:'add-note',subjectId:'m',sectionId:id,title:'Notes',text:'Equation'},200).snapshot;
+ const note=made.subjectNotes.at(-1);
+ assert.equal(note.html,'<p>Equation</p>');assert.equal(note.createdAt,200);assert.deepEqual(note.board,{shapes:[]});
+ const edited=applyNoteCommand(made,{kind:'edit-text',subjectId:'m',id:note.id,text:'Updated'},300).snapshot;
+ assert.equal(edited.subjectNotes.at(-1).id,note.id);
+ assert.equal(edited.subjectNotes.at(-1).html,'<p>Updated</p>');
+ assert.deepEqual(edited.subjectNotes[0],base.subjectNotes[0]);
+ const moved=applyNoteCommand(edited,{kind:'organise-note',subjectId:'m',id:'rich',title:'Renamed',sectionId:id},400).snapshot;
+ assert.deepEqual(moved.subjectNotes[0],{...base.subjectNotes[0],title:'Renamed',sectionId:id,updatedAt:400});
+ assert.ok(applyNoteCommand(base,{kind:'edit-text',subjectId:'m',id:'rich',text:'flatten'},500).error);
+ assert.ok(applyNoteCommand(base,{kind:'organise-note',subjectId:'m',id:'rich',title:'Move',sectionId:'x'},500).error);
+ assert.ok(applyNoteCommand({...base,subjectNotes:[...base.subjectNotes,base.subjectNotes[0]]},{kind:'edit-text',subjectId:'m',id:'rich',text:'x'},500).error);
+ assert.equal(base.subjectNotes[0].title,'Rich');
+});
