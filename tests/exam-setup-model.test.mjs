@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyExamSetup} from '../preview/src/features/assessments/exam-setup-model.ts';
+import {applyExamSetup,readEditableExamSchedules} from '../preview/src/features/assessments/exam-setup-model.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {calendarSegments} from '../preview/src/features/planner/planner-calendar.ts';
 const today='2026-12-08';
@@ -22,4 +22,19 @@ test('reject overlap, duplicate subject, wrong topics, invalid dates and incompa
  for(const bad of [{...command,sittings:[first,first]},{...command,supervised:[{date:today,start:'10:00',end:'11:00'}]},{...command,sittings:[{...first,topicIds:['other']}]},{...command,sittings:[{...first,date:'2026-12-11'}]},{...command,sittings:[first,{...first,subjectId:'m'}]}])assert.ok('error' in applyExamSetup(state,bad,today));
  assert.ok('error' in applyExamSetup({...state,exams:[{id:'old',sittings:[{date:today,time:'10:00',end:'11:00'}]}]},command,today));
  assert.ok('error' in applyExamSetup({...state,events:{}},command,today));
+});
+
+test('existing exam edits retain evidence, custom subject identity, original study links and metadata',()=>{
+ const created=applyExamSetup(state,command,today).snapshot;
+ const exam=created.exams[0],graded={...created,exams:[{...exam,extra:'keep',sittings:[{...exam.sittings[0],result:{markingType:'letter',letter:'A'},topicResults:{f:'right'},custom:'keep'},exam.sittings[1]]}]};
+ const draft=readEditableExamSchedules(graded)[0];
+ assert.equal(draft.existingId,exam.id);assert.equal(draft.sittings[0].hasResults,true);
+ const next=applyExamSetup(graded,{...draft,end:'2026-12-11',sittings:draft.sittings.map((s,i)=>i===0?{...s,notes:'Revised',start:'09:00'}:s)},today).snapshot;
+ assert.equal(next.exams.length,1);assert.equal(next.exams[0].id,exam.id);assert.equal(next.exams[0].extra,'keep');
+ assert.equal(next.exams[0].sittings[0].id,exam.sittings[0].id);assert.deepEqual(next.exams[0].sittings[0].result,graded.exams[0].sittings[0].result);
+ assert.deepEqual(next.exams[0].sittings[0].topicResults,{f:'right'});assert.equal(next.exams[0].sittings[1].subjectId,exam.sittings[1].subjectId);assert.deepEqual(next.events,graded.events);
+ assert.ok('error' in applyExamSetup(graded,{...draft,sittings:draft.sittings.slice(1)},today));
+ assert.ok('error' in applyExamSetup(graded,{...draft,supervised:[]},today));
+ assert.ok('error' in applyExamSetup(graded,{...draft,sittings:[{...draft.sittings[0],topicIds:[],topicsUnknown:true},draft.sittings[1]]},today));
+ assert.ok('error' in applyExamSetup(graded,{...draft,supervised:[{...draft.supervised[0],start:'15:00',end:'16:00'}]},today));
 });
