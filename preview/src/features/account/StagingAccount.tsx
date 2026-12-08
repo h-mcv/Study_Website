@@ -11,6 +11,7 @@ import { createAccountPlannerRepository } from '../planner/planner-repository.ts
 import { AssessmentsView } from '../assessments/AssessmentsView';
 import { applyResultCommand } from '../assessments/assessment-model.ts';
 import { applyCourseworkCommand } from '../assessments/coursework-model.ts';
+import { applyTestCommand } from '../assessments/test-model.ts';
 import { applyNoteCommand } from '../classes/note-commands.ts';
 import { applyWordbankCommand } from '../classes/wordbank-commands.ts';
 import { applyTopicCommand } from '../classes/class-topic-commands.ts';
@@ -250,7 +251,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
-          {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={cloud.ownerId} snapshot={cloud.snapshot} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))}/></fieldset>}
+          {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={cloud.ownerId} snapshot={cloud.snapshot} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))}/></fieldset>}
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={cloud.ownerId} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}
           {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}

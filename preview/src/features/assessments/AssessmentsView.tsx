@@ -5,7 +5,9 @@ import {dayLabel} from '../planner/planner-model.ts';
 import {gradeLabel,jcGrades,readAssessments,validateResult,type ResultInput,type ResultCommand} from './assessment-model.ts';
 import {Coursework} from './Coursework';
 import {type CourseworkCommand} from './coursework-model';
-type Props={snapshot:LegacyStudySnapshot;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>};
+import {TestEditor} from './TestEditor';
+import {type TestCommand} from './test-model';
+type Props={snapshot:LegacyStudySnapshot;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>};
 type Assessment=ReturnType<typeof readAssessments>['assessments'][number];
 type Sitting=Assessment['sittings'][number];
 function ResultEditor({exam,sitting,save,close}:{exam:Assessment;sitting:Sitting;save:(command:ResultCommand)=>Promise<boolean>;close:()=>void}){
@@ -27,9 +29,10 @@ function ResultEditor({exam,sitting,save,close}:{exam:Assessment;sitting:Sitting
  {error&&<p role="alert">{error}</p>}<div className="sl-row"><Button type="submit" disabled={busy||clearing}>Save result</Button><Button variant="outline" disabled={busy} onClick={close}>Cancel</Button>{r&&!clearing&&<Button variant="danger" disabled={busy} onClick={()=>setClearing(true)}>Clear result</Button>}</div>
  {clearing&&<div className="sl-stack"><p>Clear this recorded grade? Existing logged study work will be retained.</p><Button variant="danger" disabled={busy} onClick={()=>void submit(true)}>Confirm clear result</Button><Button variant="outline" disabled={busy} onClick={()=>setClearing(false)}>Keep result</Button></div>}</form>;
 }
-export function AssessmentsView({snapshot,saveResult,saveCoursework}:Props){
+export function AssessmentsView({snapshot,saveResult,saveCoursework,saveTest}:Props){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);
  return <section className="sl-stack" aria-label="Saved assessments"><p>Review your existing tests, examinations and coursework. {saveResult?'Result edits use the verified staging account writer.':'This backup is read-only.'}</p>
+ {saveTest&&<TestEditor snapshot={snapshot} save={saveTest}/>}
  <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(group=><section className="sl-card sl-stack" key={group}><h2>{group}</h2>{assessments.filter(a=>a.group===group).length===0?<p className="sl-help">None recorded.</p>:assessments.filter(a=>a.group===group).map(a=><div key={a.key} className="sl-stack"><strong>{a.name}</strong><span className="sl-help">{a.start?dayLabel(a.start):'No date set'}{a.end&&a.end!==a.start?' – '+dayLabel(a.end):''}</span>{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong><span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span><span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<ResultEditor exam={a} sitting={s} save={saveResult} close={()=>setEditing(null)}/>:<Button variant="outline" onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</div>)}</section>)}</div>
  <Coursework snapshot={snapshot} {...(saveCoursework?{save:saveCoursework}:{})}/></section>;
 }
