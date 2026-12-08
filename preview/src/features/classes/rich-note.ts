@@ -21,7 +21,7 @@ export function editableNoteHtml(value:unknown):value is string{
   }else{
    const next=value.indexOf('<',cursor),end=next===-1?value.length:next;
    const text=value.slice(cursor,end);
-   if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text))return false;
+   if(Array.from(text).some(c=>{const code=c.charCodeAt(0);return code===127||(code<32&&code!==9&&code!==10&&code!==13);}))return false;
    cursor=end;
   }
  }
