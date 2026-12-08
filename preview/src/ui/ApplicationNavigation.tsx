@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, TextInput } from './controls';
 import { workspaceRoutes, toolGroups, legacyRoutes, type WorkspaceRoute } from '../workspace-routes';
-import { previewTools, type PreviewTool } from '../tools';
+import { previewTools, previewToolPath, type PreviewTool } from '../tools';
 import { designPreview, site, variant } from '../site';
 
 export function ApplicationNavigation({mobile,tool,workspace}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null}){
@@ -21,7 +21,7 @@ export function ApplicationNavigation({mobile,tool,workspace}:{mobile:boolean;to
       const slugs=group.slugs.filter(slug=>previewTools[slug].toLocaleLowerCase().includes(search));
       return slugs.length>0?<div key={group.label} className="app-nav-group">
        <span className="app-nav-caption">{group.label}</span>
-       {slugs.map(slug=><a key={slug} href={'/tools/'+slug} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
+       {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
     {search&&!Object.values(previewTools).some(label=>label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
@@ -41,7 +41,7 @@ export function ToolDirectory(){
   <TextInput label="Search tool directory" value={query} onChange={event=>setQuery(event.target.value)} type="search"/>
   {toolGroups.map(group=>{
    const matches=group.slugs.filter(slug=>previewTools[slug].toLowerCase().includes(q));
-   return matches.length>0?<section className="sl-stack" key={group.label}><h2>{group.label}</h2><div className="app-tool-grid">{matches.map(slug=><a className="app-tool-tile" key={slug} href={'/tools/'+slug}><strong>{previewTools[slug]}</strong><span>Open tool →</span></a>)}</div></section>:null;
+   return matches.length>0?<section className="sl-stack" key={group.label}><h2>{group.label}</h2><div className="app-tool-grid">{matches.map(slug=><a className="app-tool-tile" key={slug} href={previewToolPath(slug)}><strong>{previewTools[slug]}</strong><span>Open tool →</span></a>)}</div></section>:null;
   })}
   {q&&!Object.values(previewTools).some(label=>label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
   {q&&<Button variant="outline" onClick={()=>setQuery('')}>Clear directory search</Button>}

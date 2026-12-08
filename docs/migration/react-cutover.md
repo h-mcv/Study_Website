@@ -39,3 +39,7 @@ Compare [the existing route inventory](route-inventory.md) with `preview/src/too
 - Obtain visual acceptance and explicit production cutover approval. Keep the legacy build and migrations intact until then.
 
 New staging topic/CAO mutations have model and regression coverage, not fresh hosted-write certification.
+
+## Additional calculator migration (verification pending)
+
+Ten original direct routes have been added to the React preview: quadratic solver, simultaneous equation solver, SUVAT calculator, trigonometry solver, chemistry calculator, significant figures calculator, unit converter, word counter, statistics calculator and periodic table. They use shared UI controls. Until CI and parity review, these do not clear the production cutover gate. Scientific calculator, translation, CAO points and grade explorer remain open alongside the broader legacy-only workflows.

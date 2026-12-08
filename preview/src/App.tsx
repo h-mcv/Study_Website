@@ -19,6 +19,7 @@ import { PrintableTimetableTool } from './features/planner/PrintableTimetable';
 import { CircuitSimulator, RayDiagramSimulator } from './features/tools/PhysicsSimulators';
 import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/EconomicsSimulator';
 import { VirtualLabTool } from './features/tools/VirtualLabTool';
+import { QuadraticSolver, SimultaneousSolver, SuvatCalculator, TrigonometrySolver, ChemistryCalculator, SignificantFiguresCalculator, UnitConverter, WordCounter, StatisticsCalculator, PeriodicTable } from './features/tools/LegacyCalculators';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
@@ -45,7 +46,17 @@ const calculators = {
   'ray-diagram-simulator': RayDiagramSimulator,
   'economics-simulator': EconomicsSimulator,
   'economics-graph-generator': EconomicsGraphGenerator,
-  'physics-virtual-lab': VirtualLabTool
+  'physics-virtual-lab': VirtualLabTool,
+  'quadratic-solver': QuadraticSolver,
+  'simultaneous-equation-solver': SimultaneousSolver,
+  'suvat-calculator': SuvatCalculator,
+  'trigonometry-solver': TrigonometrySolver,
+  'chemistry-calculator': ChemistryCalculator,
+  'significant-figures-calculator': SignificantFiguresCalculator,
+  'unit-converter': UnitConverter,
+  'word-counter': WordCounter,
+  'statistics-calculator': StatisticsCalculator,
+  'periodic-table': PeriodicTable
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
 export function App({ surface, tool, workspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {

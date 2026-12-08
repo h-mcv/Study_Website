@@ -15,7 +15,17 @@ export const previewTools = {
   'ray-diagram-simulator': 'Ray diagram simulator',
   'economics-simulator': 'Economics simulator',
   'economics-graph-generator': 'Economics graph generator',
-  'physics-virtual-lab': 'Physics virtual laboratory'
+  'physics-virtual-lab': 'Physics virtual laboratory',
+  'quadratic-solver': 'Quadratic solver',
+  'simultaneous-equation-solver': 'Simultaneous equation solver',
+  'suvat-calculator': 'SUVAT calculator',
+  'trigonometry-solver': 'Trigonometry solver',
+  'chemistry-calculator': 'Chemistry calculator',
+  'significant-figures-calculator': 'Significant figures calculator',
+  'unit-converter': 'Unit converter',
+  'word-counter': 'Word counter',
+  'statistics-calculator': 'Statistics calculator',
+  'periodic-table': 'Periodic table'
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;
@@ -23,3 +33,6 @@ export type PreviewTool = keyof typeof previewTools;
 export function isPreviewTool(value: string | undefined): value is PreviewTool {
   return value !== undefined && Object.hasOwn(previewTools, value);
 }
+
+export const directPreviewTools = new Set<PreviewTool>(['quadratic-solver','simultaneous-equation-solver','suvat-calculator','trigonometry-solver','chemistry-calculator','significant-figures-calculator','unit-converter','word-counter','statistics-calculator','periodic-table']);
+export function previewToolPath(tool:PreviewTool){return (directPreviewTools.has(tool)?'/':'/tools/')+tool;}

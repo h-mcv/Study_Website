@@ -124,6 +124,46 @@
     {
       "source": "/cao-planner",
       "destination": "/cao-planner.html"
+    },
+    {
+      "source": "/quadratic-solver",
+      "destination": "/quadratic-solver.html"
+    },
+    {
+      "source": "/simultaneous-equation-solver",
+      "destination": "/simultaneous-equation-solver.html"
+    },
+    {
+      "source": "/suvat-calculator",
+      "destination": "/suvat-calculator.html"
+    },
+    {
+      "source": "/trigonometry-solver",
+      "destination": "/trigonometry-solver.html"
+    },
+    {
+      "source": "/chemistry-calculator",
+      "destination": "/chemistry-calculator.html"
+    },
+    {
+      "source": "/significant-figures-calculator",
+      "destination": "/significant-figures-calculator.html"
+    },
+    {
+      "source": "/unit-converter",
+      "destination": "/unit-converter.html"
+    },
+    {
+      "source": "/word-counter",
+      "destination": "/word-counter.html"
+    },
+    {
+      "source": "/statistics-calculator",
+      "destination": "/statistics-calculator.html"
+    },
+    {
+      "source": "/periodic-table",
+      "destination": "/periodic-table.html"
     }
   ],
   "headers": [

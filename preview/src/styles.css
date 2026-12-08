@@ -215,3 +215,5 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 .class-record-row{display:flex;flex-direction:column;gap:4px;padding-block:8px;border-block-end:1px solid var(--sl-border);}
 
 .formula-layout{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;align-items:start;}.formula-toc{max-height:70vh;overflow:auto;}.formula-toc .sl-button{text-align:start;justify-content:flex-start;}.formula-image-window{overflow:auto;max-width:100%;border:1px solid var(--sl-border);border-radius:8px;background:#fff;}.formula-image-window img{display:block;height:auto;}@media(max-width:850px){.formula-layout{grid-template-columns:minmax(0,1fr);}.formula-toc{max-height:260px;}}
+
+.periodic-scroll{overflow:auto;max-width:100%;padding:4px;}.periodic-grid{display:grid;grid-template-columns:repeat(18,54px);grid-template-rows:repeat(9,58px);gap:4px;width:max-content;}.periodic-grid .sl-button{display:flex;flex-direction:column;gap:0;min-width:0;padding:2px;line-height:1.2;}.periodic-grid .sl-button span{font-size:10px;}.periodic-grid .sl-button[aria-pressed=true]{background:var(--sl-selected);outline:2px solid var(--sl-focus);}

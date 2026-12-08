@@ -698,6 +698,30 @@ async function checkVirtualLab(page,site,origin){
  await readings.getByRole('columnheader',{name:'Period squared (s²)',exact:true}).waitFor();
 }
 
+async function checkLegacyCalculators(page,site,origin){
+ for(const [path,title] of [["quadratic-solver","Quadratic solver"],["simultaneous-equation-solver","Simultaneous equation solver"],["suvat-calculator","SUVAT calculator"],["trigonometry-solver","Trigonometry solver"],["chemistry-calculator","Chemistry calculator"],["significant-figures-calculator","Significant figures calculator"],["unit-converter","Unit converter"],["word-counter","Word counter"],["statistics-calculator","Statistics calculator"],["periodic-table","Periodic table"]]){
+  assert.equal((await page.goto(origin+'/'+path)).status(),200);
+  assert.equal(await page.title(),title+' | '+site.brand+' Preview');
+  await page.getByRole('heading',{name:title,exact:true}).waitFor();
+ }
+ await page.goto(origin+'/quadratic-solver');
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ await page.getByText('2, 1',{exact:true}).first().waitFor();
+ await page.goto(origin+'/unit-converter');
+ await page.getByLabel('Value',{exact:true}).fill('2');
+ await page.getByLabel('From unit',{exact:true}).selectOption('m');
+ await page.getByLabel('To unit',{exact:true}).selectOption('cm');
+ await page.getByText('200',{exact:true}).waitFor();
+ await page.goto(origin+'/statistics-calculator');
+ await page.getByLabel('Data values').fill('1, 2, 3, 4, 5');
+ await page.getByRole('button',{name:'Calculate',exact:true}).click();
+ await page.getByRole('img',{name:/Box plot/}).waitFor();
+ await page.goto(origin+'/periodic-table');
+ await page.getByLabel('Find element').fill('Copper');
+ await page.getByRole('button',{name:'Copper (Cu)',exact:true}).click();
+ await page.getByText('Copper (Cu)',{exact:true}).waitFor();
+}
+
 async function closeServer(server) {
   await new Promise((resolve, reject) => {
     server.close(error => error ? reject(error) : resolve());
@@ -794,6 +818,7 @@ async function checkVariant(variant, site) {
       await checkPhysicsSimulators(page,site,origin);
       await checkEconomics(page,site,origin);
       await checkVirtualLab(page,site,origin);
+      await checkLegacyCalculators(page,site,origin);
       await page.goto(origin+'/study-planner');
       await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
       await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();

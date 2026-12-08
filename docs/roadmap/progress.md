@@ -220,3 +220,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - CAO shortlist and historical results: [48096992436](https://github.com/h-mcv/Study_Website/actions/runs/48096992436).
 - Direct route staging account workspace selection: [48097331213](https://github.com/h-mcv/Study_Website/actions/runs/48097331213). Same-source daily study extension verified earlier in 48048441880.
 - All of these remain development preview changes; no production deployment or database migration. Class and CAO commands preserve existing record IDs and fields, but fresh hosted write verification remains outstanding. See the [cutover ledger](../migration/react-cutover.md) for precise remaining gaps. Full website migration is not complete.
+
+## Original calculator route migration
+
+- ARCH-07.25: added ten original direct calculator routes to the React build, using shared controls, typed numeric and exact fraction logic, original motion/unit/element/readability source and explicit data limits. Includes quadratic and simultaneous equations, SUVAT, trigonometry, chemistry pH/molarity, significant figures, unit conversion, statistics, word counter and periodic table. Node and both-brand browser cases added; CI pending. Legacy production unchanged. Original automatic live-result behaviour, some exact surd simplification and graph presentation remain parity gaps.
