@@ -68,7 +68,7 @@ export function stepJelly(state:JellyState,dt:number,random:Random=Math.random):
  }
  if(!Object.values(counts).some(n=>n>0))return {...state,grid,counts,columns,units:[],shots:[],elapsed,score:score+Math.max(0,Math.round(1200-elapsed*6)),status:'won'};
  const reserved=new Set(shots.map(s=>s.target));
- for(const u of [...units]){
+ for(const u of units){
   if(!units.includes(u)||u.slot!==null)continue;
   u.distance+=78*dt;u.cooldown-=dt;
   if(u.distance>=jellyPathLength){
