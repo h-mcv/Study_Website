@@ -5,6 +5,7 @@ import { AssessmentsView } from '../../../preview/src/features/assessments/Asses
 import { applyCourseworkCommand } from '../../../preview/src/features/assessments/coursework-model';
 import { applyTestCommand } from '../../../preview/src/features/assessments/test-model';
 import { applyResultCommand, applyTopicOutcomeCommand } from '../../../preview/src/features/assessments/assessment-model';
+import { applyExamSetup } from '../../../preview/src/features/assessments/exam-setup-model';
 import { Button } from '../../../preview/src/ui/controls';
 
 let snapshot:LegacyStudySnapshot={settings:{},subjects:[{id:'p',name:'Physics',taxonomyId:'physics'},{id:'m',name:'Mathematics',taxonomyId:'maths'}],classTopics:[{id:'forces',subjectId:'p',label:'Forces',status:'done'}],events:[{id:'class-p',name:'Physics',type:'class',subjectId:'p',slots:[{days:[1],start:'10:00',end:'11:00'}]}],tasks:[{id:'keep',type:'project',title:'Unrelated project',subjectId:'p',done:false}],unrelated:{keep:true}};
@@ -12,6 +13,6 @@ export function read(){return snapshot;}
 function Fixture(){
  const [current,setCurrent]=useState(snapshot),[readOnly,setReadOnly]=useState(false);
  async function apply(result:ReturnType<typeof applyCourseworkCommand>){if('error' in result)return false;snapshot=result.snapshot;setCurrent(snapshot);return true;}
- return <><Button onClick={()=>setReadOnly(v=>!v)}>Toggle read-only</Button><AssessmentsView snapshot={current} {...(!readOnly?{saveCoursework:command=>apply(applyCourseworkCommand(snapshot,command)),saveTest:command=>apply(applyTestCommand(snapshot,command,'2026-12-08')),saveResult:command=>apply(applyResultCommand(snapshot,command,'2026-12-08')),saveTopicOutcome:command=>apply(applyTopicOutcomeCommand(snapshot,command,'2026-12-08'))}:{})}/></>;
+ return <><Button onClick={()=>setReadOnly(v=>!v)}>Toggle read-only</Button><AssessmentsView snapshot={current} {...(!readOnly?{saveCoursework:command=>apply(applyCourseworkCommand(snapshot,command)),saveTest:command=>apply(applyTestCommand(snapshot,command,'2026-12-08')),saveResult:command=>apply(applyResultCommand(snapshot,command,'2026-12-08')),saveTopicOutcome:command=>apply(applyTopicOutcomeCommand(snapshot,command,'2026-12-08')),saveExamSetup:command=>apply(applyExamSetup(snapshot,command,'2026-12-08'))}:{})}/></>;
 }
 createRoot(document.getElementById('app')!).render(<Fixture/>);

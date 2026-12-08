@@ -1035,6 +1035,48 @@ async function checkTestCreation(browser){
   }finally{await page.close();}
 }
 
+async function checkExamSetup(browser){
+ const page=await openFixture(browser,'./fixtures/coursework.tsx',true);
+ try{
+  const area=page.getByRole('region',{name:'Set up examinations'});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+  const initial=await read();
+  await area.getByRole('button',{name:'New exam schedule'}).click();
+  await area.getByLabel('Exam period start').fill('2027-01-05');
+  await area.getByLabel('Exam period end').fill('2027-01-08');
+  await area.getByRole('button',{name:'Continue to sittings'}).click();
+  await area.getByLabel('Subject 1',{exact:true}).selectOption('p');
+  await area.getByRole('checkbox',{name:'Topics unknown 1'}).uncheck();
+  await area.getByRole('checkbox',{name:'Forces',exact:true}).check();
+  await area.getByRole('button',{name:'Add another sitting'}).click();
+  await area.getByLabel('Subject 2',{exact:true}).selectOption('');
+  await area.getByLabel('Custom subject 2',{exact:true}).fill('External language');
+  await area.getByLabel('Sitting date 2').fill('2027-01-06');
+  await area.getByRole('button',{name:'Continue to supervised study'}).click();
+  await area.getByRole('button',{name:'Add supervised study'}).click();
+  await area.getByLabel('Study start 1').fill('10:00');
+  await area.getByLabel('Study end 1').fill('11:00');
+  await area.getByRole('button',{name:'Save exam schedule'}).click();
+  await area.getByText('Schedule not confirmed. Check dates, overlaps and account status.').waitFor();
+  assert.deepEqual(await read(),initial);
+  await area.getByLabel('Study start 1').fill('14:00');
+  await area.getByLabel('Study end 1').fill('15:00');
+  await area.getByRole('button',{name:'Save exam schedule'}).click();
+  await area.getByText('Exam schedule saved.',{exact:true}).waitFor();
+  const saved=await read(),exam=saved.exams[0],study=saved.events[1];
+  assert.equal(exam.kind,'mock');assert.deepEqual(exam.sittings[0].topics,['forces']);
+  assert.equal(exam.sittings[1].subjectName,'External language');
+  assert.equal(study.examPeriodId,exam.id);assert.equal(study.skippable,false);
+  assert.deepEqual(saved.events[0],initial.events[0]);
+  await page.getByText('Mock exams',{exact:true}).waitFor();
+  await area.getByRole('button',{name:'New exam schedule'}).click();
+  await area.getByRole('button',{name:'Cancel exam setup'}).click();
+  assert.deepEqual(await read(),saved);
+  await page.getByRole('button',{name:'Toggle read-only'}).click();
+  assert.equal(await area.count(),0);
+ }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1137,6 +1179,8 @@ try {
   console.log('Verified coursework and linked planner milestone creation, completion, cancellation and deletion in Chromium.');
   await checkTestCreation(browser);
   console.log('Verified manual test creation, class-time validation and grade-preserving edits in Chromium.');
+  await checkExamSetup(browser);
+  console.log('Verified multi-subject examination setup, linked supervised study and atomic rejection in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
