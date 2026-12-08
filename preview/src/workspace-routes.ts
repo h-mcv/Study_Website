@@ -1,0 +1,32 @@
+/** Preview-only routing. Legacy production routes and writes remain unchanged. */
+export const workspaceRoutes = {
+  'study-planner': {label:'Study planner',kind:'planner',view:'Overview'},
+  'timetable': {label:'Timetable',kind:'planner',view:'Timetable'},
+  'tasks': {label:'Tasks',kind:'planner',view:'Tasks and study plan'},
+  'study': {label:'Recommended study',kind:'planner',view:'Recommended study'},
+  'flashcards': {label:'Flashcards',kind:'backup',view:'flashcards'},
+  'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'reviews'},
+  'tools': {label:'Study tools',kind:'tools',view:null},
+  'account-preview': {label:'Account and recovery',kind:'account',view:null}
+} as const;
+export type WorkspaceRoute=keyof typeof workspaceRoutes;
+export function isWorkspaceRoute(value:string|undefined):value is WorkspaceRoute {
+ return value!==undefined&&Object.hasOwn(workspaceRoutes,value);
+}
+export const toolGroups=[
+ {label:'Mathematics',slugs:['matrix-calculator','graph-plotter','probability-distribution','differentiation-calculator','integration-calculator']},
+ {label:'Science',slugs:['chemical-equation-balancer','circuit-simulator','ray-diagram-simulator','physics-virtual-lab']},
+ {label:'Economics',slugs:['economics-simulator','economics-graph-generator']},
+ {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator']},
+ {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator']}
+] as const;
+export const legacyRoutes=[
+ {label:'Past papers',path:'/past-papers'},
+ {label:'Sparky AI',path:'/sparky-closet'},
+ {label:'Maths Helper',path:'/maths-helper'},
+ {label:'Classes',path:'/classes'},
+ {label:'Insights',path:'/insights'},
+ {label:'Games',path:'/games'},
+ {label:'CAO planner',path:'/cao-planner',lcOnly:true},
+ {label:'Formula book',path:'/formula-book',lcOnly:true}
+] as const;

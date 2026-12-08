@@ -172,3 +172,34 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
   [data-print-active] .sl-table-scroll { overflow: visible; }
   [data-print-active] { font-size: 11pt; }
 }
+
+/* Integrated preview shell. Shared design tokens, not the legacy production theme. */
+.preview-shell.app-shell{--surface:#f7f7f8;--panel:#fff;--ink:#18181b;--accent:#2563eb;--line:#e4e4e7;background:var(--surface);color:var(--ink);font:400 14px/1.5 var(--sl-font);}
+.preview-shell.app-shell[data-theme=dark]{--surface:#171717;--panel:#212121;--ink:#ececec;--accent:#93c5fd;--line:#3f3f46;}
+@media(prefers-color-scheme:dark){.preview-shell.app-shell[data-theme=system]{--surface:#171717;--panel:#212121;--ink:#ececec;--accent:#93c5fd;--line:#3f3f46;--sl-bg:#212121;--sl-surface:#292929;--sl-raised:#262626;--sl-hover:#303030;--sl-selected:#3a3a3a;--sl-text:#ececec;--sl-secondary:#b4b4b4;--sl-muted:#a1a1aa;--sl-border:#3f3f46;--sl-border-strong:#71717a;--sl-accent:#60a5fa;--sl-on-accent:#111827;--sl-focus:#93c5fd;--sl-chart-1:#60a5fa;--sl-chart-2:#5eead4;--sl-chart-3:#fbbf24;--sl-chart-4:#c4b5fd;color-scheme:dark;}}
+.app-shell .preview-header{padding:12px 24px;min-height:64px;gap:12px;}
+.app-shell .preview-header .brand{display:flex;align-items:center;gap:10px;font-size:20px;}
+.app-version{font-size:11px;letter-spacing:0;font-weight:500;color:var(--sl-secondary);border:1px solid var(--line);border-radius:999px;padding:2px 8px;}
+.app-shell .preview-header .sl-field{flex-direction:row;align-items:center;gap:8px;}
+.app-shell .preview-header select{width:auto;min-width:100px;}
+.app-body{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;min-width:0;}
+.app-body.app-hub{display:block;}
+.app-shell .app-sidebar{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:20px;padding:16px 12px;border:0;border-inline-end:1px solid var(--line);background:var(--panel);min-width:0;max-height:calc(100dvh - 65px);overflow:auto;position:sticky;top:0;}
+.app-nav-group{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.app-nav-caption{font-size:11px;letter-spacing:.035em;text-transform:uppercase;font-weight:600;color:var(--sl-secondary);padding:4px 8px;}
+.app-shell .app-sidebar a{border:0;border-radius:8px;min-height:38px;padding:7px 10px;color:var(--ink);text-decoration:none;font-size:13px;overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;}
+.app-shell .app-sidebar a:hover{background:var(--sl-hover);}
+.app-shell .app-sidebar a[aria-current=page]{background:var(--sl-selected);color:var(--ink);font-weight:600;}
+.app-shell .app-sidebar .sl-label{font-size:12px;}
+.app-shell .app-sidebar .sl-input-shell{min-width:0;}
+.app-shell .preview-content{width:100%;max-width:1120px;padding:clamp(16px,3vw,40px);min-width:0;}
+.app-shell .preview-content h1{font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.02em;}
+.app-shell .study-panel{border-radius:12px;margin-block:16px;}
+.app-welcome{margin-block:20px;}
+.app-tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;}
+.app-tool-tile{display:flex;flex-direction:column;gap:6px;min-height:84px;justify-content:center;text-decoration:none;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);}
+.app-tool-tile:hover{border-color:var(--accent);background:var(--sl-hover);}
+.app-tool-tile span{font-size:12px;color:var(--sl-secondary);}
+.app-page-heading .app-nav-caption{padding-inline:0;}
+@media(max-width:800px){.app-body{display:block;}.app-shell .app-sidebar{position:static;max-height:240px;border-inline-end:0;border-block-end:1px solid var(--line);padding:12px;gap:12px;}.app-shell .app-sidebar .app-nav-group{flex-direction:row;flex-wrap:wrap;align-items:center;}.app-shell .app-sidebar .app-nav-caption{width:100%;}.app-shell .app-sidebar a{min-height:44px;}.app-shell .preview-header{padding:10px 12px;}.app-shell .preview-content{padding:16px;}}
+@media print{body:has([data-print-active]) .app-body{display:block!important;}}

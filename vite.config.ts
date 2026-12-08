@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import sites from './config/site-variants.json' with { type: 'json' };
+import { isWorkspaceRoute, workspaceRoutes } from './preview/src/workspace-routes.ts';
 import { isPreviewTool, previewTools } from './preview/src/tools.ts';
 
 const fromRoot = (location: string) => fileURLToPath(new URL(location, import.meta.url));
@@ -23,7 +24,9 @@ export default defineConfig(({ command }) => {
       transformIndexHtml(html, context) {
         const mobile = context.path.startsWith('/mobile/') || context.filename.endsWith('/mobile/index.html');
         const slug = /\/tools\/([^/]+)\.html$/.exec(context.filename)?.[1];
+        const workspaceSlug=/\/([^/]+)\.html$/.exec(context.filename)?.[1];
         const tool = isPreviewTool(slug) ? previewTools[slug]
+          : isWorkspaceRoute(workspaceSlug)?workspaceRoutes[workspaceSlug].label
           : context.filename.endsWith('/design-system/index.html') ? 'Design system' : '';
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
@@ -41,6 +44,7 @@ export default defineConfig(({ command }) => {
           ? fromRoot('./preview/index.html')
           : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
             ...Object.keys(previewTools).map(tool => fromRoot(`./preview/tools/${tool}.html`)),
+            ...Object.keys(workspaceRoutes).map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]
       }
     }

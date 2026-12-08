@@ -72,6 +72,38 @@
     {
       "source": "/tools/physics-virtual-lab",
       "destination": "/tools/physics-virtual-lab.html"
+    },
+    {
+      "source": "/study-planner",
+      "destination": "/study-planner.html"
+    },
+    {
+      "source": "/timetable",
+      "destination": "/timetable.html"
+    },
+    {
+      "source": "/tasks",
+      "destination": "/tasks.html"
+    },
+    {
+      "source": "/study",
+      "destination": "/study.html"
+    },
+    {
+      "source": "/flashcards",
+      "destination": "/flashcards.html"
+    },
+    {
+      "source": "/tests-and-exams",
+      "destination": "/tests-and-exams.html"
+    },
+    {
+      "source": "/tools",
+      "destination": "/tools.html"
+    },
+    {
+      "source": "/account-preview",
+      "destination": "/account-preview.html"
     }
   ],
   "headers": [

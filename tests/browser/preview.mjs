@@ -743,6 +743,8 @@ async function checkVariant(variant, site) {
       assert.equal(await page.getByRole('link', { name: 'Open StudyLC' }).getAttribute('href'), sites.lc.origin + '/');
       assert.equal(await page.getByRole('link', { name: 'Open StudyJC' }).getAttribute('href'), sites.jc.origin + '/');
       assert.equal((await page.request.get(origin + '/mobile/')).status(), 404);
+      assert.equal((await page.request.get(origin + '/study-planner')).status(),404);
+      assert.equal((await page.request.get(origin + '/tools')).status(),404);
       assert.equal((await page.request.get(origin + '/tools/matrix-calculator')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/graph-plotter')).status(), 404);
       assert.equal((await page.request.get(origin + '/tools/probability-distribution')).status(), 404);
@@ -792,6 +794,28 @@ async function checkVariant(variant, site) {
       await checkPhysicsSimulators(page,site,origin);
       await checkEconomics(page,site,origin);
       await checkVirtualLab(page,site,origin);
+      await page.goto(origin+'/study-planner');
+      await page.getByRole('heading',{name:'Study planner',exact:true}).waitFor();
+      await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Overview',exact:true}).waitFor();
+      assert.equal(await page.getByRole('navigation',{name:'Preview',exact:true}).getByRole('link',{name:'Study planner',exact:true}).getAttribute('aria-current'),'page');
+      await page.goto(origin+'/timetable');
+      await page.getByRole('heading',{name:'Timetable',exact:true}).waitFor();
+      await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Timetable',exact:true}).waitFor();
+      assert.equal(await page.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Timetable',exact:true}).getAttribute('aria-pressed'),'true');
+      await page.goto(origin+'/flashcards');
+      await page.getByLabel('Open study backup').waitFor();
+      await page.goto(origin+'/tests-and-exams');
+      await page.getByLabel('Open study backup').waitFor();
+      await page.goto(origin+'/tools');
+      const directory=page.getByRole('region',{name:'Study tool directory'});
+      await directory.getByLabel('Search tool directory').fill('circuit');
+      assert.equal(await directory.getByRole('link').count(),1);
+      await directory.getByRole('link',{name:/Circuit simulator/}).click();
+      await page.getByRole('heading',{name:'Circuit simulator',exact:true}).waitFor();
+      await page.goto(origin+'/account-preview');
+      await page.getByRole('heading',{name:'Guest preview'}).waitFor();
+      assert.equal(await page.getByRole('region',{name:'Staging account'}).count(),0);
+      assert.equal(await page.getByRole('navigation',{name:'Preview',exact:true}).getByRole('link',{name:/Past papers/}).getAttribute('href'),site.origin+'/past-papers');
     }
     assert.equal((await page.request.get(origin + '/scientific-calculator')).status(), 404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

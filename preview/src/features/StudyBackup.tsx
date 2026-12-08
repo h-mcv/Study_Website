@@ -12,11 +12,11 @@ const views = {
 };
 type View = keyof typeof views;
 
-function BackupWorkspace({ snapshot, localPlanner, openLocal }: {
-  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void;
+function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView }: {
+  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void; initialView:View;
 }) {
-  const [view, setView] = useState<View>('flashcards');
-  const [opened, setOpened] = useState(() => new Set<View>(['flashcards']));
+  const [view, setView] = useState<View>(initialView);
+  const [opened, setOpened] = useState(() => new Set<View>(['flashcards',initialView]));
   const planner = useMemo(() => createSnapshotPlannerRepository(snapshot), [snapshot]);
   const [copying, setCopying] = useState(false);
   const [copyMessage, setCopyMessage] = useState('');
@@ -55,7 +55,7 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal }: {
   );
 }
 
-export function StudyBackup({ localPlanner, openLocal }: { localPlanner: LocalPlannerRepository; openLocal: () => void }) {
+export function StudyBackup({ localPlanner, openLocal, initialView='flashcards' }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View }) {
   const title = useId();
   const request = useRef(0);
   const [snapshot, setSnapshot] = useState<LegacyStudySnapshot | null>(null);
@@ -104,7 +104,7 @@ export function StudyBackup({ localPlanner, openLocal }: { localPlanner: LocalPl
         {(snapshot || message) && <button type="button" onClick={clearBackup}>Clear backup</button>}
       </div>
       {message && <p role="status">{message}</p>}
-      {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} />}
+      {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} />}
     </section>
   );
 }
