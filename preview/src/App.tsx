@@ -21,6 +21,7 @@ import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/Ec
 import { VirtualLabTool } from './features/tools/VirtualLabTool';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
+import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
 const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
@@ -60,7 +61,8 @@ export function App({ surface, tool, workspace=null }: { surface: Surface; tool:
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
   const Calculator = tool ? calculators[tool] : null;
 
-  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey}/></Suspense>:null;
+  const accountView:AccountView=route?.kind==='backup'?(route.view==='reviews'?'review':route.view):'planner';
+  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={accountView} {...(route?.kind==='planner'?{plannerView:route.view}:{})}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
@@ -78,6 +80,7 @@ export function App({ surface, tool, workspace=null }: { surface: Surface; tool:
       {!hub&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
+        {(route.kind==='planner'||route.kind==='backup')&&staging}
         {route.kind==='planner'&&localPanel}
         {route.kind==='backup'&&<>{backup}{showPlanner&&localPanel}</>}
         {route.kind==='tools'&&<ToolDirectory/>}

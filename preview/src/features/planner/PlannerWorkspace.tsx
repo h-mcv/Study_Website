@@ -12,6 +12,7 @@ import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
 const views = ['Overview', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
+export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
