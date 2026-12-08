@@ -4,6 +4,7 @@ import { Button, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
 import { findCourseSpec, courseSpecUrl } from './course-catalogue.ts';
 import { type TopicCommand } from './class-topic-commands.ts';
+import { Wordbank, type WordbankSave } from './Wordbank';
 import { site, variant } from '../../site';
 
 function CourseView({subject}:{subject:ClassRecord}){
@@ -39,15 +40,6 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   </section>;
  })}</div>;
 }
-function Wordbank({subject}:{subject:ClassRecord}){
- const [query,setQuery]=useState('');const [kind,setKind]=useState('vocab');
- const match=(...words:string[])=>words.join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
- return <div className="sl-stack"><TextInput label="Search wordbank" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
- <Tabs label="Wordbank categories" options={[{id:'vocab',label:'Vocabulary'},{id:'verbs',label:'Verbs'},{id:'synonyms',label:'Synonyms'}]} value={kind} onChange={setKind}>
- <div className="sl-stack">{kind==='vocab'?subject.vocab.filter(v=>match(v.phrase,v.english)).map(v=><div className="sl-card sl-stack" key={v.id}><strong>{v.phrase}</strong><span>{v.english}</span></div>):kind==='verbs'?subject.verbs.filter(v=>match(v.infinitive,v.english)).map(v=><details className="sl-disclosure" key={v.id}><summary>{v.infinitive} · {v.english}</summary>{v.tenses.map(t=><div key={t.id} className="sl-disclosure-body"><h4>{t.id}</h4>{t.note&&<p>{t.note}</p>}<dl>{t.forms.map((f,i)=><div key={i}><dt>{f.pronoun}</dt><dd>{f.form}</dd></div>)}</dl></div>)}</details>):subject.synonyms.filter(v=>match(v.word,...v.synonyms)).map(v=><div className="sl-card sl-stack" key={v.id}><strong>{v.word}</strong><span>{v.synonyms.join(' · ')}</span></div>)}
- {(kind==='vocab'?!subject.vocab.some(v=>match(v.phrase,v.english)):kind==='verbs'?!subject.verbs.some(v=>match(v.infinitive,v.english)):!subject.synonyms.some(v=>match(v.word,...v.synonyms)))&&<p className="sl-help">No matching saved entries.</p>}</div>
- </Tabs></div>;
-}
 function Notes({subject}:{subject:ClassRecord}){
  const [section,setSection]=useState('');const [selected,setSelected]=useState('');
  const notes=subject.notes.filter(n=>!section||n.sectionId===section);const note=notes.find(n=>n.id===selected);
@@ -58,15 +50,15 @@ function Notes({subject}:{subject:ClassRecord}){
   {note&&<section className="sl-card sl-stack"><h4>{note.title}</h4><p>Saved {note.type||'note'} record. The original rich editor and drawing layers have not yet been migrated.</p>{note.type==='document'&&note.html&&<details className="sl-disclosure"><summary>View saved document source</summary><pre className="sl-code">{note.html}</pre></details>}<a href={site.origin+'/classes'}>Open original notebook</a></section>}
  </div>;
 }
-export function ClassesView({snapshot,saveTopic}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave}){
+export function ClassesView({snapshot,saveTopic,saveWordbank}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave}){
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState('');const [tab,setTab]=useState('topics');const [query,setQuery]=useState('');
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved classes">
-  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic editing uses the guarded staging writer. Wordbank and notebook editing remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
+  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic and manual wordbank editing use the guarded staging writer. Notebook editing and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
   {subject?<><Button variant="ghost" onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
    <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},{id:'notes',label:'Notes'},{id:'specification',label:'Course specification'}]} value={tab} onChange={setTab}>
-    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject}/>:tab==='notes'?<Notes key={subject.id} subject={subject}/>:<CourseView subject={subject}/>}
+    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject}/>:<CourseView subject={subject}/>}
    </Tabs></>:<>
     <TextInput label="Search subjects" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
     {([true,false] as const).map(exam=>{const group=filtered.filter(s=>s.exam===exam);return group.length>0&&<div className="sl-stack" key={String(exam)}><h4>{exam?'Exam subjects':'Non-exam subjects'}</h4><div className="sl-grid">{group.map(s=><Button key={s.id} variant="outline" onClick={()=>{setSelected(s.id);setTab('topics');}}>{s.name} · {s.topics.filter(t=>t.status==='learning').length} in progress</Button>)}</div></div>;})}

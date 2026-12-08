@@ -1,0 +1,69 @@
+import { useState, type FormEvent } from 'react';
+import { Button, TextInput, TextArea, Tabs, SelectField } from '../../ui/controls';
+import { type ClassRecord } from './class-records';
+import { parseSynonyms, type WordbankCommand } from './wordbank-commands';
+
+export type WordbankSave=(command:WordbankCommand)=>Promise<boolean>;
+type Kind=WordbankCommand['kind'];
+type Entry={id:string;front:string;back:string};
+const normalize=(value:string)=>value.normalize('NFC').trim().toLocaleLowerCase().replace(/\s+/g,' ');
+
+function Recall({entries}:{entries:readonly Entry[]}){
+ const [index,setIndex]=useState(0),[answer,setAnswer]=useState(''),[revealed,setRevealed]=useState(false),[direction,setDirection]=useState('front');
+ const item=entries[index%entries.length];
+ if(!item)return <p>No saved entries to practise.</p>;
+ const reset=()=>{setAnswer('');setRevealed(false);};
+ const expected=direction==='front'?item.back:item.front;
+ return <section className="sl-card sl-stack" aria-label="Wordbank recall">
+  <SelectField label="Practice direction" options={[{id:'front',label:'Term → meaning / forms'},{id:'back',label:'Meaning / forms → term'}]} value={direction} onChange={v=>{setDirection(v);reset();}}/>
+  <p className="sl-help">Entry {index%entries.length+1} of {entries.length} · Local recall only</p>
+  <h4>{direction==='front'?item.front:item.back}</h4>
+  <form className="sl-stack" onSubmit={e=>{e.preventDefault();setRevealed(true);}}>
+   <TextArea label="Your answer" value={answer} maxLength={1000} rows={2} onChange={e=>setAnswer(e.target.value)} readOnly={revealed}/>
+   {!revealed&&<Button type="submit">Reveal saved answer</Button>}
+  </form>
+  {revealed&&<div className="sl-stack" role="status"><strong>{expected}</strong><p>{normalize(answer)===normalize(expected)?'Exact match with the saved answer.':'Compare your answer with the saved entry. Other valid translations or synonyms may exist.'}</p><Button onClick={()=>{setIndex(i=>i+1);reset();}}>Next entry</Button></div>}
+  <p className="sl-help">This practice does not modify review schedules or mastery.</p>
+ </section>;
+}
+export function Wordbank({subject,save}:{subject:ClassRecord;save?:WordbankSave}){
+ const [query,setQuery]=useState(''),[kind,setKind]=useState<Kind>('vocab'),[sort,setSort]=useState('front');
+ const [practice,setPractice]=useState(false),[editing,setEditing]=useState<{id?:string;front:string;back:string}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const match=(...words:string[])=>words.join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+ const entries:Entry[]=kind==='vocab'?subject.vocab.map(v=>({id:v.id,front:v.phrase,back:v.english})):kind==='verb'?subject.verbs.map(v=>({id:v.id,front:v.infinitive,back:v.english})):subject.synonyms.map(v=>({id:v.id,front:v.word,back:v.synonyms.join(' · ')}));
+ const filtered=entries.filter(e=>match(e.front,e.back)).sort((a,b)=>(sort==='back'?a.back.localeCompare(b.back):a.front.localeCompare(b.front))||a.id.localeCompare(b.id));
+ async function submit(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();if(!save||!editing||busy)return;
+  const identity={subjectId:subject.id,...(editing.id?{id:editing.id}:{})};
+  const command:WordbankCommand=kind==='vocab'?{...identity,kind,phrase:editing.front,english:editing.back}:kind==='verb'?{...identity,kind,infinitive:editing.front,english:editing.back}:{...identity,kind,word:editing.front,synonyms:parseSynonyms(editing.back)};
+  setBusy(true);setMessage('');
+  try{if(await save(command)){setEditing(null);setMessage('Saved to the staging account.');}else setMessage('Save not confirmed. Review the account status before retrying.');}
+  catch{setMessage('The change could not be saved.');}finally{setBusy(false);}
+ }
+ return <div className="sl-stack">
+  <Tabs label="Wordbank categories" options={[{id:'vocab',label:'Vocabulary'},{id:'verb',label:'Verbs'},{id:'synonyms',label:'Synonyms'}]} value={kind} onChange={v=>{if(!busy&&(v==='vocab'||v==='verb'||v==='synonyms')){setKind(v);setEditing(null);setPractice(false);setMessage('');}}}>
+   {save&&subject.language&&<p className="sl-help">Manual additions and edits use the guarded staging writer. AI lookup, photo import, learned-tense editing and deletion remain in the original site.</p>}
+   {message&&<p role="status">{message}</p>}
+   {!practice&&<><TextInput label="Search wordbank" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
+   <SelectField label="Sort wordbank" options={[{id:'front',label:'Term'},{id:'back',label:'Meaning'}]} value={sort} onChange={setSort}/></>}
+   <div className="sl-row">
+    {save&&subject.language&&!editing&&!practice&&<Button onClick={()=>{setEditing({front:'',back:''});setMessage('');}}>Add {kind==='vocab'?'phrase':kind==='verb'?'verb':'synonym entry'}</Button>}
+    {!editing&&(filtered.length>0||practice)&&<Button variant="outline" onClick={()=>setPractice(v=>!v)}>{practice?'Show saved entries':'Practise saved entries'}</Button>}
+   </div>
+   {editing&&<form className="sl-card sl-stack" onSubmit={submit}>
+    <h4>{editing.id?'Edit entry':'New entry'}</h4>
+    <TextInput label={kind==='vocab'?'Phrase':kind==='verb'?'Infinitive':'Word'} value={editing.front} maxLength={kind==='vocab'?500:160} required readOnly={kind==='verb'&&!!editing.id} disabled={busy} onChange={e=>setEditing({...editing,front:e.target.value})}/>
+    <TextArea label={kind==='synonyms'?'Synonyms (one per line or separated by commas)':'English meaning'} value={editing.back} maxLength={kind==='synonyms'?8500:500} required disabled={busy} onChange={e=>setEditing({...editing,back:e.target.value})}/>
+    <div className="sl-row"><Button type="submit" disabled={busy||!editing.front.trim()||!editing.back.trim()}>Save wordbank entry</Button><Button variant="outline" disabled={busy} onClick={()=>setEditing(null)}>Cancel</Button></div>
+   </form>}
+   {practice?<Recall key={kind+JSON.stringify(filtered.map(e=>e.id))} entries={filtered}/>:<div className="sl-stack">
+    {filtered.map(e=><div key={e.id} className="sl-card sl-stack">
+     <strong>{e.front}</strong><span>{e.back}</span>
+     {kind==='verb'&&subject.verbs.find(v=>v.id===e.id)?.tenses.map(t=><details key={t.id} className="sl-disclosure"><summary>{t.id}</summary>{t.note&&<p>{t.note}</p>}<dl>{t.forms.map((f,i)=><div key={i}><dt>{f.pronoun}</dt><dd>{f.form}</dd></div>)}</dl></details>)}
+     {save&&subject.language&&!editing&&<Button size="sm" variant="outline" onClick={()=>{setEditing({id:e.id,front:e.front,back:kind==='synonyms'?subject.synonyms.find(s=>s.id===e.id)?.synonyms.join('\n')??'':e.back});setMessage('');}}>Edit {e.front}</Button>}
+    </div>)}
+    {!filtered.length&&<p className="sl-help">No matching saved entries.</p>}
+   </div>}
+  </Tabs>
+ </div>;
+}

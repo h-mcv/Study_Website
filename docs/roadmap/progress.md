@@ -236,3 +236,7 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - Migrated five remaining catalogue routes for generated interval/chord/cadence/rhythm practice and original oral/listening prompts. User-initiated audio and local recordings only; AI follow-ups, vocabulary persistence, exact set-work prompt parity and recording segment controls still outstanding. Browser checks cover route rendering, answers and reset; audio output needs manual device testing.
 
 - Subject practice checkpoint e33a158 passed workflow 48106350545 (41 tools). Added original direct translation and LC grade explorer paths: explicit provider consent by action, cancellation, bounded input and mocked provider tests; legacy grade estimates labelled clearly, normalized nonnegative percentages, filters and selectable segments. Live translation availability and actual national statistics not verified. All 48 tool routes now implemented at initial preview level, subject to CI and parity gates.
+
+## Wordbank migration extension
+
+- ARCH-07.24: moved manual vocabulary, verb and synonym additions/edits into the existing React Classes workspace using the revision-guarded staging writer. Preserves IDs, metadata, unrelated records and existing verb conjugations; existing infinitives cannot be renamed. Backup view remains read-only. Added shared search, sorting, editing and local recall controls. Node and backup browser tests added; CI pending. Hosted compatibility, AI/photo import, learned-tense editing and explicit deletion still require work. Production unchanged.

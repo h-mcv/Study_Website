@@ -981,6 +981,14 @@ async function checkVariant(variant, site) {
       await classes.getByText('Algebra',{exact:true}).waitFor();
       await classes.getByRole('tab',{name:'Wordbank'}).click();
       await classes.getByText('hola',{exact:true}).waitFor();
+      await classes.getByRole('button',{name:'Practise saved entries'}).click();
+      const recall=classes.getByRole('region',{name:'Wordbank recall'});
+      await recall.getByLabel('Your answer',{exact:true}).fill('hello');
+      await recall.getByRole('button',{name:'Reveal saved answer'}).click();
+      await recall.getByText('Exact match with the saved answer.',{exact:true}).waitFor();
+      await classes.getByRole('button',{name:'Show saved entries'}).click();
+      assert.equal(await classes.getByRole('button',{name:'Add phrase',exact:true}).count(),0);
+
       await classes.getByRole('tab',{name:'Course specification'}).click();
       if(variant==='lc')await classes.getByRole('link',{name:'Open archived specification PDF'}).waitFor();
       else await classes.getByText(/No matching specification document/).waitFor();

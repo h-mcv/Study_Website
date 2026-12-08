@@ -5,7 +5,7 @@ const str=(v:unknown)=>typeof v==='string'?v:'';
 const rows=(v:unknown)=>Array.isArray(v)?v.filter(isRecord):[];
 function unique(v:unknown){const source=rows(v);const counts=new Map<string,number>();for(const row of source){const id=str(row.id);counts.set(id,(counts.get(id)??0)+1);}return source.filter(row=>str(row.id)&&counts.get(str(row.id))===1);}
 export function readClassRecords(snapshot:LegacyStudySnapshot){
- const subjects=unique(snapshot.subjects).filter(s=>s.active!==false&&str(s.name)).map(s=>({id:str(s.id),name:str(s.name),exam:s.examSubject!==false})).sort((a,b)=>a.name.localeCompare(b.name));
+ const subjects=unique(snapshot.subjects).filter(s=>s.active!==false&&str(s.name)).map(s=>({id:str(s.id),name:str(s.name),exam:s.examSubject!==false,language:s.category==='language'&&s.taxonomyId!=='english'})).sort((a,b)=>a.name.localeCompare(b.name));
  return subjects.map(subject=>{
    const owned=(value:unknown)=>unique(value).filter(row=>row.subjectId===subject.id);
    const topics=owned(snapshot.classTopics).filter(t=>str(t.label)&&['learning','paused','done'].includes(str(t.status))).map(t=>({id:str(t.id),label:str(t.label),status:str(t.status),rating:str(t.rating),createdDate:str(t.createdDate),completedDate:str(t.completedDate),lastStudied:str(t.lastStudied)}));
