@@ -1,7 +1,7 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readLegacyInsights } from '../insights/legacy-insights.ts';
 export type Course={id:string;code:string;name:string;lastYearPoints:number|null;notes:string;order:number};
-export type CourseCommand={kind:'save';id?:string;code:string;name:string;lastYearPoints:number|null;notes:string}|{kind:'move';id:string;direction:-1|1};
+export type CourseCommand={kind:'save';id?:string;code:string;name:string;lastYearPoints:number|null;notes:string}|{kind:'move';id:string;direction:-1|1}|{kind:'delete';id:string};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 function validPoints(v:unknown):v is number{return typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=625;}
 export function readCourses(snapshot:LegacyStudySnapshot){
@@ -27,6 +27,10 @@ export function applyCourseCommand(snapshot:LegacyStudySnapshot,command:CourseCo
   if(courses.some(c=>c.id!==command.id&&c.code.trim().toUpperCase()===code))return {error:'This course code is already on the list.'};
   const next={...(isRecord(prior)?prior:{}),id:command.id??crypto.randomUUID(),code,name:command.name.trim(),lastYearPoints:command.lastYearPoints,notes:command.notes.trim(),order:isRecord(prior)?prior.order:Math.max(-1,...courses.map(c=>c.order))+1};
   return {snapshot:{...snapshot,caoCourses:prior?rows.map(r=>r===prior?next:r):[...rows,next]}};
+ }
+ if(command.kind==='delete'){
+  if(!prior)return {error:'This course is unavailable.'};
+  return {snapshot:{...snapshot,caoCourses:rows.filter(row=>row!==prior)}};
  }
  if(command.direction!==-1&&command.direction!==1)return {error:'Invalid direction.'};
  const i=courses.findIndex(c=>c.id===command.id),j=i+command.direction;

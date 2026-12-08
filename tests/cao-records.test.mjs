@@ -10,3 +10,11 @@ test('CAO editing preserves IDs, fields and preference order',()=>{
  assert.ok('error' in applyCourseCommand(state,{kind:'save',code:'aa001',name:'Duplicate',lastYearPoints:0,notes:''}));
  assert.ok('error' in applyCourseCommand({...state,caoCourses:[...state.caoCourses,state.caoCourses[0]]},{kind:'move',id:'a',direction:1}));
 });
+
+test('removing a CAO choice preserves the remaining order, record metadata and unrelated fields',()=>{
+ const result=applyCourseCommand(state,{kind:'delete',id:'a'});
+ assert.deepEqual(result.snapshot,{...state,caoCourses:[state.caoCourses[1]]});
+ assert.ok('error' in applyCourseCommand(state,{kind:'delete',id:'missing'}));
+ assert.ok('error' in applyCourseCommand({...state,caoCourses:[...state.caoCourses,state.caoCourses[0]]},{kind:'delete',id:'a'}));
+ assert.equal(state.caoCourses.length,2);
+});

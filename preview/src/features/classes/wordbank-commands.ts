@@ -6,7 +6,7 @@ export type WordbankCommand=Identity&(
  {kind:'vocab';phrase:string;english:string}|
  {kind:'verb';infinitive:string;english:string}|
  {kind:'synonyms';word:string;synonyms:string[]}
-);
+)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'};
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const fields={vocab:'wordbankVocab',verb:'wordbankVerbs',synonyms:'wordbankSynonyms'} as const;
 const valid=(value:unknown,max=500):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
@@ -19,13 +19,18 @@ export function applyWordbankCommand(snapshot:LegacyStudySnapshot,command:Wordba
  const subjects=snapshot.subjects.filter(s=>isRecord(s)&&s.id===command.subjectId);
  const subject=subjects.length===1&&isRecord(subjects[0])?subjects[0]:null;
  if(!subject||subject.active===false||subject.category!=='language'||subject.taxonomyId==='english')return {error:'Choose an available language subject.'};
- if(!Object.hasOwn(fields,command.kind))return {error:'Unsupported wordbank action.'};
- const field=fields[command.kind],stored=snapshot[field];
+ const kind=command.kind==='delete'?command.entryKind:command.kind;
+ if(!Object.hasOwn(fields,kind))return {error:'Unsupported wordbank action.'};
+ const field=fields[kind],stored=snapshot[field];
  if(stored!==undefined&&!Array.isArray(stored))return {error:'This wordbank needs recovery before editing.'};
  const rows:unknown[]=Array.isArray(stored)?stored:[];
  const matches=command.id?rows.filter(row=>isRecord(row)&&row.id===command.id):[];
  const old=matches.length===1&&isRecord(matches[0])?matches[0]:null;
  if(command.id&&(!old||old.subjectId!==command.subjectId))return {error:'This entry is unavailable or ambiguous.'};
+ if(command.kind==='delete'){
+  if(!old)return {error:'This entry is unavailable or ambiguous.'};
+  return {snapshot:{...snapshot,[field]:rows.filter(row=>row!==old)}};
+ }
  let patch:Record<string,unknown>;
  if(command.kind==='vocab'){
   if(!valid(command.phrase)||!valid(command.english))return {error:'Enter both the phrase and its English meaning (up to 500 characters each).'};

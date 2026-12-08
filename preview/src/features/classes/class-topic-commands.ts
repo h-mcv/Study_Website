@@ -5,7 +5,8 @@ export type TopicCommand=
  | {kind:'add';subjectId:string;label:string}
  | {kind:'rename';subjectId:string;id:string;label:string}
  | {kind:'status';subjectId:string;id:string;status:'learning'|'paused'|'done'}
- | {kind:'rating';subjectId:string;id:string;rating:'good'|'ok'|'bad'};
+ | {kind:'rating';subjectId:string;id:string;rating:'good'|'ok'|'bad'}
+ | {kind:'delete';subjectId:string;id:string};
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const validLabel=(v:unknown)=>typeof v==='string'&&v.trim().length>0&&v.length<=160;
 function dateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -42,6 +43,8 @@ export function applyTopicCommand(snapshot:LegacyStudySnapshot,command:TopicComm
   const matching=rows.filter(r=>isRecord(r)&&r.id===command.id);
   const old=matching.length===1&&isRecord(matching[0])?matching[0]:null;
   if(!old||old.subjectId!==command.subjectId||!['learning','paused','done'].includes(String(old.status)))return {error:'This topic is unavailable.'};
+  if(command.kind==='delete')topics=rows.filter(r=>r!==old);
+  else{
   let updated:Readonly<Record<string,unknown>>;
   if(command.kind==='rename'){
    if(!validLabel(command.label))return {error:'Enter a topic name of up to 160 characters.'};
@@ -58,6 +61,7 @@ export function applyTopicCommand(snapshot:LegacyStudySnapshot,command:TopicComm
    else return {error:'This topic transition is unavailable.'};
   }else return {error:'Unsupported topic action.'};
   topics=rows.map(r=>r===old?updated:r);
+  }
  }
  const plans=invalidatePlans(snapshot.studyPlans,today);
  if('error' in plans)return {error:plans.error??'Study plans need review.'};

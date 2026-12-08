@@ -24,3 +24,15 @@ test('ambiguous, malformed, cross-subject and invalid entries are rejected witho
  assert.ok('error' in applyWordbankCommand(snapshot,{kind:'verb',subjectId:'s',id:'verb',infinitive:'estar',english:'be'},today));
  assert.ok('error' in applyWordbankCommand(snapshot,{kind:'synonyms',subjectId:'s',word:'x',synonyms:[]},today));
 });
+
+test('confirmed wordbank deletions affect only the exact category and subject entry',()=>{
+ for(const [entryKind,field,id] of [['vocab','wordbankVocab','v'],['verb','wordbankVerbs','verb'],['synonyms','wordbankSynonyms','syn']]){
+  const command={kind:'delete',entryKind,subjectId:'s',id};
+  assert.deepEqual(applyWordbankCommand(snapshot,command,today).snapshot,{...snapshot,[field]:[]});
+  assert.ok('error' in applyWordbankCommand(snapshot,{...command,id:'missing'},today));
+  assert.ok('error' in applyWordbankCommand(snapshot,{...command,subjectId:'m'},today));
+  assert.ok('error' in applyWordbankCommand({...snapshot,[field]:[...snapshot[field],...snapshot[field]]},command,today));
+  assert.ok('error' in applyWordbankCommand({...snapshot,[field]:[{...snapshot[field][0],subjectId:'other'}]},command,today));
+  assert.equal(snapshot[field].length,1);
+ }
+});

@@ -19,3 +19,15 @@ test('reject invalid transitions, duplicate ids, foreign topics and unreadable p
  for(const candidate of [{...snapshot,classTopics:[...snapshot.classTopics,...snapshot.classTopics]},{...snapshot,studyPlans:{[today]:{blocks:[{items:[{logged:'unknown'}]}]}}},{...snapshot,classTopics:[{...snapshot.classTopics[0],subjectId:'other'}]}])assert.ok('error' in applyTopicCommand(candidate,command,today));
  assert.ok('error' in applyTopicCommand(snapshot,{kind:'rating',subjectId:'s',id:'t',rating:'good'},today));
 });
+
+test('topic deletion is scoped to one subject and retains logged and past study items',()=>{
+ const other={id:'other',subjectId:'s',label:'Geometry',status:'done',extra:true};
+ const original={...snapshot,classTopics:[...snapshot.classTopics,other]};
+ const result=applyTopicCommand(original,{kind:'delete',subjectId:'s',id:'t'},today);
+ assert.deepEqual(result.snapshot.classTopics,[other]);
+ assert.deepEqual(result.snapshot.studyPlans[today].blocks[0].items,[{id:'logged',logged:true}]);
+ assert.deepEqual(result.snapshot.studyPlans['2026-12-07'],original.studyPlans['2026-12-07']);
+ assert.deepEqual(result.snapshot.unrelated,original.unrelated);
+ for(const candidate of [{...original,classTopics:[...original.classTopics,original.classTopics[0]]},{...original,classTopics:[{...original.classTopics[0],subjectId:'other'}]},{...original,studyPlans:{[today]:{blocks:[{items:[{logged:'unknown'}]}]}}}])assert.ok('error' in applyTopicCommand(candidate,{kind:'delete',subjectId:'s',id:'t'},today));
+ assert.equal(original.classTopics.length,2);
+});
