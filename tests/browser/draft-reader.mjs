@@ -1106,6 +1106,49 @@ async function checkExamSetup(browser){
  }finally{await page.close();}
 }
 
+async function checkExamPhotoAndNewTopics(browser){
+ const page=await openFixture(browser,'./fixtures/coursework.tsx',true);
+ try{
+  const area=page.getByRole('region',{name:'Set up examinations'});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+  const count=()=>page.evaluate(async()=>(await import('/fixture.js')).requestCount());
+  const initial=await read();
+  const png=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=400;canvas.height=200;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,400,200);ctx.fillStyle='black';ctx.font='20px sans-serif';ctx.fillText('Physics 5 January 2027',10,40);return canvas.toDataURL('image/png').split(',')[1];});
+  await area.getByLabel('Choose exam timetable photo').setInputFiles({name:'timetable.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await area.getByAltText('Prepared exam timetable').waitFor();
+  assert.equal(await count(),0);
+  await area.getByRole('button',{name:'Extract exam rows',exact:true}).click();
+  await area.getByRole('button',{name:'Review in exam setup',exact:true}).waitFor();
+  assert.equal(await count(),1);assert.deepEqual(await read(),initial);
+  await area.getByRole('button',{name:'Review in exam setup',exact:true}).click();
+  await area.getByRole('button',{name:'Continue to sittings',exact:true}).click();
+  assert.equal(await area.getByLabel('Subject 1',{exact:true}).inputValue(),'p');
+  assert.equal(await area.getByLabel('Sitting date 2').inputValue(),'');
+  assert.equal(await area.getByRole('button',{name:'Continue to supervised study'}).isDisabled(),true);
+  await area.getByLabel('Sitting date 2').fill('2027-01-05');
+  await area.getByLabel('Start time 2').fill('13:00');
+  await area.getByLabel('End time 2').fill('14:00');
+  await area.getByRole('checkbox',{name:'Topics unknown 1'}).uncheck();
+  await area.getByLabel('New topics 1 (one per line)').fill('Motion');
+  assert.deepEqual(await read(),initial);
+  await area.getByRole('button',{name:'Continue to supervised study'}).click();
+  await area.getByRole('button',{name:'Save exam schedule'}).click();
+  await area.getByText('Exam schedule saved.',{exact:true}).waitFor();
+  const saved=await read(),topic=saved.classTopics.find(t=>t.label==='Motion');
+  assert.equal(topic.status,'done');assert.deepEqual(saved.exams[0].sittings[0].topics,[topic.id]);
+  assert.equal(saved.exams[0].sittings[1].subjectName,'External subject');
+  const tests=page.getByRole('region',{name:'Manage tests'});
+  await tests.getByRole('button',{name:'Add test',exact:true}).click();
+  await tests.getByLabel('Test subject').selectOption('p');
+  await tests.getByLabel('Test name').fill('New topic test');
+  await tests.getByLabel('Test date').fill('2027-01-12');
+  await tests.getByLabel('New test topics (one per line)').fill('Energy');
+  assert.deepEqual(await read(),saved);
+  await tests.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.deepEqual(await read(),saved);
+ }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1210,6 +1253,8 @@ try {
   console.log('Verified manual test creation, class-time validation and grade-preserving edits in Chromium.');
   await checkExamSetup(browser);
   console.log('Verified multi-subject examination setup, linked supervised study and atomic rejection in Chromium.');
+  await checkExamPhotoAndNewTopics(browser);
+  console.log('Verified review-only photo extraction, required uncertain dates and atomic inline topic creation in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
