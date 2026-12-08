@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,mineNeighbours} from '../preview/src/features/games/game-model.ts';
+import {ticWinner,ticComputer,freshDeck,startHigherLower,guessCard,start2048,move2048,slideRow,canMove2048,startMines,revealMine,flagMine,mineNeighbours,startSnake,snakeDirection,tickSnake,startMole,showMole,hideMole,hitMole,finishMole} from '../preview/src/features/games/game-model.ts';
 const random=()=>.2;
 test('tic-tac-toe computer wins or blocks using the original priority',()=>{
  assert.equal(ticWinner(['X','X','X',null,null,null,null,null,null]),'X');
@@ -34,4 +34,33 @@ test('minesweeper preserves first-click safety and flag state',()=>{
  assert.ok(![40,...mineNeighbours(40)].some(n=>state.mines.includes(n)));
  assert.equal(revealMine(state,state.mines[0],random).status,'lost');
  assert.deepEqual(empty.mines,[]);
+});
+
+test('Snake preserves original settings, blocks reversal and distinguishes solid from wrap walls',()=>{
+ const initial=startSnake(12,random);
+ assert.equal(initial.body.length,3);assert.equal(initial.size,12);assert.ok(!initial.body.includes(initial.food));
+ assert.equal(snakeDirection('right','left'),'right');
+ const edge={...initial,body:[11,10,9],food:40};
+ assert.equal(tickSnake(edge,'right',false,random).status,'lost');
+ assert.equal(tickSnake(edge,'right',true,random).body[0],0);
+ assert.equal(tickSnake({...initial,body:[13,12,24,25],direction:'right'},'down',false,random).status,'lost');
+ assert.throws(()=>startSnake(10),/Invalid/);
+});
+test('Snake grows on food, keeps its old state intact and wins on a full board',()=>{
+ const initial=startSnake(12,random);
+ const eating={...initial,food:initial.body[0]+1};
+ const next=tickSnake(eating,'right',false,random);
+ assert.equal(next.body.length,4);assert.equal(next.score,1);assert.ok(!next.body.includes(next.food));assert.equal(eating.body.length,3);
+ const almost={size:12,body:[142,...Array.from({length:142},(_,i)=>i)],direction:'right',food:143,score:140,status:'playing'};
+ const win=tickSnake(almost,'right',false,()=>{throw Error('No empty cells');});
+ assert.equal(win.status,'won');assert.equal(win.food,null);assert.equal(win.body.length,144);
+ assert.equal(tickSnake(win,'right',false,random),win);
+});
+test('Whack-a-Mole scores only the active hole once, clears misses and ignores finished rounds',()=>{
+ const waiting=startMole(),visible=showMole(waiting,()=>.99);
+ assert.equal(visible.hole,8);assert.equal(hitMole(visible,0),visible);
+ const hit=hitMole(visible,8);assert.equal(hit.score,1);assert.equal(hit.hole,null);assert.equal(hitMole(hit,8),hit);
+ const missed=hideMole(showMole(hit,random));assert.equal(missed.score,1);assert.equal(missed.phase,'waiting');
+ const finished=finishMole(missed);assert.equal(finished.phase,'finished');assert.equal(showMole(finished,random),finished);assert.equal(hitMole(finished,8),finished);
+ assert.deepEqual(startMole(),waiting);
 });
