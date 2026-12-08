@@ -938,6 +938,62 @@ async function checkScopedRecordDeletion(browser){
   }finally{await page.close();}
 }
 
+async function checkCoursework(browser){
+  const page=await openFixture(browser,'./fixtures/coursework.tsx',true);
+  try{
+    const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+    const initial=await read();
+    const area=page.getByRole('region',{name:'Exam tasks and coursework'});
+    async function confirm(button,accept){page.once('dialog',dialog=>accept?dialog.accept():dialog.dismiss());await button.click();}
+    await area.getByRole('button',{name:'Add coursework',exact:true}).click();
+    await area.getByLabel('Coursework subject').selectOption('p');
+    await area.getByLabel('Coursework title').fill('Physics investigation');
+    await area.getByLabel('Coursework deadline').fill('2027-01-15');
+    await area.getByLabel('Coursework notes').fill('Collect observations');
+    await area.getByRole('button',{name:'Save coursework',exact:true}).click();
+    await area.getByRole('heading',{name:'Physics investigation',exact:true}).waitFor();
+    await area.getByRole('button',{name:'Add milestone',exact:true}).click();
+    await area.getByLabel('Milestone title').fill('Draft report');
+    await area.getByLabel('Milestone deadline').fill('2027-01-10');
+    await area.getByRole('button',{name:'Save milestone',exact:true}).click();
+    const checkbox=area.getByRole('checkbox',{name:'Draft report',exact:true});
+    await checkbox.waitFor();
+    const added=await read(),milestone=added.examTasks[0].milestones[0];
+    assert.equal(added.tasks[1].id,milestone.taskId);
+    assert.equal(added.tasks[1].minutes,45);
+    await checkbox.check();
+    await page.waitForFunction(async()=>{const {read}=await import('/fixture.js');return read().tasks[1].done===true;});
+    assert.equal((await read()).examTasks[0].milestones[0].done,true);
+    await area.getByRole('button',{name:'Edit coursework',exact:true}).click();
+    assert.equal(await area.getByLabel('Coursework subject').isDisabled(),true);
+    await area.getByLabel('Coursework title').fill('Revised investigation');
+    await area.getByRole('button',{name:'Save coursework',exact:true}).click();
+    await area.getByRole('heading',{name:'Revised investigation',exact:true}).waitFor();
+    assert.equal((await read()).examTasks[0].milestones[0].id,milestone.id);
+    await page.getByRole('button',{name:'Toggle read-only'}).click();
+    assert.equal(await area.getByRole('button',{name:'Add coursework'}).count(),0);
+    assert.equal(await area.getByRole('checkbox').count(),0);
+    await area.getByText('✓ Draft report',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Toggle read-only'}).click();
+    const beforeDelete=await read();
+    await confirm(area.getByRole('button',{name:'Delete milestone Draft report'}),false);
+    assert.deepEqual(await read(),beforeDelete);
+    await confirm(area.getByRole('button',{name:'Delete milestone Draft report'}),true);
+    await checkbox.waitFor({state:'detached'});
+    assert.deepEqual((await read()).tasks,initial.tasks);
+    await area.getByRole('button',{name:'Add milestone',exact:true}).click();
+    await area.getByLabel('Milestone title').fill('Final report');
+    await area.getByLabel('Milestone deadline').fill('2027-01-14');
+    await area.getByRole('button',{name:'Save milestone',exact:true}).click();
+    await area.getByRole('checkbox',{name:'Final report',exact:true}).waitFor();
+    await area.getByRole('checkbox',{name:'Complete Revised investigation',exact:true}).check();
+    await page.waitForFunction(async()=>{const {read}=await import('/fixture.js');return read().examTasks[0].done===true;});
+    await confirm(area.getByRole('button',{name:'Delete coursework Revised investigation'}),true);
+    await area.getByRole('heading',{name:'Revised investigation',exact:true}).waitFor({state:'detached'});
+    assert.deepEqual(await read(),{...initial,examTasks:[]});
+  }finally{await page.close();}
+}
+
 const browser = await chromium.launch({ executablePath: process.env.STUDY_CHROME_BIN });
 try {
   const page = await openFixture(browser, '../../preview/src/data/legacy-draft-reader.ts', false);
@@ -1036,6 +1092,8 @@ try {
   console.log('Verified Sparky opt-in context, proposal discard, stale revision, confirmed task creation and sign-out isolation in Chromium.');
   await checkScopedRecordDeletion(browser);
   console.log('Verified confirmed topic, wordbank and CAO deletion and cancellation in Chromium.');
+  await checkCoursework(browser);
+  console.log('Verified coursework and linked planner milestone creation, completion, cancellation and deletion in Chromium.');
   await checkNotebook(browser);
   console.log('Verified notebook formatting, layout, margins and preserved unsupported legacy content in Chromium.');
   await checkSharedCopies(browser);
