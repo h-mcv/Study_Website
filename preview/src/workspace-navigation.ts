@@ -5,7 +5,7 @@ export function coreWorkspace(workspace:WorkspaceRoute|null,variant:string){
  if(variant==='hub')return false;
  if(workspace===null)return true;
  const route=workspaceRoutes[workspace];
- return (!('lcOnly' in route)||variant==='lc')&&['planner','backup','account'].includes(route.kind);
+ return (!('lcOnly' in route)||variant==='lc')&&['planner','backup','account','assistant'].includes(route.kind);
 }
 export function resolveCoreLocation(path:string,variant:string):CoreLocation|null{
  if(variant==='hub')return null;
