@@ -71,7 +71,7 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView, viewR
   );
 }
 
-export function StudyBackup({ localPlanner, openLocal, initialView='flashcards', viewRequest=0 }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View;viewRequest?:number }) {
+export function StudyBackup({ localPlanner, openLocal, initialView='flashcards', viewRequest=0, flashcardsOnly=false }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View;viewRequest?:number;flashcardsOnly?:boolean }) {
   const title = useId();
   const request = useRef(0);
   const [snapshot, setSnapshot] = useState<LegacyStudySnapshot | null>(null);
@@ -107,7 +107,7 @@ export function StudyBackup({ localPlanner, openLocal, initialView='flashcards',
   return (
     <section className="study-panel" id="flashcards" aria-labelledby={title}>
       <h2 id={title}>Study from a backup</h2>
-      <p>Open a JSON backup from Settings to study flashcards and view your timetable and tasks. Opening the file keeps it in this tab.</p>
+      <p>Open a JSON backup from Settings to study flashcards{flashcardsOnly?'':' and view your timetable and tasks'}. Opening the file keeps it in this tab.</p>
       <div className="study-actions">
         <label>
           Open study backup
@@ -120,7 +120,7 @@ export function StudyBackup({ localPlanner, openLocal, initialView='flashcards',
         {(snapshot || message) && <NativeButton type="button" onClick={clearBackup}>Clear backup</NativeButton>}
       </div>
       {message && <p role="status">{message}</p>}
-      {snapshot && <BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} viewRequest={viewRequest} />}
+      {snapshot && (flashcardsOnly?<FlashcardStudy snapshot={snapshot} mobile/>:<BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} viewRequest={viewRequest} />)}
     </section>
   );
 }
