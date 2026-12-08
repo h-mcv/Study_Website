@@ -944,8 +944,9 @@ async function checkVariant(variant, site) {
       const tutor=page.getByRole('region',{name:'Maths Helper workspace'});
       await tutor.getByLabel('Maths question').waitFor();
       assert.equal(await tutor.getByRole('combobox',{name:'Course',exact:true}).inputValue(),variant);
-      await tutor.getByRole('group',{name:'Explanation level'}).getByRole('button',{name:'Ultra Help'}).click();
-      assert.equal(await tutor.getByRole('button',{name:'Ultra Help'}).getAttribute('aria-pressed'),'true');
+      const modeSlider=tutor.getByRole('slider',{name:'Explanation level'});
+      await modeSlider.fill('3');
+      assert.equal(await modeSlider.getAttribute('aria-valuetext'),'Ultra Help');
       await tutor.getByRole('button',{name:'Equations',exact:true}).click();
       const equation=tutor.getByRole('region',{name:'Equation editor'});
       await equation.getByRole('button',{name:'Fraction',exact:true}).click();
