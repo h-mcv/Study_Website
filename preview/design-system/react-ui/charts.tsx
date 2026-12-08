@@ -27,7 +27,7 @@ function Axes({low,high,xLabels=[]}:{low:number;high:number;xLabels?:readonly {x
 function Table({headers,rows}:{headers:readonly string[];rows:readonly (readonly ReactNode[])[]}){
   return <div className="sl-table-scroll" tabIndex={0} role="region" aria-label="Chart data table"><table className="sl-data-table"><thead><tr>{headers.map((h,i)=><th key={i} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=>j===0?<th key={j} scope="row">{v}</th>:<td key={j}>{v}</td>)}</tr>)}</tbody></table></div>;
 }
-export type LineSeries={id:string;label:string;points:readonly LinePoint[]};
+export type LineSeries={id:string;label:string;points:readonly LinePoint[];markers?:boolean;connect?:boolean};
 export type ReferenceLine={id:string;label:string;value:number};
 export function LineChart({title,series,area=false,references=[],inspectable=false}:{title:string;series:readonly LineSeries[];area?:boolean;references?:readonly ReferenceLine[];inspectable?:boolean}){
   const [inspection,setInspection]=useState('');
@@ -50,7 +50,7 @@ export function LineChart({title,series,area=false,references=[],inspectable=fal
       {selectedX!==undefined&&<line x1={x(selectedX)} x2={x(selectedX)} y1={T} y2={H-B} stroke="currentColor" strokeDasharray="3 3" opacity=".45"/>}
       {data.map((s,i)=><g key={s.id}>{s.segments.map((seg,j)=>{
         const points=seg.map(p=>x(p.x)+','+y(p.y)).join(' ');
-        return <g key={j}>{area&&seg.length>1&&<polygon points={x(seg[0]!.x)+','+y(0)+' '+points+' '+x(seg[seg.length-1]!.x)+','+y(0)} fill={color(i)} opacity=".15"/>}<polyline points={points} fill="none" stroke={color(i)} strokeWidth={2}/>{seg.length===1&&<circle cx={x(seg[0]!.x)} cy={y(seg[0]!.y)} r={3} fill={color(i)}/>}</g>;
+        return <g key={j}>{area&&seg.length>1&&<polygon points={x(seg[0]!.x)+','+y(0)+' '+points+' '+x(seg[seg.length-1]!.x)+','+y(0)} fill={color(i)} opacity=".15"/>}{s.connect!==false&&<polyline points={points} fill="none" stroke={color(i)} strokeWidth={2}/>}{(s.markers||s.connect===false||seg.length===1)&&seg.map((point,k)=><circle key={k} cx={x(point.x)} cy={y(point.y)} r={3.5} fill={color(i)}><title>{s.label}: {fmt(point.x)}, {fmt(point.y)}</title></circle>)}</g>;
       })}</g>)}
     </Frame><div className="sl-row">{series.map((s,i)=><span key={s.id} className="sl-legend-item"><span style={{background:color(i)}}/>{s.label}</span>)}</div>
     {!!references.length&&<div className="sl-stack">{references.map(line=><span key={line.id} className="sl-help">{line.label}: {fmt(line.value)} (dashed reference)</span>)}</div>}

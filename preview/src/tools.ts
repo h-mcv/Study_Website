@@ -14,7 +14,8 @@ export const previewTools = {
   'circuit-simulator': 'Circuit simulator',
   'ray-diagram-simulator': 'Ray diagram simulator',
   'economics-simulator': 'Economics simulator',
-  'economics-graph-generator': 'Economics graph generator'
+  'economics-graph-generator': 'Economics graph generator',
+  'physics-virtual-lab': 'Physics virtual laboratory'
 } as const;
 
 export type PreviewTool = keyof typeof previewTools;
