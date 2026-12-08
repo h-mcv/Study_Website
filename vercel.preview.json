@@ -120,6 +120,10 @@
     {
       "source": "/formula-book",
       "destination": "/formula-book.html"
+    },
+    {
+      "source": "/cao-planner",
+      "destination": "/cao-planner.html"
     }
   ],
   "headers": [

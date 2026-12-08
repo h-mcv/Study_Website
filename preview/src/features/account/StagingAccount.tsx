@@ -9,6 +9,8 @@ import { createStudyHistory, type StudyHistoryClient } from '../../data/study-hi
 import { createStudySharedCopies, type SharedCopiesClient } from '../../data/study-shared-copies.ts';
 import { createAccountPlannerRepository } from '../planner/planner-repository.ts';
 import { applyTopicCommand } from '../classes/class-topic-commands.ts';
+import { CaoView } from '../cao/CaoView';
+import { applyCourseCommand } from '../cao/cao-records.ts';
 import { ClassesView } from '../classes/ClassesView';
 import { InsightsView } from '../insights/InsightsView';
 import { PlannerWorkspace } from '../planner/PlannerWorkspace.tsx';
@@ -35,7 +37,7 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
   // The recovery ports validate PostgREST rows and use exact string cursors, including bigint IDs.
   const history = useMemo(() => createStudyHistory(client as unknown as StudyHistoryClient, session), [client, session]);
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session), [client, session]);
-  const [view, setView] = useState<'planner' | 'flashcards' | 'review' | 'recovery' | 'insights' | 'classes'>('planner');
+  const [view, setView] = useState<'planner' | 'flashcards' | 'review' | 'recovery' | 'insights' | 'classes' | 'cao'>('planner');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [studyStatus, setStudyStatus] = useState<{ owner: string; message: string; reload?: boolean } | null>(null);
@@ -188,6 +190,7 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton>
             <NativeButton type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</NativeButton>
+            {variant==='lc'&&<NativeButton type="button" disabled={!cloud} aria-pressed={view === 'cao'} onClick={()=>setView('cao')}>CAO planner</NativeButton>}
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'classes'} onClick={()=>setView('classes')}>Classes</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>setView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton>
@@ -226,6 +229,7 @@ function AccountWorkspace({ client, session }: { client: SupabaseClient; session
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
+          {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={cloud.ownerId} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))}/></fieldset>}
           {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}
           {view === 'recovery' && cloud && <>
