@@ -6,6 +6,8 @@ import { addDays, eventKinds, readDate, readTime, type EventKind } from './plann
 
 import { applyStudyLog,editStudyPlan,type StudyPlanCommand } from './saved-study-plans.ts';
 
+import { generateSavedStudyPlan,readPlanningMode,type PlanningMode } from './study-plan-generation.ts';
+
 type EventDraft = {
   id?: string;
   slotIndex: number;
@@ -13,6 +15,8 @@ type EventDraft = {
   subjectId: string; location: string; notes: string; inSchool: boolean; supervised: boolean;
 };
 export type PlannerCommand = StudyPlanCommand
+  | {kind:'generate-study-plan';date:string}
+  | {kind:'set-planning-mode';mode:PlanningMode}
   | { kind: 'save-event'; event: EventDraft }
   | { kind: 'skip-event'; id: string; date: string; skipped: boolean }
   | { kind: 'delete-event'; id:string; slotId?:string }
@@ -84,6 +88,11 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday()): Result {
   switch (command.kind) {
+    case 'generate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today);
+    case 'set-planning-mode': {
+      if(!['topics','subject','custom','none'].includes(command.mode)||!readPlanningMode(snapshot.settings))return {error:'Choose a valid planning mode.'};
+      return {snapshot:{...snapshot,settings:{...snapshot.settings,studyPlanningMode:command.mode,studyEngineDisabled:command.mode==='none'}}};
+    }
     case 'log-study-item': return applyStudyLog(snapshot,command,today);
     case 'add-study-item':
     case 'remove-study-item': return editStudyPlan(snapshot,command,today);
