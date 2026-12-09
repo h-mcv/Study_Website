@@ -97,6 +97,11 @@ self.addEventListener('fetch', event => {
     if (origin === self.location.origin && /^(?:\/mobile)?\/(?:api|auth)(?:\/|$)/i.test(url.pathname)) return;
     if ([...url.searchParams.keys()].some(key => /^(?:auth|code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i.test(key))) return;
 
+    // React's generated bundles must not pollute or be replayed from the
+    // legacy cache during an installed-app transition.
+    if (origin === self.location.origin && /^\/assets\//.test(url.pathname)) return;
+    if (origin === self.location.origin && /^\/mobile\/(?:react-preview-sw\.js|icon-(?:192|512)\.png)$/.test(url.pathname)) return;
+
     const cachePromise = caches.open(CACHE_NAME);
     if (req.mode === 'navigate' || req.destination === 'document') {
         event.respondWith((async () => {

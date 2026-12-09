@@ -52,6 +52,9 @@ for (const path of ['sw.js', 'mobile/sw.js']) {
       assert.equal(sw.request(origin + pathname), undefined, pathname);
     }
     assert.equal(sw.request('https://cdn.jsdelivr.net/fixture.js?token=fixture'), undefined);
+    assert.equal(sw.request(origin + '/assets/react-abc.js'), undefined);
+    assert.equal(sw.request(origin + '/mobile/react-preview-sw.js'), undefined);
+    assert.equal(sw.request(origin + '/mobile/icon-192.png'), undefined);
     if (path === 'sw.js') assert.equal(sw.request(origin + '/mobile/'), undefined);
     assert.deepEqual(sw.calls, []);
   });
@@ -73,6 +76,23 @@ for (const path of ['sw.js', 'mobile/sw.js']) {
     assert.equal(await response.text(), shell);
     assert.ok(sw.calls.every(([kind]) => kind !== 'put'));
   });
+
+
+  if (path === 'mobile/sw.js') {
+    test('legacy mobile controller forwards React preview manifest without replacing legacy identity', async () => {
+      const manifest = { id: '/mobile/react-preview', scope: '/mobile/', start_url: '/mobile/', icons: [{src:'/mobile/icon-192.png'}] };
+      const sw = worker(new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/manifest+json' } }));
+      assert.deepEqual(await (await sw.request(origin + '/mobile/manifest.json')).json(), manifest);
+      assert.ok(sw.calls.every(([kind]) => kind !== 'put'));
+    });
+    test('legacy mobile controller still stores the original public manifest', async () => {
+      const manifest = { id: '/mobile/', scope: '/mobile/', start_url: '/mobile/', icons: [{src:'/icon.svg'}] };
+      const sw = worker(new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/manifest+json' } }));
+      assert.deepEqual(await (await sw.request(origin + '/mobile/manifest.json')).json(), manifest);
+      // The cache write is asynchronous but scheduled synchronously with waitUntil.
+      assert.ok(sw.calls.filter(([kind]) => kind === 'open').length >= 2);
+    });
+  }
 
   test(`${path}: an approved public CDN resource still populates its worker cache`, async () => {
     const sw = worker();

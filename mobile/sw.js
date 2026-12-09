@@ -94,7 +94,40 @@ self.addEventListener('fetch', event => {
     if (origin === self.location.origin && /^(?:\/mobile)?\/(?:api|auth)(?:\/|$)/i.test(url.pathname)) return;
     if ([...url.searchParams.keys()].some(key => /^(?:auth|code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i.test(key))) return;
 
+    // React's generated bundles must not pollute or be replayed from the
+    // legacy cache during an installed-app transition.
+    if (origin === self.location.origin && /^\/assets\//.test(url.pathname)) return;
+    if (origin === self.location.origin && /^\/mobile\/(?:react-preview-sw\.js|icon-(?:192|512)\.png)$/.test(url.pathname)) return;
+
     const cachePromise = caches.open(CACHE_NAME);
+    if (origin === self.location.origin && url.pathname === '/mobile/manifest.json' && !url.search) {
+        // An old controller may still own the new preview. Give the browser
+        // the current manifest online, but keep the installed legacy manifest
+        // available for offline rollback. The preview has a different app ID.
+        event.respondWith((async () => {
+            try {
+                const response = await fetch(req);
+                if (response.ok && !response.redirected) {
+                    try {
+                        const manifest = await response.clone().json();
+                        if (manifest.id === '/mobile/' && manifest.scope === '/mobile/'
+                            && manifest.start_url === '/mobile/'
+                            && Array.isArray(manifest.icons)
+                            && manifest.icons.some(icon => icon && icon.src === '/icon.svg')) {
+                            event.waitUntil(cacheResponse(req, response));
+                        }
+                    } catch { /* Never cache invalid or unexpected manifests. */ }
+                }
+                return response;
+            } catch (error) {
+                const cached = await (await cachePromise).match(req);
+                if (!cached) throw error;
+                return cached;
+            }
+        })());
+        return;
+    }
+
     if (req.mode === 'navigate' || req.destination === 'document') {
         event.respondWith((async () => {
             try {
