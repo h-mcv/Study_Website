@@ -47,7 +47,7 @@ export function createStudyAiJson(
   session: Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'subscribe'>
 ) {
   return async function request<T>(
-    input: { system: string; text: string; preferProvider?: 'groq'; image?: StudyAiImage },
+    input: { system: string; text: string; preferProvider?: 'groq'; image?: StudyAiImage;images?:StudyAiImage[] },
     decode: (value: unknown) => T | undefined,
     signal?: AbortSignal
   ): Promise<AiResult<T>> {
@@ -57,7 +57,8 @@ export function createStudyAiJson(
     if (typeof input.system !== 'string' || typeof input.text !== 'string'
       || !input.system.trim() || !input.text.trim() || input.system.length + input.text.length > 24_000
       || (input.preferProvider !== undefined && input.preferProvider !== 'groq')
-      || (input.image !== undefined && !validImage(input.image))) {
+      || (input.image !== undefined && !validImage(input.image))
+      || (input.images!==undefined&&(!Array.isArray(input.images)||input.images.length<1||input.images.length>2||!!input.image||!input.images.every(validImage)||input.images.reduce((sum,image)=>sum+image.data.length,0)>MAX_STUDY_AI_IMAGE_BASE64))) {
       return { status: 'invalid-request' };
     }
 
@@ -65,8 +66,9 @@ export function createStudyAiJson(
       contents: [{ role: 'user', parts: [{ text: input.text }] }],
       systemInstruction: { parts: [{ text: input.system }] }
     };
-    if (input.image) body.contents[0].parts.push({inlineData:{mimeType:input.image.mimeType,data:input.image.data}});
-    if (input.preferProvider && !input.image) body.preferProvider = input.preferProvider;
+    const images=input.images??(input.image?[input.image]:[]);
+    for(const image of images)body.contents[0].parts.push({inlineData:{mimeType:image.mimeType,data:image.data}});
+    if (input.preferProvider && !images.length) body.preferProvider = input.preferProvider;
     // The existing Edge Function rejects JSON bodies longer than 200,000 characters.
     if (JSON.stringify(body).length > 190_000) return { status: 'invalid-request' };
     const control = new AbortController();
