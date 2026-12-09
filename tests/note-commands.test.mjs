@@ -135,3 +135,12 @@ test('native notebook shape creation, resizing and styling preserve the legacy b
  const arrow=applyNoteCommand(snapshot,{...command,actions:[{...add,shape:'curve',arrow:true}]},400).snapshot.subjectNotes[0].board.shapes[1];
  assert.deepEqual(arrow,{id:'rect1',t:'curve',x1:100,y1:100,x2:300,y2:220,color:'#123456',sw:4,h2:true,cx:200,cy:100});
 });
+
+test('equations and safe external links round-trip in the original document representation',()=>{
+ const html='<p>Area <math-field virtual-keyboard-mode="manual" value="\\frac{1}{2}bh"></math-field> <a href="https://example.com/a?x=1&amp;y=2" target="_blank" rel="noopener noreferrer">Source</a></p>';
+ const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml:base.subjectNotes[0].html,html};
+ assert.equal(applyNoteCommand(base,command,1200).snapshot.subjectNotes[0].html,html);
+ for(const invalid of ['<math-field value="x" oninput="alert(1)"></math-field>','<math-field value="x"><img src="x"></math-field>','<math-field value=""></math-field>','<a href="javascript:alert(1)" rel="noopener noreferrer">Click</a>','<a href="https://user:pass@example.com" rel="noopener noreferrer">Click</a>','<a href="https://example.com" rel="opener">Click</a>','<a href="https://example.com" target="untrusted" rel="noopener noreferrer">Click</a>']){
+  assert.ok(applyNoteCommand(base,{...command,html:invalid},1201).error,invalid);
+ }
+});
