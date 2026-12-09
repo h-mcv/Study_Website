@@ -28,7 +28,7 @@ export function readCachedCourseSpec(value:unknown,spec:CourseSpec,owner:string)
  return {pageCount:value.page_count,analysedPages:value.analysed_pages,outcomes};
 }
 function hash(value:string){let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
-function signature(deck:Readonly<Record<string,unknown>>,card:Readonly<Record<string,unknown>>){
+export function curriculumCardSignature(deck:Readonly<Record<string,unknown>>,card:Readonly<Record<string,unknown>>){
  const sections=Array.isArray(deck.sections)?deck.sections.filter(isRecord):[];
  const sec=sections.find(s=>s.id===card.secId),sub=sec&&Array.isArray(sec.subs)?sec.subs.filter(isRecord).find(s=>s.id===card.subId):null;
  return hash(JSON.stringify([deck.topic,card.front,card.back,card.type||'term',card.data||null,sec?sec.name:'',sub?sub.name:'']));
@@ -45,7 +45,7 @@ export function courseCoverage(snapshot:LegacyStudySnapshot,subjectId:string,spe
   if(entry.status!=='identified'||entry.raw._flashcardCardsMissing||isRecord(tombstones)&&Object.hasOwn(tombstones,entry.raw.id)){incomplete=true;continue;}
   for(const card of entry.cards){total++;if(card.status!=='identified'){incomplete=true;continue;}
    const key=entry.raw.id+':'+card.raw.id;if(keys.has(key))collisions.add(key);keys.add(key);
-   candidates.push({key,sig:signature(entry.raw,card.raw)});
+   candidates.push({key,sig:curriculumCardSignature(entry.raw,card.raw)});
   }
  }
  for(const {key,sig} of candidates){
