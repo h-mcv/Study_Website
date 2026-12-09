@@ -8,6 +8,8 @@ type NoteIdentity={subjectId:string};
 export type NoteCommand=NoteIdentity&(
  {kind:'add-section';name:string}|
  {kind:'rename-section';id:string;name:string}|
+ {kind:'remove-section';id:string;expectedName:string;targetId:string;confirmed:true}|
+ {kind:'remove-note';id:string;expectedTitle:string;expectedSectionId:string;expectedUpdatedAt:number|null;confirmed:true}|
  {kind:'add-note';sectionId:string;title:string;text:string}|
  {kind:'add-board';sectionId:string;title:string;noteType:'whiteboard'|'maths'}|
  {kind:'append-board';id:string;expectedCount:number;additions:BoardAddition[]}|
@@ -54,6 +56,18 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   const order=sections.reduce<number>((max,row)=>isRecord(row)&&row.subjectId===command.subjectId&&typeof row.order==='number'&&Number.isFinite(row.order)?Math.max(max,row.order):max,-1)+1;
   const entry=old?{...old,name:command.name.trim()}:{id:crypto.randomUUID(),subjectId:command.subjectId,name:command.name.trim(),order,createdAt:now};
   return {snapshot:{...snapshot,subjectNoteSections:old?sections.map(row=>row===old?entry:row):[...sections,entry]}};
+ }
+ if(command.kind==='remove-section'){
+  const old=ownSection(command.id),target=ownSection(command.targetId);
+  if(command.confirmed!==true||!old||!target||old===target||old.name!==command.expectedName)return {error:'Section changed or a destination is unavailable.'};
+  const moved=notes.filter(row=>isRecord(row)&&row.sectionId===command.id);
+  if(moved.some(row=>!isRecord(row)||row.subjectId!==command.subjectId||typeof row.id!=='string'||unique(notes,row.id)!==row))return {error:'The section contains ambiguous records. Recover them before moving.'};
+  return {snapshot:{...snapshot,subjectNoteSections:sections.filter(row=>row!==old),subjectNotes:notes.map(row=>isRecord(row)&&row.sectionId===command.id?{...row,sectionId:command.targetId,updatedAt:now}:row)}};
+ }
+ if(command.kind==='remove-note'){
+  const old=unique(notes,command.id);
+  if(command.confirmed!==true||!old||old.subjectId!==command.subjectId||old.title!==command.expectedTitle||old.sectionId!==command.expectedSectionId||(old.updatedAt??null)!==command.expectedUpdatedAt)return {error:'The note changed. Review it before deleting.'};
+  return {snapshot:{...snapshot,subjectNotes:notes.filter(row=>row!==old)}};
  }
  if(command.kind==='add-note'){
   if(!label(command.title,120)||!validText(command.text)||!ownSection(command.sectionId))return {error:'Enter a title, valid text and an available section.'};

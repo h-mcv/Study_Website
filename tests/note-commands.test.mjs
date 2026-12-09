@@ -103,3 +103,20 @@ test('drawing revisions move, relabel and reorder only identified elements and r
  assert.equal(grid.gridSize,40);assert.deepEqual(grid.board,board);
  assert.ok(applyNoteCommand(snapshot,{kind:'maths-grid',subjectId:'m',id:'rich',gridSize:29},1107).error);
 });
+
+test('confirmed notebook deletion preserves unrelated records and section deletion moves all content intact',()=>{
+ const snapshot={...base,subjectNoteSections:[...base.subjectNoteSections,{id:'s2',subjectId:'m',name:'Destination'}],subjectNotes:[{...base.subjectNotes[0],updatedAt:100,custom:{keep:true}},{id:'other-note',subjectId:'other',sectionId:'x',html:'original'}]};
+ const remove={kind:'remove-note',subjectId:'m',id:'rich',expectedTitle:'Rich',expectedSectionId:'s',expectedUpdatedAt:100,confirmed:true};
+ assert.ok(applyNoteCommand(snapshot,{...remove,confirmed:false},200).error);
+ assert.ok(applyNoteCommand(snapshot,{...remove,expectedUpdatedAt:99},200).error);
+ assert.ok(applyNoteCommand(snapshot,{...remove,subjectId:'other'},200).error);
+ assert.deepEqual(applyNoteCommand(snapshot,remove,200).snapshot.subjectNotes,[snapshot.subjectNotes[1]]);
+ const section={kind:'remove-section',subjectId:'m',id:'s',expectedName:'General',targetId:'s2',confirmed:true};
+ const moved=applyNoteCommand(snapshot,section,300).snapshot;
+ assert.deepEqual(moved.subjectNotes,[{...snapshot.subjectNotes[0],sectionId:'s2',updatedAt:300},snapshot.subjectNotes[1]]);
+ assert.deepEqual(moved.subjectNoteSections,snapshot.subjectNoteSections.slice(1));
+ assert.ok(applyNoteCommand(snapshot,{...section,targetId:'x'},300).error);
+ assert.ok(applyNoteCommand(snapshot,{...section,confirmed:false},300).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[...snapshot.subjectNotes,{id:'bad',subjectId:'other',sectionId:'s'}]},section,300).error);
+ assert.equal(snapshot.subjectNotes[0].sectionId,'s');
+});
