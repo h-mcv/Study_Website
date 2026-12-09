@@ -217,3 +217,23 @@ test('scoped planner deletions preserve other records, protect linked tasks and 
  assert.deepEqual(applyPlannerCommand(state,{kind:'delete-holiday',id:'holiday'},today).snapshot.holidays,[state.holidays[1]]);
  assert.equal(state.events[0].slots.length,2);
 });
+
+
+test('series editor atomically adds multiple times, preserves slot identities and rejects partial series replacement',()=>{
+ const snapshot={settings:{},events:[{id:'class',name:'Maths',type:'class',date:'',subjectId:'',teacher:'A',details:'old',inSchool:true,custom:{keep:true},slots:[{id:'a',start:'09:00',end:'10:00',days:[0],other:42},{id:'b',start:'11:00',end:'12:00',days:[1]}]}]};
+ const original=snapshot.events[0],draft={id:'class',title:'Maths revised',type:'class',date:'',subjectId:'',location:'A',notes:'updated',inSchool:true,supervised:false,slots:[{id:'a',start:'09:30',end:'10:30',days:[0]},{id:'b',start:'11:00',end:'12:00',days:[1]},{start:'14:00',end:'15:00',days:[2]}]};
+ const result=applyPlannerCommand(snapshot,{kind:'save-event-series',event:draft},'2026-12-09');
+ assert.ok(result.snapshot,result.error);
+ const saved=result.snapshot.events[0];assert.equal(saved.id,'class');assert.equal(saved.slots[0].id,'a');assert.equal(saved.slots[0].other,42);assert.equal(saved.slots[1].id,'b');assert.ok(saved.slots[2].id);assert.deepEqual(saved.custom,original.custom);
+ assert.equal(original.slots.length,2);
+ assert.ok(applyPlannerCommand(snapshot,{kind:'save-event-series',event:{...draft,slots:[draft.slots[0]]}},'2026-12-09').error);
+ assert.ok(applyPlannerCommand(snapshot,{kind:'save-event-series',event:{...draft,slots:[draft.slots[0],draft.slots[1],{start:'10:00',end:'11:00',days:[0]}]}},'2026-12-09').error);
+ const single=applyPlannerCommand(snapshot,{kind:'save-event-slot',eventId:'class',slot:{id:'b',start:'12:00',end:'13:00',days:[3]}},'2026-12-09');
+ assert.ok(single.snapshot,single.error);assert.deepEqual(single.snapshot.events[0],{...original,slots:[original.slots[0],{...original.slots[1],start:'12:00',end:'13:00',days:[3]}]});
+ for(const flag of [{periodBased:true},{presetKey:'study'},{examPeriodId:'exam'}]){
+  const protectedState={...snapshot,events:[{...original,...flag}]};
+  assert.ok(applyPlannerCommand(protectedState,{kind:'save-event-series',event:draft}).error);
+  assert.ok(applyPlannerCommand(protectedState,{kind:'save-event-slot',eventId:'class',slot:{id:'b',start:'12:00',end:'13:00',days:[3]}}).error);
+  assert.ok(applyPlannerCommand(protectedState,{kind:'delete-event',id:'class'}).error);
+ }
+});

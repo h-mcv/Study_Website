@@ -46,7 +46,7 @@ function plannerEvents(value: unknown): PlannerEvent[] {
       id: event.id, title, type, location: string(event.teacher), notes: string(event.details), date,
       kind: supervised ? 'Supervised study' : Object.hasOwn(eventKinds, type) ? eventKinds[type as keyof typeof eventKinds] : 'Event',
       subjectId: string(event.subjectId), examPeriodId: string(event.examPeriodId), inSchool: event.inSchool === true,
-      supervised, skipDates: dates(event.skipDates), slots
+      supervised, managedSchedule: event.periodBased===true||!!event.presetKey||!!event.examPeriodId, skipDates: dates(event.skipDates), slots
     }];
   });
 }

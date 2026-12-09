@@ -12,13 +12,17 @@ import {saveCustomStudyTemplate,updateCustomStudyTemplate,type TemplateEntry} fr
 import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
 import {saveStudySession,type StudySessionLogCommand} from './study-session-log.ts';
 
-type EventDraft = {
+export type EventDraft = {
   id?: string;
   slotIndex: number;
   title: string; type: EventKind; date: string; days: number[]; start: string; end: string;
   subjectId: string; location: string; notes: string; inSchool: boolean; supervised: boolean;
 };
+export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
+export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
 export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand
+  | {kind:'save-event-series';event:EventSeriesDraft}
+  | {kind:'save-event-slot';eventId:string;slot:EventSlotDraft&{id:string}}
   | {kind:'generate-study-plan';date:string}
   | {kind:'regenerate-study-plan';date:string}
   | {kind:'apply-self-study-preview';date:string;cutoffMinute:number;fingerprint:string}
@@ -92,6 +96,40 @@ function findEventClash(snapshot: LegacyStudySnapshot, eventId: string, sourceDa
   return null;
 }
 
+function validateEventSlot(slot:EventSlotDraft,recurring:boolean){
+  if(!slot||typeof slot!=='object')return false;
+  const start=readTime(slot.start),end=readTime(slot.end);
+  return start!==null&&end!==null&&start<1440&&start!==end&&!(start===0&&end===1440)
+    &&Array.isArray(slot.days)&&slot.days.every(d=>Number.isInteger(d)&&d>=0&&d<=6)&&(!recurring||slot.days.length>0);
+}
+function decodeExistingSlots(event:Row){
+  if(!Array.isArray(event.slots)||!event.slots.length||event.slots.length>100)return null;
+  const result:Row[]=[];
+  for(const slot of event.slots){
+    if(!isRecord(slot)||typeof slot.id!=='string'||!slot.id||result.some(s=>s.id===slot.id))return null;
+    result.push(slot);
+  }
+  return result;
+}
+function slotRecord(draft:EventSlotDraft,old:Row|null,recurring:boolean){
+  return {...old,id:old?.id??newId(),start:draft.start,end:draft.end,days:recurring?[...new Set(draft.days)]:[]};
+}
+function validateSeriesMetadata(snapshot:LegacyStudySnapshot,event:EventSeriesDraft){
+  return validTitle(event.title)&&Object.hasOwn(eventKinds,event.type)&&!['holiday','examSitting'].includes(event.type)
+    &&typeof event.date==='string'&&(!event.date||!!readDate(event.date))
+    &&typeof event.subjectId==='string'&&(!event.subjectId||!!findUnique(rowsOf(snapshot.subjects),event.subjectId))
+    &&typeof event.notes==='string'&&event.notes.length<=3000&&typeof event.location==='string'&&event.location.length<=160
+    &&typeof event.inSchool==='boolean'&&typeof event.supervised==='boolean';
+}
+function protectedStructure(row:Row){
+ return !!row.examPeriodId||row.periodBased===true||!!row.presetKey;
+}
+function finishEventEdit(snapshot:LegacyStudySnapshot,events:unknown[],old:Row|null,item:Row):Result{
+ const next={...snapshot,events:upsert(events,old,item)};
+ const clash=findEventClash(next,String(item.id));
+ return clash?{error:'This time overlaps with '+clash+'.'}:{snapshot:next};
+}
+
 function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');}
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
@@ -112,7 +150,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'delete-event': {
       if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
       const events=snapshot.events,old=findUnique(events,command.id);
-      if(!old||old.examPeriodId||!Array.isArray(old.slots)||old.slots.some(s=>!isRecord(s)))return {error:'This event is unavailable or belongs to an exam period.'};
+      if(!old||protectedStructure(old)||!Array.isArray(old.slots)||old.slots.some(s=>!isRecord(s)))return {error:'This event is unavailable or belongs to an exam period.'};
       const slot=command.slotId?findUnique(old.slots,command.slotId):null;
       if(command.slotId&&!slot)return {error:'This timetable slot is unavailable.'};
       const remaining=slot?old.slots.filter(s=>s!==slot):[];
@@ -144,6 +182,34 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       if(!old)return {error:'This date range is unavailable.'};
       return {snapshot:{...snapshot,holidays:snapshot.holidays.filter(h=>h!==old)}};
     }
+    case 'save-event-series': {
+      const event=command.event;
+      if(snapshot.events!==undefined&&!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
+      const events=rowsOf(snapshot.events),old=event.id?findUnique(events,event.id):null;
+      if(event.id&&!old||old&&protectedStructure(old))return {error:'This timetable series is unavailable or managed by a school or exam schedule.'};
+      const prior=old?decodeExistingSlots(old):[];
+      if(!prior||!validateSeriesMetadata(snapshot,event)||!Array.isArray(event.slots)||!event.slots.length||event.slots.length>100
+        ||event.slots.some(s=>!validateEventSlot(s,!event.date)))return {error:'Enter valid times, dates and series details.'};
+      const ids=event.slots.flatMap(s=>s.id?[s.id]:[]);
+      if(new Set(ids).size!==ids.length||ids.some(id=>!prior.some(s=>s.id===id))||prior.some(s=>!ids.includes(String(s.id))))return {error:'Original slot identities must be retained. Use Delete time to remove an existing slot.'};
+      if(old&&prior.length>1&&Boolean(old.date)!==Boolean(event.date))return {error:'Change recurrence only after reviewing the individual times.'};
+      const slots=event.slots.map(s=>slotRecord(s,s.id?prior.find(p=>p.id===s.id)??null:null,!event.date));
+      const supervised=event.type==='study'&&event.supervised;
+      const item={...old,id:event.id??newId(),type:event.type,name:event.title.trim(),date:event.date,subjectId:event.subjectId,
+        details:event.notes,teacher:event.location,inSchool:event.inSchool,studyKind:supervised?'supervised':'self',
+        skippable:!supervised,slots,...(old?.autoGenerated===true?{autoGenerated:false}:{})};
+      return finishEventEdit(snapshot,events,old,item);
+    }
+    case 'save-event-slot': {
+      if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
+      const events=rowsOf(snapshot.events),old=findUnique(events,command.eventId);
+      if(!old||protectedStructure(old))return {error:'This timetable time is unavailable or managed by a school or exam schedule.'};
+      const prior=decodeExistingSlots(old),draft=command.slot;
+      if(!prior||!draft||!validateEventSlot(draft,!old.date))return {error:'Enter a valid time and recurring days.'};
+      const selected=prior.find(s=>s.id===draft.id);
+      if(!selected)return {error:'This timetable time is unavailable.'};
+      return finishEventEdit(snapshot,events,old,{...old,slots:prior.map(s=>s===selected?slotRecord(draft,s,!old.date):s),...(old.autoGenerated===true?{autoGenerated:false}:{})});
+    }
     case 'save-event': {
       const { event } = command;
       const events = rowsOf(snapshot.events);
@@ -159,7 +225,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       }
       const slots = rowsOf(old?.slots);
       const originalSlot = slots[event.slotIndex];
-      if (event.id && (!old || !isRecord(originalSlot) || old.examPeriodId)) return { error: 'This timetable slot is unavailable.' };
+      if (event.id && (!old || !isRecord(originalSlot) || protectedStructure(old))) return { error: 'This timetable slot is unavailable.' };
       const slot = { ...(isRecord(originalSlot) ? originalSlot : {}), id: isRecord(originalSlot) && originalSlot.id ? originalSlot.id : newId(),
         days: [...new Set(event.days)], start: event.start, end: event.end };
       const id = event.id ?? newId();
