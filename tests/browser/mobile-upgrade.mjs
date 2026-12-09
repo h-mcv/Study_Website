@@ -11,6 +11,8 @@ import { createMobileWorkerSource } from '../../preview/mobile/worker-source.ts'
 import { createMobileManifest } from '../../preview/mobile/manifest-contract.ts';
 
 const legacyWorker=await readFile(new URL('../../mobile/sw.js',import.meta.url),'utf8');
+const legacyManifest=JSON.parse(await readFile(new URL('../../mobile/manifest.json',import.meta.url),'utf8'));
+const iconFixture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=','base64');
 const fixture=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
 const legacyCache='simple-study-mobile-v6';
 const legacyShell='<!doctype html><html><head><title>Legacy fixture</title></head><body><h1>Legacy fixture</h1><!-- __SIMPLE_STUDY_CURRICULUM_INJECTED__ --></body></html>';
@@ -20,8 +22,8 @@ async function serve(variant){
  let phase='legacy';
  const prefix='studylc-react-mobile-'+variant+'-';
  const candidateCache=prefix+'upgrade-fixture';
- const files=['/mobile/','/mobile/manifest.json','/assets/mobile.js','/assets/mobile.css'];
- const worker=createMobileWorkerSource(candidateCache,prefix,files);
+ const files=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/mobile/icon-512.png','/assets/mobile.js','/assets/mobile.css'];
+ const worker=createMobileWorkerSource(candidateCache,prefix,files,'installed');
  const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://127.0.0.1').pathname;
   let body,mime;
@@ -30,7 +32,8 @@ async function serve(variant){
    case '/mobile/':case '/mobile/index.html':body=phase==='legacy'?legacyShell:candidateShell;mime='text/html';break;
    case '/mobile/sw.js':body=legacyWorker;mime='application/javascript';break;
    case '/mobile/react-preview-sw.js':body=worker;mime='application/javascript';break;
-   case '/mobile/manifest.json':body=JSON.stringify(createMobileManifest(variant,phase==='legacy'?'installed':'preview'));mime='application/manifest+json';break;
+   case '/mobile/manifest.json':body=JSON.stringify(phase==='legacy'?{...legacyManifest,name:variant==='lc'?'StudyLC':'StudyJC',short_name:variant==='lc'?'StudyLC':'StudyJC'}:createMobileManifest(variant,'installed'));mime='application/manifest+json';break;
+   case '/mobile/icon-192.png':case '/mobile/icon-512.png':body=iconFixture;mime='image/png';break;
    case '/course-spec-feature.js.gz.b64':body='fixture';mime='text/plain';break;
    case '/course-spec-feature.css':case '/assets/mobile.css':body='body { color: black; }';mime='text/css';break;
    case '/assets/mobile.js':body='window.mobileFixtureLoaded=true;';mime='application/javascript';break;
@@ -88,6 +91,11 @@ async function checkVariant(browser,variant){
   await page.getByRole('heading',{name:'React fixture'}).waitFor();
   assert.equal(await controllerPath(page),'/mobile/sw.js');
   await assertLegacyShellKept(control,local.origin);
+  const manifest=await page.evaluate(()=>fetch('/mobile/manifest.json').then(response=>response.json()));
+  assert.equal(manifest.id,'/mobile/');
+  assert.equal(manifest.icons[0].src,'/mobile/icon-192.png');
+  const rollbackManifest=await control.evaluate(async name=>(await (await caches.open(name)).match('/mobile/manifest.json'))?.json(),legacyCache);
+  assert.equal(rollbackManifest.icons[0].src,'/icon.svg');
 
   // The replacement installs but cannot claim a currently controlled client.
   await register(page,'/mobile/react-preview-sw.js');
@@ -102,6 +110,12 @@ async function checkVariant(browser,variant){
   await page.goto(local.origin+'/mobile/');
   assert.equal(await controllerPath(page),'/mobile/react-preview-sw.js');
   await page.waitForFunction(()=>window.mobileFixtureLoaded===true);
+  const complete=await page.evaluate(()=>new Promise(resolve=>{
+   const channel=new MessageChannel();
+   channel.port1.onmessage=event=>{channel.port1.close();resolve(event.data.complete);};
+   navigator.serviceWorker.controller.postMessage({type:'STUDY_MOBILE_SHELL_STATUS'},[channel.port2]);
+  }));
+  assert.equal(complete,true);
   await assertLegacyShellKept(control,local.origin);
 
   await context.setOffline(true);

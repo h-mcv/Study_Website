@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import { createMobileWorkerSource } from '../preview/mobile/worker-source.ts';
+import { createMobileManifest } from '../preview/mobile/manifest-contract.ts';
 
 const origin='https://preview.invalid';
 const prefix='studylc-react-mobile-lc-';
 const cacheName=prefix+'fixture';
-const files=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/assets/main.js','/assets/main.css'];
+const files=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/mobile/icon-512.png','/assets/main.js','/assets/main.css'];
 const mime=path=>path==='/mobile/'?'text/html':path.endsWith('.json')?'application/manifest+json':path.endsWith('.png')?'image/png':path.endsWith('.js')?'application/javascript':'text/css';
 
-function fixture(overrides={}){
+const shell='<!doctype html><html data-surface="mobile"><body>Fixture</body></html>';
+function fixture(overrides={},mode='preview'){
  const handlers={},names=new Map(),network=[];
  names.set(prefix+'older',new Map());
  names.set('simple-study-mobile-v6',new Map());
@@ -26,16 +28,17 @@ function fixture(overrides={}){
    };
   },
   async keys(){return [...names.keys()];},
+  async has(name){return names.has(name);},
   async delete(name){return names.delete(name);}
  };
- vm.runInNewContext(createMobileWorkerSource(cacheName,prefix,files),{
+ vm.runInNewContext(createMobileWorkerSource(cacheName,prefix,files,mode),{
   self:{location:{origin},clients:{async claim(){claimed=true;}},addEventListener(name,fn){handlers[name]=fn;}},
   caches,URL,Request,Response,
   fetch:async request=>{
    network.push(request);
    if(offline)throw Error('offline');
    const path=new URL(request.url).pathname;
-   return overrides[path]?.()??new Response(path,{headers:{'content-type':mime(path)}});
+   return overrides[path]?.()??new Response(path==='/mobile/'?shell:path==='/mobile/manifest.json'?JSON.stringify(createMobileManifest('lc',mode)):path,{headers:{'content-type':mime(path)}});
   }
  });
  async function lifecycle(name){
@@ -48,7 +51,13 @@ function fixture(overrides={}){
   handlers.fetch({request:{url:new URL(path,origin).href,mode,destination,method,headers:new Headers(headers)},respondWith(value){pending=value;}});
   return pending;
  }
- return {names,network,request,lifecycle,offline(){offline=true;},claimed:()=>claimed};
+ async function status(){
+  let pending,result;
+  handlers.message({data:{type:'STUDY_MOBILE_SHELL_STATUS'},ports:[{postMessage(value){result=value;}}],waitUntil(value){pending=value;}});
+  await pending;
+  return result.complete;
+ }
+ return {names,network,request,lifecycle,status,offline(){offline=true;},claimed:()=>claimed};
 }
 
 test('mobile candidate uses only exact versioned public files; keeps previous and legacy caches on activation',async()=>{
@@ -63,7 +72,7 @@ test('mobile candidate uses only exact versioned public files; keeps previous an
  assert.ok(sw.names.has('studylc-react-mobile-jc-other'));
  sw.offline();
  for(const path of ['/mobile/','/mobile/index.html','/mobile/?offline-fixture']){
-  assert.equal(await (await sw.request(path)).text(),'/mobile/');
+  assert.equal(await (await sw.request(path)).text(),shell);
  }
  assert.equal(await (await sw.request('/assets/main.js',{mode:'cors',destination:'script'})).text(),'/assets/main.js');
 });
@@ -87,7 +96,7 @@ test('incorrect MIME, private content and non-200 responses fail installation wi
  ]){
   const sw=fixture({'/assets/main.js':bad});
   await assert.rejects(sw.lifecycle('install'),/Invalid offline shell asset/);
-  assert.equal(sw.names.get(cacheName).has(origin+'/assets/main.js'),false);
+  assert.equal(sw.names.has(cacheName),false);
   assert.equal(sw.claimed(),false);
   assert.ok(sw.names.has(prefix+'older'));
  }
@@ -98,4 +107,33 @@ test('invalid build asset lists fail closed',()=>{
   assert.throws(()=>createMobileWorkerSource(cacheName,prefix,invalid),/Invalid mobile offline shell/);
  }
  assert.throws(()=>createMobileWorkerSource('unrelated',prefix,files));
+});
+
+test('wrong shell, cross-brand manifest and wrong installed identity do not touch the new cache',async()=>{
+ const invalid=[
+  fixture({'/mobile/':()=>new Response('<html><title>Login</title></html>',{headers:{'content-type':'text/html'}})}),
+  fixture({'/mobile/manifest.json':()=>new Response(JSON.stringify(createMobileManifest('jc','preview')),{headers:{'content-type':'application/manifest+json'}})}),
+  fixture({'/mobile/manifest.json':()=>new Response(JSON.stringify(createMobileManifest('lc','installed')),{headers:{'content-type':'application/manifest+json'}})})
+ ];
+ for(const sw of invalid){
+  await assert.rejects(sw.lifecycle('install'),/Invalid offline mobile/);
+  assert.equal(sw.names.has(cacheName),false);
+  assert.ok(sw.names.has(prefix+'older'));
+ }
+ const installed=fixture({},'installed');
+ await installed.lifecycle('install');
+ assert.equal(await installed.status(),true);
+});
+test('cache completeness is checked against the exact generation without creating evicted caches',async()=>{
+ const sw=fixture();
+ assert.equal(await sw.status(),false);
+ assert.equal(sw.names.has(cacheName),false);
+ await sw.lifecycle('install');
+ assert.equal(await sw.status(),true);
+ sw.names.get(cacheName).delete(origin+'/assets/main.js');
+ assert.equal(await sw.status(),false);
+ sw.names.delete(cacheName);
+ assert.equal(await sw.status(),false);
+ assert.equal(sw.names.has(cacheName),false);
+ assert.ok(sw.names.has(prefix+'older'));
 });

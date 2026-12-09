@@ -3,17 +3,21 @@
  * brand/version cache name and Vite asset list. No production activation is
  * performed here; preview and installed-app release policy remains separate.
  */
-export const mobileWorkerVersion = 'worker-v2';
+export const mobileWorkerVersion = 'worker-v3';
 
-export function createMobileWorkerSource(cache: string, prefix: string, files: readonly string[]): string {
- if (!prefix.startsWith('studylc-react-mobile-') || !cache.startsWith(prefix)
-  || !files.includes('/mobile/') || new Set(files).size !== files.length
+export function createMobileWorkerSource(cache: string, prefix: string, files: readonly string[], mode: 'preview'|'installed' = 'preview'): string {
+ const brand=prefix==='studylc-react-mobile-lc-'?'StudyLC':prefix==='studylc-react-mobile-jc-'?'StudyJC':null;
+ const required=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/mobile/icon-512.png'];
+ if (!brand || !cache.startsWith(prefix) || !/^[A-Za-z0-9._-]+$/.test(cache.slice(prefix.length))
+  || (mode!=='preview'&&mode!=='installed') || required.some(path=>!files.includes(path)) || new Set(files).size !== files.length
   || files.some(path => !/^\/(?:mobile\/(?:manifest\.json|icon-(?:192|512)\.png)?|assets\/[A-Za-z0-9._-]+\.(?:js|css|woff2?|ttf))$/.test(path))) {
   throw new Error('Invalid mobile offline shell configuration.');
  }
  return `const CACHE=${JSON.stringify(cache)};
 const FILES=${JSON.stringify(files)};
 const ALLOWED=new Set(FILES);
+const EXPECTED_BRAND=${JSON.stringify(brand)};
+const EXPECTED_ID=${JSON.stringify(mode==='installed'?'/mobile/':'/mobile/react-preview')};
 ` + String.raw`
 const CALLBACK_KEY=/^(?:auth|code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i;
 const absolute=path=>new URL(path,self.location.origin).href;
@@ -27,10 +31,10 @@ function expectedMime(path,response){
  return /^(?:font\/|application\/(?:font-|x-font-|octet-stream))/.test(mime);
 }
 async function installShell(){
- const cache=await caches.open(CACHE);
- // Only persist validated public responses. A redirect, login HTML instead of
- // an asset, partial response or private response fails installation.
- await Promise.all(FILES.map(async path=>{
+ // Validate the full build before writing its versioned cache. In particular
+ // a successful HTML response can still be a legacy shell or a login page.
+ const entries=await Promise.all(FILES.map(async path=>{
+
   const request=new Request(absolute(path),{credentials:'omit',cache:'reload',redirect:'error'});
   const response=await fetch(request);
   const control=response.headers.get('cache-control')||'';
@@ -38,13 +42,43 @@ async function installShell(){
    ||(response.url&&response.url!==request.url)
    ||/(?:^|,)\s*(?:private|no-store)(?=\s|=|,|$)/i.test(control)
    ||!expectedMime(path,response))throw new Error('Invalid offline shell asset: '+path);
-  await cache.put(request,response);
+  if(path==='/mobile/'){
+   const html=await response.clone().text();
+   if(!/<html\b[^>]*\bdata-surface\s*=\s*["']mobile["']/i.test(html))throw new Error('Invalid offline mobile document');
+  }
+  if(path==='/mobile/manifest.json'){
+   const manifest=await response.clone().json();
+   const icons=manifest?.icons;
+   if(manifest?.id!==EXPECTED_ID||manifest?.short_name!==EXPECTED_BRAND
+    ||manifest?.start_url!=='/mobile/'||manifest?.scope!=='/mobile/'||manifest?.display!=='standalone'
+    ||!Array.isArray(icons)||![192,512].every(size=>icons.some(icon=>icon?.src==='/mobile/icon-'+size+'.png'&&icon?.sizes===size+'x'+size&&icon?.type==='image/png')))
+    throw new Error('Invalid offline mobile manifest identity');
+  }
+  return [request,response];
  }));
+ const cache=await caches.open(CACHE);
+ await Promise.all(entries.map(([request,response])=>cache.put(request,response)));
 }
 self.addEventListener('install',event=>event.waitUntil(installShell()));
 // No skipWaiting and no cache deletion: retain the legacy shell and previous
 // candidate generation until the release owner has verified rollback.
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+// A client can request a fresh check after an offline transition or storage
+// eviction. The active worker knows its exact cache generation.
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='STUDY_MOBILE_SHELL_STATUS'||!event.ports?.[0])return;
+ const port=event.ports[0];
+ event.waitUntil((async()=>{
+  let complete=false;
+  try{
+   if(await caches.has(CACHE)){
+    const cache=await caches.open(CACHE);
+    complete=(await Promise.all(FILES.map(path=>cache.match(absolute(path))))).every(Boolean);
+   }
+  }catch{ /* Cache Storage unavailable. */ }
+  port.postMessage({type:'STUDY_MOBILE_SHELL_STATUS',complete});
+ })());
+});
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin
