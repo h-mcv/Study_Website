@@ -8,7 +8,7 @@ import { type CourseSpecReader } from './course-spec-reader.ts';
 
 type Client={
  auth:{getSession():PromiseLike<{data:{session:{user:{id:string};access_token:string}|null};error:unknown}>};
- functions:{invoke(name:'course-spec-cache',options:{headers:Record<string,string>;body:unknown}):PromiseLike<{data:unknown;error:unknown}>};
+ functions:{invoke(name:'course-spec-cache',options:{headers:Record<string,string>;body:Record<string,unknown>}):PromiseLike<{data:unknown;error:unknown}>};
 };
 type Result={status:'ready';record:CachedCourseSpec}|{status:'error';message:string};
 export function createCourseSpecImporter(client:Client,session:Pick<ReturnType<typeof createStudySession>,'getSnapshot'|'subscribe'>,reader:CourseSpecReader,request:ReturnType<typeof createStudyAiJson>,analyse=analyseCourseSpec){
