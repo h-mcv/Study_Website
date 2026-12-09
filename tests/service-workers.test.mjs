@@ -27,8 +27,10 @@ for (const path of ['sw.js', 'mobile/sw.js']) {
     });
     function request(url, options) {
       let pending;
+      const req = new Request(url, options);
+      if (options?.document) Object.defineProperty(req, 'destination', { value: 'document' });
       handlers.fetch({
-        request: new Request(url, options),
+        request: req,
         respondWith(result) { pending = result; },
         waitUntil() {}
       });
@@ -44,7 +46,7 @@ for (const path of ['sw.js', 'mobile/sw.js']) {
     assert.equal(sw.request('https://cdn.jsdelivr.net/fixture.js', { credentials: 'include' }), undefined);
     for (const pathname of [
       '/?code=one-time-fixture', '/mobile/?token_hash=fixture', '/?error_description=fixture',
-      '/mobile/?STATE=fixture', '/auth/callback', '/mobile/auth/callback', '/api/profile',
+      '/mobile/?STATE=fixture', '/mobile/?auth=oauth', '/auth/callback', '/mobile/auth/callback', '/api/profile',
       '/mobile/api/session', '/?access_token=fixture', '/?refresh_token=fixture'
     ]) {
       assert.equal(sw.request(origin + pathname), undefined, pathname);
@@ -61,6 +63,15 @@ for (const path of ['sw.js', 'mobile/sw.js']) {
       assert.ok(sw.calls.some(([kind]) => kind === 'match'));
       assert.ok(sw.calls.every(([kind]) => kind !== 'put'));
     }
+  });
+
+
+  test(`${path}: a React shell passes through without rewriting or replacing the legacy offline shell`, async () => {
+    const shell = '<!doctype html><html data-surface="mobile"><head></head><body><div id="app"></div></body></html>';
+    const sw = worker(new Response(shell, { headers: { 'content-type': 'text/html' } }));
+    const response = await sw.request(origin + (path === 'sw.js' ? '/' : '/mobile/'), { document: true });
+    assert.equal(await response.text(), shell);
+    assert.ok(sw.calls.every(([kind]) => kind !== 'put'));
   });
 
   test(`${path}: an approved public CDN resource still populates its worker cache`, async () => {
