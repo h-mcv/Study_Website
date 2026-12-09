@@ -14,6 +14,7 @@ export function releaseCatalogue(variant){
  add('/tools','Free study tools',`Explore calculators, interactive simulations and revision tools for ${cycle} study.`);
  add('/past-papers',cycle+' Past Papers & Marking Schemes',`Find ${cycle} exam papers and marking schemes by subject, year, level and language.`);
  add('/exam-prep','Exam preparation',`Explore exam timetable references, past questions and revision tools for ${cycle} students.`);
+ add('/openkrillion/','OpenKrillion','Play the independent daily and practice trivia game. Seven prompts, 25 seconds each, with local scores and answer review.');
  add('/games','Free study games','Practise maths, language and other study skills with interactive revision games.');
  add('/maths-helper','AI Maths Helper',`Work through ${cycle} maths problems with the account-based Maths Helper.`);
  if(variant==='lc')add('/formula-book','Leaving Certificate Formulae & Tables','Browse the Formulae and Tables reference for Leaving Certificate mathematics and science.');
@@ -92,4 +93,9 @@ export function reactReferenceHtml(shell,reference){
  const main=reference.html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
  if(!title||!description||!canonical||!main)throw Error('Invalid original reference content: '+reference.path);
  return shell.replace(/<html(?=\s|>)/,'<html data-reference="true"').replace(/<title>[\s\S]*?<\/title>/,title).replace('</head>',description+'\n'+canonical+'\n<link rel="icon" href="/favicon.svg">\n</head>').replace('<div id="app"></div>',()=>'<div id="app">'+main+'</div>');
+}
+
+export function reactOpenKrillionHtml(shell,catalogue){
+ if(!shell.includes('<div id="app"></div>')||!/<script[^>]+type="module"[^>]+src="\/assets\//.test(shell))throw Error('Invalid compiled game shell.');
+ return candidateMetadata(shell.replace(/<html(?=\s|>)/,'<html data-game="openkrillion"'),'/openkrillion/',catalogue);
 }
