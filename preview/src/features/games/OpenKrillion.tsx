@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, TextInput } from '../../ui/controls';
+import { DailyOpenKrillion } from './DailyOpenKrillion';
+import { Button, TextInput, Segmented } from '../../ui/controls';
 import { BANK } from '../../../../openkrillion/bank.js';
 import { TIERS, matchAnswer, ROUND_MS, PREVIEW_MS, bandFor } from '../../../../openkrillion/rules.js';
 
 type Result = { prompt:string; answer:string; score:number; tier:string };
 type Tier = keyof typeof TIERS;
 function sample(){const pool=[...BANK];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j]!,pool[i]!];}return pool.slice(0,7);}
-export function OpenKrillion(){
+function PracticeDive(){
  const [prompts,setPrompts]=useState<typeof BANK>([]);
  const [results,setResults]=useState<Result[]>([]);
  const [phase,setPhase]=useState<'idle'|'preview'|'answer'|'landed'|'done'>('idle');
@@ -43,3 +44,5 @@ export function OpenKrillion(){
   {phase==='done'&&<><h3>{bandFor(score)?.name??'Plankton'} — {score}/700</h3><ol>{results.map((result,i)=><li key={i}>{result.prompt}: {result.answer||'No answer'} ({result.score})</li>)}</ol><Button onClick={start}>New practice dive</Button></>}
  </div>;
 }
+
+export function OpenKrillion(){const [mode,setMode]=useState(location.pathname.startsWith('/openkrillion')?'daily':'practice');return <div className="sl-stack"><Segmented label="Dive mode" options={[{id:'daily',label:'Daily dive'},{id:'practice',label:'Practice dive'}]} value={mode} onChange={setMode}/>{mode==='daily'?<DailyOpenKrillion/>:<PracticeDive/>}</div>;}
