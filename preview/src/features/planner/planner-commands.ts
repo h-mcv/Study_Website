@@ -4,7 +4,7 @@ import { invalidatePlans } from '../classes/class-topic-commands.ts';
 import { calendarSegments, scheduledOn, weeklyTimetable } from './planner-calendar.ts';
 import { addDays, eventKinds, readDate, readTime, type EventKind } from './planner-model.ts';
 
-import { applyStudyLog,type StudyPlanCommand } from './saved-study-plans.ts';
+import { applyStudyLog,editStudyPlan,type StudyPlanCommand } from './saved-study-plans.ts';
 
 type EventDraft = {
   id?: string;
@@ -85,6 +85,8 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday()): Result {
   switch (command.kind) {
     case 'log-study-item': return applyStudyLog(snapshot,command,today);
+    case 'add-study-item':
+    case 'remove-study-item': return editStudyPlan(snapshot,command,today);
     case 'delete-event': {
       if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
       const events=snapshot.events,old=findUnique(events,command.id);
