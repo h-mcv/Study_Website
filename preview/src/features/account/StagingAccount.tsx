@@ -61,6 +61,7 @@ import { type StudyAccountConfig } from '../../data/account-config';
 import { createLegacyCacheBaseline } from '../../data/legacy-cache-baseline';
 import { StudyRecoveryPanel } from './StudyRecoveryPanel';
 import { DeviceBackupPanel } from './DeviceBackupPanel';
+import { LocalCopyReviewPanel } from './LocalCopyReviewPanel';
 
 const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
 type Session = ReturnType<typeof createStudySession>;
@@ -261,7 +262,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
-      {production&&!busy&&<><StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
+      {production&&!busy&&<>{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
       {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty}/>}
       {activeOwner && !busy && view!=='papers' && (
