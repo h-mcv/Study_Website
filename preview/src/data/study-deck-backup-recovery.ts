@@ -20,7 +20,7 @@ export function createDeckBackupRecovery(
   storage: Pick<Storage, 'getItem'>,
   device: Pick<ReturnType<typeof createStudyRecovery>, 'exportSavedBackup'>,
   history: Pick<ReturnType<typeof createStudyHistory>, 'export'>,
-  writer?: Pick<AccountStudyWriter, 'commit'>
+  writer?: Pick<AccountStudyWriter, 'commit'> & Partial<Pick<AccountStudyWriter, 'verifyLocalBaseline'>>
 ) {
   const reviewed = new WeakMap<Review, { accountId: string; cloud: Cloud; source: Source; raw: string }>();
   const submitted = new WeakSet<Cloud>();
@@ -53,7 +53,10 @@ export function createDeckBackupRecovery(
       };
       if (!active()) return { status: 'superseded' };
       if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
-      if (!hasCompatibleLocalBaseline(storage, cloud)) return { status: 'blocked', reason: 'local' };
+      const compatible = writer?.verifyLocalBaseline ? await writer.verifyLocalBaseline() : hasCompatibleLocalBaseline(storage, cloud);
+      if (!active()) return { status: 'superseded' };
+      if (!compatible) return { status: 'blocked', reason: 'local' };
+      if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
       if (read(source) !== raw) return { status: 'blocked', reason: 'source' };
       const snapshot = parseLegacyStudySnapshot(raw);
       if (!snapshot) return { status: 'blocked', reason: 'source' };
