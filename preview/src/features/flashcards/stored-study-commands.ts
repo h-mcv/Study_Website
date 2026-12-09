@@ -86,10 +86,10 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         const question=row as StoredQuestion;
         if(!studyQuestion(question))continue;
         const cardId=row.sourceRefs[0].cardId,card=deck.cards.find(c=>c.id===cardId)!;
-        if(row.stagedCardRecall===true){
+        if(question.stagedCardRecall===true){
           if(!canStoreStudyCard(card))continue;
           const expected=recallQuestion(card,deck.id);
-          if(row.question!==expected.question||row.type!==expected.type||row.answer!==expected.answer||!sameStudyData(row.taskData,expected.taskData))continue;
+          if(question.question!==expected.question||question.type!==expected.type||question.answer!==expected.answer||!sameStudyData(question.taskData,expected.taskData))continue;
         }
         const list=byCard.get(cardId)??[];list.push(question);byCard.set(cardId,list);
       }
