@@ -4,7 +4,7 @@ import { lstatSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { referencePages } from '../study-prep/pages.js';
-import { releaseCatalogue,candidateMetadata,candidateSitemap } from './react-release-seo.mjs';
+import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml } from './react-release-seo.mjs';
 
 const variant=process.env.SITE_VARIANT;
 const catalogue=releaseCatalogue(variant);
@@ -22,6 +22,7 @@ const pages=async(dir,prefix='')=>{
  }
  return result;
 };
+const referenceShell=await readFile(path.join(out,'index.html'),'utf8');
 const actual=await pages(out),expected=new Set([...catalogue.publicRoutes.keys(),...catalogue.privateRoutes.keys()]);
 const routeFor=file=>file==='index.html'?'/':file==='mobile/index.html'?'/mobile/':'/'+file.slice(0,-5);
 for(const file of actual){
@@ -35,7 +36,7 @@ const references=referencePages(variant,catalogue.brand,catalogue.origin);
 for(const page of references){
  const file=path.join(out,page.path,'index.html');
  await mkdir(path.dirname(file),{recursive:true});
- await writeFile(file,page.html.replace('</head>','<meta name="robots" content="noindex, nofollow"></head>'));
+ await writeFile(file,reactReferenceHtml(referenceShell,page));
 }
 for(const name of ['favicon.svg','favicon.png','icon.svg','study-prep/style.css']){
  const src=path.join(root,name),dest=path.join(out,name);
