@@ -13,3 +13,14 @@ test('diagnostic and mistake records preserve existing exam preparation and lega
  assert.equal(snapshot.examPrep.attempts.length,2);
  assert.ok(applyEvidenceCommand({...snapshot,examPrep:{attempts:[null]}},{kind:'diagnostic',year:2027,subject:'maths',topic:'Algebra',score:80}).error);
 });
+
+test('mistake flashcard conversion creates a private compatible deck and is idempotent',()=>{
+ const snapshot={settings:{},subjects:[{id:'m',taxonomyId:'maths',name:'Mathematics'}],flashcardDecks:[],examPrep:{mistakes:[{id:'mistake',subject:'maths',topic:'Algebra',prompt:'Solve x',answer:'x=2',type:'calculation',at:10,count:1,resolved:false}]}};
+ const first=applyEvidenceCommand(snapshot,{kind:'flashcard',id:'mistake'}).snapshot;
+ assert.equal(first.flashcardDecks[0].isPrivate,true);assert.equal(first.flashcardDecks[0].examPrepMistakes,true);
+ const id=first.flashcardDecks[0].cards[0].id;
+ const second=applyEvidenceCommand(first,{kind:'flashcard',id:'mistake'}).snapshot;
+ assert.equal(second.flashcardDecks.length,1);assert.equal(second.flashcardDecks[0].cards.length,1);assert.equal(second.flashcardDecks[0].cards[0].id,id);
+ assert.deepEqual(second.examPrep,snapshot.examPrep);
+ assert.ok(applyEvidenceCommand({...first,flashcardDeckTombstones:{[first.flashcardDecks[0].id]:true}},{kind:'flashcard',id:'mistake'}).error);
+});

@@ -1,5 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {mastery,recordAttempt,topicKey,mistakeTypes} from '../../../../study-prep/model.js';
+import {deckSyncStamp,editableFlashcardDecks} from '../flashcards/flashcard-commands.ts';
 import {topics} from '../../../../study-prep/content.js';
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
@@ -32,12 +33,13 @@ export function readEvidence(snapshot:LegacyStudySnapshot,year:number,now=Date.n
  });
  return {syllabus,mistakes,skipped:rawAttempts.length-attempts.length+rawMistakes.length-mistakes.length};
 }
-export type EvidenceCommand={kind:'diagnostic';year:number;subject:string;topic:string;score:number;target?:number}|{kind:'mistake';year:number;subject:string;topic:string;prompt:string;answer:string;type:string}|{kind:'resolve';id:string;resolved:boolean};
+export type EvidenceCommand={kind:'diagnostic';year:number;subject:string;topic:string;score:number;target?:number}|{kind:'mistake';year:number;subject:string;topic:string;prompt:string;answer:string;type:string}|{kind:'resolve';id:string;resolved:boolean}|{kind:'flashcard';id:string};
 export function applyEvidenceCommand(snapshot:LegacyStudySnapshot,command:EvidenceCommand):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(snapshot.examPrep!==undefined&&!isRecord(snapshot.examPrep))return {error:'Saved exam preparation needs review.'};
  const original=isRecord(snapshot.examPrep)?snapshot.examPrep:{};
  if(original.attempts!==undefined&&!Array.isArray(original.attempts)||original.mistakes!==undefined&&!Array.isArray(original.mistakes)||original.targets!==undefined&&!isRecord(original.targets))return {error:'Saved evidence needs review.'};
  const attempts=array(original.attempts),mistakes=array(original.mistakes);
+ if(command.kind==='flashcard')return saveMistakeCard(snapshot,mistakes,command.id);
  if(command.kind==='resolve'){
   const matches=mistakes.filter(row=>isRecord(row)&&row.id===command.id);
   const match=matches[0];
@@ -56,4 +58,28 @@ export function applyEvidenceCommand(snapshot:LegacyStudySnapshot,command:Eviden
   recordAttempt(data,{subject:command.subject,topic:command.topic,score:0,source:'paper',year:command.year,mistake:{prompt:command.prompt,answer:command.answer,type:command.type}});
  }
  return {snapshot:{...snapshot,examPrep:data}};
+}
+
+function saveMistakeCard(snapshot:LegacyStudySnapshot,mistakes:unknown[],id:string):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const matches=mistakes.filter(row=>isRecord(row)&&row.id===id),mistake=matches[0];
+ if(matches.length!==1||!validMistake(mistake)||!mistake.answer.trim()||mistake.prompt.length>3000||mistake.answer.length>3000)return {error:'Choose a readable mistake with a correction.'};
+ const subjects=array(snapshot.subjects).filter(row=>isRecord(row)&&row.active!==false&&(str(row.taxonomyId)||str(row.id))===mistake.subject);
+ const subject=subjects[0];
+ if(subjects.length!==1||!isRecord(subject)||!str(subject.id))return {error:'Choose one active class subject before saving this flashcard.'};
+ if(snapshot.flashcardDecks!==undefined&&!Array.isArray(snapshot.flashcardDecks)||snapshot.flashcardDeckTombstones!==undefined&&!isRecord(snapshot.flashcardDeckTombstones))return {error:'The flashcard library needs recovery.'};
+ const decks=array(snapshot.flashcardDecks),candidates=decks.filter(d=>isRecord(d)&&d.subjectId===subject.id&&d.examPrepMistakes===true),now=Date.now();
+ if(candidates.length>1)return {error:'Multiple mistake review decks need reconciliation.'};
+ const card={id:crypto.randomUUID(),front:mistake.prompt,back:mistake.answer,examPrepMistakeId:mistake.id};
+ if(!candidates.length){
+  if(decks.some(d=>isRecord(d)&&d.subjectId===subject.id&&str(d.topic).trim().toLowerCase()==='exam mistake review'))return {error:'Review the existing deck with this name first.'};
+  return {snapshot:{...snapshot,flashcardDecks:[...decks,{id:crypto.randomUUID(),subjectId:subject.id,topic:'Exam mistake review',isPrivate:true,examPrepMistakes:true,createdAt:now,_syncUpdatedAt:now,cards:[card]}]}};
+ }
+ const deck=editableFlashcardDecks(snapshot).find(d=>d.raw===candidates[0]);
+ if(!deck||!Array.isArray(deck.raw.cards)||deck.cards.some(c=>c.status!=='identified'))return {error:'Recover the existing private mistake review deck before editing.'};
+ const found=deck.cards.filter(c=>c.status==='identified'&&c.raw.examPrepMistakeId===id);
+ if(found.length>1)return {error:'Duplicate mistake flashcards need review.'};
+ const existing=found[0];
+ if(existing?.status==='identified'&&existing.raw.type!=null&&existing.raw.type!=='term')return {error:'The existing flashcard has a different format. Edit it directly.'};
+ const cards=existing?.status==='identified'?deck.raw.cards.map(c=>c===existing.raw?{...existing.raw,front:card.front,back:card.back}:c):[...deck.raw.cards,card];
+ return {snapshot:{...snapshot,flashcardDecks:decks.map(d=>d===deck.raw?{...deck.raw,cards,_syncUpdatedAt:deckSyncStamp(deck.raw,now)}:d)}};
 }
