@@ -19,7 +19,7 @@ export type StoredStudyCommand =
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
   | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
-  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string }
+  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean }
   | (Cursor & { kind: 'advance' })
   | (Cursor & { kind: 'finish-bank' });
 
@@ -83,7 +83,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:command.deckIds.slice(),
       scopeKind:command.subjectId!==undefined?'subject':'all',
       scopeLabel:command.subjectId!==undefined?(selected[0]?.subject||'Subject')+' · adaptive review':'All subjects · adaptive review',
-      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,
+      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:queue.map(q=>q.id),retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
@@ -177,6 +177,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const feed=entry.raw.nativeBankFeed===true;
     if(command.kind==='finish-bank'&&!feed)return {error:'This is not an adaptive review.'};
     const nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
+    if(command.kind==='advance'&&feed&&entry.raw.nativeAiFeed===true&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
     changed = { ...entry.raw, currentResult: null, pendingAnswer: '',
       timelineOrder: [], timelineQuestionId: null, diagramLabelAnswers: [], diagramDescription: '',
