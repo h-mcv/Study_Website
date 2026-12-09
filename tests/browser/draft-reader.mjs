@@ -606,7 +606,7 @@ async function checkFlashcardManagement(browser){
   await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
   const read=()=>page.evaluate(async()=>(await import('/fixture.js')).inspect());
   await page.locator('summary').filter({hasText:'Edit private flashcards'}).click();
-  await page.getByLabel('Private deck',{exact:true}).selectOption('d');
+  await page.getByRole('combobox').filter({has:page.locator('option[value="d"]')}).selectOption('d');
   await page.getByRole('button',{name:'Paste multiple cards'}).click();
   await page.getByLabel('Paste flashcards').fill('First: One\ninvalid');
   assert.equal(await page.getByRole('button',{name:'Import reviewed cards'}).isDisabled(),true);
@@ -616,12 +616,12 @@ async function checkFlashcardManagement(browser){
   await page.getByRole('button',{name:'Edit Second'}).waitFor();
   assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
   await page.locator('summary').filter({hasText:'Manage flashcard folders'}).click();
-  await page.getByLabel('Folder subject').selectOption('m');
+  await page.getByRole('combobox').filter({has:page.locator('option[value="m"]')}).selectOption('m');
   await page.getByLabel('Folder name').fill('Mocks');
   await page.getByRole('button',{name:'Create folder',exact:true}).click();
   await page.getByRole('button',{name:'Delete folder Mocks'}).waitFor();
   const id=(await read()).snapshot.flashcardFolders[0].id;
-  await page.getByLabel('Deck folder').selectOption(id);
+  await page.getByRole('combobox').filter({has:page.locator('option[value="'+id+'"]')}).selectOption(id);
   assert.deepEqual((await read()).snapshot.flashcardFolders[0].deckIds,['d']);
   page.once('dialog',d=>d.accept());
   await page.getByRole('button',{name:'Remove section Equations'}).click();
