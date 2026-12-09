@@ -200,3 +200,5 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Exam preparation evidence workflows
 
 - Native syllabus diagnostic tracker, exam readiness and mistake notebook (retry, reveal, mark reviewed/reopen). Original evidence weights, `examPrep` records, subject taxonomy and year separation retained. Account edits use the revision-checked writer. Backups are read-only. Remaining parity includes live specification analysis, automated evidence capture across tools and mistake-to-flashcard conversion. Verification pending.
+
+- Mistake corrections can also be saved to the original private `Exam mistake review` deck. The command preserves existing card IDs and metadata, updates sync timestamps, refuses ambiguous or tombstoned decks, and does not publish to the community. Model tests cover repeated saves.
