@@ -600,6 +600,29 @@ async function checkAccountDraftRecovery(browser) {
   }finally{await page.close();}
 }
 
+async function checkAiCardImport(browser){
+ const page=await openFixture(browser,'./fixtures/ai-card-import.tsx',false);
+ try{
+  await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).inspect());
+  assert.equal(await page.getByRole('button',{name:'Generate suggestions'}).isDisabled(),true);
+  await page.getByLabel('Study notes').fill('invalid response');
+  assert.equal((await read()).requests,0);
+  await page.getByRole('button',{name:'Generate suggestions'}).click();
+  await page.getByText('Could not generate valid flashcards. Your notes and current suggestions are unchanged.',{exact:true}).waitFor();
+  assert.equal((await read()).saved.length,0);
+  await page.getByLabel('Study notes').fill('Acceleration is the rate of change of velocity. Mass measures matter.');
+  await page.getByRole('button',{name:'Generate suggestions'}).click();
+  await page.getByLabel('Question 1',{exact:true}).waitFor();
+  assert.equal((await read()).requests,2);
+  assert.equal((await read()).saved.length,0);
+  await page.getByLabel('Answer 1',{exact:true}).fill('Change in velocity per unit time.');
+  await page.getByRole('button',{name:'Remove suggestion 2'}).click();
+  await page.getByRole('button',{name:'Save 1 reviewed cards'}).click();
+  await page.getByText('Import closed',{exact:true}).waitFor();
+  assert.deepEqual((await read()).saved,[{front:'What is acceleration?',back:'Change in velocity per unit time.'}]);
+ }finally{await page.close();}
+}
 async function checkFlashcardManagement(browser){
  const page=await openFixture(browser,'./fixtures/flashcard-management.tsx',false);
  try{
@@ -1566,6 +1589,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
   console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
+  await checkAiCardImport(browser);
+  console.log('Verified reviewed AI flashcard import, rejected output and explicit edited save in Chromium.');
   await checkFlashcardManagement(browser);
   console.log('Verified reviewed bulk paste, private deletion, folder assignment and section removal in Chromium.');
   await checkPaperAccount(browser);
