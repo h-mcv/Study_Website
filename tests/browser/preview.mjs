@@ -1067,7 +1067,7 @@ async function checkVariant(variant, site) {
       await evidenceTracker.getByLabel('Evidence exam year').selectOption('2027');
       await evidenceTracker.getByText('80% estimated · 1 attempts · Limited evidence',{exact:true}).waitFor();
       assert.equal(await evidenceTracker.getByRole('button',{name:'Save diagnostic'}).count(),0);
-      await classes.locator('details').filter({has:evidenceTracker}).locator('summary').first().click();
+      await classes.locator('summary').filter({hasText:'Syllabus evidence tracker'}).click();
       await classes.getByRole('tab',{name:'Wordbank'}).click();
       await classes.getByText('hola',{exact:true}).waitFor();
       await classes.getByRole('button',{name:'Practise saved entries'}).click();
