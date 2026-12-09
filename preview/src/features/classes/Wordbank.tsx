@@ -8,8 +8,10 @@ import { proposeVerbConjugations,type ConjugationCommand } from './wordbank-conj
 
 import { lookupWordbank,searchWordbank,wordbankAlternatives } from './wordbank-ai';
 
+import { VocabularyPhotoImport } from './VocabularyPhotoImport';
+
 export type WordbankSave=(command:WordbankCommand)=>Promise<boolean>;
-type Kind=Exclude<WordbankCommand['kind'],'delete'|'learned-tense'|'conjugations'>;
+type Kind=Exclude<WordbankCommand['kind'],'delete'|'learned-tense'|'conjugations'|'photo-vocab'>;
 type Entry={id:string;front:string;back:string};
 const normalize=(value:string)=>value.normalize('NFC').trim().toLocaleLowerCase().replace(/\s+/g,' ');
 
@@ -87,7 +89,7 @@ export function Wordbank({subject,save,request}:{subject:ClassRecord;save?:Wordb
  }
  return <div className="sl-stack">
   <Tabs label="Wordbank categories" options={[{id:'vocab',label:'Vocabulary'},{id:'verb',label:'Verbs'},{id:'synonyms',label:'Synonyms'}]} value={kind} onChange={v=>{if(!busy&&(v==='vocab'||v==='verb'||v==='synonyms')){setKind(v);setEditing(null);setProposal(null);setSemantic(null);setAlternatives(null);setPractice(false);setMessage('');}}}>
-   {save&&subject.language&&<p className="sl-help">Manual additions, edits and confirmed deletions use the guarded staging writer. Learned-tense preferences are also supported. Missing conjugations use local rules and an optional AI fallback. Review generated forms before saving. AI meaning search and alternative suggestions are available with a verified account; photo import remains separate.</p>}
+   {save&&subject.language&&<p className="sl-help">Manual additions, edits and confirmed deletions use the guarded staging writer. Learned-tense preferences are also supported. Missing conjugations use local rules and an optional AI fallback. Review generated forms before saving. AI meaning search and alternative suggestions are available with a verified account; Photo import supports reviewing and selecting vocabulary pairs before saving.</p>}
    {message&&<p role="status">{message}</p>}
    {generating.current&&<Button variant="outline" onClick={()=>{generating.current?.abort();generating.current=null;setBusy(false);setMessage('AI request cancelled.');}}>Cancel AI request</Button>}
    {proposal&&kind==='verb'&&<section className="sl-card sl-stack" aria-label="Review generated conjugations"><h4>Review conjugations for {proposal.infinitive}</h4>
@@ -107,6 +109,7 @@ export function Wordbank({subject,save,request}:{subject:ClassRecord;save?:Wordb
     {save&&subject.language&&!editing&&!practice&&!proposal&&<Button disabled={busy} onClick={()=>{setEditing({front:'',back:''});setMessage('');}}>Add {kind==='vocab'?'phrase':kind==='verb'?'verb':'synonym entry'}</Button>}
     {!editing&&!proposal&&(filtered.length>0||practice)&&<Button variant="outline" disabled={busy} onClick={()=>setPractice(v=>!v)}>{practice?'Show saved entries':'Practise saved entries'}</Button>}
    </div>
+   {kind==='vocab'&&request&&save&&!editing&&!practice&&!proposal&&<VocabularyPhotoImport subjectId={subject.id} language={subject.name} request={request} save={save}/>}
    {editing&&<form className="sl-card sl-stack" onSubmit={submit}>
     <h4>{editing.id?'Edit entry':'New entry'}</h4>
     <TextInput label={kind==='vocab'?'Phrase':kind==='verb'?'Infinitive':'Word'} value={editing.front} maxLength={kind==='vocab'?500:160} required readOnly={kind==='verb'&&!!editing.id} disabled={busy} onChange={e=>setEditing({...editing,front:e.target.value})}/>
