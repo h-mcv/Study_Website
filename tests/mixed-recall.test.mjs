@@ -5,7 +5,7 @@ import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored
 import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
 
 const deck=(id,subjectId,answers)=>({id,subjectId,topic:id,keepOrder:true,cards:answers.map((answer,i)=>({id:'c'+i,front:id+' prompt '+i,back:answer}))});
-const fixture=()=>({subjects:[{id:'m',name:'Maths'},{id:'p',name:'Physics'}],flashcardDecks:[deck('math-a','m',['A','B']),deck('math-b','m',['C']),deck('physics','p',['D','E'])]});
+const fixture=()=>({settings:{onboarded:true},subjects:[{id:'m',name:'Maths'},{id:'p',name:'Physics'}],flashcardDecks:[deck('math-a','m',['A','B']),deck('math-b','m',['C']),deck('physics','p',['D','E'])]});
 const sessionId='11111111-1111-4111-8111-111111111111';
 
 test('mixed recall interleaves subjects and decks while retaining deck-scoped duplicate card ids',()=>{
