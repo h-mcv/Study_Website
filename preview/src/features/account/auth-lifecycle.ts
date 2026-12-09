@@ -104,3 +104,17 @@ export function createRecoveryLock(storage:RecoveryStorage,key:string){
   }
  };
 }
+
+/** A persistent marker prevents private requests; a browser mutex prevents a
+ * peer from clearing the marker while a callback is still exchanging tokens.
+ * If the browser cannot provide the mutex, do not adopt callback credentials.
+ */
+export async function runExclusiveRecovery<T>(
+ locks:Pick<LockManager,'request'>|undefined,key:string,action:()=>Promise<T>
+):Promise<T>{
+ if(!locks)throw Error('This browser cannot safely coordinate account recovery.');
+ return locks.request(key,{mode:'exclusive',ifAvailable:true},async lock=>{
+  if(!lock)throw Error('Another account recovery operation is in progress.');
+  return action();
+ });
+}
