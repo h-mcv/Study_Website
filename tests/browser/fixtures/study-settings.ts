@@ -1,5 +1,6 @@
 import { createElement, Fragment,useSyncExternalStore,useState } from 'react';
 import { ClassesView } from '../../../preview/src/features/classes/ClassesView.tsx';
+import { applyEssayMark } from '../../../preview/src/features/classes/essay-marking.ts';
 import { applyWordbankCommand } from '../../../preview/src/features/classes/wordbank-commands.ts';
 import { InsightsView } from '../../../preview/src/features/insights/InsightsView.tsx';
 import { createCourseSpecReader } from '../../../preview/src/features/classes/course-spec-reader.ts';
@@ -253,7 +254,8 @@ export function mountWordbankAI(container:HTMLElement){
   if(state.status!=='account'||state.cloud.status!=='ready')return createElement('p',null,'Wordbank account unavailable.');
   const cloud=state.cloud;
   return createElement('fieldset',{disabled:busy},createElement(ClassesView,{snapshot:cloud.snapshot,wordbankRequest:request,
-   async saveWordbank(command){setBusy(true);try{return (await writer.commit(cloud.revision,current=>applyWordbankCommand(current,command,'2026-12-09'))).status==='saved';}finally{setBusy(false);}}
+   async saveWordbank(command){setBusy(true);try{return (await writer.commit(cloud.revision,current=>applyWordbankCommand(current,command,'2026-12-09'))).status==='saved';}finally{setBusy(false);}},
+   async saveEssay(command){setBusy(true);try{return (await writer.commit(cloud.revision,current=>applyEssayMark(current,command,'2026-12-09'))).status==='saved';}finally{setBusy(false);}}
   }));
  }
  createRoot(container).render(createElement(Fixture));
