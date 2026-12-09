@@ -44,7 +44,12 @@ export function appendNoteDrawing(board:unknown,additions:unknown,expectedCount:
 }
 
 
+export type NotebookShapeType='rect'|'oval'|'triangle'|'rhombus'|'blockarrow'|'line'|'curve'|'elbow';
+export const notebookShapeTypes:readonly NotebookShapeType[]=['rect','oval','triangle','rhombus','blockarrow','line','curve','elbow'];
 export type BoardRevision=
+ |{kind:'add-shape';id:string;shape:NotebookShapeType;x:number;y:number;width:number;height:number;color:string;stroke:number;arrow:boolean}
+ |{kind:'resize';id:string;width:number;height:number}
+ |{kind:'style';id:string;color:string;stroke:number;dash:'solid'|'dashed'|'dotted'}
  |{kind:'move';id:string;dx:number;dy:number}
  |{kind:'text';id:string;text:string}
  |{kind:'layer';id:string;direction:'forward'|'backward'}
@@ -62,11 +67,30 @@ export function reviseNoteDrawing(board:unknown,actions:unknown){
  const shapes:unknown[]=board.shapes.slice();
  for(const action of actions as unknown[]){
   if(!isRecord(action)||typeof action.id!=='string')return null;
+  if(action.kind==='add-shape'){
+   const {id,shape,x,y,width,height,color,stroke,arrow}=action;
+   if(shapes.length>=1000||!/^[A-Za-z0-9_-]{1,120}$/.test(id)||shapes.some(row=>isRecord(row)&&row.id===id)||!notebookShapeTypes.includes(shape as NotebookShapeType)||
+    typeof x!=='number'||typeof y!=='number'||typeof width!=='number'||typeof height!=='number'||![x,y,width,height].every(Number.isFinite)||x<0||y<0||width<10||height<10||width>3000||height>3000||
+    typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color)||typeof stroke!=='number'||!Number.isFinite(stroke)||stroke<1||stroke>32||typeof arrow!=='boolean')return null;
+   const size=noteBoardSize(board)!;
+   if(x+width>size.width||y+height>size.height)return null;
+   const created=['line','curve','elbow'].includes(String(shape))?{id,t:shape,x1:x,y1:y,x2:x+width,y2:y+height,color,sw:stroke,h2:arrow,...(shape==='curve'?{cx:x+width*.5,cy:y}:{}),...(shape==='elbow'?{v:false}:{})}:{id,t:shape,x,y,w:width,h:height,color,sw:stroke,fill:0,text:'',fs:24};
+   if(!editableNoteShape(created))return null;
+   shapes.push(created);continue;
+  }
   const matches=shapes.flatMap((shape,i)=>isRecord(shape)&&shape.id===action.id?[i]:[]);
   if(matches.length!==1)return null;
   const index=matches[0]!,old=shapes[index];
   if(!editableNoteShape(old))return null;
   if(action.kind==='remove'){shapes.splice(index,1);continue;}
+  if(action.kind==='resize'){
+   if(!['rect','oval','triangle','rhombus','blockarrow','image'].includes(old.t)||typeof action.width!=='number'||typeof action.height!=='number'||![action.width,action.height].every(Number.isFinite)||action.width<10||action.height<10||action.width>3000||action.height>3000)return null;
+   const next={...old,w:action.width,h:action.height};if(!editableNoteShape(next))return null;shapes[index]=next;continue;
+  }
+  if(action.kind==='style'){
+   if(old.t==='image'||typeof action.color!=='string'||!/^#[0-9a-f]{6}$/i.test(action.color)||typeof action.stroke!=='number'||!Number.isFinite(action.stroke)||action.stroke<1||action.stroke>32||!['solid','dashed','dotted'].includes(String(action.dash)))return null;
+   shapes[index]={...old,color:action.color,sw:action.stroke,dash:action.dash};continue;
+  }
   if(action.kind==='layer'){
    const next=index+(action.direction==='forward'?1:action.direction==='backward'?-1:0);
    if(next===index||next<0||next>=shapes.length)return null;

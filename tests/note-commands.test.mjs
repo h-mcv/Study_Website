@@ -120,3 +120,18 @@ test('confirmed notebook deletion preserves unrelated records and section deleti
  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[...snapshot.subjectNotes,{id:'bad',subjectId:'other',sectionId:'s'}]},section,300).error);
  assert.equal(snapshot.subjectNotes[0].sectionId,'s');
 });
+
+test('native notebook shape creation, resizing and styling preserve the legacy board schema',()=>{
+ const board={shapes:[{id:'unknown',t:'future',custom:{keep:true}}],canvasWidth:2200,canvasHeight:1600};
+ const snapshot={...base,subjectNotes:[{...base.subjectNotes[0],type:'maths',board}]};
+ const add={kind:'add-shape',id:'rect1',shape:'rect',x:100,y:100,width:200,height:120,color:'#123456',stroke:4,arrow:false};
+ const command={kind:'revise-board',subjectId:'m',id:'rich',expectedBoard:board,actions:[add,{kind:'resize',id:'rect1',width:300,height:180},{kind:'style',id:'rect1',color:'#abcdef',stroke:8,dash:'dotted'}]};
+ const next=applyNoteCommand(snapshot,command,400).snapshot.subjectNotes[0].board;
+ assert.deepEqual(next.shapes,[board.shapes[0],{id:'rect1',t:'rect',x:100,y:100,w:300,h:180,color:'#abcdef',sw:8,fill:0,text:'',fs:24,dash:'dotted'}]);
+ assert.deepEqual(board.shapes,[{id:'unknown',t:'future',custom:{keep:true}}]);
+ for(const invalid of [{...add,width:4000},{...add,id:'unknown'},{...add,color:'url(x)'},{...add,shape:'unsupported'},{...add,x:2100}]){
+  assert.ok(applyNoteCommand(snapshot,{...command,actions:[invalid]},400).error);
+ }
+ const arrow=applyNoteCommand(snapshot,{...command,actions:[{...add,shape:'curve',arrow:true}]},400).snapshot.subjectNotes[0].board.shapes[1];
+ assert.deepEqual(arrow,{id:'rect1',t:'curve',x1:100,y1:100,x2:300,y2:220,color:'#123456',sw:4,h2:true,cx:200,cy:100});
+});
