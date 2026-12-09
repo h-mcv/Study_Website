@@ -23,10 +23,10 @@ export function pieSegments(items: readonly SegmentDatum[]) {
   offset=Math.min(1,offset+fraction);
   return {id:item.id,value:item.value,fraction,startFraction,endFraction:offset};
  });
- let lastPositive=-1; for(let i=0;i<segments.length;i++) if(segments[i].value>0) lastPositive=i;
+ let lastPositive=-1; for(let i=0;i<segments.length;i++) if(segments[i]!.value>0) lastPositive=i;
  if(lastPositive>=0){
-  segments[lastPositive].endFraction=1;
-  for(let i=lastPositive+1;i<segments.length;i++){segments[i].startFraction=1;segments[i].endFraction=1;}
+  segments[lastPositive]!.endFraction=1;
+  for(let i=lastPositive+1;i<segments.length;i++){segments[i]!.startFraction=1;segments[i]!.endFraction=1;}
  }
  return {total,empty:total===0,segments};
 }
@@ -94,7 +94,7 @@ export function exportCsv(headers: readonly string[],rows: readonly (readonly Cs
  if(!headers.length||rows.length*headers.length>100000)throw new RangeError("CSV exceeds supported size");
  if(headers.some(h=>typeof h!=="string"||!h.trim()))throw new RangeError("CSV headers must be nonempty text");
  const lines=[headers.map(escapeCell).join(",")];
- let chars=lines[0].length;
+ let chars=lines[0]!.length;
  for(const row of rows){
   if(!isArray(row)||row.length!==headers.length)throw new RangeError("CSV row width differs from headers");
   const line=row.map(escapeCell).join(",");

@@ -1,8 +1,15 @@
 import { isRecord } from './legacy-snapshot.ts';
 import { type createStudySession } from './study-session.ts';
 
+export type StudyAiImage = { mimeType: 'image/jpeg'; data: string };
+export const MAX_STUDY_AI_IMAGE_BASE64=150_000;
+
+function validImage(value: unknown): value is StudyAiImage {
+  return isRecord(value)&&value.mimeType==='image/jpeg'&&typeof value.data==='string'&&value.data.length<=MAX_STUDY_AI_IMAGE_BASE64&&value.data.length%4===0&&value.data.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(value.data);
+}
+
 type AiBody = {
-  contents: [{ role: 'user'; parts: [{ text: string }] }];
+  contents: [{ role: 'user'; parts: [{ text: string }, ...{ inlineData: StudyAiImage }[]] }];
   systemInstruction: { parts: [{ text: string }] };
   preferProvider?: 'groq';
 };
@@ -40,7 +47,7 @@ export function createStudyAiJson(
   session: Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'subscribe'>
 ) {
   return async function request<T>(
-    input: { system: string; text: string; preferProvider?: 'groq' },
+    input: { system: string; text: string; preferProvider?: 'groq'; image?: StudyAiImage },
     decode: (value: unknown) => T | undefined,
     signal?: AbortSignal
   ): Promise<AiResult<T>> {
@@ -49,7 +56,8 @@ export function createStudyAiJson(
     if (account.status !== 'account') return { status: 'blocked' };
     if (typeof input.system !== 'string' || typeof input.text !== 'string'
       || !input.system.trim() || !input.text.trim() || input.system.length + input.text.length > 24_000
-      || (input.preferProvider !== undefined && input.preferProvider !== 'groq')) {
+      || (input.preferProvider !== undefined && input.preferProvider !== 'groq')
+      || (input.image !== undefined && !validImage(input.image))) {
       return { status: 'invalid-request' };
     }
 
@@ -57,7 +65,10 @@ export function createStudyAiJson(
       contents: [{ role: 'user', parts: [{ text: input.text }] }],
       systemInstruction: { parts: [{ text: input.system }] }
     };
-    if (input.preferProvider) body.preferProvider = input.preferProvider;
+    if (input.image) body.contents[0].parts.push({inlineData:{mimeType:input.image.mimeType,data:input.image.data}});
+    if (input.preferProvider && !input.image) body.preferProvider = input.preferProvider;
+    // The existing Edge Function rejects JSON bodies longer than 200,000 characters.
+    if (JSON.stringify(body).length > 190_000) return { status: 'invalid-request' };
     const control = new AbortController();
     const cancel = () => control.abort();
     const unsubscribe = session.subscribe(() => {

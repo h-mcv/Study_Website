@@ -1,0 +1,227 @@
+import {JellyBusters} from './JellyBusters';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Segmented } from '../../ui/controls';
+import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, startBlocks, blockColors, canPlaceBlock, placeBlock, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
+import { WordSolitaire, UltimateTicTacToe } from './AssociationGames';
+import { Breakout, FlappyBird, CrossyRoad } from './ArcadeGames';
+import { Blackjack, Solitaire } from './CardGames';
+import { Wordle, Connections, Crossword } from './WordPuzzleGames';
+import { OpenKrillion } from './OpenKrillion';
+
+function TicTacToe(){
+ const [board,setBoard]=useState<TicCell[]>(()=>Array<TicCell>(9).fill(null));
+ const [computer,setComputer]=useState(false),[wins,setWins]=useState(0);
+ const winner=ticWinner(board);
+ useEffect(()=>{
+  if(!computer||winner)return;
+  const timer=window.setTimeout(()=>{setBoard(ticComputer(board));setComputer(false);},350);
+  return()=>window.clearTimeout(timer);
+ },[board,computer,winner]);
+ function play(i:number){
+  if(computer||winner||board[i])return;
+  const next=board.map((cell,n)=>n===i?'X' as const:cell);
+  setBoard(next);const result=ticWinner(next);
+  if(result==='X')setWins(w=>w+1);
+  if(!result)setComputer(true);
+ }
+ return <div className="sl-stack"><p role="status">{winner==='X'?'You win!':winner==='O'?'The computer won.':winner==='draw'?'Draw.':computer?'Computer’s turn…':'Your turn — you are X.'}</p>
+  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(3,minmax(0,1fr))'}} role="group" aria-label="Tic-Tac-Toe board">{board.map((value,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={Boolean(value||winner||computer)} aria-label={'Row '+(Math.floor(i/3)+1)+', column '+(i%3+1)+(value?', '+value:', empty')} onClick={()=>play(i)}>{value??'·'}</Button>)}</div>
+  <p>Wins in this visit: {wins}</p><Button variant="outline" onClick={()=>{setBoard(Array<TicCell>(9).fill(null));setComputer(false);}}>Play again</Button>
+ </div>;
+}
+function HigherLower(){
+ const [state,setState]=useState(()=>startHigherLower()),[best,setBest]=useState(0);
+ function guess(direction:'higher'|'lower'){const next=guessCard(state,direction);setState(next);setBest(v=>Math.max(v,next.streak));}
+ return <div className="sl-stack"><p>Streak: {state.streak} · Best this visit: {best} · {state.deck.length} cards remaining</p>
+  <div className="react-playing-card" data-red={state.current.suit==='♥'||state.current.suit==='♦'} aria-label={state.current.rank+' '+state.current.suit}><strong>{state.current.rank}</strong><span>{state.current.suit}</span></div>
+  <p role="status">{state.message}{state.status==='complete'?' The deck is complete.':''}</p>
+  <div className="sl-row"><Button disabled={state.status!=='playing'} onClick={()=>guess('lower')}>Lower</Button><Button disabled={state.status!=='playing'} onClick={()=>guess('higher')}>Higher</Button><Button variant="outline" onClick={()=>setState(startHigherLower())}>Play again</Button></div>
+  <p className="sl-help">Ace is low. Equal ranks are a push and do not change the streak. No betting or money is involved.</p>
+ </div>;
+}
+const arrows:Record<string,Direction>={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+function TileGame(){
+ const [state,setState]=useState(()=>start2048()),[best,setBest]=useState(0);
+ const touch=useRef<{x:number;y:number}|null>(null);
+ const over=!canMove2048(state.tiles);
+ function move(direction:Direction){if(over)return;const next=move2048(state,direction);setState(next);setBest(v=>Math.max(v,next.score));}
+ return <div className="sl-stack"><p>Score: {state.score} · Best this visit: {best}</p>
+  <div className="react-game-grid react-tile-grid" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}} role="group" aria-label="2048 board" tabIndex={0} onKeyDown={e=>{const direction=arrows[e.key];if(direction){e.preventDefault();move(direction);}}}
+   onTouchStart={e=>{const point=e.touches[0];if(point)touch.current={x:point.clientX,y:point.clientY};}}
+   onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.max(Math.abs(dx),Math.abs(dy))>=24)move(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up');}}>
+    {state.tiles.map((value,i)=><div key={i} className="react-game-tile" data-filled={value>0} style={value?{background:'var(--sl-chart-'+(Math.min(4,Math.max(1,Math.floor(Math.log2(value)/2))))+')',color:'#fff'}:undefined} aria-label={'Tile '+(i+1)+': '+(value||'empty')}>{value||'·'}</div>)}
+  </div>
+  <p role="status">{over?'No more moves — game over.':state.tiles.some(v=>v>=2048)?'You reached 2048! Continue or restart.':'Merge equal tiles. Use the arrow keys while the board is focused, swipe, or use these controls.'}</p>
+  <div className="sl-row">{(['left','up','down','right'] as const).map(direction=><Button key={direction} variant="outline" disabled={over} onClick={()=>move(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}</div>
+  <Button variant="outline" onClick={()=>setState(start2048())}>Restart 2048</Button>
+ </div>;
+}
+function Minesweeper(){
+ const [state,setState]=useState(startMines),[mode,setMode]=useState('reveal');
+ return <div className="sl-stack"><p role="status">{state.status==='won'?'You cleared the board!':state.status==='lost'?'Mine hit — game over.':'Mines left: '+(10-state.flagged.length)}</p>
+  <Segmented label="Cell action" options={[{id:'reveal',label:'Reveal'},{id:'flag',label:'Flag'}]} value={mode} onChange={setMode}/>
+  <div className="react-game-grid react-mine-grid" style={{gridTemplateColumns:'repeat(9,minmax(0,1fr))'}} role="group" aria-label="Minesweeper board">{Array.from({length:81},(_,i)=>{
+   const revealed=state.revealed.includes(i),mine=revealed&&state.mines.includes(i),flagged=state.flagged.includes(i),count=revealed&&!mine?adjacentMines(state,i):0;
+   return <Button key={i} variant={revealed?'ghost':'outline'} className="react-game-cell" disabled={state.status!=='playing'||revealed} aria-label={'Row '+(Math.floor(i/9)+1)+', column '+(i%9+1)+', '+(mine?'mine':revealed?'revealed '+count:flagged?'flagged':'hidden')} onClick={()=>setState(mode==='flag'?flagMine(state,i):revealMine(state,i))} onContextMenu={e=>{e.preventDefault();setState(flagMine(state,i));}}>{mine?'×':revealed?count||'·':flagged?'⚑':''}</Button>;
+  })}</div>
+  <p className="sl-help">The first revealed cell and its neighbours are safe. Switch to Flag mode or right-click a cell to flag it.</p><Button variant="outline" onClick={()=>setState(startMines())}>Restart Minesweeper</Button>
+ </div>;
+}
+const colors=['Green','Red','Yellow','Blue'] as const;
+const colorValues=['#237d53','#ad343c','#987119','#315ba7'] as const;
+function Simon(){
+ const [sequence,setSequence]=useState<number[]>([]),[step,setStep]=useState(0),[lit,setLit]=useState(-1),[phase,setPhase]=useState<'idle'|'watch'|'play'|'next'|'lost'>('idle'),[best,setBest]=useState(0);
+ const run=useRef(0);
+ useEffect(()=>{
+  if(phase!=='watch'&&phase!=='next')return;
+  const token=++run.current;const timers:number[]=[];
+  const later=(fn:()=>void,delay:number)=>timers.push(window.setTimeout(()=>{if(run.current===token)fn();},delay));
+  if(phase==='watch'){
+   sequence.forEach((color,i)=>{later(()=>setLit(color),i*650);later(()=>setLit(-1),i*650+400);});
+   later(()=>{setStep(0);setPhase('play');},sequence.length*650);
+  }else later(()=>{setSequence(previous=>[...previous,Math.floor(Math.random()*4)]);setPhase('watch');},900);
+  return()=>{run.current++;timers.forEach(window.clearTimeout);};
+ },[phase,sequence]);
+ function start(){setSequence([Math.floor(Math.random()*4)]);setStep(0);setLit(-1);setPhase('watch');}
+ function tap(i:number){
+  if(phase!=='play')return;
+  if(sequence[step]!==i){setPhase('lost');return;}
+  if(step+1===sequence.length){setBest(v=>Math.max(v,sequence.length));setPhase('next');}
+  else setStep(s=>s+1);
+ }
+ return <div className="sl-stack"><p>Round: {sequence.length} · Best this visit: {best}</p><p role="status">{phase==='idle'?'Press Start to begin.':phase==='watch'?'Watch the pattern'+(lit>=0?': '+colors[lit]:'…'):phase==='play'?'Your turn — repeat the pattern.':phase==='next'?'Correct! Next round…':'Wrong sequence — restart to try again.'}</p>
+ <div className="react-game-grid" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}} role="group" aria-label="Simon pads">{colors.map((color,i)=><Button key={color} className="react-simon-pad" disabled={phase!=='play'} style={{background:colorValues[i],color:'white',opacity:phase==='watch'&&lit!==i?0.45:1,outline:lit===i?'4px solid currentColor':undefined}} onClick={()=>tap(i)}>{color}</Button>)}</div>
+ <Button variant="outline" onClick={start}>{phase==='idle'?'Start':'Restart Simon'}</Button></div>;
+}
+
+const snakeSpeeds={slow:160,normal:110,fast:75,extreme:50} as const;
+const snakeSizes={small:12,medium:18,large:26} as const;
+const snakeKeys:Record<string,Direction>={...arrows,w:'up',a:'left',s:'down',d:'right'};
+function Snake(){
+ const [speed,setSpeed]=useState<keyof typeof snakeSpeeds>('normal');
+ const [size,setSize]=useState<keyof typeof snakeSizes>('medium');
+ const [walls,setWalls]=useState('solid');
+ const [state,setState]=useState(()=>startSnake());
+ const [started,setStarted]=useState(false),[best,setBest]=useState(0);
+ const pending=useRef<Direction>('right'),boardRef=useRef<HTMLDivElement>(null);
+ const touch=useRef<{x:number;y:number}|null>(null);
+ const running=started&&state.status==='playing';
+ useEffect(()=>{
+  if(!running)return;
+  const timer=window.setInterval(()=>{
+   const requested=pending.current,random=Math.random();
+   setState(current=>tickSnake(current,requested,walls==='wrap',()=>random));
+  },snakeSpeeds[speed]);
+  return()=>window.clearInterval(timer);
+ },[running,speed,walls]);
+ function turn(direction:Direction){if(running)pending.current=snakeDirection(state.direction,direction);}
+ function start(){setBest(v=>Math.max(v,state.score));pending.current='right';setState(startSnake(snakeSizes[size]));setStarted(true);boardRef.current?.focus();}
+ return <div className="sl-stack">
+  <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
+  <div ref={boardRef} tabIndex={0} role="group" aria-label="Snake board" style={{width:'100%',maxWidth:480,touchAction:'none'}}
+   onKeyDown={e=>{const direction=snakeKeys[e.key.toLowerCase()]??snakeKeys[e.key];if(direction&&running){e.preventDefault();turn(direction);}}}
+   onTouchStart={e=>{const point=e.touches[0];if(point)touch.current={x:point.clientX,y:point.clientY};}}
+   onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.max(Math.abs(dx),Math.abs(dy))>=20)turn(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up');}}>
+    <svg viewBox={'0 0 '+state.size+' '+state.size} width="100%" role="img" aria-label={'Snake length '+state.body.length+', board '+state.size+' by '+state.size} style={{display:'block',background:'var(--sl-surface-2, #eee)',border:'1px solid currentColor',borderRadius:8}}>
+     {Array.from({length:state.size-1},(_,i)=><g key={i} stroke="currentColor" strokeOpacity=".09" strokeWidth=".04"><path d={'M '+(i+1)+' 0 V '+state.size}/><path d={'M 0 '+(i+1)+' H '+state.size}/></g>)}
+     {state.food!==null&&<circle cx={state.food%state.size+.5} cy={Math.floor(state.food/state.size)+.5} r=".38" fill="#c43b45"/>}
+     {state.body.map((cell,i)=><rect key={cell} x={cell%state.size+.06} y={Math.floor(cell/state.size)+.06} width=".88" height=".88" rx=".15" fill={i===0?'#229b59':'#237d53'}/>)}
+    </svg>
+  </div>
+  <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':'Collect apples without hitting the snake or solid walls.'}</p>
+  {running?<div className="sl-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}</div>:<>
+   <Segmented label="Speed" value={speed} options={[{id:'slow',label:'Slow'},{id:'normal',label:'Normal'},{id:'fast',label:'Fast'},{id:'extreme',label:'Extreme'}]} onChange={v=>{if(Object.hasOwn(snakeSpeeds,v))setSpeed(v as keyof typeof snakeSpeeds);}}/>
+   <Segmented label="Board size" value={size} options={[{id:'small',label:'Small'},{id:'medium',label:'Medium'},{id:'large',label:'Large'}]} onChange={v=>{if(Object.hasOwn(snakeSizes,v)){setBest(b=>Math.max(b,state.score));const next=v as keyof typeof snakeSizes;setSize(next);setState(startSnake(snakeSizes[next]));setStarted(false);}}}/>
+   <Segmented label="Walls" value={walls} options={[{id:'solid',label:'Solid'},{id:'wrap',label:'Wrap around'}]} onChange={setWalls}/>
+   <Button onClick={start}>{started?'Play again':'Start Snake'}</Button>
+  </>}
+  <p className="sl-help">Focus the board and use arrows or WASD, swipe, or use the on-screen arrows. Settings and best score are for this visit.</p>
+ </div>;
+}
+function WhackAMole(){
+ const [state,setState]=useState<MoleState>({score:0,hole:null,phase:'idle'});
+ const [remaining,setRemaining]=useState(30),[best,setBest]=useState(0);
+ const delay=useRef(400),deadline=useRef(0);
+ const running=state.phase==='visible'||state.phase==='waiting';
+ useEffect(()=>{
+  if(!running)return;
+  const update=()=>setRemaining(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)));
+  const ticker=window.setInterval(update,200);
+  const end=window.setTimeout(()=>{setRemaining(0);setState(finishMole);},Math.max(0,deadline.current-Date.now()));
+  return()=>{window.clearInterval(ticker);window.clearTimeout(end);};
+ },[running]);
+ useEffect(()=>{
+  if(!running)return;
+  const visible=state.phase==='visible';
+  const timer=window.setTimeout(()=>{
+   if(Date.now()>=deadline.current){setRemaining(0);setState(finishMole);return;}
+   if(visible){delay.current=300+Math.random()*500;setState(hideMole);}
+   else{const random=Math.random();setState(current=>showMole(current,()=>random));}
+  },visible?600+Math.random()*500:delay.current);
+  return()=>window.clearTimeout(timer);
+ },[running,state.phase]);
+ function start(){setBest(v=>Math.max(v,state.score));deadline.current=Date.now()+30000;delay.current=400;setRemaining(30);setState(startMole());}
+ function hit(i:number){
+  if(Date.now()>=deadline.current||!running)return;
+  const next=hitMole(state,i);
+  if(next!==state){delay.current=200+Math.random()*400;setState(next);}
+ }
+ return <div className="sl-stack">
+  <p>Score: {state.score} · Time: {remaining}s · Best this visit: {Math.max(best,state.score)}</p>
+  <p role="status">{state.phase==='idle'?'Press Start to begin.':state.phase==='finished'?'Time is up! Final score: '+state.score:'Tap the mole when it appears.'}</p>
+  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(3,minmax(0,1fr))'}} role="group" aria-label="Whack-a-Mole board">
+   {Array.from({length:9},(_,i)=><Button key={i} variant={state.hole===i?'primary':'outline'} className="react-game-cell" disabled={!running} aria-label={'Hole '+(i+1)+(state.hole===i?', mole':', empty')} onClick={()=>hit(i)}>{state.hole===i?'🐹':'·'}</Button>)}
+  </div>
+  {!running&&<Button onClick={start}>{state.phase==='finished'?'Play again':'Start Whack-a-Mole'}</Button>}
+ </div>;
+}
+
+
+function BlockBlast(){
+ const [state,setState]=useState(()=>startBlocks());
+ const [selected,setSelected]=useState<number|null>(null),[best,setBest]=useState(0);
+ const [message,setMessage]=useState('');
+ function place(i:number){
+  if(selected===null){setMessage('Select a piece first.');return;}
+  if(state.over)return;
+  const next=placeBlock(state,selected,Math.floor(i/8),i%8);
+  if(next===state){setMessage('That piece does not fit here.');return;}
+  setState(next);setSelected(null);setMessage('');
+ }
+ function reset(){setBest(v=>Math.max(v,state.score));setState(startBlocks());setSelected(null);setMessage('');}
+ const piece=selected===null?null:state.pieces[selected];
+ return <div className="sl-stack">
+  <p>Score: {state.score} · Best this visit: {Math.max(best,state.score)}</p>
+  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(8,minmax(0,1fr))',maxWidth:480}} role="group" aria-label="Block Blast board">
+   {state.grid.map((cell,i)=><Button key={i} variant="outline" className="react-game-cell" disabled={state.over} style={{padding:0,aspectRatio:'1',minWidth:0,background:cell===null?undefined:blockColors[cell]}} aria-label={'Row '+(Math.floor(i/8)+1)+', column '+(i%8+1)+', '+(cell===null?'empty':'filled')+(piece&&!piece.used&&canPlaceBlock(state.grid,piece.shape,Math.floor(i/8),i%8)?', fits selected piece':'')} onClick={()=>place(i)}>{cell===null?'·':'■'}</Button>)}
+  </div>
+  <div className="sl-row" role="group" aria-label="Available pieces">
+   {state.pieces.map((p,i)=>{
+    const rows=Math.max(...p.shape.map(([r])=>r))+1,cols=Math.max(...p.shape.map(([,c])=>c))+1;
+    return <Button key={i} variant={selected===i?'primary':'outline'} disabled={p.used||state.over} aria-pressed={selected===i} aria-label={'Piece '+(i+1)+', '+p.shape.length+' blocks'+(p.used?', used':'')} onClick={()=>{setSelected(selected===i?null:i);setMessage('');}}>
+     <svg viewBox={'0 0 '+cols+' '+rows} width={cols*16} height={rows*16} aria-hidden="true">{p.shape.map(([r,c])=><rect key={r+':'+c} x={c+.05} y={r+.05} width=".9" height=".9" fill={blockColors[p.color]} stroke="currentColor" strokeWidth=".04"/>)}</svg>
+    </Button>;
+   })}
+  </div>
+  <p role="status">{state.over?'No moves left — game over.':message||'Pick a piece and choose the top-left placement cell. Full rows and columns clear.'}</p>
+  <Button variant="outline" onClick={reset}>Restart Block Blast</Button>
+ </div>;
+}
+
+const catalogue=[
+ ['solitaire','Solitaire'],['blackjack','Blackjack'],['higherlower','Higher or Lower'],['snake','Snake'],['2048','2048'],['tictactoe','Tic-Tac-Toe'],['simon','Simon Says'],['whackamole','Whack-a-Mole'],['minesweeper','Minesweeper'],['breakout','Breakout'],['flappybird','Flappy Bird'],['blockblast','Block Blast'],['wordle','Wordle'],['crossword','Crossword'],['connections','Connections'],['ultimatettt','Ultimate Tic-Tac-Toe'],['wordassoc','Word Solitaire'],['jellybusters','Jelly Busters'],['crossyroad','Crossy Road'],['openkrillion','OpenKrillion']
+] as const;
+const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
+type GameId=keyof typeof migrated;
+function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
+export function Games(){
+ const [selected,setSelected]=useState<GameId|null>(()=>location.pathname.startsWith('/openkrillion')?'openkrillion':null);
+ const Game=selected?migrated[selected]:null;
+ return <section className="study-panel sl-stack" aria-label="Games workspace">
+  <p>Take a short study break. These games are for recreation, not learning evidence. Most game scores stay in this visit. Daily OpenKrillion progress stays in this browser; no scores are published to leaderboards.</p>
+  {Game?<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2><Game/></>:<>
+   <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
+   <p><a href="/openkrillion/">Open daily OpenKrillion directly</a></p>
+  </>}
+ </section>;
+}

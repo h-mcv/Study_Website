@@ -1,0 +1,91 @@
+import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { readStudyDecks } from './backup-decks.ts';
+
+export type DeckReviewSummary={
+ deckId:string;topic:string;subject:string;cards:number;due:number;scheduledLater:number;noSavedDate:number;
+ linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null
+};
+type ReadyReviewSummary={
+ status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
+ historyStatus:'ready'|'missing'|'unavailable'
+};
+export type ReviewSummary=ReadyReviewSummary|{status:'missing'|'unavailable'};
+type QuestionLink={deckId:string;cards:string[]};
+const id=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0;
+const timestamp=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
+function linkedCards(value:unknown,deckId:string,validCards:ReadonlySet<string>):string[]|null{
+ if(!Array.isArray(value)||!value.length||value.length>100)return null;
+ const cards=new Set<string>();
+ for(const ref of value){
+  if(!isRecord(ref)||ref.deckId!==deckId||!id(ref.cardId)||!validCards.has(ref.cardId))return null;
+  cards.add(ref.cardId);
+ }
+ return [...cards].sort();
+}
+
+/** Read-only projection. Does not reschedule, grade, repair, write, or infer mastery. */
+export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):ReviewSummary{
+ if(!timestamp(now))throw RangeError('Invalid review summary date.');
+ const library=readStudyDecks(snapshot);
+ if(library.status!=='ready')return {status:library.status==='missing'?'missing':'unavailable'};
+ const summaries=new Map<string,DeckReviewSummary>(library.decks.map(deck=>[deck.id,{
+  deckId:deck.id,topic:deck.topic,subject:deck.subject,cards:deck.cards.length,due:0,scheduledLater:0,noSavedDate:0,
+  linkedCards:0,dueCards:0,recordedPairs:0,reviewedCards:0,lastReview:null
+ } satisfies DeckReviewSummary] as const));
+ const cards=new Map(library.decks.map(deck=>[deck.id,new Set(deck.cards.map(card=>card.id))]));
+ const linked=new Map<string,Set<string>>(),due=new Map<string,Set<string>>(),reviewed=new Map<string,Set<string>>();
+ const pairs=new Map<string,Set<string>>();
+ const include=(map:Map<string,Set<string>>,key:string,values:readonly string[])=>{
+  const set=map.get(key)??new Set<string>();for(const value of values)set.add(value);map.set(key,set);
+ };
+ const rawDecks=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks:[];
+ const questions:{owner:string|null;row:unknown}[]=[];
+ let ignoredQuestions=0;
+ for(const raw of rawDecks){
+  if(!isRecord(raw)||!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions))continue;
+  if(raw.aiQuiz.questions.length+questions.length>20000)return {status:'unavailable'};
+  for(const row of raw.aiQuiz.questions)questions.push({owner:id(raw.id)?raw.id:null,row});
+ }
+ const counts=new Map<string,number>();
+ for(const {row} of questions)if(isRecord(row)&&id(row.id))counts.set(row.id,(counts.get(row.id)??0)+1);
+ const byQuestion=new Map<string,QuestionLink>();
+ for(const {owner,row} of questions){
+  if(!owner||!isRecord(row)||!id(row.id)||counts.get(row.id)!==1||!id(row.question)){ignoredQuestions++;continue;}
+  const summary=summaries.get(owner),available=cards.get(owner);
+  const refs=available&&linkedCards(row.sourceRefs,owner,available);
+  if(!summary||!refs){ignoredQuestions++;continue;}
+  byQuestion.set(row.id,{deckId:owner,cards:refs});include(linked,owner,refs);
+  if(timestamp(row.dueAt)){
+   if(row.dueAt<=now){summary.due++;include(due,owner,refs);}
+   else summary.scheduledLater++;
+  }else summary.noSavedDate++;
+ }
+ let historyStatus:ReadyReviewSummary['historyStatus']='missing',ignoredHistory=0;
+ const learning=snapshot.flashcardLearning;
+ if(learning!==undefined&&!isRecord(learning))historyStatus='unavailable';
+ else if(isRecord(learning)&&learning.reviewHistory!==undefined){
+  const history=learning.reviewHistory;
+  if(!Array.isArray(history)||history.length>20000)historyStatus='unavailable';
+  else{
+   historyStatus='ready';
+   const historyCounts=new Map<string,number>();
+   for(const row of history)if(isRecord(row)&&id(row.id))historyCounts.set(row.id,(historyCounts.get(row.id)??0)+1);
+   for(const row of history){
+    if(!isRecord(row)||!id(row.id)||historyCounts.get(row.id)!==1||!id(row.questionId)||!id(row.sessionId)||!timestamp(row.at)||row.at>now||typeof row.score!=='number'||!Number.isFinite(row.score)||row.score<0||row.score>1){ignoredHistory++;continue;}
+    const link=byQuestion.get(row.questionId);
+    if(!link){ignoredHistory++;continue;}
+    const summary=summaries.get(link.deckId),available=cards.get(link.deckId);
+    const refs=available&&linkedCards(row.sourceRefs,link.deckId,available);
+    if(!summary||!refs||JSON.stringify(refs)!==JSON.stringify(link.cards)){ignoredHistory++;continue;}
+    include(pairs,link.deckId,[JSON.stringify([row.questionId,row.sessionId])]);
+    include(reviewed,link.deckId,refs);
+    summary.lastReview=summary.lastReview===null?row.at:Math.max(summary.lastReview,row.at);
+   }
+  }
+ }
+ for(const summary of summaries.values()){
+  summary.linkedCards=linked.get(summary.deckId)?.size??0;summary.dueCards=due.get(summary.deckId)?.size??0;
+  summary.recordedPairs=pairs.get(summary.deckId)?.size??0;summary.reviewedCards=reviewed.get(summary.deckId)?.size??0;
+ }
+ return {status:'ready',decks:[...summaries.values()],asOf:now,ignoredQuestions,ignoredHistory,historyStatus};
+}

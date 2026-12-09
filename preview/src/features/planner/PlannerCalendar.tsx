@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { useMemo, useState, type FormEvent } from 'react';
 import { dateKey } from '../../../../study-prep/model.js';
 import { calendarSegments, holidayOn, weeklyTimetable } from './planner-calendar.ts';
@@ -8,10 +9,10 @@ import { type SavePlanner } from './PlannerWorkspace.tsx';
 type EventEditor = { segment?: Segment; date: string; weekly: boolean };
 
 export function SubjectPicker({ data, initial = '', required = false }: { data: PlannerData; initial?: string; required?: boolean }) {
-  return <label>Subject<select name="subject" defaultValue={initial} required={required}>
+  return <label>Subject<NativeSelect name="subject" defaultValue={initial} required={required}>
     <option value="">{required ? 'Choose a subject' : 'No subject'}</option>
     {data.subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}
-  </select></label>;
+  </NativeSelect></label>;
 }
 
 const availableKinds = Object.entries(eventKinds).filter(([key]) => key !== 'holiday' && key !== 'examSitting');
@@ -38,28 +39,28 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
   return (
     <form className="planner-form" onSubmit={submit}>
       <h4>{event ? 'Edit timetable event' : 'Add timetable event'}</h4>
-      <label>Name<input name="title" defaultValue={event?.title} maxLength={160} required /></label>
-      <label>Event type<select value={kind} onChange={e => setKind(e.currentTarget.value)}>
+      <label>Name<NativeInput name="title" defaultValue={event?.title} maxLength={160} required /></label>
+      <label>Event type<NativeSelect value={kind} onChange={e => setKind(e.currentTarget.value)}>
         {availableKinds.map(([type, label]) => <option key={type} value={type}>{label}</option>)}
-      </select></label>
+      </NativeSelect></label>
       <SubjectPicker data={data} initial={event?.subjectId ?? ''} />
-      {kind === 'study' && <label className="planner-check"><input name="supervised" type="checkbox" defaultChecked={event?.supervised} /> Supervised study</label>}
-      <label className="planner-check"><input name="school" type="checkbox" defaultChecked={event?.inSchool} /> In school</label>
-      <label className="planner-check"><input type="checkbox" checked={recurring} onChange={e => setRecurring(e.currentTarget.checked)} /> Repeat weekly</label>
+      {kind === 'study' && <label className="planner-check"><NativeInput name="supervised" type="checkbox" defaultChecked={event?.supervised} /> Supervised study</label>}
+      <label className="planner-check"><NativeInput name="school" type="checkbox" defaultChecked={event?.inSchool} /> In school</label>
+      <label className="planner-check"><NativeInput type="checkbox" checked={recurring} onChange={e => setRecurring(e.currentTarget.checked)} /> Repeat weekly</label>
       {recurring ? (
         <fieldset className="planner-weekdays"><legend>Repeat on</legend>
           {weekdays.map((day, index) => <label className="planner-check" key={day}>
-            <input name="day" type="checkbox" value={index} defaultChecked={slot ? slot.days.includes(index) : index === initialDay} /> {day}
+            <NativeInput name="day" type="checkbox" value={index} defaultChecked={slot ? slot.days.includes(index) : index === initialDay} /> {day}
           </label>)}
         </fieldset>
-      ) : <label>Event date<input name="date" type="date" required defaultValue={event?.date ?? editor.date} /></label>}
+      ) : <label>Event date<NativeInput name="date" type="date" required defaultValue={event?.date ?? editor.date} /></label>}
       <div className="planner-fields">
-        <label>Start time<input name="start" type="time" required defaultValue={slot ? timeLabel(slot.start) : '16:00'} /></label>
-        <label>End time<input name="end" type="time" required defaultValue={slot ? timeLabel(slot.end === 1440 ? 0 : slot.end) : '17:00'} /></label>
+        <label>Start time<NativeInput name="start" type="time" required defaultValue={slot ? timeLabel(slot.start) : '16:00'} /></label>
+        <label>End time<NativeInput name="end" type="time" required defaultValue={slot ? timeLabel(slot.end === 1440 ? 0 : slot.end) : '17:00'} /></label>
       </div>
-      <label>Room or location<input name="room" defaultValue={event?.location} maxLength={160} /></label>
-      <label>Event notes<textarea name="notes" defaultValue={event?.notes} maxLength={3000} rows={2} /></label>
-      <div className="study-actions"><button type="submit">Save event</button><button type="button" onClick={close}>Cancel</button></div>
+      <label>Room or location<NativeInput name="room" defaultValue={event?.location} maxLength={160} /></label>
+      <label>Event notes<NativeTextArea name="notes" defaultValue={event?.notes} maxLength={3000} rows={2} /></label>
+      <div className="study-actions"><NativeButton type="submit">Save event</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div>
     </form>
   );
 }
@@ -69,6 +70,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
   const [day, setDay] = useState('week');
   const [datedWeek, setDatedWeek] = useState(false);
   const [editor, setEditor] = useState<EventEditor | null>(null);
+  const [reminder,setReminder]=useState<{eventId:string;date:string}|null>(null);
   const today = dateKey();
   const days = useMemo(() => {
     if (weekly) return weeklyTimetable(data).map((slots, index) => ({
@@ -85,23 +87,23 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
     <section>
       <h3>{weekly ? 'Weekly timetable' : 'Dated planner'}</h3>
       {weekly ? (
-        <label>Timetable day<select value={day} onChange={event => setDay(event.currentTarget.value)}>
+        <label>Timetable day<NativeSelect value={day} onChange={event => setDay(event.currentTarget.value)}>
           <option value="week">Whole week</option>
           {weekdays.map((name, index) => <option value={index} key={name}>{name}</option>)}
-        </select></label>
+        </NativeSelect></label>
       ) : (
         <div className="study-actions">
-          <button type="button" onClick={() => setDate(addDays(date, datedWeek ? -7 : -1))}>Previous {datedWeek ? 'week' : 'day'}</button>
-          <label>Planner date<input type="date" value={date} onChange={event => {
+          <NativeButton type="button" onClick={() => setDate(addDays(date, datedWeek ? -7 : -1))}>Previous {datedWeek ? 'week' : 'day'}</NativeButton>
+          <label>Planner date<NativeInput type="date" value={date} onChange={event => {
             const next = readDate(event.currentTarget.value);
             if (next) setDate(next);
           }} /></label>
-          <button type="button" onClick={() => setDate(addDays(date, datedWeek ? 7 : 1))}>Next {datedWeek ? 'week' : 'day'}</button>
-          <button type="button" onClick={() => setDate(today)}>Today</button>
-          <button type="button" aria-pressed={datedWeek} onClick={() => setDatedWeek(!datedWeek)}>Show week</button>
+          <NativeButton type="button" onClick={() => setDate(addDays(date, datedWeek ? 7 : 1))}>Next {datedWeek ? 'week' : 'day'}</NativeButton>
+          <NativeButton type="button" onClick={() => setDate(today)}>Today</NativeButton>
+          <NativeButton type="button" aria-pressed={datedWeek} onClick={() => setDatedWeek(!datedWeek)}>Show week</NativeButton>
         </div>
       )}
-      {save && !editor && <button type="button" onClick={() => setEditor({ date, weekly })}>Add event</button>}
+      {save && !editor && <NativeButton type="button" onClick={() => setEditor({ date, weekly })}>Add event</NativeButton>}
       {editor && save && <EventForm editor={editor} data={data} save={save} close={() => setEditor(null)} />}
       <div className="timetable-days">
         {days.map(current => {
@@ -120,13 +122,16 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
                   <strong>{slot.title}</strong>
                   <span>{slot.kind}{slot.location && ' · ' + slot.location}</span>
                   {slot.event.notes && <details><summary>Event notes</summary><p>{slot.event.notes}</p></details>}
+                  {!weekly && slot.sourceDate && current.date===slot.sourceDate && (data.reminders??[]).filter(r=>r.eventId===slot.eventId&&r.date===slot.sourceDate&&!r.dismissed).length>0&&<div className="sl-stack" aria-label={'Reminders for '+slot.title}>{(data.reminders??[]).filter(r=>r.eventId===slot.eventId&&r.date===slot.sourceDate&&!r.dismissed).map(r=><div key={r.id} className="study-actions"><span>{r.important?'Important · ':''}{r.text}</span>{save&&<NativeButton type="button" aria-label={'Dismiss '+r.text} onClick={()=>void save({kind:'dismiss-reminder',id:r.id})}>Dismiss</NativeButton>}</div>)}</div>}
+                  {save && !editor && !weekly && !slot.skipped && slot.sourceDate===current.date && !['sleep','study'].includes(slot.event.type) && (reminder?.eventId===slot.eventId&&reminder.date===slot.sourceDate?<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget);if(await save({kind:'add-reminder',eventId:slot.eventId,date:slot.sourceDate,text:String(fields.get('text')??''),important:fields.has('important')}))setReminder(null);}}><label>Reminder text<NativeInput name="text" maxLength={160} required/></label><label className="planner-check"><NativeInput name="important" type="checkbox"/> Important reminder</label><div className="study-actions"><NativeButton type="submit">Save reminder</NativeButton><NativeButton type="button" onClick={()=>setReminder(null)}>Cancel reminder</NativeButton></div></form>:<NativeButton type="button" aria-label={'Add reminder for '+slot.title} onClick={()=>setReminder({eventId:slot.eventId,date:slot.sourceDate})}>Add reminder</NativeButton>)}
                   {save && !editor && <div className="study-actions">
-                    {!slot.event.examPeriodId && <button type="button" aria-label={'Edit ' + slot.title}
-                      onClick={() => setEditor({ segment: slot, date: slot.sourceDate || date, weekly })}>Edit</button>}
-                    {!weekly && (!slot.event.supervised || slot.skipped) && <button type="button"
+                    {!slot.event.examPeriodId && <NativeButton type="button" aria-label={'Edit ' + slot.title}
+                      onClick={() => setEditor({ segment: slot, date: slot.sourceDate || date, weekly })}>Edit</NativeButton>}
+                    {!slot.event.examPeriodId && <><NativeButton type="button" aria-label={'Delete series '+slot.title} onClick={()=>{if(window.confirm('Delete the entire series for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId});}}>Delete series</NativeButton>{slot.event.slots.length>1&&slot.event.slots.find(s=>s.index===slot.slotIndex)?.id&&<NativeButton type="button" aria-label={'Delete time '+slot.title} onClick={()=>{const slotId=slot.event.slots.find(s=>s.index===slot.slotIndex)?.id;if(slotId&&window.confirm('Delete only this scheduled time for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId,slotId});}}>Delete time</NativeButton>}</>}
+                    {!weekly && (!slot.event.supervised || slot.skipped) && <NativeButton type="button"
                       aria-label={(slot.skipped ? 'Restore ' : 'Skip ') + slot.title} onClick={() => void save({
                         kind: 'skip-event', id: slot.eventId, date: slot.sourceDate, skipped: !slot.skipped
-                      })}>{slot.skipped ? 'Restore occurrence' : 'Skip occurrence'}</button>}
+                      })}>{slot.skipped ? 'Restore occurrence' : 'Skip occurrence'}</NativeButton>}
                   </div>}
                 </li>
               ))}</ul> : <p>{weekly ? 'No regular slots.' : 'No timetable events.'}</p>}

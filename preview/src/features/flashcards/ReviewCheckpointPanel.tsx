@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useRef, useState } from 'react';
 import { type Checkpoint, type Grade, type createReviewCheckpoint } from './review-checkpoint.ts';
 import { type createShortAnswerReview } from './short-answer-review.ts';
@@ -53,7 +54,7 @@ export function ReviewCheckpointPanel({ actions, sessionId }: Props) {
   return (
     <div>
       {(state.status === 'idle' || (state.status === 'failed' && !state.refresh))
-        && <button type="button" onClick={() => void grade()}>Mark saved answer</button>}
+        && <NativeButton type="button" onClick={() => void grade()}>Mark saved answer</NativeButton>}
       {state.status === 'grading' && <p role="status">Marking the saved answer…</p>}
       {state.status === 'graded' && (
         <>
@@ -62,14 +63,14 @@ export function ReviewCheckpointPanel({ actions, sessionId }: Props) {
           {state.grade.missing.length > 0 && (
             <ul>{state.grade.missing.map((item, index) => <li key={index}>{item}</li>)}</ul>
           )}
-          <button type="button" onClick={() => void save(state.checkpoint, state.grade)}>Save review result</button>
+          <NativeButton type="button" onClick={() => void save(state.checkpoint, state.grade)}>Save review result</NativeButton>
         </>
       )}
       {state.status === 'saving' && <p role="status">Saving the review…</p>}
       {state.status === 'saved' && <p role="status">Review saved.</p>}
       {state.status === 'failed' && <p role="status">{state.message}</p>}
       {(state.status === 'saved' || (state.status === 'failed' && state.refresh))
-        && <button type="button" onClick={actions.refresh}>Refresh account copy</button>}
+        && <NativeButton type="button" onClick={actions.refresh}>Refresh account copy</NativeButton>}
     </div>
   );
 }

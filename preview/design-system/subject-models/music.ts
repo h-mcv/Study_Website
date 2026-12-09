@@ -19,7 +19,7 @@ function pitch(value: number): number {
 }
 function choose<T>(items: readonly T[],random: () => number): T {
   if(!isArray(items)||items.length===0)throw new RangeError("Select at least one valid category");
-  return items[Math.floor(random()*items.length)];
+  return items[Math.floor(random()*items.length)]!;
 }
 function unique<T>(items: readonly T[]): T[] {
   return [...new Set(items)];
@@ -37,7 +37,7 @@ export function intervalExercise(seed: number,semitones: readonly number[],direc
   const low=minPitch+Math.floor(random()*(maxPitch-minPitch-distance+1));
   const high=low+distance;
   const notes=direction==="harmonic"?[{pitch:low,startBeat:0,durationBeats:1},{pitch:high,startBeat:0,durationBeats:1}]:[{pitch:direction==="descending"?high:low,startBeat:0,durationBeats:1},{pitch:direction==="descending"?low:high,startBeat:1,durationBeats:1}];
-  return {seed,answer:INTERVALS[distance],semitones:distance,direction,notes:distance===0&&direction==="harmonic"?notes.slice(0,1):notes};
+  return {seed,answer:INTERVALS[distance]!,semitones:distance,direction,notes:distance===0&&direction==="harmonic"?notes.slice(0,1):notes};
 }
 export function chordExercise(seed: number,qualities: readonly ChordQuality[],inversions: readonly number[] = [0],minPitch = 48,maxPitch = 84) {
   pitch(minPitch);pitch(maxPitch);
@@ -50,11 +50,11 @@ export function chordExercise(seed: number,qualities: readonly ChordQuality[],in
     return {quality:q,inversion,offsets};
   }));
   if(!variants.length)throw new RangeError("Selected inversions unavailable for selected chords");
-  if(variants.some(v=>v.offsets[v.offsets.length-1]-v.offsets[0]>maxPitch-minPitch))throw new RangeError("Pitch range too narrow for selected voicings");
+  if(variants.some(v=>v.offsets[v.offsets.length-1]!-v.offsets[0]!>maxPitch-minPitch))throw new RangeError("Pitch range too narrow for selected voicings");
   const random=rng(seed),selected=choose(variants,random);
   const offsets=selected.offsets;
-  const low=minPitch+Math.floor(random()*(maxPitch-minPitch-(offsets[offsets.length-1]-offsets[0])+1));
-  const root=low-offsets[0];
+  const low=minPitch+Math.floor(random()*(maxPitch-minPitch-(offsets[offsets.length-1]!-offsets[0]!)+1));
+  const root=low-offsets[0]!;
   return {seed,answer:selected.quality,inversion:selected.inversion,rootPitchClass:((root%12)+12)%12,notes:offsets.map(s=>({pitch:root+s,startBeat:0,durationBeats:2}))};
 }
 export function cadenceExercise(seed: number,kinds: readonly CadenceKind[],tonic = 60) {
@@ -66,7 +66,7 @@ export function cadenceExercise(seed: number,kinds: readonly CadenceKind[],tonic
   const notes=degrees.flatMap((degree,index)=>{
     const triad=[0,2,4].map(offset=>{
       const step=degree+offset;
-      return {pitch:tonic+SCALE[step%7]+12*Math.floor(step/7),startBeat:index*2,durationBeats:2};
+      return {pitch:tonic+SCALE[step%7]!+12*Math.floor(step/7),startBeat:index*2,durationBeats:2};
     });
     return triad;
   });
@@ -93,7 +93,7 @@ export function dictationExercise(seed: number,bars: number,difficulty: Difficul
         const moves=SCALE.map((_,i)=>i).filter(i=>Math.abs(i-degree)<=maxStep);
         degree=choose(moves,random);
       }
-      notes.push({pitch:tonic+SCALE[degree],startBeat:bar*beatsPerBar+beat,durationBeats});
+      notes.push({pitch:tonic+SCALE[degree]!,startBeat:bar*beatsPerBar+beat,durationBeats});
       beat+=durationBeats;
     }
   }

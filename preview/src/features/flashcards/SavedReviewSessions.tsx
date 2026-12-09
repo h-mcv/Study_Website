@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type createStudySession } from '../../data/study-session.ts';
@@ -14,18 +15,18 @@ type Props = {
 
 function ReadOnlyAnswer({ response }: { response: SavedReviewResponse }) {
   switch (response.kind) {
-    case 'text': return <label>Saved answer <textarea value={response.answer} readOnly /></label>;
+    case 'text': return <label>Saved answer <NativeTextArea value={response.answer} readOnly /></label>;
     case 'timeline': return (
       <ol aria-label="Saved timeline order">{response.items.map((item, index) => <li key={index}>{item}</li>)}</ol>
     );
     case 'labels': return (
       <ol aria-label="Saved diagram labels">{response.values.map((value, index) =>
-        <li key={index}><label>Label {index + 1} <input value={value} readOnly /></label></li>)}</ol>
+        <li key={index}><label>Label {index + 1} <NativeInput value={value} readOnly /></label></li>)}</ol>
     );
     case 'drawing': return (
       <>
         <p>Saved drawing with {response.elements} {response.elements === 1 ? 'element' : 'elements'}.</p>
-        {response.description && <label>Saved explanation <textarea value={response.description} readOnly /></label>}
+        {response.description && <label>Saved explanation <NativeTextArea value={response.description} readOnly /></label>}
         <LegacyBoardPreview board={response.board} />
       </>
     );
@@ -47,7 +48,7 @@ export function SavedReviewCopy({ snapshot, reviewActions, practice = false }: {
   if (selected?.status === 'ready') {
     if (practice && continuePractice) return (
       <>
-        <button type="button" onClick={() => setContinuePractice(false)}>Back to saved position</button>
+        <NativeButton type="button" onClick={() => setContinuePractice(false)}>Back to saved position</NativeButton>
         <h3>{selected.label}</h3>
         <SavedReviewPractice key={selected.id} session={selected} />
       </>
@@ -66,8 +67,8 @@ export function SavedReviewCopy({ snapshot, reviewActions, practice = false }: {
         {markable && feedback == null && selected.pendingAnswer.trim() && reviewActions && (
           <ReviewCheckpointPanel key={selected.id} sessionId={selected.id} actions={reviewActions} />
         )}
-        {practice && <button type="button" onClick={() => setContinuePractice(true)}>Practise saved questions</button>}
-        <button type="button" onClick={() => setSelectedId(null)}>Back to saved sessions</button>
+        {practice && <NativeButton type="button" onClick={() => setContinuePractice(true)}>Practise saved questions</NativeButton>}
+        <NativeButton type="button" onClick={() => setSelectedId(null)}>Back to saved sessions</NativeButton>
       </>
     );
   }
@@ -83,7 +84,7 @@ export function SavedReviewCopy({ snapshot, reviewActions, practice = false }: {
               {typeof answer === 'string' && answer && (
                 <details>
                   <summary>View unlinked answer</summary>
-                  <label>Unlinked answer <textarea value={answer} readOnly /></label>
+                  <label>Unlinked answer <NativeTextArea value={answer} readOnly /></label>
                 </details>
               )}
             </li>
@@ -92,7 +93,7 @@ export function SavedReviewCopy({ snapshot, reviewActions, practice = false }: {
         return (
           <li key={entry.id}>
             {entry.status === 'ready' ? (
-              <button type="button" onClick={() => setSelectedId(entry.id)}>Open {entry.label}</button>
+              <NativeButton type="button" onClick={() => setSelectedId(entry.id)}>Open {entry.label}</NativeButton>
             ) : <>{entry.label} is waiting for its first question.</>}
           </li>
         );
@@ -115,8 +116,8 @@ function ReviewSources({ local, cloud, reviewActions }: {
       {local && cloud && (
         <fieldset>
           <legend>Study copy</legend>
-          <button type="button" aria-pressed={source === 'device'} onClick={() => setChoice('device')}>Device copy</button>
-          <button type="button" aria-pressed={source === 'account'} onClick={() => setChoice('account')}>Account copy</button>
+          <NativeButton type="button" aria-pressed={source === 'device'} onClick={() => setChoice('device')}>Device copy</NativeButton>
+          <NativeButton type="button" aria-pressed={source === 'account'} onClick={() => setChoice('account')}>Account copy</NativeButton>
         </fieldset>
       )}
       <SavedReviewCopy key={source} snapshot={snapshot} reviewActions={source === 'account' ? reviewActions : undefined} />

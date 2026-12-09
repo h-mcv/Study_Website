@@ -12,7 +12,9 @@
     "lint": "oxlint --deny-warnings preview/src preview/design-system vite.config.ts",
     "test:preview": "node tests/browser/preview.mjs",
     "test:drafts": "node tests/browser/draft-reader.mjs",
-    "test:design": "sh contributions/react-ui/check-ui.sh && node tests/browser/design-system.mjs"
+    "test:design": "sh contributions/react-ui/check-ui.sh && node tests/browser/design-system.mjs",
+    "build:staging": "node scripts/build-react-staging.mjs",
+    "build:release-candidate": "node scripts/build-react-release-candidate.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

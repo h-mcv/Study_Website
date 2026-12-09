@@ -18,6 +18,7 @@ export function schoolWindow(data: PlannerData, event: PlannerEvent, date: strin
 }
 
 export function scheduledOn(data: PlannerData, event: PlannerEvent, slot: Slot, date: string) {
+  if (event.examPeriodId && !schoolWindow(data, event, date)) return false;
   return event.date ? event.date === date : slot.days.includes(weekday(date)) && schoolWindow(data, event, date);
 }
 

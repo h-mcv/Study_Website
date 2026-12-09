@@ -7,6 +7,7 @@ export type ReviewQuestion = ReviewSchedule & {
   dimension?: string;
   difficulty?: string;
   sourceRefs?: readonly QuestionSource[];
+  curriculumRefs?: readonly string[];
 };
 type ReviewSession = {
   id: string;
@@ -53,6 +54,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     type: question.type || 'short',
     dimension: questionDimension(question),
     sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
+    ...(Array.isArray(question.curriculumRefs)&&question.curriculumRefs.every(id=>typeof id==='string')?{curriculumRefs:[...new Set(question.curriculumRefs)].slice(0,100)}:{}),
     scopeKind: session.scopeKind || 'all',
     scopeLabel: session.scopeLabel || 'Flashcards',
     missing

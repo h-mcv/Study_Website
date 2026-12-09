@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 export function TimelineOrder({ items, order, change }: {
   items: readonly string[]; order: readonly number[]; change: (order: number[]) => void;
 }) {
@@ -13,9 +14,9 @@ export function TimelineOrder({ items, order, change }: {
         <li key={item}>
           <span>{items[item]}</span>
           <div className="study-actions">
-            <button type="button" disabled={position === 0} onClick={() => move(position, -1)} aria-label={`Move ${items[item]} up`}>↑</button>
-            <button type="button" disabled={position === order.length - 1} onClick={() => move(position, 1)}
-              aria-label={`Move ${items[item]} down`}>↓</button>
+            <NativeButton type="button" disabled={position === 0} onClick={() => move(position, -1)} aria-label={`Move ${items[item]} up`}>↑</NativeButton>
+            <NativeButton type="button" disabled={position === order.length - 1} onClick={() => move(position, 1)}
+              aria-label={`Move ${items[item]} down`}>↓</NativeButton>
           </div>
         </li>
       ))}

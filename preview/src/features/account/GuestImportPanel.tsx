@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { useId, useState, useSyncExternalStore } from 'react';
 import { type createStudyGuestImport } from '../../data/study-guest-import.ts';
 import { type createStudySession, type GuestStudyReview } from '../../data/study-session.ts';
@@ -53,7 +54,7 @@ export function GuestImportPanel({ session, importer }: Props) {
       {state.cloud.status !== 'ready' && state.cloud.status !== 'absent' && (
         <p>Refresh to check account data before importing.</p>
       )}
-      {!review && <button type="button" onClick={session.reviewGuestWork}>Review guest work</button>}
+      {!review && <NativeButton type="button" onClick={session.reviewGuestWork}>Review guest work</NativeButton>}
       {review && (
         <>
           {library?.status === 'ready' && (
@@ -66,7 +67,7 @@ export function GuestImportPanel({ session, importer }: Props) {
           {state.cloud.status === 'absent' && !result && (
             <>
               <p>Copied flashcard decks start private.</p>
-              <button type="button" disabled={saving} onClick={() => void confirm(review)}>Copy guest work to this account</button>
+              <NativeButton type="button" disabled={saving} onClick={() => void confirm(review)}>Copy guest work to this account</NativeButton>
             </>
           )}
           {plan?.status === 'ready' && !result && (
@@ -77,7 +78,7 @@ export function GuestImportPanel({ session, importer }: Props) {
                 {plan.decks.map((entry, index) => entry.status === 'eligible' ? (
                   <li key={entry.id}>
                     <label>
-                      <input type="checkbox" checked={selectedIds.includes(entry.id)} onChange={event => {
+                      <NativeInput type="checkbox" checked={selectedIds.includes(entry.id)} onChange={event => {
                         const ids = event.currentTarget.checked ? [...selectedIds, entry.id]
                           : selectedIds.filter(id => id !== entry.id);
                         setChoices({ review, ids });
@@ -87,19 +88,19 @@ export function GuestImportPanel({ session, importer }: Props) {
                   </li>
                 ) : <li key={index}>{entry.topic} stays on this browser.</li>)}
               </ul>
-              <button type="button" disabled={selectedIds.length === 0} onClick={() => void confirm(review, selectedIds)}>
+              <NativeButton type="button" disabled={selectedIds.length === 0} onClick={() => void confirm(review, selectedIds)}>
                 Copy selected flashcard decks
-              </button>
+              </NativeButton>
             </fieldset>
           )}
-          {!result && <button type="button" disabled={saving} onClick={session.dismissGuestReview}>Cancel review</button>}
+          {!result && <NativeButton type="button" disabled={saving} onClick={session.dismissGuestReview}>Cancel review</NativeButton>}
           {saving && <p role="status">Copying guest work…</p>}
           {result && <p role="status">{importMessage(result)}</p>}
-          {canReviewAgain && <button type="button" onClick={session.dismissGuestReview}>Close review</button>}
+          {canReviewAgain && <NativeButton type="button" onClick={session.dismissGuestReview}>Close review</NativeButton>}
         </>
       )}
       {(state.cloud.status === 'unavailable' || state.cloud.status === 'invalid' || (result && !canReviewAgain)) && (
-        <button type="button" onClick={session.refreshAccount}>Refresh account</button>
+        <NativeButton type="button" onClick={session.refreshAccount}>Refresh account</NativeButton>
       )}
     </section>
   );

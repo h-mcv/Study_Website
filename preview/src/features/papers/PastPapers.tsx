@@ -1,0 +1,102 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
+import { documentUrl, manifestUrl, readPaperCatalogue, schemeCandidates, matchingScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import type { PaperAnswerService } from '../../data/paper-answer-service';
+import { QuestionFinder } from './QuestionFinder';
+import { PaperAnswers } from './PaperAnswers';
+import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
+import { site, variant } from '../../site';
+
+type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
+const PAGE_SIZE=24;
+function PdfPanel({document,title,page}:{document:PaperDocument;title:string;page?:number}){
+ const url=documentUrl(document)+(page?'#page='+page:'');
+ return <section className="sl-stack paper-viewer" aria-label={title}>
+  <h3>{title}</h3><p>{document.subjectName} · {document.year} · {document.label} · {document.language}</p>
+  <a href={url} target="_blank" rel="noopener noreferrer">Open PDF in a new tab</a>
+  <iframe className="paper-pdf" title={title+' PDF'} src={url} referrerPolicy="no-referrer"/>
+  <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
+ </section>;
+}
+export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void}={}){
+ const cycle:ExamCycle=variant==='jc'?'jc':'lc';
+ const [state,setState]=useState<State>({status:'loading'});
+ const [loadVersion,setLoadVersion]=useState(0);
+ const [subject,setSubject]=useState(''),[year,setYear]=useState(''),[level,setLevel]=useState(''),[language,setLanguage]=useState('');
+ const [kind,setKind]=useState('paper'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
+ const recentKey='studylc-react-preview:'+cycle+':paper-recents';
+ const [recents,setRecents]=useState<RecentPaper[]>(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(recentKey)??'[]');return Array.isArray(raw)&&raw.length<=100?raw:[];}catch{return [];}});
+ const [dirty,updateDirty]=useState(false);
+ const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
+ const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
+ const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
+ const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
+ useEffect(()=>{
+  let active=true;const abort=new AbortController();
+  void (async()=>{
+   try{
+    const response=await fetch(manifestUrl,{signal:abort.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Error('Unavailable');
+    const text=await response.text();
+    if(text.length>8_000_000)throw Error('Oversized catalogue');
+    const result=readPaperCatalogue(JSON.parse(text),cycle);
+    if(active)setState({status:'ready',...result});
+   }catch{if(active)setState({status:'error'});}
+  })();
+  return()=>{active=false;abort.abort();};
+ },[cycle,loadVersion]);
+ const docs=useMemo(()=>state.status==='ready'?state.documents:[],[state]);
+ const subjects=[...new Map(docs.map(doc=>[doc.subjectId,doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1]));
+ const years=[...new Set(docs.filter(doc=>!subject||doc.subjectId===subject).map(doc=>doc.year))].sort((a,b)=>b-a);
+ const languages=[...new Set(docs.map(doc=>doc.language))].sort();
+ const q=query.trim().toLowerCase();
+ const results=docs.filter(doc=>(!subject||doc.subjectId===subject)&&(!year||String(doc.year)===year)&&(!level||doc.level===level)&&(!language||doc.language===language)&&(!kind||doc.kind===kind)&&(!q||(doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language).toLowerCase().includes(q)));
+ const candidates=paper?schemeCandidates(paper,docs):[];
+ const match=paper?matchingScheme(paper,docs):null;
+ const clearPage=()=>setPage(0);
+ const visibleRecents=recentPapers(recents,docs);
+ const canLeave=()=>!dirty||window.confirm('Leave this paper? Unexported answers will be lost.');
+ const open=(doc:PaperDocument,pageNumber?:number)=>{
+  if(paper?.id===doc.id){setPdfPage(pageNumber);return;}
+  if(!canLeave())return;
+  setPdfPage(pageNumber);
+  const next=touchRecent(recents,doc,docs,Date.now());
+  setRecents(next);
+  try{localStorage.setItem(recentKey,JSON.stringify(next));}catch{/* In-memory recents still work. */}
+  setPaper(doc);setScheme(null);setDirty(false);
+ };
+ const section=new URLSearchParams(location.search).get('section');
+ return <section className="study-panel sl-stack" aria-label="Past papers">
+  <p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>
+  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
+  {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
+   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'}]} value={workspace} onChange={setWorkspace}/>
+   <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open}/></div>
+   <div hidden={workspace!=='papers'} className="sl-stack">
+   {visibleRecents.length>0&&<section className="sl-card sl-stack" aria-label="Recently opened documents"><h2>Continue where you left off</h2>{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <Button key={doc.id} variant="outline" onClick={()=>open(doc)}>{doc.subjectName} · {doc.year} · {doc.label}</Button>;})}<p className="sl-help">Recent documents are stored separately for this preview and cycle.</p></section>}
+   <div className="planner-fields">
+    <SelectField label="Subject" options={[{id:'',label:'All subjects'},...subjects.map(([id,label])=>({id,label}))]} value={subject} onChange={v=>{setSubject(v);setYear('');clearPage();}}/>
+    <SelectField label="Year" options={[{id:'',label:'All years'},...years.map(y=>({id:String(y),label:String(y)}))]} value={year} onChange={v=>{setYear(v);clearPage();}}/>
+    <SelectField label="Exam level" options={[{id:'',label:'All levels'},{id:'higher',label:'Higher'},{id:'ordinary',label:'Ordinary'},{id:'foundation',label:'Foundation'},{id:'common',label:'Common'}]} value={level} onChange={v=>{setLevel(v);clearPage();}}/>
+    <SelectField label="Language edition" options={[{id:'',label:'All editions'},...languages.map(id=>({id,label:id.replaceAll('-',' ')}))]} value={language} onChange={v=>{setLanguage(v);clearPage();}}/>
+    <SelectField label="Document type" options={[{id:'paper',label:'Exam papers'},{id:'scheme',label:'Marking schemes'},{id:'',label:'All documents'}]} value={kind} onChange={v=>{setKind(v);clearPage();}}/>
+   </div>
+   <TextInput label="Search exam documents" type="search" value={query} onChange={event=>{setQuery(event.target.value);clearPage();}} onClear={()=>{setQuery('');clearPage();}}/>
+   <p role="status">{results.length} matching documents{state.skipped?' · '+state.skipped+' invalid or duplicate records excluded':''}</p>
+   <div className="app-tool-grid">{results.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(doc=><article key={doc.id} className="sl-card sl-stack">
+     <strong>{doc.subjectName} · {doc.year}</strong><p>{doc.label}</p><p className="sl-help">{doc.language.replaceAll('-',' ')} · {(doc.bytes/1048576).toFixed(2)} MB</p>
+     <Button variant="outline" onClick={()=>open(doc)} aria-label={'Preview '+doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language}>Preview PDF</Button>
+     <a href={documentUrl(doc)} target="_blank" rel="noopener noreferrer">Open PDF</a>
+   </article>)}</div>
+   {results.length>PAGE_SIZE&&<div className="sl-row"><Button variant="outline" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Previous page</Button><span>Page {page+1} of {Math.ceil(results.length/PAGE_SIZE)}</span><Button variant="outline" disabled={(page+1)*PAGE_SIZE>=results.length} onClick={()=>setPage(p=>p+1)}>Next page</Button></div>}
+   </div>
+   {paper&&<section className="sl-card sl-stack" aria-label="Selected exam document">
+    <div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>Close document viewer</Button></div>
+    {paper.kind==='paper'&&<>{match&&<Button variant="outline" onClick={()=>setScheme(current=>current?.id===match.id?null:match)}>{scheme?.id===match.id?'Hide matching marking scheme':'Show matching marking scheme'}</Button>}<SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...candidates.map(doc=>({id:doc.id,label:doc.label+' · '+doc.language+' · '+doc.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?'Matches use subject, year, level, language and paper part. A unique labelled match is offered when available. Verify the original paper number and SEC code before marking.':'No same-edition scheme is identified. Browse marking schemes separately or open the original SEC archive.'}</p></>}
+    <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme"/>}</div>
+    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})}/>}
+   </section>}
+  </>}
+  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Automatic box detection and automatic marking remain on the original site.':'Account-synchronised answers, automatic box detection and automatic marking remain on the original site. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+ </section>;
+}

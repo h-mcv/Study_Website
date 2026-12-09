@@ -1,5 +1,6 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from './backup-planner.ts';
+import { invalidatePlans } from '../classes/class-topic-commands.ts';
 import { calendarSegments, scheduledOn, weeklyTimetable } from './planner-calendar.ts';
 import { addDays, eventKinds, readDate, readTime, type EventKind } from './planner-model.ts';
 
@@ -12,13 +13,20 @@ type EventDraft = {
 export type PlannerCommand =
   | { kind: 'save-event'; event: EventDraft }
   | { kind: 'skip-event'; id: string; date: string; skipped: boolean }
+  | { kind: 'delete-event'; id:string; slotId?:string }
+  | { kind: 'delete-task'; id:string }
+  | { kind: 'delete-holiday'; id:string }
   | { kind: 'save-holiday'; id?: string; title: string; start: string; end: string; category: 'holiday' | 'dayoff' }
   | { kind: 'set-term'; start: string; end: string }
   | { kind: 'save-subject'; title: string }
   | { kind: 'save-task'; id?: string; title: string; category: 'homework' | 'project'; subjectId: string;
       due: string; minutes: number; notes: string; online: boolean }
   | { kind: 'complete-task'; id: string; done: boolean }
-  | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string };
+  | { kind: 'add-reminder'; eventId:string; date:string; text:string; important:boolean }
+  | { kind: 'dismiss-reminder'; id:string }
+  | { kind: 'reschedule-task'; id: string; due: string }
+  | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string; periodId?: string; sittingId?: string }
+  | { kind: 'save-exam-period'; id?: string; title: string; start: string; end: string };
 
 type Result = { snapshot: LegacyStudySnapshot } | { error: string };
 type Row = Readonly<Record<string, unknown>>;
@@ -70,8 +78,45 @@ function findEventClash(snapshot: LegacyStudySnapshot, eventId: string, sourceDa
   return null;
 }
 
-export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand): Result {
+function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');}
+
+export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday()): Result {
   switch (command.kind) {
+    case 'delete-event': {
+      if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
+      const events=snapshot.events,old=findUnique(events,command.id);
+      if(!old||old.examPeriodId||!Array.isArray(old.slots)||old.slots.some(s=>!isRecord(s)))return {error:'This event is unavailable or belongs to an exam period.'};
+      const slot=command.slotId?findUnique(old.slots,command.slotId):null;
+      if(command.slotId&&!slot)return {error:'This timetable slot is unavailable.'};
+      const remaining=slot?old.slots.filter(s=>s!==slot):[];
+      const next=remaining.length?upsert(events,old,{...old,slots:remaining}):events.filter(e=>e!==old);
+      // Keep original reminders and historical log references rather than deleting
+      // data that may belong to another occurrence of the series.
+      if(old.type==='study'){
+        const plans=invalidatePlans(snapshot.studyPlans,today);
+        if('error' in plans)return {error:plans.error??'Study plans need review.'};
+        return {snapshot:{...snapshot,events:next,...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+      }
+      return {snapshot:{...snapshot,events:next}};
+    }
+    case 'delete-task': {
+      if(!Array.isArray(snapshot.tasks))return {error:'Saved tasks need recovery.'};
+      const tasks=snapshot.tasks,old=findUnique(tasks,command.id);
+      if(!old||old.type==='test')return {error:'This task is unavailable.'};
+      if(snapshot.examTasks!==undefined&&!Array.isArray(snapshot.examTasks))return {error:'Coursework needs recovery.'};
+      for(const course of rowsOf(snapshot.examTasks)){
+        if(!isRecord(course)||course.milestones!==undefined&&!Array.isArray(course.milestones))return {error:'Coursework needs recovery.'};
+        if(rowsOf(course.milestones).some(m=>!isRecord(m)||m.taskId===command.id))return {error:'Manage linked milestone tasks in Coursework instead.'};
+      }
+      const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
+      return {snapshot:{...snapshot,tasks:tasks.filter(t=>t!==old),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+    }
+    case 'delete-holiday': {
+      if(!Array.isArray(snapshot.holidays))return {error:'Saved dates away need recovery.'};
+      const old=findUnique(snapshot.holidays,command.id);
+      if(!old)return {error:'This date range is unavailable.'};
+      return {snapshot:{...snapshot,holidays:snapshot.holidays.filter(h=>h!==old)}};
+    }
     case 'save-event': {
       const { event } = command;
       const events = rowsOf(snapshot.events);
@@ -150,7 +195,59 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       const tasks = rowsOf(snapshot.tasks);
       const old = findUnique(tasks, command.id);
       if (!old || typeof command.done !== 'boolean') return { error: 'This task is unavailable.' };
-      return { snapshot: { ...snapshot, tasks: upsert(tasks, old, { ...old, done: command.done }) } };
+      const updated={...snapshot,tasks:upsert(tasks,old,{...old,done:command.done})};
+      if(!command.done||old.type==='test'||typeof old.subjectId!=='string'||!old.subjectId||typeof old.title!=='string')return {snapshot:updated};
+      if(snapshot.reminders!==undefined&&!Array.isArray(snapshot.reminders))return {error:'Saved reminders need recovery.'};
+      const reminders=rowsOf(snapshot.reminders);
+      if(reminders.some(r=>isRecord(r)&&r.taskId===old.id))return {snapshot:updated};
+      const data=readPlannerData(snapshot),subjectId=old.subjectId;
+      const classEvents=data.events.filter(e=>e.type==='class'&&e.subjectId===subjectId);
+      if(!classEvents.length||!readDate(today))return {snapshot:updated};
+      // Unlike the legacy fallback, do not invent an occurrence when no actual
+      // visible class can be found within the next 120 days.
+      for(let offset=0;offset<=120;offset++){
+        const date=addDays(today,offset);
+        const occurrence=calendarSegments(data,date).find(s=>s.sourceDate===date&&s.event.type==='class'&&s.event.subjectId===subjectId);
+        if(occurrence)return {snapshot:{...updated,reminders:[...reminders,{id:newId(),eventId:occurrence.eventId,targetDate:date,subjectId,text:'Bring in: '+old.title,importance:false,createdDate:today,taskId:old.id,dismissed:false}]}};
+      }
+      return {snapshot:updated};
+    }
+    case 'add-reminder': {
+      if(!readDate(today)||!readDate(command.date)||!validTitle(command.text)||typeof command.important!=='boolean'||snapshot.reminders!==undefined&&!Array.isArray(snapshot.reminders))return {error:'Enter a valid reminder for a scheduled occurrence.'};
+      const occurrence=calendarSegments(readPlannerData(snapshot),command.date).find(s=>s.sourceDate===command.date&&s.eventId===command.eventId);
+      if(!occurrence||['sleep','study'].includes(occurrence.event.type))return {error:'This event occurrence cannot accept a reminder.'};
+      return {snapshot:{...snapshot,reminders:[...rowsOf(snapshot.reminders),{id:newId(),eventId:command.eventId,targetDate:command.date,subjectId:occurrence.event.subjectId,text:command.text.trim(),importance:command.important,createdDate:today,taskId:null,dismissed:false}]}};
+    }
+    case 'dismiss-reminder': {
+      if(!Array.isArray(snapshot.reminders))return {error:'Saved reminders are unavailable.'};
+      const old=findUnique(snapshot.reminders,command.id);
+      if(!old||old.dismissed===true)return {error:'This reminder is unavailable.'};
+      return {snapshot:{...snapshot,reminders:upsert(snapshot.reminders,old,{...old,dismissed:true})}};
+    }
+    case 'reschedule-task': {
+      const tasks = rowsOf(snapshot.tasks);
+      const old = findUnique(tasks, command.id);
+      if (!old || old.done === true || (old.type !== 'homework' && old.type !== 'project') || !readDate(command.due) || old.due === command.due) return { error: 'Select an unfinished homework or project and a different valid deadline.' };
+      return { snapshot: { ...snapshot, tasks: upsert(tasks, old, { ...old, due: command.due }) } };
+    }
+    case 'save-exam-period': {
+      const exams = rowsOf(snapshot.exams);
+      const old = command.id ? findUnique(exams, command.id) : null;
+      if (!validTitle(command.title) || !validRange(command.start, command.end) || (command.id && !old)) {
+        return { error: 'Enter an exam period name and valid date range.' };
+      }
+      if (old && old.sittings !== undefined && !Array.isArray(old.sittings)) return { error: 'This exam period needs recovery before editing.' };
+      const sittings = rowsOf(old?.sittings);
+      if (sittings.some(sitting => !isRecord(sitting) || !readDate(sitting.date)
+        || String(sitting.date) < command.start || String(sitting.date) > command.end)) {
+        return { error: 'The period must include every existing exam sitting.' };
+      }
+      if (old && (old.start !== command.start || old.end !== command.end)
+        && rowsOf(snapshot.events).some(event => isRecord(event) && event.examPeriodId === old.id)) {
+        return { error: 'This period has linked timetable events. Change its dates in the original planner after reviewing those events.' };
+      }
+      const item = { ...old, id: command.id ?? newId(), name: command.title.trim(), start: command.start, end: command.end, sittings };
+      return { snapshot: { ...snapshot, exams: upsert(exams, old, item) } };
     }
     case 'save-exam': {
       const start = readTime(command.start);
@@ -161,18 +258,29 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
         return { error: 'Select a subject and enter a valid exam date and time.' };
       }
       const exams = rowsOf(snapshot.exams);
+      const period = command.periodId ? findUnique(exams, command.periodId) : null;
+      if ((command.periodId && !period) || (command.sittingId && !period)) return { error: 'This exam period is unavailable.' };
+      if (period && (!readDate(period.start) || !readDate(period.end) || command.date < String(period.start) || command.date > String(period.end))) {
+        return { error: 'Choose a sitting date within the exam period.' };
+      }
+      if (period && period.sittings !== undefined && !Array.isArray(period.sittings)) return { error: 'This exam period needs recovery before editing.' };
+      const oldSittings = rowsOf(period?.sittings);
+      const oldSitting = command.sittingId ? findUnique(oldSittings, command.sittingId) : null;
+      if (command.sittingId && !oldSitting) return { error: 'This exam sitting is unavailable.' };
       const data = readPlannerData(snapshot);
       const clash = calendarSegments(data, command.date).find(row => overlap(row, { start, end }));
       if (clash) return { error: 'This exam overlaps with ' + clash.title + '.' };
-      if (data.exams.some(exam => exam.sittings.some(sitting => sitting.date === command.date
-        && sitting.start !== null && sitting.end !== null && overlap({ start, end }, { start: sitting.start, end: sitting.end })))) {
+      if (data.exams.some(exam => exam.sittings.some(sitting => !(oldSitting && exam.id === command.periodId && sitting.id === command.sittingId)
+        && sitting.date === command.date && sitting.start !== null && sitting.end !== null
+        && overlap({ start, end }, { start: sitting.start, end: sitting.end })))) {
         return { error: 'This time overlaps with another exam.' };
       }
-      return { snapshot: { ...snapshot, exams: [...exams, {
-        id: newId(), name: command.title.trim(), start: command.date, end: command.date,
-        sittings: [{ id: newId(), subjectId: command.subjectId, subjectName: subject.name, date: command.date,
-          time: command.start, end: command.end, notes: command.notes }]
-      }] } };
+      const sitting = { ...oldSitting, id: command.sittingId ?? newId(), subjectId: command.subjectId, subjectName: subject.name,
+        date: command.date, time: command.start, end: command.end, notes: command.notes };
+      const item = period ? { ...period, sittings: upsert(oldSittings, oldSitting, sitting) } : {
+        id: newId(), name: command.title.trim(), start: command.date, end: command.date, sittings: [sitting]
+      };
+      return { snapshot: { ...snapshot, exams: upsert(exams, period, item) } };
     }
   }
 }

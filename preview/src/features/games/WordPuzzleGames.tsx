@@ -1,0 +1,57 @@
+import { useMemo, useRef, useState } from 'react';
+import { Button, TextInput } from '../../ui/controls';
+import { NativeInput } from '../../ui/native-controls';
+import { allWordAnswers,candidateWords,cellKey,connectionGroups,crossCells,generateCrossword,startConnections,startWordGame,submitConnections,submitWord,wordSuggestions,type CrossWord,type LetterResult } from './word-puzzle-model';
+
+const letterColors:Record<LetterResult,string>={correct:'#237d53',present:'#987119',absent:'#616975'};
+export function Wordle(){
+ const [game,setGame]=useState(startWordGame),[guess,setGuess]=useState(''),[error,setError]=useState(''),[bot,setBot]=useState(false);
+ const candidates=useMemo(()=>bot?candidateWords(game.guesses):[],[bot,game.guesses]);
+ const suggestions=useMemo(()=>bot&&game.status==='playing'?wordSuggestions(candidates,allWordAnswers):[],[bot,candidates,game.status]);
+ const keyboard=new Map<string,LetterResult>();
+ const weight={absent:0,present:1,correct:2};
+ game.guesses.forEach(g=>g.result.forEach((v,i)=>{const l=g.word[i]!,old=keyboard.get(l);if(!old||weight[v]>weight[old])keyboard.set(l,v);}));
+ function submit(){try{setGame(submitWord(game,guess));setGuess('');setError('');}catch(e){setError(e instanceof Error?e.message:'Invalid guess.');}}
+ function restart(){setGame(startWordGame());setGuess('');setError('');setBot(false);}
+ return <div className="sl-stack">
+  <p role="status">{game.status==='won'?'Correct! '+game.guesses.length+' guesses.':game.status==='lost'?'The word was '+game.answer+'.':'Guess the five-letter word in six attempts.'}</p>
+  <div className="react-game-grid" style={{gridTemplateColumns:'repeat(5,minmax(0,1fr))',maxWidth:360}} role="group" aria-label="Wordle board">{Array.from({length:30},(_,i)=>{const row=Math.floor(i/5),col=i%5,g=game.guesses[row],result=g?.result[col],letter=g?.word[col]??(row===game.guesses.length?guess[col]:'')??'';return <div className="react-game-tile" key={i} style={{aspectRatio:'1',background:result?letterColors[result]:undefined,color:result?'white':undefined}} aria-label={'Guess '+(row+1)+', letter '+(col+1)+': '+(letter||'empty')+(result?', '+result:'')}>{letter||'·'}</div>;})}</div>
+  <p className="sl-help">Green: correct place · Gold: wrong place · Grey: absent.</p>
+  <form className="sl-stack" onSubmit={e=>{e.preventDefault();submit();}}><TextInput label="Five-letter guess" value={guess} maxLength={5} autoComplete="off" disabled={game.status!=='playing'} onChange={e=>{setGuess(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5));setError('');}} error={error||undefined}/><Button type="submit" disabled={game.status!=='playing'||guess.length!==5}>Submit guess</Button></form>
+  <div className="sl-stack" role="group" aria-label="Wordle keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div key={row} style={{display:'grid',gridTemplateColumns:'repeat('+row.length+',minmax(0,1fr))',gap:4}}>{Array.from(row,l=><Button key={l} variant="outline" size="sm" disabled={game.status!=='playing'||guess.length>=5} style={{minWidth:0,padding:'6px 0',background:keyboard.has(l)?letterColors[keyboard.get(l)!]:undefined,color:keyboard.has(l)?'white':undefined}} aria-label={l+(keyboard.has(l)?', '+keyboard.get(l):'')} onClick={()=>{setGuess(v=>(v+l).slice(0,5));setError('');}}>{l}</Button>)}</div>)}</div>
+  <div className="sl-row"><Button variant="outline" disabled={!guess||game.status!=='playing'} onClick={()=>setGuess(v=>v.slice(0,-1))}>Backspace</Button><Button variant="outline" onClick={()=>setBot(v=>!v)}>{bot?'Hide':'Show'} Wordle Bot</Button><Button variant="outline" onClick={restart}>New word</Button></div>
+  {bot&&<section className="sl-stack" aria-label="Wordle Bot"><h3>Information-based suggestions</h3><p>{candidates.length} possible answers remain.</p>{suggestions.length>0&&<ol>{suggestions.map(v=><li key={v.word}>{v.word} · {v.bits.toFixed(2)} bits</li>)}</ol>}<p className="sl-help">Ranks guesses by expected information gained from the remaining possible answers.</p></section>}
+ </div>;
+}
+const groupColors=['#c39b30','#509357','#467eaf','#8963a6'];
+export function Connections(){
+ const [game,setGame]=useState(startConnections),[selected,setSelected]=useState<string[]>([]),[message,setMessage]=useState('');
+ const groups=connectionGroups(game);
+ function submit(){const next=submitConnections(game,selected);setGame(next);setSelected([]);setMessage(next.solved.length>game.solved.length?'Correct group!':next.mistakes>game.mistakes?'Not a group. Try again.':'Select four words.');}
+ return <div className="sl-stack"><p role="status">{game.status==='won'?'All four groups solved!':game.status==='lost'?'No mistakes remaining. Solutions below.':(4-game.mistakes)+' mistakes remaining · '+game.solved.length+' of 4 groups solved. '+message}</p>
+  {groups.map((g,i)=>(game.solved.includes(i)||game.status==='lost')&&<div key={i} style={{background:groupColors[i],color:'#101418',padding:12,borderRadius:8}}><strong>{g.name}</strong><p style={{margin:0}}>{g.words.join(' · ')}</p></div>)}
+  {game.status==='playing'&&<div className="react-game-grid" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}} role="group" aria-label="Connections words">{game.tiles.map(word=><Button key={word} variant={selected.includes(word)?'primary':'outline'} aria-pressed={selected.includes(word)} size="sm" style={{minWidth:0,padding:5,whiteSpace:'normal',overflowWrap:'anywhere',minHeight:58}} onClick={()=>setSelected(v=>v.includes(word)?v.filter(w=>w!==word):v.length<4?[...v,word]:v)}>{word}</Button>)}</div>}
+  <div className="sl-row"><Button disabled={selected.length!==4||game.status!=='playing'} onClick={submit}>Submit group</Button><Button variant="outline" disabled={!selected.length} onClick={()=>setSelected([])}>Deselect all</Button><Button variant="outline" onClick={()=>{setGame(startConnections());setSelected([]);setMessage('');}}>New puzzle</Button></div>
+ </div>;
+}
+export function Crossword(){
+ const [puzzle,setPuzzle]=useState(generateCrossword),[values,setValues]=useState<Record<string,string>>({}),[active,setActive]=useState<CrossWord|null>(null),[checked,setChecked]=useState(false),[revealed,setRevealed]=useState(false);
+ const refs=useRef(new Map<string,HTMLInputElement>());
+ function restart(){setPuzzle(generateCrossword());setValues({});setActive(null);setChecked(false);setRevealed(false);}
+ if(!puzzle)return <div className="sl-stack"><p>Could not generate a connected puzzle. Try again.</p><Button onClick={restart}>Generate crossword</Button></div>;
+ const filled=[...puzzle.solution.keys()].filter(k=>values[k]).length,correct=[...puzzle.solution].filter(([k,v])=>values[k]===v).length;
+ const activeCells=active?crossCells(active):[];
+ function focusClue(word:CrossWord){setActive(word);refs.current.get(crossCells(word)[0]!)?.focus();}
+ function advance(key:string,direction:number){const word=active&&crossCells(active).includes(key)?active:puzzle!.words.find(w=>crossCells(w).includes(key));if(word){const cells=crossCells(word),next=cells[cells.indexOf(key)+direction];if(next)refs.current.get(next)?.focus();}}
+ return <div className="sl-stack"><p role="status">{revealed?'Solution revealed.':correct===puzzle.solution.size?'Crossword complete!':checked?correct+' of '+puzzle.solution.size+' letters correct.':filled+' of '+puzzle.solution.size+' cells filled.'}</p>
+  <div role="group" aria-label="Crossword board" style={{display:'grid',gridTemplateColumns:'repeat('+puzzle.width+',minmax(0,1fr))',gap:1,width:'100%',maxWidth:660,background:'#25303b',padding:2}}>{Array.from({length:puzzle.width*puzzle.height},(_,i)=>{const row=Math.floor(i/puzzle.width),col=i%puzzle.width,key=cellKey(row,col),number=puzzle.words.find(w=>w.row===row&&w.col===col)?.number;
+   if(!puzzle.solution.has(key))return <div key={key} style={{background:'#25303b',aspectRatio:'1'}}/>;
+   const wrong=checked&&values[key]&&values[key]!==puzzle.solution.get(key);
+   return <div key={key} style={{position:'relative',aspectRatio:'1',minWidth:0,background:wrong?'#ffd9d9':activeCells.includes(key)?'#cde3fb':'#fff',color:'#101418'}}>{number&&<span style={{position:'absolute',top:0,left:1,fontSize:'clamp(7px,1vw,10px)',pointerEvents:'none'}}>{number}</span>}
+    <NativeInput ref={node=>{if(node)refs.current.set(key,node);else refs.current.delete(key);}} aria-label={'Row '+(row+1)+', column '+(col+1)} value={values[key]??''} maxLength={1} readOnly={revealed} autoComplete="off" style={{width:'100%',height:'100%',minWidth:0,padding:'5px 0 0',border:0,borderRadius:0,background:'transparent',color:'inherit',textAlign:'center',fontWeight:600,fontSize:'clamp(10px,2.4vw,20px)'}} onFocus={e=>{e.target.select();if(!active||!activeCells.includes(key))setActive(puzzle.words.find(w=>crossCells(w).includes(key))??null);}} onChange={e=>{const value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);setValues(v=>({...v,[key]:value}));setChecked(false);if(value)advance(key,1);}} onKeyDown={e=>{if(e.key==='Backspace'&&!values[key]){e.preventDefault();advance(key,-1);}const offset:Record<string,[number,number]>={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};const d=offset[e.key];if(d){e.preventDefault();refs.current.get(cellKey(row+d[0],col+d[1]))?.focus();}}}/>
+   </div>;
+  })}</div>
+  <div className="sl-row"><Button onClick={()=>setChecked(true)}>Check crossword</Button><Button variant="outline" onClick={()=>{setValues(Object.fromEntries(puzzle.solution));setRevealed(true);}}>Reveal solution</Button><Button variant="outline" onClick={restart}>New crossword</Button></div>
+  {(['across','down'] as const).map(dir=><section className="sl-stack" key={dir}><h3>{dir==='across'?'Across':'Down'}</h3>{puzzle.words.filter(w=>w.dir===dir).map(w=><Button key={w.number} variant={active===w?'primary':'ghost'} style={{justifyContent:'start',whiteSpace:'normal',textAlign:'left'}} onClick={()=>focusClue(w)}>{w.number}. {w.clue} ({w.word.length})</Button>)}</section>)}
+ </div>;
+}

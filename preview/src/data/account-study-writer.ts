@@ -1,5 +1,7 @@
 import { type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { type createStudySession } from './study-session.ts';
+import { readLegacyStudyStorage } from './legacy-storage.ts';
+import { type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 import { writeStudySnapshot, type StudyStateWriteClient } from './study-state-write.ts';
 
@@ -13,12 +15,31 @@ type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refr
 
 /** Coordinate planner and flashcard commands over one verified account revision. */
 export function createAccountStudyWriter(
-  client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>
+  client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>,
+  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'>
 ) {
   const submitted = new WeakSet();
   let dispatching = false;
   return {
     refresh: () => !dispatching && session.refreshAccount(),
+    async initialize(): Promise<AccountWrite> {
+      const account = session.getSnapshot();
+      if (account.status !== 'account' || account.cloud.status !== 'absent') return { status: 'unavailable' };
+      if (dispatching || submitted.has(account.cloud)) return { status: 'reload' };
+      if (readLegacyStudyStorage(storage, account.accountId).status !== 'absent') {
+        return { status: 'rejected', message: 'Review existing device work before starting an empty account.' };
+      }
+      const snapshot: LegacyStudySnapshot = { settings: {}, subjects: [], events: [], tasks: [], holidays: [], exams: [], reminders: [], flashcardDecks: [] };
+      const isCurrent = () => session.getSnapshot() === account;
+      submitted.add(account.cloud);
+      dispatching = true;
+      try {
+        const result = await writeStudySnapshot(client, account.accountId, snapshot, null, isCurrent);
+        if (result.status !== 'saved') return result;
+        return session.acceptConfirmedWrite(account, snapshot, result.revision)
+          ? { ...result, snapshot } : { status: 'superseded' };
+      } finally { dispatching = false; }
+    },
     async commit(expected: string | null, change: StudyMutation): Promise<AccountWrite> {
       const account = session.getSnapshot();
       if (account.status !== 'account' || account.cloud.status !== 'ready' || account.cloud.ownerId !== account.accountId) {
@@ -27,9 +48,10 @@ export function createAccountStudyWriter(
       const { cloud, accountId } = account;
       if (expected !== cloud.revision) return { status: 'conflict' };
       if (submitted.has(cloud)) return { status: 'reload' };
-      if (!hasCompatibleLocalBaseline(storage, cloud)) {
-        return { status: 'rejected', message: 'Local study data needs review before saving to this account.' };
-      }
+      const compatible=baseline?await baseline.verify(cloud):hasCompatibleLocalBaseline(storage,cloud);
+      if(session.getSnapshot()!==account)return {status:'superseded'};
+      if(dispatching||submitted.has(cloud))return {status:'reload'};
+      if(!compatible)return {status:'rejected',message:'Local study data needs review before saving to this account.'};
       let next: ReturnType<StudyMutation>;
       try {
         next = change(cloud.snapshot);

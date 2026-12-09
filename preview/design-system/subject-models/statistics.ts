@@ -8,7 +8,7 @@ function quantileSorted(sorted: readonly number[],p: number): number | null {
  if(!Number.isFinite(p)||p<0||p>1)throw new RangeError("Quantile must be 0–1");
  if(!sorted.length)return null;
  const h=(sorted.length-1)*p,lo=Math.floor(h),hi=Math.ceil(h);
- return finite((1-(h-lo))*sorted[lo]+(h-lo)*sorted[hi],"quantile");
+ return finite((1-(h-lo))*sorted[lo]!+(h-lo)*sorted[hi]!,"quantile");
 }
 export function describe(values: readonly (number | null)[]) {
  const data=numeric(values);
@@ -16,12 +16,12 @@ export function describe(values: readonly (number | null)[]) {
  if(count===0)return {count,missing,mean:null,minimum:null,maximum:null,q1:null,median:null,q3:null,populationVariance:null,sampleVariance:null,populationSD:null,sampleSD:null};
  let mean=0,m2=0;
  for(let i=0;i<count;i++){
-  const delta=data[i]-mean;mean+=delta/(i+1);m2+=delta*(data[i]-mean);
+  const delta=data[i]!-mean;mean+=delta/(i+1);m2+=delta*(data[i]!-mean);
  }
  finite(mean,"mean");finite(m2,"variance numerator");
  const sorted=data.slice().sort((a,b)=>a-b);
  const populationVariance=Math.max(0,m2/count),sampleVariance=count>1?Math.max(0,m2/(count-1)):null;
- return {count,missing,mean,minimum:sorted[0],maximum:sorted[count-1],q1:quantileSorted(sorted,.25),median:quantileSorted(sorted,.5),q3:quantileSorted(sorted,.75),populationVariance,sampleVariance,populationSD:Math.sqrt(populationVariance),sampleSD:sampleVariance===null?null:Math.sqrt(sampleVariance)};
+ return {count,missing,mean,minimum:sorted[0]!,maximum:sorted[count-1]!,q1:quantileSorted(sorted,.25),median:quantileSorted(sorted,.5),q3:quantileSorted(sorted,.75),populationVariance,sampleVariance,populationSD:Math.sqrt(populationVariance),sampleSD:sampleVariance===null?null:Math.sqrt(sampleVariance)};
 }
 export function boxPlot(values: readonly (number | null)[]) {
  const data=numeric(values);
@@ -50,8 +50,8 @@ export function histogram(values: readonly (number | null)[],binCount: number,do
   if(x<lower){underflow++;continue;}
   if(x>upper){overflow++;continue;}
   let lo=0,hi=binCount-1;
-  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(x<bins[mid].upper)hi=mid;else lo=mid+1;}
-  bins[lo].count++;
+  while(lo<hi){const mid=Math.floor((lo+hi)/2);if(x<bins[mid]!.upper)hi=mid;else lo=mid+1;}
+  bins[lo]!.count++;
  }
  return {bins,underflow,overflow,missing:values.length-data.length,domain:[lower,upper]};
 }

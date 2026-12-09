@@ -1,0 +1,11 @@
+import {createRoot} from 'react-dom/client';
+import {createElement} from 'react';
+import {site,variant} from './site';
+import {referenceModels} from './features/reference/reference-model.js';
+import {ReferencePage} from './features/reference/ReferencePage.js';
+import './ui/tokens.css';
+import './features/reference/reference.css';
+const mount=document.getElementById('app');
+const route=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
+const model=referenceModels(variant).find(page=>page.path===route);
+if(mount)createRoot(mount).render(model?createElement(ReferencePage,{model,brand:site.brand}):createElement('p',null,'This reference is not available on this site.'));

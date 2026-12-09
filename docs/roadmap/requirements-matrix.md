@@ -107,13 +107,13 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-07.17 | [Spaced repetition and Smart Test](master-spec.md#L1385) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-07.17.01–07 cover legacy scheduling, guarded saves, saved session inspection and staged persistent tests. Full generation, AI marking and player parity remain open |
 | ARCH-07.18 | [Study planner and timetable](master-spec.md#L1421) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-07.18.01–05 verify local and staging edits, dated and weekly views, the overview and personal exam calendar. Remaining planner parity and release are due |
 | ARCH-07.19 | [Sparky AI assistant](master-spec.md#L1447) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-07.20 | [Exam papers and marking schemes](master-spec.md#L1482) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-07.21 | [Course specifications](master-spec.md#L1506) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-07.22 | [Insights and analytics](master-spec.md#L1524) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.20 | [Exam papers and marking schemes](master-spec.md#L1482) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Native React paper catalogue, search/filter, PDF viewer and explicit marking scheme selection verified in workflow 48093397818. Answers, annotations, question finder, mock builder, recent papers and exact legacy parity remain open. Preview-only recents and legacy-format answer import/edit/export added, CI pending. Full PDF overlay and hosted persistence remain open. |
+| ARCH-07.21 | [Course specifications](master-spec.md#L1506) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | React Classes includes the original 41-document catalogue with source links and subject mapping; workflow 48096704148. Cached analysis, import/AI, outcome mastery and flashcard integration remain open. |
+| ARCH-07.22 | [Insights and analytics](master-spec.md#L1524) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Typed legacy result and study-time projections, shared charts and filtered Insights preview verified in workflow 48094539160. Complete historical metrics and course coverage remain open. |
 | ARCH-07.23 | [Community features](master-spec.md#L1544) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | ARCH-07.23.01 verifies hosted Community compatibility and read-only recovery. Card restoration and live feature migration remain open |
-| ARCH-07.24 | [Wordbanks and other educational features](master-spec.md#L1561) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
-| ARCH-07.25 | [Public calculators and study tools](master-spec.md#L1576) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Four calculator previews verified in ARCH-07.25.01–03. Remaining tools and public parity are due |
-| ARCH-07.26 | [Authentication, settings and onboarding](master-spec.md#L1591) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
+| ARCH-07.24 | [Wordbanks and other educational features](master-spec.md#L1561) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Read-only vocabulary, verbs, synonyms and note records, staging class-topic commands, LC formula book and CAO shortlist implemented; workflows 48096704148 and 48096992436. Manual vocabulary, verb and synonym editing via staging writer and local recall added; CI pending. Hosted verification, deletion, learned tenses, note editing, imports and AI remain open. |
+| ARCH-07.25 | [Public calculators and study tools](master-spec.md#L1576) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | 17 native preview tool routes, shared navigation and catalogue verified through workflow 48097331213. Remaining original tools and production URL/SEO parity are due. |
+| ARCH-07.26 | [Authentication, settings and onboarding](master-spec.md#L1591) | 02–03 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Direct React workspace routes use the existing guarded staging account and restore its selected view after explicit opening; workflow 48097331213. Production login, OAuth callbacks, settings, onboarding and installed PWA parity remain open. |
 | ARCH-07.27 | [Remaining functionality](master-spec.md#L1611) | 02–03 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-08.28 | [Preserve the existing mobile application](master-spec.md#L1628) | 04 | All | IN_PROGRESS | PARTIALLY_VERIFIED | Guest deck review tracked in ARCH-08.28.01. Installed-device, signed-in, audio and sync coverage pending |
 | ARCH-08.29 | [Service worker and offline behaviour](master-spec.md#L1648) | 04 | All | NOT_STARTED | NOT_STARTED | — |
@@ -136,14 +136,14 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-17.62 | [Design for future development](master-spec.md#L1938) | 01–04 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-17.63 | [Avoid overengineering](master-spec.md#L1946) | 01–04 | All | NOT_STARTED | NOT_STARTED | — |
 | ARCH-19.65 | [Keep this project focused](master-spec.md#L1966) | 00–04 | All | NOT_STARTED | NOT_STARTED | — |
-| UI-A.03 | [Establish shared design tokens](master-spec.md#L1992) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Scoped tokens and overrides in StudyLC UI. Visual approval and wider application integration remain open |
+| UI-A.03 | [Establish shared design tokens](master-spec.md#L1992) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Shared token inheritance, responsive shell and 226 native-compatible shared control instances across 26 screens. Static regression checks feature TSX for raw controls; workflows 48093397818 and 48096704148 passed. Full visual approval, higher-level component coverage and all legacy screens remain open. |
 | UI-B.04 | [General component architecture](master-spec.md#L2115) | 05–07 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Shared controls adopted by React calculators. The remaining families are exercised through the gated catalogue |
 | UI-01 | [Buttons and action controls](master-spec.md#L2136) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-02 | [Text inputs and text areas](master-spec.md#L2154) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-03 | [Search fields and searchable selectors](master-spec.md#L2170) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-04 | [Dropdown menus and select controls](master-spec.md#L2183) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Searchable grouped multi-select with selected chips and caps; browser interaction checks added, CI pending. Floating positioned menus remain open |
+| UI-05 | [Segmented controls and tabs](master-spec.md#L2198) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Compact segments, vertical and RTL-aware tabs; browser keyboard checks added, CI pending |
+| UI-06 | [Sliders and range controls](master-spec.md#L2211) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Paired bounded range inputs with shared range indicator; keyboard checks added, CI pending. Single-track dual-thumb and nonlinear scales remain open |
 | UI-07 | [Checkboxes, radio buttons and switches](master-spec.md#L2225) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-08 | [Date and time pickers](master-spec.md#L2236) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-09 | [Colour pickers and visual customisation controls](master-spec.md#L2250) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
@@ -156,8 +156,8 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | UI-16 | [Navigation and breadcrumbs](master-spec.md#L2343) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-17 | [Notifications, banners and status messages](master-spec.md#L2356) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-18 | [Loading states, empty states and error states](master-spec.md#L2370) | 05 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
-| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
+| UI-19 | [Line and area charts](master-spec.md#L2386) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Added optional target/reference lines and accessible exact-observation inspection preserving missing values. Time/categorical axes and zoom remain open; Source commit 18d69ef passed workflow 47870274270 |
+| UI-20 | [Bar and column charts](master-spec.md#L2401) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Added grouped and horizontal variants plus interactive legend with fixed domain and percentage denominator; Source commit 18d69ef passed workflow 47870274270. Sorting and remaining variants open |
 | UI-21 | [Pie and doughnut charts](master-spec.md#L2413) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-22 | [Scatter plots and bubble charts](master-spec.md#L2425) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
 | UI-23 | [Heatmaps and activity calendars](master-spec.md#L2438) | 06 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Gated demo under UI-D.06 |
@@ -206,23 +206,23 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-J.35 | [Intelligent result predictor](master-spec.md#L3562) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-J.36 | [CAO points calculation improvements](master-spec.md#L3634) | 09–10, 12 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-L.40 | [Personalised official examination timetable](master-spec.md#L3651) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-L.41 | [Examination countdown](master-spec.md#L3689) | 10 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Personal-date React preview and read-only planner countdown, Dublin calendar days and optional milestones. Node/browser checks added, CI pending. Official timetable service and public parity remain open |
 | EDU-E.14 | [Examination questions by topic](master-spec.md#L3705) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-E.15 | [Custom examination paper builder](master-spec.md#L3794) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Original sample practice set UI using the existing selector; verified question metadata and official/custom-paper assembly remain open; CI pending |
+| EDU-E.16 | [Timed examination simulations](master-spec.md#L3822) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | In-memory sample timed session with pause, expiry preservation, explicit submission, flagging and answer export; durable autosave and account integration remain open; CI pending |
+| EDU-E.17 | [Examination time allocation calculator](master-spec.md#L3847) | 10–11 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React manual allocator with reading/review reserves, weighted marks and one optional group; official structure service remains open; CI pending |
 | EDU-F.18 | [AI examination answer correction](master-spec.md#L3866) | 11, 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.19 | [Essay planning and feedback](master-spec.md#L3954) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-F.20 | [Command-word trainer](master-spec.md#L3975) | 11, 14 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-G.21 | [Personalised syllabus tracker](master-spec.md#L3997) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-G.21 | [Personalised syllabus tracker](master-spec.md#L3997) | 09, 12 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | Read-only saved flashcard question schedules and deduplicated recorded evidence projection; no inferred mastery. Verified source 7c46de8 / workflow 48047755453. Official curriculum mapping and mastery aggregation remain open |
 | EDU-G.22 | [Diagnostic knowledge tests](master-spec.md#L4059) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-G.23 | [Examination readiness assessment](master-spec.md#L4089) | 09, 12 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-H.24 | [Today’s recommended study](master-spec.md#L4112) | 10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.24 | [Today’s recommended study](master-spec.md#L4112) | 10, 12 | Web, Private where user records are involved | IN_PROGRESS | PARTIALLY_VERIFIED | Read-only daily recommendation from actual tasks, estimates, deadlines, free windows, optional exam revision and same-source saved due-question allowances. Verified workflow 48048441880. Mastery, guided sessions and rescheduling remain open. |
 | EDU-H.25 | [Guided study sessions](master-spec.md#L4147) | 10, 12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.26 | [Intelligent study planner improvements](master-spec.md#L4164) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-H.27 | [Study catch-up planner](master-spec.md#L4183) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-H.28 | [Printable study timetable generator](master-spec.md#L4204) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-H.29 | [Focus timer and distraction-reduced study mode](master-spec.md#L4220) | 10, 12 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-H.28 | [Printable study timetable generator](master-spec.md#L4204) | 10, 12 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | Public-route preview and planner view using existing dated availability, weekly targets, priorities, fixed activities, breaks, target coverage and print. Verified source b4840c4 / workflow 47936066101. Structured subject/activity controls, print isolation and account-write guard verified in ccae05e. Consent-based account transfer and full parity open |
+| EDU-H.29 | [Focus timer and distraction-reduced study mode](master-spec.md#L4220) | 10, 12 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Workspace-local focus/break timer with existing timer model, pause/resume and task/subject association. Clock-driven browser tests added, CI pending. Public route and durable history/sound remain open |
 | EDU-I.30 | [Automatic examination mistake tracker](master-spec.md#L4240) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-I.31 | [Study effectiveness insights](master-spec.md#L4299) | 11–12 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-K.37 | [CAO course eligibility checker](master-spec.md#L4321) | 14 | LC web | NOT_STARTED | NOT_STARTED | — |
@@ -232,26 +232,26 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-M.43 | [Coursework planning assistance](master-spec.md#L4409) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-M.44 | [Coursework development log](master-spec.md#L4428) | 14 | Web, Private where user records are involved | NOT_STARTED | NOT_STARTED | — |
 | EDU-M.45 | [Coursework deadline calendar](master-spec.md#L4441) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-M.46 | [Bibliography and referencing generator](master-spec.md#L4450) | 14 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-M.46 | [Bibliography and referencing generator](master-spec.md#L4450) | 14 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React manual Harvard-style reference, six source types, local editable bibliography and export. CI pending. Institutional variants and coursework attachment integration remain open |
 | EDU-N.47 | [AI oral examination simulator](master-spec.md#L4474) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.48 | [Sraith Pictiúr practice](master-spec.md#L4522) | 13 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.49 | [Interactive listening comprehension trainer](master-spec.md#L4540) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-N.50 | [Listening vocabulary diagnostics](master-spec.md#L4565) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-N.51 | [Verb conjugation engine](master-spec.md#L4575) | 13 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | Irish and Spanish React previews reuse the legacy engine with supported-form checks and local accent-sensitive recall. CI pending. Broader linguistic data and account integration remain open |
 | EDU-N.52 | [Translation and grammar integration](master-spec.md#L4597) | 13 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.53 | [Shared calculation infrastructure](master-spec.md#L4612) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.57 | [Matrix calculator](master-spec.md#L4688) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-O.54 | [Interactive graph plotter](master-spec.md#L4632) | 15 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | React multi-function graph preview with per-function domains, zoom/pan, coordinate inspection and existing parser/plotter. Source commit 18d69ef passed workflow 47870274270. Numerical extrema/intersections and account integration remain open |
+| EDU-O.55 | [Differentiation calculator](master-spec.md#L4652) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, power-rule working and tangent evaluation; Node/browser checks added, CI pending. Advanced rules, graph and Maths Helper integration remain open |
+| EDU-O.56 | [Integration calculator](master-spec.md#L4674) | 15 | Web | IN_PROGRESS | IMPLEMENTED_UNVERIFIED | React polynomial preview, antiderivatives and signed definite integrals; Node/browser checks added, CI pending. Graph area, other methods and practice integration remain open |
+| EDU-O.57 | [Matrix calculator](master-spec.md#L4688) | 15 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | Existing matrix preview now includes scalar multiplication and approximate linear systems, reusing pivoting/multiplication with residual/conditioning guards. Source commit 18d69ef passed workflow 47870274270. Exact arithmetic and wider integration remain open |
+| EDU-O.58 | [Probability distribution calculator](master-spec.md#L4703) | 15 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | React binomial, Poisson and normal preview with inclusive binomial intervals, continuous probabilities and standardised density/mass charts. Source commit 18d69ef passed workflow 47870274270. Wider distribution parity remains open |
 | EDU-O.59 | [Chemical equation balancer](master-spec.md#L4717) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-O.60 | [Existing calculator improvements](master-spec.md#L4732) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.61 | [Shared simulation and diagram infrastructure](master-spec.md#L4757) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-P.62 | [Physics circuit simulator](master-spec.md#L4779) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-P.63 | [Ray diagram simulator](master-spec.md#L4805) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-P.64 | [Physics virtual laboratory](master-spec.md#L4821) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-P.65 | [Economics graph generator and simulator](master-spec.md#L4846) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |
+| EDU-P.62 | [Physics circuit simulator](master-spec.md#L4779) | 15 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | React circuit simulator reuses shared two-resistor model; ideal meter readings, switch, source resistance, reset and prediction practice. Mixed topologies, lamps and evidence integration remain open; Verified source ccae05e / workflow 47943285874 |
+| EDU-P.63 | [Ray diagram simulator](master-spec.md#L4805) | 15 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | React thin-lens simulator with converging/diverging lens, shared principal-ray geometry, signed image metrics, infinity case and prediction mode. Wider diagram assessment and evidence integration remain open; Verified source ccae05e / workflow 47943285874 |
+| EDU-P.64 | [Physics virtual laboratory](master-spec.md#L4821) | 15 | Web | IN_PROGRESS | PARTIALLY_VERIFIED | Shared Hooke and pendulum experiments, simulated readings with units and resolution, chart, fit, CSV export and interpretation; Verified source 99a2dbc4 / workflow 47943754108. Remaining experiments and curriculum/evidence linkage open |
+| EDU-P.65 | [Economics graph generator and simulator](master-spec.md#L4846) | 15 | LC web | IN_PROGRESS | PARTIALLY_VERIFIED | Shared linear-market graph on both preview routes and design family 42, supply/demand shifts, slope variation, tax/subsidy wedge, welfare and elasticity comparison. Verified source ccae05e / workflow 47943285874. Price controls, wider models, drawing assessment and learning integration open |
 | EDU-P.66 | [Biology diagram trainer](master-spec.md#L4880) | 15 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.67 | [Applied Mathematics simulator](master-spec.md#L4904) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |
 | EDU-P.68 | [Accounting worksheet generator](master-spec.md#L4928) | 15 | LC web | NOT_STARTED | NOT_STARTED | — |

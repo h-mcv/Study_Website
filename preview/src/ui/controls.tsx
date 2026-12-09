@@ -68,21 +68,96 @@ export function SelectField({ label, description, error, id, options, value, onC
     </select>
   </Field>;
 }
-export function Segmented({ label, options, value, onChange, full = false }: { label: string; options: readonly Choice[]; value: string; onChange: (id: string)=>void; full?: boolean }) {
-  return <div className="sl-segments" data-full={full} role="group" aria-label={label}>
+
+/** A bounded inline multi-selector. It does not own persistence or option loading. */
+export function MultiSelectField({label, options, value, onChange, description, disabled=false, maxSelected}: {
+  label:string; options:readonly Choice[]; value:readonly string[]; onChange:(ids:string[])=>void;
+  description?:string; disabled?:boolean; maxSelected?:number;
+}) {
+  const [query,setQuery]=useState('');
+  const id=useId();
+  const limit=maxSelected===undefined?options.length:Math.max(0,Math.floor(maxSelected));
+  const selected=new Set(value);
+  const term=query.trim().toLocaleLowerCase();
+  const visible=options.filter(option=>[option.label,option.description,option.group].some(text=>text?.toLocaleLowerCase().includes(term)));
+  const groups=[...new Set(visible.map(option=>option.group??''))];
+  const invalid=!Number.isFinite(limit)||new Set(options.map(option=>option.id)).size!==options.length||selected.size!==value.length;
+  if(invalid)return <p className="sl-error" role="status">Invalid multi-select configuration.</p>;
+  const toggle=(option:Choice)=>{
+    if(disabled||option.disabled)return;
+    if(selected.has(option.id))onChange(value.filter(key=>key!==option.id));
+    else if(selected.size<limit)onChange([...value,option.id]);
+  };
+  return <fieldset className="sl-fieldset sl-stack" disabled={disabled}>
+    <legend>{label}</legend>
+    {description&&<p className="sl-help">{description}</p>}
+    <div className="sl-selected-summary" aria-label="Selected options">
+      {value.length===0?<span className="sl-help">None selected</span>:value.map(key=>{
+        const option=options.find(item=>item.id===key);
+        return <span className="sl-selection-chip" key={key}>{option?.label??'Unavailable option'}
+          {option&&!option.disabled&&<IconButton label={'Remove '+option.label} variant="ghost" size="sm" onClick={()=>toggle(option)}>×</IconButton>}
+        </span>;
+      })}
+    </div>
+    <TextInput id={id} label={'Filter '+label.toLocaleLowerCase()} type="search" value={query} onChange={event=>setQuery(event.target.value)} onClear={()=>setQuery('')}/>
+    <div className="sl-help" role="status">{selected.size} selected{maxSelected!==undefined?' · maximum '+limit:''} · {visible.length} displayed options</div>
+    <div className="sl-selection-list">
+      {groups.map(group=><div key={group} className="sl-stack">
+        {group&&<span className="sl-help sl-selection-group">{group}</span>}
+        {visible.filter(option=>(option.group??'')===group).map(option=><Checkbox key={option.id} label={option.label}
+          {...(option.description?{description:option.description}:{})} checked={selected.has(option.id)}
+          disabled={disabled||Boolean(option.disabled)||(!selected.has(option.id)&&selected.size>=limit)}
+          onChange={()=>toggle(option)}/>)}
+      </div>)}
+      {!visible.length&&<p className="sl-help">No matching options.</p>}
+    </div>
+  </fieldset>;
+}
+
+export type NumberRange={lower:number;upper:number};
+export function RangeSlider({label,min,max,step=1,value,onChange,unit='',disabled=false}: {
+ label:string;min:number;max:number;step?:number;value:NumberRange;onChange:(value:NumberRange)=>void;unit?:string;disabled?:boolean;
+}) {
+ const id=useId();
+ if(![min,max,step,value.lower,value.upper].every(Number.isFinite)||min>=max||step<=0||value.lower<min||value.upper>max||value.lower>value.upper)
+   return <p className="sl-error" role="status">Invalid range configuration.</p>;
+ const change=(end:'lower'|'upper',next:number)=>{
+   if(disabled||!Number.isFinite(next))return;
+   const bounded=Math.min(max,Math.max(min,next));
+   onChange(end==='lower'?{...value,lower:Math.min(bounded,value.upper)}:{...value,upper:Math.max(bounded,value.lower)});
+ };
+ return <fieldset className="sl-fieldset sl-stack" disabled={disabled}>
+   <legend>{label}</legend>
+   <div className="sl-row"><span className="sl-help">Selected range</span><span className="sl-grow"/><output className="sl-num" htmlFor={id+'-lower '+id+'-upper'}>{value.lower}–{value.upper}{unit?' '+unit:''}</output></div>
+   <div className="sl-range-summary" aria-hidden="true"><span style={{left:(value.lower-min)/(max-min)*100+'%',width:(value.upper-value.lower)/(max-min)*100+'%'}}/></div>
+   <div className="sl-field"><label htmlFor={id+'-lower'} className="sl-label">Minimum {label.toLocaleLowerCase()}</label>
+     <input id={id+'-lower'} className="sl-range" type="range" min={min} max={max} step={step} value={value.lower}
+       aria-valuetext={String(value.lower)+(unit?' '+unit:'')} onChange={event=>change('lower',event.target.valueAsNumber)}/></div>
+   <div className="sl-field"><label htmlFor={id+'-upper'} className="sl-label">Maximum {label.toLocaleLowerCase()}</label>
+     <input id={id+'-upper'} className="sl-range" type="range" min={min} max={max} step={step} value={value.upper}
+       aria-valuetext={String(value.upper)+(unit?' '+unit:'')} onChange={event=>change('upper',event.target.valueAsNumber)}/></div>
+   <div className="sl-row sl-help"><span>{min} {unit}</span><span className="sl-grow"/><span>{max} {unit}</span></div>
+ </fieldset>;
+}
+
+export function Segmented({ label, options, value, onChange, full = false, size = 'md' }: { label: string; options: readonly Choice[]; value: string; onChange: (id: string)=>void; full?: boolean; size?: 'sm'|'md' }) {
+  return <div className="sl-segments" data-size={size} data-full={full} role="group" aria-label={label}>
     {options.map(option=><button type="button" key={option.id} disabled={option.disabled} aria-pressed={option.id===value} onClick={()=>onChange(option.id)}>{option.icon} {option.label}</button>)}
   </div>;
 }
-export function Tabs({ label, options, value, onChange, children }: { label: string; options: readonly Choice[]; value: string; onChange: (id: string)=>void; children: ReactNode }) {
+export function Tabs({ label, options, value, onChange, children, orientation='horizontal' }: { label: string; options: readonly Choice[]; value: string; onChange: (id: string)=>void; children: ReactNode; orientation?:'horizontal'|'vertical' }) {
   const id=useId(); const refs=useRef(new Map<string,HTMLButtonElement>());
   const selectedIndex=options.findIndex(option=>option.id===value && !option.disabled);
   const focusIndex=selectedIndex<0?options.findIndex(option=>!option.disabled):selectedIndex;
   return <div className="sl-stack">
-    <div className="sl-segments" role="tablist" aria-label={label} onKeyDown={event=>{
+    <div className="sl-segments" role="tablist" aria-label={label} aria-orientation={orientation} data-orientation={orientation} onKeyDown={event=>{
       const enabled=options.filter(option=>!option.disabled);
       const current=enabled.findIndex(option=>refs.current.get(option.id)===document.activeElement);
       if(!enabled.length||current<0)return;
-      const next=event.key==='Home'?0:event.key==='End'?enabled.length-1:event.key==='ArrowRight'?(current+1)%enabled.length:event.key==='ArrowLeft'?(current+enabled.length-1)%enabled.length:-1;
+      const rtl=getComputedStyle(event.currentTarget).direction==='rtl';
+      const forward=orientation==='vertical'?'ArrowDown':rtl?'ArrowLeft':'ArrowRight';
+      const backward=orientation==='vertical'?'ArrowUp':rtl?'ArrowRight':'ArrowLeft';
+      const next=event.key==='Home'?0:event.key==='End'?enabled.length-1:event.key===forward?(current+1)%enabled.length:event.key===backward?(current+enabled.length-1)%enabled.length:-1;
       const option = enabled[next];
       if (!option) return;
       event.preventDefault();
@@ -92,13 +167,14 @@ export function Tabs({ label, options, value, onChange, children }: { label: str
     {selectedIndex>=0 && <div role="tabpanel" id={id+'-panel'} aria-labelledby={id+'-tab-'+selectedIndex} tabIndex={0}>{children}</div>}
   </div>;
 }
-export function Slider({ label, min, max, step = 1, value, onChange, unit = '', disabled, description }: { label: string; min: number; max: number; step?: number; value: number; onChange: (value: number)=>void; unit?: string; disabled?: boolean; description?: string }) {
+export function Slider({ label, min, max, step = 1, value, onChange, unit = '', disabled, description, formatValue }: { label: string; min: number; max: number; step?: number; value: number; onChange: (value: number)=>void; unit?: string; disabled?: boolean; description?: string; formatValue?: (value: number) => string }) {
   const id=useId();
   if (![min,max,step,value].every(Number.isFinite)||min>=max||step<=0||value<min||value>max) return <p className="sl-error">Invalid slider configuration.</p>;
+  const format=(number:number)=>formatValue?formatValue(number):String(number)+(unit?' '+unit:'');
   return <Field label={label} id={id} description={description}>
-    <output htmlFor={id} className="sl-num">{value}{unit && ' '+unit}</output>
-    <input id={id} type="range" className="sl-range" min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={String(value)+(unit?' '+unit:'')} aria-describedby={description?id+'-description':undefined} onChange={event=>onChange(event.target.valueAsNumber)}/>
-    <div className="sl-row sl-help"><span>{min} {unit}</span><span className="sl-grow"/><span>{max} {unit}</span></div>
+    <output htmlFor={id} className="sl-num">{format(value)}</output>
+    <input id={id} type="range" className="sl-range" min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={format(value)} aria-describedby={description?id+'-description':undefined} onChange={event=>onChange(event.target.valueAsNumber)}/>
+    <div className="sl-row sl-help"><span>{format(min)}</span><span className="sl-grow"/><span>{format(max)}</span></div>
   </Field>;
 }
 export function Checkbox({ label, description, checked, onChange, indeterminate = false, disabled }: { label: string; description?: string; checked: boolean; onChange: (value: boolean)=>void; indeterminate?: boolean; disabled?: boolean }) {

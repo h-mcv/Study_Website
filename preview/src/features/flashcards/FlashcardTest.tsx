@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { useState } from 'react';
 import { startTimeline, type StudyCard } from './backup-decks.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
@@ -38,7 +39,7 @@ function CardQuestion({ card, onNext, last }: { card: StudyCard; onNext: (score:
             <fieldset>
               <legend>{answer.ordered ? 'Enter the items in order' : 'Enter the items in any order'}</legend>
               {answer.items.map((_, index) => <label key={index}>Item {index + 1}
-                <input name="item" type="text" maxLength={500} autoComplete="off" />
+                <NativeInput name="item" type="text" maxLength={500} autoComplete="off" />
               </label>)}
             </fieldset>
           ) : answer.kind === 'timeline' ? (
@@ -52,13 +53,13 @@ function CardQuestion({ card, onNext, last }: { card: StudyCard; onNext: (score:
             <fieldset>
               <legend>Write what you remember</legend>
               {answer.sections.map((section, index) => (
-                <label key={index}>{section.heading || 'Other points'}<textarea name="response" rows={3} maxLength={3000} /></label>
+                <label key={index}>{section.heading || 'Other points'}<NativeTextArea name="response" rows={3} maxLength={3000} /></label>
               ))}
             </fieldset>
           ) : (
-            <label>Your answer<textarea name="response" rows={3} maxLength={3000} /></label>
+            <label>Your answer<NativeTextArea name="response" rows={3} maxLength={3000} /></label>
           )}
-          <button type="submit">{deterministic ? 'Check answer' : 'Reveal model answer'}</button>
+          <NativeButton type="submit">{deterministic ? 'Check answer' : 'Reveal model answer'}</NativeButton>
         </form>
       ) : (
         <>
@@ -69,12 +70,12 @@ function CardQuestion({ card, onNext, last }: { card: StudyCard; onNext: (score:
             {score !== null && <p>{Math.round(score * 100)}% correct</p>}
           </div>
           {score !== null ? (
-            <button type="button" onClick={() => onNext(score)}>{last ? 'See results' : 'Next question'}</button>
+            <NativeButton type="button" onClick={() => onNext(score)}>{last ? 'See results' : 'Next question'}</NativeButton>
           ) : (
             <div className="study-actions" aria-label="Grade your answer">
-              <button type="button" onClick={() => onNext(1)}>Got it</button>
-              <button type="button" onClick={() => onNext(0.5)}>Partly</button>
-              <button type="button" onClick={() => onNext(0)}>Missed it</button>
+              <NativeButton type="button" onClick={() => onNext(1)}>Got it</NativeButton>
+              <NativeButton type="button" onClick={() => onNext(0.5)}>Partly</NativeButton>
+              <NativeButton type="button" onClick={() => onNext(0)}>Missed it</NativeButton>
             </div>
           )}
         </>
@@ -112,7 +113,7 @@ export function FlashcardTest({ cards }: { cards: StudyCard[] }) {
       <p>{average}% overall · {queue.length - missed.length} of {queue.length} cards learned this round</p>
       <ul>{queue.map((item, index) => <li key={item.id}>{item.front} · {Math.round((scores[index] ?? 0) * 100)}%</li>)}</ul>
       {missed.length > 0 && (
-        <button type="button" onClick={() => { setQueue(missed); setScores([]); }}>Retry missed cards</button>
+        <NativeButton type="button" onClick={() => { setQueue(missed); setScores([]); }}>Retry missed cards</NativeButton>
       )}
     </div>
   );

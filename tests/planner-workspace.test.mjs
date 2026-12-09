@@ -148,3 +148,72 @@ test('deadline cushion excludes calendar events and exam sittings and counts out
   assert.deepEqual(freeIntervals(data, '2027-01-04'), [[420, 480], [540, 600], [660, 780], [840, 1380]]);
   assert.deepEqual([...taskCushions(data, '2027-01-04')], [['a', 75], ['b', 675]]);
 });
+
+test('exam period edits preserve unknown fields and sitting IDs, reject invalid ranges and overlapping sittings',()=>{
+ const snapshot={settings:{},subjects:[{id:'m',name:'Maths'}],exams:[{id:'p',name:'Mocks',start:'2027-01-04',end:'2027-01-08',extra:{keep:true},sittings:[{id:'s',subjectId:'m',subjectName:'Maths',date:'2027-01-05',time:'09:00',end:'10:00',notes:'Keep',future:true}]}]};
+ const edit={kind:'save-exam-period',id:'p',title:'Winter mocks',start:'2027-01-04',end:'2027-01-09'};
+ const renamed=applyPlannerCommand(snapshot,edit).snapshot;
+ assert.equal(renamed.exams[0].name,'Winter mocks');
+ assert.deepEqual(renamed.exams[0].extra,{keep:true});
+ assert.deepEqual(renamed.exams[0].sittings,snapshot.exams[0].sittings);
+ assert.match(applyPlannerCommand(snapshot,{...edit,start:'2027-01-06'}).error,/include every/);
+ assert.match(applyPlannerCommand({...snapshot,events:[{id:'link',examPeriodId:'p'}]},edit).error,/linked timetable/);
+ const sitting={kind:'save-exam',title:'Winter mocks',periodId:'p',sittingId:'s',subjectId:'m',date:'2027-01-05',start:'09:00',end:'10:00',notes:'Updated'};
+ const changed=applyPlannerCommand(renamed,sitting).snapshot;
+ assert.equal(changed.exams[0].sittings[0].id,'s');
+ assert.equal(changed.exams[0].sittings[0].future,true);
+ assert.equal(changed.exams[0].sittings[0].notes,'Updated');
+ assert.equal(snapshot.exams[0].sittings[0].notes,'Keep');
+ assert.match(applyPlannerCommand(changed,{...sitting,sittingId:undefined}).error,/another exam/);
+ assert.match(applyPlannerCommand(changed,{...sitting,date:'2027-01-10'}).error,/within the exam period/);
+ assert.match(applyPlannerCommand(changed,{...sitting,sittingId:'missing'}).error,/unavailable/);
+ const added=applyPlannerCommand(changed,{...sitting,sittingId:undefined,date:'2027-01-06'}).snapshot;
+ assert.equal(added.exams.length,1);assert.equal(added.exams[0].sittings.length,2);
+ const period=applyPlannerCommand(snapshot,{kind:'save-exam-period',title:'Summer',start:'2027-06-01',end:'2027-06-10'}).snapshot;
+ assert.equal(period.exams.length,2);assert.deepEqual(period.exams[1].sittings,[]);
+});
+
+test('unverified exam-period commands never invoke the account writer',async()=>{
+ const state={status:'account',accountId:'owner',cloud:{status:'ready',ownerId:'owner',revision:'r1',snapshot:{settings:{}}}};
+ let writes=0;
+ const repository=createAccountPlannerRepository({getSnapshot:()=>state,subscribe:()=>()=>{}},{commit:async()=>{writes++;throw Error('Unexpected account write');},refresh:()=>false});
+ assert.equal((await repository.commit('r1',{kind:'save-exam-period',title:'Mocks',start:'2027-01-04',end:'2027-01-08'})).status,'rejected');
+ assert.equal((await repository.commit('r1',{kind:'save-exam',periodId:'p',title:'Mocks',subjectId:'m',date:'2027-01-05',start:'09:00',end:'10:00',notes:''})).status,'rejected');
+ assert.equal(writes,0);
+});
+
+test('task completion creates one real class reminder, manual reminders are occurrence-scoped and dismissal preserves records',()=>{
+ const today='2027-01-04';
+ const base={settings:{},subjects:[{id:'m',name:'Maths'}],events:[scheduleEvent('c','Maths class','09:00','10:00',{type:'class',subjectId:'m',skipDates:[today]}),scheduleEvent('sleep','Sleep','23:00','07:00',{type:'sleep'})],tasks:[{id:'t',type:'homework',title:'Algebra',subjectId:'m',done:false}],reminders:[{id:'keep',text:'Keep',future:true}]};
+ const complete=applyPlannerCommand(base,{kind:'complete-task',id:'t',done:true},today).snapshot;
+ assert.equal(complete.tasks[0].done,true);
+ const r=complete.reminders[1];assert.equal(r.text,'Bring in: Algebra');assert.equal(r.eventId,'c');assert.equal(r.targetDate,'2027-01-05');assert.equal(r.taskId,'t');
+ assert.deepEqual(complete.reminders[0],base.reminders[0]);assert.equal(base.tasks[0].done,false);
+ const reopen=applyPlannerCommand(complete,{kind:'complete-task',id:'t',done:false},today).snapshot;
+ assert.equal(applyPlannerCommand(reopen,{kind:'complete-task',id:'t',done:true},today).snapshot.reminders.length,2);
+ const manual=applyPlannerCommand(complete,{kind:'add-reminder',eventId:'c',date:'2027-01-05',text:'Bring calculator',important:true},today).snapshot;
+ const item=manual.reminders[2];assert.equal(item.importance,true);assert.equal(item.taskId,null);
+ assert.equal(readPlannerData(manual).reminders.find(x=>x.id===item.id).important,true);
+ const dismissed=applyPlannerCommand(manual,{kind:'dismiss-reminder',id:item.id},today).snapshot;
+ assert.equal(dismissed.reminders[2].dismissed,true);assert.equal(dismissed.reminders[2].text,'Bring calculator');
+ assert.ok('error' in applyPlannerCommand(base,{kind:'add-reminder',eventId:'c',date:today,text:'Invalid',important:false},today));
+ assert.ok('error' in applyPlannerCommand(base,{kind:'add-reminder',eventId:'sleep',date:today,text:'Invalid',important:false},today));
+ assert.ok('error' in applyPlannerCommand({...base,reminders:{}},{kind:'complete-task',id:'t',done:true},today));
+ assert.ok('error' in applyPlannerCommand({...manual,reminders:[item,item]},{kind:'dismiss-reminder',id:item.id},today));
+});
+
+test('scoped planner deletions preserve other records, protect linked tasks and retain logged study',()=>{
+ const today='2027-01-04',event=scheduleEvent('study','Study','10:00','11:00',{slots:[{id:'one',start:'10:00',end:'11:00',days:[0]},{id:'two',start:'12:00',end:'13:00',days:[1]}]});
+ const state={settings:{},events:[event,{id:'linked',examPeriodId:'exam',type:'study',slots:[]}],tasks:[{id:'a',title:'Homework'},{id:'b',type:'project',title:'Milestone'}],examTasks:[{id:'course',milestones:[{taskId:'b'}]}],holidays:[{id:'holiday',name:'Away'},{id:'keep',name:'Other'}],studyPlans:{[today]:{blocks:[{items:[{logged:true},{logged:false}]}]}},reminders:[{id:'r',eventId:'study'}]};
+ const slot=applyPlannerCommand(state,{kind:'delete-event',id:'study',slotId:'one'},today).snapshot;
+ assert.deepEqual(slot.events[0].slots,[event.slots[1]]);assert.deepEqual(slot.studyPlans[today].blocks[0].items,[{logged:true}]);assert.deepEqual(slot.reminders,state.reminders);
+ const series=applyPlannerCommand(slot,{kind:'delete-event',id:'study'},today).snapshot;
+ assert.deepEqual(series.events,[state.events[1]]);
+ assert.ok('error' in applyPlannerCommand(state,{kind:'delete-event',id:'linked'},today));
+ assert.ok('error' in applyPlannerCommand(state,{kind:'delete-event',id:'study',slotId:'missing'},today));
+ assert.ok('error' in applyPlannerCommand(state,{kind:'delete-task',id:'b'},today));
+ const task=applyPlannerCommand(state,{kind:'delete-task',id:'a'},today).snapshot;
+ assert.deepEqual(task.tasks,[state.tasks[1]]);assert.deepEqual(task.examTasks,state.examTasks);
+ assert.deepEqual(applyPlannerCommand(state,{kind:'delete-holiday',id:'holiday'},today).snapshot.holidays,[state.holidays[1]]);
+ assert.equal(state.events[0].slots.length,2);
+});

@@ -1,8 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { referenceModels } from './preview/src/features/reference/reference-model.js';
+import { previewMobileAssets } from './scripts/preview-mobile-assets.ts';
 import sites from './config/site-variants.json' with { type: 'json' };
-import { isPreviewTool, previewTools } from './preview/src/tools.ts';
+import { isWorkspaceRoute, workspaceRoutes } from './preview/src/workspace-routes.ts';
+import { isPreviewTool, previewTools, previewToolPath, toolAvailable, type PreviewTool } from './preview/src/tools.ts';
 
 const fromRoot = (location: string) => fileURLToPath(new URL(location, import.meta.url));
 
@@ -12,6 +15,12 @@ export default defineConfig(({ command }) => {
     throw new Error('Set SITE_VARIANT to exactly one of: lc, jc, hub.');
   }
   const site = sites[variant as keyof typeof sites];
+  const productionCandidate=process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1';
+  const productionKey=process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY||'';
+  if(productionCandidate){
+    if(command!=='build'||variant==='hub'||process.env.STUDY_DESIGN_PREVIEW==='1'||process.env.VITE_STUDY_STAGING_PUBLIC_KEY||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(productionKey))
+      throw new Error('Production candidate requires an explicit LC or JC build, a publishable production key, and no staging or design configuration.');
+  }else if(productionKey)throw new Error('Production key requires STUDY_REACT_PRODUCTION_CANDIDATE=1.');
   const designPreview = variant !== 'hub' && (command === 'serve' || process.env.STUDY_DESIGN_PREVIEW === '1');
 
   return {
@@ -23,15 +32,21 @@ export default defineConfig(({ command }) => {
       transformIndexHtml(html, context) {
         const mobile = context.path.startsWith('/mobile/') || context.filename.endsWith('/mobile/index.html');
         const slug = /\/tools\/([^/]+)\.html$/.exec(context.filename)?.[1];
+        const workspaceSlug=/\/([^/]+)\.html$/.exec(context.filename)?.[1];
         const tool = isPreviewTool(slug) ? previewTools[slug]
-          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : '';
-        const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
+          : isPreviewTool(workspaceSlug)?previewTools[workspaceSlug]
+          : isWorkspaceRoute(workspaceSlug)?workspaceRoutes[workspaceSlug].label
+          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : context.filename.endsWith('/openkrillion/index.html')?'OpenKrillion':'';
+        const reference=referenceModels(variant).find(page=>context.filename.endsWith(page.path+'index.html'));
+        const title = reference?reference.title+' | '+site.brand+' Preview':tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react()],
+    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand,productionCandidate)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
-      __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview)
+      __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
+      __STUDY_PRODUCTION_CANDIDATE__: JSON.stringify(productionCandidate),
+      __STUDY_PRODUCTION_PUBLIC_KEY__: JSON.stringify(productionCandidate?productionKey:'')
     },
     build: {
       outDir: fromRoot('./dist-preview/'),
@@ -39,8 +54,10 @@ export default defineConfig(({ command }) => {
       rolldownOptions: {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
-          : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
-            ...Object.keys(previewTools).map(tool => fromRoot(`./preview/tools/${tool}.html`)),
+          : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'), fromRoot('./preview/openkrillion/index.html'),
+            ...referenceModels(variant).map(page=>fromRoot('./preview'+page.path+'index.html')),
+            ...Object.keys(previewTools).filter(tool=>toolAvailable(tool as PreviewTool,variant)).map(tool => fromRoot(`./preview${previewToolPath(tool as PreviewTool)}.html`)),
+            ...Object.keys(workspaceRoutes).filter(route=>!('lcOnly' in workspaceRoutes[route as keyof typeof workspaceRoutes])||variant==='lc').map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]
       }
     }

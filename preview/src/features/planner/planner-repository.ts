@@ -1,15 +1,16 @@
 import { asLegacyStudySnapshot, isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
+import { readReviewSummary, type ReviewSummary } from '../flashcards/review-summary.ts';
 import { readPlannerData } from './backup-planner.ts';
 import { applyPlannerCommand, type PlannerCommand } from './planner-commands.ts';
 import { type PlannerData } from './planner-model.ts';
 
 export type PlannerRead =
-  | { status: 'ready'; data: PlannerData; revision: string | null }
+  | { status: 'ready'; data: PlannerData; revision: string | null; review?: ReviewSummary }
   | { status: 'unavailable' | 'invalid' };
 export type PlannerWrite =
-  | { status: 'saved'; data: PlannerData; revision: string; source?: object }
+  | { status: 'saved'; data: PlannerData; revision: string; source?: object; review?: ReviewSummary }
   | { status: 'unavailable' | 'invalid' | 'conflict' | 'read-only' | 'unconfirmed' }
   | { status: 'rejected'; message: string };
 
@@ -40,10 +41,15 @@ function storedPlanner(value: unknown): StoredPlanner | null {
   return { revision: value.revision, snapshot };
 }
 
+function reviewForPlanner(snapshot:LegacyStudySnapshot):ReviewSummary {
+  try { return readReviewSummary(snapshot,Date.now()); }
+  catch { return {status:'unavailable'}; }
+}
+
 export function createSnapshotPlannerRepository(snapshot: LegacyStudySnapshot): PlannerRepository {
   return {
     writable: false,
-    async load() { return { status: 'ready', data: readPlannerData(snapshot), revision: null }; },
+    async load() { return { status: 'ready', data: readPlannerData(snapshot), revision: null, review: reviewForPlanner(snapshot) }; },
     async commit() { return { status: 'read-only' }; }
   };
 }
@@ -61,10 +67,12 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
         return { status: 'unavailable' };
       }
       const data = readPlannerData(state.cloud.snapshot);
-      return state === session.getSnapshot() ? { status: 'ready', data, revision: state.cloud.revision } : { status: 'unavailable' };
+      const review = reviewForPlanner(state.cloud.snapshot);
+      return state === session.getSnapshot() ? { status: 'ready', data, review, revision: state.cloud.revision } : { status: 'unavailable' };
     },
     async commit(expected, command) {
       if (!writer) return { status: 'read-only' };
+      if (command.kind === 'save-exam-period' || (command.kind === 'save-exam' && (command.periodId || command.sittingId))) return { status: 'rejected', message: 'Exam-period editing is local-only until account compatibility is verified.' };
       const state = session.getSnapshot();
       if (state.status !== 'account' || state.cloud.status !== 'ready') return { status: 'unavailable' };
       const result = await writer.commit(expected, snapshot => {
@@ -78,7 +86,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
           || confirmed.cloud.snapshot !== result.snapshot || confirmed.cloud.revision !== result.revision) {
           return { status: 'unavailable' };
         }
-        return { status: 'saved', revision: result.revision, data: readPlannerData(result.snapshot), source: confirmed };
+        return { status: 'saved', revision: result.revision, data: readPlannerData(result.snapshot), review: reviewForPlanner(result.snapshot), source: confirmed };
       }
       if (result.status === 'rejected') return result;
       return { status: result.status === 'reload' ? 'unconfirmed' : result.status === 'superseded' ? 'unavailable' : result.status };

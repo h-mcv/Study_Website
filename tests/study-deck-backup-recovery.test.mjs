@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDeckBackupRecovery } from '../preview/src/data/study-deck-backup-recovery.ts';
+import { createAccountStudyWriter } from '../preview/src/data/account-study-writer.ts';
 import { createStudyRecovery } from '../preview/src/data/study-recovery.ts';
 
 const accountId = 'account-a';
@@ -10,7 +11,7 @@ const deck = { id: 'legacy', subjectId: 'maths', topic: 'Recovered arithmetic',
   cards: [{ id: 'card-legacy', front: 'Two plus two', back: 'Four', custom: true }] };
 const archived = { settings: {}, flashcardDecks: [deck] };
 
-function fixture() {
+function fixture(useWriter=false) {
   const snapshot = {
     settings: { theme: 'dark', communityPublishedIds: ['reserved'] },
     subjects: [{ id: 'maths' }], flashcardDecks: [{ id: 'current', subjectId: 'maths', topic: 'Keep', cards: [] }],
@@ -20,22 +21,27 @@ function fixture() {
   let state = initial;
   const local = new Map([[backupKey, JSON.stringify(archived)]]);
   const storage = { getItem: key => local.get(key) ?? null };
-  const session = { getSnapshot: () => state };
+  const session = { getSnapshot: () => state, refreshAccount:()=>true, acceptConfirmedWrite(baseline,data,revision) {
+    if(state!==baseline)return false;
+    state={...state,cloud:{...state.cloud,snapshot:data,revision}};
+    return true;
+  } };
   const device = createStudyRecovery(session, storage);
   const source = { kind: 'device', backup: device.reviewSavedBackup().backup };
   const historyBackup = {};
   const history = { export: handle => handle === historyBackup && state === initial ? JSON.stringify(archived) : null };
   const requests = [];
   let result = { data: '2025-01-03T00:00:00.123401Z', error: null };
-  const command = createDeckBackupRecovery({
+  const client = {
     async rpc(name, input) {
       assert.equal(name, 'save_study_state');
       requests.push(input);
       return result;
     }
-  }, session, storage, device, history);
+  };
+  const command = createDeckBackupRecovery(client, session, storage, device, history, useWriter?createAccountStudyWriter(client,session,storage):undefined);
   return {
-    command, snapshot, source, historyBackup, requests, local,
+    command, snapshot, source, historyBackup, requests, local, session,
     change: next => { state = next; },
     respond: next => { result = next; }
   };
@@ -79,4 +85,15 @@ test('archived history requires an inspected handle and conflicts require reload
   assert.deepEqual(await command.restore(review, [deck.id]), { status: 'conflict' });
   assert.deepEqual(await command.restore(review, [deck.id]), { status: 'blocked', reason: 'reload' });
   assert.equal(requests.length, 1);
+});
+
+test('integrated recovery uses the shared writer and publishes the confirmed new account state', async()=>{
+  const {command,source,session,requests,snapshot}=fixture(true);
+  const {review}=command.prepare(source);
+  const result=await command.restore(review,[deck.id]);
+  assert.equal(result.status,'saved');
+  assert.equal(requests.length,1);
+  assert.deepEqual(session.getSnapshot().cloud.snapshot.flashcardDecks,[...snapshot.flashcardDecks,{...deck,isPrivate:true}]);
+  assert.equal(session.getSnapshot().cloud.revision,result.revision);
+  assert.deepEqual(await command.restore(review,[deck.id]),{status:'superseded'});
 });

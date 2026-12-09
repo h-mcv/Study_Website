@@ -5,15 +5,276 @@
   "buildCommand": "npm run build:preview",
   "outputDirectory": "dist-preview",
   "rewrites": [
-    { "source": "/tools/matrix-calculator", "destination": "/tools/matrix-calculator.html" },
-    { "source": "/tools/graph-plotter", "destination": "/tools/graph-plotter.html" },
-    { "source": "/tools/probability-distribution", "destination": "/tools/probability-distribution.html" },
-    { "source": "/tools/chemical-equation-balancer", "destination": "/tools/chemical-equation-balancer.html" }
+    {
+      "source": "/community",
+      "destination": "/community.html"
+    },
+    {
+      "source": "/sparky",
+      "destination": "/sparky.html"
+    },
+    {
+      "source": "/maths-helper",
+      "destination": "/maths-helper.html"
+    },
+    {
+      "source": "/tools/matrix-calculator",
+      "destination": "/tools/matrix-calculator.html"
+    },
+    {
+      "source": "/tools/graph-plotter",
+      "destination": "/tools/graph-plotter.html"
+    },
+    {
+      "source": "/tools/probability-distribution",
+      "destination": "/tools/probability-distribution.html"
+    },
+    {
+      "source": "/tools/chemical-equation-balancer",
+      "destination": "/tools/chemical-equation-balancer.html"
+    },
+    {
+      "source": "/tools/differentiation-calculator",
+      "destination": "/tools/differentiation-calculator.html"
+    },
+    {
+      "source": "/tools/integration-calculator",
+      "destination": "/tools/integration-calculator.html"
+    },
+    {
+      "source": "/tools/exam-countdown",
+      "destination": "/tools/exam-countdown.html"
+    },
+    {
+      "source": "/tools/exam-time-allocation",
+      "destination": "/tools/exam-time-allocation.html"
+    },
+    {
+      "source": "/tools/irish-verb-conjugator",
+      "destination": "/tools/irish-verb-conjugator.html"
+    },
+    {
+      "source": "/tools/spanish-verb-conjugator",
+      "destination": "/tools/spanish-verb-conjugator.html"
+    },
+    {
+      "source": "/tools/bibliography-generator",
+      "destination": "/tools/bibliography-generator.html"
+    },
+    {
+      "source": "/tools/printable-study-timetable",
+      "destination": "/tools/printable-study-timetable.html"
+    },
+    {
+      "source": "/tools/circuit-simulator",
+      "destination": "/tools/circuit-simulator.html"
+    },
+    {
+      "source": "/tools/ray-diagram-simulator",
+      "destination": "/tools/ray-diagram-simulator.html"
+    },
+    {
+      "source": "/tools/economics-simulator",
+      "destination": "/tools/economics-simulator.html"
+    },
+    {
+      "source": "/tools/economics-graph-generator",
+      "destination": "/tools/economics-graph-generator.html"
+    },
+    {
+      "source": "/tools/physics-virtual-lab",
+      "destination": "/tools/physics-virtual-lab.html"
+    },
+    {
+      "source": "/study-planner",
+      "destination": "/study-planner.html"
+    },
+    {
+      "source": "/timetable",
+      "destination": "/timetable.html"
+    },
+    {
+      "source": "/tasks",
+      "destination": "/tasks.html"
+    },
+    {
+      "source": "/study",
+      "destination": "/study.html"
+    },
+    {
+      "source": "/flashcards",
+      "destination": "/flashcards.html"
+    },
+    {
+      "source": "/tests-and-exams",
+      "destination": "/tests-and-exams.html"
+    },
+    {
+      "source": "/tools",
+      "destination": "/tools.html"
+    },
+    {
+      "source": "/account-preview",
+      "destination": "/account-preview.html"
+    },
+    {
+      "source": "/past-papers",
+      "destination": "/past-papers.html"
+    },
+    {
+      "source": "/insights",
+      "destination": "/insights.html"
+    },
+    {
+      "source": "/classes",
+      "destination": "/classes.html"
+    },
+    {
+      "source": "/formula-book",
+      "destination": "/formula-book.html"
+    },
+    {
+      "source": "/cao-planner",
+      "destination": "/cao-planner.html"
+    },
+    {
+      "source": "/quadratic-solver",
+      "destination": "/quadratic-solver.html"
+    },
+    {
+      "source": "/simultaneous-equation-solver",
+      "destination": "/simultaneous-equation-solver.html"
+    },
+    {
+      "source": "/suvat-calculator",
+      "destination": "/suvat-calculator.html"
+    },
+    {
+      "source": "/trigonometry-solver",
+      "destination": "/trigonometry-solver.html"
+    },
+    {
+      "source": "/chemistry-calculator",
+      "destination": "/chemistry-calculator.html"
+    },
+    {
+      "source": "/significant-figures-calculator",
+      "destination": "/significant-figures-calculator.html"
+    },
+    {
+      "source": "/unit-converter",
+      "destination": "/unit-converter.html"
+    },
+    {
+      "source": "/word-counter",
+      "destination": "/word-counter.html"
+    },
+    {
+      "source": "/statistics-calculator",
+      "destination": "/statistics-calculator.html"
+    },
+    {
+      "source": "/periodic-table",
+      "destination": "/periodic-table.html"
+    },
+    {
+      "source": "/scientific-calculator",
+      "destination": "/scientific-calculator.html"
+    },
+    {
+      "source": "/cao-points-calculator",
+      "destination": "/cao-points-calculator.html"
+    },
+    {
+      "source": "/tools/grade-boundaries",
+      "destination": "/tools/grade-boundaries.html"
+    },
+    {
+      "source": "/tools/study-catch-up-planner",
+      "destination": "/tools/study-catch-up-planner.html"
+    },
+    {
+      "source": "/tools/essay-planner",
+      "destination": "/tools/essay-planner.html"
+    },
+    {
+      "source": "/tools/pomodoro-timer",
+      "destination": "/tools/pomodoro-timer.html"
+    },
+    {
+      "source": "/tools/coursework-deadlines",
+      "destination": "/tools/coursework-deadlines.html"
+    },
+    {
+      "source": "/tools/subject-choice-adviser",
+      "destination": "/tools/subject-choice-adviser.html"
+    },
+    {
+      "source": "/tools/cao-eligibility-checker",
+      "destination": "/tools/cao-eligibility-checker.html"
+    },
+    {
+      "source": "/tools/sraith-pictiur-randomiser",
+      "destination": "/tools/sraith-pictiur-randomiser.html"
+    },
+    {
+      "source": "/tools/marks-needed-calculator",
+      "destination": "/tools/marks-needed-calculator.html"
+    },
+    {
+      "source": "/tools/applied-maths-simulator",
+      "destination": "/tools/applied-maths-simulator.html"
+    },
+    {
+      "source": "/tools/accounting-worksheet",
+      "destination": "/tools/accounting-worksheet.html"
+    },
+    {
+      "source": "/tools/biology-diagram-trainer",
+      "destination": "/tools/biology-diagram-trainer.html"
+    },
+    {
+      "source": "/tools/music-interval-trainer",
+      "destination": "/tools/music-interval-trainer.html"
+    },
+    {
+      "source": "/tools/music-chord-trainer",
+      "destination": "/tools/music-chord-trainer.html"
+    },
+    {
+      "source": "/tools/music-theory-trainer",
+      "destination": "/tools/music-theory-trainer.html"
+    },
+    {
+      "source": "/tools/oral-practice",
+      "destination": "/tools/oral-practice.html"
+    },
+    {
+      "source": "/tools/listening-practice",
+      "destination": "/tools/listening-practice.html"
+    },
+    {
+      "source": "/translate",
+      "destination": "/translate.html"
+    },
+    {
+      "source": "/leaving-cert-grade-explorer",
+      "destination": "/leaving-cert-grade-explorer.html"
+    },
+    {
+      "source": "/games",
+      "destination": "/games.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

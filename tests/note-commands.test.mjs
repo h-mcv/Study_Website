@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyNoteCommand,plainNoteHtml,plainNoteText} from '../preview/src/features/classes/note-commands.ts';
+const base={subjects:[{id:'m'},{id:'other'}],subjectNoteSections:[{id:'s',subjectId:'m',name:'General',order:0},{id:'x',subjectId:'other',name:'Other'}],subjectNotes:[{id:'rich',subjectId:'m',sectionId:'s',type:'document',title:'Rich',html:'<p><b>Important</b></p>',marginHtml:'keep',board:{shapes:[{id:'a'}]}}]};
+test('plain text round-trips safely without flattening rich documents',()=>{
+ const text='a < b & "quote" \'\n\nnext';
+ assert.equal(plainNoteText(plainNoteHtml(text)),text);
+ assert.equal(plainNoteText('<p><b>Important</b></p>'),null);
+ assert.equal(plainNoteText('<img src=x onerror=alert(1)>'),null);
+ assert.equal(plainNoteText('<p>&lt;script&gt;</p>'),'<script>');
+ assert.equal(plainNoteText(''), '');
+});
+test('notebook commands retain legacy record shapes and metadata',()=>{
+ const add=applyNoteCommand(base,{kind:'add-section',subjectId:'m',name:'Algebra'},100).snapshot;
+ const id=add.subjectNoteSections.at(-1).id;
+ assert.equal(add.subjectNoteSections.at(-1).order,1);
+ const made=applyNoteCommand(add,{kind:'add-note',subjectId:'m',sectionId:id,title:'Notes',text:'Equation'},200).snapshot;
+ const note=made.subjectNotes.at(-1);
+ assert.equal(note.html,'<p>Equation</p>');assert.equal(note.createdAt,200);assert.deepEqual(note.board,{shapes:[]});
+ const edited=applyNoteCommand(made,{kind:'edit-text',subjectId:'m',id:note.id,text:'Updated'},300).snapshot;
+ assert.equal(edited.subjectNotes.at(-1).id,note.id);
+ assert.equal(edited.subjectNotes.at(-1).html,'<p>Updated</p>');
+ assert.deepEqual(edited.subjectNotes[0],base.subjectNotes[0]);
+ const moved=applyNoteCommand(edited,{kind:'organise-note',subjectId:'m',id:'rich',title:'Renamed',sectionId:id},400).snapshot;
+ assert.deepEqual(moved.subjectNotes[0],{...base.subjectNotes[0],title:'Renamed',sectionId:id,updatedAt:400});
+ assert.ok(applyNoteCommand(base,{kind:'edit-text',subjectId:'m',id:'rich',text:'flatten'},500).error);
+ assert.ok(applyNoteCommand(base,{kind:'organise-note',subjectId:'m',id:'rich',title:'Move',sectionId:'x'},500).error);
+ assert.ok(applyNoteCommand({...base,subjectNotes:[...base.subjectNotes,base.subjectNotes[0]]},{kind:'edit-text',subjectId:'m',id:'rich',text:'x'},500).error);
+ assert.equal(base.subjectNotes[0].title,'Rich');
+});
+
+test('rich document and margin edits preserve metadata and reject unsupported or stale HTML',()=>{
+ const snapshot={...base,subjectNotes:[{...base.subjectNotes[0],marginHtml:'<p>Margin</p>'}]};
+ const expectedHtml=snapshot.subjectNotes[0].html;
+ const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml,html:'<h2>Topic</h2><p><strong>Important</strong> x<sup>2</sup></p><ul><li>Practice</li></ul>'};
+ const changed=applyNoteCommand(snapshot,command,600).snapshot;
+ assert.equal(changed.subjectNotes[0].html,command.html);
+ assert.deepEqual(changed.subjectNotes[0].board,snapshot.subjectNotes[0].board);
+ assert.equal(changed.subjectNotes[0].marginHtml,'<p>Margin</p>');
+ assert.ok(applyNoteCommand(changed,command,601).error);
+ for(const html of ['<script>alert(1)</script>','<img src=x onerror=alert(1)>','<svg><script>alert(1)</script></svg>','<p onclick="alert(1)">x</p>','<p><b>x</p></b>','<math-field>x</math-field>','<a href="https://example.com">x</a>','<span style="color:red">x</span>']){
+  assert.ok(applyNoteCommand(snapshot,{...command,html},602).error,html);
+  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...snapshot.subjectNotes[0],html}]},{...command,expectedHtml:html},603).error,html);
+ }
+ const layout=applyNoteCommand(changed,{kind:'page-layout',subjectId:'m',id:'rich',pageStyle:'lined',marginEnabled:true},700).snapshot;
+ assert.equal(layout.subjectNotes[0].pageStyle,'lined');
+ assert.equal(layout.subjectNotes[0].marginEnabled,true);
+ const margin=applyNoteCommand(layout,{kind:'edit-margin',subjectId:'m',id:'rich',expectedHtml:'<p>Margin</p>',html:'<p><em>Key point</em></p>'},800).snapshot;
+ assert.equal(margin.subjectNotes[0].marginHtml,'<p><em>Key point</em></p>');
+ assert.equal(margin.subjectNotes[0].html,command.html);
+ assert.deepEqual(snapshot.subjectNotes[0],{...base.subjectNotes[0],marginHtml:'<p>Margin</p>'});
+});
+
+test('native maths and whiteboard pages retain the original coordinate system and only append approved shapes',()=>{
+ const made=applyNoteCommand(base,{kind:'add-board',subjectId:'m',sectionId:'s',title:'Maths notes',noteType:'maths'},900).snapshot;
+ const board=made.subjectNotes.at(-1);
+ assert.equal(board.type,'maths');assert.equal(board.canvasVersion,2);
+ assert.deepEqual(board.board,{shapes:[],canvasWidth:2200,canvasHeight:1600});
+ const line={id:'line1',t:'line',x1:100,y1:200,x2:2000,y2:1400,color:'#2356a8',sw:4};
+ const command={kind:'append-board',subjectId:'m',id:board.id,expectedCount:0,additions:[line]};
+ const added=applyNoteCommand(made,command,901).snapshot;
+ assert.deepEqual(added.subjectNotes.at(-1).board,{...board.board,shapes:[line]});
+ assert.deepEqual(added.subjectNotes[0],base.subjectNotes[0]);
+ assert.ok(applyNoteCommand(added,command,902).error);
+ assert.ok(applyNoteCommand(added,{...command,expectedCount:1},903).error);
+ assert.ok(applyNoteCommand(made,{...command,additions:[{...line,color:'url(x)'}]},904).error);
+ assert.ok(applyNoteCommand(made,{...command,additions:[{id:'image1',t:'image',src:'https://example.com/image.jpg',x:10,y:10,w:20,h:20}]},905).error);
+ assert.ok(applyNoteCommand({...made,subjectNotes:[...made.subjectNotes.slice(0,-1),{...board,ink:[{points:[[10,10],[20,20]]}]}]},command,906).error);
+ assert.deepEqual(made.subjectNotes.at(-1).board.shapes,[]);
+});

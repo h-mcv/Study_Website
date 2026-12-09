@@ -1,6 +1,6 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { eventKinds, readDate, readTime, type ExamPeriod, type Holiday, type PlannerData,
-  type PlannerEvent, type PlannerTask, type Sitting, type Slot } from './planner-model.ts';
+  type PlannerEvent, type PlannerReminder, type PlannerTask, type Sitting, type Slot } from './planner-model.ts';
 
 type Row = Readonly<Record<string, unknown>> & { id: string };
 
@@ -47,7 +47,7 @@ function plannerEvents(value: unknown): PlannerEvent[] {
 
 function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod[] {
   return distinctRecords(value).map(exam => ({
-    id: exam.id, name: string(exam.name) || 'Exam period', start: readDate(exam.start), end: readDate(exam.end),
+    id: exam.id, name: string(exam.name) || ({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[string(exam.kind)] || 'Exam period', start: readDate(exam.start), end: readDate(exam.end),
     sittings: array(exam.sittings).flatMap((sitting, index): Sitting[] => {
       if (!isRecord(sitting)) return [];
       const date = readDate(sitting.date);
@@ -56,6 +56,7 @@ function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod
       const end = readTime(sitting.end) ?? (start === null ? null : Math.min(start + 120, 1440));
       return [{
         id: string(sitting.id) || JSON.stringify([exam.id, index]), date,
+        subjectId: string(sitting.subjectId), editable: Boolean(string(sitting.id).trim()) && array(exam.sittings).filter(row => isRecord(row) && row.id === sitting.id).length === 1,
         start: start === 1440 ? null : start, end: start !== null && end !== null && end > start ? end : null,
         subject: string(sitting.subjectName) || subjects.get(string(sitting.subjectId)) || 'Subject', notes: string(sitting.notes)
       }];
@@ -87,6 +88,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
   const end = readDate(snapshot.settings.termEnd);
   return {
     subjects: [...subjects].map(([id, name]) => ({ id, name })), tasks, holidays,
+    reminders: distinctRecords(snapshot.reminders).flatMap((r):PlannerReminder[]=>{const date=readDate(r.targetDate);return date&&string(r.eventId)&&string(r.text).trim()?[{id:r.id,eventId:string(r.eventId),date,text:string(r.text),important:r.importance===true,taskId:string(r.taskId),dismissed:r.dismissed===true}]:[];}),
     events: plannerEvents(snapshot.events), exams: plannerExams(snapshot.exams, subjects),
     term: start && end && start <= end ? { start, end } : null
   };

@@ -1,93 +1,232 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useMobileInstall,useRetireLegacyRootWorker } from './mobile-install';
+import { Games } from './features/games/Games';
+import { OfficialExamCalendar } from './features/assessments/OfficialExamCalendar';
+import { PastPapers } from './features/papers/PastPapers';
+import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
+import { Button, SelectField } from './ui/controls';
+import { coreWorkspace, coreTitle, resolveCoreLocation } from './workspace-navigation';
+import type { PlannerView } from './features/planner/PlannerWorkspace';
+import type { BackupView } from './features/StudyBackup';
+import { workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
+import './ui/tokens.css';
+import { FeatureRequestsGuest } from './features/feedback/FeatureRequests';
+import { CommunityGuest } from './features/flashcards/Community';
 import { StudyBackup } from './features/StudyBackup';
 import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
 import { ProbabilityCalculator } from './features/tools/ProbabilityCalculator';
+import { DifferentiationCalculator, IntegrationCalculator } from './features/tools/CalculusCalculator';
+import { ExamCountdown } from './features/tools/ExamCountdown';
+import { ExamTimeAllocation } from './features/tools/ExamTimeAllocation';
+import { IrishVerbConjugator, SpanishVerbConjugator } from './features/tools/ConjugationCalculator';
+import { ReferencingGenerator } from './features/tools/ReferencingGenerator';
+import { PrintableTimetableTool } from './features/planner/PrintableTimetable';
+import { CircuitSimulator, RayDiagramSimulator } from './features/tools/PhysicsSimulators';
+import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/EconomicsSimulator';
+import { VirtualLabTool } from './features/tools/VirtualLabTool';
+import { QuadraticSolver, SimultaneousSolver, SuvatCalculator, TrigonometrySolver, ChemistryCalculator, SignificantFiguresCalculator, UnitConverter, WordCounter, StatisticsCalculator, PeriodicTable } from './features/tools/LegacyCalculators';
+import { ScientificCalculator } from './features/tools/ScientificCalculator';
+import { CaoPointsCalculator } from './features/tools/CaoPointsCalculator';
+import { GradeBoundaries, StudyCatchUp, EssayPlanner, PomodoroTimer, CourseworkDeadlines, SubjectChoice, CaoEligibility, SraithRandomiser, MarksNeeded } from './features/tools/OrganisationTools';
+import { AppliedMathsSimulator, AccountingWorksheet, BiologyDiagrams } from './features/tools/SubjectPracticeTools';
+import { MusicIntervals, MusicChords, MusicTheory } from './features/tools/MusicPracticeTools';
+import { OralPractice, ListeningPractice } from './features/tools/LanguagePracticeTools';
+import { TranslationTool } from './features/tools/TranslationTool';
+import { GradeExplorer } from './features/tools/GradeExplorer';
 import { EquationBalancer } from './features/tools/EquationBalancer';
-import { designPreview, publicSiteOrigins, site, studySites, variant, type Surface } from './site';
-import { previewTools, type PreviewTool } from './tools';
+import { site, studySites, variant, type Surface } from './site';
+import type { AccountView } from './features/account/StagingAccount';
+import { type PreviewTool } from './tools';
 
-const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | undefined;
-const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
+const ClosetGuest=lazy(()=>import('./features/rewards/Closet').then(module=>({default:module.ClosetGuest})));
+const Sparky=lazy(()=>import('./features/assistant/Sparky'));
+const MathsHelper=lazy(()=>import('./features/assistant/MathsHelper'));
+const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
+import { resolveAccountConfig } from './data/account-config';
+declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
+declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
+const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__});
+// Keep the entire account bundle out of keyless builds, not merely hidden at runtime.
+const StagingAccount = (__STUDY_PRODUCTION_CANDIDATE__ || import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY) && accountConfig
+  ? lazy(() => import('./features/account/StagingAccount')) : null;
 
 const calculators = {
   'matrix-calculator': MatrixCalculator,
   'graph-plotter': GraphPlotter,
   'probability-distribution': ProbabilityCalculator,
-  'chemical-equation-balancer': EquationBalancer
+  'chemical-equation-balancer': EquationBalancer,
+  'differentiation-calculator': DifferentiationCalculator,
+  'integration-calculator': IntegrationCalculator,
+  'exam-countdown': ExamCountdown,
+  'exam-time-allocation': ExamTimeAllocation,
+  'irish-verb-conjugator': IrishVerbConjugator,
+  'spanish-verb-conjugator': SpanishVerbConjugator,
+  'bibliography-generator': ReferencingGenerator,
+  'printable-study-timetable': PrintableTimetableTool,
+  'circuit-simulator': CircuitSimulator,
+  'ray-diagram-simulator': RayDiagramSimulator,
+  'economics-simulator': EconomicsSimulator,
+  'economics-graph-generator': EconomicsGraphGenerator,
+  'physics-virtual-lab': VirtualLabTool,
+  'quadratic-solver': QuadraticSolver,
+  'simultaneous-equation-solver': SimultaneousSolver,
+  'suvat-calculator': SuvatCalculator,
+  'trigonometry-solver': TrigonometrySolver,
+  'chemistry-calculator': ChemistryCalculator,
+  'significant-figures-calculator': SignificantFiguresCalculator,
+  'unit-converter': UnitConverter,
+  'word-counter': WordCounter,
+  'statistics-calculator': StatisticsCalculator,
+  'periodic-table': PeriodicTable,
+  'scientific-calculator': ScientificCalculator,
+  'cao-points-calculator': CaoPointsCalculator,
+  "grade-boundaries": GradeBoundaries,
+  "study-catch-up-planner": StudyCatchUp,
+  "essay-planner": EssayPlanner,
+  "pomodoro-timer": PomodoroTimer,
+  "coursework-deadlines": CourseworkDeadlines,
+  "subject-choice-adviser": SubjectChoice,
+  "cao-eligibility-checker": CaoEligibility,
+  "sraith-pictiur-randomiser": SraithRandomiser,
+  "marks-needed-calculator": MarksNeeded,
+  "applied-maths-simulator": AppliedMathsSimulator,
+  "accounting-worksheet": AccountingWorksheet,
+  "biology-diagram-trainer": BiologyDiagrams,
+  "music-interval-trainer": MusicIntervals,
+  "music-chord-trainer": MusicChords,
+  "music-theory-trainer": MusicTheory,
+  "oral-practice": OralPractice,
+  "listening-practice": ListeningPractice,
+  "translate": TranslationTool,
+  "leaving-cert-grade-explorer": GradeExplorer
 } satisfies Record<PreviewTool, () => React.JSX.Element>;
 
-export function App({ surface, tool }: { surface: Surface; tool: PreviewTool | null }) {
+
+type NavigationState={
+ workspace:WorkspaceRoute|null;
+ planner:{view:PlannerView|undefined;request:number};
+ backup:{view:BackupView;request:number};
+ account:{view:AccountView;request:number};
+ plannerOpened:boolean;
+ backupOpened:boolean;
+};
+function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
+ const route=workspace?workspaceRoutes[workspace]:null;
+ if(route?.kind==='backup'||route?.kind==='assistant')return route.view;
+ if(route?.kind==='account')return route.view??'recovery';
+ if(route?.kind==='papers')return 'papers';
+ return 'planner';
+}
+function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
+ const route=workspace?workspaceRoutes[workspace]:null;
+ return {workspace,planner:{view:route?.kind==='planner'?route.view:undefined,request:0},
+  backup:{view:route?.kind==='backup'?route.view:'flashcards',request:0},
+  account:{view:accountViewFor(workspace),request:0},
+  plannerOpened:route?.kind==='planner',backupOpened:!route||route.kind==='backup'};
+}
+function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):NavigationState{
+ const route=workspace?workspaceRoutes[workspace]:null;
+ return {...previous,workspace,
+  planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:previous.planner,
+  backup:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
+  account:{view:accountViewFor(workspace),request:previous.account.request+1},
+  plannerOpened:previous.plannerOpened||route?.kind==='planner',
+  backupOpened:previous.backupOpened||!route||route.kind==='backup'};
+}
+function MobileInstallStatus(){const status=useMobileInstall();return <p role="status">{status==='ready'?'Offline app shell ready. Open a flashcard backup to study without a network.':status==='waiting'?'App update ready. Save your work, close all open study app windows, then reopen.':status==='preparing'?'Preparing offline app shell…':status==='error'?'Offline installation could not be completed. You can still study an open backup.':'Flashcard-only mobile preview. Installation is available in secure built previews.'}</p>;}
+export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
+  useRetireLegacyRootWorker(mobile);
   const hub = variant === 'hub';
   const livePath = mobile ? '/mobile/' : '/';
-  const canOpenStaging = !hub && !!stagingKey && /^sb_publishable_[a-zA-Z0-9_-]+$/.test(stagingKey)
-    && !publicSiteOrigins.includes(window.location.origin);
+  const core=!tool&&coreWorkspace(initialWorkspace,variant);
+  const clientNavigation=core&&!mobile;
+  const [navigation,setNavigation]=useState(()=>initialNavigation(initialWorkspace));
+  const workspace=navigation.workspace;
+  const route=workspace?workspaceRoutes[workspace]:null;
   const [showPlanner, setShowPlanner] = useState(false);
   const [plannerVersion, setPlannerVersion] = useState(0);
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
   const Calculator = tool ? calculators[tool] : null;
-
+  const applyLocation=useCallback((target:WorkspaceRoute|null)=>{
+    // Never leave media playing in a view that is about to be hidden.
+    document.querySelectorAll<HTMLMediaElement>('#content audio, #content video').forEach(element=>element.pause());
+    setNavigation(previous=>nextNavigation(previous,target));
+    document.title=coreTitle(target,site.brand);
+    window.scrollTo(0,0);
+    document.getElementById('content')?.focus({preventScroll:true});
+  },[]);
+  useEffect(()=>{
+    if(!clientNavigation)return;
+    const pop=()=>{const location=resolveCoreLocation(window.location.pathname,variant);if(location)applyLocation(location.workspace);};
+    window.addEventListener('popstate',pop);
+    return()=>window.removeEventListener('popstate',pop);
+  },[applyLocation,clientNavigation]);
+  function navigate(event:MouseEvent<HTMLAnchorElement>){
+    if(!clientNavigation||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;
+    const url=new URL(event.currentTarget.href,window.location.href);
+    if(url.origin!==window.location.origin||url.search||url.hash)return;
+    const target=resolveCoreLocation(url.pathname,variant);
+    if(!target)return;
+    event.preventDefault();
+    if(url.pathname!==window.location.pathname||window.location.search||window.location.hash)window.history.pushState(null,'',url.pathname);
+    applyLocation(target.workspace);
+  }
+  function openLocal(){
+    setShowPlanner(true);
+    setNavigation(previous=>({...previous,plannerOpened:true}));
+  }
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
+  const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
+    <h2 id="local-planner">Local study planner</h2>
+    <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
+    {navigation.plannerOpened?<PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
+  </section>;
+  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const showLocal=!mobile&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
+  const showBackup=!route||route.kind==='backup';
   return (
-    <div className="preview-shell" data-theme={theme}>
-      <a className="skip-link" href="#content">Skip to content</a>
-      <header className="preview-header">
-        <a className="brand" href="/">{site.brand}</a>
-        <label className="theme-control">
-          Appearance
-          <select
-            value={theme}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (value === 'light' || value === 'dark' || value === 'system') setTheme(value);
-            }}
-          >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-      </header>
-      {!hub && (
-        <nav className="preview-nav" aria-label="Preview">
-          <a href="/" aria-current={!mobile && !tool ? 'page' : undefined}>Web</a>
-          <a href="/mobile/" aria-current={mobile ? 'page' : undefined}>Mobile</a>
-          {Object.entries(previewTools).map(([slug, label]) => (
-            <a key={slug} href={'/tools/' + slug} aria-current={tool === slug ? 'page' : undefined}>{label}</a>
-          ))}
-          {designPreview && <a href="/design-system/">Design system</a>}
-        </nav>
-      )}
+   <div className="preview-shell sl-ui app-shell" data-theme={theme}>
+    <a className="skip-link" href="#content">Skip to content</a>
+    <header className="preview-header">
+      <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">2.0 preview</span></a>
+      <SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>
+    </header>
+    <div className={hub?'app-body app-hub':'app-body'}>
+      {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
-        {Calculator ? <Calculator /> : (
-          <>
-            <h1>{site.brand}{mobile ? ' Mobile' : ''} Preview</h1>
-            <div className="preview-actions">
-              {hub ? studySites.map(({ brand, origin }) => (
-                <a key={brand} href={origin + '/'}>Open {brand}</a>
-              )) : (
-                <a href={site.origin + livePath}>Open {site.brand}{mobile ? ' Mobile' : ''}</a>
-              )}
-            </div>
-            {canOpenStaging && stagingKey && StagingAccount && <Suspense fallback={<p role="status">Loading staging account…</p>}>
-              <StagingAccount publicKey={stagingKey} />
-            </Suspense>}
-            {!hub && planner && <section className="study-panel" aria-labelledby="local-planner">
-              <h2 id="local-planner">Local study planner</h2>
-              <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
-              {showPlanner ? <PlannerWorkspace repository={planner} key={plannerVersion} /> :
-                <button type="button" onClick={() => setShowPlanner(true)}>Open local planner</button>}
-            </section>}
-            {!hub && planner && <StudyBackup localPlanner={planner} openLocal={() => {
-              setShowPlanner(true);
-              setPlannerVersion(version => version + 1);
-            }} />}
-          </>
-        )}
+       {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
+        {route.kind==='tools'&&<ToolDirectory/>}
+        {route.kind==='papers'&&(staging??<PastPapers/>)}
+        {route.kind==='backup'&&route.view==='assessments'&&!staging&&new URLSearchParams(location.search).get('section')==='exams'&&<OfficialExamCalendar standalone/>}
+        {route.kind==='games'&&<Games/>}
+        {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
+        {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
+        {route.kind==='formula'&&FormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
+        {route.kind==='account'&&route.view==='community'&&!staging&&<CommunityGuest originalUrl={site.origin}/>}
+        {route.kind==='account'&&route.view==='closet'&&!staging&&<Suspense fallback={<p role="status">Loading closet…</p>}><ClosetGuest originalUrl={site.origin}/></Suspense>}
+        {route.kind==='account'&&route.view==='requests'&&!staging&&<FeatureRequestsGuest originalUrl={site.origin}/>}
+        {route.kind==='account'&&route.view!== 'community'&&route.view!=='requests'&&route.view!=='closet'&&!staging&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
+       </>:<>
+        <h1>{site.brand}{mobile?' Mobile':''} Preview</h1>
+        <div className="preview-actions">
+         {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>}
+        </div>
+        {mobile&&<MobileInstallStatus/>}
+        {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
+        {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
+       </>}
+       {core&&<>
+        {staging}
+        {!mobile&&(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
+        {navigation.backupOpened&&<div className="app-persistent-panel" hidden={!showBackup}>{backup}</div>}
+       </>}
       </main>
     </div>
+   </div>
   );
 }

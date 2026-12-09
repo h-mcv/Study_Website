@@ -1,3 +1,4 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { canReviewStudyDeviceCopy, type createStudyRecovery } from '../../data/study-recovery.ts';
 import { type createStudySession } from '../../data/study-session.ts';
@@ -44,7 +45,7 @@ export function StudyRecoveryPanel({ recovery, session }: Props) {
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>Unsynced study work</h2>
-      <button type="button" onClick={() => setActive({ state, review: recovery.review() })}>Compare saved copies</button>
+      <NativeButton type="button" onClick={() => setActive({ state, review: recovery.review() })}>Compare saved copies</NativeButton>
       {current && !review && <p role="status">{current.invalidated
         ? 'The device copy changed. Compare the saved copies again.'
         : 'A readable unsynced device copy is unavailable.'}</p>}
@@ -58,7 +59,7 @@ export function StudyRecoveryPanel({ recovery, session }: Props) {
               </li>
             ))}</ul>
           )}
-          <button type="button" onClick={download}>Download device copy</button>
+          <NativeButton type="button" onClick={download}>Download device copy</NativeButton>
         </>
       )}
     </section>

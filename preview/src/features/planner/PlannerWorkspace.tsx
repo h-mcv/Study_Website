@@ -1,21 +1,27 @@
+import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type PlannerCommand } from './planner-commands.ts';
 import { type PlannerRepository, type PlannerRead } from './planner-repository.ts';
 import { PlannerCalendar } from './PlannerCalendar.tsx';
 import { PlannerTasks } from './PlannerTasks.tsx';
 import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
+import { PrintableTimetable } from './PrintableTimetable';
+import { DailyStudy } from './DailyStudy';
+import { FocusTimer } from './FocusTimer';
 import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
-const views = ['Overview', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Planner settings'] as const;
+const views = ['Overview', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
+export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository }: { repository: PlannerRepository }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0 }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number }) {
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
-  const [view, setView] = useState<(typeof views)[number]>('Calendar');
+  const [view, setView] = useState<(typeof views)[number]>(initialView);
+  useEffect(()=>setView(initialView),[initialView,viewRequest]);
   const [loadVersion, setLoadVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
@@ -46,7 +52,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
     try {
       const result = await repository.commit(read.revision, command);
       if (result.status === 'saved') {
-        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision } });
+        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision, ...(result.review ? {review:result.review} : {}) } });
         setFeedback(repository.account ? 'Saved to your staging account.' : 'Saved on this device.');
         return true;
       }
@@ -72,7 +78,7 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
   if (read.status !== 'ready') return (
     <>
       <p role="status">{read.status === 'invalid' ? 'Saved planner data is unreadable.' : 'Planner storage is unavailable.'}</p>
-      <button type="button" onClick={reload}>Try again</button>
+      <NativeButton type="button" onClick={reload}>Try again</NativeButton>
     </>
   );
 
@@ -82,21 +88,24 @@ export function PlannerWorkspace({ repository }: { repository: PlannerRepository
     <>
       <nav className="study-actions workspace-nav" aria-label="Planner views">
         {views.filter(item => item !== 'Planner settings' || repository.writable).map(item => (
-          <button type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
+          <NativeButton type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
             setView(item);
             if (!conflict) setFeedback('');
-          }}>{item}</button>
+          }}>{item}</NativeButton>
         ))}
       </nav>
       {feedback && <p role="status">{feedback}</p>}
-      {conflict && <button type="button" onClick={reload}>Reload planner</button>}
+      {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} />}
+        {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
-        {view === 'Exams' && <PlannerExams data={data} save={commands} />}
+        {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}
+        {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
+        <FocusTimer data={data} visible={view === 'Focus timer'} />
       </fieldset>
     </>
   );

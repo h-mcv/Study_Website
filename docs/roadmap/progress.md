@@ -83,3 +83,186 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 - **Next independent P1.** Start with [calculator parity, component variants, planner or exam practice](chatgpt-backlog.md). Empty-account onboarding, photo/AI import, draft-media cleanup and full adaptive tests remain open.
 - **Design acceptance.** Review the actual playground appearance before app-wide adoption. The unapproved variants, full assistive technology coverage and on-device behaviour remain open in UI-A–D.
 - **Release housekeeping.** Reconcile duplicate migration versions `0010` and `0014` before a shared CLI migration workflow. Preserve the catalogue and its route regression when revisiting the separate exam-marking work.
+
+## Independent GitHub milestone — polynomial calculus preview
+
+- ARCH-07.25 / EDU-O.55–56: added differentiation and integration routes in the React preview using the shared polynomial engine, with steps, tangent evaluation and signed definite integrals. Both branded previews have direct routes; hub remains excluded. No production routing or persistence changed.
+- Added targeted Node and browser cases; CI verification pending at commit creation. Advanced symbolic differentiation/integration, graph comparison and public parity remain open. Next dependency-ready work: inspect branch CI, then extend the calculator or move to the next independent backlog slice.
+
+## Independent UI selection controls
+
+- UI-04–06: shared searchable inline multi-selector (grouped/disabled options, selection cap and removable chips), compact segments, vertical/RTL-aware tabs and paired range endpoints. Existing controls and theme owner retained. Playground examples and keyboard/touch browser assertions added. Verification pending CI; floating menus, unified dual-thumb track and remaining variants stay open. No account writes or global styling change.
+
+## Independent planner focus timer
+
+- EDU-H.29 / ARCH-07.18: integrated the existing deterministic timer into the planner with configurable focus/break intervals, pause/resume, reset, optional subject/task association and minimal display. Uses monotonic elapsed time, stays mounted across views, records no account or mastery data. Reload/close resets the local session by design. Added both-brand clock-driven browser coverage; CI pending. Public timer route, durable scoped history and opt-in sound remain open.
+
+## Independent examination countdown preview
+
+- EDU-L.41: added a personal-date countdown tool and next-exam indicator in the planner overview. Reuses Ireland calendar-date helpers and existing personal exam projection, with optional revision milestones. Node and both-brand direct-route tests added; CI pending. No official dates invented, no account changes. Official timetable service and public parity remain open.
+
+## Independent examination practice preview
+
+- EDU-E.15–17: added a manual exam-time allocator (one optional-choice group, reading/review reserves and per-question weighting) and an explicitly original sample practice flow using the existing selection, time allocation and session models. Supports pause/resume, expiry preserving answers, explicit submission, flags, per-question timing and answer export. Both-brand browser cases added; CI pending. No official paper extraction, saved account attempts, grading or mastery updates. Durable autosave, verified metadata, full examination structures and production routing remain open.
+
+## Independent language conjugation preview
+
+- EDU-N.51 / ARCH-07.24: migrated Irish and Spanish conjugators to existing React tool slugs. Reuses existing verified-table/regular-pattern engine with bounded lookup, explicit confirmation for unknown future stems, accent-sensitive recall and unsupported-form fallback. Node and both-brand browser checks added; CI pending. Irish person-specific forms, wider languages, comprehensive validation and vocabulary/account integration remain open.
+
+## Combined independent verification preview
+
+- This branch combines the bounded changes from draft PRs #65–70 without merging any of them into the Codex baseline. The route registries, preview browser checks and requirements matrix have been reconciled. Use either this combined review branch or the individual changes, not both. Combined CI pending; no public cutover, production deployment or database changes.
+
+- Combined six-slice commit `2468467` passed PR workflow [47867151087](https://github.com/h-mcv/Study_Website/actions/runs/47867151087): Node/legacy builds, TypeScript, lint, model checks, Chromium previews, draft safety and design-system checks. The first combined run exposed an ambiguous browser locator (fixed). The independent selection run also encountered a transient offline reconnect fixture failure; a subsequent PR run passed without weakening that check.
+
+## Independent referencing preview
+
+- EDU-M.46: added a manual Harvard-style reference and bibliography preview for six source types, with explicit missing-field handling, editable local entries, in-text citations, sorting, copying and text export. Uses the legacy book/website formatting direction; institutional variants and coursework attachment integration remain open. No metadata lookup or account writes. Node and both-brand browser tests added; CI pending.
+
+- Included PR #72 in combined review branch #71; do not merge overlapping individual PRs as well. Combined re-verification pending.
+
+## Graph and probability preview expansion
+
+- Baseline combined commit `966730c` passed both push and PR workflows [47867986926](https://github.com/h-mcv/Study_Website/actions/runs/47867986926) and [47868015836](https://github.com/h-mcv/Study_Website/actions/runs/47868015836), including browser checks and preview artifacts.
+- EDU-O.54/58: expanded the existing React graph and probability tools. Reused the safe expression parser, plotter and verified distribution models. Up to three functions, domain bounds, zoom/pan, numerical inspection; normal intervals/tails, inclusive binomial ranges, grouped probability masses and standardised density chart. Node and both-brand browser assertions added; CI pending. No new public routes, storage or global styling. Advanced graph analysis and full parity remain open.
+
+## Shared chart variants
+
+- UI-19–20: optional reference lines and exact-observation inspection, grouped/horizontal bars and visibility toggles with stable scale and percentage denominators. Existing default chart APIs and missing-data semantics preserved. Playground examples and both-brand keyboard/touch tests added, CI pending. No global styling or data persistence changes. Further chart variants remain open.
+
+## Matrix operation parity
+
+- EDU-O.57: added scalar multiplication and small numerical systems A × X = B, including multiple right-hand sides, through the existing matrix engine. Rejects singular/ill-conditioned systems and excessive residuals; not exact symbolic arithmetic. Node and both-brand browser cases added. CI pending; no public routing or student-data changes.
+
+## Verified mathematics and chart checkpoint
+
+- Source commit `18d69ef` passed the complete [GitHub workflow 47870274270](https://github.com/h-mcv/Study_Website/actions/runs/47870274270): Node regressions, all legacy build variants, TypeScript, lint, subject models, all React preview builds, Chromium feature checks, draft safety, design-system interactions and attached preview artifacts. Earlier checks identified stricter imported-model typing, matrix result typing and a graph zoom bounds bug; all corrected without dropping coverage. The zoom regression now validates a plotted object containing function metadata as well as four numeric axes.
+- Move this verified source checkpoint into combined draft PR #71. No production changes. Remaining graph analysis, symbolic mathematics, exact matrix arithmetic, chart variants, public parity and persistence remain open. Next dependency-ready work: printable timetable and exam-period editing using the existing planner calendar, then additional shared component variants.
+
+## Printable timetable preview
+
+- EDU-H.28: added guest tool and planner view, using existing calendar/free-time engine with explicit subject targets, priorities, study windows, fixed activities, breaks and printable coverage. No automatic account transfer, persistence or account writes. Print target scoped to the selected timetable. Node and both-brand browser cases added; CI pending. Registered import consent and full parity remain open.
+
+## Local exam period editing
+
+- ARCH-07.18.04: added local period create/rename/date editing and stable-ID sitting editing/addition within existing periods. Preserves unknown fields, rejects missing/duplicate IDs, date ranges excluding existing sittings, linked-event range changes and overlapping times. New commands deliberately rejected by the account repository pending hosted compatibility checks. Existing standalone exam saves unchanged. Node and local browser cases added; CI pending. No deletion, automatic linked-event migration or production changes.
+
+## Verified planner checkpoint
+
+- Source commit `b4840c4` passed [workflow 47936066101](https://github.com/h-mcv/Study_Website/actions/runs/47936066101), covering Node, TypeScript, lint, model checks, legacy and React builds, browser previews and design checks. Includes printable timetable and local exam-period editing. Account period edits, consent-based timetable import and production parity remain gated. Follow-up print-isolation and account writer guard tests are committed separately at `9b9f2bc`; their final browser workflow was still running when this verified checkpoint was selected.
+- Next: structured timetable input controls, further shared UI variants and remaining planner parity.
+
+## Structured timetable editing
+
+- Follow-up planner source `9b9f2bc` passed complete workflow [47936233284](https://github.com/h-mcv/Study_Website/actions/runs/47936233284). Ported its print-isolation, stale preview and account-write guard changes into this branch.
+- EDU-H.28: replaced delimiter-based subject/activity input with shared labelled fields, priority selection, add/remove rows and stable local row keys. Added visual target progress and retained the numerical coverage table. Reuses the existing planner availability and printable plan engine. Updated both-brand browser checks; CI pending. No new persisted formats or account writes.
+
+## Circuit and ray diagram previews
+
+- EDU-P.62–63 / UI-40–41: mounted the existing two-resistor circuit explorer in its established preview route, added ideal meter readings and prediction, and implemented a shared lens diagram using `thinLens` with two principal rays, virtual extensions, equal physical scale, finite/infinite image handling and prediction mode. The same lens explorer appears in family 40. Added analytic ray-intersection and circuit-conservation tests plus both-brand browser flows. CI pending. No new account writes, official content or production routing. Mixed circuits, broader optical apparatus, drawing assessment and learning-evidence linkage remain open.
+
+## Economics simulator preview
+
+- EDU-P.65 / UI-42: extended the existing shared MarketExplorer using the same `linearMarket` model. Added supply intercept and slope controls, policy wedge, baseline/current welfare and point elasticity comparison, reset and prediction practice. Mounted both existing economics preview slugs and reused the component in the design playground. Node parameter-boundary/welfare invariants and both-brand browser cases added; CI pending. No new account or AI writes. Price floors/ceilings, PPF, wider models and assessment remain open.
+
+## Verified simulator checkpoint
+
+- Source `ccae05e` passed the complete [workflow 47943285874](https://github.com/h-mcv/Study_Website/actions/runs/47943285874), including Node tests, legacy and React builds, both TypeScript configurations, lint, model checks, browser feature verification, draft recovery/account isolation and both-brand design checks. Integrated into draft PR #71. Earlier standalone model compilation rejected a `.ts` import; the ray geometry now lives with the shared thin-lens model and all checks passed.
+- The structured timetable and print/account-safety follow-up are included. Four simulator tool routes use the shared design components: circuit, ray diagram, economics simulator and economics graph generator. Still incomplete: wider circuit topologies, diagram assessment, price controls, broader economics models and mastery integration.
+- Separate `chatgpt/virtual-lab-preview` source `99a2dbc4` contains Hooke's law and pendulum experiments with simulated observations, fit analysis and CSV export. Node, legacy builds, TypeScript, lint and model checks passed; [workflow 47943754108](https://github.com/h-mcv/Study_Website/actions/runs/47943754108) browser verification was still running. Do not treat this laboratory as part of the verified integrated build yet. Once the source passes, incorporate its changes while retaining this verification record. No production deployment or account writes.
+
+## Initial virtual laboratory
+
+- EDU-P.64 / UI-40: shared Hooke's law and small-angle pendulum simulations with apparatus diagrams, adjustable controls, explicit reading collection, quantisation, graph and least-squares fit, estimates of spring constant and g, local table editing and simulated-data CSV export. Added opt-in point markers to the shared line chart. Source values come from the existing lab model. Node and both-brand browser regressions added; CI pending. No real measurement claims, persistent account writes or official coursework submissions. Additional experiments and learning evidence integration remain open.
+
+## Verified virtual laboratory checkpoint
+
+- Source `99a2dbc4` passed the complete [workflow 47943754108](https://github.com/h-mcv/Study_Website/actions/runs/47943754108), including Node, TypeScript, lint, model checks, all builds and both-brand browser checks. Integrated its source tree into PR #71, preserving prior simulator verification records. Hooke and pendulum experiments are now verified in the React preview. Simulated readings are explicitly distinguished from real lab measurements. Remaining experiments, curriculum and evidence links stay open.
+
+## Daily study recommendation preview
+
+- EDU-H.24: integrated the existing deterministic `planStudy` prioritisation model with the planner's actual open tasks, time estimates, due dates, optional upcoming personal exams and one available Dublin-time window. Includes adjustable session/break budget, explicit priority, reasons, unfinished work and missing-estimate reporting. No inferred mastery, due-card claims, automatic scheduling or account writes. Uses existing task and focus views for next actions. Added Node and local planner browser checks; CI pending. Evidence adapters, guided sessions, cross-window scheduling and rescheduling remain open.
+
+## Verified daily recommendation checkpoint
+
+- Source `d957feb` passed the complete [workflow 48047168630](https://github.com/h-mcv/Study_Website/actions/runs/48047168630), including Node, legacy builds, TypeScript, lint, model checks, preview builds and browser suites. Daily recommendations use the existing planner's free intervals and task estimates with the existing study prioritisation heuristic. No mastery inference or new account writes. Integrated into draft PR #71. Next: read-only projection of existing flashcard schedules and evidence, then guided learning activities with explicit persistence gates.
+
+## Read-only flashcard evidence projection
+
+- EDU-G.21 / EDU-H.24 dependency: added a saved-review overview in the flashcard library. Projects existing dueAt fields and recorded history only for unique questions with intact source references in readable decks; deduplicates question/session pairs, distinguishes missing schedules/history and excludes malformed, deleted, ambiguous and multi-deck references. Includes due-deck filter and explicit refresh. Does not assign mastery or change review schedules, grades, question bank or account storage. Node tests and both-brand backup workspace browser assertions added; CI pending. Curriculum mapping and using these counts in a combined planner recommendation remain open.
+
+## Verified flashcard evidence checkpoint
+
+- Source `7c46de8` passed the complete [workflow 48047755453](https://github.com/h-mcv/Study_Website/actions/runs/48047755453), including Node, all builds, TypeScript, lint, model checks and both browser jobs. Integrated into draft PR #71. Read-only schedule counts and question/session evidence exclude invalid links and repeated pairs; no grading, mastery inference or new account writes. Next: same-source planner recommendation integration.
+
+## Same-source due-review recommendations
+
+- EDU-H.24 / EDU-G.21 dependency: planner read projections may include the read-only review summary of the exact opened backup or verified account snapshot. Local planner copies deliberately exclude flashcards. Daily recommendations can suggest bounded optional review time from known due questions, with explicit estimated time, opt-out and no inferred mastery. No new write operations, data formats, provider calls or cross-source merging. Added projection, isolation and browser checks; CI pending. Guided review sequencing, actual question launch, live due scheduling and mastery remain open.
+
+## Application integration milestone
+
+- Source `a7bde79` passed [workflow 48048441880](https://github.com/h-mcv/Study_Website/actions/runs/48048441880) and was advanced into combined PR #71. Same-source due-review recommendations are verified.
+- Added a shared React application shell with sidebar, searchable tool directory, neutral design tokens, responsive layout and eight direct workspace preview routes. Planner and backup views reuse their existing repository interfaces; no new account writer or persisted format. Unmigrated sections link explicitly to the original website rather than being described as migrated. Both-brand route/interaction coverage added; CI pending. Production config and PWA untouched. Full parity, user visual approval and cutover remain open.
+
+## Past paper migration
+
+- ARCH-07.20: added native React paper catalogue and direct preview route, using the existing 1,444-row public exam archive manifest. Validated document paths/cycle/identities and explicit scheme candidates by subject, year, level and language. Search, filters, paged results, direct PDF and responsive split-view. No document pairing asserted automatically, no exam answer persistence or official grade claims. Node and both-brand browser fixtures added; CI pending. Existing question finder, exam response storage, marking, recents and full viewer parity remain on legacy.
+
+## Insights migration
+
+- ARCH-07.22: extracted the legacy percentage/midpoint, CAO-style top-six and inclusive logged-study-window calculations into typed read-only projections. Shared chart and scatter components render real saved results on the dedicated Insights route and inside the existing backup and staging account views. Malformed or ambiguous records are excluded; absent history is unknown, duplicate-subject CAO periods are not counted. Preserves legacy midpoint and fallback-date semantics with explicit estimate labels. Node and both-brand browser fixtures added; CI pending. No new grades, mastery, student-data writes or production changes.
+
+## Verified application migration checkpoint
+
+- Shared React shell, direct workspace navigation, 226 shared control instances and native paper browser: [48093397818](https://github.com/h-mcv/Study_Website/actions/runs/48093397818).
+- Insights: [48094539160](https://github.com/h-mcv/Study_Website/actions/runs/48094539160).
+- Classes, original course catalogue, LC formula book, staging topic commands, shared-control guard and theme inheritance: [48096704148](https://github.com/h-mcv/Study_Website/actions/runs/48096704148).
+- CAO shortlist and historical results: [48096992436](https://github.com/h-mcv/Study_Website/actions/runs/48096992436).
+- Direct route staging account workspace selection: [48097331213](https://github.com/h-mcv/Study_Website/actions/runs/48097331213). Same-source daily study extension verified earlier in 48048441880.
+- All of these remain development preview changes; no production deployment or database migration. Class and CAO commands preserve existing record IDs and fields, but fresh hosted write verification remains outstanding. See the [cutover ledger](../migration/react-cutover.md) for precise remaining gaps. Full website migration is not complete.
+
+## Original calculator route migration
+
+- ARCH-07.25: added ten original direct calculator routes to the React build, using shared controls, typed numeric and exact fraction logic, original motion/unit/element/readability source and explicit data limits. Includes quadratic and simultaneous equations, SUVAT, trigonometry, chemistry pH/molarity, significant figures, unit conversion, statistics, word counter and periodic table. Node and both-brand browser cases added; CI pending. Legacy production unchanged. Original automatic live-result behaviour, some exact surd simplification and graph presentation remain parity gaps.
+
+- Scientific calculator and CAO points calculator migrated to typed React preview with shared keypad controls, expression parser, degree/radian modes, history and best-six/target calculations. CAO is LC-only. Points table shared with Insights. Direct routes, browser and numerical tests added; workflow verification pending. Existing production routes unchanged.
+
+- Native Tests and exams workspace reads original upcoming/completed/waiting tests, examinations, sittings, grades, notes and coursework milestones. Staging result editor supports letter, LC and JC grades, unknown percentages and confirmed clearing through the guarded account writer; retains topic evidence and logged study history. Added model/browser tests; fresh hosted-write verification still required. Assessment creation, topic result editing and coursework mutation parity remain open.
+
+- Original organisation tools now have native React routes: grade boundaries, catch-up planner, essay planner, Pomodoro (shared focus timer), coursework calendar/export, subject choice, CAO eligibility, Sraith Pictiúr, marks-needed (shared assessment model and original presets). LC-only variants are explicitly gated. Archived provisional dates and presets are not newly verified. Model and browser tests added; workflow pending.
+
+- Verified all 38 routes and assessment backup UI through full workflow 48105305366. Added three more original subject tools: Applied Maths (projectile, collision, pulley, Euler), accounting transaction worksheets, biology diagram labelling. Shared controls and existing diagrams/physics models; no synthetic grades persisted. New model/browser checks pending CI.
+
+- Migrated five remaining catalogue routes for generated interval/chord/cadence/rhythm practice and original oral/listening prompts. User-initiated audio and local recordings only; AI follow-ups, vocabulary persistence, exact set-work prompt parity and recording segment controls still outstanding. Browser checks cover route rendering, answers and reset; audio output needs manual device testing.
+
+- Subject practice checkpoint e33a158 passed workflow 48106350545 (41 tools). Added original direct translation and LC grade explorer paths: explicit provider consent by action, cancellation, bounded input and mocked provider tests; legacy grade estimates labelled clearly, normalized nonnegative percentages, filters and selectable segments. Live translation availability and actual national statistics not verified. All 48 tool routes now implemented at initial preview level, subject to CI and parity gates.
+
+## Wordbank migration extension
+
+- ARCH-07.24: moved manual vocabulary, verb and synonym additions/edits into the existing React Classes workspace using the revision-guarded staging writer. Preserves IDs, metadata, unrelated records and existing verb conjugations; existing infinitives cannot be renamed. Backup view remains read-only. Added shared search, sorting, editing and local recall controls. Node and backup browser tests added; CI pending. Hosted compatibility, AI/photo import, learned-tense editing and explicit deletion still require work. Production unchanged.
+
+## Past paper continuity migration
+
+- ARCH-07.20: added bounded preview-only recents resolved against the trusted archive catalogue and a tab-local answer workspace using the legacy pageOrder/boxes/strokes wrapper. Explicit import/export with exact paper identity (legacy unbound wrapper requires confirmation), text/check editing, default-position additions and preservation of unknown fields and ink. No legacy storage or account writes, no automatic marking. Node/browser cases added; CI pending. PDF.js overlays, detection, drawing, page insertion, account storage and scroll restoration remain open.
+
+## Games workspace migration
+
+- Migrated the original Games directory and first five recreation games (Tic-Tac-Toe, Higher or Lower, 2048, Minesweeper and Simon) into React/TypeScript using existing rules, shared controls and explicit lifecycle cleanup. Remaining 15 games link to the original site, not falsely marked migrated. Scores are in-memory only; no leaderboards, multiplayer, account or settings writes. Node mechanics and both-brand browser cases added; CI pending. Production routes unchanged.
+
+## Core workspace navigation continuity
+
+- Source `5c7d13b` wordbank passed workflow 48114227579; paper answer/recents checkpoint `64ba3b8` passed workflow 48114929792; five-game source `b5d5c1e` passed workflow 48115300360. Continued migration on the combined branch.
+- Added same-document navigation for web core routes only (home, planner/timetable/tasks/study, backup-backed classes/flashcards/assessments/insights/CAO, staging account). Retains the opened backup and staging session in the same React shell, uses history/back/forward, updates page titles and requested workspace views, preserves cycle restrictions and pauses media on navigation. Core planner stays mounted; hidden panels excluded from interaction. Tools, papers, games, formula book, mobile, external and query/hash routes retain ordinary navigation. No new storage or account writes. Node and both-brand browser cases added; CI pending. Hosted account-navigation tests and cross-tool/mobile continuity remain open.
+
+## Notebook migration extension
+
+- Core navigation source `aff9248` passed workflow 48116145136 (Node, React/design-system and browser verification). Native Classes notebook now supports staging section creation/renaming, document creation, title/section moves, search and exact round-trip plain text edits using guarded revision commands. Existing rich documents and drawings retain original data; no conversion, deletion, unsafe HTML injection or backup writes. Tests added for compatibility, subject/identity checks and read-only notebook display. CI pending. Full rich editor, canvas, math fields, attachments and hosted account verification remain open.
+
+## Verified notebook checkpoint and native game extension
+
+- Notebook source `224e2bd` passed [48117066792](https://github.com/h-mcv/Study_Website/actions/runs/48117066792), including Node, TypeScript, lint, preview builds and browser checks. Original rich content and account safeguards remain intact.
+- Ported Snake, Whack-a-Mole and Block Blast from their original game rules. Snake retains three board sizes, four speeds, wall settings and keyboard/touch controls, with a safe full-board win. Whack-a-Mole uses the original 30-second round and randomized target timing. Block Blast retains the 16 original shapes, three-piece refill and simultaneous row/column scoring. Shared React controls, timer teardown and deterministic model tests plus both-brand browser checks. Combined source `adec5ed` passed the complete [48118858864](https://github.com/h-mcv/Study_Website/actions/runs/48118858864). Eight native games; twelve still on legacy. Persistent settings, leaderboard reporting and multiplayer remain gated.
+
+## Paper annotation data and blank-page editing
+
+- ARCH-07.20: added bounded percentage position editing for recognized text/checkbox fields, blank-page insertion/removal with explicit confirmation, pen colour selection and pointer ink drawing on a separate coordinate preview. Uses the original stroke shape and page IDs, preserves unknown ink and fitting metadata, and supports page-scoped undo. Drafts remain tab-local, with explicit import/export and no account writes. Model and both-brand browser tests added; source `36b57bf` awaits complete workflow verification. This is not a PDF.js overlay: exact printed-page alignment, original automatic detection, legacy answer-store integration and marking remain open.

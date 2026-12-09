@@ -1,3 +1,4 @@
+import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { useRef, useState, type Dispatch, type PointerEvent, type SetStateAction } from 'react';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { boardSize, type BoardAddition } from './legacy-board.ts';
@@ -8,16 +9,16 @@ type Point = [number, number];
 type Stroke = { pointer: number; points: Point[] };
 const color = '#2356a8';
 
-function boardPoint(event: PointerEvent, canvas: HTMLCanvasElement): Point {
+function boardPoint(event: PointerEvent, canvas: HTMLCanvasElement, size:typeof boardSize): Point {
   const rect = canvas.getBoundingClientRect();
   const axis = (value: number, start: number, span: number, size: number) =>
     Math.round(Math.max(0, Math.min(1, (value - start) / Math.max(1, span))) * size);
-  return [axis(event.clientX, rect.left, rect.width, boardSize.width),
-    axis(event.clientY, rect.top, rect.height, boardSize.height)];
+  return [axis(event.clientX, rect.left, rect.width, size.width),
+    axis(event.clientY, rect.top, rect.height, size.height)];
 }
 
-export function CardBoardEditor({ board, additions, change }: {
-  board: unknown; additions: BoardAddition[]; change: Dispatch<SetStateAction<BoardAddition[]>>;
+export function CardBoardEditor({ board, additions, change, size=boardSize, grid=0 }: {
+  board: unknown; additions: BoardAddition[]; change: Dispatch<SetStateAction<BoardAddition[]>>; size?:typeof boardSize; grid?:number;
 }) {
   const stroke = useRef<Stroke | null>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -60,7 +61,7 @@ export function CardBoardEditor({ board, additions, change }: {
         setMessage('Choose an image with smaller dimensions.');
         return;
       }
-      const scale = Math.min(1, 800 / image.naturalWidth, 480 / image.naturalHeight);
+      const scale = Math.min(1, size.width*.8 / image.naturalWidth, size.height*.75 / image.naturalHeight);
       append({ id: crypto.randomUUID(), t: 'image', src: url, x: 65, y: 65,
         w: Math.max(1, Math.round(image.naturalWidth * scale)), h: Math.max(1, Math.round(image.naturalHeight * scale)) });
     } catch { setMessage('The image could not be decoded.'); }
@@ -73,7 +74,7 @@ export function CardBoardEditor({ board, additions, change }: {
       <div className="editable-drawing" ref={surface}
         onPointerDown={event => {
           if (!(event.target instanceof HTMLCanvasElement) || event.button !== 0 || !event.isPrimary) return;
-          const point = boardPoint(event, event.target);
+          const point = boardPoint(event, event.target, size);
           event.currentTarget.setPointerCapture(event.pointerId);
           stroke.current = { pointer: event.pointerId, points: [point] };
           setInk([point]);
@@ -82,7 +83,7 @@ export function CardBoardEditor({ board, additions, change }: {
           const active = stroke.current;
           const canvas = surface.current?.querySelector('canvas');
           if (!active || active.pointer !== event.pointerId || !canvas || active.points.length >= 1000) return;
-          active.points.push(boardPoint(event, canvas));
+          active.points.push(boardPoint(event, canvas, size));
           setInk(active.points.slice());
         }}
         onPointerUp={event => {
@@ -93,18 +94,18 @@ export function CardBoardEditor({ board, additions, change }: {
           if (active.points.length > 1) append({ id: crypto.randomUUID(), t: 'pen', pts: active.points, color, sw: 4 });
         }}
         onPointerCancel={() => { stroke.current = null; setInk([]); }}>
-        <LegacyBoardPreview board={preview} />
+        <LegacyBoardPreview board={preview} size={size} grid={grid} />
       </div>
       <div className="study-actions">
-        <button type="button" onClick={() => append(line([110, 510], [920, 510]), line([110, 510], [110, 65]))}>Add axes</button>
-        <label>Drawing label<input value={label} maxLength={100} onChange={event => setLabel(event.currentTarget.value)} /></label>
-        <button type="button" disabled={!label.trim()} onClick={() => {
+        <NativeButton type="button" onClick={() => append(line([size.width*.11, size.height*.8], [size.width*.92, size.height*.8]), line([size.width*.11, size.height*.8], [size.width*.11, size.height*.1]))}>Add axes</NativeButton>
+        <label>Drawing label<NativeInput value={label} maxLength={100} onChange={event => setLabel(event.currentTarget.value)} /></label>
+        <NativeButton type="button" disabled={!label.trim()} onClick={() => {
           append({ id: crypto.randomUUID(), t: 'text', x: 145, y: 90 + additions.length * 22, text: label.trim(), color, fs: 24 });
           setLabel('');
-        }}>Add label</button>
-        <button type="button" disabled={!additions.length} onClick={() => change(additions.slice(0, -1))}>Undo addition</button>
+        }}>Add label</NativeButton>
+        <NativeButton type="button" disabled={!additions.length} onClick={() => change(additions.slice(0, -1))}>Undo addition</NativeButton>
       </div>
-      <label>Add drawing image<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={event => {
+      <label>Add drawing image<NativeInput type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={event => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = '';
         if (file) void addImage(file);
