@@ -1,4 +1,4 @@
-import { createElement, Fragment } from 'react';
+import { createElement, Fragment,useSyncExternalStore,useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createStudySession } from '../../../preview/src/data/study-session.ts';
 import { browserStudyConnectivity } from '../../../preview/src/data/study-connectivity.ts';
@@ -8,6 +8,7 @@ import { AccountSetup } from '../../../preview/src/features/account/AccountSetup
 import { AccountDraftRecovery } from '../../../preview/src/features/flashcards/AccountDraftRecovery.tsx';
 import { createStudySettingsWriter } from '../../../preview/src/data/study-settings-writer.ts';
 import { GuestImportPanel } from '../../../preview/src/features/account/GuestImportPanel.tsx';
+import { AccountStudySessions } from '../../../preview/src/features/flashcards/AccountStudySessions.tsx';
 import { SavedReviewSessions } from '../../../preview/src/features/flashcards/SavedReviewSessions.tsx';
 import { createStudyAiJson } from '../../../preview/src/data/study-ai-json.ts';
 import { createReviewCheckpoint } from '../../../preview/src/features/flashcards/review-checkpoint.ts';
@@ -178,4 +179,24 @@ export async function mountAccountSetup(container:HTMLElement){
   if(state.status!=='account'||state.cloud.status!=='ready')throw new Error('Account fixture is unavailable.');
   const writer=createAccountStudyWriter(client,session,localStorage);
   createRoot(container).render(createElement(AccountSetup,{writer,snapshot:state.cloud.snapshot,revision:state.cloud.revision,onSaved:()=>{container.dataset.saved='yes';}}));
+}
+
+
+export function mountAdaptiveFeed(container:HTMLElement,sessionId:string){
+ const writer=createAccountStudyWriter(client,session,localStorage);
+ const request=createStudyAiJson({async invoke(name,{body}){
+  const response=await fetch('/fixture-'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return response.ok?{data:await response.json(),error:null}:{data:null,error:{status:response.status}};
+ }},session);
+ function Feed(){
+  const state=useSyncExternalStore(session.subscribe,session.getSnapshot);
+  const [selected,select]=useState<string|null>(sessionId);
+  const [busy,setBusy]=useState(false);
+  if(state.status!=='account'||state.cloud.status!=='ready')return createElement('p',null,'Adaptive account unavailable.');
+  return createElement('fieldset',{disabled:busy},createElement(AccountStudySessions,{
+   snapshot:state.cloud.snapshot,revision:state.cloud.revision,selected,select,request,
+   async save(revision,change){setBusy(true);try{return (await writer.commit(revision,change)).status==='saved';}finally{setBusy(false);}}
+  }));
+ }
+ createRoot(container).render(createElement(Feed));
 }
