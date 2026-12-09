@@ -42,6 +42,14 @@ for (const path of ['sw.js', 'mobile/sw.js']) {
     assert.equal(sw.request(origin + '/fixture', { headers: { authorization: 'Bearer fixture-only' } }), undefined);
     assert.equal(sw.request('https://api.invalid/fixture'), undefined);
     assert.equal(sw.request('https://cdn.jsdelivr.net/fixture.js', { credentials: 'include' }), undefined);
+    for (const pathname of [
+      '/?code=one-time-fixture', '/mobile/?token_hash=fixture', '/?error_description=fixture',
+      '/mobile/?STATE=fixture', '/auth/callback', '/mobile/auth/callback', '/api/profile',
+      '/mobile/api/session', '/?access_token=fixture', '/?refresh_token=fixture'
+    ]) {
+      assert.equal(sw.request(origin + pathname), undefined, pathname);
+    }
+    assert.equal(sw.request('https://cdn.jsdelivr.net/fixture.js?token=fixture'), undefined);
     if (path === 'sw.js') assert.equal(sw.request(origin + '/mobile/'), undefined);
     assert.deepEqual(sw.calls, []);
   });
