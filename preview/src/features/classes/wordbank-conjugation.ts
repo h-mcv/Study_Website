@@ -6,7 +6,7 @@ import { localConjugate,type ConjugationTable } from './local-conjugation.ts';
 
 export type ConjugationProposal={tenseId:string;source:'local'|'ai';table:ConjugationTable};
 export type ConjugationCommand={kind:'conjugations';subjectId:string;id:string;infinitive:string;english:string;tables:ConjugationProposal[]};
-const nonempty=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length<=max&&!!value.trim()&&!/[\u0000-\u001f\u007f]/.test(value);
+const nonempty=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length<=max&&!!value.trim()&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 export function readConjugationTable(value:unknown):ConjugationTable|null{
  if(!isRecord(value)||typeof value.irregular!=='boolean'||typeof value.note!=='string'||value.note.length>600||!Array.isArray(value.forms)||value.forms.length<2||value.forms.length>12)return null;
  const forms:ConjugationTable['forms']=[],seen=new Set<string>();
