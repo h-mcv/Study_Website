@@ -34,7 +34,7 @@ function attributes(tag:string,source:string){
   const m=/^\s+([a-z][a-z-]*)="([^"<>]*)"/.exec(remaining);
   if(!m)return false;
   const key=m[1]!,value=m[2]!;
-  if(seen.has(key)||/[\x00-\x1f\x7f]/.test(value))return false;
+  if(seen.has(key)||Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))return false;
   seen.add(key);
   if(key==='style'&&safeStyle(value)){}
   else if(key==='align'&&['p','div','h1','h2','h3','h4','h5','h6','td','th'].includes(tag)&&align.test(value)){}
