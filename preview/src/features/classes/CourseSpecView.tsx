@@ -5,7 +5,7 @@ import { type CourseSpec,courseSpecUrl } from './course-catalogue.ts';
 import { courseCoverage,type CachedCourseSpec } from './course-progress.ts';
 import { type CourseSpecReader } from './course-spec-reader.ts';
 import { type CourseSpecImporter } from './course-spec-importer.ts';
-export type CheckCoverage=(subjectId:string,spec:CourseSpec,record:CachedCourseSpec,signal:AbortSignal)=>Promise<string>;
+export type CheckCoverage=(subjectId:string,spec:CourseSpec,record:CachedCourseSpec,signal:AbortSignal,progress:(message:string)=>void)=>Promise<string>;
 
 const statusLabels={practical:'Practical or performance assessment',missing:'Missing from checked cards',unchecked:'Not yet checked',review:'Needs review',secure:'Secure',learning:'Learning',untested:'Covered · not practised'};
 export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage}){
@@ -37,15 +37,15 @@ export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCov
   <a href={url} target="_blank" rel="noreferrer">Open archived specification PDF</a>
   {!reader?<p>Sign in to load your previously analysed course specification.</p>:status==='loading'?<p role="status">Loading your saved specification…</p>:status==='missing'?<p role="status">No analysed specification for this source version was found in your account.</p>:status!=='ready'?<p role="status">The cached specification could not be verified or loaded.</p>:null}
   {reader&&status!=='loading'&&<Button variant="outline" disabled={busy} onClick={()=>setRefresh(n=>n+1)}>Reload saved specification</Button>}
-  {status==='missing'&&importer&&<Button disabled={busy} onClick={()=>void run(async signal=>{const result=await importer(spec,signal,setMessage);if(signal.aborted)return;if(result.status==='ready'){setRecord(result.record);setStatus('ready');setMessage('Specification saved.');}else setMessage(result.message);})}>Import and analyse specification</Button>}
+  {status==='missing'&&importer&&<Button disabled={busy} onClick={()=>void run(async signal=>{const result=await importer(spec,signal,value=>{if(!signal.aborted)setMessage(value);});if(signal.aborted)return;if(result.status==='ready'){setRecord(result.record);setStatus('ready');setMessage('Specification saved.');}else setMessage(result.message);})}>Import and analyse specification</Button>}
   {busy&&<Button variant="outline" onClick={()=>{action.current?.abort();action.current=null;setBusy(false);setMessage('Cancelled. A submitted save may still complete; reload to verify.');}}>Cancel operation</Button>}
   {message&&<p role="status">{message}</p>}
   {record&&coverage&&<>
    <p className="sl-help">Cached AI extraction: {record.analysedPages} of {record.pageCount} source pages analysed. Review statements against the PDF. Sub-objectives are AI-generated, not official text.</p>
    <div className="sl-grid"><div><strong>{coverage.covered}/{coverage.eligible}</strong><p>Covered objectives</p></div><div><strong>{coverage.practised}/{coverage.eligible}</strong><p>Practised objectives</p></div><div><strong>{coverage.secure}/{coverage.eligible}</strong><p>Secure objectives</p></div></div>
    <p>{coverage.checked} of {coverage.total} cards checked against this specification. {coverage.complete?'Coverage check complete for the saved cards.':'Missing coverage is not inferred until all cards are checked.'}</p>
-   {checkCoverage&&<Button disabled={busy||coverage.complete} onClick={()=>void run(async signal=>{const result=await checkCoverage(subjectId,spec,record,signal);if(!signal.aborted)setMessage(result);})}>Check next flashcard batch</Button>}
-   <p className="sl-help">AI matching uses a bounded shortlist of likely objectives; missing means no match found among checked cards, not proof that the topic is absent. Unsupported cards remain unchecked.</p>
+   {checkCoverage&&<Button disabled={busy||coverage.complete} onClick={()=>void run(async signal=>{const result=await checkCoverage(subjectId,spec,record,signal,value=>{if(!signal.aborted)setMessage(value);});if(!signal.aborted)setMessage(result);})}>Check flashcard coverage</Button>}
+   <p className="sl-help">Each check prepares up to 96 supported cards in bounded batches. AI matching uses a shortlist of likely objectives; missing means no match found among checked cards, not proof that the topic is absent. Unsupported cards remain unchecked.</p>
    <SelectField label="Filter curriculum objectives" value={filter} onChange={v=>{setFilter(v);setPage(0);}} options={[{id:'all',label:'All objectives'},...Object.entries(statusLabels).map(([id,label])=>({id,label}))]}/>
    {!groups.length&&<p>No outcomes match this filter.</p>}
    {groups.slice(page*12,page*12+12).map(g=><details className="sl-disclosure" key={g.id}>
