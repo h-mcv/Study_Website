@@ -334,7 +334,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
-            <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy}
+            <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest}
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
