@@ -3,7 +3,7 @@ export const workspaceRoutes = {
   'study-planner': {label:'Study planner',kind:'planner',view:'Overview'},
   'timetable': {label:'Timetable',kind:'planner',view:'Timetable'},
   'tasks': {label:'Tasks',kind:'planner',view:'Tasks and study plan'},
-  'study': {label:'Recommended study',kind:'planner',view:'Recommended study'},
+  'study': {label:'Study plan',kind:'planner',view:'Study plan'},
   'flashcards': {label:'Flashcards',kind:'backup',view:'flashcards'},
   'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'assessments'},
   'cao-planner': {label:'CAO planner',kind:'backup',view:'cao',lcOnly:true},
