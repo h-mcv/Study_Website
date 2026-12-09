@@ -176,3 +176,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Marking scheme pairing
 
 - Exact archive-provided paths and unambiguous same-edition, same-part labels now offer one-click split-screen marking schemes. Paper One/Two, sections, parts, aural and other named components are distinguished. Conflicting labelled parts are excluded from the candidate menu; generic multi-part schemes remain explicit choices. Current archive manifest inspected: no explicit scheme links present, so the conservative labelled matching is used. No assertion that every SEC code or combined scheme is an exact match. Model verification pending.
+
+## Explicit browser-cache preservation and guest import
+
+- Production candidate now surfaces the existing explicit guest-import panel, plus a reviewed keep-both-copies flow for incompatible local caches. Same-owner or guest source must be reviewed and exported before approval; another owner's cache is never read, only its ownership marker is checked. Approval binds the source fingerprint to the verified account and revision and is invalidated on change. Original cache bytes are untouched; subsequent writes still use current cloud CAS. This is not automatic reconciliation or deletion. Unreadable/untagged-revision copies remain blocked; full dirty local merge and an absent cloud row with owned device work remain outstanding. Model verification pending. No production data was accessed.

@@ -59,3 +59,40 @@ test('a shared account writer can perform consecutive guarded writes without tou
  assert.equal(values.get('simple-study-v1'),JSON.stringify(original));
  assert.equal(values.get('simple-study-v1:cloudRevision'),first);
 });
+
+test('reviewed dirty or guest copies can be retained without changing legacy bytes; changed copies require another review',async()=>{
+ const {storage,values,cloud}=setup();
+ values.set('simple-study-v1:dirty','1');
+ const originalValues=new Map(values),policy=createLegacyCacheBaseline(storage);
+ assert.equal(await policy.verify(cloud),false);
+ const review=policy.review(cloud);
+ assert.equal(review.kind,'owned');
+ assert.equal(await policy.retain(review,cloud,()=>true),false);
+ assert.equal(policy.export({...review},cloud),null);
+ assert.equal(policy.export(review,cloud),JSON.stringify(original));
+ assert.equal(await policy.retain(review,cloud,()=>false),false);
+ assert.equal(await policy.retain(review,cloud,()=>true),true);
+ assert.equal(await createLegacyCacheBaseline(storage).verify({...cloud,revision:next}),true);
+ for(const [key,value] of originalValues)assert.equal(values.get(key),value);
+ values.set('simple-study-v1',JSON.stringify({...original,changed:true}));
+ assert.equal(await policy.verify({...cloud,revision:next}),false);
+ values.delete('simple-study-v1:userId');values.delete('simple-study-v1:cloudRevision');
+ const guest=policy.review(cloud);
+ assert.equal(guest.kind,'guest');
+ assert.ok(policy.export(guest,cloud));
+ assert.equal(await policy.retain(guest,cloud,()=>true),true);
+ assert.equal(await policy.verify(cloud),true);
+});
+test('foreign cache review never reads its study contents',async()=>{
+ const {values,cloud}=setup();values.set('simple-study-v1:userId','other-owner');
+ const storage={getItem(key){assert.notEqual(key,'simple-study-v1');return values.get(key)??null;},setItem:(key,value)=>values.set(key,value)};
+ const policy=createLegacyCacheBaseline(storage);
+ const review=policy.review(cloud);
+ assert.equal(review.kind,'foreign');
+ assert.equal(review.deckCount,null);
+ assert.equal(policy.export(review,cloud),null);
+ assert.equal(await policy.retain(review,cloud,()=>true),true);
+ assert.equal(await policy.verify({...cloud,revision:next}),true);
+ values.set('simple-study-v1:userId','different-owner');
+ assert.equal(await policy.verify(cloud),false);
+});
