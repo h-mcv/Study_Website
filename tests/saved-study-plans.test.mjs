@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
+import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+const today='2026-12-09';
+const fixture=()=>({settings:{},subjects:[{id:'m',name:'Maths',active:true},{id:'p',name:'Physics',active:true}],events:[{id:'e',name:'Supervised study',type:'study',studyKind:'supervised',date:today,slots:[{id:'s',start:'16:15',end:'17:30',days:[]}]}],studyPlans:{'2026-12-08':{extra:true,blocks:[{blockEventId:'old',blockSlotId:'old-slot',start:900,end:945,items:[{id:'history',subjectId:'m',label:'Algebra',minutes:45,logged:true,loggedLabel:'Algebra'}]}]}},coins:2});
+const add={kind:'add-study-item',date:today,eventId:'e',slotId:'s',subjectId:'m',label:'Review: Calculus',minutes:45};
+test('manual study edits respect actual scheduled duration and keep historical logs',()=>{
+ const snapshot=fixture(),first=applyPlannerCommand(snapshot,add,today);
+ assert.ok(first.snapshot,first.error);assert.deepEqual(first.snapshot.studyPlans['2026-12-08'],snapshot.studyPlans['2026-12-08']);
+ assert.equal(readPlannerData(first.snapshot).studyDays[1].blocks[0].items[0].minutes,45);
+ assert.ok(applyPlannerCommand(first.snapshot,{...add,minutes:31},today).error);
+ assert.ok(applyPlannerCommand(first.snapshot,{...add,slotId:'wrong'},today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...add,date:'2026-12-08'},today).error);
+ const second=applyPlannerCommand(first.snapshot,{...add,subjectId:'p',label:'Mechanics',minutes:30},today);
+ assert.ok(second.snapshot,second.error);const items=second.snapshot.studyPlans[today].blocks[0].items;
+ const removed=applyPlannerCommand(second.snapshot,{kind:'remove-study-item',date:today,eventId:'e',slotId:'s',itemId:items[1].id},today);
+ assert.ok(removed.snapshot,removed.error);assert.deepEqual(removed.snapshot.studyPlans[today].blocks[0].items,[items[0]]);
+});
+test('logging creates original review evidence and awards original coins exactly once',()=>{
+ const snapshot=applyPlannerCommand(fixture(),add,today).snapshot;
+ const item=snapshot.studyPlans[today].blocks[0].items[0];
+ const command={kind:'log-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id,actualLabel:'Differentiation'};
+ const saved=applyPlannerCommand(snapshot,command,today);assert.ok(saved.snapshot,saved.error);
+ assert.equal(saved.snapshot.coins,10);assert.equal(saved.snapshot.subjects[0].lastReview,today);
+ assert.equal(saved.snapshot.topics[0].label,'Differentiation');assert.equal(saved.snapshot.topics[0].nextReview,'2026-12-12');
+ assert.equal(saved.snapshot.studyPlans[today].blocks[0].items[0].logged,true);
+ assert.ok(applyPlannerCommand(saved.snapshot,command,today).error);
+ assert.ok(applyPlannerCommand(saved.snapshot,{kind:'remove-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id},today).error);
+ assert.equal(snapshot.coins,2);assert.equal(snapshot.studyPlans[today].blocks[0].items[0].logged,false);
+ assert.ok(applyPlannerCommand(snapshot,{...command,date:'2026-12-10'},today).error);
+});
+test('historical logging never regresses a later topic review or modifies unrelated topics',()=>{
+ const snapshot=applyPlannerCommand(fixture(),add,today).snapshot;
+ snapshot.classTopics=[{id:'ct',subjectId:'m',label:'Calculus',lastStudied:'2026-12-10',rating:'good'},{id:'x',subjectId:'p',label:'Mechanics'}];
+ snapshot.studyPlans[today].blocks[0].items[0].classTopicId='ct';
+ const item=snapshot.studyPlans[today].blocks[0].items[0];
+ const saved=applyPlannerCommand(snapshot,{kind:'log-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id,actualLabel:'Calculus'},today);
+ assert.ok(saved.snapshot,saved.error);assert.deepEqual(saved.snapshot.classTopics,snapshot.classTopics);assert.equal(saved.snapshot.topics,undefined);
+});
