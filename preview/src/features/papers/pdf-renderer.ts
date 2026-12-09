@@ -25,9 +25,9 @@ function library(){
  }
  return loaded;
 }
-async function pdfBytes(document:PaperDocument,signal:AbortSignal){
- if(document.bytes>maximumBytes)throw Error('This PDF is too large for the positioned editor. Use the original viewer.');
- const response=await fetch(documentUrl(document),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+export async function fetchArchivePdf(url:string,signal:AbortSignal){
+ if(!url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))throw Error('Unexpected archive source.');
+ const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
  if(!response.ok||Number(response.headers.get('content-length'))>maximumBytes)throw Error('The PDF could not be loaded or is too large.');
  const reader=response.body?.getReader();
  if(!reader)throw Error('PDF streaming is unavailable.');
@@ -42,7 +42,12 @@ async function pdfBytes(document:PaperDocument,signal:AbortSignal){
  return data;
 }
 export async function openRenderedPdf(document:PaperDocument,signal:AbortSignal):Promise<RenderedPdf>{
- const [pdf,data]=await Promise.all([library(),pdfBytes(document,signal)]);
+ if(document.bytes>maximumBytes)throw Error('This PDF is too large for the positioned editor. Use the original viewer.');
+ return openPdfData(await fetchArchivePdf(documentUrl(document),signal),signal);
+}
+export async function openPdfData(data:Uint8Array,signal:AbortSignal):Promise<RenderedPdf>{
+ if(!data.length||data.length>maximumBytes)throw Error('Invalid PDF size.');
+ const pdf=await library();
  if(signal.aborted)throw Error('PDF loading cancelled.');
  const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false});
  const cancel=()=>{void task.destroy().catch(()=>{});};
