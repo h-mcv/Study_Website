@@ -30,3 +30,16 @@ test('spec extraction verifies quotations against exact pages and preserves stab
  assert.equal(mergeSpecOutcomes(spec,[...result.outcomes,...result.outcomes],30,1).outcomes.length,1);
  assert.equal(splitSpecPages([{page:1,text:'a'.repeat(8000)},{page:2,text:'b'.repeat(8000)}]).length,2);
 });
+
+import {applySpecMappings,mapSpecCards,uncheckedSpecCards} from '../preview/src/features/insights/course-spec-mapping.ts';
+import {recordFlashcardReview} from '../preview/src/features/flashcards/review-outcome.ts';
+test('AI mappings are confined to current card, allowed candidates and source revision',async()=>{
+ const record=readSpecRecord(raw,spec,'owner'),card={id:'c',front:'Solve linear equations',back:'Linear equations use inverse operations'},deck={id:'d',subjectId:'m',topic:'Algebra',cards:[card]},snapshot={settings:{},subjects:[{id:'m',name:'Maths'}],flashcardDecks:[deck]};
+ assert.equal(uncheckedSpecCards(snapshot,'m',record),1);
+ const req=async(input,decode)=>{const cards=JSON.parse(input.text);const result=decode({mappings:[{cardKey:cards[0].cardKey,objectiveIds:['x'],confidence:.9}]});return result?{status:'ready',value:result}:{status:'invalid-response'};};
+ const mapped=await mapSpecCards(snapshot,'m',record,req,new AbortController().signal,()=>{});assert.equal(mapped.length,1);
+ const saved=applySpecMappings(snapshot,'m',record,mapped).snapshot;assert.equal(uncheckedSpecCards(saved,'m',record),0);assert.equal(saved.flashcardLearning.curriculumCardMap['d:c'].objectiveIds[0],'x');
+ assert.ok(applySpecMappings({...snapshot,flashcardDecks:[{...deck,cards:[{...card,back:'Changed'}]}]},'m',record,mapped).error);
+ assert.ok(applySpecMappings(snapshot,'m',record,[{...mapped[0],objectiveIds:['invalid']}]).error);
+ const reviewed=recordFlashcardReview({id:'q',curriculumRefs:['x'],sourceRefs:[{deckId:'d',cardId:'c'}]},{id:'s'},[],{entryId:'e',score:1,now:1});assert.deepEqual(reviewed.history[0].curriculumRefs,['x']);
+});

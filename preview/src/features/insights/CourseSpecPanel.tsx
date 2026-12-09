@@ -4,10 +4,12 @@ import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {specUrl} from './course-spec-catalogue';
 import {specSubjects,specProgress,type SpecRecord} from './course-spec-model';
 import {type createStudyAiJson} from '../../data/study-ai-json';
+import {type SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
+import {applySpecMappings,mapSpecCards,uncheckedSpecCards} from './course-spec-mapping';
 import {analyseCourseSpec} from './course-spec-import';
 import {type CourseSpecService} from './course-spec-service';
 const labels:Record<string,string>={practical:'Practical / non-flashcard',review:'Needs review',secure:'Secure evidence',learning:'Learning',untested:'Cards mapped, not tested',missing:'Missing from checked cards',unchecked:'Not yet checked'};
-export function CourseSpecPanel({snapshot,service,request}:{snapshot:LegacyStudySnapshot;service?:CourseSpecService;request?:ReturnType<typeof createStudyAiJson>}){
+export function CourseSpecPanel({snapshot,service,request,writer}:{snapshot:LegacyStudySnapshot;service?:CourseSpecService;request?:ReturnType<typeof createStudyAiJson>;writer?:{revision:string;save:SaveAccountChange}}){
  const options=specSubjects(snapshot);
  const [selected,setSelected]=useState(options[0]?.id??''),[result,setResult]=useState<{specId:string;record:SpecRecord|null;status:string}|null>(null),[busy,setBusy]=useState(false),[filter,setFilter]=useState('all');
  const [draft,setDraft]=useState<{specId:string;record:SpecRecord;rejected:number}|null>(null),[message,setMessage]=useState('');
@@ -41,6 +43,17 @@ export function CourseSpecPanel({snapshot,service,request}:{snapshot:LegacyStudy
  }
  const record=result?.specId===subject?.spec.id?result?.record:null;
  const progress=subject&&record?specProgress(snapshot,subject.id,record):null;
+ const unchecked=subject&&record?uncheckedSpecCards(snapshot,subject.id,record):0;
+ async function mapCards(){
+  if(!subject||!record||!writer||!request||pending.current||!unchecked)return;
+  if(!window.confirm('Check up to 40 unmapped flashcards? Their text will be sent to the authenticated AI service with a small set of relevant curriculum candidates.'))return;
+  const control=new AbortController();pending.current=control;setBusy(true);setMessage('');
+  try{const mapped=await mapSpecCards(snapshot,subject.id,record,request,control.signal,text=>{if(!control.signal.aborted)setMessage(text);});if(control.signal.aborted)return;
+   if(!mapped.length){setMessage('No readable unmapped cards in this batch.');return;}
+   setMessage(await writer.save(writer.revision,current=>applySpecMappings(current,subject.id,record,mapped))?'Card mappings saved.':'Save not confirmed. Review the latest account state.');
+  }catch(error){if(!control.signal.aborted)setMessage(error instanceof Error?error.message:'Mapping failed.');}
+  finally{if(pending.current===control){pending.current=null;setBusy(false);}}
+ }
  if(!subject)return <section aria-label="Course specifications"><p>No matching archived Leaving Certificate specification for your saved subjects.</p></section>;
  return <section className="sl-card sl-stack" aria-label="Course specifications"><h3>Course specification progress</h3><SelectField label="Specification subject" options={options.map(o=>({id:o.id,label:o.label}))} value={subject.id} onChange={value=>{if(draft&&!window.confirm('Discard this unsaved specification analysis?'))return;setSelected(value);setDraft(null);setMessage('');}} disabled={busy}/>
  <a href={specUrl(subject.spec)} target="_blank" rel="noopener noreferrer">Open original archived specification PDF</a>
@@ -52,6 +65,7 @@ export function CourseSpecPanel({snapshot,service,request}:{snapshot:LegacyStudy
  {message&&<p role="status">{message}</p>}
  {draft&&draft.specId===subject.spec.id&&<section className="sl-card sl-stack" aria-label="Review specification analysis"><h4>Review extracted outcomes</h4><p>{draft.record.outcomes.length} extracted outcomes · {draft.record.analysedPages}/{draft.record.pageCount} pages with readable text · {draft.rejected} unsupported quotations excluded. Extraction may still omit requirements.</p>{draft.record.outcomes.map(o=><details key={o.id}><summary>{o.section||'Outcome'} · Page {o.page}</summary><p>{o.officialText}</p><ul>{o.subObjectives.map(s=><li key={s.id}>{s.text} (AI-generated)</li>)}</ul></details>)}<Button disabled={busy} onClick={()=>void saveDraft()}>Save reviewed analysis</Button><Button variant="outline" disabled={busy} onClick={()=>setDraft(null)}>Discard analysis</Button></section>}
  {record&&progress&&<><p>{record.analysedPages} of {record.pageCount} source pages analysed · {progress.checked}/{progress.total} cards mapped to this source version.</p>
+ {writer&&request&&<><p className="sl-help">Mapping uses bounded keyword candidates and AI judgement. An empty match is not proof of missing knowledge.</p><Button variant="outline" disabled={busy||!unchecked} onClick={()=>void mapCards()}>Check next {unchecked||0} unmapped cards</Button></>}
  <p>{progress.complete?'All currently readable cards have valid mapping records.':'Coverage is incomplete. Unchecked objectives are not assumed missing.'}</p>
  <SelectField label="Objective status" value={filter} onChange={setFilter} options={[{id:'all',label:'All objectives'},...Object.entries(labels).map(([id,label])=>({id,label}))]}/>
  {progress.groups.map(({parent,objectives})=>{const visible=objectives.filter(o=>filter==='all'||o.status===filter);return visible.length?<details key={parent.id}><summary>{parent.section||parent.strand||'Learning outcome'} · {visible.length} sub-objectives</summary><p>{parent.officialText} {parent.page&&<a href={specUrl(subject.spec)+'#page='+parent.page} target="_blank" rel="noopener noreferrer">Page {parent.page}</a>}</p><ul>{visible.map(o=><li key={o.sub.id}><strong>{o.sub.text}</strong><p>{labels[o.status]} · {o.covered} mapped cards · {o.attempts} recorded attempts</p></li>)}</ul></details>:null;})}</>}
