@@ -11,7 +11,7 @@ export function readDiveSettings(value:unknown):DiveSettings{
 }
 export function changeDiveSetting(value:unknown,key:keyof DiveSettings,enabled:boolean):RecordValue{
  if(value!==null&&!object(value))throw Error('Existing game settings cannot be safely edited.');
- return {...(value??{}),[key]:enabled};
+ return {...value,[key]:enabled};
 }
 export type DiveRecord={id:string;date:string;dayNumber:number;mode:DiveMode;score:number};
 export function diveRecords(value:unknown):DiveRecord[]{
