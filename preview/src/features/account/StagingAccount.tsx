@@ -346,7 +346,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
-            <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest}
+            <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} readRecording={async(path,signal)=>{
+                if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;
+                const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});
+                return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;
+              }}
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
