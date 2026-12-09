@@ -9,6 +9,7 @@ import { ReviewOverview } from './ReviewOverview';
 import { readReviewSummary } from './review-summary';
 import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
+type StartMixedTest=(deckIds:string[],mode:'due'|'all')=>void;
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 
 function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean }) {
@@ -104,11 +105,12 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, readRecording, mobile=false }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedTest, readRecording, mobile=false }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; startMixedTest?:StartMixedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mixedSubject,setMixedSubject]=useState('');
   const [search, setSearch] = useState('');
   const [dueOnly,setDueOnly]=useState(false);
   const [asOf,setAsOf]=useState(()=>Date.now());
@@ -119,10 +121,13 @@ export function FlashcardStudy({ snapshot, startSavedTest, readRecording, mobile
   const query = search.trim().toLowerCase();
   const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
   const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
+  const subjects=[...new Set(backup.decks.map(d=>d.subject).filter(Boolean))].sort();
+  const scope=backup.decks.filter(d=>!mixedSubject||d.subject===mixedSubject).map(d=>d.id);
   const selected = backup.decks.find(deck => deck.id === selectedId);
   return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile}
     {...(startSavedTest ? { startSavedTest } : {})} /> : (
     <>
+      {startMixedTest&&backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed saved practice"><h3>Study across decks</h3><p>Interleave questions from your selected subjects. Due questions come first, then new ones. Each saved session contains up to 80 questions and keeps its progress across devices.</p><label>Practice scope<NativeSelect value={mixedSubject} onChange={event=>setMixedSubject(event.currentTarget.value)}><option value="">All subjects</option>{subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</NativeSelect></label><div className="study-actions"><NativeButton type="button" disabled={!scope.length} onClick={()=>startMixedTest(scope,'due')}>Study due and new questions</NativeButton><NativeButton type="button" disabled={!scope.length} onClick={()=>startMixedTest(scope,'all')}>Start mixed saved test</NativeButton></div></section>}
       {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
       {backup.decks.length > 0 && <label>Search decks

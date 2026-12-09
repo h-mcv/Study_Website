@@ -301,7 +301,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
-            }, startSavedTest: async (deck, cards) => {
+            }, startMixedTest:async(deckIds,mode)=>{const sessionId=crypto.randomUUID();if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{kind:'start-mixed',sessionId,deckIds,mode}))){setSelection({owner:activeOwner,id:sessionId});setView('review');}}, startSavedTest: async (deck, cards) => {
               const sessionId = crypto.randomUUID();
               if (await saveStudy(cloud.revision, current => applyStoredStudyCommand(current, {
                 kind: 'start', sessionId, deckId: deck.id, cardIds: cards.map(card => card.id)

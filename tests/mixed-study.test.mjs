@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
+import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
+const now=Date.now();
+const card=(id,front,back)=>({id,front,back});
+const stored=(id,deckId,cardId,dueAt)=>({id,question:'Question '+id,type:'mcq',answer:'Correct',choices:['Correct','Wrong'],sourceRefs:[{deckId,cardId}],dueAt});
+const fixture={settings:{},subjects:[{id:'m',name:'Maths'},{id:'p',name:'Physics'}],flashcardDecks:[{id:'d1',subjectId:'m',topic:'Algebra',cards:[card('a','A','a'),card('b','B','b'),card('c','C','c')],aiQuiz:{questions:[stored('qa','d1','a',now-2000),stored('qc','d1','c',now+86400000)]}},{id:'d2',subjectId:'p',topic:'Motion',cards:[card('a','D','d'),card('b','E','e')],aiQuiz:{questions:[stored('qd','d2','a',now-1000)]}}]};
+test('mixed saved sessions interleave due cards, retain stored MCQ schedules and create new recall without altering unrelated questions',()=>{
+ const sessionId=crypto.randomUUID();
+ const result=applyStoredStudyCommand(fixture,{kind:'start-mixed',sessionId,deckIds:['d1','d2'],mode:'due'});
+ assert.ok(result.snapshot,result.error);
+ const snapshot=result.snapshot,read=readLegacyReviewSessions(snapshot);
+ assert.equal(read.status,'ready');const entry=read.entries[0];assert.equal(entry.status,'ready');
+ assert.deepEqual(entry.queue.slice(0,2).map(q=>q.id),['qa','qd']);
+ assert.equal(entry.queue.length,4);assert.ok(!entry.queue.some(q=>q.id==='qc'));
+ assert.deepEqual(entry.queue.slice(2).map(q=>q.sourceRefs[0].deckId),['d1','d2']);
+ assert.deepEqual(snapshot.flashcardDecks[0].aiQuiz.questions[0],fixture.flashcardDecks[0].aiQuiz.questions[0]);
+ assert.equal(fixture.flashcardDecks[0].aiQuiz.questions.length,2);
+ const graded=applyStoredStudyCommand(snapshot,{kind:'grade',sessionId,questionId:'qa',answer:{kind:'choice',selected:'Correct'}});
+ assert.ok(graded.snapshot,graded.error);assert.equal(graded.snapshot.flashcardLearning.reviewHistory.length,1);
+ assert.equal(graded.snapshot.flashcardDecks[1].aiQuiz.questions[0].dueAt,fixture.flashcardDecks[1].aiQuiz.questions[0].dueAt);
+ assert.ok(applyStoredStudyCommand(fixture,{kind:'start-mixed',sessionId,deckIds:['missing'],mode:'all'}).error);
+});

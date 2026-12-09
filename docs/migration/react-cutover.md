@@ -220,3 +220,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## AI-assisted flashcard creation
 
 - Native reviewed question/answer generation from typed notes or one locally compressed study photo uses the existing authenticated AI JSON adapter. Only explicit Generate sends material; results are schema checked, editable, individually removable and exportable. Save appends a bounded batch through the original private-deck revision writer. No generated IDs, HTML, external links or structured payloads are interpreted. No live provider verification yet; legacy multi-photo and structured AI generation remain open. Suggestions are tab-local until saved/exported. Tests pending.
+
+## Cross-deck saved Smart Test practice
+
+- Added subject/all-subject saved mixed sessions, due-first and new-question selection, interleaved by source deck. Reuses valid existing single-card MCQ/list/timeline/text questions and their saved schedule; generates deterministic recall only when no usable question exists. Exact deck/card references and globally unique question IDs are checked. Up to 80 questions per resumable session, existing retry/scoring/history writer retained. Still finite batches, not yet full endless feed or AI-generated diagram/music grading. Verification pending.
