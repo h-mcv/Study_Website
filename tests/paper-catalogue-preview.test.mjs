@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readPaperCatalogue,schemeCandidates,documentUrl,archiveRoot} from '../preview/src/features/papers/paper-catalogue.ts';
+import {readPaperCatalogue,schemeCandidates,schemeMatches,suggestedScheme,documentUrl,archiveRoot} from '../preview/src/features/papers/paper-catalogue.ts';
 const base={level:'lc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level, Paper 1',language:'english-version',file:'lc/maths/2025/paper-one.pdf',bytes:1000};
 test('catalogue validates paths, separates cycles and preserves distinct paper/scheme identities',()=>{
  const scheme={...base,label:'Marking Scheme - Higher Level',file:'lc/maths/2025/sec-marking-schemes/scheme.pdf'};
@@ -13,4 +13,39 @@ test('catalogue validates paths, separates cycles and preserves distinct paper/s
  assert.equal(readPaperCatalogue(rows,'jc').documents.length,1);
  assert.throws(()=>readPaperCatalogue({},'lc'));
  assert.throws(()=>documentUrl({...paper,id:'lc/maths/2025/../../evil.pdf'}));
+});
+
+test('numbered schemes match written and numeric paper labels, not other papers',()=>{
+ const rows=[{...base,label:'Paper One / Higher Level'},
+  {...base,label:'Marking Scheme - Higher Level, Paper 1',file:'lc/maths/2025/scheme-one.pdf'},
+  {...base,label:'Marking Scheme - Higher Level, Paper 2',file:'lc/maths/2025/scheme-two.pdf'},
+  {...base,label:'Marking Scheme - Higher Level',file:'lc/maths/2025/scheme-both.pdf'}];
+ const {documents}=readPaperCatalogue(rows,'lc');
+ const paper=documents.find(d=>d.kind==='paper');
+ assert.deepEqual(schemeCandidates(paper,documents).map(d=>d.id),[rows[1].file,rows[3].file]);
+ assert.equal(suggestedScheme(paper,documents)?.id,rows[1].file);
+ assert.equal(schemeMatches(paper,documents)[0].part,'same-component');
+});
+test('generic schemes, alternate editions, ambiguous duplicates and special codes remain distinct',()=>{
+ const rows=[base,{...base,label:'Marking Scheme - Higher Level',file:'lc/maths/2025/scheme-both.pdf'}];
+ let {documents}=readPaperCatalogue(rows,'lc');
+ let paper=documents.find(d=>d.kind==='paper');
+ assert.equal(suggestedScheme(paper,documents)?.id,rows[1].file);
+ ({documents}=readPaperCatalogue([...rows,{...rows[1],file:'lc/maths/2025/other-scheme.pdf'}],'lc'));
+ assert.equal(suggestedScheme(paper,documents),null);
+ ({documents}=readPaperCatalogue([base,{...rows[1],language:'irish-version'}],'lc'));
+ assert.equal(schemeCandidates(paper,documents).length,1);
+ assert.equal(schemeMatches(paper,documents)[0].sameLanguage,false);
+ assert.equal(suggestedScheme(paper,documents),null);
+ ({documents}=readPaperCatalogue([base,{...rows[1],label:'Marking Scheme - Higher Level (SEC code 014)'}],'lc'));
+ assert.equal(suggestedScheme(paper,documents),null);
+});
+test('component labels prevent aural or differently numbered sections from being suggested',()=>{
+ const rows=[{...base,label:'Aural Paper / Higher Level'},
+ {...base,label:'Marking Scheme - Higher Level, Paper 1',file:'lc/maths/2025/scheme-one.pdf'},
+ {...base,label:'Marking Scheme - Higher Level',file:'lc/maths/2025/scheme-both.pdf'}];
+ const {documents}=readPaperCatalogue(rows,'lc');
+ const paper=documents.find(d=>d.kind==='paper');
+ assert.deepEqual(schemeCandidates(paper,documents).map(d=>d.id),[rows[2].file]);
+ assert.equal(schemeMatches(paper,documents)[0].part,'unnumbered');
 });

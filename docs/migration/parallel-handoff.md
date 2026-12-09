@@ -4,7 +4,7 @@ Updated 2026-12-09. Lead owns integration and release. This is the current opera
 ## Checkpoint
 - Authoritative integration: `chatgpt/react-hosted-staging`.
 - Verified code baseline: `448f1085f8bf4c70bf0e30e8d1f388474a54e37f`; [Regression checks 48401568517](https://github.com/h-mcv/Study_Website/actions/runs/48401568517), both jobs successful. Prior three runs also passed; older failed runs superseded, not proof of live parity.
-- Common branch point is the commit introducing this document (look up its first addition in git history; all four branches must point at that exact commit initially). Only documentation differs from verified code baseline.
+- Common branch point: `b8b1e2b93f3b7f9e356c2eabcafda7564cb56318` (introduces this document). All four branches were created at that exact commit. Only documentation differs from verified code baseline.
 - Existing production remains legacy; main observed at d7be576941ac9cb699e3157e9796092b3c9af604; brand-migration at 9e5a0911914dd12b4ba5a2cde9b5dfe524143a9e. Do not change either, Vercel production settings, or production data.
 - Worker branches below start with no independent work as of creation. Lead records subsequent heads/results here; each worker may add its own report at docs/migration/workers/<stream>.md.
 
@@ -61,3 +61,7 @@ Workers commit only to their own branch; no force push, no merging into integrat
 All LC/JC web and mobile essential workflows native, no legacy runtime dependency, matching functionality and shared design controls; original data and account compatibility, staging live auth/storage/AI and sync, safe installed PWA/offline upgrade, public URLs/SEO/Search Console verified, comprehensive CI and browser parity, hosted routing and rollback exercised. Final production switch requires explicit approval; retain legacy build and prior deployed commit for rollback and verify worker/cache compatibility. Green synthetic regression alone is insufficient.
 ## Current next actions
 Workers: inspect assigned code and legacy anchors, then complete missing workflows in batches. Lead: targeted inspection of remaining paper/AI and public/legacy route dependencies, implement highest-priority lead-owned parity gap, and update this handoff. No pending workflow at verified code baseline; coordination commit and worker CI will be checked separately. No production changes.
+
+## Lead implementation checkpoint — paper matching
+- Inspected the original legacy scheme matcher and actual 1,444-row archive manifest. Native candidate selection now distinguishes numbered components, prioritizes same-language matches, permits alternate-language manual choices, and exposes a one-click split viewer for a unique best metadata match. Ambiguous copies and special SEC codes require manual choice. This is metadata matching, not verification of the PDF contents; exact printed scheme coverage still needs confirmation. Model tests added; full CI pending at this checkpoint.
+- Next lead task: inspect the native paper answer marking and original authenticated provider contract; implement missing marking workflow without changing accounts-owned files or using real student data.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
-import { documentUrl, manifestUrl, readPaperCatalogue, schemeCandidates, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { QuestionFinder } from './QuestionFinder';
 import { PaperAnswers } from './PaperAnswers';
@@ -51,7 +51,9 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
  const languages=[...new Set(docs.map(doc=>doc.language))].sort();
  const q=query.trim().toLowerCase();
  const results=docs.filter(doc=>(!subject||doc.subjectId===subject)&&(!year||String(doc.year)===year)&&(!level||doc.level===level)&&(!language||doc.language===language)&&(!kind||doc.kind===kind)&&(!q||(doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language).toLowerCase().includes(q)));
- const candidates=paper?schemeCandidates(paper,docs):[];
+ const matches=paper?schemeMatches(paper,docs):[];
+ const candidates=matches.map(match=>match.document);
+ const suggestion=paper?suggestedScheme(paper,docs):null;
  const clearPage=()=>setPage(0);
  const visibleRecents=recentPapers(recents,docs);
  const canLeave=()=>!dirty||window.confirm('Leave this paper? Unexported answers will be lost.');
@@ -91,7 +93,7 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
    </div>
    {paper&&<section className="sl-card sl-stack" aria-label="Selected exam document">
     <div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>Close document viewer</Button></div>
-    {paper.kind==='paper'&&<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...candidates.map(doc=>({id:doc.id,label:doc.label+' · '+doc.language+' · '+doc.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?'Possible matches use subject, year, level and language. Verify the paper number and SEC code before marking; no match is assumed automatically.':'No same-edition scheme is identified. Browse marking schemes separately or open the original SEC archive.'}</p></>}
+    {paper.kind==='paper'&&<>{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme'}</Button>}<SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p></>}
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme"/>}</div>
     {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})}/>}
    </section>}
