@@ -11,11 +11,14 @@ import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuest
 
 import { bankMode,bankSelection,type BankMode } from './adaptive-bank.ts';
 
+import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
+
 type Cursor = { sessionId: string; questionId: string };
 export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
+  | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
   | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string }
   | (Cursor & { kind: 'advance' })
   | (Cursor & { kind: 'finish-bank' });
@@ -190,13 +193,16 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       if (!response) return { error: 'This response could not be saved.' };
       changed = { ...entry.raw, ...response };
     } else {
-      const score = scoreStoredQuestion(entry.current, command.answer);
+      const aiGrade=command.kind==='grade-ai'?decodeAdaptiveGrade(command.grade):undefined;
+      const score=command.kind==='grade-ai'
+        ?aiGrade&&adaptiveGradingInput(snapshot,entry.current,command.answer.value)?{score:aiGrade.score,value:command.answer.value,missing:aiGrade.missing,feedback:aiGrade.feedback,selected:undefined}:null
+        :scoreStoredQuestion(entry.current,command.answer);
       if (!score || !isWritableQuestion(entry.current)) return { error: 'This response could not be scored.' };
       const outcome = recordFlashcardReview(entry.current, {
         ...entry.raw, id: entry.id, reviewSessionId, scopeLabel: entry.label,
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
-      }, history, { score: score.score, missing: score.missing, now, entryId: crypto.randomUUID() });
+      }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID() });
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
