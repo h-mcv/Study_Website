@@ -1,7 +1,9 @@
 import { build } from 'vite';
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { referencePages } from '../study-prep/pages.js';
+import { releaseCatalogue,reactReferenceHtml,reactOpenKrillionHtml } from './react-release-seo.mjs';
 
 if(process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1'||process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY)throw new Error('Production account candidates cannot be packaged as staging sites.');
 const variant=process.env.SITE_VARIANT;
@@ -21,6 +23,13 @@ async function pages(dir,prefix=''){
  }
  return list;
 }
+const catalogue=releaseCatalogue(variant),shell=await readFile(path.join(out,'index.html'),'utf8');
+for(const reference of referencePages(variant,catalogue.brand,catalogue.origin)){
+ const destination=path.join(out,reference.path,'index.html');
+ await mkdir(path.dirname(destination),{recursive:true});await writeFile(destination,reactReferenceHtml(shell,reference));
+}
+await mkdir(path.join(out,'openkrillion'),{recursive:true});
+await writeFile(path.join(out,'openkrillion/index.html'),reactOpenKrillionHtml(shell,catalogue));
 const html=await pages(out);
 for(const file of html){
  const contents=await readFile(path.join(out,file),'utf8');
