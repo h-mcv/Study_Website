@@ -1054,7 +1054,7 @@ async function checkVariant(variant, site) {
       await page.goto(origin+'/classes');
       const classBackup=JSON.parse(flashcardBackup.toString());
       classBackup.classTopics=[{id:'topic-a',subjectId:'fixture-maths',label:'Algebra',status:'learning'}];
-      classBackup.examPrep={attempts:[{subject:'fixture-maths',topic:'Algebra',score:.8,source:'diagnostic',at:Date.now(),year:2027}],targets:{'2027:fixture-maths':90},mistakes:[{id:'m1',subject:'fixture-maths',topic:'Algebra',prompt:'Find x',answer:'x=2',type:'calculation',at:Date.now(),count:1,resolved:false}]};
+      classBackup.examPrep={attempts:[{subject:'maths',topic:'Algebra',score:.8,source:'diagnostic',at:Date.now(),year:2027}],targets:{'2027:maths':90},mistakes:[{id:'m1',subject:'maths',topic:'Algebra',prompt:'Find x',answer:'x=2',type:'calculation',at:Date.now(),count:1,resolved:false}]};
       classBackup.wordbankVocab=[{id:'word-a',subjectId:'fixture-maths',phrase:'hola',english:'hello'}];
       classBackup.subjectNoteSections=[{id:'section-a',subjectId:'fixture-maths',name:'General'}];
       classBackup.subjectNotes=[{id:'note-a',subjectId:'fixture-maths',sectionId:'section-a',title:'Algebra notes',type:'document',html:'<p>Equation &lt; 5</p>'}];
