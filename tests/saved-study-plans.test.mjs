@@ -38,3 +38,28 @@ test('historical logging never regresses a later topic review or modifies unrela
  const saved=applyPlannerCommand(snapshot,{kind:'log-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id,actualLabel:'Calculus'},today);
  assert.ok(saved.snapshot,saved.error);assert.deepEqual(saved.snapshot.classTopics,snapshot.classTopics);assert.equal(saved.snapshot.topics,undefined);
 });
+
+test('automatic generation fills existing blocks with interleaved due topics and tasks without replacing logged work',()=>{
+ const snapshot=fixture();
+ snapshot.subjects[0].target=300;snapshot.subjects[1].target=180;
+ snapshot.classTopics=[{id:'m-due',subjectId:'m',label:'Calculus',status:'done',rating:'bad',lastStudied:'2026-12-01'},{id:'m-recent',subjectId:'m',label:'Functions',status:'done',rating:'good',lastStudied:today},{id:'p-learning',subjectId:'p',label:'Mechanics',status:'learning'}];
+ snapshot.tasks=[{id:'hw',subjectId:'m',title:'Homework due',type:'homework',due:today,minutes:30,done:false}];
+ const generated=applyPlannerCommand(snapshot,{kind:'generate-study-plan',date:today},today);
+ assert.ok(generated.snapshot,generated.error);
+ const items=generated.snapshot.studyPlans[today].blocks[0].items;
+ assert.deepEqual(items.map(i=>i.subjectId),['m','p']);assert.equal(items[0].taskId,'hw');
+ assert.equal(items[1].classTopicId,'p-learning');assert.equal(items.reduce((n,i)=>n+i.minutes,0),75);
+ assert.deepEqual(generated.snapshot.studyPlans['2026-12-08'],snapshot.studyPlans['2026-12-08']);
+ assert.ok(applyPlannerCommand(generated.snapshot,{kind:'generate-study-plan',date:today},today).error);
+});
+test('custom planning reads the exact legacy weekday/event/slot template and manual mode blocks automatic planning',()=>{
+ const snapshot=fixture();
+ snapshot.settings={studyPlanningMode:'custom',customStudyTimetable:{slots:{'2|e|s':[{subjectId:'p',minutes:30},{subjectId:'m',minutes:45}]}}};
+ const generated=applyPlannerCommand(snapshot,{kind:'generate-study-plan',date:today},today);
+ assert.ok(generated.snapshot,generated.error);
+ assert.deepEqual(generated.snapshot.studyPlans[today].blocks[0].items.map(i=>[i.subjectId,i.minutes]),[['p',30],['m',45]]);
+ const manual=applyPlannerCommand(snapshot,{kind:'set-planning-mode',mode:'none'},today);
+ assert.equal(manual.snapshot.settings.studyEngineDisabled,true);
+ assert.deepEqual(manual.snapshot.settings.customStudyTimetable,snapshot.settings.customStudyTimetable);
+ assert.ok(applyPlannerCommand(manual.snapshot,{kind:'generate-study-plan',date:today},today).error);
+});
