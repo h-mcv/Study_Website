@@ -200,3 +200,40 @@ export function mountAdaptiveFeed(container:HTMLElement,sessionId:string){
  }
  createRoot(container).render(createElement(Feed));
 }
+
+
+export async function mountCourseInsights(container:HTMLElement){
+ const {InsightsView}=await import('../../../preview/src/features/insights/InsightsView.tsx');
+ const {createCourseSpecReader}=await import('../../../preview/src/features/classes/course-spec-reader.ts');
+ const {createCourseSpecImporter}=await import('../../../preview/src/features/classes/course-spec-importer.ts');
+ const {analyseCourseSpec}=await import('../../../preview/src/features/classes/course-spec-analysis.ts');
+ const {requestCourseCoverage,applyCourseCoverage}=await import('../../../preview/src/features/classes/course-mapping.ts');
+ const writer=createAccountStudyWriter(client,session,localStorage);
+ const functions={async invoke(name:string,{body,headers}:{body:unknown;headers?:Record<string,string>}){
+  const response=await fetch('/fixture-'+name,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+  return response.ok?{data:await response.json(),error:null}:{data:null,error:{status:response.status}};
+ }};
+ const request=createStudyAiJson(functions,session),reader=createCourseSpecReader(functions,session);
+ const importer=createCourseSpecImporter({functions,auth:{async getSession(){return {data:{session:{user,access_token:'fixture-token'}},error:null};}}},session,reader,request,
+  (spec,request,signal,progress)=>analyseCourseSpec(spec,request,signal,progress,async()=>({
+   numPages:2,async getPage(page){return {getViewport:()=>({width:100,height:100}),render:()=>({promise:Promise.resolve(),cancel(){}}),cleanup(){},async getTextContent(){return {items:page===1?[{str:'Students should calculate depreciation using the straight-line method.'}]:[]};}};},async destroy(){}
+  })));
+ function Fixture(){
+  const state=useSyncExternalStore(session.subscribe,session.getSnapshot);
+  const [busy,setBusy]=useState(false);
+  if(state.status!=='account'||state.cloud.status!=='ready')return createElement('p',null,'Course account unavailable.');
+  const cloud=state.cloud;
+  return createElement('fieldset',{disabled:busy},createElement(InsightsView,{snapshot:cloud.snapshot,courseSpecReader:reader,courseSpecImporter:importer,
+   async checkCoverage(subjectId,spec,record,signal,progress){
+    const checked=await requestCourseCoverage(cloud.snapshot,subjectId,spec,record,request,signal,progress);
+    if(checked.status==='error')return checked.message;
+    if(checked.status==='empty')return 'No remaining supported cards.';
+    if(signal.aborted||session.getSnapshot()!==state)return 'Account changed.';
+    setBusy(true);try{
+     const result=await writer.commit(cloud.revision,current=>signal.aborted?{error:'Cancelled'}:applyCourseCoverage(current,spec,checked.batches));
+     return result.status==='saved'?'Coverage saved.':'Coverage not confirmed.';
+    }finally{setBusy(false);}
+   }}));
+ }
+ createRoot(container).render(createElement(Fixture));
+}
