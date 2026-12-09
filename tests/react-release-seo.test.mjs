@@ -17,6 +17,8 @@ test('release metadata has one route-specific canonical, correct brand, public c
   assert.match(home,/fixture-verification/);
   assert.ok(home.includes('href="/scientific-calculator"'));
   assert.equal(catalogue.publicRoutes.has('/cao-points-calculator'),variant==='lc');
+  assert.ok(catalogue.publicRoutes.has('/exam-prep'));
+  assert.match(candidateMetadata(input,'/exam-prep',catalogue),/<h1>Exam preparation<\/h1>/);
   const privatePage=candidateMetadata(input,'/flashcards',catalogue);
   assert.ok(privatePage.includes('noindex, nofollow'));
   assert.ok(!privatePage.includes('<h1>'));
