@@ -98,6 +98,6 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
     {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})}/>}
    </section>}
   </>}
-  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Automatic box detection and automatic marking remain on the original site.':'Account-synchronised answers, automatic box detection and automatic marking remain on the original site. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Automatic marking remains on the original site.':'Account-synchronised answers and automatic marking remain on the original site. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }

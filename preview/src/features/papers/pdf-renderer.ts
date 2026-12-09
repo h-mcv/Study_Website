@@ -12,7 +12,7 @@ type Rendering={promise:Promise<unknown>;cancel():void};
 type PdfPage={getViewport(input:{scale:number}):Viewport;render(input:{canvas:HTMLCanvasElement;viewport:Viewport;annotationMode:number}):Rendering;cleanup():void;getTextContent():Promise<{items:unknown[]}>};
 export type RenderedPdf={numPages:number;getPage(number:number):Promise<PdfPage>;destroy():Promise<void>};
 type LoadingTask={promise:Promise<RenderedPdf>;destroy():Promise<void>};
-type PdfLibrary={GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean}):LoadingTask};
+type PdfLibrary={OPS?:Readonly<Record<string,number>>;GlobalWorkerOptions:{workerSrc:string};getDocument(input:{data:Uint8Array;enableXfa:boolean;isEvalSupported:boolean;useWasm:boolean}):LoadingTask};
 let loaded:Promise<PdfLibrary>|null=null;
 function library(){
  if(!loaded){
@@ -24,6 +24,11 @@ function library(){
   }).catch((error:unknown)=>{loaded=null;throw error;});
  }
  return loaded;
+}
+export async function getPdfOperatorCodes(){
+ const ops=(await library()).OPS;
+ if(!ops||typeof ops.constructPath!=='number'||typeof ops.stroke!=='number')throw Error('PDF answer-field detection is unavailable.');
+ return ops;
 }
 export async function fetchArchivePdf(url:string,signal:AbortSignal){
  if(!url.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'))throw Error('Unexpected archive source.');

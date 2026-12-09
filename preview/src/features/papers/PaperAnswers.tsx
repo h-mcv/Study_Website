@@ -6,6 +6,7 @@ import type { PaperDocument } from './paper-catalogue';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
+import { PaperFieldDetection } from './PaperFieldDetection';
 
 
 function BoxPosition({box,index,onMove,onResize}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void}){
@@ -202,7 +203,8 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage}:{doc
    </div>)}
    <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{setDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
    <InkPad key={currentPage+':'+(pdf?'pdf':'coordinates')} draft={draft} pageId={currentPage} pdf={pdf} onUpdate={update} onMove={(id,x,y)=>{setDraft(movePaperAnswer(draft,id,x,y,time()));onDirty(true);}} onAdd={(color,points)=>{try{setDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{setDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>
-   <p className="sl-help">{draft.data.strokes.length} ink records retained in the draft. New boxes use default positions; automatic question-box detection remains in the original editor.</p>
+   <PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{setDraft(next);onDirty(true);}}/>
+   <p className="sl-help">{draft.data.strokes.length} ink records retained in the draft. Manual boxes use default positions; detected fields use the PDF geometry.</p>
    <Button onClick={download}>Download answer JSON</Button>
   </>}
   {message&&<p role="status">{message}</p>}
