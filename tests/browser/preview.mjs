@@ -1024,7 +1024,7 @@ async function checkVariant(variant, site) {
         export const GlobalWorkerOptions={};
         export function getDocument(options){
           if(options.data[0]!==37)throw Error('Missing PDF header');
-          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},async getTextContent(){return {items:number===2?[{str:'Calculate the rate of change.'}]:[{str:'General instructions'}]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
           return {promise:Promise.resolve(document),async destroy(){}};
         }`
       }));
@@ -1234,6 +1234,24 @@ async function checkVariant(variant, site) {
       await page.goto(origin+'/sparky-closet');
       await page.getByRole('link',{name:'Open original closet'}).waitFor();
       await page.getByRole('img',{name:'Sparky',exact:true}).waitFor();
+      await page.goto(origin+'/past-papers?section=questions');
+      const finder=page.getByRole('region',{name:'Question finder and practice builder'});
+      await finder.getByRole('combobox',{name:'Question subject'}).selectOption('maths');
+      await finder.getByLabel('Search topic').fill('rate of change');
+      await finder.getByRole('button',{name:'Select these papers'}).click();
+      await finder.getByRole('button',{name:'Search selected PDFs'}).click();
+      await finder.getByRole('heading',{name:'1 matching pages'}).waitFor();
+      await finder.getByText('Calculate the rate of change.',{exact:true}).waitFor();
+      await finder.getByRole('button',{name:'Open matching page'}).click();
+      assert.equal(await page.locator('iframe[title="Exam paper PDF"]').getAttribute('src'),archive+examDoc.file+'#page=2');
+      await finder.getByRole('button',{name:'Add to practice set'}).click();
+      await finder.getByRole('button',{name:'Build practice set (1)'}).click();
+      const practiceDownload=page.waitForEvent('download');
+      await finder.getByRole('button',{name:'Download practice list'}).click();
+      const practiceText=await fs.readFile(await (await practiceDownload).path(),'utf8');
+      assert.ok(practiceText.includes(archive+examDoc.file+'#page=2'));
+      await finder.getByRole('button',{name:'Remove page'}).click();
+      await finder.getByText('Your practice set is empty.',{exact:false}).waitFor();
       await page.goto(origin+'/past-papers');
       await page.getByRole('status').filter({hasText:'1 matching documents'}).waitFor();
       await page.getByRole('combobox',{name:'Subject',exact:true}).selectOption('maths');
