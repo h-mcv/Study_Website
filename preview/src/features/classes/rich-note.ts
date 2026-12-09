@@ -81,7 +81,7 @@ export function editableNoteHtml(value:unknown):value is string{
   if(value[cursor]==='<'){
    const end=value.indexOf('>',cursor);
    if(end<0)return false;
-   const match=/^<(\/?)([a-z][a-z0-9]*)([^<>]*)>$/.exec(value.slice(cursor,end+1));
+   const match=/^<(\/?)([a-z][a-z0-9-]*)([^<>]*)>$/.exec(value.slice(cursor,end+1));
    if(!match)return false;
    const closing=match[1]==='/',tag=match[2]!,raw=match[3]!;
    if(!tags.has(tag)||stack.at(-1)==='math-field'&&!(closing&&tag==='math-field'))return false;
