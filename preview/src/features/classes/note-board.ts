@@ -175,3 +175,87 @@ export function hitNoteShape(board:unknown,p:BoardPoint,tolerance=15):string|nul
  }
  return null;
 }
+
+/** Explicit, all-or-nothing recovery of old canvas ink and lossless plain
+ * blocks. Original source arrays are never cleared. Rich or malformed blocks
+ * and ambiguous geometry are refused rather than marked as imported. */
+export function recoverNoteCanvas(note:Readonly<Record<string,unknown>>,readPlain:(html:unknown)=>string|null):Record<string,unknown>|null{
+ if(!['maths','whiteboard'].includes(String(note.type))||!legacyCanvasPending(note))return null;
+ const source=note.board===undefined?{shapes:[]}:note.board;
+ const oldSize=noteBoardSize(source);
+ if(!oldSize||!isRecord(source)||!Array.isArray(source.shapes)||source.shapes.length>1000)return null;
+ const width=2200,height=note.type==='maths'?1600:1450,sx=width/oldSize.width,sy=height/oldSize.height;
+ const shapes:unknown[]=source.shapes.slice();
+ const ids=new Set<string>();
+ for(const raw of shapes){
+  if(!isRecord(raw)||typeof raw.id!=='string'||!raw.id||ids.has(raw.id))return null;
+  ids.add(raw.id);
+ }
+ if(sx!==1||sy!==1){
+  for(let i=0;i<shapes.length;i++){
+   const raw=shapes[i];
+   if(!editableNoteShape(raw))return null;
+   const next={...raw};
+   const scale=(value:unknown,factor:number)=>typeof value==='number'&&Number.isFinite(value)&&Math.abs(value*factor)<=100000?value*factor:null;
+   function field(key:string,factor:number,required=false){
+    if(raw[key]===undefined&&!required)return true;
+    const value=scale(raw[key],factor);if(value===null)return false;next[key]=value;return true;
+   }
+   if(raw.t==='pen'){
+    if(!Array.isArray(raw.pts))return null;
+    const points:unknown[]=[];
+    for(const point of raw.pts){
+     if(!Array.isArray(point))return null;
+     const x=scale(point[0],sx),y=scale(point[1],sy);
+     if(x===null||y===null)return null;points.push([x,y,...point.slice(2)]);
+    }
+    next.pts=points;
+   }else if(['line','elbow','curve'].includes(raw.t)){
+    if(!field('x1',sx,true)||!field('x2',sx,true)||!field('y1',sy,true)||!field('y2',sy,true)||!field('cx',sx)||!field('cy',sy))return null;
+   }else if(raw.t==='image'){
+    // Legacy conversion left image coordinates unscaled; preserve that behaviour.
+   }else if(!field('x',sx,true)||!field('y',sy,true)||!field('w',sx)||!field('h',sy)||!field('fs',sx))return null;
+   if(!editableNoteShape(next))return null;shapes[i]=next;
+  }
+ }
+ const patch:Record<string,unknown>={};
+ function allocate(prefix:string,index:number){
+  let id=prefix+'-'+index,suffix=1;
+  while(ids.has(id))id=prefix+'-'+index+'-'+suffix++;
+  ids.add(id);return id;
+ }
+ if(note.ink!==undefined&&!Array.isArray(note.ink))return null;
+ if(Array.isArray(note.ink)&&note.ink.length&&note.legacyInkImported!==true){
+  if(note.type!=='maths'||note.ink.length>1000)return null;
+  for(const [index,stroke] of note.ink.entries()){
+   if(!isRecord(stroke)||!Array.isArray(stroke.points)||!stroke.points.length||stroke.points.length>10000)return null;
+   const points:unknown[]=[];
+   for(const p of stroke.points){
+    if(!Array.isArray(p)||typeof p[0]!=='number'||typeof p[1]!=='number'||!Number.isFinite(p[0])||!Number.isFinite(p[1])||Math.abs(p[0])>100000||Math.abs(p[1])>100000)return null;
+    points.push([...p]);
+   }
+   const color=stroke.color??'#202235',sw=stroke.width??3;
+   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color)||typeof sw!=='number'||!Number.isFinite(sw)||sw<=0||sw>32)return null;
+   const shape={id:allocate('legacy-ink',index),t:'pen',pts:points,color,sw,dash:'solid'};
+   if(!editableNoteShape(shape))return null;shapes.push(shape);
+  }
+  patch.legacyInkImported=true;
+ }
+ if(note.blocks!==undefined&&!Array.isArray(note.blocks))return null;
+ if(Array.isArray(note.blocks)&&note.blocks.length&&note.legacyBlocksImported!==true){
+  if(note.blocks.length>1000)return null;
+  for(const [index,block] of note.blocks.entries()){
+   if(!isRecord(block))return null;
+   const content=readPlain(block.html??'');
+   if(content===null||content.length>1000)return null;
+   if(!content.trim())continue;
+   const x=block.x??100,y=block.y??100;
+   if(typeof x!=='number'||typeof y!=='number'||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>100000||Math.abs(y)>100000)return null;
+   const shape={id:allocate('legacy-block',index),t:'text',x:Math.max(20,x),y:Math.max(30,y),text:content,color:'#202235',fs:26};
+   if(!editableNoteShape(shape))return null;shapes.push(shape);
+  }
+  patch.legacyBlocksImported=true;
+ }
+ if(!Object.keys(patch).length||shapes.length>1000)return null;
+ return {...patch,board:{...source,shapes,canvasWidth:width,canvasHeight:height},canvasVersion:2};
+}

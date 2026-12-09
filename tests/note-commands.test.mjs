@@ -170,3 +170,25 @@ test('drawing hit testing selects the topmost unique known element and uses actu
  assert.deepEqual(applyNoteCommand(snapshot,command,1400).snapshot.subjectNotes[0].board.shapes,[{...box,fill:2},{...line,h1:true,h2:false},board.shapes[2]]);
  assert.ok(applyNoteCommand(snapshot,{...command,actions:[{kind:'fill',id:'line',fill:2}]},1401).error);
 });
+
+test('legacy canvas recovery is explicit, atomic and retains the original ink, blocks and metadata',()=>{
+ const board={shapes:[{id:'old-line',t:'line',x1:10,y1:20,x2:100,y2:200,color:'#202235',sw:3,extra:true}],canvasWidth:1000,canvasHeight:640,custom:'keep'};
+ const ink=[{points:[[20,30,.5],[40,50,.8]],color:'#123456',width:4,future:'retain'}];
+ const blocks=[{id:'block',x:100,y:120,html:'<p>First line</p><p>Second line</p>',custom:'retain'}];
+ const note={...base.subjectNotes[0],type:'maths',board,ink,blocks,updatedAt:100};
+ const snapshot={...base,subjectNotes:[note]};
+ const command={kind:'recover-canvas',subjectId:'m',id:'rich',expectedBoard:board,expectedUpdatedAt:100,confirmed:true};
+ const result=applyNoteCommand(snapshot,command,1500).snapshot.subjectNotes[0];
+ assert.equal(result.legacyInkImported,true);assert.equal(result.legacyBlocksImported,true);assert.equal(result.canvasVersion,2);
+ assert.deepEqual(result.ink,ink);assert.deepEqual(result.blocks,blocks);assert.equal(result.board.custom,'keep');
+ assert.equal(result.board.canvasWidth,2200);assert.equal(result.board.canvasHeight,1600);
+ assert.deepEqual(result.board.shapes[0],{...board.shapes[0],x1:22,y1:50,x2:220.00000000000003,y2:500});
+ assert.deepEqual(result.board.shapes[1],{id:'legacy-ink-0',t:'pen',pts:ink[0].points,color:'#123456',sw:4,dash:'solid'});
+ assert.equal(result.board.shapes[2].text,'First line\nSecond line');
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[result]},{...command,expectedBoard:result.board,expectedUpdatedAt:1500},1501).error);
+ assert.ok(applyNoteCommand(snapshot,{...command,confirmed:false},1501).error);
+ assert.ok(applyNoteCommand(snapshot,{...command,expectedUpdatedAt:99},1501).error);
+ const damaged={...note,blocks:[{html:'<p><b>Rich content</b></p>'}]};
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[damaged]},command,1501).error);
+ assert.deepEqual(snapshot.subjectNotes[0],note);
+});
