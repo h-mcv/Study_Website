@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseCatalogue,candidateMetadata,candidateSitemap } from '../scripts/react-release-seo.mjs';
+import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml } from '../scripts/react-release-seo.mjs';
 import { referencePages } from '../study-prep/pages.js';
 const input='<html><head><title>Preview</title><meta name="robots" content="noindex, nofollow"></head><body><div id="app"></div></body></html>';
 test('release metadata has one route-specific canonical, correct brand, public crawlable content and noindex safety',()=>{
@@ -32,4 +32,21 @@ test('release metadata has one route-specific canonical, correct brand, public c
  }
  assert.throws(()=>releaseCatalogue('hub'));
  assert.throws(()=>candidateMetadata(input.replace('noindex, nofollow','index, follow'),'/',releaseCatalogue('lc')));
+});
+
+test('all existing reference URLs retain their original crawlable content and mount React',()=>{
+ const shell=input.replace('</head>','<script type="module" crossorigin src="/assets/index.js"></script></head>');
+ for(const variant of ['lc','jc']){
+  const catalogue=releaseCatalogue(variant);
+  for(const reference of referencePages(variant,catalogue.brand,catalogue.origin)){
+   const html=reactReferenceHtml(shell,reference);
+   assert.match(html,/data-reference="true"/);
+   assert.match(html,/src="\/assets\/index.js"/);
+   assert.match(html,/noindex, nofollow/);
+   assert.ok(html.includes('href="'+catalogue.origin+reference.path+'"'));
+   assert.match(html,/<div id="app"><main/);
+   assert.match(html,/<h1>/);
+  }
+ }
+ assert.throws(()=>reactReferenceHtml(input,referencePages('lc','StudyLC','https://studylc.vercel.app')[0]));
 });
