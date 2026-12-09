@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {authReturnUrl,readAuthReturn,createRecoveryFetch,validNewPassword,readLegacyAuthReturn,createRecoveryLock,recoveryOwner} from '../preview/src/features/account/auth-lifecycle.ts';
+import {authReturnUrl,readAuthReturn,createRecoveryFetch,validNewPassword,readLegacyAuthReturn,createRecoveryLock,recoveryOwner,runExclusiveRecovery} from '../preview/src/features/account/auth-lifecycle.ts';
 
 test('auth return URLs are fixed to the current HTTPS workspace and reject ambiguous codes',()=>{
  const origin='https://staging.example.test';
@@ -81,4 +81,21 @@ test('the recovery transport blocks private data immediately and refuses a super
   await assert.rejects(guard.fetch(origin+'/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer verified'}}));
  },()=>current);
  assert.equal(calls.length,2);
+});
+
+test('exclusive recovery operation rejects unavailable mutex or concurrent cleanup without running its action',async()=>{
+ let active=false,release,ran=0;
+ const manager={request:async(name,options,callback)=>{
+  assert.equal(name,'account-lock');
+  assert.equal(options.ifAvailable,true);
+  if(active)return callback(null);
+  active=true;
+  try{return await callback({name});}finally{active=false;}
+ }};
+ await assert.rejects(runExclusiveRecovery(undefined,'account-lock',async()=>{ran++;}));
+ const pending=runExclusiveRecovery(manager,'account-lock',async()=>{ran++;await new Promise(resolve=>{release=resolve;});return 'done';});
+ await assert.rejects(runExclusiveRecovery(manager,'account-lock',async()=>{ran++;}));
+ assert.equal(ran,1);
+ release();assert.equal(await pending,'done');
+ assert.equal(await runExclusiveRecovery(manager,'account-lock',async()=>++ran),2);
 });
