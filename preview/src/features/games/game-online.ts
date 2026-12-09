@@ -97,6 +97,6 @@ export function prepareUltimateMove(match:OnlineMatch,big:number,small:number):{
 }
 export function confirmUltimateMove(value:unknown,ownerId:string,prior:OnlineMatch,expected:UltimateState):OnlineMatch{
  const next=readUltimateMatch(value,ownerId,prior.id);
- if(next.revision===prior.revision||next.myMark!==prior.myMark||JSON.stringify(next.state)!==JSON.stringify(expected))throw Error('Move receipt is not the expected revision. Refresh before retrying.');
+ if(next.revision===prior.revision||next.myMark!==prior.myMark||next.state.turn!==expected.turn||next.state.nextBig!==expected.nextBig||next.state.cells.some((cell,index)=>cell!==expected.cells[index]))throw Error('Move receipt is not the expected revision. Refresh before retrying.');
  return next;
 }
