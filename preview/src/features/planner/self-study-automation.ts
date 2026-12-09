@@ -54,8 +54,8 @@ function completionRatio(data:PlannerData,week:string,today:string){
 }
 function pointsTarget(value:unknown){
  const target=text(value);
- if(/^under/i.test(target))return 250;
- if(/^600/.test(target))return 620;
+ if(target.toLowerCase().startsWith('under'))return 250;
+ if(target.startsWith('600'))return 620;
  const match=target.match(/(\d+)\D+(\d+)/);
  return match?(Number(match[1])+Number(match[2]))/2:null;
 }
