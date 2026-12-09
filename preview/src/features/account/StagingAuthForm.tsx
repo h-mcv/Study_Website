@@ -3,7 +3,7 @@ import { type SupabaseClient } from '@supabase/supabase-js';
 import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { authReturnUrl, validNewPassword } from './auth-lifecycle';
 
-export function StagingAuthForm({client,mobile,onBusy,production=false}:{client:SupabaseClient;mobile:boolean;onBusy:(busy:boolean)=>void;production?:boolean}){
+export function StagingAuthForm({client,mobile,onBusy,production=false,beforeSessionChange}:{client:SupabaseClient;mobile:boolean;onBusy:(busy:boolean)=>void;production?:boolean;beforeSessionChange?:()=>boolean}){
  const [mode,setMode]=useState<'signin'|'signup'|'forgot'|'resend'>('signin');
  const [email,setEmail]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false);
@@ -18,6 +18,7 @@ export function StagingAuthForm({client,mobile,onBusy,production=false}:{client:
   const form=event.currentTarget,values=new FormData(form),address=email.trim();
   const password=String(values.get('password')??''),confirmation=String(values.get('confirm')??'');
   if(mode==='signup'&&!validNewPassword(password,confirmation)){setMessage('Use matching passwords of at least eight characters.');return;}
+  if((mode==='signin'||mode==='signup')&&beforeSessionChange&&!beforeSessionChange())return;
   if(mode==='signin'||mode==='signup')form.reset();
   await perform(async()=>{
    if(mode==='signin'){
@@ -49,7 +50,7 @@ export function StagingAuthForm({client,mobile,onBusy,production=false}:{client:
    {mode==='signin'&&<><NativeButton type="button" disabled={busy} onClick={()=>choose('signup')}>Sign up</NativeButton>
     <NativeButton type="button" disabled={busy} onClick={()=>choose('forgot')}>Forgot password?</NativeButton>
     <NativeButton type="button" disabled={busy} onClick={()=>choose('resend')}>Resend confirmation email</NativeButton>
-    <NativeButton type="button" disabled={busy} onClick={()=>void perform(async()=>{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:authReturnUrl(window.location.origin,mobile,'oauth')}});return error?'Google sign-in is unavailable.':'';})}>Continue with Google</NativeButton></>}
+    <NativeButton type="button" disabled={busy} onClick={()=>{if(beforeSessionChange&&!beforeSessionChange())return;void perform(async()=>{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:authReturnUrl(window.location.origin,mobile,'oauth')}});return error?'Google sign-in is unavailable.':'';});}}>Continue with Google</NativeButton></>}
   </div>
   {message&&<p role="status">{message}</p>}
  </div>;

@@ -142,6 +142,7 @@ export function PaperAnswers({document,dirty,onDirty,account}:{document:PaperDoc
  const currentPage=draft?.data.pageOrder.includes(page)?page:draft?.data.pageOrder[0]??'';
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
  async function load(file:File){
+  if(accountPending.current)return;
   const version=++request.current;
   try{
    if(file.size>16*1024*1024)throw Error('Choose a JSON answer export under 16 MB.');
@@ -174,10 +175,10 @@ export function PaperAnswers({document,dirty,onDirty,account}:{document:PaperDoc
   <p>Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.</p>
   <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
   {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
-  {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4><Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft||!dirty} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
+  {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4><Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {!draft&&<>
    <label>Import answer JSON <NativeInput type="file" accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
-   <form className="sl-stack" onSubmit={event=>{event.preventDefault();request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
     <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} readOnly={!!pdf} required description={pdf?'Page count verified by the renderer.':'Check the page count shown in your PDF viewer.'}/>
     <Button type="submit">Start new answer draft</Button>
    </form>

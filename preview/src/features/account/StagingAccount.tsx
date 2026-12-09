@@ -77,6 +77,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
+  const [paperDirty,setPaperDirty]=useState(false);
+  const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
   useEffect(()=>setView(mobile?'flashcards':initialView),[initialView,viewRequest,mobile]);
   const [busy, setBusy] = useState(false);
@@ -123,6 +125,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }, [account, client, cloud, session]);
 
   function refresh() {
+    if(!canLeavePaper())return;
+    setPaperDirty(false);
     if (!writer.refresh()) {
       if (account) setStudyStatus({ owner: account.accountId, message: 'Wait for the current save to finish.' });
       return;
@@ -191,6 +195,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   async function signOut() {
+    if(!canLeavePaper())return;
+    setPaperDirty(false);
     setBusy(true);
     setMessage('');
     try {
@@ -207,7 +213,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   return (
     <>
       {message && <p role="status">{message}</p>}
-      {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production}/>}
+      {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (
         <div className="study-actions">
@@ -233,8 +239,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<><StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
-      {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest"/>}
-      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers}/>}
+      {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
+      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty}/>}
       {activeOwner && !busy && view!=='papers' && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
@@ -322,6 +328,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { config:StudyAccountConfig; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
   const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null>(null);
   const [session,setSession]=useState<Session|null>(null);
+  const [guestPaperDirty,setGuestPaperDirty]=useState(false);
   const [opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
   const pending=useRef(false);
   const client=connection?.client??null;
@@ -333,6 +340,8 @@ export default function StagingAccount({ config, initialView='planner', plannerV
 
   async function open(){
     if(pending.current||connection)return;
+    if(guestPaperDirty&&!window.confirm('Open the account? Export your unsaved paper draft first if you need it.'))return;
+    setGuestPaperDirty(false);
     pending.current=true;setOpening(true);setOpenError('');
     const callback=readAuthReturn(window.location.href);
     try{
@@ -388,7 +397,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
-      {!client&&initialView==='papers'&&!opening&&<PastPapers/>}
+      {!client&&initialView==='papers'&&!opening&&<PastPapers onDirtyChange={setGuestPaperDirty}/>}
       {!client&&initialView==='closet'&&<ClosetGuest originalUrl={site.origin}/>}
       {!client&&initialView==='requests'&&<FeatureRequestsGuest originalUrl={site.origin}/>}
       {!client&&initialView==='community'&&<CommunityGuest originalUrl={site.origin}/>}

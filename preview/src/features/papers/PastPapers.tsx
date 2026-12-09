@@ -17,7 +17,7 @@ function PdfPanel({document,title}:{document:PaperDocument;title:string}){
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account}:{account?:PaperAnswerService}={}){
+export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -25,7 +25,8 @@ export function PastPapers({account}:{account?:PaperAnswerService}={}){
  const [kind,setKind]=useState('paper'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
  const recentKey='studylc-react-preview:'+cycle+':paper-recents';
  const [recents,setRecents]=useState<RecentPaper[]>(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(recentKey)??'[]');return Array.isArray(raw)&&raw.length<=100?raw:[];}catch{return [];}});
- const [dirty,setDirty]=useState(false);
+ const [dirty,updateDirty]=useState(false);
+ const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
  const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
  useEffect(()=>{
   let active=true;const abort=new AbortController();
