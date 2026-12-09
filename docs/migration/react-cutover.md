@@ -196,3 +196,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Official exam calendar workspace
 
 - Migrated the original exam preparation calendar's year/subject/level filters, class-subject matching, historical and clearly provisional schedules, personal exam dates, removal, printable view and calendar export to React. Account edits use the original `examPrep.exams` and `examPrep.examFilters` shape through the shared revision writer; unknown records are preserved. A guest calendar is tab-local and exports to ICS. Uses the original Dublin timezone export helper and source inventory, not invented future dates. Personal calendar entries remain separate from grade-bearing assessment sittings (as in the original feature); multiple grade-bearing papers per subject remain a separate schema question. Tests pending.
+
+## Exam preparation evidence workflows
+
+- Native syllabus diagnostic tracker, exam readiness and mistake notebook (retry, reveal, mark reviewed/reopen). Original evidence weights, `examPrep` records, subject taxonomy and year separation retained. Account edits use the revision-checked writer. Backups are read-only. Remaining parity includes live specification analysis, automated evidence capture across tools and mistake-to-flashcard conversion. Verification pending.

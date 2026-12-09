@@ -1,3 +1,4 @@
+import { ExamEvidence } from '../revision/ExamEvidence';
 import { useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
 import { SelectField } from '../../ui/controls';
@@ -18,7 +19,7 @@ export function InsightsView({snapshot}:{snapshot:LegacyStudySnapshot}){
  const trend=[...new Map(recent.map(row=>[row.subjectId,row.subject]))].map(([id,label])=>({id,label,markers:true,points:recent.flatMap((row,i)=>row.subjectId===id?[{x:i+1,y:row.percent}]:[])}));
  const pairs=filtered.filter(row=>row.source==='exam'&&row.loggedMinutes!==null).slice(-1000);
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights">
-  <h3>Insights from your saved results</h3>
+  <h3>Insights from your saved results</h3><details open={new URLSearchParams(location.search).get('section')==='readiness'||undefined}><summary>Exam readiness</summary><ExamEvidence snapshot={snapshot} mode="readiness"/></details>
   <p>Read-only projection of the opened study snapshot. Results are not predictions; grade-band midpoints are labelled as estimates.</p>
   {variant==='lc'&&<div className="sl-card sl-stack">
    <h4>CAO trajectory over time</h4>

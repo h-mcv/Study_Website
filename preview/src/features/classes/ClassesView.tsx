@@ -1,3 +1,4 @@
+import { ExamEvidence,type EvidenceSave } from '../revision/ExamEvidence';
 import { useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button, ButtonGroup, TextInput, SelectField, Tabs } from '../../ui/controls';
@@ -42,12 +43,12 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   </section>;
  })}</div>;
 }
-export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave}){
+export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveEvidence}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;saveEvidence?:EvidenceSave}){
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState('');const [tab,setTab]=useState('topics');const [query,setQuery]=useState('');
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved classes">
-  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic, manual wordbank and supported rich notebook editing use the guarded staging writer. Unsupported notebook formats and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
+  <h3>Classes and learning records</h3><details open={new URLSearchParams(location.search).get('section')==='syllabus'||undefined}><summary>Syllabus evidence tracker</summary><ExamEvidence snapshot={snapshot} mode="syllabus" {...(saveEvidence?{save:saveEvidence}:{})}/></details><p className="sl-help">{saveTopic?'Topic, manual wordbank and supported rich notebook editing use the guarded staging writer. Unsupported notebook formats and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
   {subject?<><Button variant="ghost" onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
    <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},{id:'notes',label:'Notes'},{id:'specification',label:'Course specification'}]} value={tab} onChange={setTab}>
     {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject}/>}
