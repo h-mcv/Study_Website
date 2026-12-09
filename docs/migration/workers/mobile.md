@@ -1,7 +1,7 @@
 # Mobile migration worker report — 2026-12-09
 Branch: `migration/parallel-mobile` (worker only). Common base: `b8b1e2b93f3b7f9e356c2eabcafda7564cb56318`.
 Implementation head at report preparation: `639b5a31082a357fdf16bac472b26fd1fec0c5df`.
-Last fully green implementation checkpoint observed: `89ee106c7d4c5589e4db24f23f9be2d63b1d6d0e` ([Regression checks 48407909900](https://github.com/h-mcv/Study_Website/actions/runs/48407909900)).
+Last fully green implementation checkpoint observed: `9f796b36dad74d0d8921f58528cbade6612b6a5c` ([Regression checks 48408252657](https://github.com/h-mcv/Study_Website/actions/runs/48408252657)).
 No merge, production deployment, production configuration/DB changes, production worker activation, legacy HTML edits or cross-worker edits. All repository changes were committed via the connected GitHub tools. The integration branch has continued independently; lead must compare against the common base.
 
 ## Recovered baseline
@@ -27,7 +27,7 @@ Read `docs/migration/parallel-handoff.md` before edits. Existing mobile React ro
 | `f6a46a539dfad41de1270376ac910a7315845911` | [48407371855](https://github.com/h-mcv/Study_Website/actions/runs/48407371855) | Both passed (swipe model tests) |
 | `2c4d749ab9c7012ff0d9abd1ab6a72728dbd0f09` | [48407618497](https://github.com/h-mcv/Study_Website/actions/runs/48407618497) | Both passed (legacy-to-React shell pass-through tests) |
 | `89ee106c7d4c5589e4db24f23f9be2d63b1d6d0e` | [48407909900](https://github.com/h-mcv/Study_Website/actions/runs/48407909900) | Both passed (manifest + install panel) |
-| `9f796b36dad74d0d8921f58528cbade6612b6a5c` | [48408252657](https://github.com/h-mcv/Study_Website/actions/runs/48408252657) | Node/legacy passed; React typecheck, lint, preview and synthetic candidate passed; remaining job in progress at last inspection. New standalone browser script not invoked by workflow. |
+| `9f796b36dad74d0d8921f58528cbade6612b6a5c` | [48408252657](https://github.com/h-mcv/Study_Website/actions/runs/48408252657) | Both jobs passed; new standalone browser script not invoked by workflow. |
 | `639b5a31082a357fdf16bac472b26fd1fec0c5df` | [48408526191](https://github.com/h-mcv/Study_Website/actions/runs/48408526191) | Node/legacy passed; React typecheck/lint/catalogue passed; browser job in progress at last inspection. CSS is not imported yet. |
 
 No observed failed checkpoint required a fix as of this report. Full workflow success does not prove generated candidate worker v2, mobile-specific UI wiring or actual installed-app transition. Current CI has only the original generated preview worker; new candidate source has VM regression coverage.
