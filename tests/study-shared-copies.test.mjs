@@ -48,8 +48,8 @@ test('assessment detects edited stable cards, tombstoned title matches and incom
     'ambiguous');
 });
 
-function fixture(respond) {
-  let state = { status: 'account', accountId, cloud: { status: 'ready', ownerId: accountId, snapshot: account } };
+function fixture(respond, writer) {
+  let state = { status: 'account', accountId, cloud: { status: 'ready', ownerId: accountId, revision: '2025-01-03T03:00:00Z', snapshot: account } };
   const listeners = new Set();
   const calls = [];
   const service = createStudySharedCopies({
@@ -72,7 +72,7 @@ function fixture(respond) {
   }, {
     getSnapshot: () => state,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }
-  });
+  }, writer);
   return {
     service, calls,
     change(next) {
@@ -125,4 +125,31 @@ test('a foreign row, stale source revision and account change cannot expose save
   assert.equal(calls.at(-1).signal.aborted, true);
   finish({ data: { ...metadata, snapshot: { cards } }, error: null });
   assert.deepEqual(await pending, { status: 'cancelled' });
+});
+
+test('shared-copy recovery checks the owned row again and uses the same revision-guarded account writer',async()=>{
+ const raw={cards:[{front:'Recovered prompt',back:'Recovered answer'}]};
+ let current=raw, writes=0, saved;
+ const {service,calls}=fixture(request=>({data:request.single?{...metadata,snapshot:current}:[metadata],error:null}),{async commit(revision,change){
+  writes++;assert.equal(revision,'2025-01-03T03:00:00Z');
+  const result=change(account);
+  if(result.error)return {status:'rejected',message:result.error};
+  saved=result.snapshot;
+  return {status:'saved',revision:'2025-01-03T03:01:00Z',snapshot:saved};
+ }});
+ const listed=await service.list('community');
+ const selected=(await service.inspect(listed.entries[0])).inspection;
+ assert.equal(selected.canRestore,true);
+ assert.equal((await service.restore({...selected},'Recovered','maths')).status,'unavailable');
+ current={cards:[{front:'Changed',back:'Answer'}]};
+ assert.equal((await service.restore(selected,'Recovered','maths')).status,'conflict');
+ assert.equal(writes,0);
+ current=raw;
+ assert.equal((await service.restore(selected,'Recovered','maths')).status,'saved');
+ assert.equal(writes,1);
+ assert.deepEqual(calls.at(-1).filters,[['eq','owner_id',accountId],['eq','id',metadata.id]]);
+ assert.deepEqual(saved.flashcardDecks[0],account.flashcardDecks[0]);
+ assert.equal(saved.flashcardDecks[1].isPrivate,true);
+ assert.equal(saved.flashcardDecks[1].cards[0].front,'Recovered prompt');
+ assert.equal((await service.restore(selected,'Again','maths')).status,'unavailable');
 });

@@ -60,7 +60,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   const recovery = useMemo(() => createStudyRecovery(session, emptyLegacyStorage), [session]);
   const deckRecovery = useMemo(() => createDeckBackupRecovery(client as unknown as StudyStateWriteClient, session,
     emptyLegacyStorage, recovery, history, writer), [client, session, recovery, history, writer]);
-  const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session), [client, session]);
+  const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session, writer), [client, session, writer]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
