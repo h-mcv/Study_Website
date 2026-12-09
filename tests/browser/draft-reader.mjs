@@ -600,6 +600,33 @@ async function checkAccountDraftRecovery(browser) {
   }finally{await page.close();}
 }
 
+async function checkPaperAccount(browser){
+  const page=await openFixture(browser,'./fixtures/paper-account.tsx',false);
+  try{
+    await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
+    await page.getByRole('button',{name:'Open or check saved account answers'}).click();
+    await page.getByText('Saved account answers opened.',{exact:true}).waitFor();
+    assert.equal(await page.getByLabel('Answer box 1',{exact:true}).inputValue(),'Original answer');
+    await page.getByLabel('Answer box 1',{exact:true}).fill('Updated answer');
+    await page.getByRole('button',{name:'Save answers to account'}).click();
+    await page.getByText('Answers saved to your account.',{exact:true}).waitFor();
+    const read=()=>page.evaluate(async()=>(await import('/fixture.js')).inspect());
+    const saved=await read();
+    assert.equal(saved.writes,1);
+    assert.equal(saved.row.answers.boxes[0].value,'Updated answer');
+    assert.equal(saved.row.answers.boxes[0].extra,true);
+    assert.equal(saved.row.answers.detV,3);
+    await page.getByLabel('Answer box 1',{exact:true}).fill('Unsaved competing answer');
+    await page.evaluate(async()=>(await import('/fixture.js')).compete());
+    await page.getByRole('button',{name:'Save answers to account'}).click();
+    await page.getByText(/Another device changed these answers/).waitFor();
+    assert.equal(await page.getByLabel('Answer box 1',{exact:true}).inputValue(),'Unsaved competing answer');
+    assert.equal((await read()).row.answers.boxes[0].value,'Other device answer');
+    assert.equal((await read()).writes,1);
+    assert.equal(await page.getByRole('button',{name:'Save answers to account'}).isDisabled(),true);
+  }finally{await page.close();}
+}
+
 async function checkAuthForms(browser){
   const page=await openFixture(browser,'./fixtures/staging-auth-forms.tsx',false);
   try{
@@ -1477,6 +1504,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
   console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
+  await checkPaperAccount(browser);
+  console.log('Verified paper answer opening, guarded saving and preservation of competing drafts in Chromium.');
   await checkAuthForms(browser);
   console.log('Verified native auth forms, validation and fixed-origin redirect requests in Chromium.');
   await checkAccountSetup(browser);

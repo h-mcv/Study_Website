@@ -42,6 +42,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Build and verify StudyLC, StudyJC and hub previews
         run: npm run test:preview
+      - name: Verify isolated production account candidate (synthetic only)
+        run: node tests/browser/production-account-candidate.mjs
       - name: Browser draft recovery and account isolation
         run: npm run test:drafts
       - name: Browser design-system checks on both brands

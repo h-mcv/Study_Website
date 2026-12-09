@@ -45,28 +45,40 @@ import { applyClosetCommand } from '../rewards/closet-model';
 import { FeatureRequests, FeatureRequestsGuest } from '../feedback/FeatureRequests';
 import { createFeatureRequests, type FeatureRequestClient } from '../../data/feature-requests';
 import { Community, CommunityGuest } from '../flashcards/Community';
+import { PastPapers } from '../papers/PastPapers';
+import { createPaperAnswerService, type PaperAnswerClient } from '../../data/paper-answer-service';
 import { createStudyCommunity, type CommunityClient } from '../../data/study-community';
 
-const stagingUrl = 'https://qsvttqhjbrxoqynwvqwt.supabase.co';
-const emptyLegacyStorage = { getItem: () => null };
+import { type StudyAccountConfig } from '../../data/account-config';
+import { createLegacyCacheBaseline } from '../../data/legacy-cache-baseline';
+import { StudyRecoveryPanel } from './StudyRecoveryPanel';
+import { DeviceBackupPanel } from './DeviceBackupPanel';
+
+const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
 type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
-const recoveryKey='studylc-react-staging-'+variant+':password-recovery';
 
-export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
-function AccountWorkspace({ client, session, recoveryFetch, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
+
+export type AccountView='papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
+function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const production=config.mode==='production';
+  const recoveryKey=config.storageKey+':password-recovery';
+  const baseline=useMemo(()=>production?createLegacyCacheBaseline(storage):undefined,[production,storage]);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
-    emptyLegacyStorage), [client, session]);
+    storage,baseline), [client, session,storage,baseline]);
   const planner = useMemo(() => createAccountPlannerRepository(session, writer), [session, writer]);
   // The recovery ports validate PostgREST rows and use exact string cursors, including bigint IDs.
   const history = useMemo(() => createStudyHistory(client as unknown as StudyHistoryClient, session), [client, session]);
-  const recovery = useMemo(() => createStudyRecovery(session, emptyLegacyStorage), [session]);
+  const recovery = useMemo(() => createStudyRecovery(session, storage), [session,storage]);
   const deckRecovery = useMemo(() => createDeckBackupRecovery(client as unknown as StudyStateWriteClient, session,
-    emptyLegacyStorage, recovery, history, writer), [client, session, recovery, history, writer]);
+    storage, recovery, history, writer), [client, session, storage,recovery, history, writer]);
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session, writer), [client, session, writer]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
+  const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
+  const [paperDirty,setPaperDirty]=useState(false);
+  const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
   useEffect(()=>setView(mobile?'flashcards':initialView),[initialView,viewRequest,mobile]);
   const [busy, setBusy] = useState(false);
@@ -113,6 +125,8 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
   }, [account, client, cloud, session]);
 
   function refresh() {
+    if(!canLeavePaper())return;
+    setPaperDirty(false);
     if (!writer.refresh()) {
       if (account) setStudyStatus({ owner: account.accountId, message: 'Wait for the current save to finish.' });
       return;
@@ -130,7 +144,7 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
     try {
       const result = await writer.commit(revision, change);
       if (result.status === 'saved') {
-        setStudyStatus({ owner, message: 'Saved to your staging account.' });
+        setStudyStatus({ owner, message: production?'Saved to your study account.':'Saved to your staging account.' });
         return true;
       }
       if (result.status === 'superseded') return false;
@@ -145,7 +159,7 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
 
   async function initializeAccount() {
     if (!account || saving.current || account.cloud.status !== 'absent') return;
-    if (!window.confirm('Create an empty study workspace for this staging account? Existing saved accounts are never replaced.')) return;
+    if (!window.confirm('Create an empty study workspace for this account? Existing saved accounts are never replaced.')) return;
     const owner=account.accountId;
     saving.current=true;
     setStudyBusy(true);
@@ -181,6 +195,8 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
   }
 
   async function signOut() {
+    if(!canLeavePaper())return;
+    setPaperDirty(false);
     setBusy(true);
     setMessage('');
     try {
@@ -197,32 +213,35 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
   return (
     <>
       {message && <p role="status">{message}</p>}
-      {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy}/>}
+      {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (
         <div className="study-actions">
-          <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</NativeButton>
+          <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton>
           {account && <NativeButton type="button" disabled={busy || studyBusy} onClick={refresh}>Refresh account data</NativeButton>}
         </div>
       )}
       {snapshot.status === 'auth-unavailable' && (
         <>
-          <p role="status">The staging session could not be verified.</p>
+          <p role="status">{production?'The study session could not be verified.':'The staging session could not be verified.'}</p>
           <NativeButton type="button" onClick={() => session.retryAuth()}>Retry verification</NativeButton>
-          <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</NativeButton>
+          <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton>
         </>
       )}
-      {(snapshot.status === 'restoring' || snapshot.status === 'account-loading') && <p role="status">Verifying the staging session…</p>}
-      {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">Reconnect to view staging account data.</p>}
+      {(snapshot.status === 'restoring' || snapshot.status === 'account-loading') && <p role="status">{production?'Verifying your study session…':'Verifying the staging session…'}</p>}
+      {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">{production?'Reconnect to view account data.':'Reconnect to view staging account data.'}</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
-        ? 'This staging account has no saved study data.' : 'Saved account data is unavailable.'}</p>}
+        ? (production?'This account has no saved study data.':'This staging account has no saved study data.') : 'Saved account data is unavailable.'}</p>}
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
-      {activeOwner && !busy && (
+      {production&&!busy&&<><StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
+      {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
+      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty}/>}
+      {activeOwner && !busy && view!=='papers' && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
           {studyStatus?.owner === activeOwner && <p role="status">{studyStatus.message}</p>}
@@ -241,7 +260,7 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
             </div>
           </div>}
           {cloud&&!mobile&&<AccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Study subjects saved.'});setView('planner');}}/>}
-          <nav className="study-actions workspace-nav" aria-label="Staging study views">
+          <nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>setView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>setView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>setView('sparky')}>Sparky</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>setView('maths')}>Maths Helper</NativeButton>
@@ -306,21 +325,29 @@ function AccountWorkspace({ client, session, recoveryFetch, initialView, planner
   );
 }
 
-export default function StagingAccount({ publicKey, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { publicKey: string; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
+export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { config:StudyAccountConfig; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
   const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null>(null);
   const [session,setSession]=useState<Session|null>(null);
+  const [guestPaperDirty,setGuestPaperDirty]=useState(false);
   const [opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
   const pending=useRef(false);
   const client=connection?.client??null;
+  const production=config.mode==='production';
+  const recoveryKey=config.storageKey+':password-recovery';
+  const storage=useMemo<Pick<Storage,'getItem'|'setItem'>>(()=>production?{
+    getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)
+  }:emptyLegacyStorage,[production]);
 
   async function open(){
     if(pending.current||connection)return;
+    if(guestPaperDirty&&!window.confirm('Open the account? Export your unsaved paper draft first if you need it.'))return;
+    setGuestPaperDirty(false);
     pending.current=true;setOpening(true);setOpenError('');
     const callback=readAuthReturn(window.location.href);
     try{
-      const recoveryFetch=createRecoveryFetch(stagingUrl,window.fetch.bind(window));
-      const client=createClient(stagingUrl,publicKey,{global:{fetch:recoveryFetch.fetch},
-        auth:{storageKey:'studylc-react-staging-'+variant,detectSessionInUrl:false,flowType:'pkce'}});
+      const recoveryFetch=createRecoveryFetch(config.projectUrl,window.fetch.bind(window));
+      const client=createClient(config.projectUrl,config.publicKey,{global:{fetch:recoveryFetch.fetch},
+        auth:{storageKey:config.storageKey,detectSessionInUrl:false,flowType:'pkce'}});
       let recoveryId:string|undefined;
       if(callback){
         window.history.replaceState(null,'',window.location.pathname);
@@ -349,27 +376,28 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
   }
 
   useEffect(()=>{
-    if(readAuthReturn(window.location.href))void open();
+    if(production||readAuthReturn(window.location.href))void open();
   },[]);
 
   useEffect(() => {
     if (!connection) return;
     const next = createStudySession(connection.client as unknown as Parameters<typeof createStudySession>[0],
-      emptyLegacyStorage, browserStudyConnectivity(window),connection.recoveryId);
+      storage, browserStudyConnectivity(window),connection.recoveryId);
     setSession(next);
     return () => next.close();
-  }, [connection]);
+  }, [connection,storage]);
 
 
   return (
     <section className="study-panel" aria-labelledby="staging-account">
-      <h2 id="staging-account">Staging account</h2>
-      <p>Use a disposable staging account to open and edit supported study data. This does not connect to your production account.</p>
+      <h2 id="staging-account" >{production?'Your study account':'Staging account'}</h2>
+      <p>{production?'This release candidate opens the existing study account. Unsynced browser copies are protected from overwrite.':'Use a disposable staging account to open and edit supported study data. This does not connect to your production account.'}</p>
       {openError&&<p role="alert">{openError}</p>}
-      {client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
-        : client||opening ? <p role="status">Opening the staging session…</p> : (
-          <NativeButton type="button" onClick={()=>void open()}>Open staging account</NativeButton>
+      {client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
+        : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
+          <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
+      {!client&&initialView==='papers'&&!opening&&<PastPapers onDirtyChange={setGuestPaperDirty}/>}
       {!client&&initialView==='closet'&&<ClosetGuest originalUrl={site.origin}/>}
       {!client&&initialView==='requests'&&<FeatureRequestsGuest originalUrl={site.origin}/>}
       {!client&&initialView==='community'&&<CommunityGuest originalUrl={site.origin}/>}
