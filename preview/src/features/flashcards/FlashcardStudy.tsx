@@ -9,6 +9,9 @@ import { ReviewOverview } from './ReviewOverview';
 import { readReviewSummary } from './review-summary';
 import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
+import { bankSelection,bankMode,type BankMode } from './adaptive-bank.ts';
+
+type StartBankReview=(deckIds:string[],mode:BankMode,subjectId?:string)=>void;
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
 
@@ -105,12 +108,13 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, readRecording, mobile=false }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, readRecording, mobile=false }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview; readRecording?: ReadRecording | undefined;mobile?:boolean;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mixedSubject,setMixedSubject]=useState('');
+  const [reviewMode,setReviewMode]=useState<BankMode>('mixed');
   const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
   const [dueOnly,setDueOnly]=useState(false);
@@ -130,6 +134,8 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   const scopeLabel=scopeId?subjects.get(scopeId)!:'All subjects';
   const testableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(card=>canTestCard(card,!!readRecording)).length,0);
   const storableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(canStoreStudyCard).length,0);
+  const scopeDeckIds=scoped.map(deck=>deck.id);
+  const bankCount=startBankReview?bankSelection(snapshot,{deckIds:scopeDeckIds,mode:reviewMode},asOf,80).length:0;
   if(mixedRound)return <>
     <NativeButton type="button" onClick={()=>setMixedRound(null)}>Back to decks</NativeButton>
     <h3>{mixedRound.label} · mixed practice</h3><p>Practice results stay in this tab.</p>
@@ -146,6 +152,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
           {[...subjects].map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </NativeSelect></label>
         <p>Mix cards across decks and subjects, up to 80 in one round.</p>
+        {startBankReview&&<div className="sl-stack"><h4>Adaptive saved review</h4><p>Practise due and unseen questions from your saved question bank. More questions load as you progress; future scheduled questions are not brought forward.</p><label>Question mode<NativeSelect value={reviewMode} onChange={event=>{const mode=event.currentTarget.value;if(bankMode(mode))setReviewMode(mode);}}><option value="mixed">Mixed questions</option><option value="mcq">Multiple choice</option><option value="short">Written and structured answers</option></NativeSelect></label><p>{bankCount===80?'80+':bankCount} eligible saved questions (as of the last refresh).</p><NativeButton type="button" disabled={!bankCount} onClick={()=>startBankReview(scopeDeckIds,reviewMode,scopeId)}>Start adaptive saved review</NativeButton></div>}
         <div className="study-actions">
           <NativeButton type="button" disabled={!testableCount} onClick={()=>{
             const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));
