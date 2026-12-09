@@ -433,3 +433,17 @@ test('explicit account refresh re-verifies identity and replaces a failed cloud 
   assert.equal(result.queries.length, 2);
   result.session.close();
 });
+
+test('confirmed initial account state becomes ready without allowing a stale account to accept it', async()=>{
+  const {session,event}=fixtureSession({initial:'fixture-a',fetchRow:async()=>({data:null,error:null})});
+  await turn();
+  const baseline=session.getSnapshot();
+  assert.equal(baseline.cloud.status,'absent');
+  const data={settings:{},flashcardDecks:[]};
+  const revision='2025-01-03T00:00:00Z';
+  assert.equal(session.acceptConfirmedWrite(baseline,data,revision),true);
+  assert.deepEqual(session.getSnapshot().cloud,{status:'ready',ownerId:'fixture-a',snapshot:data,revision});
+  event('SIGNED_OUT',null);
+  assert.equal(session.acceptConfirmedWrite(baseline,data,revision),false);
+  session.close();
+});

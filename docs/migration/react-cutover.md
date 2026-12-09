@@ -118,3 +118,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Isolated staging package
 
 - `SITE_VARIANT=lc npm run build:staging` (or `jc`) creates a separate `dist-staging/<variant>` directory with actual React assets, direct static routes, a temporary alias configuration and noindex safeguards. CI builds both and attaches them separately from development previews. Production `npm run build`, root Vercel configuration, existing public domains and database remain unchanged. The package is for a separate static Vercel project only; no hosted route or staging sign-in result is implied. Production auth, SEO, missing legacy workflows and PWA cutover remain release gates. Verification pending.
+
+## Empty account setup
+
+- Native staging account can explicitly create an empty original-shaped study workspace only for a verified absent cloud row and absent local baseline. Uses the shared writer and insert-only expected revision, with no automatic retry after uncertain results. Confirmed receipt publishes the new owner-scoped state; existing account rows are never replaced. Model tests added; browser and hosted verification pending. Full onboarding and production login remain outstanding.

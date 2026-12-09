@@ -132,6 +132,21 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
     } finally { saving.current = false; setStudyBusy(false); }
   }
 
+  async function initializeAccount() {
+    if (!account || saving.current || account.cloud.status !== 'absent') return;
+    if (!window.confirm('Create an empty study workspace for this staging account? Existing saved accounts are never replaced.')) return;
+    const owner=account.accountId;
+    saving.current=true;
+    setStudyBusy(true);
+    setStudyStatus(null);
+    setMessage('');
+    try {
+      const result=await writer.initialize();
+      if(result.status==='saved') setStudyStatus({owner,message:'Your study workspace is ready.'});
+      else if(result.status!=='superseded') setMessage('message' in result?result.message:'Workspace creation could not be confirmed. Refresh account data before trying again.');
+    } finally {saving.current=false;setStudyBusy(false);}
+  }
+
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -189,6 +204,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">Reconnect to view staging account data.</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? 'This staging account has no saved study data.' : 'Saved account data is unavailable.'}</p>}
+      {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
