@@ -206,3 +206,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Daily revision plan
 
 - Ported the separate `examPrep.plans` revision-planning workflow using the original `makeStudyPlan` ranking, original topic mastery, stored exam dates, conservative verified due-question counts, coursework stages, and mistake records. Completed blocks survive rebuilding and previous unfinished work can explicitly carry forward. Old plan records and unrelated snapshot fields are retained. The plan opens the relevant React workspace; exact automatic deck opening and automatic midnight rollover remain outstanding. Model verification pending.
+
+## Private flashcard management
+
+- Restored legacy paste separators with a reviewed, bounded, atomic bulk import into private decks. React now supports explicit private card/deck deletion using monotonic legacy deck tombstones and folder membership cleanup, while retaining historical review evidence. Published, ambiguous and damaged decks are refused. Offline destructive commands are not exposed; AI/photo generation and remaining media/draft parity are still outstanding. Tests pending.

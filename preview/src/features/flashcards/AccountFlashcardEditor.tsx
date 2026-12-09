@@ -7,10 +7,11 @@ import { buildStructuredCard, cardFormats, readCardFields, type CardFields, type
 import { CardBoardEditor } from './CardBoardEditor.tsx';
 import { readDeckSections } from './backup-decks.ts';
 import { type BoardAddition } from './legacy-board.ts';
+import { parsePastedCards } from './paste-cards';
 import { inspectMp3, type Recording, type UploadRecording } from './music-file.ts';
 
 export type SaveAccountChange = (revision: string, change: StudyMutation) => Promise<boolean>;
-type Editor = { kind: 'new' | 'rename' | 'card' | 'section'; revision: string; cardId?: string; sectionId?: string; parentId?: string };
+type Editor = { kind: 'new' | 'rename' | 'card' | 'section' | 'paste'; revision: string; cardId?: string; sectionId?: string; parentId?: string };
 type SectionOption = { label: string; sectionId: string; subId: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
@@ -138,6 +139,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   uploadRecording?: UploadRecording | undefined;
 }) {
   const decks = editableFlashcardDecks(snapshot);
+  const [paste,setPaste]=useState(''),[pasting,setPasting]=useState(false);
+  const parsedPaste=parsePastedCards(paste);
   const [deckId, setDeckId] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
   const deck = decks.find(item => item.raw.id === deckId);
@@ -170,6 +173,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <NativeButton type="button" onClick={() => setEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
             <NativeButton type="button" onClick={() => setEditor({ kind: 'card', revision })}>Add card</NativeButton>
             <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision })}>Add section</NativeButton>
+            {!offline&&<><NativeButton type="button" onClick={()=>{setPaste('');setEditor({kind:'paste',revision});}}>Paste multiple cards</NativeButton>
+            <NativeButton type="button" onClick={async()=>{if(window.confirm('Delete this private deck and its cards? Export a backup first if you need it.')){if(await submit(revision,{kind:'delete-deck',deckId}))setDeckId('');}}}>Delete private deck</NativeButton></>}
           </div>
           {sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>
             <strong>{section.name}</strong>
@@ -185,6 +190,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <div className="study-actions">
               {item.fields ? <NativeButton type="button" onClick={() => setEditor({ kind: 'card', revision, cardId: item.raw.id })}>Edit {item.fields.front}</NativeButton>
                 : <span>{String(item.raw.front ?? 'Unreadable card')} · Original editor</span>}
+              {!offline&&<NativeButton type="button" aria-label={'Delete '+String(item.raw.front??'card')} onClick={()=>{if(window.confirm('Delete this card from the private deck?'))void submit(revision,{kind:'delete-card',deckId,cardId:item.raw.id});}}>Delete</NativeButton>}
               {([-1, 1] as const).map(step => (
                 <NativeButton key={step} type="button" disabled={deck.cards[item.index + step]?.status !== 'identified'}
                   aria-label={`Move ${String(item.raw.front ?? 'card')} ${step === -1 ? 'up' : 'down'}`}
@@ -206,7 +212,14 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
           <div className="study-actions"><NativeButton type="submit">Save section</NativeButton><NativeButton type="button" onClick={() => setEditor(null)}>Cancel</NativeButton></div>
         </form>
       )}
-      {editor && editor.kind !== 'section' && (
+      {editor?.kind==='paste'&&<form className="planner-form" onSubmit={async event=>{event.preventDefault();if(pasting||parsedPaste.invalid.length||parsedPaste.tooLarge||!parsedPaste.cards.length)return;setPasting(true);try{if(await submit(editor.revision,{kind:'paste-cards',deckId,input:paste})){setPaste('');setEditor(null);}}finally{setPasting(false);}}}>
+       <p>Paste one question and answer per line, separated by a tab, spaced dash, comma or colon. Review the parsed cards before saving.</p>
+       <label>Paste flashcards<NativeTextArea rows={8} value={paste} maxLength={200000} disabled={pasting} onChange={event=>setPaste(event.currentTarget.value)}/></label>
+       {parsedPaste.tooLarge?<p role="status">Use at most 200 cards per import.</p>:<p role="status">{parsedPaste.cards.length} complete cards{parsedPaste.invalid.length?' · Review line(s): '+parsedPaste.invalid.join(', '):''}</p>}
+       <ol>{parsedPaste.cards.map((card,index)=><li key={index}><strong>{card.front}</strong> — {card.back}</li>)}</ol>
+       <div className="study-actions"><NativeButton type="submit" disabled={pasting||parsedPaste.tooLarge||!!parsedPaste.invalid.length||!parsedPaste.cards.length}>Import reviewed cards</NativeButton><NativeButton type="button" disabled={pasting} onClick={()=>{if(!paste.trim()||window.confirm('Discard this unsaved paste?')){setPaste('');setEditor(null);}}}>Cancel</NativeButton></div>
+      </form>}
+      {editor && editor.kind !== 'section' && editor.kind!=='paste' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
           placement={placement} uploadRecording={uploadRecording} close={() => setEditor(null)} save={(form, fields) => {

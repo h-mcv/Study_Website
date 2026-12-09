@@ -3,6 +3,8 @@ import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
 import { buildStructuredCard, readCardFields, type CardFields } from './structured-card-editor.ts';
 
+import {parsePastedCards} from './paste-cards.ts';
+
 type Placement = { sectionId: string; subId: string };
 type CardInput = { front: string; back: string; fields?: CardFields };
 
@@ -11,7 +13,10 @@ export type FlashcardCommand =
   | { kind: 'rename-deck'; deckId: string; topic: string }
   | ({ kind: 'save-card'; deckId: string; cardId?: string; placement?: Placement } & CardInput)
   | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
-  | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 };
+  | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 }
+  | {kind:'paste-cards';deckId:string;input:string}
+  | {kind:'delete-card';deckId:string;cardId:string}
+  | {kind:'delete-deck';deckId:string};
 
 export function editableFlashcardDecks(snapshot: LegacyStudySnapshot) {
   const library = readLegacyFlashcardLibrary(snapshot);
@@ -55,6 +60,28 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     if (!target) return { error: 'Choose an available private deck.' };
     const updated = { ...target.raw, ...changes, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
     return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
+  }
+  // No destructive writes to a published or incompletely recovered deck.
+  if(target&&(command.kind==='paste-cards'||command.kind==='delete-card'||command.kind==='delete-deck')){
+    const published=snapshot.settings.communityPublishedIds;
+    if(target.raw.communitySig||published!==undefined&&(!Array.isArray(published)||published.includes(target.raw.id))||!Array.isArray(target.raw.cards)||target.cards.some(c=>c.status!=='identified'))return {error:'Recover or unpublish this deck before managing its cards.'};
+    const cards:unknown[]=target.raw.cards;
+    if(command.kind==='paste-cards'){
+      const parsed=parsePastedCards(command.input);
+      if(parsed.tooLarge||parsed.invalid.length||!parsed.cards.length)return {error:'Review all lines before importing (up to 200 complete cards).'};
+      return updateDeck({cards:[...cards,...parsed.cards.map(card=>({id:crypto.randomUUID(),...card}))]});
+    }
+    if(command.kind==='delete-card'){
+      const found=target.cards.find(c=>c.status==='identified'&&c.raw.id===command.cardId);
+      if(!found||found.status!=='identified')return {error:'Choose an existing card.'};
+      // Saved questions may reference this card. Keep historical evidence intact;
+      // the review reader already excludes missing source references.
+      return updateDeck({cards:cards.filter(c=>c!==found.raw)});
+    }
+    const folders=snapshot.flashcardFolders;
+    if(folders!==undefined&&(!Array.isArray(folders)||folders.some(f=>!isRecord(f)||!Array.isArray(f.deckIds)||f.deckIds.some(id=>typeof id!=='string'))))return {error:'Saved folders need review before deleting this deck.'};
+    const tombstones=isRecord(snapshot.flashcardDeckTombstones)?snapshot.flashcardDeckTombstones:{};
+    return {snapshot:{...snapshot,flashcardDecks:decks.filter(d=>d!==target.raw),flashcardDeckTombstones:{...tombstones,[target.raw.id]:deckSyncStamp(target.raw,now)},...(Array.isArray(folders)?{flashcardFolders:folders.map(f=>isRecord(f)&&Array.isArray(f.deckIds)?{...f,deckIds:f.deckIds.filter(id=>id!==target.raw.id)}:f)}:{})}};
   }
   if (command.kind === 'save-section' && target) {
     if (!text(command.name, 100) || (Object.hasOwn(target.raw, 'sections') && !Array.isArray(target.raw.sections))) {
