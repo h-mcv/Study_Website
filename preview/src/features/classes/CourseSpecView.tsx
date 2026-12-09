@@ -1,14 +1,24 @@
-import { useEffect,useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button,SelectField } from '../../ui/controls';
 import { type CourseSpec,courseSpecUrl } from './course-catalogue.ts';
 import { courseCoverage,type CachedCourseSpec } from './course-progress.ts';
 import { type CourseSpecReader } from './course-spec-reader.ts';
-import { site } from '../../site';
+import { type CourseSpecImporter } from './course-spec-importer.ts';
+export type CheckCoverage=(subjectId:string,spec:CourseSpec,record:CachedCourseSpec,signal:AbortSignal)=>Promise<string>;
 
 const statusLabels={practical:'Practical or performance assessment',missing:'Missing from checked cards',unchecked:'Not yet checked',review:'Needs review',secure:'Secure',learning:'Learning',untested:'Covered · not practised'};
-export function CourseSpecView({spec,subjectId,snapshot,reader}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader}){
+export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage}){
  const [record,setRecord]=useState<CachedCourseSpec|null>(null),[status,setStatus]=useState('idle'),[refresh,setRefresh]=useState(0),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const action=useRef<AbortController|null>(null);
+ useEffect(()=>()=>action.current?.abort(),[]);
+ async function run(work:(signal:AbortSignal)=>Promise<void>){
+  if(action.current)return;
+  const control=new AbortController();action.current=control;setBusy(true);setMessage('');
+  try{await work(control.signal);}catch{if(!control.signal.aborted)setMessage('The operation failed. No successful save was confirmed.');}
+  finally{if(action.current===control){action.current=null;setBusy(false);}}
+ }
  useEffect(()=>{
   if(!reader)return;
   const controller=new AbortController();setRecord(null);setStatus('loading');
@@ -26,11 +36,16 @@ export function CourseSpecView({spec,subjectId,snapshot,reader}:{spec:CourseSpec
   <p>Archived specification. Check that the source applies to your exam year, especially for revised subjects.</p>
   <a href={url} target="_blank" rel="noreferrer">Open archived specification PDF</a>
   {!reader?<p>Sign in to load your previously analysed course specification.</p>:status==='loading'?<p role="status">Loading your saved specification…</p>:status==='missing'?<p role="status">No analysed specification for this source version was found in your account.</p>:status!=='ready'?<p role="status">The cached specification could not be verified or loaded.</p>:null}
-  {reader&&status!=='loading'&&<Button variant="outline" onClick={()=>setRefresh(n=>n+1)}>Reload saved specification</Button>}
+  {reader&&status!=='loading'&&<Button variant="outline" disabled={busy} onClick={()=>setRefresh(n=>n+1)}>Reload saved specification</Button>}
+  {status==='missing'&&importer&&<Button disabled={busy} onClick={()=>void run(async signal=>{const result=await importer(spec,signal,setMessage);if(signal.aborted)return;if(result.status==='ready'){setRecord(result.record);setStatus('ready');setMessage('Specification saved.');}else setMessage(result.message);})}>Import and analyse specification</Button>}
+  {busy&&<Button variant="outline" onClick={()=>{action.current?.abort();action.current=null;setBusy(false);setMessage('Cancelled. A submitted save may still complete; reload to verify.');}}>Cancel operation</Button>}
+  {message&&<p role="status">{message}</p>}
   {record&&coverage&&<>
    <p className="sl-help">Cached AI extraction: {record.analysedPages} of {record.pageCount} source pages analysed. Review statements against the PDF. Sub-objectives are AI-generated, not official text.</p>
    <div className="sl-grid"><div><strong>{coverage.covered}/{coverage.eligible}</strong><p>Covered objectives</p></div><div><strong>{coverage.practised}/{coverage.eligible}</strong><p>Practised objectives</p></div><div><strong>{coverage.secure}/{coverage.eligible}</strong><p>Secure objectives</p></div></div>
    <p>{coverage.checked} of {coverage.total} cards checked against this specification. {coverage.complete?'Coverage check complete for the saved cards.':'Missing coverage is not inferred until all cards are checked.'}</p>
+   {checkCoverage&&<Button disabled={busy||coverage.complete} onClick={()=>void run(async signal=>{const result=await checkCoverage(subjectId,spec,record,signal);if(!signal.aborted)setMessage(result);})}>Check next flashcard batch</Button>}
+   <p className="sl-help">AI matching uses a bounded shortlist of likely objectives; missing means no match found among checked cards, not proof that the topic is absent. Unsupported cards remain unchecked.</p>
    <SelectField label="Filter curriculum objectives" value={filter} onChange={v=>{setFilter(v);setPage(0);}} options={[{id:'all',label:'All objectives'},...Object.entries(statusLabels).map(([id,label])=>({id,label}))]}/>
    {!groups.length&&<p>No outcomes match this filter.</p>}
    {groups.slice(page*12,page*12+12).map(g=><details className="sl-disclosure" key={g.id}>
@@ -40,7 +55,6 @@ export function CourseSpecView({spec,subjectId,snapshot,reader}:{spec:CourseSpec
    </details>)}
    {groups.length>12&&<div className="sl-row"><Button variant="outline" disabled={page===0} onClick={()=>setPage(n=>n-1)}>Previous outcomes</Button><span>Page {page+1} of {Math.ceil(groups.length/12)}</span><Button variant="outline" disabled={(page+1)*12>=groups.length} onClick={()=>setPage(n=>n+1)}>Next outcomes</Button></div>}
   </>}
-  <p className="sl-help">New PDF analysis and card matching still use the original tracker; this view reads existing validated mappings and review evidence without changing your account.</p>
-  <a href={site.origin+'/classes?section=syllabus'}>Open original syllabus tracker</a>
+  <p className="sl-help">Only extracted statements and AI-generated sub-objectives are cached. Check the original document before relying on coverage.</p>
  </section>;
 }
