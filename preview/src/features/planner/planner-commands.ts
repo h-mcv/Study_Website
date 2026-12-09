@@ -12,6 +12,7 @@ import {saveCustomStudyTemplate,updateCustomStudyTemplate,type TemplateEntry} fr
 import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
 import {saveStudySession,type StudySessionLogCommand} from './study-session-log.ts';
 import {applySchoolPeriod,type SchoolPeriodCommand} from './school-periods.ts';
+import {applySchoolPreset,type SchoolPresetCommand} from './school-presets.ts';
 
 export type EventDraft = {
   id?: string;
@@ -21,7 +22,7 @@ export type EventDraft = {
 };
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
-export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand
+export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand
   | {kind:'save-event-series';event:EventSeriesDraft}
   | {kind:'save-event-slot';eventId:string;slot:EventSlotDraft&{id:string}}
   | {kind:'generate-study-plan';date:string}
@@ -135,8 +136,9 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
-    case 'set-school-period': {
-      const result=applySchoolPeriod(snapshot,command,today);
+    case 'set-school-period':
+    case 'set-school-preset': {
+      const result=command.kind==='set-school-period'?applySchoolPeriod(snapshot,command,today):applySchoolPreset(snapshot,command,today);
       if('error' in result)return result;
       for(const id of result.changedEventIds){const clash=findEventClash(result.snapshot,id);if(clash)return {error:'The school timetable would overlap with '+clash+'. Review conflicting events first.'};}
       return {snapshot:result.snapshot};

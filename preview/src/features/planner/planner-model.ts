@@ -5,6 +5,7 @@ import type { PlanningMode } from './study-plan-generation.ts';
 import type { TemplateSlot } from './custom-study-template.ts';
 import type { SelfStudyPreview } from './self-study-automation.ts';
 import type {SchoolPeriodView} from './school-periods.ts';
+import type {SchoolPresetView} from './school-presets.ts';
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const eventKinds = {
@@ -29,6 +30,7 @@ export type PlannerReminder = {id:string;eventId:string;date:string;text:string;
 export type PlannerData = {
   reminders?: PlannerReminder[];
   schoolPeriods?: SchoolPeriodView|null;
+  schoolPresets?: SchoolPresetView[];
   reviewTopics?: {id:string;subjectId:string;label:string}[];
   selfStudyPreview?: SelfStudyPreview;
   studyDays?: SavedStudyDay[]|null;

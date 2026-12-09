@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Button,SelectField} from '../../ui/controls';
+import {Button,Checkbox,SelectField} from '../../ui/controls';
 import {weekdays,type PlannerData} from './planner-model';
 import type {SavePlanner} from './PlannerWorkspace';
 
@@ -24,6 +24,14 @@ export function SchoolPeriods({data,save}:{data:PlannerData;save:SavePlanner|und
  </tbody></table></div>
  {!school.subjects.length&&<p>Add a subject in Planner settings before assigning classes.</p>}
  </>}
+ <h4>School preset events</h4>
+ {(data.schoolPresets??[]).map(preset=>{
+  const days=[...new Set(preset.slots.flatMap(s=>s.days))].sort((a,b)=>a-b),enabled=preset.enabledDays;
+  return <section className="sl-card sl-stack" key={preset.id}><strong>{preset.name}</strong><p>{preset.slots.map(s=>s.days.map(d=>weekdays[d]).join('/')+' '+s.start+'–'+s.end).join(' · ')}</p>
+  {enabled===null?<p role="status">This preset needs recovery.</p>:save?<><Checkbox label={'Enable all '+preset.name+' days'} checked={days.every(d=>enabled.includes(d))} onChange={checked=>{if(checked||window.confirm('Remove this preset from all days? Existing study logs stay unchanged.'))void save({kind:'set-school-preset',presetId:preset.id,days:checked?days:[]});}}/>
+  {days.map(day=><Checkbox key={day} label={preset.name+' · '+weekdays[day]} checked={enabled.includes(day)} onChange={checked=>void save({kind:'set-school-preset',presetId:preset.id,days:checked?[...enabled,day]:enabled.filter(d=>d!==day)})}/>)}</>:<p>{enabled.length?enabled.map(d=>weekdays[d]).join(', '):'Not enabled'}</p>}
+  </section>;
+ })}
  <p className="sl-help">Conflicting freeform events must be reviewed before a change can be saved.</p>
  </div></details>;
 }
