@@ -57,7 +57,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  const decoded=readSavedStudyPlans({[date]:raw})?.[0];
  if(!decoded?.readable||!isRecord(raw)||!Array.isArray(raw.blocks))return {error:'This saved plan needs recovery.'};
  const data=readPlannerData(snapshot),segments=calendarSegments(data,date).filter(s=>s.sourceDate===date&&s.event.type==='study');
- const blocks=raw.blocks.filter(isRecord).map(b=>({...b,items:rows(b.items).map(i=>({...i}))}));
+ const blocks:(Record<string,unknown>&{items:Record<string,unknown>[]})[]=raw.blocks.filter(isRecord).map(b=>({...b,items:rows(b.items).map(i=>({...i}))}));
  const active:typeof blocks=[],ids=new Set<string>();
  for(const segment of segments){
   const slot=segment.event.slots.find(s=>s.index===segment.slotIndex);
