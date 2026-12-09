@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { mkdtemp,readFile,rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { build,preview } from 'vite';
+import sites from '../../config/site-variants.json' with {type:'json'};
+
+// No real keys, user data or network requests. Every canonical-host and API request is intercepted.
+const directory=await mkdtemp(path.join(os.tmpdir(),'study-production-candidate-'));
+const project='https://rlwfxvnwekkyfslxltus.supabase.co';
+const storageKey='sb-rlwfxvnwekkyfslxltus-auth-token';
+const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',email:'synthetic@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
+const exp=Math.floor(Date.now()/1000)+3600;
+const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(value=>Buffer.from(JSON.stringify(value)).toString('base64url')).join('.')+'.synthetic-signature';
+const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
+const revision='2026-01-01T10:00:00.123456+00:00';
+const snapshot=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
+let browser,server;
+try{
+ browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
+ for(const variant of ['lc','jc']){
+  process.env.SITE_VARIANT=variant;
+  process.env.STUDY_REACT_PRODUCTION_CANDIDATE='1';
+  process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY='sb_publishable_synthetic_candidate';
+  process.env.VITE_STUDY_STAGING_PUBLIC_KEY='';
+  process.env.STUDY_DESIGN_PREVIEW='0';
+  const outDir=path.join(directory,variant);
+  await build({logLevel:'error',build:{outDir}});
+  server=await preview({logLevel:'error',build:{outDir},preview:{host:'127.0.0.1',port:0,strictPort:true}});
+  const local='http://127.0.0.1:'+server.httpServer.address().port;
+  const canonical=sites[variant].origin;
+  const context=await browser.newContext({serviceWorkers:'block'});
+  const reads=[],unexpected=[];
+  await context.route('**/*',async route=>{
+   const request=route.request(),url=new URL(request.url());
+   if([canonical,'https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin].includes(url.origin)){
+    // Fetch only from the local build; never forward browser cookies, auth or requests to live sites.
+    const response=await fetch(local+url.pathname+url.search,{redirect:'manual'});
+    return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
+   }
+   if(url.origin===project){
+    const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS','content-type':'application/json'};
+    if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+    assert.equal(request.method(),'GET');
+    assert.equal(request.headers().authorization,'Bearer '+token);
+    if(url.pathname==='/auth/v1/user'){reads.push('user');return route.fulfill({headers,json:user});}
+    if(url.pathname==='/rest/v1/study_state'&&url.searchParams.get('user_id')==='eq.'+user.id){
+     reads.push('state');
+     return route.fulfill({headers,json:[{user_id:user.id,updated_at:revision,state:snapshot}]});
+    }
+   }
+   unexpected.push(url.origin+url.pathname);
+   return route.abort();
+  });
+  await context.addInitScript(({canonical,storageKey,stored,snapshot,revision})=>{
+   if(location.origin!==canonical)return;
+   localStorage.setItem(storageKey,JSON.stringify(stored));
+   localStorage.setItem('simple-study-v1',JSON.stringify(snapshot));
+   localStorage.setItem('simple-study-v1:userId',stored.user.id);
+   localStorage.setItem('simple-study-v1:updatedAt',String(Date.parse(revision)));
+   localStorage.setItem('simple-study-v1:cloudRevision',revision);
+   localStorage.setItem('simple-study-v1:dirty','0');
+  },{canonical,storageKey,stored,snapshot,revision});
+  try{
+   const page=await context.newPage();
+   await page.goto(canonical+'/flashcards');
+   const account=page.getByRole('region',{name:'Your study account'});
+   await account.getByRole('button',{name:'Fixture Arithmetic'}).waitFor();
+   assert.ok(reads.includes('user')&&reads.includes('state'));
+   assert.equal(await account.getByLabel('Staging email').count(),0);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   const wrong=await context.newPage();
+   const before=reads.length;
+   for(const origin of ['https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin]){
+    await wrong.goto(origin+'/account-preview');
+    await wrong.getByRole('heading',{name:'Guest preview'}).waitFor();
+    assert.equal(await wrong.getByRole('region',{name:'Your study account'}).count(),0);
+   }
+   assert.equal(reads.length,before);
+   assert.deepEqual(unexpected,[]);
+  }finally{await context.close();}
+  await new Promise(resolve=>{server.httpServer.close(resolve);server.httpServer.closeAllConnections();});server=null;
+  console.log(variant+' candidate verified with intercepted canonical host, legacy auth storage and wrong-origin refusal.');
+ }
+}finally{
+ await browser?.close();
+ if(server)await new Promise(resolve=>{server.httpServer.close(resolve);server.httpServer.closeAllConnections();});
+ await rm(directory,{recursive:true,force:true});
+}
