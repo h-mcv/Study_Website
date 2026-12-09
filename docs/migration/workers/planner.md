@@ -31,3 +31,39 @@ All changes are confined to planner-owned files, planner tests, and this report.
 - Complete final regression check on exact code head and document any failures before integration. This is substantial partial parity, not a declaration that planner migration is complete.
 
 No other worker branches, integration/main, production deployments or live production records modified.
+
+
+## Continuation checkpoint (2026-12-09)
+
+Code head: `12dfde92df55e27d91d7d91a04a2698d174e6f8f`.
+
+- `52deb02e8818e7e152e824d203a6a79e49070768`: native multi-time recurring/dated series form and exact individual-time edits; atomic validation of all times against other events/exams; retain stable existing slot IDs, unknown metadata and sibling times. School-derived and exam-linked series cannot be structurally modified or deleted from freeform planner. User-edited auto-generated series become manually controlled. Regression tests in planner-workspace.
+- `f27ecdfcd4f87f49b7609937ab41fc7d6a91589a`: edit unlogged study item minutes or manual label with exact source/block/item ID; linked task/topic labels unchanged, capacity checked, historical and logged items protected. Extended saved-study-plans tests.
+- `1b1f139a53a7152f53d433db7db76a006bf39b2e` and `c7cfd3a6879e03fa46715469ff0ba0f999687162`: original school period registry, interactive native period grid, same-subject adjacent periods merge and matching spans retain slot IDs; original periodAssignments updated atomically with derived class events. Preserve event IDs, teacher/notes, metadata and skip dates. Refuse conflicts and removal of final class with upcoming reminders. Tests in planner-school-periods.
+- `9b4378107268cf6babf1f408e9f6bc3897001cc0`: year-specific school preset controls including supervised study and day selection. Preserve exact presetKey and original slots where spans match; reject duplicate or malformed data and timetable clashes. Tests in planner-school-presets.
+- `12dfde92df55e27d91d7d91a04a2698d174e6f8f`: dashboard streak, workload check, scheduled time by category with union-based free time (overlap visible), reviewed weekly automation directly on Overview. Tests in planner-summary.
+
+### Latest observed verification
+| Code SHA | GitHub run | Status |
+| --- | --- | --- |
+| `12dfde92df55e27d91d7d91a04a2698d174e6f8f` | [48411433408](https://github.com/h-mcv/Study_Website/actions/runs/48411433408) | in_progress / pending |
+| `9b4378107268cf6babf1f408e9f6bc3897001cc0` | [48411133490](https://github.com/h-mcv/Study_Website/actions/runs/48411133490) | in_progress / pending |
+| `c7cfd3a6879e03fa46715469ff0ba0f999687162` | [48410898034](https://github.com/h-mcv/Study_Website/actions/runs/48410898034) | completed / success |
+| `1b1f139a53a7152f53d433db7db76a006bf39b2e` | [48410780843](https://github.com/h-mcv/Study_Website/actions/runs/48410780843) | completed / failure |
+| `f27ecdfcd4f87f49b7609937ab41fc7d6a91589a` | [48410614854](https://github.com/h-mcv/Study_Website/actions/runs/48410614854) | in_progress / pending |
+| `52deb02e8818e7e152e824d203a6a79e49070768` | [48410034800](https://github.com/h-mcv/Study_Website/actions/runs/48410034800) | completed / success |
+| `08768a1583ce17480aeab525c7fc29b94f6eb9b8` | [48409230015](https://github.com/h-mcv/Study_Website/actions/runs/48409230015) | completed / success |
+| `28ee18711d1ba9d0bc4a7b645f4f86cd4f4f8d55` | [48409091714](https://github.com/h-mcv/Study_Website/actions/runs/48409091714) | completed / success |
+| `629ff37bac7d4b8fd5f1b7caff4cd641065d7d10` | [48408465904](https://github.com/h-mcv/Study_Website/actions/runs/48408465904) | completed / success |
+| `89cbeaa30b2eb26f7cb0bacce95f44f0e830b710` | [48408082975](https://github.com/h-mcv/Study_Website/actions/runs/48408082975) | completed / success |
+
+The earlier calendar patch and report checkpoints are fully green, superseding pending statuses above. The series editor is fully green. Intermediate school model run failed during Playwright Chromium dependency installation (exit 100), after Node, TypeScript and lint succeeded; subsequent integrated checks must be used for final readiness. The new implementation has no separate persistence store. Dedicated new UI browser scenarios and live account testing still outstanding. No local execution was performed.
+
+### Updated remaining work
+- School grid and presets are implemented; the existing legacy freeform-to-school conversion (`needsScheduleSync`) still needs an explicitly reviewed migration, coordination with onboarding worker, and school-registry consolidation. Existing freeform conflicts are rejected rather than silently moved. Freeform editor cannot change structural fields of managed events; separate safe teacher/notes editing is still open. Period slots whose spans change cannot retain all prior slot IDs; class event IDs and old reminder/history records remain intact.
+- Dated override/reschedule, automatic yielding of untouched self-study during timetable edits (legacy deleted conflicting auto events even before ultimate success; do not reproduce that destructive failure behavior), full scheduling differential tests, background checks, focus-mode overlay/PiP/recovery, school class taxonomy setup and shared timeline layouts remain.
+- Account/lead: preserve `settings.schoolId`, `yearGroup`, `periodAssignments`, `periodBased` and `presetKey` in original schema; review local-backup initialization and account school onboarding compatibility. The planner owns the above legacy static schedule definitions for now; consolidate with account registry rather than maintain competing definitions.
+- Dashboard best streak is computed from available logs and stored `longestStudyStreak`; this checkpoint does not rewrite it on read. Week breakdown includes travel, exam and supervised time and reports overlaps instead of double subtracting from free time. No automatic background mutations.
+- Lead should run dedicated browser and disposable staging scenarios on exact latest code, review all remaining parity before integration, and preserve the common branch boundaries.
+
+No integration/main merge, production deployment, or live production records modified.
