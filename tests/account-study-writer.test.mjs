@@ -23,7 +23,7 @@ function fixture(dispatch) {
     refreshAccount: () => true,
     acceptConfirmedWrite(baseline, snapshot, revision) {
       if (state !== baseline) return false;
-      state = { ...baseline, cloud: { ...baseline.cloud, snapshot, revision } };
+      state = { ...baseline, cloud: { ...baseline.cloud, status: 'ready', ownerId: baseline.accountId, snapshot, revision } };
       return true;
     }
   };
@@ -140,4 +140,30 @@ test('saved practice checkpoints, grades and retries use original IDs and legacy
   const repeated = applyStoredStudyCommand(snapshot, { ...start, sessionId: crypto.randomUUID() }).snapshot;
   assert.equal(repeated.flashcardDecks[0].aiQuiz.questions.length, 1);
   assert.equal(readLegacyReviewSessions(repeated).entries[0].current.id, cursor.questionId);
+});
+
+test('empty account initialization uses insert-only revision and never replaces an existing or dirty copy', async () => {
+  let call;
+  const env = fixture((name,input)=>{call={name,input};return Promise.resolve({data:next,error:null});});
+  assert.equal((await env.writer.initialize()).status,'unavailable');
+  const absent={status:'account',accountId:'staging-a',cloud:{status:'absent'}};
+  env.change(absent);
+  env.storage.set('simple-study-v1',JSON.stringify(raw));
+  assert.equal((await env.writer.initialize()).status,'rejected');
+  assert.equal(env.writes(),0);
+  env.storage.clear();
+  assert.equal((await env.writer.initialize()).status,'saved');
+  assert.equal(call.input.p_expected_updated_at,null);
+  assert.equal(call.input.p_user_id,'staging-a');
+  assert.deepEqual(call.input.p_state.flashcardDecks,[]);
+  assert.equal((await env.writer.initialize()).status,'unavailable');
+  assert.equal(env.writes(),1);
+});
+
+test('empty account initialization does not retry an uncertain insertion', async()=>{
+  const env=fixture(async()=>({data:null,error:{message:'Lost receipt'}}));
+  env.change({status:'account',accountId:'staging-a',cloud:{status:'absent'}});
+  assert.equal((await env.writer.initialize()).status,'unconfirmed');
+  assert.equal((await env.writer.initialize()).status,'reload');
+  assert.equal(env.writes(),1);
 });

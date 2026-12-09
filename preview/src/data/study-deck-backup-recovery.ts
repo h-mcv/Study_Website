@@ -4,6 +4,7 @@ import { type DeviceBackup, type createStudyRecovery } from './study-recovery.ts
 import { type HistoryBackup, type createStudyHistory } from './study-history.ts';
 import { type StudySessionState } from './study-session.ts';
 import { writeStudySnapshot, type StudyStateWriteClient, type StudyStateWriteReceipt } from './study-state-write.ts';
+import { type AccountStudyWriter } from './account-study-writer.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 
 type Source = { kind: 'device'; backup: DeviceBackup } | { kind: 'history'; backup: HistoryBackup };
@@ -18,7 +19,8 @@ export function createDeckBackupRecovery(
   session: { getSnapshot(): StudySessionState },
   storage: Pick<Storage, 'getItem'>,
   device: Pick<ReturnType<typeof createStudyRecovery>, 'exportSavedBackup'>,
-  history: Pick<ReturnType<typeof createStudyHistory>, 'export'>
+  history: Pick<ReturnType<typeof createStudyHistory>, 'export'>,
+  writer?: Pick<AccountStudyWriter, 'commit'>
 ) {
   const reviewed = new WeakMap<Review, { accountId: string; cloud: Cloud; source: Source; raw: string }>();
   const submitted = new WeakSet<Cloud>();
@@ -58,6 +60,16 @@ export function createDeckBackupRecovery(
       const copy = selectedDeckCopies(snapshot, cloud.snapshot, selectedIds);
       if (copy.status !== 'ready') return { status: 'blocked', reason: copy.status };
       submitted.add(cloud);
+      if (writer) {
+        const result = await writer.commit(cloud.revision, current => {
+          if (!active() || read(source) !== raw || current !== cloud.snapshot) return { error: 'The reviewed backup or account changed.' };
+          const next = selectedDeckCopies(snapshot, current, selectedIds);
+          return next.status === 'ready' ? { snapshot: next.snapshot } : { error: 'The selected decks can no longer be recovered.' };
+        });
+        if (result.status === 'saved') return { status: 'saved', revision: result.revision };
+        if (result.status === 'conflict' || result.status === 'unconfirmed' || result.status === 'superseded') return { status: result.status };
+        return { status: 'blocked', reason: result.status === 'reload' ? 'reload' : 'destination' };
+      }
       return writeStudySnapshot(client, accountId, copy.snapshot, cloud.revision, active);
     }
   };

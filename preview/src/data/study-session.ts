@@ -197,10 +197,10 @@ export function createStudySession(
       return true;
     },
     acceptConfirmedWrite(baseline: StudySessionState, data: LegacyStudySnapshot, revision: string) {
-      if (snapshot !== baseline || baseline.status !== 'account' || baseline.cloud.status !== 'ready'
-        || baseline.cloud.ownerId !== baseline.accountId || revision === baseline.cloud.revision
-        || !Number.isFinite(Date.parse(revision))) return false;
-      publish({ ...baseline, cloud: { ...baseline.cloud, snapshot: data, revision }, guestReview: null });
+      if (snapshot !== baseline || baseline.status !== 'account' || !Number.isFinite(Date.parse(revision))
+        || (baseline.cloud.status !== 'ready' && baseline.cloud.status !== 'absent')) return false;
+      if (baseline.cloud.status === 'ready' && (baseline.cloud.ownerId !== baseline.accountId || revision === baseline.cloud.revision)) return false;
+      publish({ ...baseline, cloud: { status: 'ready', ownerId: baseline.accountId, snapshot: data, revision }, guestReview: null });
       return true;
     },
     retryAuth() {
