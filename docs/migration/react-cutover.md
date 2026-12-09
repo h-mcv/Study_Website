@@ -122,3 +122,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Empty account setup
 
 - Native staging account can explicitly create an empty original-shaped study workspace only for a verified absent cloud row and absent local baseline. Uses the shared writer and insert-only expected revision, with no automatic retry after uncertain results. Confirmed receipt publishes the new owner-scoped state; existing account rows are never replaced. Model tests added; browser and hosted verification pending. Full onboarding and production login remain outstanding.
+
+## Account recovery integration
+
+- Empty workspace checkpoint `e4fb08f` passed [48254507651](https://github.com/h-mcv/Study_Website/actions/runs/48254507651). Connected current account export and previously tested selective history-deck recovery to the actual React account workspace. Recovery runs through the same revision-checked writer as planner and flashcard commands, publishes a confirmed new state, and retains existing private and public records. Only eligible independent term decks can be recovered; full structured/deleted deck reconciliation remains incomplete. No schema or live data changes. Verification pending.

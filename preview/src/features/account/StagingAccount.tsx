@@ -25,6 +25,8 @@ import { FlashcardStudy } from '../flashcards/FlashcardStudy.tsx';
 import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx';
 import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
+import { createStudyRecovery } from '../../data/study-recovery.ts';
+import { createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
 import { downloadStudyBackup } from './download-study-backup.ts';
@@ -53,6 +55,9 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   const planner = useMemo(() => createAccountPlannerRepository(session, writer), [session, writer]);
   // The recovery ports validate PostgREST rows and use exact string cursors, including bigint IDs.
   const history = useMemo(() => createStudyHistory(client as unknown as StudyHistoryClient, session), [client, session]);
+  const recovery = useMemo(() => createStudyRecovery(session, emptyLegacyStorage), [session]);
+  const deckRecovery = useMemo(() => createDeckBackupRecovery(client as unknown as StudyStateWriteClient, session,
+    emptyLegacyStorage, recovery, history, writer), [client, session, recovery, history, writer]);
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session), [client, session]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
@@ -281,7 +286,9 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
           {view==='closet'&&cloud&&<fieldset className="planner-workspace" aria-label="Account closet" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Closet key={cloud.ownerId} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyClosetCommand(current,command))}/></fieldset>}
           {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}
           {view === 'recovery' && cloud && <>
-            <AccountHistoryPanel history={history} session={session} />
+            <p>Download your current account copy before restoring older work. Recovery adds independent private decks without replacing your existing records.</p>
+            <NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-current.json')}>Download current account backup</NativeButton>
+            <AccountHistoryPanel history={history} session={session} deckRecovery={deckRecovery} />
             <SharedCopiesPanel service={shared} session={session} />
           </>}
         </div>
