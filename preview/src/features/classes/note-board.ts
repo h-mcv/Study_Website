@@ -195,11 +195,11 @@ export function recoverNoteCanvas(note:Readonly<Record<string,unknown>>,readPlai
   for(let i=0;i<shapes.length;i++){
    const raw=shapes[i];
    if(!editableNoteShape(raw))return null;
-   const next={...raw};
+   const shapeRecord=raw,next={...raw};
    const scale=(value:unknown,factor:number)=>typeof value==='number'&&Number.isFinite(value)&&Math.abs(value*factor)<=100000?value*factor:null;
    function field(key:string,factor:number,required=false){
-    if(raw[key]===undefined&&!required)return true;
-    const value=scale(raw[key],factor);if(value===null)return false;next[key]=value;return true;
+    if(shapeRecord[key]===undefined&&!required)return true;
+    const value=scale(shapeRecord[key],factor);if(value===null)return false;next[key]=value;return true;
    }
    if(raw.t==='pen'){
     if(!Array.isArray(raw.pts))return null;
