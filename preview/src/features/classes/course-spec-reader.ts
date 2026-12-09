@@ -10,17 +10,18 @@ export function createCourseSpecReader(client:Client,session:Pick<ReturnType<typ
   const account=session.getSnapshot();
   if(account.status!=='account'||!courseSpecs.includes(spec))return {status:'blocked'};
   if(signal?.aborted)return {status:'cancelled'};
+  const owner=account.accountId;
   const control=new AbortController(),cancel=()=>control.abort();
-  const unsubscribe=session.subscribe(()=>{const state=session.getSnapshot();if(state.status!=='account'||state.accountId!==account.accountId)cancel();});
+  const unsubscribe=session.subscribe(()=>{const state=session.getSnapshot();if(state.status!=='account'||state.accountId!==owner)cancel();});
   signal?.addEventListener('abort',cancel,{once:true});
   async function invoke():Promise<Result>{
    try{
     const {data,error}=await client.invoke('course-spec-cache',{body:{action:'get',specId:spec.id,sourceSha:spec.sha,parserVersion}});
     const state=session.getSnapshot();
-    if(control.signal.aborted||state.status!=='account'||state.accountId!==account.accountId)return {status:'cancelled'};
+    if(control.signal.aborted||state.status!=='account'||state.accountId!==owner)return {status:'cancelled'};
     if(error!=null||!isRecord(data)||data.error!=null)return {status:'unavailable'};
     if(data.record===null)return {status:'missing'};
-    const record=readCachedCourseSpec(data.record,spec,account.accountId);
+    const record=readCachedCourseSpec(data.record,spec,owner);
     return record?{status:'ready',record}:{status:'invalid'};
    }catch{return {status:control.signal.aborted?'cancelled':'unavailable'};}
   }
