@@ -27,3 +27,11 @@ test('move refuses supervised, multiple slots, existing saved work, holidays, co
  assert.ok(apply({...s,events:[...s.events,{id:'busy',name:'Busy',type:'activity',date:destination,slots:[{id:'b',days:[],start:'18:30',end:'19:30'}]}]},move).error);
  assert.ok(apply(s,{...move,date:'2026-12-08'}).error);
 });
+
+test('historical replacement does not permanently lock later recurring times',()=>{
+ const s=base(),moved=apply(s,move).snapshot;
+ const old=moved.events[0],slot=old.slots[0];
+ const result=applyPlannerCommand(moved,{kind:'save-event-slot',eventId:old.id,slot:{id:slot.id,days:[3],start:'17:00',end:'18:00'}},'2026-12-12');
+ assert.ok(result.snapshot,result.error);
+ assert.deepEqual(result.snapshot.events[1],moved.events[1]);
+});

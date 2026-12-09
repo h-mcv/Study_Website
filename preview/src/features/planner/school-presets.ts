@@ -18,13 +18,14 @@ function available(snapshot:LegacyStudySnapshot){
 }
 function decodeSlots(event:Row,preset:Preset){
  if(event.type!==preset.type||event.date||event.examPeriodId||!Array.isArray(event.slots)||!event.slots.length)return null;
- const slots=rows(event.slots),days=new Set<number>(),ids=new Set<string>();
+ const slots=rows(event.slots),days=new Set<number>(),ids=new Set<string>(),spans=new Set<string>();
  if(slots.length!==event.slots.length)return null;
  for(const slot of slots){
   const def=preset.slots.find(s=>s.start===slot.start&&s.end===slot.end);
   const id=str(slot.id);
-  if(!def||!id||ids.has(id)||!Array.isArray(slot.days)||!slot.days.length)return null;
-  ids.add(id);
+  const span=String(slot.start)+'|'+String(slot.end);
+  if(!def||!id||ids.has(id)||spans.has(span)||!Array.isArray(slot.days)||!slot.days.length)return null;
+  ids.add(id);spans.add(span);
   for(const d of slot.days){
    if(typeof d!=='number'||!def.days.includes(d)||days.has(d))return null;
    days.add(d);

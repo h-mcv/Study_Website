@@ -47,10 +47,10 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
     const form=new FormData(e.currentTarget);
     const first=slots[0];
     if(timeOnly){
-      if(event&&first?.id&&await save({kind:'save-event-slot',eventId:event.id,slot:{...first,id:first.id}}))close();
+      if(event&&first?.id&&await save({kind:'save-event-slot',eventId:event.id,slot:{...first,id:first.id},yieldAutomatic:form.has('yield-automatic')}))close();
       return;
     }
-    if(await save({kind:'save-event-series',event:{
+    if(await save({kind:'save-event-series',yieldAutomatic:form.has('yield-automatic'),event:{
       ...(event?{id:event.id}:{}),title:valueOf(form,'title'),date:recurring?'':valueOf(form,'date'),type:kind as EventKind,
       slots,subjectId:valueOf(form,'subject'),location:valueOf(form,'room'),notes:valueOf(form,'notes'),
       inSchool:form.has('school'),supervised:kind==='study'&&form.has('supervised')
@@ -82,6 +82,7 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
       <label>Room or location<NativeInput name="room" defaultValue={event?.location} maxLength={160}/></label>
       <label>Event notes<NativeTextArea name="notes" defaultValue={event?.notes} maxLength={3000} rows={2}/></label>
     </>}
+    <label className="planner-check"><NativeInput type="checkbox" name="yield-automatic"/> Replace conflicting untouched future automatic self-study blocks if necessary</label>
     <div className="study-actions"><NativeButton type="submit">Save event</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div>
   </form>;
 }
@@ -154,11 +155,11 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
                   {save && !editor && !moving && !managed && <div className="study-actions">
                     {slot.event.replacementOf&&<><span>Moved from {dayLabel(slot.event.replacementOf.date)}</span>{!weekly&&slot.sourceDate>=today&&<NativeButton type="button" onClick={()=>{if(window.confirm('Restore the original study time?'))void save({kind:'restore-study-occurrence',replacementId:slot.eventId});}}>Restore original time</NativeButton>}</>}
                     {!weekly&&!slot.skipped&&!slot.event.date&&!slot.event.managedSchedule&&!slot.event.supervised&&slot.event.type==='study'&&slot.sourceDate>=today&&slot.sourceDate===dayDate&&slot.event.slots.filter(s=>s.days.includes(weekday(slot.sourceDate))).length===1&&<NativeButton type="button" onClick={()=>setMoving(slot)}>Move this occurrence</NativeButton>}
-                    {!slot.event.managedSchedule && !slot.event.replacementOf && !data.events.some(e=>e.replacementOf?.eventId===slot.eventId) && <NativeButton type="button" aria-label={'Edit ' + slot.title}
+                    {!slot.event.managedSchedule && !slot.event.replacementOf && !data.events.some(e=>e.replacementOf?.eventId===slot.eventId&&((e.date??'9999-12-31')>=today||e.replacementOf.date>=today)) && <NativeButton type="button" aria-label={'Edit ' + slot.title}
                       onClick={() => setEditor({ segment: slot, date: slot.sourceDate || date, weekly, timeOnly:slot.event.slots.length>1 })}>{slot.event.slots.length>1?'Edit this time':'Edit'}</NativeButton>}
-                    {!slot.event.managedSchedule&&!slot.event.replacementOf&&!data.events.some(e=>e.replacementOf?.eventId===slot.eventId)&&slot.event.slots.length>1&&<NativeButton type="button" aria-label={'Edit series '+slot.title} onClick={()=>setEditor({segment:slot,date:slot.sourceDate||date,weekly})}>Edit series</NativeButton>}
+                    {!slot.event.managedSchedule&&!slot.event.replacementOf&&!data.events.some(e=>e.replacementOf?.eventId===slot.eventId&&((e.date??'9999-12-31')>=today||e.replacementOf.date>=today))&&slot.event.slots.length>1&&<NativeButton type="button" aria-label={'Edit series '+slot.title} onClick={()=>setEditor({segment:slot,date:slot.sourceDate||date,weekly})}>Edit series</NativeButton>}
                     {slot.event.managedSchedule&&<><span className="sl-help">Managed by school or exam schedule</span>{!slot.event.examPeriodId&&<NativeButton type="button" onClick={()=>setManaged(slot)}>Edit teacher or notes</NativeButton>}</>}
-                    {!slot.event.managedSchedule && !slot.event.replacementOf && !data.events.some(e=>e.replacementOf?.eventId===slot.eventId) && <><NativeButton type="button" aria-label={'Delete series '+slot.title} onClick={()=>{if(window.confirm('Delete the entire series for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId});}}>Delete series</NativeButton>{slot.event.slots.length>1&&slot.event.slots.find(s=>s.index===slot.slotIndex)?.id&&<NativeButton type="button" aria-label={'Delete time '+slot.title} onClick={()=>{const slotId=slot.event.slots.find(s=>s.index===slot.slotIndex)?.id;if(slotId&&window.confirm('Delete only this scheduled time for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId,slotId});}}>Delete time</NativeButton>}</>}
+                    {!slot.event.managedSchedule && !slot.event.replacementOf && !data.events.some(e=>e.replacementOf?.eventId===slot.eventId&&((e.date??'9999-12-31')>=today||e.replacementOf.date>=today)) && <><NativeButton type="button" aria-label={'Delete series '+slot.title} onClick={()=>{if(window.confirm('Delete the entire series for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId});}}>Delete series</NativeButton>{slot.event.slots.length>1&&slot.event.slots.find(s=>s.index===slot.slotIndex)?.id&&<NativeButton type="button" aria-label={'Delete time '+slot.title} onClick={()=>{const slotId=slot.event.slots.find(s=>s.index===slot.slotIndex)?.id;if(slotId&&window.confirm('Delete only this scheduled time for '+slot.title+'?'))void save({kind:'delete-event',id:slot.eventId,slotId});}}>Delete time</NativeButton>}</>}
                     {!weekly && !slot.event.replacementOf && !data.events.some(e=>e.replacementOf?.eventId===slot.eventId&&e.replacementOf.date===slot.sourceDate) && (!slot.event.supervised || slot.skipped) && <NativeButton type="button"
                       aria-label={(slot.skipped ? 'Restore ' : 'Skip ') + slot.title} onClick={() => void save({
                         kind: 'skip-event', id: slot.eventId, date: slot.sourceDate, skipped: !slot.skipped
