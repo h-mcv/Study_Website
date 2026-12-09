@@ -1,7 +1,7 @@
 # Mobile migration worker report — 2026-12-09
 Branch: `migration/parallel-mobile` (worker only). Common base: `b8b1e2b93f3b7f9e356c2eabcafda7564cb56318`.
 Implementation head at report preparation: `a64820ba3ed13d1b16b7f44aa5385b3642e4ec98`.
-Last fully green implementation checkpoint observed: `84490251e7c271cdb3560f3c316edd085d3ab79f` ([Regression checks 48410109200](https://github.com/h-mcv/Study_Website/actions/runs/48410109200)).
+Last fully green implementation checkpoint observed: `cbbccff2146e337e4ba1aba6a797e513c4c4c099` ([Regression checks 48410552460](https://github.com/h-mcv/Study_Website/actions/runs/48410552460)).
 No merge, production deployment, production configuration/DB changes, production worker activation, legacy HTML edits or cross-worker edits. All repository changes were committed via the connected GitHub tools. The integration branch has continued independently; lead must compare against the common base.
 
 ## Recovered baseline
@@ -63,8 +63,8 @@ The first batch and report checkpoint subsequently completed successfully, inclu
 | `54964418dc418da17105e21a73a3a01f32ebd070` | [48409914997](https://github.com/h-mcv/Study_Website/actions/runs/48409914997) | TypeScript failure (closure narrowing); superseded |
 | `84490251e7c271cdb3560f3c316edd085d3ab79f` | [48410109200](https://github.com/h-mcv/Study_Website/actions/runs/48410109200) | Both jobs passed |
 | `af0f9706a3051e8ce5f6fc91bd9f3e973d5e57b3` | [48410323120](https://github.com/h-mcv/Study_Website/actions/runs/48410323120) | Node regression fixture failure (consumed Response); fixed in later commit |
-| `cbbccff2146e337e4ba1aba6a797e513c4c4c099` | [48410552460](https://github.com/h-mcv/Study_Website/actions/runs/48410552460) | Node/legacy, TypeScript, lint, preview browser, candidate and draft checks passed; remaining job in progress at last inspection |
-| `a64820ba3ed13d1b16b7f44aa5385b3642e4ec98` | [48410960492](https://github.com/h-mcv/Study_Website/actions/runs/48410960492) | Node regressions and legacy build steps passed; TypeScript, lint, catalogue passed; remaining browser/build steps in progress at last inspection |
+| `cbbccff2146e337e4ba1aba6a797e513c4c4c099` | [48410552460](https://github.com/h-mcv/Study_Website/actions/runs/48410552460) | Both jobs passed (including corrected rollback and mixed-release regression tests) |
+| `a64820ba3ed13d1b16b7f44aa5385b3642e4ec98` | [48410960492](https://github.com/h-mcv/Study_Website/actions/runs/48410960492) | Node/legacy job passed; TypeScript, lint, catalogue, preview browser and synthetic candidate passed; remaining React job steps in progress at last inspection |
 
 ### Addendum to lead integration requests
 1. The newest generator remains backwards compatible with the earlier requested import: `createMobileWorkerSource(cache,prefix,files,'preview')` (default preview). Use `mobileWorkerVersion` for the version hash and `createMobileManifest(variant,'preview')`; exact required files now include both generated icons and manifest. Ensure the final mobile document entry JS/CSS paths are in the allowlist. The improved readiness hook is already active with the old worker via conservative compatibility check, then automatically uses the status protocol once the generated v5 worker is integrated.
