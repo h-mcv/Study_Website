@@ -91,5 +91,5 @@ export function reactReferenceHtml(shell,reference){
  const canonical=reference.html.match(/<link rel="canonical" href="[^"]*">/)?.[0];
  const main=reference.html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
  if(!title||!description||!canonical||!main)throw Error('Invalid original reference content: '+reference.path);
- return shell.replace('<html ','<html data-reference="true" ').replace(/<title>[\s\S]*?<\/title>/,title).replace('</head>',description+'\n'+canonical+'\n<link rel="icon" href="/favicon.svg">\n</head>').replace('<div id="app"></div>',()=>'<div id="app">'+main+'</div>');
+ return shell.replace(/<html(?=\s|>)/,'<html data-reference="true"').replace(/<title>[\s\S]*?<\/title>/,title).replace('</head>',description+'\n'+canonical+'\n<link rel="icon" href="/favicon.svg">\n</head>').replace('<div id="app"></div>',()=>'<div id="app">'+main+'</div>');
 }
