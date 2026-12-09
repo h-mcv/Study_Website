@@ -146,3 +146,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Missing card reconciliation
 
 - Owned Community recovery now offers an append-only action for unambiguous missing prompts in a stable-ID, complete private deck. Preserves existing IDs, cards, review history and study state; never changes public/published or tombstoned decks, never overwrites conflicting answers, skips duplicate prompts and uses fresh IDs without guessing section placement. Re-fetches and validates the owned backup before the guarded account write. Separate private copy remains available. Added model tests; complete regression pending.
+
+## Staging auth lifecycle
+
+- Implemented native sign-in, signup, confirmation resend, Google OAuth and password-reset requests with fixed same-origin PKCE return paths. Code exchanges are confined to the account/mobile return pages; recovery locks study reads and persists in the current browser tab. A verified JWT-bound SDK fetch prevents a password update under a switched identity. Password reset completes with local sign-out and a new sign-in. No production key, callback allowlist or live auth provider configuration was changed. Live staging email delivery, Google provider, callback allowlist and multi-tab recovery still require verification. Added model tests; complete regression pending.
