@@ -153,7 +153,7 @@ test('installed app detects a deployment-authorised rollback without overwriting
  assert.equal(await (await sw.request('/mobile/')).text(),legacyHtml);
  assert.deepEqual(sw.network.slice(-2).map(request=>request.method),['HEAD','GET']);
  assert.ok(sw.network.slice(-2).every(request=>request.credentials==='omit'&&request.cache==='no-store'&&request.redirect==='error'));
- assert.equal(await sw.names.get(cacheName).get(origin+'/mobile/').text(),shell);
+ assert.equal(await sw.names.get(cacheName).get(origin+'/mobile/').clone().text(),shell);
  assert.ok(sw.names.has('simple-study-mobile-v6'));
  assert.ok(sw.names.has(prefix+'older'));
  assert.equal(await sw.status(),true);
