@@ -13,6 +13,6 @@ function Fixture(){
   const result=change(current);if('error' in result)return false;
   current=result.snapshot;revision='r'+(++writes);setSnapshot(current);return true;
  }
- return <AccountFlashcardEditor snapshot={snapshot} revision={revision} save={save}/>;
+ return <AccountFlashcardEditor owner="fixture-a" snapshot={snapshot} revision={revision} save={save}/>;
 }
 export function mount(container:HTMLElement){createRoot(container).render(<Fixture/>);}

@@ -30,6 +30,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   const [trimStart, setTrimStart] = useState(initial.start || '0');
   const [trimEnd, setTrimEnd] = useState(initial.end);
   const [audioBusy, setAudioBusy] = useState(false);
+  const [saving,setSaving]=useState(false),submitting=useRef(false);
   const [audioMessage, setAudioMessage] = useState('');
   const request = useRef(0);
   const music = format === 'music-extract' || format === 'music-set-work';
@@ -40,7 +41,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
     : format === 'info' || music ? 'Notes and headings' : 'Card answer';
 
   function capture(){
-    if(!formRef.current)return;
+    if(!formRef.current||submitting.current)return;
     const values:Record<string,string>={};
     for(const [key,value] of new FormData(formRef.current))if(typeof value==='string')values[key]=value;
     onDraft(values,format,additions,needsRecording||!!picked);
@@ -48,6 +49,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   useEffect(()=>{capture();},[format,additions,trimStart,trimEnd,needsRecording,picked]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(submitting.current)return;
     if(needsRecording&&!picked){setAudioMessage('Select the MP3 again before saving this restored draft.');return;}
     const form = new FormData(event.currentTarget);
     let values: CardFields = {
@@ -55,6 +57,8 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
       piece: field(form, 'piece'), composer: field(form, 'composer'), accepted: field(form, 'accepted'),
       marking: field(form, 'marking'), start: field(form, 'start'), end: field(form, 'end')
     };
+    capture();submitting.current=true;setSaving(true);
+    try{
     if (music && picked && uploadRecording) {
       const sample = buildStructuredCard({ ...values, recording: {
         audioPath: '00000000-0000-0000-0000-000000000000/preview.mp3', audioName: picked.file.name.slice(0, 200),
@@ -75,10 +79,11 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
       values = { ...values, recording };
     }
     await save(form, values);
+    }finally{submitting.current=false;setSaving(false);}
   }
 
   return (
-    <form ref={formRef} className="planner-form" onChange={capture} onSubmit={submit}>
+    <form ref={formRef} className="planner-form" onChange={capture} onSubmit={submit}><fieldset disabled={saving} className="planner-form" style={{border:0,padding:0,margin:0,minWidth:0}}>
       {editor.kind !== 'card' && <label>Deck name<NativeInput name="topic" required maxLength={120} defaultValue={topic} /></label>}
       {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject" defaultValue={restored?.fields.subject??''}>
         <option value="">General</option>
@@ -143,7 +148,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
         <NativeButton type="submit" disabled={audioBusy||needsRecording&&!picked}>{editor.kind === 'new' ? 'Save private deck' : editor.kind === 'rename' ? 'Save deck name' : 'Save card'}</NativeButton>
         <NativeButton type="button" onClick={()=>close()} disabled={audioBusy}>Close editor</NativeButton>
       </div>
-    </form>
+    </fieldset></form>
   );
 }
 
