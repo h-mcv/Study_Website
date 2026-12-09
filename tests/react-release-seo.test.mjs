@@ -31,3 +31,5 @@ test('release metadata has one route-specific canonical, correct brand, public c
  assert.throws(()=>releaseCatalogue('hub'));
  assert.throws(()=>candidateMetadata(input.replace('noindex, nofollow','index, follow'),'/',releaseCatalogue('lc')));
 });
+
+test('all seven former static reference pages now have React-rendered initial content and matching routes',()=>{for(const variant of ['lc','jc']){const catalogue=releaseCatalogue(variant);assert.equal(catalogue.referenceRoutes.size,variant==='lc'?5:2);for(const [route,page] of catalogue.referenceRoutes){const html=candidateMetadata(input,route,catalogue);assert.ok(html.includes('aria-label="Study reference"'));assert.ok(html.includes(page.label));assert.ok(html.includes(catalogue.origin+route));assert.match(html,/noindex, nofollow/);}}});

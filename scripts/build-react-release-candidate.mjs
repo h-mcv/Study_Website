@@ -2,7 +2,7 @@ import { build } from 'vite';
 import { cp,mkdir,readFile,readdir,writeFile,lstat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { referencePages } from '../study-prep/pages.js';
+import { referenceModels } from '../preview/src/features/reference/reference-model.js';
 import { releaseCatalogue,candidateMetadata,candidateSitemap } from './react-release-seo.mjs';
 
 const variant=process.env.SITE_VARIANT;
@@ -21,8 +21,8 @@ const pages=async(dir,prefix='')=>{
  }
  return result;
 };
-const actual=await pages(out),expected=new Set([...catalogue.publicRoutes.keys(),...catalogue.privateRoutes.keys()]);
-const routeFor=file=>file==='index.html'?'/':file==='mobile/index.html'?'/mobile/':file==='openkrillion/index.html'?'/openkrillion/':'/'+file.slice(0,-5);
+const actual=await pages(out),expected=new Set([...catalogue.publicRoutes.keys(),...catalogue.privateRoutes.keys(),...catalogue.referenceRoutes.keys()]);
+const routeFor=file=>file==='index.html'?'/':file.endsWith('/index.html')?'/'+file.slice(0,-10):'/'+file.slice(0,-5);
 for(const file of actual){
  const route=routeFor(file);
  if(!expected.delete(route))throw Error('Unexpected release HTML route: '+file);
@@ -30,12 +30,7 @@ for(const file of actual){
  await writeFile(destination,candidateMetadata(await readFile(destination,'utf8'),route,catalogue,process.env.GOOGLE_SITE_VERIFICATION));
 }
 if(expected.size)throw Error('Missing release pages: '+[...expected].join(', '));
-const references=referencePages(variant,catalogue.brand,catalogue.origin);
-for(const page of references){
- const file=path.join(out,page.path,'index.html');
- await mkdir(path.dirname(file),{recursive:true});
- await writeFile(file,page.html.replace('</head>','<meta name="robots" content="noindex, nofollow"></head>'));
-}
+const references=referenceModels(variant);
 for(const name of ['favicon.svg','favicon.png','icon.svg','study-prep/style.css']){
  const src=path.join(root,name),dest=path.join(out,name);
  if(!(await lstat(src)).isFile())throw Error('Invalid public asset: '+name);

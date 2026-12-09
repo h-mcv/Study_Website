@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { referenceModels } from './preview/src/features/reference/reference-model.js';
 import { previewMobileAssets } from './scripts/preview-mobile-assets.ts';
 import sites from './config/site-variants.json' with { type: 'json' };
 import { isWorkspaceRoute, workspaceRoutes } from './preview/src/workspace-routes.ts';
@@ -36,7 +37,8 @@ export default defineConfig(({ command }) => {
           : isPreviewTool(workspaceSlug)?previewTools[workspaceSlug]
           : isWorkspaceRoute(workspaceSlug)?workspaceRoutes[workspaceSlug].label
           : context.filename.endsWith('/design-system/index.html') ? 'Design system' : context.filename.endsWith('/openkrillion/index.html')?'OpenKrillion':'';
-        const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
+        const reference=referenceModels(variant).find(page=>context.filename.endsWith(page.path+'index.html'));
+        const title = reference?reference.title+' | '+site.brand+' Preview':tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
     }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand,productionCandidate)],
@@ -53,6 +55,7 @@ export default defineConfig(({ command }) => {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
           : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'), fromRoot('./preview/openkrillion/index.html'),
+            ...referenceModels(variant).map(page=>fromRoot('./preview'+page.path+'index.html')),
             ...Object.keys(previewTools).filter(tool=>toolAvailable(tool as PreviewTool,variant)).map(tool => fromRoot(`./preview${previewToolPath(tool as PreviewTool)}.html`)),
             ...Object.keys(workspaceRoutes).filter(route=>!('lcOnly' in workspaceRoutes[route as keyof typeof workspaceRoutes])||variant==='lc').map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]

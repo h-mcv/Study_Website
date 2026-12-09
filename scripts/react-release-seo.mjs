@@ -1,3 +1,7 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { referenceModels } from '../preview/src/features/reference/reference-model.js';
+import { ReferencePage } from '../preview/src/features/reference/ReferencePage.js';
 import sites from '../config/site-variants.json' with {type:'json'};
 import { nativeTools } from '../study-prep/routes.js';
 import { previewTools,previewToolPath,toolAvailable } from '../preview/src/tools.ts';
@@ -43,11 +47,12 @@ export function releaseCatalogue(variant){
  const privateRoutes=new Map(Object.entries(workspaceRoutes).filter(([,item])=>!('lcOnly' in item)||variant==='lc')
   .filter(([slug])=>!publicRoutes.has('/'+slug)).map(([slug,item])=>['/'+slug,item.label]));
  privateRoutes.set('/mobile/','Mobile flashcards');
- return {brand,origin,cycle,publicRoutes,privateRoutes};
+ const referenceRoutes=new Map(referenceModels(variant).map(model=>[model.path,{route:model.path,label:model.title,title:model.title+' | '+brand,description:model.description,canonical:origin+model.path,model}]));
+ return {brand,origin,cycle,publicRoutes,privateRoutes,referenceRoutes};
 }
 
 export function candidateMetadata(html,route,catalogue,verification=''){
- const {brand,origin,publicRoutes,privateRoutes}=catalogue,item=publicRoutes.get(route),label=item?.label??privateRoutes.get(route);
+ const {brand,origin,publicRoutes,privateRoutes,referenceRoutes}=catalogue,item=publicRoutes.get(route)??referenceRoutes.get(route),label=item?.label??privateRoutes.get(route);
  if(!label)throw Error('Unknown release route: '+route);
  if(!/<meta name="robots" content="noindex, nofollow">/.test(html))throw Error('Candidate input must already prohibit indexing.');
  const title=item?.title??label+' | '+brand,description=item?.description??'Account workspace for '+brand+'.';
@@ -69,9 +74,9 @@ export function candidateMetadata(html,route,catalogue,verification=''){
  }
  let next=html.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(title)+'</title>').replace('</head>',meta.join('\n')+'\n</head>');
  if(item){
-  const links=[...publicRoutes.values()].filter(entry=>entry.route!==route&&(route==='/'||route==='/tools'||['/','/tools','/past-papers'].includes(entry.route)));
+  const links=[...publicRoutes.values(),...referenceRoutes.values()].filter(entry=>entry.route!==route&&(route==='/'||route==='/tools'||['/','/tools','/past-papers'].includes(entry.route)));
   // A crawlable initial shell; React replaces it after its bundle mounts.
-  const content='<main><h1>'+esc(label)+'</h1><p>'+esc(description)+'</p><nav aria-label="Study resources">'+links.map(entry=>'<a href="'+esc(entry.route)+'">'+esc(entry.label)+'</a>').join(' · ')+'</nav></main>';
+  const content=item.model?renderToStaticMarkup(createElement(ReferencePage,{model:item.model,brand})):'<main><h1>'+esc(label)+'</h1><p>'+esc(description)+'</p><nav aria-label="Study resources">'+links.map(entry=>'<a href="'+esc(entry.route)+'">'+esc(entry.label)+'</a>').join(' · ')+'</nav></main>';
   next=next.replace('<div id="app"></div>','<div id="app">'+content+'</div>');
  }
  return next;

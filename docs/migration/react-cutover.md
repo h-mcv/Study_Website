@@ -188,3 +188,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Installed mobile application transition
 
 - Production candidate now preserves the existing `/mobile/` manifest ID, scope and start URL and emits the React offline shell at the original `/mobile/sw.js` worker URL. Preview installs remain separate, with separate cache prefixes. Worker updates wait until existing app windows close rather than force-reloading unsaved work. The root legacy worker has a pass-through retirement script at its existing URL; no legacy caches are deleted. Only same-origin allowlisted static shell assets are cached, never authenticated API responses or query-bearing callback URLs. This is candidate-only and not enabled on the live sites. Offline cold-start account verification, real installed-device upgrade/rollback and full mobile flashcard parity remain outstanding. Model verification pending.
+
+## Reference pages in React
+
+- Migrated all five LC and two JC generated reference pages to a shared React component using original schedule/topic data and source links. Existing exact nested URLs are real Vite inputs; the candidate build pre-renders the same React component for search metadata and no-JS readers, instead of copying the legacy HTML generator. Variant isolation remains explicit. Legacy reference generator is retained only for old build rollback. Tests pending.
