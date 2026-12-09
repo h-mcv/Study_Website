@@ -1,0 +1,52 @@
+import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { readStudyDecks } from './backup-decks.ts';
+import { buildQuestionIndex } from './legacy-review-sessions.ts';
+import { isWritableQuestion } from './review-checkpoint.ts';
+import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
+
+export type BankMode='mixed'|'mcq'|'short';
+export type BankScope={deckIds:readonly string[];mode:BankMode};
+const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
+export function bankMode(value:unknown):value is BankMode{return value==='mixed'||value==='mcq'||value==='short';}
+export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[]){
+ if(!validTime(now)||!bankMode(scope.mode)||!Array.isArray(scope.deckIds)||!scope.deckIds.length||!Number.isSafeInteger(limit)||limit<1||limit>80)return [];
+ const library=readStudyDecks(snapshot);
+ if(library.status!=='ready')return [];
+ const allowed=new Set(scope.deckIds),ignore=new Set(excluded),decks=new Map(library.decks.map(deck=>[deck.id,deck]));
+ if(allowed.size!==scope.deckIds.length||[...allowed].some(id=>!decks.has(id)))return [];
+ const {questions}=buildQuestionIndex(snapshot);
+ const groups=new Map<string,Map<string,{question:StoredQuestion;priority:number;due:number}[]>>();
+ for(const question of questions.values()){
+  if(!question||ignore.has(question.id)||!isWritableQuestion(question))continue;
+  const model=studyQuestion(question);
+  if(!model||scope.mode==='mcq'&&model.kind!=='choice'||scope.mode==='short'&&model.kind==='choice')continue;
+  if(!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!allowed.has(ref.deckId)))continue;
+  if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
+  if(question.lastReviewed!=null&&!validTime(question.lastReviewed))continue;
+  const source=question.sourceRefs[0];
+  const deck=decks.get(source.deckId);
+  if(!deck)continue;
+  const subject=deck.subjectId??deck.id,group=groups.get(subject)??new Map();
+  const list=group.get(deck.id)??[];
+  const due=validTime(question.dueAt)?question.dueAt:now;
+  const priority=(validTime(question.dueAt)?2:0)+(question.struggling===true?1:0);
+  list.push({question,priority,due});group.set(deck.id,list);groups.set(subject,group);
+ }
+ const order=(a:{question:StoredQuestion;priority:number;due:number},b:typeof a)=>b.priority-a.priority||a.due-b.due||a.question.id.localeCompare(b.question.id);
+ const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(rows=>rows.sort(order)).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
+ subjects.sort((a,b)=>order(a.decks[0]![0]!,b.decks[0]![0]!));
+ const output:StoredQuestion[]=[];
+ while(output.length<limit){
+  let added=false;
+  for(const subject of subjects){
+   for(let i=0;i<subject.decks.length;i++){
+    const rows=subject.decks[subject.cursor++%subject.decks.length]!;
+    const item=rows.shift();
+    if(item){output.push(item.question);added=true;break;}
+   }
+   if(output.length>=limit)break;
+  }
+  if(!added)break;
+ }
+ return output;
+}
