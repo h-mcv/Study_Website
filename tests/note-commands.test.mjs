@@ -80,3 +80,26 @@ test('rich legacy tables, inline raster images and bounded formatting round-trip
   assert.ok(applyNoteCommand(base,{...command,html:invalid},1001).error,invalid);
  }
 });
+
+test('drawing revisions move, relabel and reorder only identified elements and retain unknown shapes',()=>{
+ const line={id:'line',t:'curve',x1:20,y1:30,x2:50,y2:60,cx:25,cy:40,color:'#2356a8',sw:4,extra:{keep:true}};
+ const label={id:'label',t:'text',x:10,y:15,text:'Before',color:'#2356a8',fs:20,unknown:'metadata'};
+ const unknown={id:'unknown',t:'future',data:[1,2]};
+ const pen={id:'pen',t:'pen',pts:[[10,20,.5],[12,24,.7]],color:'#2356a8',sw:3};
+ const board={shapes:[line,label,unknown,pen],canvasWidth:2200,canvasHeight:1600,custom:'keep'};
+ const note={...base.subjectNotes[0],type:'maths',board,gridSize:28};
+ const snapshot={...base,subjectNotes:[note]};
+ const command={kind:'revise-board',subjectId:'m',id:'rich',expectedBoard:board,actions:[{kind:'move',id:'line',dx:10,dy:-5},{kind:'text',id:'label',text:'After'},{kind:'layer',id:'label',direction:'backward'},{kind:'move',id:'pen',dx:2,dy:3}]};
+ const result=applyNoteCommand(snapshot,command,1100).snapshot.subjectNotes[0];
+ assert.deepEqual(result.board,{...board,shapes:[{...label,text:'After'},{...line,x1:30,y1:25,x2:60,y2:55,cx:35,cy:35},unknown,{...pen,pts:[[12,23,.5],[14,27,.7]]}]});
+ assert.deepEqual(snapshot.subjectNotes[0],note);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[result]},command,1101).error);
+ assert.ok(applyNoteCommand(snapshot,{...command,actions:[{kind:'remove',id:'unknown'}]},1102).error);
+ assert.ok(applyNoteCommand(snapshot,{...command,actions:[{kind:'move',id:'pen',dx:Infinity,dy:0}]},1103).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...note,ink:[{points:[[1,2]]}]}]},command,1104).error);
+ const removed=applyNoteCommand(snapshot,{...command,actions:[{kind:'remove',id:'label'}]},1105).snapshot.subjectNotes[0];
+ assert.deepEqual(removed.board.shapes,[line,unknown,pen]);
+ const grid=applyNoteCommand(snapshot,{kind:'maths-grid',subjectId:'m',id:'rich',gridSize:40},1106).snapshot.subjectNotes[0];
+ assert.equal(grid.gridSize,40);assert.deepEqual(grid.board,board);
+ assert.ok(applyNoteCommand(snapshot,{kind:'maths-grid',subjectId:'m',id:'rich',gridSize:29},1107).error);
+});

@@ -42,3 +42,61 @@ export function appendNoteDrawing(board:unknown,additions:unknown,expectedCount:
  }
  return {...board,shapes:[...board.shapes,...clean]};
 }
+
+
+export type BoardRevision=
+ |{kind:'move';id:string;dx:number;dy:number}
+ |{kind:'text';id:string;text:string}
+ |{kind:'layer';id:string;direction:'forward'|'backward'}
+ |{kind:'remove';id:string};
+
+export function editableNoteShape(raw:unknown):raw is Record<string,unknown>&{id:string;t:string}{
+ return isRecord(raw)&&typeof raw.id==='string'&&raw.id.length>0&&raw.id.length<=120&&typeof raw.t==='string'&&!!readLegacyBoard({shapes:[raw]})?.shapes.length;
+}
+
+/** Preserve every untouched shape and every unknown property of changed shapes.
+ * A whole-board precondition is enforced by the command, not the editor.
+ */
+export function reviseNoteDrawing(board:unknown,actions:unknown){
+ if(!isRecord(board)||!Array.isArray(board.shapes)||!noteBoardSize(board)||board.shapes.length>1000||!Array.isArray(actions)||!actions.length||actions.length>100)return null;
+ const shapes:unknown[]=board.shapes.slice();
+ for(const action of actions as unknown[]){
+  if(!isRecord(action)||typeof action.id!=='string')return null;
+  const matches=shapes.flatMap((shape,i)=>isRecord(shape)&&shape.id===action.id?[i]:[]);
+  if(matches.length!==1)return null;
+  const index=matches[0]!,old=shapes[index];
+  if(!editableNoteShape(old))return null;
+  if(action.kind==='remove'){shapes.splice(index,1);continue;}
+  if(action.kind==='layer'){
+   const next=index+(action.direction==='forward'?1:action.direction==='backward'?-1:0);
+   if(next===index||next<0||next>=shapes.length)return null;
+   [shapes[index],shapes[next]]=[shapes[next],shapes[index]];continue;
+  }
+  if(action.kind==='text'){
+   if(!['text','rect','oval','triangle','rhombus','blockarrow','image'].includes(old.t)||typeof action.text!=='string'||action.text.length>1000||Array.from(action.text).some(c=>{const n=c.charCodeAt(0);return n===127||n<32&&n!==9&&n!==10&&n!==13;}))return null;
+   shapes[index]={...old,text:action.text};continue;
+  }
+  if(action.kind!=='move'||typeof action.dx!=='number'||typeof action.dy!=='number'||!Number.isFinite(action.dx)||!Number.isFinite(action.dy)||Math.abs(action.dx)>3000||Math.abs(action.dy)>3000)return null;
+  const dx=action.dx,dy=action.dy,next={...old};
+  const move=(value:unknown,delta:number)=>typeof value==='number'&&Number.isFinite(value)&&Math.abs(value+delta)<=100000?value+delta:null;
+  if(old.t==='pen'){
+   if(!Array.isArray(old.pts))return null;
+   const points:unknown[]=[];
+   for(const p of old.pts as unknown[]){
+    if(!Array.isArray(p))return null;
+    const x=move(p[0],dx),y=move(p[1],dy);if(x===null||y===null)return null;
+    points.push([x,y,...p.slice(2)]);
+   }
+   next.pts=points;
+  }else if(['line','elbow','curve'].includes(old.t)){
+   for(const [key,delta] of [['x1',dx],['x2',dx],['y1',dy],['y2',dy]] as const){const v=move(old[key],delta);if(v===null)return null;next[key]=v;}
+   for(const [key,delta] of [['cx',dx],['cy',dy]] as const){if(old[key]!==undefined){const v=move(old[key],delta);if(v===null)return null;next[key]=v;}}
+  }else{
+   const x=move(old.x,dx),y=move(old.y,dy);if(x===null||y===null)return null;
+   next.x=x;next.y=y;
+  }
+  if(!editableNoteShape(next))return null;
+  shapes[index]=next;
+ }
+ return {...board,shapes};
+}
