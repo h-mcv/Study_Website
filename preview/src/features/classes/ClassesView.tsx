@@ -2,22 +2,18 @@ import { useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button, ButtonGroup, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
-import { findCourseSpec, courseSpecUrl } from './course-catalogue.ts';
+import { findCourseSpec } from './course-catalogue.ts';
+import { CourseSpecView } from './CourseSpecView';
+import { type CourseSpecReader } from './course-spec-reader.ts';
 import { type TopicCommand } from './class-topic-commands.ts';
 import { Notes, type NoteSave } from './Notes';
 import { Wordbank, type WordbankSave } from './Wordbank';
-import { site, variant } from '../../site';
+import { variant } from '../../site';
 
-function CourseView({subject}:{subject:ClassRecord}){
+function CourseView({subject,snapshot,reader}:{subject:ClassRecord;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader}){
  const spec=variant==='lc'?findCourseSpec(subject.name):null;
  if(!spec)return <p>No matching specification document in the existing archive for this subject and cycle.</p>;
- return <div className="sl-card sl-stack">
-  <h4>{spec.name}</h4>
-  <p>Source document from the existing curriculum catalogue. Confirm that this specification applies to your exam year; revised curricula may differ.</p>
-  <a href={courseSpecUrl(spec)} target="_blank" rel="noreferrer">Open archived specification PDF</a>
-  <p className="sl-help">Cached analysis, outcome mapping and mastery calculations still use the original workspace. The preview does not infer coverage from topic names.</p>
-  <a href={site.origin+'/classes?section=syllabus'}>Open original syllabus tracker</a>
- </div>;
+ return <CourseSpecView key={subject.id} spec={spec} subjectId={subject.id} snapshot={snapshot} {...(reader?{reader}:{})}/>;
 }
 type TopicSave=(command:TopicCommand)=>Promise<boolean>;
 function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
@@ -42,7 +38,7 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   </section>;
  })}</div>;
 }
-export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave}){
+export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,courseSpecReader}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;courseSpecReader?:CourseSpecReader}){
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState('');const [tab,setTab]=useState('topics');const [query,setQuery]=useState('');
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
@@ -50,7 +46,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote}:{snapshot
   <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic, manual wordbank and supported rich notebook editing use the guarded staging writer. Unsupported notebook formats and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
   {subject?<><Button variant="ghost" onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
    <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},{id:'notes',label:'Notes'},{id:'specification',label:'Course specification'}]} value={tab} onChange={setTab}>
-    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject}/>}
+    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject} snapshot={snapshot} {...(courseSpecReader?{reader:courseSpecReader}:{})}/>}
    </Tabs></>:<>
     <TextInput label="Search subjects" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
     {([true,false] as const).map(exam=>{const group=filtered.filter(s=>s.exam===exam);return group.length>0&&<div className="sl-stack" key={String(exam)}><h4>{exam?'Exam subjects':'Non-exam subjects'}</h4><div className="sl-grid">{group.map(s=><Button key={s.id} variant="outline" onClick={()=>{setSelected(s.id);setTab('topics');}}>{s.name} · {s.topics.filter(t=>t.status==='learning').length} in progress</Button>)}</div></div>;})}
