@@ -4,6 +4,7 @@ import { NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
+import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 
 
@@ -85,9 +86,12 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
  </section>;
 }
 
-export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;dirty:boolean;onDirty:(value:boolean)=>void}){
+export function PaperAnswers({document,dirty,onDirty,account}:{document:PaperDocument;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService}){
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
+ const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
+ const accountPending=useRef(false);
+ const latest=useRef(draft);latest.current=draft;
  const [positioned,setPositioned]=useState(false),[pdf,setPdf]=useState<RenderedPdf|null>(null),[pdfMessage,setPdfMessage]=useState('');
  useEffect(()=>{
   if(!positioned){setPdf(null);setPdfMessage('');return;}
@@ -101,6 +105,40 @@ export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;di
   const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
   window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);
  },[dirty]);
+ async function readAccount(){
+  if(!account||accountPending.current)return;
+  if(dirty&&!window.confirm('Review account answers? Your current draft stays open unless you explicitly choose to replace it.'))return;
+  accountPending.current=true;setAccountBusy(true);setAccountMessage('');
+  const version=request.current;
+  try{
+   const result=await account.read(document);
+   if(request.current!==version)return;
+   if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
+   if(result.baseline.status==='ready'){
+    if(latest.current&&!window.confirm('Replace the open draft with the saved account version? Export the open draft first if you need it.'))return;
+    setDraft(result.baseline.draft);setPage('');onDirty(false);
+    setAccountMessage('Saved account answers opened.');
+   }else setAccountMessage('No saved account answers for this paper. You can save a new draft.');
+   setBaseline(result.baseline);
+  }finally{accountPending.current=false;setAccountBusy(false);}
+ }
+ async function saveAccount(){
+  if(!account||!baseline||!draft||accountPending.current)return;
+  const submitted=draft,version=request.current;
+  accountPending.current=true;setAccountBusy(true);setAccountMessage('');
+  try{
+   const result=await account.save(document,baseline,submitted);
+   if(request.current!==version)return;
+   if(result.status==='saved'){
+    setBaseline(result.baseline);
+    if(latest.current===submitted)onDirty(false);
+    setAccountMessage(latest.current===submitted?'Answers saved to your account.':'Earlier draft saved. Your latest changes are still unsaved.');
+   }else{
+    setBaseline(null);
+    setAccountMessage(result.status==='conflict'?'Another device changed these answers. Export your draft and review the account copy before saving again.':'The save could not be confirmed. Export your draft and review the account copy before trying again.');
+   }
+  }finally{accountPending.current=false;setAccountBusy(false);}
+ }
  const currentPage=draft?.data.pageOrder.includes(page)?page:draft?.data.pageOrder[0]??'';
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
  async function load(file:File){
@@ -136,6 +174,7 @@ export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;di
   <p>Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.</p>
   <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
   {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
+  {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4><Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft||!dirty} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {!draft&&<>
    <label>Import answer JSON <NativeInput type="file" accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
@@ -159,6 +198,6 @@ export function PaperAnswers({document,dirty,onDirty}:{document:PaperDocument;di
    <Button onClick={download}>Download answer JSON</Button>
   </>}
   {message&&<p role="status">{message}</p>}
-  <p className="sl-help">Answers are held in this tab only. No account data, original local-storage records or grading history is modified.</p>
+  <p className="sl-help">{account?'Account saves require an explicit review of the saved version. Export any unsaved work before leaving.':'Answers are held in this tab only. No account data, original local-storage records or grading history is modified.'}</p>
  </section>;
 }

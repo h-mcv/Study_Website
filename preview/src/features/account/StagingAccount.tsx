@@ -45,6 +45,8 @@ import { applyClosetCommand } from '../rewards/closet-model';
 import { FeatureRequests, FeatureRequestsGuest } from '../feedback/FeatureRequests';
 import { createFeatureRequests, type FeatureRequestClient } from '../../data/feature-requests';
 import { Community, CommunityGuest } from '../flashcards/Community';
+import { PastPapers } from '../papers/PastPapers';
+import { createPaperAnswerService, type PaperAnswerClient } from '../../data/paper-answer-service';
 import { createStudyCommunity, type CommunityClient } from '../../data/study-community';
 
 import { type StudyAccountConfig } from '../../data/account-config';
@@ -57,7 +59,7 @@ type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
-export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
+export type AccountView='papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
 function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
@@ -74,6 +76,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session, writer), [client, session, writer]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
+  const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
   useEffect(()=>setView(mobile?'flashcards':initialView),[initialView,viewRequest,mobile]);
   const [busy, setBusy] = useState(false);
@@ -230,7 +233,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<><StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
-      {activeOwner && !busy && (
+      {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest"/>}
+      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers}/>}
+      {activeOwner && !busy && view!=='papers' && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
           {studyStatus?.owner === activeOwner && <p role="status">{studyStatus.message}</p>}
@@ -383,6 +388,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
+      {!client&&initialView==='papers'&&!opening&&<PastPapers/>}
       {!client&&initialView==='closet'&&<ClosetGuest originalUrl={site.origin}/>}
       {!client&&initialView==='requests'&&<FeatureRequestsGuest originalUrl={site.origin}/>}
       {!client&&initialView==='community'&&<CommunityGuest originalUrl={site.origin}/>}

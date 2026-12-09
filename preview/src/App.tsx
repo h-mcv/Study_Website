@@ -116,6 +116,7 @@ function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
  const route=workspace?workspaceRoutes[workspace]:null;
  if(route?.kind==='backup'||route?.kind==='assistant')return route.view;
  if(route?.kind==='account')return route.view??'recovery';
+ if(route?.kind==='papers')return 'papers';
  return 'planner';
 }
 function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
@@ -198,7 +199,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
       <main className="preview-content" id="content" tabIndex={-1}>
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
-        {route.kind==='papers'&&<PastPapers/>}
+        {route.kind==='papers'&&(staging??<PastPapers/>)}
         {route.kind==='games'&&<Games/>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}

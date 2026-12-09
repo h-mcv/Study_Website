@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, SelectField, TextInput } from '../../ui/controls';
 import { documentUrl, manifestUrl, readPaperCatalogue, schemeCandidates, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { PaperAnswers } from './PaperAnswers';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
 import { site, variant } from '../../site';
@@ -16,7 +17,7 @@ function PdfPanel({document,title}:{document:PaperDocument;title:string}){
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers(){
+export function PastPapers({account}:{account?:PaperAnswerService}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -82,9 +83,9 @@ export function PastPapers(){
     <div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>Close document viewer</Button></div>
     {paper.kind==='paper'&&<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...candidates.map(doc=>({id:doc.id,label:doc.label+' · '+doc.language+' · '+doc.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?'Possible matches use subject, year, level and language. Verify the paper number and SEC code before marking; no match is assumed automatically.':'No same-edition scheme is identified. Browse marking schemes separately or open the original SEC archive.'}</p></>}
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} title={paper.kind==='paper'?'Exam paper':'Marking scheme'}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme"/>}</div>
-    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} dirty={dirty} onDirty={setDirty}/>}
+    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})}/>}
    </section>}
   </>}
-  <p className="sl-help">Account-synchronised answers, automatic box detection and automatic marking remain on the original site. Positioned editing is optional in this preview.</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Automatic box detection and automatic marking remain on the original site.':'Account-synchronised answers, automatic box detection and automatic marking remain on the original site. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }
