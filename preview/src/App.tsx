@@ -107,11 +107,17 @@ type NavigationState={
  plannerOpened:boolean;
  backupOpened:boolean;
 };
+function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
+ const route=workspace?workspaceRoutes[workspace]:null;
+ if(route?.kind==='backup'||route?.kind==='assistant')return route.view;
+ if(route?.kind==='account')return route.view??'recovery';
+ return 'planner';
+}
 function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
  const route=workspace?workspaceRoutes[workspace]:null;
  return {workspace,planner:{view:route?.kind==='planner'?route.view:undefined,request:0},
   backup:{view:route?.kind==='backup'?route.view:'flashcards',request:0},
-  account:{view:route?.kind==='backup'||route?.kind==='assistant'||route?.kind==='account'&&(route.view==='community'||route.view==='requests'||route.view==='closet')?route.view:'planner',request:0},
+  account:{view:accountViewFor(workspace),request:0},
   plannerOpened:route?.kind==='planner',backupOpened:!route||route.kind==='backup'};
 }
 function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):NavigationState{
@@ -119,8 +125,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
  return {...previous,workspace,
   planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:previous.planner,
   backup:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
-  account:route?.kind==='backup'||route?.kind==='assistant'||route?.kind==='account'&&(route.view==='community'||route.view==='requests'||route.view==='closet')?{view:route.view,request:previous.account.request+1}:
-   route?.kind==='planner'||route?.kind==='account'||(!route&&(previous.account.view==='maths'||previous.account.view==='sparky'||previous.account.view==='community'||previous.account.view==='requests'||previous.account.view==='closet'))?{view:'planner',request:previous.account.request+1}:previous.account,
+  account:{view:accountViewFor(workspace),request:previous.account.request+1},
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
   backupOpened:previous.backupOpened||!route||route.kind==='backup'};
 }

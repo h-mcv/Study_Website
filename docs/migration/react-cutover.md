@@ -134,3 +134,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Structured draft copy
 
 - Fixed the failing browser locator by assigning explicit per-card accessible names. Native inspection can copy complete validated term/list/timeline/info and supported diagram cards as a private deck; external/unsupported images, HTML, music paths, review cards and source photos are not silently converted or copied. Original backups are retained. The source and account revision are rechecked through the same save path. Added model tests; complete regression pending.
+
+## Account initial setup and route integration
+
+- Recovery checkpoint `e3847e6` passed workflow 48274677726 and was fast-forwarded to main. Account route selects recovery instead of the planner; newly initialized empty study workspaces can add their first subject list atomically through the guarded writer and the existing subject schema. Existing subjects or completed onboarding are never replaced. This is a basic subject setup, not full legacy onboarding. No production auth or deployment cutover. Verification pending.
