@@ -6,6 +6,7 @@ import { addDays, dayLabel, eventKinds, readDate, timeLabel, weekday, weekdays, 
   type PlannerData, type Segment } from './planner-model.ts';
 import { type SavePlanner } from './PlannerWorkspace.tsx';
 import type {EventSlotDraft} from './planner-commands.ts';
+import {SchoolPeriods} from './SchoolPeriods';
 
 type EventEditor = { segment?: Segment; date: string; weekly: boolean; timeOnly?:boolean };
 
@@ -123,6 +124,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
           <NativeButton type="button" aria-pressed={datedWeek} onClick={() => setDatedWeek(!datedWeek)}>Show week</NativeButton>
         </div>
       )}
+      {weekly&&!editor&&<SchoolPeriods data={data} save={save}/>}
       {save && !editor && <NativeButton type="button" onClick={() => setEditor({ date:weekly&&day!=='week'?addDays(date,Number(day)-weekday(date)):date, weekly })}>Add event</NativeButton>}
       {editor && save && <EventForm editor={editor} data={data} save={save} close={() => setEditor(null)} />}
       <div className="timetable-days">

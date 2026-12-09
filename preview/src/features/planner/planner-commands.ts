@@ -11,6 +11,7 @@ import { generateSavedStudyPlan,readPlanningMode,type PlanningMode } from './stu
 import {saveCustomStudyTemplate,updateCustomStudyTemplate,type TemplateEntry} from './custom-study-template.ts';
 import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
 import {saveStudySession,type StudySessionLogCommand} from './study-session-log.ts';
+import {applySchoolPeriod,type SchoolPeriodCommand} from './school-periods.ts';
 
 export type EventDraft = {
   id?: string;
@@ -20,7 +21,7 @@ export type EventDraft = {
 };
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
-export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand
+export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand
   | {kind:'save-event-series';event:EventSeriesDraft}
   | {kind:'save-event-slot';eventId:string;slot:EventSlotDraft&{id:string}}
   | {kind:'generate-study-plan';date:string}
@@ -134,6 +135,12 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
+    case 'set-school-period': {
+      const result=applySchoolPeriod(snapshot,command,today);
+      if('error' in result)return result;
+      for(const id of result.changedEventIds){const clash=findEventClash(result.snapshot,id);if(clash)return {error:'The school timetable would overlap with '+clash+'. Review conflicting events first.'};}
+      return {snapshot:result.snapshot};
+    }
     case 'save-study-session': return saveStudySession(snapshot,command,today,(state,id)=>applyPlannerCommand(state,{kind:'complete-task',id,done:true},today,nowMinute));
     case 'save-custom-template': return saveCustomStudyTemplate(snapshot,command.key,command.entries);
     case 'update-custom-template': return updateCustomStudyTemplate(snapshot,command.action);
