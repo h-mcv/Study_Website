@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendDiveHistory,changeDiveSetting,diveRecords,diveStats,readDiveSettings} from '../preview/src/features/games/krillion-model.ts';
+import {appendDiveHistory,changeDiveSetting,changeDiveBuddy,readDiveBuddy,resumablePracticeRun,diveRecords,diveStats,readDiveSettings} from '../preview/src/features/games/krillion-model.ts';
 const record=(date,score,mode='daily')=>({date,dayNumber:1,mode,score,results:Array.from({length:7},()=>({score:0}))});
 test('native history preserves legacy records and does not replace existing entries',()=>{
  const original={'2026-12-07':record('2026-12-07',300),unknown:{future:true}};
@@ -21,4 +21,22 @@ test('settings preserve unrelated visual preferences and reject malformed histor
  assert.deepEqual(readDiveSettings(updated),{corrections:false,clearRejected:false,shareLink:true});
  assert.throws(()=>changeDiveSetting('bad','shareLink',false));
  assert.deepEqual(diveRecords({'bad':record('2026-02-31',100),'other':record('2026-12-09',900,'practice')}),[]);
+});
+
+test('practice recovery validates the existing run record and does not choose completed or previous-day dives',()=>{
+ const today='2026-12-09';
+ const runs={a:{id:'a',mode:'practice',date:today,created:1,completed:false},b:{id:'b',mode:'practice',date:today,created:2,completed:false},c:{id:'c',mode:'practice',date:today,created:3,completed:true},d:{id:'d',mode:'daily',date:today,created:4,completed:false},e:{id:'e',mode:'practice',date:'2026-12-08',created:5,completed:false}};
+ assert.equal(resumablePracticeRun(null,runs,today),'b');
+ assert.equal(resumablePracticeRun({runId:'a',mode:'practice',date:today},runs,today),'a');
+ assert.equal(resumablePracticeRun({runId:'c',mode:'practice',date:today},runs,today),'b');
+ assert.equal(resumablePracticeRun(null,runs,'2026-12-10'),null);
+ assert.equal(resumablePracticeRun(null,[],today),null);
+});
+test('buddy selection respects legacy streak unlocks and preserves settings',()=>{
+ const original={buddy:'rare',muted:true,extra:{version:2}};
+ assert.equal(readDiveBuddy(original,13),'krill');
+ assert.equal(readDiveBuddy(original,14),'rare');
+ assert.throws(()=>changeDiveBuddy(original,'evil',44));
+ assert.deepEqual(changeDiveBuddy(original,'evil',45),{...original,buddy:'evil'});
+ assert.throws(()=>changeDiveBuddy([],'krill',0));
 });

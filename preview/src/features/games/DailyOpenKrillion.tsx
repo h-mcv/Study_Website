@@ -1,9 +1,9 @@
 import { useEffect,useRef,useState } from 'react';
 import { Button,TextInput } from '../../ui/controls';
 import { api } from '../../../../openkrillion/backend.js';
-import { ROUND_MS,TIERS,bandFor,shareText } from '../../../../openkrillion/rules.js';
+import { ROUND_MS,TIERS,bandFor,shareText,etDate } from '../../../../openkrillion/rules.js';
 
-import { appendDiveHistory,defaultDiveSettings,type DiveMode,type DiveSettings } from './krillion-model';
+import { appendDiveHistory,defaultDiveSettings,resumablePracticeRun,type DiveMode,type DiveSettings } from './krillion-model';
 
 type Round={round:number;rawAnswer:string|null;answer:string|null;tier:string|null;score:number;quip?:string|null};
 type Run={runId:string;date:string;dayNumber:number;round:number;roundStart:number|null;pausedAt:number|null;completed:boolean;results:Round[];score:number;prompts:{id:string;text:string}[];mode:'daily'|'practice'};
@@ -11,6 +11,7 @@ type Reply={state?:Run;rejected?:boolean;message?:string;correction?:string;alre
 type Review={prompts:{text:string;answers:{answer:string;tier:string;score:number}[]}[]};
 const storage=(key:string)=>{try{return localStorage.getItem(key);}catch{return null;}};
 const save=(key:string,value:string)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
+const jsonStorage=(key:string):unknown=>{try{return JSON.parse(storage(key)??'null');}catch{return null;}};
 const draftKey=(run:Run)=>'ok:draft:'+run.runId+':'+run.round;
 const tierName=(tier:string|null)=>tier&&Object.hasOwn(TIERS,tier)?TIERS[tier as keyof typeof TIERS].name:'Miss';
 function verifiedRun(value:unknown,mode:DiveMode):Run{
@@ -28,22 +29,26 @@ function saveHistory(run:Run){
   return save('ok:history',JSON.stringify(next));
  }catch{return false;}
 }
-export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onHistoryChange}:{mode?:DiveMode;settings?:DiveSettings;onHistoryChange?:()=>void}={}){
+export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onHistoryChange,onActivityChange}:{mode?:DiveMode;settings?:DiveSettings;onHistoryChange?:()=>void;onActivityChange?:(active:boolean)=>void}={}){
  const daily=mode==='daily';
- const [run,setRun]=useState<Run|null>(null),[answer,setAnswer]=useState(''),[correction,setCorrection]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now),[review,setReview]=useState<Review|null>(null),[showShare,setShowShare]=useState(false);
+ const [run,setRun]=useState<Run|null>(null),[answer,setAnswer]=useState(''),[correction,setCorrection]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now),[review,setReview]=useState<Review|null>(null),[showShare,setShowShare]=useState(false),[reviewQuery,setReviewQuery]=useState('');
  const pending=useRef(false),auto=useRef('');
  const phase=!run?'idle':run.completed?'done':run.pausedAt?'paused':run.roundStart===null?'landed':now<run.roundStart?'preview':'answer';
  const remaining=run?.roundStart===null||!run?25:Math.max(0,Math.ceil((run.roundStart+ROUND_MS-now)/1000));
+ const practiceId=!daily&&!run?resumablePracticeRun(jsonStorage('ok:run'),jsonStorage('ok:local-runs'),etDate()):null;
+ const share=run?(settings.shareLink?shareText(run.dayNumber,run.results):shareText(run.dayNumber,run.results).replace('\nhttps://openkrillion.com','')).replace('OpenKrillion #',daily?'OpenKrillion #':'OpenKrillion practice #'):'';
+ useEffect(()=>{onActivityChange?.(busy||phase==='preview'||phase==='answer');return()=>onActivityChange?.(false);},[busy,phase,onActivityChange]);
  function adopt(value:unknown){
-  const next=verifiedRun(value,mode);setRun(next);setNow(Date.now());setCorrection('');setAnswer(next.completed||next.roundStart===null?'':(()=>{try{const raw=storage(draftKey(next));const parsed:unknown=raw?JSON.parse(raw):'';return typeof parsed==='string'?parsed.slice(0,256):'';}catch{return '';}})());
+  const next=verifiedRun(value,mode);save('ok:run',JSON.stringify({runId:next.runId,date:next.date,mode:next.mode}));setRun(next);setNow(Date.now());setCorrection('');setAnswer(next.completed||next.roundStart===null?'':(()=>{try{const raw=storage(draftKey(next));const parsed:unknown=raw?JSON.parse(raw):'';return typeof parsed==='string'?parsed.slice(0,256):'';}catch{return '';}})());
   if(!saveHistory(next))setMessage('The score is saved by the game. The existing logbook could not be updated safely.');
   else if(next.completed)onHistoryChange?.();
  }
- async function action(name:'start'|'next'|'pause'){
+ async function action(name:'start'|'resume'|'next'|'pause'){
   if(pending.current)return;
   pending.current=true;setBusy(true);setMessage('');
   try{
-   if(name==='start'){setReview(null);setShowShare(false);auto.current='';}
+   if(name==='start'||name==='resume'){setReview(null);setReviewQuery('');setShowShare(false);auto.current='';}
+   if(name==='resume'){if(!practiceId)throw Error('No saved practice dive is available.');adopt(await api('state?run='+encodeURIComponent(practiceId),undefined));return;}
    const data=name==='start'?{practice:!daily}:{runId:run?.runId,...(name==='pause'?{paused:!run?.pausedAt}:{})};
    adopt(await api(name,data));
   }catch(error){setMessage(error instanceof Error?error.message:'Dive could not be opened.');}
@@ -84,11 +89,11 @@ export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onH
  return <section className="sl-stack" aria-label={daily?"Daily OpenKrillion":"Practice OpenKrillion"}>
   <h3>{daily?'Daily dive':'Practice dive'}</h3>
   <p>{daily?'Seven daily prompts from the original question bank. One run per day on this browser, using the original daily seed, timer, scoring and saved-run format.':'Seven random prompts from the original question bank. Practice does not affect the daily score or streak.'} No shared population rankings.</p>
-  {!run&&<Button disabled={busy} onClick={()=>void action('start')}>{daily?'Start or resume daily dive':'Start practice dive'}</Button>}
+  {!run&&<>{practiceId&&<Button disabled={busy} onClick={()=>void action('resume')}>Resume saved practice dive</Button>}<Button variant={practiceId?'outline':'primary'} disabled={busy} onClick={()=>void action('start')}>{daily?'Start or resume daily dive':practiceId?'Start new practice dive':'Start practice dive'}</Button></>}
   {run&&<p>Dive #{run.dayNumber} · {run.date} · {run.score}/700 points · {run.score*10} m depth</p>}
   {run&&(phase==='preview'||phase==='answer'||phase==='paused')&&<><h4>{daily?'Daily prompt':'Prompt'} {run.round+1} of 7</h4><p>{run.prompts[run.round]?.text}</p><p role="status">{phase==='paused'?'Paused':phase==='preview'?'Read the prompt…':remaining+' seconds remaining'}</p><form className="sl-stack" onSubmit={event=>{event.preventDefault();void submit();}}><TextInput label={daily?"Daily answer":"Your answer"} value={answer} maxLength={256} disabled={phase!=='answer'||busy||remaining===0} onChange={event=>{setAnswer(event.target.value);setCorrection('');save(draftKey(run),JSON.stringify(event.target.value));}}/><Button type="submit" disabled={phase!=='answer'||busy||!answer.trim()||remaining===0}>{daily?'Submit daily answer':'Submit answer'}</Button></form><Button variant="outline" disabled={busy} onClick={()=>void action('pause')}>{phase==='paused'?(daily?'Resume daily dive':'Resume practice dive'):(daily?'Pause daily dive':'Pause practice dive')}</Button>{phase==='answer'&&remaining===0&&!busy&&<Button variant="outline" onClick={()=>void submit(true)}>Finish expired round</Button>}</>}
   {run&&phase==='landed'&&<><p role="status">{tierName(run.results.at(-1)?.tier??null)} · {run.results.at(-1)?.answer??'No answer'} · +{run.results.at(-1)?.score??0} points</p><Button disabled={busy} onClick={()=>void action('next')}>{daily?'Next daily prompt':'Next prompt'}</Button></>}
-  {run&&phase==='done'&&<><h4>{bandFor(run.score)?.name??'Plankton'} — {run.score}/700</h4><ol>{run.results.map(result=><li key={result.round}>{run.prompts[result.round]?.text}: {result.answer??'No answer'} ({result.score})</li>)}</ol><Button variant="outline" disabled={busy} onClick={()=>void openReview()}>Review all accepted answers</Button>{review?.prompts.map((prompt,i)=><details key={i}><summary>{i+1}. {prompt.text}</summary><ul>{prompt.answers.map((item,j)=><li key={j}>{item.answer} · {tierName(item.tier)} · {item.score}</li>)}</ul></details>)}<Button variant="outline" onClick={()=>setShowShare(value=>!value)}>Show shareable result</Button>{showShare&&<pre style={{whiteSpace:'pre-wrap'}}>{(settings.shareLink?shareText(run.dayNumber,run.results):shareText(run.dayNumber,run.results).replace('\nhttps://openkrillion.com','')).replace('OpenKrillion #',daily?'OpenKrillion #':'OpenKrillion practice #')}</pre>}{daily?<p className="sl-help">Your daily dive is complete. Practice remains available separately.</p>:<Button disabled={busy} onClick={()=>void action('start')}>New practice dive</Button>}</>}
+  {run&&phase==='done'&&<><h4>{bandFor(run.score)?.name??'Plankton'} — {run.score}/700</h4><ol>{run.results.map(result=><li key={result.round}>{run.prompts[result.round]?.text}: {result.answer??'No answer'} · {tierName(result.tier)} · {result.score}/100<div aria-hidden="true" style={{height:8,background:'var(--sl-border)',borderRadius:4,overflow:'hidden'}}><div style={{height:'100%',width:Math.max(0,Math.min(100,result.score))+'%',background:'currentColor'}}/></div></li>)}</ol><Button variant="outline" disabled={busy} onClick={()=>void openReview()}>Review all accepted answers</Button>{review&&<TextInput label="Filter accepted answers" value={reviewQuery} onChange={event=>setReviewQuery(event.target.value)}/>}{review?.prompts.map((prompt,i)=><details key={i}><summary>{i+1}. {prompt.text}</summary><ul>{prompt.answers.filter(item=>item.answer.toLowerCase().includes(reviewQuery.trim().toLowerCase())).map((item,j)=><li key={j}>{item.answer} · {tierName(item.tier)} · {item.score}</li>)}</ul></details>)}<Button variant="outline" onClick={()=>setShowShare(value=>!value)}>Show shareable result</Button><Button variant="outline" onClick={()=>{void (async()=>{try{await navigator.clipboard.writeText(share);setMessage('Result copied.');}catch{setShowShare(true);setMessage('Clipboard unavailable. Select and copy the result below.');}})();}}>Copy result</Button>{showShare&&<pre style={{whiteSpace:'pre-wrap'}}>{share}</pre>}{daily?<p className="sl-help">Your daily dive is complete. Practice remains available separately.</p>:<Button disabled={busy} onClick={()=>void action('start')}>New practice dive</Button>}</>}
   {message&&<p role="status">{message}</p>}
  </section>;
 }

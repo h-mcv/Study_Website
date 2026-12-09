@@ -40,3 +40,22 @@ export function appendDiveHistory(value:unknown,id:string,record:Omit<DiveRecord
  if(Object.hasOwn(history,id))return history;
  return {...history,[id]:record};
 }
+
+export const diveBuddies=[{id:'krill',name:'Krill',streak:0},{id:'schooler',name:'Schooler',streak:5},{id:'rare',name:'Rare',streak:14},{id:'deepcut',name:'Deep Cut',streak:30},{id:'evil',name:'Evil Krill',streak:45}] as const;
+export type DiveBuddy=typeof diveBuddies[number]['id'];
+export function readDiveBuddy(value:unknown,bestStreak:number):DiveBuddy{
+ const id=object(value)?value.buddy:null;
+ return diveBuddies.find(b=>b.id===id&&b.streak<=bestStreak)?.id??'krill';
+}
+export function changeDiveBuddy(value:unknown,id:DiveBuddy,bestStreak:number):RecordValue{
+ if(value!==null&&!object(value))throw Error('Existing game settings cannot be safely edited.');
+ if(!diveBuddies.some(b=>b.id===id&&b.streak<=bestStreak))throw Error('This buddy is not unlocked yet.');
+ return {...value,buddy:id};
+}
+export function resumablePracticeRun(pointer:unknown,runs:unknown,today:string):string|null{
+ if(!validDate(today)||!object(runs))return null;
+ const candidates=Object.entries(runs).filter(([id,row])=>id.length>0&&object(row)&&row.id===id&&row.mode==='practice'&&row.date===today&&row.completed===false&&typeof row.created==='number'&&Number.isFinite(row.created));
+ if(object(pointer)&&pointer.mode==='practice'&&pointer.date===today&&typeof pointer.runId==='string'&&candidates.some(([id])=>id===pointer.runId))return pointer.runId;
+ candidates.sort(([,a],[,b])=>Number((b as RecordValue).created)-Number((a as RecordValue).created));
+ return candidates[0]?.[0]??null;
+}
