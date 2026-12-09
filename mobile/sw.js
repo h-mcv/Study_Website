@@ -17,7 +17,7 @@ self.addEventListener('activate', event => {
 
 function cacheResponse(request, response) {
     const cacheControl = response.headers.get('cache-control') || '';
-    if (!response.ok || /(?:^|,)\s*(?:private|no-store)(?=\s|=|,|$)/i.test(cacheControl)) {
+    if (!response.ok || response.redirected || /(?:^|,)\s*(?:private|no-store)(?=\s|=|,|$)/i.test(cacheControl)) {
         return Promise.resolve();
     }
     // Clone synchronously, before any asynchronous cache operation can allow
@@ -50,10 +50,16 @@ async function curriculumFeatureSource() {
     return await new Response(stream).text();
 }
 
-async function injectCurriculumFeatures(response) {
+async function injectCurriculumFeatures(response, metadata = {}) {
     if (!response || !response.ok) return response;
-    const html = await response.text();
-    if (html.includes(INJECTED_MARKER)) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
+    const html = await response.clone().text();
+    // A legacy controller may still serve an installed app during React rollout.
+    // Forward the new document untouched, retaining the original rollback shell.
+    if (/<html\b[^>]*\bdata-surface\s*=\s*["'](?:web|mobile)["']/i.test(html)) {
+        metadata.reactShell = true;
+        return response;
+    }
+    if (html.includes(INJECTED_MARKER)) return response;
     let js;
     const cssResponse = await curriculumAsset(FEATURE_CSS);
     if (!cssResponse.ok) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
@@ -86,16 +92,18 @@ self.addEventListener('fetch', event => {
     // Callbacks and account/API endpoints are network-only, even on our origin.
     // Never replay a cached authorization response or save a one-time credential.
     if (origin === self.location.origin && /^(?:\/mobile)?\/(?:api|auth)(?:\/|$)/i.test(url.pathname)) return;
-    if ([...url.searchParams.keys()].some(key => /^(?:code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i.test(key))) return;
+    if ([...url.searchParams.keys()].some(key => /^(?:auth|code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i.test(key))) return;
 
     const cachePromise = caches.open(CACHE_NAME);
     if (req.mode === 'navigate' || req.destination === 'document') {
         event.respondWith((async () => {
             try {
                 const response = await fetch(req);
-                const enhanced = await injectCurriculumFeatures(response.clone());
-                // Query-bearing documents are not durable app-shell assets.
-                if (!url.search) event.waitUntil(cacheResponse(req, enhanced));
+                const metadata = {};
+                const enhanced = await injectCurriculumFeatures(response, metadata);
+                // Neither callback/query documents nor a React shell belong in
+                // the legacy app-shell cache. Keep rollback data intact.
+                if (!url.search && !metadata.reactShell && !response.redirected) event.waitUntil(cacheResponse(req, enhanced));
                 return enhanced;
             } catch (error) {
                 const cache = await cachePromise;
