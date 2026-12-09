@@ -1,6 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks } from './backup-decks.ts';
-import { buildQuestionIndex } from './legacy-review-sessions.ts';
+import { buildQuestionIndex,type ReadySavedReview } from './legacy-review-sessions.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
 import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
@@ -49,4 +49,10 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   if(!added)break;
  }
  return output;
+}
+
+export function adaptiveRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySavedReview,now:number):BankScope|null{
+ if(entry.raw.nativeBankFeed!==true||entry.raw.nativeAiFeed!==true||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
+ const scope={deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode};
+ return bankSelection(snapshot,scope,now,12,entry.queue.map(question=>question.id)).length?null:scope;
 }
