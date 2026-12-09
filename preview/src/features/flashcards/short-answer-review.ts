@@ -10,7 +10,7 @@ const instructions = [
   'Return a JSON object with the numeric score and the fields feedback (text) and missing (an array of text).'
 ].join(' ');
 
-function decodeGrade(value: unknown): Grade | undefined {
+export function decodeGrade(value: unknown): Grade | undefined {
   if (!isRecord(value) || typeof value.score !== 'number' || !Number.isFinite(value.score)
     || value.score < 0 || value.score > 1 || typeof value.feedback !== 'string' || !value.feedback.trim()
     || !Array.isArray(value.missing) || !value.missing.every(item => typeof item === 'string')) return;
@@ -21,6 +21,12 @@ function decodeGrade(value: unknown): Grade | undefined {
   };
 }
 
+export async function requestTextGrade(request:ReturnType<typeof createStudyAiJson>,question:Readonly<Record<string,unknown>>,answer:string,signal?:AbortSignal){
+ const type=question.type??'short',rubric:unknown[]=Array.isArray(question.rubric)?question.rubric:[];
+ if((type!=='short'&&type!=='definition')||!answer.trim()||answer.length>3000||typeof question.question!=='string'||typeof question.answer!=='string'||!question.answer.trim()||!rubric.every(point=>typeof point==='string'))return {status:'invalid-request'} as const;
+ return request({system:instructions,text:JSON.stringify({type,question:question.question,modelAnswer:question.answer,rubric,studentAnswer:answer}),preferProvider:'groq'},decodeGrade,signal);
+}
+
 /** Grade the saved text answer for a still-current checkpoint. The caller reviews the grade before saving. */
 export function createShortAnswerReview(
   request: ReturnType<typeof createStudyAiJson>,
@@ -28,21 +34,7 @@ export function createShortAnswerReview(
 ) {
   return async function grade(checkpoint: Checkpoint, signal?: AbortSignal) {
     if (!checkpoints.canUseCheckpoint(checkpoint)) return { status: 'blocked' } as const;
-    const question = checkpoint.question;
-    const type = question.type ?? 'short';
-    const studentAnswer = checkpoint.pendingAnswer.trim();
-    const rubric: unknown[] = Array.isArray(question.rubric) ? question.rubric : [];
-    if ((type !== 'short' && type !== 'definition') || !studentAnswer
-      || typeof question.question !== 'string' || typeof question.answer !== 'string' || !question.answer.trim()
-      || !rubric.every(point => typeof point === 'string')) {
-      return { status: 'invalid-request' } as const;
-    }
-
-    const result = await request({
-      system: instructions,
-      text: JSON.stringify({ type, question: question.question, modelAnswer: question.answer, rubric, studentAnswer }),
-      preferProvider: 'groq'
-    }, decodeGrade, signal);
+    const result = await requestTextGrade(request,checkpoint.question,checkpoint.pendingAnswer,signal);
     return checkpoints.canUseCheckpoint(checkpoint) ? result : { status: 'cancelled' } as const;
   };
 }

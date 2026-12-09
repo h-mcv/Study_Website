@@ -3,7 +3,8 @@ import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { sameStudyData } from '../../data/study-recovery.ts';
 import { readStudyDecks, type StudyCard } from './backup-decks.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
-import { isWritableQuestion } from './review-checkpoint.ts';
+import { decodeGrade } from './short-answer-review.ts';
+import { isWritableQuestion, type Grade } from './review-checkpoint.ts';
 import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { recordFlashcardReview } from './review-outcome.ts';
 import { passingReviewScore } from './review-scheduling.ts';
@@ -14,6 +15,7 @@ export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
   | {kind:'start-mixed';sessionId:string;deckIds:string[];mode:'due'|'all'}
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
+  | (Cursor & {kind:'grade-ai';value:string;grade:Grade})
   | (Cursor & { kind: 'advance' });
 
 const maxQuestions = 80;
@@ -203,18 +205,21 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     };
   } else {
     if (entry.raw.currentResult != null) return { error: 'This question already has a saved result.' };
-    const response = savedAnswer(entry.current, command.answer);
+    const answer:StudyAnswer=command.kind==='grade-ai'?{kind:'text',value:command.value}:command.answer;
+    const response = savedAnswer(entry.current,answer);
     if (command.kind === 'checkpoint') {
       if (!response) return { error: 'This response could not be saved.' };
       changed = { ...entry.raw, ...response };
     } else {
-      const score = scoreStoredQuestion(entry.current, command.answer);
+      const ai=command.kind==='grade-ai'?decodeGrade(command.grade):undefined;
+      const model=studyQuestion(entry.current);
+      const score=command.kind==='grade-ai'?(ai&&model?.kind==='text'&&(entry.current.type==null||entry.current.type==='short'||entry.current.type==='definition')&&command.value.trim()&&command.value.length<=3000?{score:ai.score,value:command.value,missing:ai.missing,feedback:ai.feedback,selected:undefined}:null):scoreStoredQuestion(entry.current,answer);
       if (!score || !isWritableQuestion(entry.current)) return { error: 'This response could not be scored.' };
       const outcome = recordFlashcardReview(entry.current, {
         ...entry.raw, id: entry.id, reviewSessionId, scopeLabel: entry.label,
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
-      }, history, { score: score.score, missing: score.missing, now, entryId: crypto.randomUUID() });
+      }, history, { score: score.score, missing: score.missing, ...(ai?{feedback:ai.feedback}:{}), now, entryId: crypto.randomUUID() });
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),

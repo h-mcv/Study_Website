@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
+import {requestTextGrade} from '../preview/src/features/flashcards/short-answer-review.ts';
+test('AI grade uses supplied model and saves exact cursor with feedback and decimal score',async()=>{
+ const base={settings:{},flashcardDecks:[{id:'d',topic:'Algebra',cards:[{id:'c',front:'What is x?',back:'An unknown variable'}]}]};
+ const sessionId=crypto.randomUUID(),snapshot=applyStoredStudyCommand(base,{kind:'start',sessionId,deckId:'d',cardIds:['c']}).snapshot;
+ const question=snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ const request=async(input,decode)=>{assert.equal(JSON.parse(input.text).modelAnswer,'An unknown variable');return {status:'ready',value:decode({score:.75,feedback:'Nearly correct.',missing:['unknown']})};};
+ const response=await requestTextGrade(request,question,'A variable');
+ const command={kind:'grade-ai',sessionId,questionId:question.id,value:'A variable',grade:response.value};
+ assert.ok(applyStoredStudyCommand(snapshot,{...command,questionId:'wrong'}).error);
+ assert.ok(applyStoredStudyCommand(snapshot,{...command,grade:{score:2,feedback:'bad',missing:[]}}).error);
+ const result=applyStoredStudyCommand(snapshot,command);
+ assert.ok(result.snapshot,result.error);
+ assert.equal(result.snapshot.flashcardLearning.reviewHistory[0].score,.75);
+ assert.equal(result.snapshot.flashcardLearning.savedSessions[0].currentResult.feedback,'Nearly correct.');
+ assert.deepEqual(result.snapshot.flashcardLearning.savedSessions[0].retryQueueIds,[question.id]);
+ assert.ok(applyStoredStudyCommand(result.snapshot,command).error);
+});
