@@ -63,7 +63,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
     .map(id => byId.get(id)).filter(card => card !== undefined);
   const cards = scope.sectionId === null ? order : order.filter(card => card.sectionId === scope.sectionId
     && (scope.subId === null || card.subId === scope.subId));
-  const testable = cards.filter(canTestCard);
+  const testable = cards.filter(card=>canTestCard(card,!!readRecording));
   const storable = startSavedTest ? cards.filter(canStoreStudyCard).slice(0, 80) : [];
 
   return (
@@ -77,7 +77,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
           <h4>Card-type test · {scope.label}</h4>
           <p>Practice results stay in this tab.</p>
           {testable.length < cards.length && <p>Use the original player to test the remaining cards in this selection.</p>}
-          <FlashcardTest cards={testable} />
+          <FlashcardTest cards={testable} readRecording={readRecording} />
         </>
       ) : (
         <>
