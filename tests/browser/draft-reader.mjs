@@ -541,6 +541,96 @@ async function checkDirtyRecovery(browser) {
   }
 }
 
+async function checkAccountDraftRecovery(browser) {
+  const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+  try{
+    const revision='2025-01-03T00:00:00.123400Z';
+    const next='2025-01-03T00:00:00.123401Z';
+    const current={settings:{},subjects:[{id:'maths',name:'Maths'}],flashcardDecks:[],keep:{unknown:true}};
+    const original={_backupId:'recover-a',_backupUserId:'fixture-account',_backupSavedAt:1,subjectId:'maths',mode:'manual',topic:'Recovered draft',cards:[{id:'old',front:'Original prompt',back:'Original answer',custom:true}]};
+    const third='2025-01-03T00:00:00.123402Z';
+    let saved=null,writes=0;
+    await page.route('https://drafts.example.test/fixture-state**',route=>{
+      if(route.request().method()==='GET')return route.fulfill({json:{user_id:'fixture-account',updated_at:revision,state:current}});
+      const {name,input}=route.request().postDataJSON();
+      assert.equal(name,'save_study_state');
+      assert.equal(input.p_user_id,'fixture-account');
+      assert.equal(input.p_expected_updated_at,writes===0?revision:next);
+      writes++;saved=input.p_state;
+      return route.fulfill({json:{data:writes===1?next:third,error:null}});
+    });
+    await page.evaluate(async(original)=>{
+      localStorage.setItem('fc-draft-backup:recover-a',JSON.stringify(original));
+      localStorage.setItem('fc-draft-backup:recover-b',JSON.stringify({...original,_backupId:'recover-b',_backupUserId:'different-account',topic:'Foreign draft'}));
+      localStorage.setItem('fc-draft-backup:recover-graph',JSON.stringify({...original,_backupId:'recover-graph',topic:'Recovered diagram',cards:[{id:'old-graph',type:'graph',front:'Supply curve',back:'Notes',board:{shapes:[{id:'old-line',t:'line',x1:10,y1:30,x2:100,y2:90,color:'#000000'}]}}]}));
+      const container=document.createElement('main');document.body.append(container);
+      await (await import('/fixture.js')).mountAccountDraftRecovery(container);
+    },original);
+    await page.getByText('Recover unsaved flashcard drafts',{exact:true}).click();
+    await page.getByLabel('Draft subject').selectOption('maths');
+    await page.getByRole('button',{name:'Find my drafts'}).click();
+    await page.getByRole('button',{name:'Restore Recovered draft'}).click();
+    assert.equal(await page.getByRole('button',{name:'Restore Foreign draft'}).count(),0);
+    await page.getByLabel('Card 1 front',{exact:true}).fill('Recovered edited prompt');
+    assert.equal(writes,0);
+    await page.getByRole('button',{name:'Save as private deck'}).click();
+    await page.getByText('Recovered text saved as a new private deck. The original backup is unchanged.',{exact:true}).waitFor();
+    assert.equal(writes,1);
+    assert.deepEqual(saved.keep,current.keep);
+    assert.equal(saved.flashcardDecks.length,1);
+    assert.equal(saved.flashcardDecks[0].isPrivate,true);
+    assert.equal(saved.flashcardDecks[0].cards[0].front,'Recovered edited prompt');
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('fc-draft-backup:recover-a'))),original);
+    await page.getByRole('button',{name:'Back to backups'}).click();
+    await page.getByRole('button',{name:'Restore Recovered diagram'}).click();
+    await page.getByRole('button',{name:'View diagram'}).click();
+    await page.locator('canvas').waitFor();
+    assert.equal(writes,1);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Copy supported saved cards'}).click();
+    await page.getByText('Recovered cards saved as a new private deck. The original backup is unchanged.',{exact:true}).waitFor();
+    assert.equal(writes,2);
+    assert.equal(saved.flashcardDecks.length,2);
+    assert.equal(saved.flashcardDecks[1].cards[0].data.board.shapes[0].t,'line');
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('fc-draft-backup:recover-graph')).cards[0].board.shapes[0].id),'old-line');
+    await page.evaluate(async()=> (await import('/fixture.js')).signOutFixture());
+    await page.getByRole('button',{name:'Copy supported saved cards'}).waitFor({state:'detached'});
+    await page.getByRole('button',{name:'Save as private deck'}).waitFor({state:'detached'});
+    assert.equal(await page.getByRole('button',{name:'Save as private deck'}).count(),0);
+  }finally{await page.close();}
+}
+
+async function checkAccountSetup(browser) {
+  const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+  try{
+    const revision='2025-01-03T00:00:00.123400Z';
+    const current={settings:{theme:'dark'},subjects:[],flashcardDecks:[],keep:{unknown:true}};
+    let saved=null,writes=0;
+    await page.route('https://drafts.example.test/fixture-state**',route=>{
+      if(route.request().method()==='GET')return route.fulfill({json:{user_id:'fixture-account',updated_at:revision,state:current}});
+      const {name,input}=route.request().postDataJSON();
+      assert.equal(name,'save_study_state');
+      assert.equal(input.p_user_id,'fixture-account');
+      assert.equal(input.p_expected_updated_at,revision);
+      writes++;saved=input.p_state;
+      return route.fulfill({json:{data:'2025-01-03T00:00:00.123401Z',error:null}});
+    });
+    await page.evaluate(async()=>{
+      const container=document.createElement('main');document.body.append(container);
+      await (await import('/fixture.js')).mountAccountSetup(container);
+    });
+    await page.getByLabel('Subject names').fill('Maths\nEnglish\nPhysics');
+    assert.equal(writes,0);
+    await page.getByRole('button',{name:'Save study subjects'}).click();
+    await page.locator('main[data-saved="yes"]').waitFor();
+    assert.equal(writes,1);
+    assert.deepEqual(saved.subjects.map(s=>s.name),['Maths','English','Physics']);
+    assert.equal(saved.settings.onboarded,true);
+    assert.equal(saved.settings.theme,'dark');
+    assert.deepEqual(saved.keep,current.keep);
+  }finally{await page.close();}
+}
+
 async function checkAccountHistory(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -1308,6 +1398,10 @@ try {
   console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
+  await checkAccountDraftRecovery(browser);
+  console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
+  await checkAccountSetup(browser);
+  console.log('Verified native subject onboarding and preservation of existing account settings in Chromium.');
   await checkAccountHistory(browser);
   console.log('Verified metadata-only account history listing, selected download and sign-out isolation in Chromium.');
   await checkMathsHelper(browser);

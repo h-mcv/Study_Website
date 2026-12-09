@@ -126,3 +126,15 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Account recovery integration
 
 - Empty workspace checkpoint `e4fb08f` passed [48254507651](https://github.com/h-mcv/Study_Website/actions/runs/48254507651). Connected current account export and previously tested selective history-deck recovery to the actual React account workspace. Recovery runs through the same revision-checked writer as planner and flashcard commands, publishes a confirmed new state, and retains existing private and public records. Only eligible independent term decks can be recovered; full structured/deleted deck reconciliation remains incomplete. No schema or live data changes. Verification pending.
+
+## Native account draft recovery
+
+- Account recovery checkpoint `b0020db` passed workflow 48255366804. Added actual account workspace draft scanning by subject, explicit owner/unowned review and manual text copy into independent private decks via the shared writer. Rechecks the original draft and account identity/revision at save time. New deck/card IDs prevent collision; original backups and unknown metadata remain untouched. Structured/photo draft inspection is still read-only, and origin isolation prevents a staging host from accessing live-origin backups. Added model verification; hosted and browser verification pending.
+
+## Structured draft copy
+
+- Fixed the failing browser locator by assigning explicit per-card accessible names. Native inspection can copy complete validated term/list/timeline/info and supported diagram cards as a private deck; external/unsupported images, HTML, music paths, review cards and source photos are not silently converted or copied. Original backups are retained. The source and account revision are rechecked through the same save path. Added model tests; complete regression pending.
+
+## Account initial setup and route integration
+
+- Recovery checkpoint `e3847e6` passed workflow 48274677726 and was fast-forwarded to main. Account route selects recovery instead of the planner; newly initialized empty study workspaces can add their first subject list atomically through the guarded writer and the existing subject schema. Existing subjects or completed onboarding are never replaced. This is a basic subject setup, not full legacy onboarding. No production auth or deployment cutover. Verification pending.
