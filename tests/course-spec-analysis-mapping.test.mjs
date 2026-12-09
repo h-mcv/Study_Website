@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {findCourseSpec,parserVersion} from '../preview/src/features/classes/course-catalogue.ts';
 import {gitBlobSha,splitSpecPages,decodeSpecOutcomes,analyseCourseSpec} from '../preview/src/features/classes/course-spec-analysis.ts';
 import {createCourseSpecImporter} from '../preview/src/features/classes/course-spec-importer.ts';
-import {prepareCourseMapping,decodeCourseMappings,applyCourseMappings} from '../preview/src/features/classes/course-mapping.ts';
+import {prepareCourseMapping,decodeCourseMappings,applyCourseMappings,requestCourseCoverage,applyCourseCoverage} from '../preview/src/features/classes/course-mapping.ts';
 import {courseCoverage} from '../preview/src/features/classes/course-progress.ts';
 import {buildCurriculumGuidance,currentGuidance} from '../preview/src/features/classes/course-guidance.ts';
 import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
@@ -87,4 +87,26 @@ test('Smart Test receives only matching objectives, rejects invented references 
  const changed=structuredClone(mapped);changed.flashcardLearning.curriculumCardMap['d:c'].objectiveIds=[];
  assert.equal(currentGuidance(changed,plan.sources,plan.curriculumGuidance),false);
  assert.ok(applyGeneratedQuestions(changed,plan,decoded).error);
+});
+
+test('multiple matching batches commit together and leave existing state unchanged on invalid response',async()=>{
+ const snapshot=fixture(),id=record.outcomes[0].subObjectives[0].id;
+ snapshot.flashcardDecks[0].cards=Array.from({length:13},(_,i)=>({id:'c'+i,front:'Calculate depreciation '+i,back:'Cost less residual value divided by useful life'}));
+ let calls=0;
+ const request=async(input,decode)=>{
+  calls++;
+  const cards=JSON.parse(input.text).cards;
+  const value=decode({mappings:cards.map(card=>({alias:card.alias,objectiveIds:[id],confidence:0.9}))});
+  assert.ok(value);return {status:'ready',value};
+ };
+ const checked=await requestCourseCoverage(snapshot,subjectId,spec,record,request,new AbortController().signal,()=>{});
+ assert.equal(checked.status,'ready');assert.equal(checked.total,13);assert.equal(calls,2);
+ assert.equal(Object.keys(snapshot.flashcardLearning.curriculumCardMap).length,1);
+ const saved=applyCourseCoverage(snapshot,spec,checked.batches);
+ assert.ok(saved.snapshot,saved.error);
+ assert.equal(courseCoverage(saved.snapshot,subjectId,spec,record).checked,13);
+ assert.equal(Object.keys(saved.snapshot.flashcardLearning.curriculumCardMap).length,14);
+ calls=0;
+ const failed=await requestCourseCoverage(snapshot,subjectId,spec,record,async(...args)=>calls===1?{status:'invalid-response'}:request(...args),new AbortController().signal,()=>{});
+ assert.equal(failed.status,'error');assert.equal(Object.keys(snapshot.flashcardLearning.curriculumCardMap).length,1);
 });
