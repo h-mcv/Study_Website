@@ -1,7 +1,7 @@
 import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
-import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner } from './auth-lifecycle';
+import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner, runExclusiveRecovery } from './auth-lifecycle';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { browserStudyConnectivity } from '../../data/study-connectivity.ts';
 import { createStudySession } from '../../data/study-session.ts';
@@ -408,6 +408,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
   const production=config.mode==='production';
   const recoveryKey=config.storageKey+':password-recovery';
   const sharedRecoveryKey=recoveryKey+':shared';
+  const recoveryMutex=sharedRecoveryKey+':operation';
   const lock=useMemo(()=>createRecoveryLock({
     getItem:key=>window.localStorage.getItem(key),
     setItem:(key,value)=>window.localStorage.setItem(key,value),
@@ -446,6 +447,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
     if(!client||!marker||clearing||lock.read()!==marker||!window.confirm('Sign out and abandon this password recovery attempt? You can request a new recovery link.'))return;
     setClearing(true);setOpenError('');
     try{
+      await runExclusiveRecovery(navigator.locks,recoveryMutex,async()=>{
       const cached=await client.auth.getSession();
       if(cached.error||lock.read()!==marker)throw Error('Recovery changed');
       if(cached.data.session){
@@ -456,6 +458,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       if(after.error||after.data.session||!lock.clear(marker))throw Error('Recovery changed');
       try{sessionStorage.removeItem(recoveryKey);}catch{/* Old marker is best effort. */}
       setMarker(lock.read());
+      });
     }catch{setOpenError('The recovery session could not be safely cleared. Request a new link or try signing out again.');}
     finally{setClearing(false);}
   }
@@ -481,6 +484,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       let recoveryId:string|undefined;
       let recoveryMarker:string|undefined;
       if(callback||legacy){
+        await runExclusiveRecovery(navigator.locks,recoveryMutex,async()=>{
         if(callback&&callback.status!=='code'||legacy&&(!production||legacy.status!=='tokens')||callback&&legacy)throw Error('Invalid callback');
         if(lock.read()!==null)throw Error('Another recovery is active');
         let verifiedLegacyId:string|undefined;
@@ -488,7 +492,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
           const verified=await client.auth.getUser(legacy.accessToken);
           if(verified.error||!verified.data.user?.id||!verified.data.user.email)throw Error('Legacy identity unavailable');
           if(!window.confirm('Continue with this older sign-in link for '+verified.data.user.email+'? Only continue if you requested this link.')){
-            setConnection(opened);return;
+            return;
           }
           verifiedLegacyId=verified.data.user.id;
         }
@@ -520,11 +524,13 @@ export default function StagingAccount({ config, initialView='planner', plannerV
           if(!lock.clear(pendingLock))throw Error('Recovery lock changed');
           setMarker(null);
         }
+        });
       }else{
         // Upgrade the earlier per-tab marker without opening an unlocked account.
         const oldMarker=sessionStorage.getItem(recoveryKey);
         let shared=lock.read();
         if(oldMarker&&shared===null){
+          await runExclusiveRecovery(navigator.locks,recoveryMutex,async()=>{
           const current=await client.auth.getSession();
           if(current.error)throw Error('Recovery identity unavailable');
           if(current.data.session?.user.id===oldMarker){
@@ -533,6 +539,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
             shared=lock.confirm(pendingLock,oldMarker);
             if(!shared)throw Error('Recovery lock unavailable');
           }else sessionStorage.removeItem(recoveryKey);
+          });
         }
         setMarker(lock.read());
         if(shared){
