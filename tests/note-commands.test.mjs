@@ -68,3 +68,15 @@ test('native maths and whiteboard pages retain the original coordinate system an
  assert.ok(applyNoteCommand({...made,subjectNotes:[...made.subjectNotes.slice(0,-1),{...board,ink:[{points:[[10,10],[20,20]]}]}]},command,906).error);
  assert.deepEqual(made.subjectNotes.at(-1).board.shapes,[]);
 });
+
+test('rich legacy tables, inline raster images and bounded formatting round-trip without rewriting',()=>{
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=';
+ const html='<div style="text-align: center;"><font face="Arial" size="4" color="#202235">Title</font></div><table><tbody><tr><td colspan="2">Cell</td></tr></tbody></table><p><img src="'+png+'" alt="Pasted image" style="max-width:100%;height:auto"></p><span style="background-color: rgb(255, 242, 168);">Highlight</span>';
+ const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml:base.subjectNotes[0].html,html};
+ const changed=applyNoteCommand(base,command,1000).snapshot;
+ assert.equal(changed.subjectNotes[0].html,html);
+ assert.deepEqual(changed.subjectNotes[0].board,base.subjectNotes[0].board);
+ for(const invalid of ['<img src="https://example.com/a.png">','<img src="data:image/svg+xml;base64,PHN2Zz4=">','<img src="'+png+'" onerror="alert(1)">','<img alt="missing src">','<img src="'+png+'" src="'+png+'">','<p style="background-image:url(https://example.com)">x</p>','<font face="unknown">x</font>','<td colspan="1000000">x</td>','<span style="color:rgb(999,0,0)">x</span>','<span style="color:#ffffff;position:fixed">x</span>']){
+  assert.ok(applyNoteCommand(base,{...command,html:invalid},1001).error,invalid);
+ }
+});
