@@ -97,3 +97,34 @@ export async function requestCourseMapping(snapshot:LegacyStudySnapshot,subjectI
  if(result.status!=='ready')return {status:'error',message:result.status==='rate-limited'?'AI rate limit reached. No mappings were saved.':'The AI did not return a valid mapping for every card. No mappings were saved.'} as const;
  return {status:'ready',plan,mappings:result.value} as const;
 }
+
+
+/** Stage a limited sequence of checked batches in memory, then let the account
+ * writer commit the entire set against the original revision. */
+export async function requestCourseCoverage(snapshot:LegacyStudySnapshot,subjectId:string,spec:CourseSpec,record:CachedCourseSpec,request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal,progress:(message:string)=>void,maxBatches=8){
+ if(!Number.isInteger(maxBatches)||maxBatches<1||maxBatches>8)return {status:'error',message:'Invalid coverage batch limit.'} as const;
+ let working=snapshot,total=0;
+ const batches:{plan:MappingPlan;mappings:Mapping[]}[]=[];
+ for(let i=0;i<maxBatches;i++){
+  if(signal.aborted)return {status:'error',message:'Coverage check cancelled. No mappings were saved.'} as const;
+  progress('Checking flashcard batch '+(i+1)+' of up to '+maxBatches+' ('+total+' cards prepared)…');
+  const result=await requestCourseMapping(working,subjectId,spec,record,request,signal);
+  if(result.status==='error')return result;
+  if(result.status==='empty')break;
+  const next=applyCourseMappings(working,spec,result.plan,result.mappings);
+  if('error' in next)return {status:'error',message:next.error} as const;
+  working=next.snapshot;batches.push({plan:result.plan,mappings:result.mappings});total+=result.mappings.length;
+ }
+ if(signal.aborted)return {status:'error',message:'Coverage check cancelled. No mappings were saved.'} as const;
+ return total?{status:'ready',batches,total} as const:{status:'empty'} as const;
+}
+export function applyCourseCoverage(snapshot:LegacyStudySnapshot,spec:CourseSpec,batches:readonly {plan:MappingPlan;mappings:Mapping[]}[]){
+ if(!batches.length||batches.length>8)return {error:'Invalid coverage batches.'};
+ let working=snapshot;
+ for(const batch of batches){
+  const next=applyCourseMappings(working,spec,batch.plan,batch.mappings);
+  if('error' in next)return next;
+  working=next.snapshot;
+ }
+ return {snapshot:working};
+}
