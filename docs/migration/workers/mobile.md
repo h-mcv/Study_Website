@@ -1,7 +1,7 @@
 # Mobile migration worker report — 2026-12-09
 Branch: `migration/parallel-mobile` (worker only). Common base: `b8b1e2b93f3b7f9e356c2eabcafda7564cb56318`.
-Implementation head at report preparation: `a64820ba3ed13d1b16b7f44aa5385b3642e4ec98`.
-Last fully green implementation checkpoint observed: `cbbccff2146e337e4ba1aba6a797e513c4c4c099` ([Regression checks 48410552460](https://github.com/h-mcv/Study_Website/actions/runs/48410552460)).
+Implementation head at report preparation: `5a58d4ec88e9983f6f8dc7a3dfcf0d8c4c157a04`.
+Last fully green implementation checkpoint observed: `a64820ba3ed13d1b16b7f44aa5385b3642e4ec98` ([Regression checks 48410960492](https://github.com/h-mcv/Study_Website/actions/runs/48410960492)).
 No merge, production deployment, production configuration/DB changes, production worker activation, legacy HTML edits or cross-worker edits. All repository changes were committed via the connected GitHub tools. The integration branch has continued independently; lead must compare against the common base.
 
 ## Recovered baseline
@@ -73,3 +73,27 @@ The first batch and report checkpoint subsequently completed successfully, inclu
 4. The standalone `tests/browser/mobile-upgrade.mjs` now tests same-origin installed identity and explicit rollback, but remains unexecuted because the lead-owned workflow does not invoke it. Run it after Chromium install, fix any actual browser issues, then add coverage for real mobile editor drafts and account reconnect. No claim of installed iOS/Android or live auth verification.
 
 No cross-worker edits, merge, production activation, deployment or data writes. Current implementation remains subject to lead integration and real device verification.
+
+
+## Mobile editing and study navigation continuation
+Previous library implementation and report checkpoint completed successfully ([48410960492](https://github.com/h-mcv/Study_Website/actions/runs/48410960492), [48411336023](https://github.com/h-mcv/Study_Website/actions/runs/48411336023)).
+
+- `968b53d33afa8885484400c20f7dba73214647e7`: added `draft-leave-guard.ts` and `use-mobile-draft-guard.ts`. In-memory, content-free guard tracks edit generation and exact save attempt. Unconfirmed saves and writes superseded by later edits cannot clear dirty state; a pending write blocks intentional departure/discard. The hook installs a best-effort beforeunload warning only while dirty or saving. No new storage, implicit writes or promise of iOS background autosave. Tests cover failed/stale/forged receipts, edit-during-save, explicit discard, owner separation and subscription cleanup.
+- `2313398f9dd5d660eea9055be2e011e7bd998e1f`, refined by `5a58d4ec88e9983f6f8dc7a3dfcf0d8c4c157a04`: added `MobileFlashcardWorkspace.tsx` with Study/Edit decks/Recover drafts controls using shared NativeButton, existing shared feature slots and scoped CSS. Visited panels remain mounted while hidden; switching tools does not discard an active study session or editor form. Pause native media on tool change, prevent switching while a save is pending, retain normal card swipe in the study panel, prevent swipes from originating in editor/recovery controls. Optional editor/recovery slots support read-only and offline capability differences. The owner-keyed parent must still manage session changes and availability.
+- `tests/browser/fixtures/mobile-workspace.tsx` and `tests/browser/mobile-workspace.mjs`: isolated Chromium fixture for study swipe, child-local input retention across tools, pending save gating, beforeunload warning, receipt and owner remount. The fixture has child-local state (not state in its parent that could mask unmounting). The shared CI does not invoke this script yet; it is written, not browser-verified.
+
+### Verification
+| Commit | Regression checks | Observed result |
+|---|---|---|
+| `968b53d33afa8885484400c20f7dba73214647e7` | [48412994179](https://github.com/h-mcv/Study_Website/actions/runs/48412994179) | Node/legacy job, TypeScript, lint and catalogue passed; remaining React browser/build checks in progress |
+| `2313398f9dd5d660eea9055be2e011e7bd998e1f` | [48413105380](https://github.com/h-mcv/Study_Website/actions/runs/48413105380) | Node/legacy job, TypeScript, lint and catalogue passed; remaining React browser/build checks in progress |
+| `5a58d4ec88e9983f6f8dc7a3dfcf0d8c4c157a04` | [48413247918](https://github.com/h-mcv/Study_Website/actions/runs/48413247918) | Node/legacy job, TypeScript (including fixture), lint and catalogue passed; remaining React browser/build checks in progress |
+
+### Shared integration request — mobile account editing
+In the accounts worker's latest owner-keyed workspace, keep the same verified cloud snapshot/revision, offline edits port, upload/download callbacks, saved review actions and recovery provider. Use the existing components as slots in `MobileFlashcardWorkspace` for mobile only. Expose `AccountFlashcardEditor` on mobile; do not rebuild it. Keep existing web markup unchanged.
+
+1. Mount `useMobileDraftGuard()` inside the verified owner-keyed editor/workspace boundary (not across identities). Extend the lead-owned shared `AccountFlashcardEditor` with optional lifecycle callbacks/port (or pass the guard): invoke `markEdited()` for text, format, placement, drawing, audio selection and other unsaved changes; invoke `beginSave()` synchronously at submit before asynchronous upload/write, refuse duplicate attempts, then `finishSave(token,true)` only if existing save callback returns a confirmed verified CAS/offline receipt; otherwise false, including failures/exceptions. Do not clear dirty state on an upload alone or if newer changes were made. Call `discard()` only after a confirmed actual discard, and never close the form on failure. Ensure shared editor checks a matching generation before closing an asynchronously saved form; guard state alone cannot prevent an editor from discarding newer field changes.
+2. Pass `draftStatus={status}` to `MobileFlashcardWorkspace`, with `study`, `editor` and optional `recovery` nodes built from the existing props. Include the same guard's `canLeave` in deliberate sign-out, account open, saved review view and other transitions that unmount this owner workspace. For forced identity invalidation, immediately hide prior owner content; never keep old account data visible or write under a new identity. A view switch inside the mobile workspace keeps mounted fields; explicit outside navigation may prompt; pending save must not be discarded. Existing shared autosave/recovery storage remains authoritative, and the guard is not a durable draft store. The shared editor still needs the durable unsaved-form autosave contract and actual write receipts; mobile cannot independently implement that without duplicating persistence.
+3. Add standalone `node tests/browser/mobile-workspace.mjs` to lead browser harness after Chromium installation and run together with `node tests/browser/mobile-upgrade.mjs`; fix any fixture/browser failures. Add a real shared-editor integration fixture that exercises structured fields/drawing/audio, offline save/reconnect, stale revision, sign-out and identity reset. Existing shared regression does not exercise the unconnected slots.
+
+All new paths are mobile-owned or mobile-specific tests. No production deployment, data writes, merge or cross-worker edits. Remaining work requires lead/accounts integration and real-browser/installed-device exercises; no complete mobile parity claim.
