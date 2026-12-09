@@ -1,5 +1,7 @@
 import type { SavedStudyDay } from './saved-study-plans.ts';
 
+import type { PlanningMode } from './study-plan-generation.ts';
+
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const eventKinds = {
   class: 'Class', activity: 'Activity', sleep: 'Sleep', meal: 'Meal', travel: 'Travel',
@@ -23,6 +25,7 @@ export type PlannerReminder = {id:string;eventId:string;date:string;text:string;
 export type PlannerData = {
   reminders?: PlannerReminder[];
   studyDays?: SavedStudyDay[]|null;
+  planningMode?: PlanningMode|null;
   events: PlannerEvent[]; tasks: PlannerTask[]; holidays: Holiday[]; exams: ExamPeriod[];
   subjects: { id: string; name: string }[]; term: { start: string; end: string } | null;
 };
