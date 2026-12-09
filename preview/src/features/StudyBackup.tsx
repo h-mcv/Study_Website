@@ -1,6 +1,7 @@
 import { NativeButton, NativeInput } from '../ui/native-controls';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
+import { RevisionPlan } from './revision/RevisionPlan';
 import { ExamEvidence } from './revision/ExamEvidence';
 import { AssessmentsView } from './assessments/AssessmentsView';
 import { CaoView } from './cao/CaoView';
@@ -66,7 +67,7 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView, viewR
         <p>Copy this timetable, tasks, subjects and exams into an empty local planner to edit them.</p>
         <NativeButton type="button" disabled={copying} onClick={() => void copyPlanner()}>Copy to local planner</NativeButton>
         {copyMessage && <p role="status">{copyMessage}</p>}
-        <PlannerWorkspace repository={planner} /><details><summary>Mistake notebook</summary><ExamEvidence snapshot={snapshot} mode="mistakes"/></details>
+        <PlannerWorkspace repository={planner} /><details><summary>Daily revision plan</summary><RevisionPlan snapshot={snapshot}/></details><details><summary>Mistake notebook</summary><ExamEvidence snapshot={snapshot} mode="mistakes"/></details>
       </div>}
     </>
   );

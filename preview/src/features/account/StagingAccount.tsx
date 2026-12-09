@@ -21,6 +21,8 @@ import { applyWordbankCommand } from '../classes/wordbank-commands.ts';
 import { applyTopicCommand } from '../classes/class-topic-commands.ts';
 import { CaoView } from '../cao/CaoView';
 import { applyCourseCommand } from '../cao/cao-records.ts';
+import { RevisionPlan } from '../revision/RevisionPlan';
+import { applyRevisionPlan } from '../revision/revision-plan';
 import { ExamEvidence } from '../revision/ExamEvidence';
 import { applyEvidenceCommand } from '../revision/exam-evidence';
 import { ClassesView } from '../classes/ClassesView';
@@ -280,7 +282,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>setView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <><PlannerWorkspace repository={planner} {...(plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/><details open={new URLSearchParams(location.search).get('section')==='mistakes'||undefined}><summary>Mistake notebook</summary><fieldset disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ExamEvidence key={cloud.ownerId} snapshot={cloud.snapshot} mode="mistakes" save={command=>saveStudy(cloud.revision,current=>applyEvidenceCommand(current,command))}/></fieldset></details></>}
+          {view === 'planner' && cloud && <><PlannerWorkspace repository={planner} {...(plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/><details open={new URLSearchParams(location.search).get('section')==='today'||undefined}><summary>Daily revision plan</summary><fieldset disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><RevisionPlan key={cloud.ownerId} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyRevisionPlan(current,command))}/></fieldset></details><details open={new URLSearchParams(location.search).get('section')==='mistakes'||undefined}><summary>Mistake notebook</summary><fieldset disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ExamEvidence key={cloud.ownerId} snapshot={cloud.snapshot} mode="mistakes" save={command=>saveStudy(cloud.revision,current=>applyEvidenceCommand(current,command))}/></fieldset></details></>}
           {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>

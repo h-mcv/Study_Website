@@ -202,3 +202,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 - Native syllabus diagnostic tracker, exam readiness and mistake notebook (retry, reveal, mark reviewed/reopen). Original evidence weights, `examPrep` records, subject taxonomy and year separation retained. Account edits use the revision-checked writer. Backups are read-only. Remaining parity includes live specification analysis, automated evidence capture across tools and mistake-to-flashcard conversion. Verification pending.
 
 - Mistake corrections can also be saved to the original private `Exam mistake review` deck. The command preserves existing card IDs and metadata, updates sync timestamps, refuses ambiguous or tombstoned decks, and does not publish to the community. Model tests cover repeated saves.
+
+## Daily revision plan
+
+- Ported the separate `examPrep.plans` revision-planning workflow using the original `makeStudyPlan` ranking, original topic mastery, stored exam dates, conservative verified due-question counts, coursework stages, and mistake records. Completed blocks survive rebuilding and previous unfinished work can explicitly carry forward. Old plan records and unrelated snapshot fields are retained. The plan opens the relevant React workspace; exact automatic deck opening and automatic midnight rollover remain outstanding. Model verification pending.
