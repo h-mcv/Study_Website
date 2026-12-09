@@ -1,7 +1,8 @@
 import { asLegacyStudySnapshot, type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { type createStudySession } from './study-session.ts';
 import { readLegacyRecoveryStorage, readLegacyStudyStorage } from './legacy-storage.ts';
-import { type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
+import { readReviewableLegacyCopy, type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
+import { sameStudyData } from './study-recovery.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 import { writeStudySnapshot, type StudyStateWriteClient } from './study-state-write.ts';
 
@@ -11,16 +12,84 @@ export type AccountWrite =
   | { status: 'conflict' | 'unconfirmed' | 'superseded' | 'unavailable' | 'reload' }
   | { status: 'rejected'; message: string };
 
+export type LocalCopyReview = Readonly<{
+  kind: 'guest' | 'account'; deckCount: number | null; subjectCount: number | null;
+  destination: 'empty' | 'existing'; differentDomains: readonly string[];
+}>;
+type Retention = { status: 'retained' } | { status: 'unavailable' | 'superseded' | 'reload' };
 type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refreshAccount' | 'acceptConfirmedWrite'>;
 
 /** Coordinate planner and flashcard commands over one verified account revision. */
 export function createAccountStudyWriter(
   client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>,
-  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'>
+  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'> & Partial<Pick<ReturnType<typeof createLegacyCacheBaseline>,'approveRetainedCopy'>>
 ) {
   const submitted = new WeakSet();
   let dispatching = false;
+  const reviews = new WeakMap<LocalCopyReview, { account: ReturnType<Session['getSnapshot']>; fingerprint: string }>();
+  function reviewedCopy(review:LocalCopyReview) {
+    const record=reviews.get(review), account=session.getSnapshot();
+    if(!record||record.account!==account||account.status!=='account')return null;
+    const copy=readReviewableLegacyCopy(storage,account.accountId);
+    if(!copy||copy.fingerprint!==record.fingerprint||session.getSnapshot()!==account)return null;
+    return {account,copy};
+  }
   return {
+    reviewLocalCopy(): LocalCopyReview | null {
+      const account=session.getSnapshot();
+      if(account.status!=='account'||(account.cloud.status!=='absent'&&
+        (account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)))return null;
+      const copy=readReviewableLegacyCopy(storage,account.accountId);
+      if(!copy||session.getSnapshot()!==account)return null;
+      const cloud=account.cloud.status==='ready'?account.cloud.snapshot:null;
+      const differentDomains=cloud?[...new Set([...Object.keys(copy.snapshot),...Object.keys(cloud)])].sort()
+        .filter(key=>!Object.hasOwn(copy.snapshot,key)||!Object.hasOwn(cloud,key)||!sameStudyData(copy.snapshot[key],cloud[key])):Object.keys(copy.snapshot).sort();
+      const review=Object.freeze({kind:copy.kind,destination:cloud?'existing' as const:'empty' as const,
+        deckCount:Array.isArray(copy.snapshot.flashcardDecks)?copy.snapshot.flashcardDecks.length:null,
+        subjectCount:Array.isArray(copy.snapshot.subjects)?copy.snapshot.subjects.length:null,
+        differentDomains:Object.freeze(differentDomains)});
+      reviews.set(review,{account,fingerprint:copy.fingerprint});
+      return review;
+    },
+    exportLocalCopy(review:LocalCopyReview):string|null {
+      const current=reviewedCopy(review);
+      return current?JSON.stringify(current.copy.snapshot,null,2):null;
+    },
+    async retainLocalCopy(review:LocalCopyReview):Promise<Retention> {
+      const current=reviewedCopy(review);
+      if(!current)return {status:'superseded'};
+      const {account,copy}=current;
+      if(account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId||!baseline?.approveRetainedCopy)return {status:'unavailable'};
+      if(dispatching||submitted.has(account.cloud))return {status:'reload'};
+      dispatching=true;
+      try {
+        const approved=await baseline.approveRetainedCopy(account.cloud,copy.fingerprint,()=>session.getSnapshot()===account);
+        if(!approved)return {status:'superseded'};
+        reviews.delete(review);
+        return {status:'retained'};
+      } finally {dispatching=false;}
+    },
+    async importLocalCopy(review:LocalCopyReview):Promise<AccountWrite> {
+      const current=reviewedCopy(review);
+      if(!current)return {status:'superseded'};
+      const {account,copy}=current;
+      if(account.cloud.status!=='absent'||!baseline?.approveRetainedCopy)return {status:'unavailable'};
+      if(dispatching||submitted.has(account.cloud))return {status:'reload'};
+      const data=structuredClone(copy.snapshot);
+      const isCurrent=()=>session.getSnapshot()===account&&readReviewableLegacyCopy(storage,account.accountId)?.fingerprint===copy.fingerprint;
+      if(!isCurrent())return {status:'superseded'};
+      submitted.add(account.cloud);dispatching=true;
+      try {
+        const result=await writeStudySnapshot(client,account.accountId,data,null,()=>session.getSnapshot()===account);
+        if(result.status!=='saved')return result;
+        if(!session.acceptConfirmedWrite(account,data,result.revision))return {status:'superseded'};
+        const next=session.getSnapshot();
+        if(next.status==='account'&&next.accountId===account.accountId&&next.cloud.status==='ready'&&next.cloud.revision===result.revision)
+          await baseline.approveRetainedCopy(next.cloud,copy.fingerprint,()=>session.getSnapshot()===next);
+        reviews.delete(review);
+        return {...result,snapshot:data};
+      } finally {dispatching=false;}
+    },
     refresh: () => !dispatching && session.refreshAccount(),
     async initialize(): Promise<AccountWrite> {
       const account = session.getSnapshot();
