@@ -300,6 +300,14 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 setSelection({ owner: activeOwner, id: sessionId });
                 setView('review');
               }
+            }, startMixedSavedTest: async (refs,subjectId) => {
+              const sessionId=crypto.randomUUID();
+              if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
+                kind:'start-mixed',sessionId,refs,...(subjectId?{subjectId}:{})
+              }))){
+                setSelection({owner:activeOwner,id:sessionId});
+                setView('review');
+              }
             } } : {})} />
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
