@@ -191,3 +191,11 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 
 - Native card-type tests now accept a student's own drawing and written explanation before displaying the saved model diagram alongside their answer. Reused the native board editor, with image upload disabled for student answers. Music set-work questions accept analysis and self-grading; extract questions require an existing owner-scoped recording reader and audio path. These local rounds are self-assessed, not AI-graded, and do not yet replace the full legacy Smart Test engine or persist review schedules.
 - Added a browser fixture for drawing recall and model comparison (`047c678`). Full regression for the latest changes is pending. No production deployment, real account data changes or schema changes.
+
+
+## Mixed-deck saved recall
+
+- Added all-subject and subject-ID-scoped rounds. Round-robin selection rotates subjects and decks, respecting ordered decks and shuffling others. Local practice uses deck/card composite identities and displays source labels; saved rounds retain actual original source references.
+- The existing guarded study mutation now creates multi-deck sessions atomically, placing each generated recall question in its own deck bank. Existing matching questions and their schedules are reused only when globally unique and writable. Rejects duplicate refs, invalid cards, wrong subject, damaged banks and excessive sessions. Existing per-question grading and retry rounds continue to write to the original source question and review history.
+- Bounded to 80 compatible cards per round. Does not implement endless AI generation, due-prioritized selection or all diagram/music formats in the persistent player. Local drawing/music recall remains separate. Unit tests cover interleaving, source-scoped review writes and rejection; browser tests cover subject-scoped local recall. Initial new test fixture lacked required settings; corrected at `1fc5c22`. Full verification of mixed-deck work is pending.
+- The earlier drawing/music and direct public URL checkpoints passed full regressions (48347975446 and 48348452886). No production data or deployment changes.
