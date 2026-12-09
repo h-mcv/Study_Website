@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readDiagramTask,scoreDiagramLabels,validStudentBoard} from '../preview/src/features/flashcards/stored-diagram-task.ts';
+import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
+import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
+const id='11111111-1111-4111-8111-111111111111';
+const board={shapes:[{id:'x',t:'line',x1:80,y1:520,x2:900,y2:520,color:'#2356a8',sw:4},{id:'y',t:'line',x1:80,y1:520,x2:80,y2:70,color:'#2356a8',sw:4},{id:'curve',t:'line',x1:80,y1:520,x2:800,y2:100,color:'#2356a8',sw:4},{id:'l1',t:'text',x:850,y:560,text:'Quantity',color:'#2356a8',fs:20},{id:'l2',t:'text',x:10,y:30,text:'Price',color:'#2356a8',fs:20}]};
+function fixture(type='diagram_label',taskData={labelTargets:[{shapeId:'l1',label:'Quantity'},{shapeId:'l2',label:'Price'}]}){
+ const q={id:'q',type,question:'Complete the graph',answer:'Label the axes correctly.',taskData,sourceRefs:[{deckId:'d',cardId:'c'}]};
+ const snapshot={settings:{},subjects:[{id:'e',name:'Economics'}],flashcardDecks:[{id:'d',topic:'Graphs',subjectId:'e',cards:[{id:'c',type:'graph',front:'Draw the graph',back:'Label the axes',data:{board,notes:'Label both axes'}}],aiQuiz:{questions:[q]}}]};
+ return {snapshot,q};
+}
+test('legacy diagram label questions mask only exact verified source shapes',()=>{
+ const {snapshot,q}=fixture();
+ const task=readDiagramTask(snapshot,q);
+ assert.equal(task.kind,'labels');
+ assert.equal(task.preview.shapes[3].text,'[1]');
+ assert.equal(task.preview.shapes[4].text,'[2]');
+ assert.equal(board.shapes[3].text,'Quantity');
+ assert.equal(scoreDiagramLabels(task,['Quantity','Price']).score,1);
+ assert.equal(scoreDiagramLabels(task,['Price','Quantity']).score,0);
+ assert.equal(readDiagramTask(snapshot,{...q,taskData:{labelTargets:[{shapeId:'l1',label:'Wrong'},{shapeId:'l2',label:'Price'}]}}),null);
+ const start=applyStoredStudyCommand(snapshot,{kind:'start-bank',sessionId:id,deckIds:['d'],mode:'mixed'});
+ assert.ok(start.snapshot,start.error);
+ const saved=applyStoredStudyCommand(start.snapshot,{kind:'checkpoint',sessionId:id,questionId:'q',answer:{kind:'labels',values:['Quantity','']}});
+ assert.ok(saved.snapshot,saved.error);
+ assert.deepEqual(readLegacyReviewSessions(saved.snapshot).entries[0].raw.diagramLabelAnswers,['Quantity','']);
+ const graded=applyStoredStudyCommand(saved.snapshot,{kind:'grade',sessionId:id,questionId:'q',answer:{kind:'labels',values:['Quantity','Price']}});
+ assert.ok(graded.snapshot,graded.error);
+ assert.equal(readLegacyReviewSessions(graded.snapshot).entries[0].raw.currentResult.score,1);
+});
+test('completion removes only selected geometry and saves student drawing without changing the model',()=>{
+ const {snapshot,q}=fixture('diagram_complete',{removeShapeIds:['curve'],requireDescription:true});
+ const task=readDiagramTask(snapshot,q);
+ assert.equal(task.kind,'complete');
+ assert.ok(!task.preview.shapes.some(shape=>shape.id==='curve'));
+ const student={...task.preview,shapes:[...task.preview.shapes,{id:'student',t:'line',x1:80,y1:520,x2:800,y2:100,color:'#2356a8',sw:4}]};
+ assert.ok(validStudentBoard(task,student));
+ assert.equal(validStudentBoard(task,{shapes:student.shapes.slice(1)}),false);
+ const started=applyStoredStudyCommand(snapshot,{kind:'start-bank',sessionId:id,deckIds:['d'],mode:'mixed'});
+ assert.ok(started.snapshot,started.error);
+ const saved=applyStoredStudyCommand(started.snapshot,{kind:'checkpoint',sessionId:id,questionId:'q',answer:{kind:'diagram',board:student,description:'Rises from left to right.'}});
+ assert.ok(saved.snapshot,saved.error);
+ assert.equal(readLegacyReviewSessions(saved.snapshot).entries[0].raw.diagramAnswerBoardQuestionId,'q');
+ assert.ok(applyStoredStudyCommand(saved.snapshot,{kind:'grade',sessionId:id,questionId:'q',answer:{kind:'diagram',board:student,description:'',selfScore:1}}).error);
+ const graded=applyStoredStudyCommand(saved.snapshot,{kind:'grade',sessionId:id,questionId:'q',answer:{kind:'diagram',board:student,description:'Rises from left to right.',selfScore:1}});
+ assert.ok(graded.snapshot,graded.error);
+ assert.equal(readLegacyReviewSessions(graded.snapshot).entries[0].raw.currentResult.score,1);
+ assert.deepEqual(graded.snapshot.flashcardDecks[0].cards[0].data.board,board);
+});
