@@ -46,7 +46,7 @@ function due(ct:Row,date:string,boost:number){
  let hash=0;for(const c of str(ct.id))hash=(hash*31+c.charCodeAt(0))>>>0;
  return dayGap(last,date)>=Math.max(1,Math.round(base*(1+((hash%21)-10)/100)));
 }
-export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string):{snapshot:LegacyStudySnapshot}|{error:string}{
+export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string,regenerate=false):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(!readDate(date)||!readDate(today)||date<today||dayGap(today,date)>365)return {error:'Choose a current or future date within one year.'};
  const mode=readPlanningMode(snapshot.settings);
  if(!mode||mode==='none')return {error:'Automatic planning is disabled or unreadable.'};
@@ -58,6 +58,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  if(!decoded?.readable||!isRecord(raw)||!Array.isArray(raw.blocks))return {error:'This saved plan needs recovery.'};
  const data=readPlannerData(snapshot),segments=calendarSegments(data,date).filter(s=>s.sourceDate===date&&s.event.type==='study');
  const blocks:(Record<string,unknown>&{items:Record<string,unknown>[]})[]=raw.blocks.filter(isRecord).map(b=>({...b,items:rows(b.items).map(i=>({...i}))}));
+ if(regenerate)for(const block of blocks)block.items=block.items.filter(i=>i.logged===true);
  const active:typeof blocks=[],ids=new Set<string>();
  for(const segment of segments){
   const slot=segment.event.slots.find(s=>s.index===segment.slotIndex);
@@ -65,7 +66,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
   const identity=JSON.stringify([segment.eventId,slot.id]);
   if(ids.has(identity))return {error:'Duplicate study slots need review.'};ids.add(identity);
   const old=blocks.find(b=>b.blockEventId===segment.eventId&&b.blockSlotId===slot.id);
-  if(old){if(old.start!==segment.start||old.end!==segment.end)return {error:'A saved study block has changed times. Review it before generating.'};active.push(old);}
+  if(old){if(old.start!==segment.start||old.end!==segment.end){if(!regenerate||old.items.length)return {error:'A saved study block has changed times. Review its logged history before generating.'};old.start=segment.start;old.end=segment.end;}active.push(old);}
   else{const block={blockEventId:segment.eventId,blockSlotId:slot.id,start:segment.start,end:segment.end,items:[]};blocks.push(block);active.push(block);}
  }
  if(!active.length)return {error:'No eligible study blocks are scheduled.'};
@@ -109,7 +110,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
   for(const subject of subjects){
    if(subject.examSubject===false||mode==='topics'&&withTopics.has(subject.id))continue;
    const last=readDate(subject.lastReview),age=last?Math.max(0,dayGap(last,date)):7,exam=examUrgency(snapshot,subject.id,date);
-   add({subjectId:subject.id,label:mode==='subject'?'Study '+subject.name:subject.name+' — general revision',minutes:45,kind:'balance',score:Math.max(0,bounded(subject.target,0,10080)-(weekly.get(subject.id)??0))/30+age*0.5+exam.score*1.5+(weakResult(snapshot,subject.id,date)?2:0),examName:exam.name});
+   add({subjectId:subject.id,label:mode==='subject'?'Study '+subject.name:subject.name+' — No topics created for this subject. Please create one.',minutes:45,kind:'balance',score:Math.max(0,bounded(subject.target,0,10080)-(weekly.get(subject.id)??0))/30+age*0.5+exam.score*1.5+(weakResult(snapshot,subject.id,date)?2:0),examName:exam.name});
   }
  }
  const remaining=candidates.filter(c=>!used.has(key(c))).sort((a,b)=>b.score-a.score);
@@ -139,8 +140,8 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
    }
    continue;
   }
-  const maxItems=Math.max(2,Math.ceil(duration/(long?35:30)));
-  while(available>=15&&remaining.length&&block.items.length<maxItems){
+  const maxItems=Math.max(2,Math.ceil(duration/(long?35:30)));let guard=0;
+  while(available>=15&&remaining.length&&block.items.length<maxItems&&guard++<20){
    const unused=remaining.map((c,index)=>({c,index})).filter(({c})=>!seen.has(c.subjectId)).sort((a,b)=>(counts.get(a.c.subjectId)??0)-(counts.get(b.c.subjectId)??0)||b.c.score-a.c.score);
    const index=unused[0]?.index??0,c=remaining.splice(index,1)[0]!;
    const minutes=Math.min(available,long?Math.max(c.minutes,Math.round(available/Math.max(1,maxItems-block.items.length))):c.minutes);

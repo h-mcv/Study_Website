@@ -18,9 +18,15 @@ function Editor({slot,data,save,close}:{slot:TemplateSlot;data:PlannerData;save:
  </div>;
 }
 export function CustomStudyTemplate({data,save}:{data:PlannerData;save:SavePlanner}){
- const [editing,setEditing]=useState('');
+ const [editing,setEditing]=useState(''),[bulkBusy,setBulkBusy]=useState(false);
+ async function bulk(action:'fill-empty'|'clear'){
+  if(bulkBusy||editing)return;
+  if(action==='clear'&&!window.confirm('Clear allocations in all recurring study blocks? Existing study plans and logged work stay unchanged.'))return;
+  setBulkBusy(true);try{await save({kind:'update-custom-template',action});}finally{setBulkBusy(false);}
+ }
  const slots=data.customTemplate;
  return <details className="sl-card sl-disclosure"><summary>Edit my weekly study timetable</summary><div className="sl-stack"><p className="sl-help">Allocate subjects within each recurring study block. Changes affect later generation, not already saved plans or logs.</p>
- {slots===null?<p role="status">The stored timetable needs recovery.</p>:!slots?.length?<p>No compatible recurring study blocks. Add study sessions to your weekly timetable first.</p>:slots.map(slot=><section className="sl-card sl-stack" key={slot.key}><h4>{weekdays[slot.day]} · {timeLabel(slot.start)}–{timeLabel(slot.end)}</h4><p>{slot.title}</p>{slot.entries===null?<p role="status">This saved allocation needs recovery.</p>:editing===slot.key?<Editor key={slot.key} slot={slot} data={data} save={save} close={()=>setEditing('')}/>:<><p>{slot.entries.map(e=>(data.subjects.find(s=>s.id===e.subjectId)?.name??'Previous subject')+' · '+e.minutes+' min').join(' / ')||'No allocation saved'}</p><Button variant="outline" onClick={()=>setEditing(slot.key)}>Edit weekly block</Button></>}</section>)}
+ {slots?.length&&slots.every(slot=>slot.entries!==null)?<div className="sl-row"><Button variant="outline" disabled={bulkBusy||!!editing||!slots.some(slot=>slot.entries?.length===0)} onClick={()=>void bulk('fill-empty')}>Fill empty sessions evenly</Button><Button variant="outline" disabled={bulkBusy||!!editing||!slots.some(slot=>!!slot.entries?.length)} onClick={()=>void bulk('clear')}>Clear recurring allocations</Button></div>:null}
+ {slots===null?<p role="status">The stored timetable needs recovery.</p>:!slots?.length?<p>No compatible recurring study blocks. Add study sessions to your weekly timetable first.</p>:slots.map(slot=><section className="sl-card sl-stack" key={slot.key}><h4>{weekdays[slot.day]} · {timeLabel(slot.start)}–{timeLabel(slot.end)}</h4><p>{slot.title}</p>{slot.entries===null?<p role="status">This saved allocation needs recovery.</p>:editing===slot.key?<Editor key={slot.key} slot={slot} data={data} save={save} close={()=>setEditing('')}/>:<><p>{slot.entries.map(e=>(data.subjects.find(s=>s.id===e.subjectId)?.name??'Previous subject')+' · '+e.minutes+' min').join(' / ')||'No allocation saved'}</p><Button variant="outline" disabled={bulkBusy||!!editing} onClick={()=>setEditing(slot.key)}>Edit weekly block</Button></>}</section>)}
  </div></details>;
 }
