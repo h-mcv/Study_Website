@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createHash} from 'node:crypto';
+import {findCourseSpec,parserVersion} from '../preview/src/features/classes/course-catalogue.ts';
+import {gitBlobSha,splitSpecPages,decodeSpecOutcomes,analyseCourseSpec} from '../preview/src/features/classes/course-spec-analysis.ts';
+import {createCourseSpecImporter} from '../preview/src/features/classes/course-spec-importer.ts';
+import {prepareCourseMapping,decodeCourseMappings,applyCourseMappings} from '../preview/src/features/classes/course-mapping.ts';
+import {courseCoverage} from '../preview/src/features/classes/course-progress.ts';
+const spec=findCourseSpec('Accounting'),subjectId='accounting',owner='user-one';
+const official='Students should calculate depreciation using the straight-line method.';
+const page={page:2,text:official};
+const extract={outcomes:[{section:'Fixed assets',strand:'',officialText:official,page:2,kind:'learning_outcome',flashcardSuitability:'flashcard',subObjectives:[{text:'Calculate straight-line depreciation',dimension:'application',flashcardSuitability:'flashcard'}]}]};
+const record={pageCount:3,analysedPages:2,outcomes:decodeSpecOutcomes(extract,spec,[page])};
+const row={user_id:owner,spec_id:spec.id,source_sha:spec.sha,source_path:spec.file,parser_version:parserVersion,page_count:3,analysed_pages:2,outcomes:record.outcomes};
+test('source fingerprints, exact statements, bounded page chunks and deterministic legacy-compatible IDs',async()=>{
+ const bytes=new TextEncoder().encode('%PDF-1.7 fake fixture');
+ assert.equal(await gitBlobSha(bytes),createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'));
+ assert.deepEqual(splitSpecPages([{page:1,text:''},page]),[[page]]);
+ assert.throws(()=>splitSpecPages([{page:1,text:'a'.repeat(10001)}]));
+ assert.equal(decodeSpecOutcomes({...extract,outcomes:[{...extract.outcomes[0],officialText:'Students should invent a method.'}]},spec,[page]),undefined);
+ assert.equal(decodeSpecOutcomes({...extract,outcomes:[{...extract.outcomes[0],page:3}]},spec,[page]),undefined);
+ assert.deepEqual(decodeSpecOutcomes(extract,spec,[page]),record.outcomes);
+ assert.equal(decodeSpecOutcomes({outcomes:[]},spec,[page]).length,0);
+});
+test('analysis scans selectable source pages, destroys document and does not save partial results',async()=>{
+ let destroyed=0,cleaned=0;
+ const open=async()=>({numPages:3,async getPage(n){return {async getTextContent(){return {items:n===2?[{str:official}]:n===1?[{str:'Introduction'}]:[]};},cleanup(){cleaned++;}};},async destroy(){destroyed++;}});
+ const request=async(input,decode)=>{const value=decode(extract);assert.ok(value);return {status:'ready',value};};
+ const result=await analyseCourseSpec(spec,request,new AbortController().signal,()=>{},open);
+ assert.deepEqual(result,record);assert.equal(destroyed,1);assert.equal(cleaned,3);
+ await assert.rejects(analyseCourseSpec(spec,async()=>({status:'invalid-response'}),new AbortController().signal,()=>{},open),/No partial cache/);
+});
+test('import saves only for the verified original owner and returns validated cache receipt',async()=>{
+ let state={status:'account',accountId:owner},writes=0,reads=0;
+ const listeners=new Set(),session={getSnapshot:()=>state,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);}};
+ const client={auth:{async getSession(){return {data:{session:{user:{id:owner},access_token:'fixture-token'}},error:null};}},functions:{async invoke(name,options){writes++;assert.equal(name,'course-spec-cache');assert.equal(options.headers.Authorization,'Bearer fixture-token');assert.equal(options.body.record.sourceSha,spec.sha);return {data:{record:row},error:null};}}};
+ const reader=async()=>{reads++;return {status:'missing'};};
+ const importer=createCourseSpecImporter(client,session,reader,async()=>{},async()=>record);
+ assert.equal((await importer(spec,new AbortController().signal,()=>{})).status,'ready');assert.equal(writes,1);assert.equal(reads,2);
+ const switched=createCourseSpecImporter(client,session,reader,async()=>{},async()=>{state={status:'account',accountId:'other'};for(const listener of listeners)listener();return record;});
+ assert.equal((await switched(spec,new AbortController().signal,()=>{})).status,'error');assert.equal(writes,1);
+});
+function fixture(){return {settings:{},subjects:[{id:subjectId,name:'Accounting'}],flashcardDecks:[{id:'d',subjectId,topic:'Fixed assets',cards:[{id:'c',front:'Calculate depreciation',back:'Cost less residual value divided by useful life'}]}],flashcardLearning:{reviewHistory:[{id:'old'}],curriculumCardMap:{'other:card':{unrelated:true}}}};}
+test('coverage mapping rejects invented IDs, stale source cards and incomplete batches',()=>{
+ const snapshot=fixture(),plan=prepareCourseMapping(snapshot,subjectId,spec,record);
+ assert.ok(plan);assert.equal(plan.sources.length,1);
+ const id=record.outcomes[0].subObjectives[0].id;
+ assert.equal(decodeCourseMappings({mappings:[{alias:'c1',objectiveIds:['invented'],confidence:1}]},plan),undefined);
+ assert.equal(decodeCourseMappings({mappings:[]},plan),undefined);
+ const mappings=decodeCourseMappings({mappings:[{alias:'c1',objectiveIds:[id],confidence:0.9}]},plan);
+ assert.ok(mappings);
+ const saved=applyCourseMappings(snapshot,spec,plan,mappings);
+ assert.ok(saved.snapshot,saved.error);
+ assert.deepEqual(saved.snapshot.flashcardLearning.reviewHistory,[{id:'old'}]);
+ assert.deepEqual(saved.snapshot.flashcardLearning.curriculumCardMap['other:card'],{unrelated:true});
+ assert.equal(courseCoverage(saved.snapshot,subjectId,spec,record).covered,1);
+ assert.equal(prepareCourseMapping(saved.snapshot,subjectId,spec,record),null);
+ const changed=fixture();changed.flashcardDecks[0].cards[0].back='Edited';
+ assert.ok(applyCourseMappings(changed,spec,plan,mappings).error);
+});
