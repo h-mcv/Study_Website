@@ -65,6 +65,21 @@ jobs:
             dist-staging/jc/
           if-no-files-found: error
           retention-days: 7
+      - name: Package noindex React release candidates
+        env:
+          VITE_STUDY_STAGING_PUBLIC_KEY: ''
+        run: |
+          for variant in lc jc; do
+            SITE_VARIANT="$variant" npm run build:release-candidate || exit 1
+          done
+      - name: Attach noindex release candidates
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-react-release-candidates
+          path: dist-release-candidate/
+          if-no-files-found: error
+          retention-days: 7
       - name: Package development preview builds
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
         env:
