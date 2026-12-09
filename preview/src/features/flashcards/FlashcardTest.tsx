@@ -11,7 +11,7 @@ import { MusicRecording,type ReadRecording } from './MusicRecording.tsx';
 
 const passing = 0.9;
 
-function CardQuestion({ card, onNext, last, readRecording }: { card: StudyCard; onNext: (score: number) => void; last: boolean; readRecording?:ReadRecording|undefined }) {
+function CardQuestion({ card, onNext, last, readRecording }: { card: StudyCard&{sourceLabel?:string}; onNext: (score: number) => void; last: boolean; readRecording?:ReadRecording|undefined }) {
   const answer = card.answer;
   const events = answer.kind === 'timeline' ? answer.events.map(event => event.label) : [];
   const [order, setOrder] = useState(() => startTimeline(events));
@@ -23,6 +23,7 @@ function CardQuestion({ card, onNext, last, readRecording }: { card: StudyCard; 
 
   return (
     <div className="card-test">
+      {card.sourceLabel&&<p>{card.sourceLabel}</p>}
       <h4>{card.front}</h4>
       {!revealed ? (
         <form onSubmit={event => {
@@ -100,7 +101,7 @@ export function canTestCard(card: StudyCard, recordingAvailable=false) {
     && (answer.kind !== 'list' || answer.items.length <= 50);
 }
 
-export function FlashcardTest({ cards, readRecording }: { cards: StudyCard[]; readRecording?:ReadRecording|undefined }) {
+export function FlashcardTest({ cards, readRecording }: { cards: (StudyCard&{sourceLabel?:string})[]; readRecording?:ReadRecording|undefined }) {
   const [queue, setQueue] = useState(cards);
   const [scores, setScores] = useState<number[]>([]);
   const card = queue[scores.length];
