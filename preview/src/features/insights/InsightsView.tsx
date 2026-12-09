@@ -1,16 +1,27 @@
 import { useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
-import { SelectField } from '../../ui/controls';
+import { SelectField,Segmented } from '../../ui/controls';
 import { LineChart } from '../../../design-system/react-ui/charts';
 import { ScatterChart } from '../../../design-system/react-ui/scatter';
 import { readLegacyInsights } from './legacy-insights';
 import { variant } from '../../site';
 
-export function InsightsView({snapshot}:{snapshot:LegacyStudySnapshot}){
+import { findCourseSpec } from '../classes/course-catalogue';
+import { readClassRecords } from '../classes/class-records';
+import { CourseSpecView,type CheckCoverage } from '../classes/CourseSpecView';
+import { type CourseSpecReader } from '../classes/course-spec-reader';
+import { type CourseSpecImporter } from '../classes/course-spec-importer';
+
+export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,checkCoverage}:{snapshot:LegacyStudySnapshot;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage}){
+ const [tab,setTab]=useState('results'),[curriculumSubject,setCurriculumSubject]=useState('');
+ const specs=useMemo(()=>readClassRecords(snapshot).flatMap(subject=>{const spec=findCourseSpec(subject.name);return spec?[{subject,spec}]:[];}),[snapshot]);
+ const current=specs.find(item=>item.subject.id===curriculumSubject)??specs[0];
  const result=useMemo(()=>{try{return readLegacyInsights(snapshot);}catch{return null;}},[snapshot]);
  const [selected,setSelected]=useState('');
  const [source,setSource]=useState('');
- if(!result)return <p role="status">Saved results could not be read safely.</p>;
+ const tabs=variant==='lc'?<Segmented label="Insights workspace" options={[{id:'results',label:'Results'},{id:'curriculum',label:'Course spec'}]} value={tab} onChange={setTab}/>:null;
+ if(variant==='lc'&&tab==='curriculum')return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights"><h3>Course specification insights</h3>{tabs}{current?<><SelectField label="Curriculum subject" options={specs.map(({subject})=>({id:subject.id,label:subject.name}))} value={current.subject.id} onChange={setCurriculumSubject}/><CourseSpecView key={current.subject.id} spec={current.spec} subjectId={current.subject.id} snapshot={snapshot} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/></>:<p>No archived specification matches your active subjects.</p>}</section>;
+ if(!result)return <section>{tabs}<p role="status">Saved results could not be read safely.</p></section>;
  const subjects=[...new Map(result.observations.map(row=>[row.subjectId,row.subject]))];
  const subject=subjects.some(([id])=>id===selected)?selected:'';
  const filtered=result.observations.filter(row=>(!subject||row.subjectId===subject)&&(!source||row.source===source));
@@ -18,7 +29,7 @@ export function InsightsView({snapshot}:{snapshot:LegacyStudySnapshot}){
  const trend=[...new Map(recent.map(row=>[row.subjectId,row.subject]))].map(([id,label])=>({id,label,markers:true,points:recent.flatMap((row,i)=>row.subjectId===id?[{x:i+1,y:row.percent}]:[])}));
  const pairs=filtered.filter(row=>row.source==='exam'&&row.loggedMinutes!==null).slice(-1000);
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights">
-  <h3>Insights from your saved results</h3>
+  <h3>Insights from your saved results</h3>{tabs}
   <p>Read-only projection of the opened study snapshot. Results are not predictions; grade-band midpoints are labelled as estimates.</p>
   {variant==='lc'&&<div className="sl-card sl-stack">
    <h4>CAO trajectory over time</h4>
