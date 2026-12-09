@@ -1,7 +1,7 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useMemo,useRef,useState } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { startTimeline } from './backup-decks.ts';
+import { startTimeline,readStudyDecks } from './backup-decks.ts';
 import { readLegacyReviewResponse } from './legacy-review-response.ts';
 import { readLegacyReviewSessions, type ReadySavedReview } from './legacy-review-sessions.ts';
 import { studyQuestion, type StudyAnswer } from './stored-study-question.ts';
@@ -19,13 +19,17 @@ import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type G
 import { readDiagramTask } from './stored-diagram-task.ts';
 import { DiagramReview } from './DiagramReview';
 
+import { MusicRecording,type ReadRecording } from './MusicRecording.tsx';
+import { reviewRecording } from './music-review-source.ts';
+
 type SaveRefill=(plan:GenerationPlan,questions:GeneratedQuestion[],signal:AbortSignal)=>Promise<boolean>;
 type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
-function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill }) {
+function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, readRecording }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;readRecording?:ReadRecording|undefined }) {
   const model = studyQuestion(entry.current);
   const diagram=useMemo(()=>readDiagramTask(snapshot,entry.current),[snapshot,entry.current]);
+  const recording=useMemo(()=>{const library=readStudyDecks(snapshot);return library.status==='ready'?reviewRecording(entry.current,library.decks):{kind:'unavailable' as const};},[snapshot,entry.current]);
   const items = model?.kind === 'timeline' ? model.items : [];
   const [answer, setAnswer] = useState(entry.pendingAnswer);
   const [revealed, setRevealed] = useState(false);
@@ -74,6 +78,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: 
     }catch{if(!control.signal.aborted)setMarkMessage('AI marking failed. Your answer has not been graded.');}
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
+  if(recording.kind==='unavailable'||recording.kind==='ready'&&!readRecording)return <section><NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton><h3>{entry.label}</h3><p role="status">The original source or music extract is unavailable. The saved question has not been overwritten.</p></section>;
   if(diagram)return <DiagramReview task={diagram} entry={entry} request={request} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
   return (
     <section>
@@ -81,6 +86,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: 
       <h3>{entry.label}</h3>
       <p>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review': 'Question '+(entry.index+1)+' of '+entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
       <h4>{entry.current.question}</h4>
+      {recording.kind==='ready'&&<div className="sl-card"><p>Listen to the saved extract before answering.</p><MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/></div>}
       {!model ? <p>Use the original player for this question format.</p> : result ? (
         <div className="flashcard-face">
           <h4>Saved result{typeof result.score === 'number' && ' · ' + Math.round(result.score * 100) + '%'}</h4>
@@ -134,9 +140,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: 
   );
 }
 
-export function AccountStudySessions({ snapshot, revision, selected, select, save, request }: {
+export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -147,7 +153,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
   const completed = sessions.filter(row => isRecord(row) && row.status === 'completed').slice(-10).reverse();
   if (current) return (
     <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
-      entry={current} snapshot={snapshot} request={request} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
+      entry={current} snapshot={snapshot} request={request} readRecording={readRecording} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
       saveRefill={(plan,questions,signal)=>save(revision,state=>{
         if(signal.aborted)return {error:'Generation cancelled.'};
         const updated=applyGeneratedQuestions(state,plan,questions);
