@@ -1,7 +1,7 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { sameStudyData } from '../../data/study-recovery.ts';
-import { readStudyDecks, type StudyCard } from './backup-decks.ts';
+import { readStudyDecks, type StudyCard, type MixedRecallRef } from './backup-decks.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
 import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
@@ -12,6 +12,7 @@ import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuest
 type Cursor = { sessionId: string; questionId: string };
 export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
+  | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
   | (Cursor & { kind: 'advance' });
 
@@ -62,49 +63,72 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const { learning, saved, history, sessions } = existing;
   const now = Date.now();
 
-  if (command.kind === 'start') {
-    if (!/^[a-f0-9-]{36}$/.test(command.sessionId) || !Array.isArray(command.cardIds)
-      || !command.cardIds.length || command.cardIds.length > maxQuestions
-      || new Set(command.cardIds).size !== command.cardIds.length || saved.length >= 20
-      || [learning.activeSession, ...saved, ...sessions].some(row => isRecord(row) && row.id === command.sessionId)) {
-      return { error: 'This session could not be started. Use up to 80 cards and fewer than 20 saved sessions.' };
+  if (command.kind === 'start'||command.kind==='start-mixed') {
+    const refs=command.kind==='start'&&Array.isArray(command.cardIds)?command.cardIds.map(cardId=>({deckId:command.deckId,cardId})):command.kind==='start-mixed'?command.refs:[];
+    const subjectId=command.kind==='start-mixed'?command.subjectId:undefined;
+    if (!/^[a-f0-9-]{36}$/.test(command.sessionId) || !Array.isArray(refs)
+      || !refs.length || refs.length > maxQuestions
+      || refs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string'||!ref.deckId||!ref.cardId)
+      || new Set(refs.map(ref=>JSON.stringify([ref.deckId,ref.cardId]))).size!==refs.length||saved.length>=20
+      || [learning.activeSession,...saved,...sessions].some(row=>isRecord(row)&&row.id===command.sessionId)) {
+      return {error:'This session could not be started. Use up to 80 cards and fewer than 20 saved sessions.'};
     }
-    const library = readStudyDecks(snapshot);
-    const deck = library.status === 'ready' && library.decks.find(row => row.id === command.deckId);
-    const raw = decks.find((row: unknown) => isRecord(row) && row.id === command.deckId);
-    if (!deck || !isRecord(raw) || (Object.hasOwn(raw, 'aiQuiz')
-      && (!isRecord(raw.aiQuiz) || !Array.isArray(raw.aiQuiz.questions)))) return { error: 'This deck needs recovery before testing.' };
-    const quiz = isRecord(raw.aiQuiz) ? raw.aiQuiz : {};
-    const bank: unknown[] = Array.isArray(quiz.questions) ? quiz.questions : [];
-    const cards = new Map(deck.cards.filter(canStoreStudyCard).map(card => [card.id, card]));
-    const additions: StoredQuestion[] = [];
-    const ids: string[] = [];
-    for (const id of command.cardIds) {
-      const card = cards.get(id);
-      if (!card) return { error: 'A card in this selection is unavailable for saved practice.' };
-      const question = recallQuestion(card, deck.id);
-      const prior = bank.find((row: unknown) => isRecord(row) && row.stagedCardRecall === true && typeof row.id === 'string'
-        && row.question === question.question && row.type === question.type && row.answer === question.answer
-        && sameStudyData(row.taskData, question.taskData) && sameStudyData(row.sourceRefs, question.sourceRefs));
-      if (isRecord(prior) && typeof prior.id === 'string') ids.push(prior.id);
-      else {
-        additions.push(question);
+    const library=readStudyDecks(snapshot);
+    if(library.status!=='ready')return {error:'This deck needs recovery before testing.'};
+    const byId=new Map(library.decks.map(deck=>[deck.id,deck]));
+    const owners=new Set(refs.map(ref=>ref.deckId));
+    const selected=library.decks.filter(deck=>owners.has(deck.id));
+    if(selected.length!==owners.size||subjectId!==undefined&&(!subjectId||selected.some(deck=>deck.subjectId!==subjectId)))
+      return {error:'A deck in this selection is unavailable for saved practice.'};
+    const globalCounts=new Map<string,number>();
+    for(const raw of decks)if(isRecord(raw)&&isRecord(raw.aiQuiz)&&Array.isArray(raw.aiQuiz.questions)){
+      for(const row of raw.aiQuiz.questions)if(isRecord(row)&&typeof row.id==='string')globalCounts.set(row.id,(globalCounts.get(row.id)??0)+1);
+    }
+    const banks=new Map<string,{raw:Readonly<Record<string,unknown>>;quiz:Readonly<Record<string,unknown>>;bank:unknown[];additions:StoredQuestion[]}>();
+    for(const deck of selected){
+      const raw=decks.find((row:unknown)=>isRecord(row)&&row.id===deck.id);
+      if(!isRecord(raw)||(Object.hasOwn(raw,'aiQuiz')&&(!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions))))return {error:'This deck needs recovery before testing.'};
+      const quiz=isRecord(raw.aiQuiz)?raw.aiQuiz:{};
+      banks.set(deck.id,{raw,quiz,bank:Array.isArray(quiz.questions)?quiz.questions:[],additions:[]});
+    }
+    const ids:string[]=[];
+    for(const ref of refs){
+      const deck=byId.get(ref.deckId),entry=banks.get(ref.deckId),card=deck?.cards.find(card=>card.id===ref.cardId);
+      if(!deck||!entry||!card||!canStoreStudyCard(card))return {error:'A card in this selection is unavailable for saved practice.'};
+      const question=recallQuestion(card,deck.id);
+      const prior=entry.bank.filter((row:unknown)=>isRecord(row)&&row.stagedCardRecall===true&&typeof row.id==='string'
+        &&row.question===question.question&&row.type===question.type&&row.answer===question.answer
+        &&sameStudyData(row.taskData,question.taskData)&&sameStudyData(row.sourceRefs,question.sourceRefs));
+      if(prior.length>1)return {error:'This deck needs recovery before testing.'};
+      const existingQuestion=prior[0];
+      if(isRecord(existingQuestion)&&typeof existingQuestion.id==='string'){
+        if(globalCounts.get(existingQuestion.id)!==1||!isWritableQuestion(existingQuestion))return {error:'This deck needs recovery before testing.'};
+        ids.push(existingQuestion.id);
+      }else{
+        if(globalCounts.has(question.id))return {error:'Could not create a unique question.'};
+        globalCounts.set(question.id,1);
+        entry.additions.push(question);
         ids.push(question.id);
       }
     }
-    const session = {
-      id: command.sessionId, reviewSessionId: command.sessionId, scopeDeckIds: [deck.id], scopeKind: 'deck',
-      scopeLabel: deck.topic, typeMode: 'mixed', status: 'paused', stage: 'first-pass', round: 1,
-      startedAt: now, updatedAt: now, lastActivityAt: now, totalAnswered: 0,
-      queueIds: ids, retryQueueIds: [], index: 0, pendingAnswer: '', currentResult: null
+    if(new Set(ids).size!==ids.length)return {error:'This deck needs recovery before testing.'};
+    const session={
+      id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[...owners],
+      scopeKind:command.kind==='start'?'deck':subjectId!==undefined?'subject':'all',
+      scopeLabel:command.kind==='start'?selected[0]!.topic:subjectId!==undefined?(selected[0]!.subject||'Subject practice'):'All-subject practice',
+      typeMode:'mixed',status:'paused',stage:'first-pass',round:1,
+      startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
+      queueIds:ids,retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
-    return { snapshot: {
+    return {snapshot:{
       ...snapshot,
-      flashcardDecks: additions.length ? decks.map((row: unknown) => row === raw
-        ? { ...raw, _syncUpdatedAt: deckSyncStamp(raw, now), aiQuiz: { ...quiz, questions: [...bank, ...additions] } } : row) : decks,
-      flashcardLearning: { ...learning, savedSessions: [...saved, session], reviewHistory: history,
-        sessions: [...sessions.slice(-99), session] }
-    } };
+      flashcardDecks:decks.map((row:unknown)=>{
+        if(!isRecord(row)||typeof row.id!=='string')return row;
+        const entry=banks.get(row.id);
+        return entry&&entry.raw===row&&entry.additions.length?{...row,_syncUpdatedAt:deckSyncStamp(row,now),aiQuiz:{...entry.quiz,questions:[...entry.bank,...entry.additions]}}:row;
+      }),
+      flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}
+    }};
   }
 
   const read = readLegacyReviewSessions(snapshot);
