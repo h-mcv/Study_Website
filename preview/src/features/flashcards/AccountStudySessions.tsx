@@ -23,10 +23,12 @@ import { MusicRecording,type ReadRecording } from './MusicRecording.tsx';
 import { reviewRecording } from './music-review-source.ts';
 
 type SaveRefill=(plan:GenerationPlan,questions:GeneratedQuestion[],signal:AbortSignal)=>Promise<boolean>;
+import { type CourseSpecReader } from '../classes/course-spec-reader.ts';
+
 type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
-function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, readRecording }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;readRecording?:ReadRecording|undefined }) {
+function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, readRecording, courseReader }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined }) {
   const model = studyQuestion(entry.current);
   const diagram=useMemo(()=>readDiagramTask(snapshot,entry.current),[snapshot,entry.current]);
   const recording=useMemo(()=>{const library=readStudyDecks(snapshot);return library.status==='ready'?reviewRecording(entry.current,library.decks):{kind:'unavailable' as const};},[snapshot,entry.current]);
@@ -58,7 +60,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
     if(!request){setMarkMessage('AI generation is unavailable. You can finish this review without losing saved answers.');return;}
     const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
     try{
-      const batch=await requestAdaptiveBatch(snapshot,scope.deckIds,scope.mode,request,control.signal);
+      const batch=await requestAdaptiveBatch(snapshot,scope.deckIds,scope.mode,request,control.signal,courseReader);
       if(control.signal.aborted)return;
       if(batch.status==='error'){setMarkMessage(batch.message);return;}
       if(!await saveRefill(batch.plan,batch.questions,control.signal))setMarkMessage('No new questions were confirmed saved. Review the account status, or finish the review.');
@@ -140,9 +142,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   );
 }
 
-export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording }: {
+export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -153,7 +155,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
   const completed = sessions.filter(row => isRecord(row) && row.status === 'completed').slice(-10).reverse();
   if (current) return (
     <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
-      entry={current} snapshot={snapshot} request={request} readRecording={readRecording} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
+      entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
       saveRefill={(plan,questions,signal)=>save(revision,state=>{
         if(signal.aborted)return {error:'Generation cancelled.'};
         const updated=applyGeneratedQuestions(state,plan,questions);
