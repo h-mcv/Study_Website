@@ -10,6 +10,7 @@ import { readCustomStudyTemplate } from './custom-study-template.ts';
 import {readSchoolPeriods} from './school-periods.ts';
 import {readSchoolPresets} from './school-presets.ts';
 import {schoolSyncPreview} from './school-schedule-sync.ts';
+import {validTimetableStyle,validTimetableColor,defaultTimetableAccent} from './timetable-layout.ts';
 
 type Row = Readonly<Record<string, unknown>> & { id: string };
 
@@ -46,7 +47,7 @@ function plannerEvents(value: unknown): PlannerEvent[] {
     });
     if (!slots.length) return [];
     return [{
-      id: event.id, title, type, location: string(event.teacher), notes: string(event.details), date,
+      id: event.id, title, type, ...(validTimetableColor(event.color)?{color:event.color}:{}), location: string(event.teacher), notes: string(event.details), date,
       kind: supervised ? 'Supervised study' : Object.hasOwn(eventKinds, type) ? eventKinds[type as keyof typeof eventKinds] : 'Event',
       subjectId: string(event.subjectId), examPeriodId: string(event.examPeriodId), inSchool: event.inSchool === true,
       supervised, ...(string(event.replacesEventId)&&readDate(event.replacesDate)?{replacementOf:{eventId:string(event.replacesEventId),date:readDate(event.replacesDate)!}}:{}), managedSchedule: event.periodBased===true||!!event.presetKey||!!event.examPeriodId, skipDates: dates(event.skipDates), slots
@@ -100,6 +101,8 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
   const events=plannerEvents(snapshot.events);
   return {
     customTemplate:readCustomStudyTemplate(snapshot.settings,{events}),
+    timetableStyle:validTimetableStyle(snapshot.settings.timetableStyle)?snapshot.settings.timetableStyle:'boxes',
+    timetableAccent:validTimetableColor(snapshot.settings.timetableAccentColor)?snapshot.settings.timetableAccentColor:defaultTimetableAccent,
     ...(typeof snapshot.longestStudyStreak==='number'&&Number.isSafeInteger(snapshot.longestStudyStreak)&&snapshot.longestStudyStreak>=0?{bestStudyStreak:snapshot.longestStudyStreak}:{}),
     schoolPeriods:readSchoolPeriods(snapshot),
     schoolPresets:readSchoolPresets(snapshot),

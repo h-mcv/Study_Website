@@ -7,6 +7,8 @@ import { addDays, dayLabel, eventKinds, readDate, timeLabel, weekday, weekdays, 
 import { type SavePlanner } from './PlannerWorkspace.tsx';
 import type {EventSlotDraft} from './planner-commands.ts';
 import {SchoolPeriods} from './SchoolPeriods';
+import {TimetableVisual} from './TimetableVisual';
+import {timetableDetailId} from './timetable-layout';
 
 type EventEditor = { segment?: Segment; date: string; weekly: boolean; timeOnly?:boolean };
 
@@ -132,6 +134,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
       {managed&&save&&<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget);if(await save({kind:'save-managed-event-details',eventId:managed.eventId,location:valueOf(fields,'room'),notes:valueOf(fields,'notes')}))setManaged(null);}}><h4>Edit school event details · {managed.title}</h4><p>All scheduled times and school assignments stay unchanged.</p><label>Room or teacher<NativeInput name="room" defaultValue={managed.event.location} maxLength={160}/></label><label>Notes<NativeTextArea name="notes" defaultValue={managed.event.notes} maxLength={3000} rows={2}/></label><div className="study-actions"><NativeButton type="submit">Save event details</NativeButton><NativeButton type="button" onClick={()=>setManaged(null)}>Cancel</NativeButton></div></form>}
       {moving&&save&&<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget),original=moving.event.slots.find(s=>s.index===moving.slotIndex);if(original?.id&&await save({kind:'move-study-occurrence',eventId:moving.eventId,slotId:original.id,sourceDate:moving.sourceDate,date:valueOf(fields,'move-date'),start:valueOf(fields,'move-start'),end:valueOf(fields,'move-end')}))setMoving(null);}}><h4>Move this study occurrence</h4><p>{moving.title} · Only {dayLabel(moving.sourceDate)} changes.</p><label>New date<NativeInput type="date" name="move-date" min={today} defaultValue={moving.sourceDate} required/></label><label>New start<NativeInput name="move-start" type="time" defaultValue={timeLabel(moving.event.slots.find(s=>s.index===moving.slotIndex)?.start??moving.start)} required/></label><label>New end<NativeInput name="move-end" type="time" defaultValue={timeLabel((moving.event.slots.find(s=>s.index===moving.slotIndex)?.end??moving.end)%1440)} required/></label><div className="study-actions"><NativeButton type="submit">Move occurrence</NativeButton><NativeButton type="button" onClick={()=>setMoving(null)}>Cancel move</NativeButton></div></form>}
       {editor && save && <EventForm editor={editor} data={data} save={save} close={() => setEditor(null)} />}
+      {data.timetableStyle!=='agenda'&&days.some(d=>d.slots.length>0)&&<TimetableVisual days={days} style={data.timetableStyle??'boxes'} accent={data.timetableAccent??'#E93D82'} onSelect={(day,slot)=>{const node=document.getElementById(timetableDetailId(day,slot));node?.scrollIntoView({block:'nearest'});node?.focus();}}/>}
       <div className="timetable-days">
         {days.map(current => {
           const dayDate = current.date;
@@ -144,7 +147,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
               <h4>{current.label}</h4>
               {holiday && <p>{holiday.name} · {holiday.kind === 'holiday' ? 'Holiday' : 'Day off'}</p>}
               {current.slots.length ? <ul className="planner-list">{current.slots.map(slot => (
-                <li key={JSON.stringify([slot.eventId, slot.slotIndex, slot.sourceDate, slot.start])}>
+                <li key={JSON.stringify([slot.eventId, slot.slotIndex, slot.sourceDate, slot.start])} id={timetableDetailId(current,slot)} tabIndex={-1}>
                   <span>{timeLabel(slot.start)}–{timeLabel(slot.end)}{slot.skipped ? ' · Skipped' : ''}</span>
                   <strong>{slot.title}</strong>
                   <span>{slot.kind}{slot.location && ' · ' + slot.location}</span>

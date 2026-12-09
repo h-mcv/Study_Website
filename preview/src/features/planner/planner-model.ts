@@ -7,6 +7,7 @@ import type { SelfStudyPreview } from './self-study-automation.ts';
 import type {SchoolPeriodView} from './school-periods.ts';
 import type {SchoolPresetView} from './school-presets.ts';
 import type {SchoolSyncView} from './school-schedule-sync.ts';
+import type {TimetableStyle} from './timetable-layout.ts';
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const eventKinds = {
@@ -18,7 +19,7 @@ export type Slot = { id: string | null; index: number; start: number; end: numbe
 export type PlannerEvent = {
   id: string; title: string; type: string; kind: string; location: string; notes: string;
   subjectId: string; date: string | null; examPeriodId: string; inSchool: boolean; supervised: boolean;
-  skipDates: string[]; slots: Slot[]; managedSchedule?:boolean; replacementOf?:{eventId:string;date:string};
+  skipDates: string[]; slots: Slot[]; color?:string; managedSchedule?:boolean; replacementOf?:{eventId:string;date:string};
 };
 export type PlannerTask = {
   id: string; title: string; subjectId: string; subject: string; due: string | null; minutes: number | null;
@@ -30,6 +31,8 @@ export type ExamPeriod = { id: string; name: string; start: string | null; end: 
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
   reminders?: PlannerReminder[];
+  timetableStyle?:TimetableStyle;
+  timetableAccent?:string;
   bestStudyStreak?:number;
   schoolPeriods?: SchoolPeriodView|null;
   schoolPresets?: SchoolPresetView[];

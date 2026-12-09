@@ -14,6 +14,7 @@ import {saveStudySession,type StudySessionLogCommand} from './study-session-log.
 import {applySchoolPeriod,type SchoolPeriodCommand} from './school-periods.ts';
 import {applySchoolPreset,type SchoolPresetCommand} from './school-presets.ts';
 import {applySchoolSync} from './school-schedule-sync.ts';
+import {validTimetableStyle,validTimetableColor,type TimetableStyle} from './timetable-layout.ts';
 
 export type EventDraft = {
   id?: string;
@@ -24,6 +25,7 @@ export type EventDraft = {
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
 export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand
+  | {kind:'save-timetable-appearance';style:TimetableStyle;accent:string}
   | {kind:'sync-school-schedule';fingerprint:string}
   | {kind:'save-managed-event-details';eventId:string;location:string;notes:string}
   | {kind:'move-study-occurrence';eventId:string;slotId:string;sourceDate:string;date:string;start:string;end:string}
@@ -175,6 +177,10 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
+    case 'save-timetable-appearance': {
+      if(!validTimetableStyle(command.style)||!validTimetableColor(command.accent))return {error:'Choose a valid timetable style and accent colour.'};
+      return {snapshot:{...snapshot,settings:{...snapshot.settings,timetableStyle:command.style,timetableAccentColor:command.accent}}};
+    }
     case 'move-study-occurrence': {
       if(!Array.isArray(snapshot.events)||snapshot.events.some(r=>!isRecord(r)))return {error:'Saved timetable needs recovery.'};
       const events=snapshot.events,old=findUnique(events,command.eventId);
