@@ -3,7 +3,7 @@
  * brand/version cache name and Vite asset list. No production activation is
  * performed here; preview and installed-app release policy remains separate.
  */
-export const mobileWorkerVersion = 'worker-v3';
+export const mobileWorkerVersion = 'worker-v4';
 
 export function createMobileWorkerSource(cache: string, prefix: string, files: readonly string[], mode: 'preview'|'installed' = 'preview'): string {
  const brand=prefix==='studylc-react-mobile-lc-'?'StudyLC':prefix==='studylc-react-mobile-jc-'?'StudyJC':null;
@@ -18,6 +18,7 @@ const FILES=${JSON.stringify(files)};
 const ALLOWED=new Set(FILES);
 const EXPECTED_BRAND=${JSON.stringify(brand)};
 const EXPECTED_ID=${JSON.stringify(mode==='installed'?'/mobile/':'/mobile/react-preview')};
+const INSTALLED_MODE=${JSON.stringify(mode==='installed')};
 ` + String.raw`
 const CALLBACK_KEY=/^(?:auth|code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i;
 const absolute=path=>new URL(path,self.location.origin).href;
@@ -79,6 +80,34 @@ self.addEventListener('message',event=>{
   port.postMessage({type:'STUDY_MOBILE_SHELL_STATUS',complete});
  })());
 });
+// An installed release can be rolled back by the release owner. Cache-first
+// navigation would otherwise hide the restored legacy HTML forever. Require an
+// explicit same-origin deployment marker, and never cache the rollback response.
+// Ordinary isolated previews never perform this probe.
+const ROLLBACK_HEADER='x-study-mobile-rollback';
+const ROLLBACK_VALUE='legacy-v1';
+async function approvedRollback(){
+ const url=absolute('/mobile/');
+ const abort=new AbortController();
+ const timeout=setTimeout(()=>abort.abort(),1800);
+ const options={credentials:'omit',cache:'no-store',redirect:'error',signal:abort.signal};
+ const approved=response=>response.status===200&&!response.redirected
+  &&(!response.url||response.url===url)&&response.headers.get(ROLLBACK_HEADER)===ROLLBACK_VALUE;
+ try{
+  const head=await fetch(new Request(url,{...options,method:'HEAD'}));
+  if(!approved(head))return null;
+  const response=await fetch(new Request(url,options));
+  if(!approved(response)||!expectedMime('/mobile/',response))return null;
+  const html=await response.clone().text();
+  // Require the frozen legacy app's own worker registration, not just any
+  // document carrying a header. Never hand off to a candidate or login shell.
+  if(/<html\b[^>]*\bdata-surface\s*=/i.test(html)
+   ||!html.includes('simple-study-v1')
+   ||!/navigator\.serviceWorker\.register\(\s*['"]\/mobile\/sw\.js['"]/.test(html))return null;
+  return response;
+ }catch{return null;}
+ finally{clearTimeout(timeout);}
+}
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin
@@ -89,12 +118,17 @@ self.addEventListener('fetch',event=>{
  if(url.search&&!mobileDocument)return;
  const key=mobileDocument?'/mobile/':url.pathname;
  if(!ALLOWED.has(key))return;
- event.respondWith(caches.open(CACHE).then(async cache=>{
+ event.respondWith((async()=>{
+  if(INSTALLED_MODE&&mobileDocument&&!url.search){
+   const rollback=await approvedRollback();
+   if(rollback)return rollback;
+  }
+  const cache=await caches.open(CACHE);
   const hit=await cache.match(absolute(key));
   if(hit)return hit;
   // Never write runtime requests, cookies, query strings or account responses.
   return fetch(request);
- }));
+ })());
 });
 `;
 }

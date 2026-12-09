@@ -12,6 +12,7 @@ const mime=path=>path==='/mobile/'?'text/html':path.endsWith('.json')?'applicati
 
 const shell='<!doctype html><html data-surface="mobile"><body>Fixture</body></html>';
 function fixture(overrides={},mode='preview'){
+ let rollbackResponse=null;
  const handlers={},names=new Map(),network=[];
  names.set(prefix+'older',new Map());
  names.set('simple-study-mobile-v6',new Map());
@@ -33,11 +34,12 @@ function fixture(overrides={},mode='preview'){
  };
  vm.runInNewContext(createMobileWorkerSource(cacheName,prefix,files,mode),{
   self:{location:{origin},clients:{async claim(){claimed=true;}},addEventListener(name,fn){handlers[name]=fn;}},
-  caches,URL,Request,Response,
+  caches,URL,Request,Response,AbortController,setTimeout,clearTimeout,
   fetch:async request=>{
    network.push(request);
    if(offline)throw Error('offline');
    const path=new URL(request.url).pathname;
+   if(rollbackResponse&&path==='/mobile/')return rollbackResponse(request);
    return overrides[path]?.()??new Response(path==='/mobile/'?shell:path==='/mobile/manifest.json'?JSON.stringify(createMobileManifest('lc',mode)):path,{headers:{'content-type':mime(path)}});
   }
  });
@@ -57,7 +59,7 @@ function fixture(overrides={},mode='preview'){
   await pending;
   return result.complete;
  }
- return {names,network,request,lifecycle,status,offline(){offline=true;},claimed:()=>claimed};
+ return {names,network,request,lifecycle,status,offline(){offline=true;},rollback(response){rollbackResponse=response;},claimed:()=>claimed};
 }
 
 test('mobile candidate uses only exact versioned public files; keeps previous and legacy caches on activation',async()=>{
@@ -136,4 +138,52 @@ test('cache completeness is checked against the exact generation without creatin
  assert.equal(await sw.status(),false);
  assert.equal(sw.names.has(cacheName),false);
  assert.ok(sw.names.has(prefix+'older'));
+});
+
+const legacyHtml='<html><script>const STORE="simple-study-v1";navigator.serviceWorker.register("/mobile/sw.js")</script></html>';
+const rollbackHeader={'x-study-mobile-rollback':'legacy-v1','content-type':'text/html'};
+test('installed app detects a deployment-authorised rollback without overwriting either shell',async()=>{
+ const sw=fixture({},'installed');
+ await sw.lifecycle('install');
+ const networkBefore=sw.network.length;
+ assert.equal(await (await sw.request('/mobile/')).text(),shell);
+ assert.equal(sw.network.length,networkBefore+1);
+ assert.equal(sw.network.at(-1).method,'HEAD');
+ sw.rollback(request=>new Response(request.method==='HEAD'?null:legacyHtml,{headers:rollbackHeader}));
+ assert.equal(await (await sw.request('/mobile/')).text(),legacyHtml);
+ assert.deepEqual(sw.network.slice(-2).map(request=>request.method),['HEAD','GET']);
+ assert.ok(sw.network.slice(-2).every(request=>request.credentials==='omit'&&request.cache==='no-store'&&request.redirect==='error'));
+ assert.equal(await sw.names.get(cacheName).get(origin+'/mobile/').text(),shell);
+ assert.ok(sw.names.has('simple-study-mobile-v6'));
+ assert.ok(sw.names.has(prefix+'older'));
+ assert.equal(await sw.status(),true);
+});
+test('rollback marker must be on both responses and the HTML must be recognisably legacy',async()=>{
+ const sw=fixture({},'installed');
+ await sw.lifecycle('install');
+ for(const response of [
+  request=>new Response(request.method==='HEAD'?null:legacyHtml,{headers:request.method==='HEAD'?rollbackHeader:{'content-type':'text/html'}}),
+  request=>new Response(request.method==='HEAD'?null:'<html>Login</html>',{headers:rollbackHeader}),
+  request=>new Response(request.method==='HEAD'?null:shell,{headers:rollbackHeader}),
+  ()=>new Response(null,{status:503,headers:rollbackHeader})
+ ]){
+  sw.rollback(response);
+  assert.equal(await (await sw.request('/mobile/')).text(),shell);
+ }
+ sw.offline();
+ assert.equal(await (await sw.request('/mobile/')).text(),shell);
+});
+test('preview, callback and query navigation do not probe installed rollback',async()=>{
+ const preview=fixture();
+ await preview.lifecycle('install');
+ const count=preview.network.length;
+ preview.rollback(()=>new Response(legacyHtml,{headers:rollbackHeader}));
+ assert.equal(await (await preview.request('/mobile/')).text(),shell);
+ assert.equal(preview.network.length,count);
+ const installed=fixture({},'installed');
+ await installed.lifecycle('install');
+ const before=installed.network.length;
+ assert.equal(await (await installed.request('/mobile/?offline-fixture')).text(),shell);
+ assert.equal(installed.request('/mobile/?auth=oauth&code=fixture'),undefined);
+ assert.equal(installed.network.length,before);
 });

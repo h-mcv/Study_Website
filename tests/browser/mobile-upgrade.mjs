@@ -15,7 +15,7 @@ const legacyManifest=JSON.parse(await readFile(new URL('../../mobile/manifest.js
 const iconFixture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=','base64');
 const fixture=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
 const legacyCache='simple-study-mobile-v6';
-const legacyShell='<!doctype html><html><head><title>Legacy fixture</title></head><body><h1>Legacy fixture</h1><!-- __SIMPLE_STUDY_CURRICULUM_INJECTED__ --></body></html>';
+const legacyShell='<!doctype html><html><head><title>Legacy fixture</title></head><body><h1>Legacy fixture</h1><!-- __SIMPLE_STUDY_CURRICULUM_INJECTED__ --><script>const STORE="simple-study-v1";navigator.serviceWorker.register("/mobile/sw.js",{scope:"/mobile/"}).catch(()=>{});</script></body></html>';
 const candidateShell='<!doctype html><html data-surface="mobile"><head><title>React fixture</title><link rel="stylesheet" href="/assets/mobile.css"></head><body><h1>React fixture</h1><script src="/assets/mobile.js"></script></body></html>';
 
 async function serve(variant){
@@ -39,7 +39,9 @@ async function serve(variant){
    case '/assets/mobile.js':body='window.mobileFixtureLoaded=true;';mime='application/javascript';break;
    default:res.writeHead(404);res.end();return;
   }
-  res.writeHead(200,{'content-type':mime,'cache-control':'no-cache'});res.end(body);
+  const headers={'content-type':mime,'cache-control':'no-cache'};
+  if(phase==='legacy'&&pathname==='/mobile/')headers['x-study-mobile-rollback']='legacy-v1';
+  res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:body);
  });
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
  return {
@@ -134,10 +136,12 @@ async function checkVariant(browser,variant){
   assert.ok(keys.every(key=>!key.includes('?')));
   // Explicit, disposable rollback: no production release or cache removal.
   local.switchTo('legacy');
-  await register(control,'/mobile/sw.js');
-  await waitActive(control,local.origin,'/mobile/sw.js');
+  // A normal installed-app navigation now discovers the explicit rollback
+  // marker. The returned legacy HTML registers its original worker itself.
   await page.reload();
   await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
+  await waitActive(control,local.origin,'/mobile/sw.js');
+  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/mobile/sw.js'));
   assert.equal(await controllerPath(page),'/mobile/sw.js');
   const names=await control.evaluate(()=>caches.keys());
   assert.ok(names.includes(local.candidateCache));
