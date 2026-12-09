@@ -154,3 +154,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Legacy cache compatibility proof
 
 - Added an owner-scoped, SHA-256-bound proof for a device cache that was verified clean and identical to its cloud revision. A later React save may use an unchanged retained cache as a backup while still using the current exact cloud CAS revision. Does not write or clear legacy keys. Different owners, dirty copies, changed bytes, uncertain or equal-revision conflicts remain blocked. The optional writer policy is covered by model tests and is not yet attached to a production client. No real student data was read or modified.
+
+### Production account candidate (disabled by default)
+
+The React account client can now be compiled with an explicit `STUDY_REACT_PRODUCTION_CANDIDATE=1` and `STUDY_REACT_PRODUCTION_PUBLIC_KEY` (publishable only). It refuses the hub, staging configuration, dev server and wrong canonical origin. It uses the legacy production auth storage key and owner-scoped clean cache proof, and surfaces browser backup recovery. Ordinary preview and production legacy builds are unchanged. This is not permission to deploy: no live authentication, old implicit callback compatibility, guest/dirty-cache reconciliation, or production rollback exercise has been verified. No production key has been configured by this change.

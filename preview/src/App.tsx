@@ -36,7 +36,7 @@ import { OralPractice, ListeningPractice } from './features/tools/LanguagePracti
 import { TranslationTool } from './features/tools/TranslationTool';
 import { GradeExplorer } from './features/tools/GradeExplorer';
 import { EquationBalancer } from './features/tools/EquationBalancer';
-import { publicSiteOrigins, site, studySites, variant, type Surface } from './site';
+import { site, studySites, variant, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
@@ -44,8 +44,11 @@ const ClosetGuest=lazy(()=>import('./features/rewards/Closet').then(module=>({de
 const Sparky=lazy(()=>import('./features/assistant/Sparky'));
 const MathsHelper=lazy(()=>import('./features/assistant/MathsHelper'));
 const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
-const stagingKey = import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string | undefined;
-const StagingAccount = stagingKey && variant !== 'hub' ? lazy(() => import('./features/account/StagingAccount')) : null;
+import { resolveAccountConfig } from './data/account-config';
+declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
+declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
+const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__});
+const StagingAccount = accountConfig ? lazy(() => import('./features/account/StagingAccount')) : null;
 
 const calculators = {
   'matrix-calculator': MatrixCalculator,
@@ -140,8 +143,6 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
   const [navigation,setNavigation]=useState(()=>initialNavigation(initialWorkspace));
   const workspace=navigation.workspace;
   const route=workspace?workspaceRoutes[workspace]:null;
-  const canOpenStaging = !hub && !!stagingKey && /^sb_publishable_[a-zA-Z0-9_-]+$/.test(stagingKey)
-    && !publicSiteOrigins.includes(window.location.origin);
   const [showPlanner, setShowPlanner] = useState(false);
   const [plannerVersion, setPlannerVersion] = useState(0);
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
@@ -174,7 +175,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=canOpenStaging && stagingKey && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount publicKey={stagingKey} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>

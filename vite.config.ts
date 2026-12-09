@@ -14,6 +14,12 @@ export default defineConfig(({ command }) => {
     throw new Error('Set SITE_VARIANT to exactly one of: lc, jc, hub.');
   }
   const site = sites[variant as keyof typeof sites];
+  const productionCandidate=process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1';
+  const productionKey=process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY||'';
+  if(productionCandidate){
+    if(command!=='build'||variant==='hub'||process.env.STUDY_DESIGN_PREVIEW==='1'||process.env.VITE_STUDY_STAGING_PUBLIC_KEY||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(productionKey))
+      throw new Error('Production candidate requires an explicit LC or JC build, a publishable production key, and no staging or design configuration.');
+  }else if(productionKey)throw new Error('Production key requires STUDY_REACT_PRODUCTION_CANDIDATE=1.');
   const designPreview = variant !== 'hub' && (command === 'serve' || process.env.STUDY_DESIGN_PREVIEW === '1');
 
   return {
@@ -36,7 +42,9 @@ export default defineConfig(({ command }) => {
     }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
-      __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview)
+      __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
+      __STUDY_PRODUCTION_CANDIDATE__: JSON.stringify(productionCandidate),
+      __STUDY_PRODUCTION_PUBLIC_KEY__: JSON.stringify(productionCandidate?productionKey:'')
     },
     build: {
       outDir: fromRoot('./dist-preview/'),
