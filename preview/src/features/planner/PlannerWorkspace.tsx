@@ -6,12 +6,13 @@ import { PlannerCalendar } from './PlannerCalendar.tsx';
 import { PlannerTasks } from './PlannerTasks.tsx';
 import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
 import { PrintableTimetable } from './PrintableTimetable';
+import { SavedStudyPlan } from './SavedStudyPlan';
 import { DailyStudy } from './DailyStudy';
 import { FocusTimer } from './FocusTimer';
 import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
-const views = ['Overview', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
+const views = ['Overview', 'Study plan', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
 export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
@@ -98,6 +99,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
       {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} />}
+        {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
