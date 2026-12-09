@@ -110,7 +110,7 @@ export function editStudyPlan(snapshot:LegacyStudySnapshot,command:Exclude<Study
  const used=selected?.items.reduce((sum,item)=>sum+item.minutes,0)??0;
  if(used+command.minutes>segment.end-segment.start)return {error:'This item does not fit the remaining block time.'};
  const item={id:crypto.randomUUID(),subjectId:command.subjectId,label:command.label.trim(),minutes:command.minutes,kind:'balance',taskId:'',topicId:'',classTopicId:'',logged:false,loggedLabel:'',examName:''};
- const next={...(prior??{blockEventId:command.eventId,blockSlotId:command.slotId,start:segment.start,end:segment.end}),items:[...(prior?prior.items as Row[]:[]),item]};
+ const next:Row={...(prior??{blockEventId:command.eventId,blockSlotId:command.slotId,start:segment.start,end:segment.end}),items:[...(prior?prior.items as Row[]:[]),item]};
  const blocks=prior?rawBlocks.map(b=>b===prior?next:b):[...rawBlocks,next].sort((a,b)=>Number(a.start)-Number(b.start));
  return {snapshot:{...snapshot,studyPlans:{...plans,[date]:{...rawDay,blocks}}}};
 }
