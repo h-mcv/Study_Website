@@ -13,7 +13,7 @@ import { bankMode,bankSelection,type BankMode } from './adaptive-bank.ts';
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
-import { validStudentBoard } from './stored-diagram-task.ts';
+import { validStudentBoard,readDiagramTask } from './stored-diagram-task.ts';
 
 type Cursor = { sessionId: string; questionId: string };
 export type StoredStudyCommand =
@@ -21,6 +21,7 @@ export type StoredStudyCommand =
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
   | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
+  | (Cursor & {kind:'grade-diagram-ai';answer:{kind:'diagram';board:unknown;description:string};grade:AdaptiveGrade})
   | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean }
   | (Cursor & { kind: 'advance' })
   | (Cursor & { kind: 'finish-bank' });
@@ -198,9 +199,12 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       if (!response) return { error: 'This response could not be saved.' };
       changed = { ...entry.raw, ...response };
     } else {
-      const aiGrade=command.kind==='grade-ai'?decodeAdaptiveGrade(command.grade):undefined;
+      const aiGrade=command.kind==='grade-ai'||command.kind==='grade-diagram-ai'?decodeAdaptiveGrade(command.grade):undefined;
+      const task=command.kind==='grade-diagram-ai'?readDiagramTask(snapshot,entry.current):null;
       const score=command.kind==='grade-ai'
         ?aiGrade&&adaptiveGradingInput(snapshot,entry.current,command.answer.value)?{score:aiGrade.score,value:command.answer.value,missing:aiGrade.missing,feedback:aiGrade.feedback,selected:undefined}:null
+        :command.kind==='grade-diagram-ai'
+        ?aiGrade&&task&&(task.kind==='draw'||task.kind==='complete')&&validStudentBoard(task,command.answer.board)&&command.answer.board.shapes.length>task.preview.shapes.length&&typeof command.answer.description==='string'&&command.answer.description.length<=3000&&(!task.requireDescription||!!command.answer.description.trim())?{score:aiGrade.score,value:command.answer.description,missing:aiGrade.missing,feedback:aiGrade.feedback,selected:undefined}:null
         :scoreStoredQuestion(entry.current,command.answer,snapshot);
       if (!score || !isWritableQuestion(entry.current)) return { error: 'This response could not be scored.' };
       const outcome = recordFlashcardReview(entry.current, {
