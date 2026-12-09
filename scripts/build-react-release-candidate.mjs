@@ -52,7 +52,6 @@ const redirects=[
  {source:'/practice',destination:'/tools',permanent:false},
  {source:'/practice/:tool',destination:'/tools/:tool',permanent:false},
  {source:'/exam-timetable',destination:'/tests-and-exams?section=exams',permanent:false},
- {source:'/exam-prep',destination:'/tools',permanent:false},
  {source:'/exam-question-finder',destination:'/past-papers?section=questions',permanent:false},
  {source:'/mock-paper-builder',destination:'/past-papers?section=mock',permanent:false},
  {source:'/oral-practice',destination:'/tools/oral-practice',permanent:false},
