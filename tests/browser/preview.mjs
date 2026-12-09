@@ -1225,6 +1225,19 @@ async function checkVariant(variant, site) {
       await games.getByRole('button',{name:'Next prompt'}).click();
       await games.getByRole('heading',{name:'Prompt 2 of 7'}).waitFor();
       await games.getByRole('button',{name:'← All games'}).click();
+      const examPrefix=variant==='lc'?'leaving-cert':'junior-cycle';
+      await page.goto(origin+'/'+examPrefix+'/exam-timetable/2026/');
+      const reference=page.getByRole('main',{name:'Study reference'});
+      await reference.getByRole('heading',{name:(variant==='lc'?'Leaving Certificate':'Junior Cycle')+' exam timetable 2026'}).waitFor();
+      assert.equal(await reference.getByRole('link',{name:'Personalise my timetable'}).getAttribute('href'),'/tests-and-exams?section=exams&year=2026');
+      if(variant==='lc'){
+        await page.goto(origin+'/leaving-cert/maths/differentiation/');
+        await reference.getByRole('heading',{name:'Leaving Cert Differentiation questions'}).waitFor();
+        assert.ok(await reference.getByRole('link',{name:'Marking scheme'}).count()>0);
+        assert.equal(await reference.getByRole('link',{name:'Find past papers and marking schemes'}).getAttribute('href'),'/past-papers?section=questions&subject=maths&topic=Differentiation');
+      }
+      const wrongPrefix=variant==='lc'?'junior-cycle':'leaving-cert';
+      assert.equal((await page.request.get(origin+'/'+wrongPrefix+'/exam-timetable/2026/')).status(),404);
       await page.goto(origin+'/openkrillion/');
       const dailyDive=page.getByRole('region',{name:'Daily OpenKrillion'});
       await dailyDive.getByRole('button',{name:'Start daily dive'}).click();
