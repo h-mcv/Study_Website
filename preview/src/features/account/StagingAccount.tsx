@@ -308,6 +308,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 setSelection({owner:activeOwner,id:sessionId});
                 setView('review');
               }
+            }, startBankReview: async (deckIds,mode,subjectId) => {
+              const sessionId=crypto.randomUUID();
+              if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
+                kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
+              }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
             } } : {})} />
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
