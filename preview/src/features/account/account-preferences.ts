@@ -65,9 +65,10 @@ export function applyAccountPreferences(snapshot:LegacyStudySnapshot,patch:Accou
   if(settings.theme==='color'&&(Object.hasOwn(patch,'theme')||Object.hasOwn(patch,'themeAccentColor'))){
     const accent=validColor(settings.themeAccentColor)?settings.themeAccentColor:preferenceDefaults.themeAccentColor;
     settings.themeAccentColor=accent;
-    settings.timetableAccentColor=accent;
-    // The old application switches to monochrome when selecting Colour mode.
-    if(Object.hasOwn(patch,'theme'))settings.timetableStyle='monochrome';
+    if(!Object.hasOwn(patch,'timetableAccentColor'))settings.timetableAccentColor=accent;
+    // Selecting Colour mode switches to monochrome unless the same reviewed
+    // edit explicitly selects another timetable style afterwards.
+    if(Object.hasOwn(patch,'theme')&&!Object.hasOwn(patch,'timetableStyle'))settings.timetableStyle='monochrome';
   }
   return {snapshot:{...snapshot,settings}};
 }
