@@ -1,10 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect,useRef,useState, type FormEvent } from 'react';
 import { Button, TextInput, TextArea, Tabs, SelectField, Checkbox } from '../../ui/controls';
 import { type ClassRecord } from './class-records';
 import { parseSynonyms, type WordbankCommand } from './wordbank-commands';
 
+import { type createStudyAiJson } from '../../data/study-ai-json';
+import { proposeVerbConjugations,type ConjugationCommand } from './wordbank-conjugation';
+
 export type WordbankSave=(command:WordbankCommand)=>Promise<boolean>;
-type Kind=Exclude<WordbankCommand['kind'],'delete'|'learned-tense'>;
+type Kind=Exclude<WordbankCommand['kind'],'delete'|'learned-tense'|'conjugations'>;
 type Entry={id:string;front:string;back:string};
 const normalize=(value:string)=>value.normalize('NFC').trim().toLocaleLowerCase().replace(/\s+/g,' ');
 
@@ -26,9 +29,26 @@ function Recall({entries}:{entries:readonly Entry[]}){
   <p className="sl-help">This practice does not modify review schedules or mastery.</p>
  </section>;
 }
-export function Wordbank({subject,save}:{subject:ClassRecord;save?:WordbankSave}){
+export function Wordbank({subject,save,request}:{subject:ClassRecord;save?:WordbankSave;request?:ReturnType<typeof createStudyAiJson>}){
  const [query,setQuery]=useState(''),[kind,setKind]=useState<Kind>('vocab'),[sort,setSort]=useState('front');
  const [practice,setPractice]=useState(false),[editing,setEditing]=useState<{id?:string;front:string;back:string}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [proposal,setProposal]=useState<ConjugationCommand|null>(null);
+ const generating=useRef<AbortController|null>(null);
+ useEffect(()=>()=>generating.current?.abort(),[]);
+ async function generate(id:string){
+  if(busy||generating.current||!save)return;
+  const control=new AbortController();generating.current=control;setBusy(true);setProposal(null);setMessage('Preparing missing conjugation tables…');
+  try{const result=await proposeVerbConjugations(subject,id,request,control.signal);if(control.signal.aborted)return;
+   if(result.status==='ready'){setProposal(result.command);setMessage(result.message||'Review the proposed tables before saving.');}else setMessage(result.message);
+  }catch{if(!control.signal.aborted)setMessage('Conjugation generation failed. No tables were saved.');}
+  finally{if(generating.current===control){generating.current=null;setBusy(false);}}
+ }
+ async function saveTables(){
+  if(!proposal||!save||busy)return;
+  setBusy(true);setMessage('');
+  try{if(await save(proposal)){setProposal(null);setMessage('Conjugation tables saved. Existing forms were preserved.');}else setMessage('Save not confirmed. Refresh the account before retrying.');}
+  catch{setMessage('Could not save conjugations.');}finally{setBusy(false);}
+ }
  const match=(...words:string[])=>words.join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
  const entries:Entry[]=kind==='vocab'?subject.vocab.map(v=>({id:v.id,front:v.phrase,back:v.english})):kind==='verb'?subject.verbs.map(v=>({id:v.id,front:v.infinitive,back:v.english})):subject.synonyms.map(v=>({id:v.id,front:v.word,back:v.synonyms.join(' · ')}));
  const filtered=entries.filter(e=>match(e.front,e.back)).sort((a,b)=>(sort==='back'?a.back.localeCompare(b.back):a.front.localeCompare(b.front))||a.id.localeCompare(b.id));
@@ -53,15 +73,24 @@ export function Wordbank({subject,save}:{subject:ClassRecord;save?:WordbankSave}
   catch{setMessage('The change could not be saved.');}finally{setBusy(false);}
  }
  return <div className="sl-stack">
-  <Tabs label="Wordbank categories" options={[{id:'vocab',label:'Vocabulary'},{id:'verb',label:'Verbs'},{id:'synonyms',label:'Synonyms'}]} value={kind} onChange={v=>{if(!busy&&(v==='vocab'||v==='verb'||v==='synonyms')){setKind(v);setEditing(null);setPractice(false);setMessage('');}}}>
-   {save&&subject.language&&<p className="sl-help">Manual additions, edits and confirmed deletions use the guarded staging writer. Learned-tense preferences are also supported. AI lookup and photo import remain in the original site.</p>}
+  <Tabs label="Wordbank categories" options={[{id:'vocab',label:'Vocabulary'},{id:'verb',label:'Verbs'},{id:'synonyms',label:'Synonyms'}]} value={kind} onChange={v=>{if(!busy&&(v==='vocab'||v==='verb'||v==='synonyms')){setKind(v);setEditing(null);setProposal(null);setPractice(false);setMessage('');}}}>
+   {save&&subject.language&&<p className="sl-help">Manual additions, edits and confirmed deletions use the guarded staging writer. Learned-tense preferences are also supported. Missing conjugations use local rules and an optional AI fallback. Review generated forms before saving. Other AI lookup and photo import are not yet migrated.</p>}
    {message&&<p role="status">{message}</p>}
+   {generating.current&&<Button variant="outline" onClick={()=>{generating.current?.abort();generating.current=null;setBusy(false);setMessage('Generation cancelled.');}}>Cancel conjugation generation</Button>}
+   {proposal&&kind==='verb'&&<section className="sl-card sl-stack" aria-label="Review generated conjugations"><h4>Review conjugations for {proposal.infinitive}</h4>
+    <p>These are proposed forms, not verified dictionary entries. Check the tables and correct any mistakes before saving. Previously saved tenses are never overwritten.</p>
+    {proposal.tables.map((item,ti)=><div className="sl-card sl-stack" key={item.tenseId}><h5>{subject.tenseOptions.find(t=>t.id===item.tenseId)?.label??item.tenseId} · {item.source==='local'?'Local rules':'AI suggestion'}</h5>{item.table.note&&<p>{item.table.note}</p>}
+     {item.table.forms.map((row,ri)=><TextInput key={ri} label={row.pronoun} value={row.form} maxLength={250} disabled={busy} onChange={event=>{const value=event.currentTarget.value;setProposal(previous=>previous?{...previous,tables:previous.tables.map((table,index)=>index===ti?{...table,table:{...table.table,forms:table.table.forms.map((form,i)=>i===ri?{...form,form:value}:form)}}:table)}:null);}}/>)}
+    </div>)}
+    <div className="sl-row"><Button disabled={busy||proposal.tables.some(item=>item.table.forms.some(row=>!row.form.trim()))} onClick={()=>void saveTables()}>Save reviewed conjugations</Button><Button variant="outline" disabled={busy} onClick={()=>{setProposal(null);setMessage('Proposed tables discarded.');}}>Discard proposed tables</Button></div>
+   </section>}
+
    {kind==='verb'&&subject.language&&<details className="sl-card sl-disclosure"><summary>Tenses learnt ({subject.learnedTenses?.length??'unavailable'})</summary>{subject.learnedTenses===null?<p role="status">Saved tense preferences are unreadable. Recover them before editing.</p>:<div className="sl-stack"><p className="sl-help">Choose the tenses you have studied. Existing verb conjugations are preserved; changing a preference does not generate forms or assign mastery.</p>{['Present','Past','Future','Other'].map(group=>{const options=subject.tenseOptions.filter(t=>t.group===group);return options.length>0&&<fieldset className="sl-fieldset sl-stack" key={group}><legend>{group}</legend>{options.map(t=><Checkbox key={t.id} label={t.label} checked={subject.learnedTenses?.includes(t.id)??false} disabled={!save||busy} onChange={v=>void changeTense(t.id,v)}/>)}</fieldset>;})}{subject.learnedTenses.some(id=>!subject.tenseOptions.some(t=>t.id===id))&&<p className="sl-help">Additional saved tense IDs are retained without editing them here.</p>}</div>}</details>}
    {!practice&&<><TextInput label="Search wordbank" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
    <SelectField label="Sort wordbank" options={[{id:'front',label:'Term'},{id:'back',label:'Meaning'}]} value={sort} onChange={setSort}/></>}
    <div className="sl-row">
-    {save&&subject.language&&!editing&&!practice&&<Button disabled={busy} onClick={()=>{setEditing({front:'',back:''});setMessage('');}}>Add {kind==='vocab'?'phrase':kind==='verb'?'verb':'synonym entry'}</Button>}
-    {!editing&&(filtered.length>0||practice)&&<Button variant="outline" disabled={busy} onClick={()=>setPractice(v=>!v)}>{practice?'Show saved entries':'Practise saved entries'}</Button>}
+    {save&&subject.language&&!editing&&!practice&&!proposal&&<Button disabled={busy} onClick={()=>{setEditing({front:'',back:''});setMessage('');}}>Add {kind==='vocab'?'phrase':kind==='verb'?'verb':'synonym entry'}</Button>}
+    {!editing&&!proposal&&(filtered.length>0||practice)&&<Button variant="outline" disabled={busy} onClick={()=>setPractice(v=>!v)}>{practice?'Show saved entries':'Practise saved entries'}</Button>}
    </div>
    {editing&&<form className="sl-card sl-stack" onSubmit={submit}>
     <h4>{editing.id?'Edit entry':'New entry'}</h4>
@@ -73,7 +102,8 @@ export function Wordbank({subject,save}:{subject:ClassRecord;save?:WordbankSave}
     {filtered.map(e=><div key={e.id} className="sl-card sl-stack">
      <strong>{e.front}</strong><span>{e.back}</span>
      {kind==='verb'&&subject.verbs.find(v=>v.id===e.id)?.tenses.map(t=><details key={t.id} className="sl-disclosure"><summary>{t.id}</summary>{t.note&&<p>{t.note}</p>}<dl>{t.forms.map((f,i)=><div key={i}><dt>{f.pronoun}</dt><dd>{f.form}</dd></div>)}</dl></details>)}
-     {save&&subject.language&&!editing&&<div className="sl-row"><Button size="sm" variant="outline" disabled={busy} onClick={()=>{setEditing({id:e.id,front:e.front,back:kind==='synonyms'?subject.synonyms.find(s=>s.id===e.id)?.synonyms.join('\n')??'':e.back});setMessage('');}}>Edit {e.front}</Button><Button size="sm" variant="danger" disabled={busy} aria-label={'Delete '+e.front} onClick={()=>void remove(e)}>Delete</Button></div>}
+     {save&&subject.language&&kind==='verb'&&!editing&&!proposal&&subject.learnedTenses?.some(id=>subject.tenseOptions.some(t=>t.id===id)&&!subject.verbs.find(v=>v.id===e.id)?.tenses.some(t=>t.id===id))&&<Button variant="outline" disabled={busy} onClick={()=>void generate(e.id)}>Generate missing conjugations for {e.front}</Button>}
+     {save&&subject.language&&!editing&&!proposal&&<div className="sl-row"><Button size="sm" variant="outline" disabled={busy} onClick={()=>{setEditing({id:e.id,front:e.front,back:kind==='synonyms'?subject.synonyms.find(s=>s.id===e.id)?.synonyms.join('\n')??'':e.back});setMessage('');}}>Edit {e.front}</Button><Button size="sm" variant="danger" disabled={busy} aria-label={'Delete '+e.front} onClick={()=>void remove(e)}>Delete</Button></div>}
     </div>)}
     {!filtered.length&&<p className="sl-help">No matching saved entries.</p>}
    </div>}
