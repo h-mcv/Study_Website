@@ -76,3 +76,21 @@ html[data-surface="mobile"] .editable-drawing canvas {
     gap: 4px;
   }
 }
+
+html[data-surface="mobile"] .mobile-subject-chips {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+}
+html[data-surface="mobile"] .mobile-subject-chips .sl-button {
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+}
+html[data-surface="mobile"] .mobile-deck-folder {
+  padding:12px;
+}
+html[data-surface="mobile"] .mobile-deck-folder h4 {
+  margin-block:0 6px;
+}
