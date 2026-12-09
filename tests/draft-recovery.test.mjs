@@ -126,3 +126,20 @@ test('reviewed manual drafts append private text copies through the guarded writ
   assert.equal((await recovery.saveManualCopy('Again',[{front:'Question',back:'Answer'}])).ok,false);
   assert.equal(writes,1);recovery.close();
 });
+
+test('structured recovery copies validated list and graph cards without external media or overwriting data',async()=>{
+  const {copyStructuredDraft}=await import('../preview/src/features/flashcards/draft-copy.ts');
+  const snapshot={settings:{},subjects:[{id:'history'}],flashcardDecks:[],keep:true};
+  const cards=[{id:'old-list',type:'list',front:'List',back:'Two',data:{items:['One','Two'],ordered:true}},
+    {id:'old-graph',type:'graph',front:'Curve',back:'Notes',board:{shapes:[{id:'old-line',t:'line',x1:0,y1:0,x2:10,y2:10,color:'#000000'}]}}];
+  const result=copyStructuredDraft(snapshot,'history','Recovered',cards);
+  assert.equal(result.snapshot.flashcardDecks[0].isPrivate,true);
+  assert.deepEqual(result.snapshot.flashcardDecks[0].cards[0].data.items,['One','Two']);
+  assert.equal(result.snapshot.flashcardDecks[0].cards[1].data.board.shapes[0].t,'line');
+  assert.notEqual(result.snapshot.flashcardDecks[0].cards[1].id,'old-graph');
+  assert.equal(result.snapshot.keep,true);
+  assert.equal(cards[1].board.shapes[0].id,'old-line');
+  assert.ok(copyStructuredDraft(snapshot,'history','Unsafe',[{type:'graph',front:'Graph',board:{shapes:[{t:'image',src:'https://example.test/foreign.png',x:0,y:0,w:1,h:1}]}}]).error);
+  assert.ok(copyStructuredDraft(result.snapshot,'history','Recovered',cards).error);
+  assert.ok(copyStructuredDraft(snapshot,'history','Audio',[{type:'music-extract',front:'Question',back:'Answer'}]).error);
+});

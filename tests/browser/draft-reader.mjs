@@ -569,7 +569,7 @@ async function checkAccountDraftRecovery(browser) {
     await page.getByRole('button',{name:'Find my drafts'}).click();
     await page.getByRole('button',{name:'Restore Recovered draft'}).click();
     assert.equal(await page.getByRole('button',{name:'Restore Foreign draft'}).count(),0);
-    await page.getByLabel('Front',{exact:true}).fill('Recovered edited prompt');
+    await page.getByLabel('Card 1 front',{exact:true}).fill('Recovered edited prompt');
     assert.equal(writes,0);
     await page.getByRole('button',{name:'Save as private deck'}).click();
     await page.getByText('Recovered text saved as a new private deck. The original backup is unchanged.',{exact:true}).waitFor();

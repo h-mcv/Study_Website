@@ -11,10 +11,20 @@ type Props = {
   allowCopy?: boolean;
 };
 
-function DraftInspectionView({ inspection, back }: { inspection: DraftInspection; back: () => void }) {
+function DraftInspectionView({ inspection, back, copy, unowned }: { inspection: DraftInspection; back: () => void; copy?: ((topic:string)=>Promise<{ok:boolean;message:string}>) | undefined; unowned?:boolean }) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [unreadable, setUnreadable] = useState(false);
   const [selectedBoard, setSelectedBoard] = useState<string | null>(null);
+  const [topic,setTopic]=useState(inspection.topic),[copying,setCopying]=useState(false),[copied,setCopied]=useState(false),[message,setMessage]=useState('');
+  const pending=useRef(false);
+  async function save(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(!copy||pending.current||copied)return;
+    if(!window.confirm(unowned?'Only copy this untagged draft if it is your own work. Save the supported cards privately?':'Copy the saved cards privately? Notes, source photos and unconfirmed generated cards remain in the original backup.'))return;
+    pending.current=true;setCopying(true);
+    try{const result=await copy(topic);setCopied(result.ok);setMessage(result.message);}
+    finally{pending.current=false;setCopying(false);}
+  }
   const image = selectedImage === null ? null : inspection.images[selectedImage];
   const groups = [
     { label: 'Saved cards', cards: inspection.cards },
@@ -23,7 +33,7 @@ function DraftInspectionView({ inspection, back }: { inspection: DraftInspection
   return (
     <>
       <h3>{inspection.topic || 'Untitled draft'}</h3>
-      <p>Use the existing flashcard editor to continue editing this draft.</p>
+      <p>{copy?'Supported saved cards can be copied into a new private deck. Source photos, notes and unconfirmed generated cards stay in the original backup.':'Use the existing flashcard editor to continue editing this draft.'}</p>
       {groups.map(({ label, cards }) => cards.length > 0 && (
         <section key={label}>
           <h4>{label}</h4>
@@ -64,7 +74,9 @@ function DraftInspectionView({ inspection, back }: { inspection: DraftInspection
         <img key={selectedImage} src={image.url} alt={image.name} style={{ maxWidth: '100%', height: 'auto' }}
           onError={() => setUnreadable(true)} />
       ))}
-      <NativeButton type="button" onClick={back}>Back to backups</NativeButton>
+      {copy&&<form className="planner-form" onSubmit={save}><label>Recovered deck name<NativeInput value={topic} onChange={event=>setTopic(event.currentTarget.value)} maxLength={120} required disabled={copying||copied}/></label>
+        <NativeButton type="submit" disabled={copying||copied}>Copy supported saved cards</NativeButton>{message&&<p role="status">{message}</p>}</form>}
+      <NativeButton type="button" disabled={copying} onClick={back}>Back to backups</NativeButton>
     </>
   );
 }
@@ -90,8 +102,8 @@ function ManualDraftForm({draft,recovery,allowCopy,unowned}:{draft:Extract<Retur
     <p>{allowCopy?'Copy the recovered text into a new private deck. The original backup, including any extra metadata, is retained.':'Edits here stay in this preview.'}</p>
     <label>Topic <NativeInput name="topic" defaultValue={draft.topic} maxLength={120} required /></label>
     {draft.cards.map((card,index)=><fieldset key={index}><legend>Card {index+1}</legend>
-      <label>Front <NativeTextArea name={'front-'+index} defaultValue={card.front} maxLength={2000} required /></label>
-      <label>Back <NativeTextArea name={'back-'+index} defaultValue={card.back} maxLength={20000} required /></label>
+      <label>Front <NativeTextArea aria-label={'Card '+(index+1)+' front'} name={'front-'+index} defaultValue={card.front} maxLength={2000} required /></label>
+      <label>Back <NativeTextArea aria-label={'Card '+(index+1)+' back'} name={'back-'+index} defaultValue={card.back} maxLength={20000} required /></label>
     </fieldset>)}
     {allowCopy&&<NativeButton type="submit" disabled={!draft.cards.length}>Save as private deck</NativeButton>}
   </fieldset>{message&&<p role="status">{message}</p>}
@@ -137,7 +149,7 @@ export function DraftRecoveryEditor({ recovery, subjectId, accountReviewAvailabl
         </>
       )}
       {state.status === 'inspection' && (
-        <DraftInspectionView key={state.inspection.id} inspection={state.inspection} back={recovery.back} />
+        <DraftInspectionView key={state.inspection.id} inspection={state.inspection} back={recovery.back} copy={allowCopy&&recovery.canCopyStructured()?recovery.saveStructuredCopy:undefined} unowned={state.review.unowned} />
       )}
       {state.status === 'editor' && (
         <ManualDraftForm key={state.draft._backupId} draft={state.draft} recovery={recovery} allowCopy={allowCopy} unowned={state.review.unowned}/>

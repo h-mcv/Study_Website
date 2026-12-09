@@ -3,7 +3,7 @@ import { isRecord } from '../../data/legacy-snapshot.ts';
 import { type createStudySession } from '../../data/study-session.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
 import { sameStudyData } from '../../data/study-recovery.ts';
-import { copyManualDraft, type DraftTextCard } from './draft-copy.ts';
+import { copyManualDraft, copyStructuredDraft, structuredDraftCards, type DraftTextCard } from './draft-copy.ts';
 import { inspectLegacyDraft, type DraftInspection } from './legacy-draft-inspection.ts';
 
 type ManualCard = Readonly<Record<string, unknown>> & { front: string; back: string };
@@ -94,6 +94,35 @@ export function createDraftRecovery(
     publish({ status: 'review', drafts: result.drafts, partial: result.status === 'partial', unowned });
   }
 
+  async function saveCopy(topic:string, textCards?:readonly DraftTextCard[]){
+    const account=session.getSnapshot(),selected=state;
+    if(!writer||copying||closed||account.status!=='account'||account.cloud.status!=='ready'
+      ||account.cloud.ownerId!==account.accountId||(selected.status!=='editor'&&selected.status!=='inspection')
+      ||(textCards&&(selected.status!=='editor'||textCards.length!==selected.draft.cards.length))
+      ||(!textCards&&selected.status!=='inspection'))
+      return {ok:false,message:'Open a verified account and review the draft before copying.'};
+    const id=selected.status==='editor'?selected.draft._backupId:selected.inspection.id;
+    const source=selected.review.drafts.find(row=>row.id===id);
+    const subjectId=source?.snapshot.subjectId;
+    if(!source||typeof subjectId!=='string')return {ok:false,message:'The original draft is unavailable.'};
+    const scope=selected.review.unowned?{reviewUnowned:true as const}:{accountId:account.accountId};
+    const current=()=>!closed&&state===selected&&session.getSnapshot()===account;
+    copying=true;
+    try{
+      const latest=await readLegacyDrafts(storage,subjectId,scope,new AbortController().signal);
+      if(!current()||latest.status==='cancelled'||latest.status==='unavailable')return {ok:false,message:'The account or backup changed. Review it again.'};
+      const fresh=latest.drafts.find(row=>row.id===source.id);
+      if(!fresh||fresh.savedAt!==source.savedAt||!sameStudyData(fresh.snapshot,source.snapshot))
+        return {ok:false,message:'The draft changed. Reopen the latest backup before copying.'};
+      const result=await writer.commit(account.cloud.revision,snapshot=>current()
+        ?textCards?copyManualDraft(snapshot,subjectId,topic,textCards):copyStructuredDraft(snapshot,subjectId,topic,source.snapshot.cards)
+        :{error:'The reviewed account changed.'});
+      return result.status==='saved'?{ok:true,message:textCards?'Recovered text saved as a new private deck. The original backup is unchanged.':'Recovered cards saved as a new private deck. The original backup is unchanged.'}
+        :{ok:false,message:'message' in result?result.message:'The save could not be confirmed. Refresh account data before trying again.'};
+    }catch{return {ok:false,message:'The backup could not be copied. The original is unchanged.'};}
+    finally{copying=false;}
+  }
+
   return {
     getSnapshot: () => state,
     subscribe(listener: () => void) {
@@ -115,29 +144,13 @@ export function createDraftRecovery(
       const inspection = inspectLegacyDraft(backup);
       publish(inspection ? { status: 'inspection', inspection, review: state } : { status: 'unsupported', review: state });
     },
-    async saveManualCopy(topic: string, cards: readonly DraftTextCard[]) {
-      const account=session.getSnapshot(), selected=state;
-      if (!writer || copying || closed || account.status!=='account' || account.cloud.status!=='ready'
-        || account.cloud.ownerId!==account.accountId || selected.status!=='editor' || cards.length!==selected.draft.cards.length)
-        return {ok:false,message:'Open a verified account and review the draft before copying.'};
-      const source=selected.review.drafts.find(row=>row.id===selected.draft._backupId);
-      const subjectId=source?.snapshot.subjectId;
-      if(!source || typeof subjectId!=='string') return {ok:false,message:'The original draft is unavailable.'};
-      const scope=selected.review.unowned?{reviewUnowned:true as const}:{accountId:account.accountId};
-      const current=()=>!closed&&state===selected&&session.getSnapshot()===account;
-      copying=true;
-      try {
-        const latest=await readLegacyDrafts(storage,subjectId,scope,new AbortController().signal);
-        if(!current()||latest.status==='cancelled'||latest.status==='unavailable') return {ok:false,message:'The account or backup changed. Review it again.'};
-        const fresh=latest.drafts.find(row=>row.id===source.id);
-        if(!fresh||fresh.savedAt!==source.savedAt||!sameStudyData(fresh.snapshot,source.snapshot))
-          return {ok:false,message:'The draft changed. Reopen the latest backup before copying.'};
-        const result=await writer.commit(account.cloud.revision, snapshot=>current()
-          ?copyManualDraft(snapshot,subjectId,topic,cards):{error:'The reviewed account changed.'});
-        return result.status==='saved'?{ok:true,message:'Recovered text saved as a new private deck. The original backup is unchanged.'}
-          :{ok:false,message:'message' in result?result.message:'The save could not be confirmed. Refresh account data before trying again.'};
-      }catch{return {ok:false,message:'The backup could not be copied. The original is unchanged.'};}
-      finally{copying=false;}
+    saveManualCopy: (topic:string,cards:readonly DraftTextCard[])=>saveCopy(topic,cards),
+    saveStructuredCopy: (topic:string)=>saveCopy(topic),
+    canCopyStructured(){
+      if(state.status!=='inspection'||!writer)return false;
+      const id=state.inspection.id;
+      const source=state.review.drafts.find(row=>row.id===id);
+      return !!source&&!!structuredDraftCards(source.snapshot.cards);
     },
     back() {
       if (state.status === 'editor' || state.status === 'inspection' || state.status === 'unsupported') publish(state.review);
