@@ -5,13 +5,15 @@ import type {SavePlanner} from './PlannerWorkspace';
 import { dateKey } from '../../../../study-prep/model.js';
 import { nextPersonalExam } from './exam-countdown';
 import { calendarSegments, holidayOn } from './planner-calendar.ts';
-import { dayLabel, timeLabel, type PlannerData } from './planner-model.ts';
+import {TimetableVisual} from './TimetableVisual';
+import { addDays,weekday,dayLabel, timeLabel, type PlannerData } from './planner-model.ts';
 
 type Destination = 'Recommended study' | 'Calendar' | 'Tasks and study plan' | 'Exams';
 
-export function PlannerOverview({ data, open,save,refreshProposal }: { data: PlannerData; open: (view: Destination) => void;save?:SavePlanner;refreshProposal?:()=>Promise<boolean> }) {
+export function PlannerOverview({ data, open,save,refreshProposal,openCalendar }: { data: PlannerData; open: (view: Destination) => void;save?:SavePlanner;refreshProposal?:()=>Promise<boolean>;openCalendar?:(date:string)=>void }) {
   const today = dateKey();
   const schedule = calendarSegments(data, today);
+  const weekStart=addDays(today,-weekday(today)),weekDays=Array.from({length:7},(_,i)=>{const date=addDays(weekStart,i);return {date,key:date,label:dayLabel(date,'full'),slots:calendarSegments(data,date,true)};});
   const streak=studyStreak(data,today),workload=workloadSummary(data,today),breakdown=weekBreakdown(data,today);
   const minutes=(value:number)=>Math.floor(value/60)+'h '+value%60+'m';
   const nextExam = nextPersonalExam(data,today);
@@ -33,6 +35,7 @@ export function PlannerOverview({ data, open,save,refreshProposal }: { data: Pla
         <section className="sl-card sl-stack" aria-label="Week breakdown"><h4>Week breakdown</h4><p>Week beginning {dayLabel(breakdown.week)}</p><ul>{Object.entries(breakdown.totals).filter(([,n])=>n>0).map(([key,n])=><li key={key}>{({class:'Classes',supervised:'Supervised study',selfStudy:'Self study',activity:'Activities / meals',sleep:'Sleep',travel:'Travel',other:'Other events',exam:'Exams'} as Record<string,string>)[key]}: {minutes(n)}</li>)}<li>Unscheduled: {minutes(breakdown.free)}</li></ul>{breakdown.overlap>0&&<p className="sl-help">{minutes(breakdown.overlap)} of commitments overlap. Category totals can overlap; unscheduled time is counted only once.</p>}</section>
       </div>
       <SelfStudyAutomation data={data} save={save} {...(refreshProposal?{refresh:refreshProposal}:{})}/>
+      {weekDays.some(d=>d.slots.length>0)&&<TimetableVisual days={weekDays} style={data.timetableStyle??'boxes'} accent={data.timetableAccent??'#E93D82'} onSelect={day=>{if(day.date&&openCalendar)openCalendar(day.date);else open('Calendar');}}/>}
       <div className="timetable-days">
         <section aria-label="Today's agenda">
           <h4>Today's agenda</h4>

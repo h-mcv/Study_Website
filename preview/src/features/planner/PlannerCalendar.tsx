@@ -89,8 +89,8 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
   </form>;
 }
 
-export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean }) {
-  const [date, setDate] = useState(dateKey);
+export function PlannerCalendar({ data, save, weekly,initialDate }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean;initialDate?:string }) {
+  const [date, setDate] = useState(()=>readDate(initialDate)??dateKey());
   const [day, setDay] = useState('week');
   const [datedWeek, setDatedWeek] = useState(false);
   const [editor, setEditor] = useState<EventEditor | null>(null);

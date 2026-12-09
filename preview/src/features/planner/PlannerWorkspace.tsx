@@ -23,6 +23,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
   const [view, setView] = useState<(typeof views)[number]>(initialView);
+  const [calendarDate,setCalendarDate]=useState<string|undefined>(undefined);
   useEffect(()=>setView(initialView),[initialView,viewRequest]);
   const [loadVersion, setLoadVersion] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -111,11 +112,11 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
-        {view === 'Overview' && <PlannerOverview data={data} open={setView} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
+        {view === 'Overview' && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
-          <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} />}
+          <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
         {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}

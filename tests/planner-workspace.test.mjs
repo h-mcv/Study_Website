@@ -237,3 +237,15 @@ test('series editor atomically adds multiple times, preserves slot identities an
   assert.ok(applyPlannerCommand(protectedState,{kind:'delete-event',id:'class'}).error);
  }
 });
+
+
+test('local planner backup copy preserves managed timetable and appearance settings without importing unrelated account fields',async()=>{
+ let raw;
+ const local=createLocalPlannerRepository({async read(){return raw;},async compareAndSwap(expected,next){if((raw?.revision??null)!==expected)return 'conflict';raw=structuredClone(next);return 'saved';}});
+ const source={settings:{schoolId:'st-andrews-college',yearGroup:'5th',periodAssignments:{0:{p1:'m'}},needsScheduleSync:false,timetableStyle:'clock',timetableAccentColor:'#123456',studyPlanningMode:'custom',customStudyTimetable:{slots:{}},firstName:'Not planner data',theme:'dark'},subjects:[{id:'m',name:'Maths'}],events:[{id:'e',name:'Maths',type:'class',subjectId:'m',periodBased:true,inSchool:true,slots:[{id:'s',days:[0],start:'08:55',end:'09:35'}]}],flashcardDecks:[{id:'private'}]};
+ const result=await local.initializeFromBackup(source);assert.equal(result.status,'saved');
+ assert.equal(result.data.schoolPeriods.assignments[0].p1,'m');
+ assert.equal(result.data.timetableStyle,'clock');assert.equal(result.data.timetableAccent,'#123456');
+ assert.equal(result.data.events[0].managedSchedule,true);assert.equal(raw.snapshot.settings.firstName,undefined);assert.equal(raw.snapshot.settings.theme,undefined);assert.equal(raw.snapshot.flashcardDecks,undefined);
+ assert.ok(result.data.selfStudyPreview);
+});
