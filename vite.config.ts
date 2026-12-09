@@ -39,7 +39,7 @@ export default defineConfig(({ command }) => {
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand)],
+    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand,productionCandidate)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),

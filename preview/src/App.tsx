@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
-import { useMobileInstall } from './mobile-install';
+import { useMobileInstall,useRetireLegacyRootWorker } from './mobile-install';
 import { Games } from './features/games/Games';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
@@ -135,10 +135,11 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
   backupOpened:previous.backupOpened||!route||route.kind==='backup'};
 }
-function MobileInstallStatus(){const status=useMobileInstall();return <p role="status">{status==='ready'?'Offline app shell ready. Open a flashcard backup to study without a network.':status==='preparing'?'Preparing offline app shell…':status==='error'?'Offline installation could not be completed. You can still study an open backup.':'Flashcard-only mobile preview. Installation is available in secure built previews.'}</p>;}
+function MobileInstallStatus(){const status=useMobileInstall();return <p role="status">{status==='ready'?'Offline app shell ready. Open a flashcard backup to study without a network.':status==='waiting'?'App update ready. Save your work, close all open study app windows, then reopen.':status==='preparing'?'Preparing offline app shell…':status==='error'?'Offline installation could not be completed. You can still study an open backup.':'Flashcard-only mobile preview. Installation is available in secure built previews.'}</p>;}
 export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
+  useRetireLegacyRootWorker(mobile);
   const hub = variant === 'hub';
   const livePath = mobile ? '/mobile/' : '/';
   const core=!tool&&coreWorkspace(initialWorkspace,variant);
