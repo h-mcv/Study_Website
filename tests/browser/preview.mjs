@@ -1240,6 +1240,19 @@ async function checkVariant(variant, site) {
       await games.getByRole('group',{name:'Dive mode'}).getByRole('button',{name:'Daily dive',exact:true}).click();
       await daily.getByRole('button',{name:'Start or resume daily dive'}).click();
       await daily.getByRole('button',{name:'Next daily prompt'}).waitFor();
+      const savedGame=await page.evaluate(()=>{
+        const raw=JSON.parse(localStorage.getItem('ok:local-runs')||'{}');
+        const keys=Object.keys(localStorage);
+        const runIds=Object.keys(raw);
+        const allowed=keys.filter(key=>key==='ok:local-runs'||runIds.some(id=>key.startsWith('ok:draft:'+id+':')));
+        return {runs:Object.values(raw),keys,allowed};
+      });
+      assert.equal(savedGame.runs.filter(run=>run.mode==='daily').length,1);
+      assert.equal(savedGame.runs.find(run=>run.mode==='daily').answers.length,1);
+      assert.equal(savedGame.runs.filter(run=>run.mode==='practice').length,1);
+      assert.deepEqual(savedGame.keys.sort(),savedGame.allowed.sort());
+      // Remove only this isolated browser fixture's game records before the separate paper-storage assertions.
+      await page.evaluate(keys=>keys.forEach(key=>localStorage.removeItem(key)),savedGame.allowed);
       await games.getByRole('button',{name:'← All games'}).click();
       await page.goto(origin+'/community');
       await page.getByRole('region',{name:'Community flashcards'}).getByText('Sign in to a verified staging account',{exact:false}).waitFor();
