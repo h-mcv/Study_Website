@@ -538,6 +538,62 @@ async function checkAdaptiveFeed(browser){
  }finally{await page.close();}
 }
 
+async function checkDiagramFeed(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  const {applyStoredStudyCommand}=await import('../../preview/src/features/flashcards/stored-study-commands.ts');
+  const sessionId='11111111-1111-4111-8111-111111111111';
+  const board={shapes:[{id:'x',t:'line',x1:80,y1:520,x2:900,y2:520,color:'#2356a8',sw:4},{id:'y',t:'line',x1:80,y1:520,x2:80,y2:70,color:'#2356a8',sw:4},{id:'l1',t:'text',x:850,y:560,text:'Quantity',color:'#2356a8',fs:20},{id:'l2',t:'text',x:10,y:30,text:'Price',color:'#2356a8',fs:20}]};
+  const sourceRefs=[{deckId:'d',cardId:'c'}];
+  const base={settings:{},subjects:[{id:'e',name:'Economics'}],flashcardDecks:[{id:'d',subjectId:'e',topic:'Graphs',cards:[{id:'c',type:'graph',front:'Draw the graph',back:'Label the axes',data:{board,notes:'Label both axes'}}],aiQuiz:{questions:[{id:'q1',type:'diagram_label',question:'Name the axes',answer:'Label the axes correctly.',taskData:{labelTargets:[{shapeId:'l1',label:'Quantity'},{shapeId:'l2',label:'Price'}]},sourceRefs},{id:'q2',type:'diagram_draw',question:'Draw the axes',answer:'Draw and label both axes.',taskData:{requireDescription:true},sourceRefs}]}}]};
+  const started=applyStoredStudyCommand(base,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed'});
+  assert.ok(started.snapshot,started.error);
+  let remote={state:started.snapshot,user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'},writes=0,marks=0;
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
+   const body=route.request().postDataJSON(),parts=body.contents[0].parts;
+   assert.equal(parts.length,3);assert.equal(body.preferProvider,undefined);
+   assert.equal(JSON.parse(parts[0].text).studentDescription,'Both axes should be labelled.');
+   assert.equal(parts[1].inlineData.mimeType,'image/jpeg');assert.equal(parts[2].inlineData.mimeType,'image/jpeg');
+   assert.match(parts[1].inlineData.data,/^\/9j\//);assert.match(parts[2].inlineData.data,/^\/9j\//);
+   assert.notEqual(parts[1].inlineData.data,parts[2].inlineData.data);
+   assert.ok(parts[1].inlineData.data.length+parts[2].inlineData.data.length<=150000);
+   const response=marks++===0?{score:'bad',feedback:'Invalid',missing:[]}:{score:0.6,feedback:'Add the axis labels.',missing:['Quantity','Price']};
+   return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async id=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountAdaptiveFeed(container,id);},sessionId);
+  const review=page.getByRole('region',{name:'Saved diagram question'});
+  await review.getByRole('heading',{name:'Name the axes'}).waitFor();
+  await review.getByText('Drawing text',{exact:true}).click();
+  await review.getByText('[1]',{exact:true}).waitFor();await review.getByText('[2]',{exact:true}).waitFor();
+  assert.equal(await review.getByText('Quantity',{exact:true}).count(),0);
+  await review.getByLabel('Label 1').fill('Quantity');await review.getByLabel('Label 2').fill('Price');
+  await review.getByRole('button',{name:'Check labels and save'}).click();
+  await review.getByRole('heading',{name:'Saved result · 100%'}).waitFor();
+  await review.getByRole('button',{name:'Continue review'}).click();
+  await review.getByRole('heading',{name:'Draw the axes'}).waitFor();
+  await review.getByRole('button',{name:'Add axes'}).click();
+  await review.getByLabel('Required explanation').fill('Both axes should be labelled.');
+  const mark=review.getByRole('button',{name:'Mark and save diagram with AI'});
+  await mark.click();
+  await review.getByText('A usable AI diagram mark is unavailable. Compare and self-grade instead.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  await mark.click();
+  await review.getByRole('heading',{name:'Saved result · 60%'}).waitFor();
+  assert.equal(writes,3);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].diagramAnswerBoard.shapes.length,2);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].diagramAnswerBoardQuestionId,'q2');
+  assert.deepEqual(remote.state.flashcardDecks[0].cards[0].data.board,board);
+  assert.equal(remote.state.flashcardLearning.reviewHistory.at(-1).score,0.6);
+  assert.deepEqual(remote.state.flashcardDecks[0].aiQuiz.questions[1].lastMissing,['Quantity','Price']);
+ }finally{await page.close();}
+}
+
 async function checkDirtyRecovery(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -1565,6 +1621,8 @@ try {
   console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
   await checkAdaptiveFeed(browser);
   console.log('Verified persistent Smart Test refill, invalid AI output, guarded marks and sign-out isolation in Chromium.');
+  await checkDiagramFeed(browser);
+  console.log('Verified diagram label masking, two-image marking, rejected invalid grade and preserved source geometry in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
