@@ -37,6 +37,7 @@ import { createStudyRecovery } from '../../data/study-recovery.ts';
 import { createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
 import { GuidedAccountSetup } from './GuidedAccountSetup';
 import { AccountProfile } from './AccountProfile';
+import { AccountPreferencesPanel } from './AccountPreferencesPanel';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
 import { downloadStudyBackup } from './download-study-backup.ts';
@@ -68,7 +69,7 @@ type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
-export type AccountView='papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
+export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
 function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, recoveryCurrent, finishRecovery, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
@@ -219,7 +220,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   async function signOut() {
+    if(studyBusy||writer.isBusy()){setMessage('Wait for the current study save to finish before signing out.');return;}
     if(!canLeavePaper())return;
+    if(drafts.pending&&!window.confirm('Offline flashcard edits are still on this device. Sign out and keep the device copy for your next session?'))return;
     setPaperDirty(false);
     setBusy(true);
     setMessage('');
@@ -286,7 +289,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               }}>Discard device copy</NativeButton>
             </div>
           </div>}
-          {cloud&&!mobile&&view==='recovery'&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&(view==='settings'||view==='recovery')&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&view==='settings'&&<AccountPreferencesPanel snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
           {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
           <nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>setView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>setView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
@@ -299,7 +304,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             {variant==='lc'&&<NativeButton type="button" disabled={!cloud} aria-pressed={view === 'cao'} onClick={()=>setView('cao')}>CAO planner</NativeButton>}
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'classes'} onClick={()=>setView('classes')}>Classes</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>setView('insights')}>Insights</NativeButton>
-            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>setView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
           {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
