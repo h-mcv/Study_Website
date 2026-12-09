@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createMobileDraftGuard} from '../preview/src/features/mobile/draft-leave-guard.ts';
+
+test('dirty mobile draft blocks departure unless explicitly confirmed; no implicit discard',()=>{
+ const guard=createMobileDraftGuard();
+ assert.equal(guard.canLeave(()=>{throw Error('clean does not prompt');}),true);
+ guard.markEdited();
+ assert.equal(guard.canLeave(()=>false),false);
+ assert.equal(guard.canLeave(()=>true),true);
+ assert.equal(guard.getSnapshot().dirty,true);
+ assert.equal(guard.discard(),true);
+ assert.equal(guard.getSnapshot().dirty,false);
+});
+test('failed save and later edits remain dirty; exact receipt clears only its captured edit generation',()=>{
+ const guard=createMobileDraftGuard();
+ guard.markEdited();
+ const first=guard.beginSave();
+ assert.ok(first);
+ assert.equal(guard.beginSave(),null);
+ assert.equal(guard.canLeave(()=>true),false);
+ assert.equal(guard.discard(),false);
+ guard.finishSave(first,false);
+ assert.deepEqual(guard.getSnapshot(),{dirty:true,saving:false});
+ const second=guard.beginSave();
+ guard.markEdited();
+ guard.finishSave(second,true);
+ assert.deepEqual(guard.getSnapshot(),{dirty:true,saving:false});
+ const third=guard.beginSave();
+ guard.finishSave(second,true);
+ guard.finishSave({...third},true);
+ assert.deepEqual(guard.getSnapshot(),{dirty:true,saving:true});
+ guard.finishSave(third,true);
+ assert.deepEqual(guard.getSnapshot(),{dirty:false,saving:false});
+});
+test('closed or replaced owner guard cannot consume a late receipt or disclose draft data',()=>{
+ const old=createMobileDraftGuard(),next=createMobileDraftGuard();
+ let notified=0;
+ const unsubscribe=old.subscribe(()=>notified++);
+ old.markEdited();
+ const receipt=old.beginSave();
+ assert.equal(notified,2);
+ unsubscribe();
+ old.close();
+ next.markEdited();
+ old.finishSave(receipt,true);
+ old.markEdited();
+ assert.deepEqual(old.getSnapshot(),{dirty:false,saving:false});
+ assert.deepEqual(next.getSnapshot(),{dirty:true,saving:false});
+ assert.equal(old.beginSave(),null);
+ assert.equal(notified,2);
+});
