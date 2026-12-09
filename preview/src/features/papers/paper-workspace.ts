@@ -47,6 +47,25 @@ export function movePaperAnswer(draft:PaperDraft,id:string,x:number,y:number,now
  if(!box||!['text','checkbox'].includes(String(box.type)))throw Error('Choose an editable answer box.');
  return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?{...b,x,y,auto:false}:b)}};
 }
+/** Choose a requested source page only when it exists in the current draft. */
+export function requestedAnswerPage(draft:PaperDraft,requested?:number):string{
+ const id=typeof requested==='number'&&Number.isInteger(requested)&&requested>=1?'pdf-'+requested:'';
+ return draft.data.pageOrder.includes(id)?id:draft.data.pageOrder[0]??'';
+}
+export function resizePaperAnswer(draft:PaperDraft,id:string,width:number,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt||!Number.isFinite(width)||width<3||width>100)throw Error('Choose a width from 3 to 100%.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||box.type!=='text')throw Error('Choose a text answer box.');
+ const x=typeof box.x==='number'&&Number.isFinite(box.x)?Math.min(97,Math.max(0,box.x)):10;
+ if(width>100-x)throw Error('The answer box must fit within the page.');
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?{...b,w:width,auto:false}:b)}};
+}
+export function removePaperAnswer(draft:PaperDraft,id:string,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt)throw Error('Invalid edit timestamp.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||!['text','checkbox'].includes(String(box.type)))throw Error('Choose an editable answer box.');
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.filter(b=>b!==box)}};
+}
 export function insertBlankPaperPage(draft:PaperDraft,after:string,now:number):{draft:PaperDraft;pageId:string}{
  const index=draft.data.pageOrder.indexOf(after);
  if(index<0||draft.data.pageOrder.length>=1000||!date(now)||now<draft.updatedAt)throw Error('Cannot insert a blank page here.');
