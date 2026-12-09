@@ -63,3 +63,20 @@ test('custom planning reads the exact legacy weekday/event/slot template and man
  assert.deepEqual(manual.snapshot.settings.customStudyTimetable,snapshot.settings.customStudyTimetable);
  assert.ok(applyPlannerCommand(manual.snapshot,{kind:'generate-study-plan',date:today},today).error);
 });
+
+test('weekly template edits validate recurring block capacity and preserve other allocations and saved logs',()=>{
+ const snapshot=fixture();snapshot.events[0].date='';snapshot.events[0].slots[0].days=[2];
+ snapshot.settings={studyPlanningMode:'custom',customStudyTimetable:{other:true,slots:{'1|older|slot':[{subjectId:'m',minutes:15}]}}};
+ const command={kind:'save-custom-template',key:'2|e|s',entries:[{subjectId:'p',minutes:30},{subjectId:'m',minutes:45}]};
+ const saved=applyPlannerCommand(snapshot,command,today);assert.ok(saved.snapshot,saved.error);
+ assert.deepEqual(saved.snapshot.settings.customStudyTimetable.slots['1|older|slot'],snapshot.settings.customStudyTimetable.slots['1|older|slot']);
+ assert.equal(saved.snapshot.settings.customStudyTimetable.other,true);
+ assert.deepEqual(saved.snapshot.studyPlans,snapshot.studyPlans);
+ assert.deepEqual(readPlannerData(saved.snapshot).customTemplate[0].entries,command.entries);
+ assert.ok(applyPlannerCommand(snapshot,{...command,entries:[{subjectId:'p',minutes:76}]},today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...command,entries:[{subjectId:'m',minutes:10},{subjectId:'m',minutes:15}]},today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...command,key:'3|e|s'},today).error);
+ const generated=applyPlannerCommand(saved.snapshot,{kind:'generate-study-plan',date:today},today);
+ assert.ok(generated.snapshot,generated.error);
+ assert.deepEqual(generated.snapshot.studyPlans[today].blocks[0].items.map(i=>[i.subjectId,i.minutes]),[['p',30],['m',45]]);
+});
