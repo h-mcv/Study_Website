@@ -80,8 +80,13 @@ async function injectCurriculumFeatures(response) {
 self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET' || req.headers.has('authorization')) return;
-    const origin = new URL(req.url).origin;
+    const url = new URL(req.url);
+    const origin = url.origin;
     if (origin !== self.location.origin && (!PUBLIC_CDN_ORIGINS.has(origin) || req.credentials === 'include')) return;
+    // Callbacks and account/API endpoints are network-only, even on our origin.
+    // Never replay a cached authorization response or save a one-time credential.
+    if (origin === self.location.origin && /^(?:\/mobile)?\/(?:api|auth)(?:\/|$)/i.test(url.pathname)) return;
+    if ([...url.searchParams.keys()].some(key => /^(?:code|state|access_token|refresh_token|token|token_hash|id_token|error|error_code|error_description|provider_token|provider_refresh_token)$/i.test(key))) return;
 
     const cachePromise = caches.open(CACHE_NAME);
     if (req.mode === 'navigate' || req.destination === 'document') {
@@ -89,11 +94,12 @@ self.addEventListener('fetch', event => {
             try {
                 const response = await fetch(req);
                 const enhanced = await injectCurriculumFeatures(response.clone());
-                event.waitUntil(cacheResponse(req, enhanced));
+                // Query-bearing documents are not durable app-shell assets.
+                if (!url.search) event.waitUntil(cacheResponse(req, enhanced));
                 return enhanced;
             } catch (error) {
                 const cache = await cachePromise;
-                const cached = await cache.match(req) || await cache.match('./index.html');
+                const cached = (!url.search && await cache.match(req)) || await cache.match('./index.html');
                 if (!cached) throw error;
                 return injectCurriculumFeatures(cached.clone());
             }
