@@ -32,7 +32,7 @@ export function useMobileInstall() {
     lastController=controller;
     void (async()=>{
      const result=await requestShellStatus(controller);
-     const complete=result==='complete'||(result==='unsupported'&&'caches' in window&&
+     const complete=result==='complete'||(result==='unsupported'&&'caches' in window&&(mobileBrand==='lc'||mobileBrand==='jc')&&
       await inspectLegacyPreviewShell(window.caches,window.location.origin,mobileBrand));
      // Discard a result from a replaced controller, unmounted component or
      // earlier visibility/network check.
