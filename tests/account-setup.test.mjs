@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseSetupSubjects,setupSubjects} from '../preview/src/features/account/account-setup.ts';
+import {parseSetupSubjects,setupSubjects,finishAccountOnboarding} from '../preview/src/features/account/account-setup.ts';
 
 test('initial setup creates independent subjects and preserves existing study records',()=>{
  const source={settings:{theme:'dark'},subjects:[],tasks:[{id:'old'}],extra:{preserve:true}};
@@ -53,4 +53,60 @@ test('profile updates reject invalid dates, names, preferences and malformed nes
   assert.ok(applyAccountProfile({ settings: { studyPreferences: 'broken' } }, { studyPreferences: { intensity: 'light' } }, now).error);
   assert.equal(applyAccountProfile(source, { studyPreferences: { intensity: '' } }, now).snapshot.settings.studyPreferences.intensity, '');
   assert.equal(source.settings.firstName, 'Student');
+});
+
+const onboarding = {firstName:'Student',lastName:'Example',dob:'',yearGroup:'5th',
+  schoolId:'st-andrews-college',termStart:'2026-09-01',termEnd:'2027-06-01',subjects:['Maths','Physics']};
+const academicDate=new Date(2026,11,9);
+
+test('guided onboarding writes original school and term fields and optional subjects atomically',()=>{
+  const source={settings:{theme:'dark',unknown:true},subjects:[],events:[],tasks:[{id:'saved'}],other:42};
+  const result=finishAccountOnboarding(source,onboarding,academicDate);
+  assert.ok(result.snapshot);
+  assert.equal(result.snapshot.settings.onboarded,true);
+  assert.equal(result.snapshot.settings.schoolId,'st-andrews-college');
+  assert.equal(result.snapshot.settings.schoolName,"St Andrew's College");
+  assert.equal(result.snapshot.settings.graduationYear,2028);
+  assert.equal(result.snapshot.settings.termStart,onboarding.termStart);
+  assert.equal(result.snapshot.settings.termEnd,onboarding.termEnd);
+  assert.deepEqual(result.snapshot.settings.periodAssignments,{});
+  assert.deepEqual(result.snapshot.subjects.map(subject=>subject.name),['Maths','Physics']);
+  assert.deepEqual(result.snapshot.events,source.events);
+  assert.deepEqual(result.snapshot.tasks,source.tasks);
+  assert.equal(result.snapshot.other,42);
+  assert.equal(result.snapshot.settings.theme,'dark');
+  assert.equal(result.snapshot.settings.unknown,true);
+  assert.equal(source.settings.onboarded,undefined);
+  assert.equal(source.subjects.length,0);
+  assert.ok(finishAccountOnboarding(result.snapshot,onboarding,academicDate).error);
+});
+
+test('guided onboarding preserves existing school assignments, subjects, classes and graduation year',()=>{
+  const source={settings:{schoolId:'st-andrews-college',yearGroup:'5th',graduationYear:2030,
+    periodAssignments:{0:{p1:'maths'}},needsScheduleSync:true},
+    subjects:[{id:'maths',name:'Maths'}],events:[{id:'lesson',periodBased:true}],unknown:['retained']};
+  const result=finishAccountOnboarding(source,{...onboarding,subjects:[]},academicDate);
+  assert.ok(result.snapshot);
+  assert.deepEqual(result.snapshot.subjects,source.subjects);
+  assert.deepEqual(result.snapshot.events,source.events);
+  assert.deepEqual(result.snapshot.settings.periodAssignments,source.settings.periodAssignments);
+  assert.equal(result.snapshot.settings.graduationYear,2030);
+  assert.equal(result.snapshot.settings.needsScheduleSync,true);
+  assert.deepEqual(result.snapshot.unknown,source.unknown);
+  assert.ok(finishAccountOnboarding(source,onboarding,academicDate).error);
+  assert.ok(finishAccountOnboarding(source,{...onboarding,schoolId:'other',subjects:[]},academicDate).error);
+});
+
+test('guided onboarding rejects invalid input and cannot discard orphaned or malformed data',()=>{
+  const source={settings:{},subjects:[]};
+  for(const patch of [{firstName:''},{yearGroup:'9th'},{dob:'2030-01-01'},{schoolId:'unknown'},
+    {termStart:''},{termEnd:'2026-08-31'},{subjects:['Maths','maths']}])
+    assert.ok(finishAccountOnboarding(source,{...onboarding,...patch},academicDate).error);
+  assert.ok(finishAccountOnboarding({settings:{periodAssignments:{0:{p1:'old'}}}},onboarding,academicDate).error);
+  assert.ok(finishAccountOnboarding({settings:{periodAssignments:42}},onboarding,academicDate).error);
+  assert.ok(finishAccountOnboarding({settings:{},subjects:42},onboarding,academicDate).error);
+  const other=finishAccountOnboarding(source,{...onboarding,schoolId:'other',subjects:[]},academicDate);
+  assert.equal(other.snapshot.settings.schoolName,'');
+  assert.equal(other.snapshot.settings.onboarded,true);
+  assert.deepEqual(other.snapshot.subjects,[]);
 });
