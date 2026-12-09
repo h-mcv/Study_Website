@@ -150,3 +150,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Staging auth lifecycle
 
 - Implemented native sign-in, signup, confirmation resend, Google OAuth and password-reset requests with fixed same-origin PKCE return paths. Code exchanges are confined to the account/mobile return pages; recovery locks study reads and persists in the current browser tab. A verified JWT-bound SDK fetch prevents a password update under a switched identity. Password reset completes with local sign-out and a new sign-in. No production key, callback allowlist or live auth provider configuration was changed. Live staging email delivery, Google provider, callback allowlist and multi-tab recovery still require verification. Added model tests; complete regression pending.
+
+## Legacy cache compatibility proof
+
+- Added an owner-scoped, SHA-256-bound proof for a device cache that was verified clean and identical to its cloud revision. A later React save may use an unchanged retained cache as a backup while still using the current exact cloud CAS revision. Does not write or clear legacy keys. Different owners, dirty copies, changed bytes, uncertain or equal-revision conflicts remain blocked. The optional writer policy is covered by model tests and is not yet attached to a production client. No real student data was read or modified.

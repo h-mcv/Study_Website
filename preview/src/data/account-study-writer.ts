@@ -1,6 +1,7 @@
 import { type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { type createStudySession } from './study-session.ts';
 import { readLegacyStudyStorage } from './legacy-storage.ts';
+import { type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 import { writeStudySnapshot, type StudyStateWriteClient } from './study-state-write.ts';
 
@@ -14,7 +15,8 @@ type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refr
 
 /** Coordinate planner and flashcard commands over one verified account revision. */
 export function createAccountStudyWriter(
-  client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>
+  client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>,
+  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'>
 ) {
   const submitted = new WeakSet();
   let dispatching = false;
@@ -46,9 +48,10 @@ export function createAccountStudyWriter(
       const { cloud, accountId } = account;
       if (expected !== cloud.revision) return { status: 'conflict' };
       if (submitted.has(cloud)) return { status: 'reload' };
-      if (!hasCompatibleLocalBaseline(storage, cloud)) {
-        return { status: 'rejected', message: 'Local study data needs review before saving to this account.' };
-      }
+      const compatible=baseline?await baseline.verify(cloud):hasCompatibleLocalBaseline(storage,cloud);
+      if(session.getSnapshot()!==account)return {status:'superseded'};
+      if(dispatching||submitted.has(cloud))return {status:'reload'};
+      if(!compatible)return {status:'rejected',message:'Local study data needs review before saving to this account.'};
       let next: ReturnType<StudyMutation>;
       try {
         next = change(cloud.snapshot);
