@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml } from '../scripts/react-release-seo.mjs';
+import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,reactOpenKrillionHtml } from '../scripts/react-release-seo.mjs';
 import { referencePages } from '../study-prep/pages.js';
 const input='<html><head><title>Preview</title><meta name="robots" content="noindex, nofollow"></head><body><div id="app"></div></body></html>';
 test('release metadata has one route-specific canonical, correct brand, public crawlable content and noindex safety',()=>{
@@ -49,4 +49,17 @@ test('all existing reference URLs retain their original crawlable content and mo
   }
  }
  assert.throws(()=>reactReferenceHtml(input,referencePages('lc','StudyLC','https://studylc.vercel.app')[0]));
+});
+
+test('native standalone game retains a canonical noindex React entry',()=>{
+ const shell=input.replace('</head>','<script type="module" crossorigin src="/assets/index.js"></script></head>');
+ for(const variant of ['lc','jc']){
+  const catalogue=releaseCatalogue(variant);
+  const html=reactOpenKrillionHtml(shell,catalogue);
+  assert.match(html,/data-game="openkrillion"/);
+  assert.match(html,/<h1>OpenKrillion<\/h1>/);
+  assert.ok(html.includes('href="'+catalogue.origin+'/openkrillion/"'));
+  assert.match(html,/noindex, nofollow/);
+  assert.match(html,/src="\/assets\/index.js"/);
+ }
 });
