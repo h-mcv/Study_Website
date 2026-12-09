@@ -4,6 +4,8 @@ import { buildQuestionIndex,type ReadySavedReview } from './legacy-review-sessio
 import { isWritableQuestion } from './review-checkpoint.ts';
 import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
+import { reviewRecording } from './music-review-source.ts';
+
 export type BankMode='mixed'|'mcq'|'short';
 export type BankScope={deckIds:readonly string[];mode:BankMode};
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
@@ -19,6 +21,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  for(const question of questions.values()){
   if(!question||ignore.has(question.id)||!isWritableQuestion(question))continue;
   const model=studyQuestion(question,snapshot);
+  if(reviewRecording(question,library.decks).kind==='unavailable')continue;
   if(!model||scope.mode==='mcq'&&model.kind!=='choice'||scope.mode==='short'&&model.kind==='choice')continue;
   if(!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!allowed.has(ref.deckId)))continue;
   if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
