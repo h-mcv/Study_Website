@@ -72,7 +72,7 @@ export function applyAccountProfile(snapshot: LegacyStudySnapshot, patch: Profil
     for (const key of Object.keys(preferenceOptions) as (keyof typeof preferenceOptions)[]) {
       const value = patch.studyPreferences[key];
       if (value === undefined) continue;
-      if (!(preferenceOptions[key] as readonly string[]).includes(value))
+      if (value !== '' && !(preferenceOptions[key] as readonly string[]).includes(value))
         return { error: 'Choose a supported study preference.' } as const;
       next[key] = value;
     }
