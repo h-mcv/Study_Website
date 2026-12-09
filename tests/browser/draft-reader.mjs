@@ -661,8 +661,8 @@ async function checkCourseInsights(browser){
 async function checkWordbankAI(browser){
  const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
  try{
-  let remote={state:{settings:{},subjects:[{id:'s',name:'Spanish',category:'language',taxonomyId:'spanish'}],wordbankVocab:[{id:'v1',subjectId:'s',phrase:'creo que',english:'I think that'},{id:'v2',subjectId:'s',phrase:'diría que',english:'I would say that'}]},user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'};
-  let writes=0,lookups=0,photos=0;
+  let remote={state:{settings:{},subjects:[{id:'s',name:'Spanish',category:'language',taxonomyId:'spanish'}],classTopics:[{id:'t',subjectId:'s',label:'Family',status:'done',rating:'bad'},{id:'u',subjectId:'s',label:'Travel',status:'done',rating:'good'}],wordbankVocab:[{id:'v1',subjectId:'s',phrase:'creo que',english:'I think that'},{id:'v2',subjectId:'s',phrase:'diría que',english:'I would say that'}]},user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'};
+  let writes=0,lookups=0,photos=0,essays=0;
   await page.route('https://drafts.example.test/fixture-state**',route=>{
    if(route.request().method()==='GET')return route.fulfill({json:remote});
    const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
@@ -672,7 +672,10 @@ async function checkWordbankAI(browser){
   await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
    const body=route.request().postDataJSON(),parts=body.contents[0].parts,input=JSON.parse(parts[0].text);
    let response;
-   if(parts.length===2){
+   if(input.essay||input.wordbank){
+    essays++;assert.ok(input.wordbank.some(row=>row.phrase==='gracias'));assert.equal(input.language,'Spanish');
+    response={transcript:essays===1?'Changed essay.':'Yo tieno un perro.',overallComment:'Review the first-person form.',rating:'ok',spelling:[],grammar:[{mistake:'tieno',correction:'tengo',explanation:'First-person irregular form.'}],suggestions:[]};
+   }else if(parts.length===2){
     photos++;assert.equal(parts[1].inlineData.mimeType,'image/jpeg');
     response={items:photos===1?[{phrase:'hola',english:''}]:[{phrase:'hola',english:'hello'},{phrase:'adiós',english:'goodbye'}]};
    }else if(input.candidates){
@@ -728,6 +731,25 @@ async function checkWordbankAI(browser){
   await photo.getByText('Reviewed vocabulary saved; existing duplicate pairs were skipped.',{exact:true}).waitFor();
   assert.equal(writes,2);
   assert.equal(remote.state.wordbankVocab.length,4);assert.equal(remote.state.wordbankVocab.at(-1).phrase,'hola');assert.equal(remote.state.wordbankVocab.at(-1).english,'hello / hi');assert.equal(remote.state.wordbankVocab.at(-1).source,'photo');
+  await classes.getByRole('tab',{name:'Essay marking'}).click();
+  const essay=classes.getByRole('region',{name:'Essay marking'});
+  await essay.getByLabel('Essay text',{exact:true}).fill('Yo tieno un perro.');
+  await essay.getByText('Related topics (optional) · 0 selected',{exact:true}).click();
+  await essay.getByRole('checkbox',{name:'Family',exact:true}).check();
+  await essay.getByRole('button',{name:'Mark essay',exact:true}).click();
+  await essay.getByText('No valid feedback returned. Check the source and try again.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  await essay.getByRole('button',{name:'Mark essay',exact:true}).click();
+  await essay.getByRole('heading',{name:'Overall feedback · Developing',exact:true}).waitFor();
+  assert.equal(writes,2);
+  await essay.getByRole('button',{name:'Discard feedback',exact:true}).click();
+  assert.equal(writes,2);
+  await essay.getByRole('button',{name:'Mark essay',exact:true}).click();
+  await essay.getByRole('button',{name:'Save essay feedback and topic ratings',exact:true}).click();
+  await essay.getByText('Essay feedback saved to history.',{exact:true}).waitFor();
+  assert.equal(writes,3);assert.equal(remote.state.essayMarks.length,1);assert.equal(remote.state.classTopics[0].rating,'ok');assert.equal(remote.state.classTopics[1].rating,'good');
+  await essay.getByText('2026-12-09 · Developing · Family',{exact:true}).click();
+  await essay.getByText('First-person irregular form.',{exact:true}).waitFor();
   await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
   await page.getByText('Wordbank account unavailable.',{exact:true}).waitFor();
  }finally{await page.close();}
