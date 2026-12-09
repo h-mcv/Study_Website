@@ -1,7 +1,8 @@
-import { NativeButton } from '../../ui/native-controls';
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { type createStudySharedCopies, type SharedCopy } from '../../data/study-shared-copies.ts';
 import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
+import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot';
 import { downloadStudyBackup } from './download-study-backup.ts';
 
 type Props = { service: ReturnType<typeof createStudySharedCopies>; session: VerifiedStudySession };
@@ -15,7 +16,35 @@ const messages = {
   identified: 'Compared with the matching deck in your account.'
 };
 
-function CopyList({ service, kind }: { service: Props['service']; kind: SharedCopy['kind'] }) {
+function RestoreForm({service,inspection,snapshot,onSaved}:{service:Props['service'];inspection:Loaded['inspection'];snapshot:LegacyStudySnapshot;onSaved:()=>void}){
+  const subjects=Array.isArray(snapshot.subjects)?snapshot.subjects.flatMap(s=>isRecord(s)&&typeof s.id==='string'&&typeof s.name==='string'&&s.active!==false?[{id:s.id,name:s.name}]:[]):[];
+  const matches=subjects.filter(s=>s.name.trim().toLowerCase()===inspection.copy.subject.trim().toLowerCase());
+  const [title,setTitle]=useState((inspection.copy.topic.slice(0,108)+' (recovered)').slice(0,120));
+  const [subject,setSubject]=useState(matches.length===1?matches[0]!.id:'');
+  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const pending=useRef(false);
+  async function restore(missingOnly:boolean){
+    if(pending.current||!window.confirm(missingOnly?'Append only the listed missing cards to your private deck? Existing cards and the shared backup will not change.':'Save this backup as a new private deck? Existing decks and the shared copy will stay unchanged.'))return;
+    pending.current=true;setBusy(true);setMessage('');
+    try{
+      const result=await service.restore(inspection,title,subject,missingOnly);
+      if(result.status==='saved')onSaved();
+      else setMessage('message' in result?result.message:'The copy could not be confirmed. Refresh account data and review the backup again.');
+    }finally{pending.current=false;setBusy(false);}
+  }
+  return <form className="planner-form" onSubmit={(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();void restore(false);}}>
+    {!!inspection.missingPrompts?.length&&<section><h5>Missing cards in your private deck</h5><p>Only new, non-conflicting prompts will be appended, without section placement. Existing cards remain unchanged.</p>
+      <details><summary>Review {inspection.missingPrompts.length} missing cards</summary><ul>{inspection.missingPrompts.map((prompt,index)=><li key={index}>{prompt}</li>)}</ul></details>
+      <NativeButton type="button" disabled={busy} onClick={()=>void restore(true)}>Restore missing cards</NativeButton>
+    </section>}
+    <p>Restore the complete supported backup as a separate private deck. No existing deck will be replaced.</p>
+    <label>Recovered deck name<NativeInput value={title} onChange={event=>setTitle(event.currentTarget.value)} maxLength={120} required disabled={busy}/></label>
+    <label>Recovery subject<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)} disabled={busy}><option value="">General</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label>
+    <NativeButton type="submit" disabled={busy||!title.trim()}>Restore private copy</NativeButton>
+    {message&&<p role="status">{message}</p>}
+  </form>;
+}
+function CopyList({ service, kind, snapshot }: { service: Props['service']; kind: SharedCopy['kind']; snapshot:LegacyStudySnapshot|null }) {
   const [entries, setEntries] = useState<SharedCopy[] | null>(null);
   const [next, setNext] = useState<SharedCopy | null>(null);
   const [selected, setSelected] = useState<Loaded['inspection'] | null>(null);
@@ -77,6 +106,8 @@ function CopyList({ service, kind }: { service: Props['service']; kind: SharedCo
             </ul>
           )}
           {selected.comparison.counts.unreadable > 0 && <p>Incomplete cards in this copy: {selected.comparison.counts.unreadable}</p>}
+          {selected.canRestore&&snapshot&&<RestoreForm key={selected.copy.id} service={service} inspection={selected} snapshot={snapshot} onSaved={()=>{setSelected(null);setEntries(null);setNext(null);setFeedback('Recovery saved. Original shared copies are unchanged.');}}/>}
+          {selected.canRestore===false&&<p>This backup contains unsupported content. Download it to keep the original data.</p>}
           <NativeButton type="button" onClick={download}>Download shared copy</NativeButton>
           <NativeButton type="button" onClick={() => setSelected(null)}>Back to shared copies</NativeButton>
         </>
@@ -106,8 +137,8 @@ export function SharedCopiesPanel({ service, session }: Props) {
   return (
     <section aria-labelledby={title} key={snapshot.accountId}>
       <h2 id={title}>Recover from shared copies</h2>
-      <CopyList service={service} kind="community" />
-      <CopyList service={service} kind="legacy" />
+      <CopyList service={service} kind="community" snapshot={snapshot.cloud.status==='ready'?snapshot.cloud.snapshot:null} />
+      <CopyList service={service} kind="legacy" snapshot={snapshot.cloud.status==='ready'?snapshot.cloud.snapshot:null} />
     </section>
   );
 }

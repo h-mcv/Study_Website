@@ -1,5 +1,7 @@
-import { NativeButton, NativeInput } from '../../ui/native-controls';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { NativeButton } from '../../ui/native-controls';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
+import { createRecoveryFetch, readAuthReturn } from './auth-lifecycle';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { browserStudyConnectivity } from '../../data/study-connectivity.ts';
 import { createStudySession } from '../../data/study-session.ts';
@@ -48,9 +50,11 @@ import { createStudyCommunity, type CommunityClient } from '../../data/study-com
 const stagingUrl = 'https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const emptyLegacyStorage = { getItem: () => null };
 type Session = ReturnType<typeof createStudySession>;
+type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
+const recoveryKey='studylc-react-staging-'+variant+':password-recovery';
 
 export type AccountView='assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
-function AccountWorkspace({ client, session, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
+function AccountWorkspace({ client, session, recoveryFetch, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
     emptyLegacyStorage), [client, session]);
@@ -60,7 +64,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   const recovery = useMemo(() => createStudyRecovery(session, emptyLegacyStorage), [session]);
   const deckRecovery = useMemo(() => createDeckBackupRecovery(client as unknown as StudyStateWriteClient, session,
     emptyLegacyStorage, recovery, history, writer), [client, session, recovery, history, writer]);
-  const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session), [client, session]);
+  const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session, writer), [client, session, writer]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
@@ -154,21 +158,26 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
     } finally {saving.current=false;setStudyBusy(false);}
   }
 
-  async function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const email = String(values.get('email') ?? '').trim();
-    const password = String(values.get('password') ?? '');
-    form.reset();
-    setBusy(true);
-    setMessage('');
-    try {
-      const { error } = await client.auth.signInWithPassword({ email, password });
-      if (error) setMessage('Could not sign in to the staging account. Check your credentials.');
-    } catch {
-      setMessage('Staging sign-in is unavailable.');
-    } finally { setBusy(false); }
+  async function changePassword(password:string){
+    const baseline=session.getSnapshot(),owner=session.recoveryIdentity();
+    if(baseline.status!=='password-recovery'||!owner||busy)return 'The recovery session is unavailable.';
+    setBusy(true);setMessage('');
+    try{
+      const cached=await client.auth.getSession();
+      const token=cached.data.session?.access_token;
+      if(cached.error||!token||cached.data.session?.user.id!==owner||session.getSnapshot()!==baseline)return 'The recovery session changed. Open the reset link again.';
+      const verified=await client.auth.getUser(token);
+      if(verified.error||verified.data.user?.id!==owner||session.getSnapshot()!==baseline)return 'The recovery identity could not be verified.';
+      const result=await recoveryFetch.bound(token,()=>client.auth.updateUser({password}));
+      if(result.error||result.data.user?.id!==owner)return 'The password update could not be confirmed.';
+      if(session.getSnapshot()!==baseline)return 'Password updated for the reviewed recovery account. Sign in again.';
+      const out=await client.auth.signOut({scope:'local'});
+      if(out.error)return 'Password updated. Sign out of this recovery session, then sign in again.';
+      try{sessionStorage.removeItem(recoveryKey);}catch{/* The session is signed out. */}
+      setMessage('Password updated. Sign in with your new password.');
+      return '';
+    }catch{return 'The password update could not be confirmed. Reopen the reset link if necessary.';}
+    finally{setBusy(false);}
   }
 
   async function signOut() {
@@ -177,6 +186,7 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
     try {
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) setMessage('Could not complete sign-out. Try again.');
+      else try{sessionStorage.removeItem(recoveryKey);}catch{/* Session is signed out. */}
     } catch {
       setMessage('Could not complete sign-out. Try again.');
     } finally { setBusy(false); }
@@ -187,13 +197,8 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
   return (
     <>
       {message && <p role="status">{message}</p>}
-      {snapshot.status === 'guest' && (
-        <form className="planner-form" onSubmit={signIn}>
-          <label>Staging email<NativeInput name="email" type="email" autoComplete="username" required maxLength={254} /></label>
-          <label>Staging password<NativeInput name="password" type="password" autoComplete="current-password" required maxLength={500} /></label>
-          <NativeButton type="submit" disabled={busy}>Sign in to staging</NativeButton>
-        </form>
-      )}
+      {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy}/>}
+      {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (
         <div className="study-actions">
           <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>Sign out of staging</NativeButton>
@@ -302,26 +307,68 @@ function AccountWorkspace({ client, session, initialView, plannerView, viewReque
 }
 
 export default function StagingAccount({ publicKey, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { publicKey: string; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
-  const [client, setClient] = useState<SupabaseClient | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null>(null);
+  const [session,setSession]=useState<Session|null>(null);
+  const [opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
+  const pending=useRef(false);
+  const client=connection?.client??null;
+
+  async function open(){
+    if(pending.current||connection)return;
+    pending.current=true;setOpening(true);setOpenError('');
+    const callback=readAuthReturn(window.location.href);
+    try{
+      const recoveryFetch=createRecoveryFetch(stagingUrl,window.fetch.bind(window));
+      const client=createClient(stagingUrl,publicKey,{global:{fetch:recoveryFetch.fetch},
+        auth:{storageKey:'studylc-react-staging-'+variant,detectSessionInUrl:false,flowType:'pkce'}});
+      let recoveryId:string|undefined;
+      if(callback){
+        window.history.replaceState(null,'',window.location.pathname);
+        if(callback.status!=='code')throw new Error('Invalid callback');
+        const result=await client.auth.exchangeCodeForSession(callback.code);
+        if(result.error||!result.data.user||!result.data.session)throw new Error('Callback failed');
+        const redirectType='redirectType' in result.data?result.data.redirectType:null;
+        if(callback.mode==='recovery'||redirectType==='recovery'){
+          recoveryId=result.data.user.id;
+          try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Keep the current tab locked even if persistence is unavailable. */}
+        }
+      }else{
+        let marker:string|null=null;
+        try{marker=sessionStorage.getItem(recoveryKey);}catch{/* Storage is unavailable. */}
+        if(marker){
+          const current=await client.auth.getSession();
+          if(!current.error&&current.data.session?.user.id===marker)recoveryId=marker;
+          else if(!current.error)sessionStorage.removeItem(recoveryKey);
+          else throw new Error('Recovery session unavailable');
+        }
+      }
+      setConnection({client,recoveryFetch,...(recoveryId?{recoveryId}:{})});
+    }catch{
+      setOpenError('The account session could not be opened. If this was an email or Google link, request a new link and open it in the same browser.');
+    }finally{pending.current=false;setOpening(false);}
+  }
+
+  useEffect(()=>{
+    if(readAuthReturn(window.location.href))void open();
+  },[]);
 
   useEffect(() => {
-    if (!client) return;
-    const next = createStudySession(client as unknown as Parameters<typeof createStudySession>[0],
-      emptyLegacyStorage, browserStudyConnectivity(window));
+    if (!connection) return;
+    const next = createStudySession(connection.client as unknown as Parameters<typeof createStudySession>[0],
+      emptyLegacyStorage, browserStudyConnectivity(window),connection.recoveryId);
     setSession(next);
     return () => next.close();
-  }, [client]);
+  }, [connection]);
+
 
   return (
     <section className="study-panel" aria-labelledby="staging-account">
       <h2 id="staging-account">Staging account</h2>
       <p>Use a disposable staging account to open and edit supported study data. This does not connect to your production account.</p>
-      {client && session ? <AccountWorkspace client={client} session={session} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
-        : client ? <p role="status">Opening the staging session…</p> : (
-          <NativeButton type="button" onClick={() => setClient(createClient(stagingUrl, publicKey, {
-            auth: { storageKey: 'studylc-react-staging-' + variant, detectSessionInUrl: false }
-          }))}>Open staging account</NativeButton>
+      {openError&&<p role="alert">{openError}</p>}
+      {client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
+        : client||opening ? <p role="status">Opening the staging session…</p> : (
+          <NativeButton type="button" onClick={()=>void open()}>Open staging account</NativeButton>
         )}
       {!client&&initialView==='closet'&&<ClosetGuest originalUrl={site.origin}/>}
       {!client&&initialView==='requests'&&<FeatureRequestsGuest originalUrl={site.origin}/>}

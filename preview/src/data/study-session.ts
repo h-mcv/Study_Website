@@ -40,15 +40,16 @@ export type StudySessionState =
 export function createStudySession(
   client: StudyStateReadClient & { auth: StudySessionAuth },
   storage: Pick<Storage, 'getItem'>,
-  connectivity?: StudyConnectivity
+  connectivity?: StudyConnectivity,
+  initialRecoveryAccountId?: string
 ) {
   const reads = createSupabaseStudyReads(client);
   const listeners = new Set<() => void>();
   let online = connectivity?.isOnline() ?? true;
-  let snapshot: StudySessionState = { status: online ? 'restoring' : 'offline' };
+  let snapshot: StudySessionState = { status: initialRecoveryAccountId ? 'password-recovery' : online ? 'restoring' : 'offline' };
   let generation = 0;
   let candidate: string | null = null;
-  let recoveryAccount: string | null = null;
+  let recoveryAccount: string | null = initialRecoveryAccountId ?? null;
   let closed = false;
 
   function publish(state: StudySessionState) {
@@ -168,10 +169,11 @@ export function createStudySession(
     }
   });
 
-  if (online && generation === 0) void restore(generation);
+  if (online && generation === 0 && !recoveryAccount) void restore(generation);
 
   return {
     getSnapshot: () => snapshot,
+    recoveryIdentity: () => snapshot.status==='password-recovery' ? recoveryAccount : null,
     subscribe(listener: () => void) {
       if (closed) return () => {};
       listeners.add(listener);

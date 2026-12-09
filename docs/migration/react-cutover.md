@@ -138,3 +138,15 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Account initial setup and route integration
 
 - Recovery checkpoint `e3847e6` passed workflow 48274677726 and was fast-forwarded to main. Account route selects recovery instead of the planner; newly initialized empty study workspaces can add their first subject list atomically through the guarded writer and the existing subject schema. Existing subjects or completed onboarding are never replaced. This is a basic subject setup, not full legacy onboarding. No production auth or deployment cutover. Verification pending.
+
+## Shared-copy private recovery
+
+- Connected owned Community and older shared-set inspection to an explicit private-deck restore action. Re-fetches the exact owned copy, validates identical content and revision, rejects unsupported content, preserves existing records and uses the shared revision-checked writer. No remote publication, count increment or deletion. Independent restored copies intentionally have fresh identifiers; automatic in-place reconciliation remains outstanding. Added model verification; complete regression pending.
+
+## Missing card reconciliation
+
+- Owned Community recovery now offers an append-only action for unambiguous missing prompts in a stable-ID, complete private deck. Preserves existing IDs, cards, review history and study state; never changes public/published or tombstoned decks, never overwrites conflicting answers, skips duplicate prompts and uses fresh IDs without guessing section placement. Re-fetches and validates the owned backup before the guarded account write. Separate private copy remains available. Added model tests; complete regression pending.
+
+## Staging auth lifecycle
+
+- Implemented native sign-in, signup, confirmation resend, Google OAuth and password-reset requests with fixed same-origin PKCE return paths. Code exchanges are confined to the account/mobile return pages; recovery locks study reads and persists in the current browser tab. A verified JWT-bound SDK fetch prevents a password update under a switched identity. Password reset completes with local sign-out and a new sign-in. No production key, callback allowlist or live auth provider configuration was changed. Live staging email delivery, Google provider, callback allowlist and multi-tab recovery still require verification. Added model tests; complete regression pending.

@@ -18,7 +18,7 @@ function deferred() {
 
 function fixtureSession({
   owner = null, initial = null, restore, verify, fetchRow = async id => ({ data: row(id), error: null }),
-  connectivity
+  connectivity, recoveryId
 } = {}) {
   let emit;
   let liveId = initial;
@@ -68,7 +68,7 @@ function fixtureSession({
   const session = createStudySession(client, { getItem(key) {
     storageReads.push(key);
     return cache.get(key) ?? null;
-  } }, connectivity);
+  } }, connectivity, recoveryId);
   const updates = [];
   session.subscribe(() => updates.push(session.getSnapshot()));
   return {
@@ -446,4 +446,22 @@ test('confirmed initial account state becomes ready without allowing a stale acc
   event('SIGNED_OUT',null);
   assert.equal(session.acceptConfirmedWrite(baseline,data,revision),false);
   session.close();
+});
+
+test('a restored recovery session does not read study records until a different verified account signs in',async()=>{
+  const result=fixtureSession({initial:'fixture-a',recoveryId:'fixture-a'});
+  await turn();
+  assert.equal(result.session.getSnapshot().status,'password-recovery');
+  assert.equal(result.session.recoveryIdentity(),'fixture-a');
+  assert.equal(result.queries.length,0);
+  result.event('TOKEN_REFRESHED','fixture-a');
+  await turn();
+  assert.equal(result.queries.length,0);
+  result.event('SIGNED_OUT',null);
+  assert.equal(result.session.recoveryIdentity(),null);
+  result.event('SIGNED_IN','fixture-b');
+  await turn();
+  assert.equal(result.session.getSnapshot().accountId,'fixture-b');
+  assert.deepEqual(result.queries.map(q=>q.id),['fixture-b']);
+  result.session.close();
 });
