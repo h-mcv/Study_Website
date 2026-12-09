@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { createStudySession } from '../../../preview/src/data/study-session.ts';
 import { browserStudyConnectivity } from '../../../preview/src/data/study-connectivity.ts';
 import { createStudyGuestImport } from '../../../preview/src/data/study-guest-import.ts';
+import { createAccountStudyWriter } from '../../../preview/src/data/account-study-writer.ts';
+import { AccountDraftRecovery } from '../../../preview/src/features/flashcards/AccountDraftRecovery.tsx';
 import { createStudySettingsWriter } from '../../../preview/src/data/study-settings-writer.ts';
 import { GuestImportPanel } from '../../../preview/src/features/account/GuestImportPanel.tsx';
 import { SavedReviewSessions } from '../../../preview/src/features/flashcards/SavedReviewSessions.tsx';
@@ -161,4 +163,11 @@ export function mountAccountHistory(container: HTMLElement) {
 export function mountSharedCopies(container: HTMLElement) {
   const service = createStudySharedCopies(sharedCopiesClient, session);
   createRoot(container).render(createElement(SharedCopiesPanel, { service, session }));
+}
+
+export async function mountAccountDraftRecovery(container:HTMLElement){
+  const state=await loaded();
+  if(state.status!=='account'||state.cloud.status!=='ready')throw new Error('Account fixture is unavailable.');
+  const writer=createAccountStudyWriter(client,session,localStorage);
+  createRoot(container).render(createElement(AccountDraftRecovery,{session,writer,snapshot:state.cloud.snapshot}));
 }
