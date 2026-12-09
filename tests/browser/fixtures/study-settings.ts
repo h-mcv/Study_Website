@@ -1,4 +1,6 @@
 import { createElement, Fragment,useSyncExternalStore,useState } from 'react';
+import { ClassesView } from '../../../preview/src/features/classes/ClassesView.tsx';
+import { applyWordbankCommand } from '../../../preview/src/features/classes/wordbank-commands.ts';
 import { InsightsView } from '../../../preview/src/features/insights/InsightsView.tsx';
 import { createCourseSpecReader } from '../../../preview/src/features/classes/course-spec-reader.ts';
 import { createCourseSpecImporter } from '../../../preview/src/features/classes/course-spec-importer.ts';
@@ -234,6 +236,25 @@ export async function mountCourseInsights(container:HTMLElement){
      return result.status==='saved'?'Coverage saved.':'Coverage not confirmed.';
     }finally{setBusy(false);}
    }}));
+ }
+ createRoot(container).render(createElement(Fixture));
+}
+
+
+export function mountWordbankAI(container:HTMLElement){
+ const writer=createAccountStudyWriter(client,session,localStorage);
+ const request=createStudyAiJson({async invoke(name,{body}){
+  const response=await fetch('/fixture-'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return response.ok?{data:await response.json(),error:null}:{data:null,error:{status:response.status}};
+ }},session);
+ function Fixture(){
+  const state=useSyncExternalStore(session.subscribe,session.getSnapshot);
+  const [busy,setBusy]=useState(false);
+  if(state.status!=='account'||state.cloud.status!=='ready')return createElement('p',null,'Wordbank account unavailable.');
+  const cloud=state.cloud;
+  return createElement('fieldset',{disabled:busy},createElement(ClassesView,{snapshot:cloud.snapshot,wordbankRequest:request,
+   async saveWordbank(command){setBusy(true);try{return (await writer.commit(cloud.revision,current=>applyWordbankCommand(current,command,'2026-12-09'))).status==='saved';}finally{setBusy(false);}}
+  }));
  }
  createRoot(container).render(createElement(Fixture));
 }
