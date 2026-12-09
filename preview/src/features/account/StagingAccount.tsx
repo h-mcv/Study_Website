@@ -321,7 +321,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
               }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
             }, generateBank:async(deckIds,mode,signal)=>{
-              const batch=await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal);
+              const batch=await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch.status==='error')return batch.message;
               if(session.getSnapshot()!==account)return 'The account changed. No questions were saved.';
               let added=0;
@@ -335,7 +335,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               return saved?'Saved '+added+' new AI questions to your question bank.':'Questions were not confirmed saved. Review the account status.';
             }, startSmartReview:async(deckIds,mode,subjectId,signal)=>{
               const existing=bankSelection(cloud.snapshot,{deckIds,mode},Date.now()).length>0;
-              const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal);
+              const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch?.status==='error')return batch.message;
               if(signal.aborted||session.getSnapshot()!==account)return 'The account changed or generation was cancelled.';
               const sessionId=crypto.randomUUID();
@@ -351,7 +351,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
-            <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} readRecording={async(path,signal)=>{
+            <AccountStudySessions snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{
                 if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;
                 const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});
                 return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;
