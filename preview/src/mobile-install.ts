@@ -8,8 +8,9 @@ type InstallStatus = 'unavailable' | 'preparing' | 'ready' | 'error';
 export function useMobileInstall() {
  const [status, setStatus] = useState<InstallStatus>('unavailable');
  useEffect(() => {
+  const mobileBrand=variant;
   // Never replace a live installed app's service worker from an isolated preview.
-  if (!import.meta.env.PROD || variant==='hub' || publicSiteOrigins.includes(window.location.origin)
+  if (!import.meta.env.PROD || mobileBrand==='hub' || publicSiteOrigins.includes(window.location.origin)
     || !('serviceWorker' in navigator) || !window.isSecureContext) return;
 
   const workers = navigator.serviceWorker;
@@ -32,7 +33,7 @@ export function useMobileInstall() {
     void (async()=>{
      const result=await requestShellStatus(controller);
      const complete=result==='complete'||(result==='unsupported'&&'caches' in window&&
-      await inspectLegacyPreviewShell(window.caches,window.location.origin,variant));
+      await inspectLegacyPreviewShell(window.caches,window.location.origin,mobileBrand));
      // Discard a result from a replaced controller, unmounted component or
      // earlier visibility/network check.
      if(active&&generation===check&&workers.controller===controller)setStatus(complete?'ready':'error');
