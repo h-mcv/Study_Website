@@ -100,3 +100,51 @@ export function applySchoolPeriod(snapshot:LegacyStudySnapshot,command:SchoolPer
  }
  return {snapshot:{...snapshot,settings:{...snapshot.settings,periodAssignments:next},events:[...events.filter(e=>!(e.periodBased===true&&affected.has(str(e.subjectId)))),...generated]},changedEventIds};
 }
+
+
+/** Match a whole freeform series without changing any existing IDs or time spans. */
+export function matchSchoolClasses(snapshot:LegacyStudySnapshot):{assignments:Assignments;matches:{eventId:string;name:string}[];unmatched:number}|null{
+ if(snapshot.settings.schoolId!==school.id)return null;
+ const current=assignmentsOf(snapshot);
+ if(!current||snapshot.events!==undefined&&(!Array.isArray(snapshot.events)||snapshot.events.some(e=>!isRecord(e))))return null;
+ const events=rows(snapshot.events);
+ if(events.some(e=>!str(e.id))||new Set(events.map(e=>e.id)).size!==events.length)return null;
+ let assignments=current;
+ const matches:{eventId:string;name:string}[]=[];
+ const candidates=events.filter(e=>e.type==='class'&&!e.periodBased&&!e.date&&!e.examPeriodId&&!e.presetKey);
+ for(const event of candidates){
+  const subjectId=str(event.subjectId),slots=existingSlots(event);
+  if(!active(snapshot).some(s=>s.id===subjectId)||!slots||events.filter(e=>e.type==='class'&&!e.date&&e.subjectId===subjectId).length!==1
+    ||Object.values(assignments).some(day=>Object.values(day).includes(subjectId)))continue;
+  const trial=Object.fromEntries(Object.entries(assignments).map(([d,value])=>[d,{...value}]));
+  let valid=true;
+  for(const slot of slots){
+   const days=slot.days as number[];
+   if(!days.length||new Set(days).size!==days.length){valid=false;break;}
+   for(const day of days){
+    const periods=(school.periods[day]??[]).filter(p=>p.kind==='period');
+    const start=periods.findIndex(p=>p.start===slot.start);
+    if(start<0){valid=false;break;}
+    const run:Period[]=[periods[start]!];
+    while(run[run.length-1]!.end!==slot.end){
+     const next=periods[start+run.length];
+     if(!next||next.start!==run[run.length-1]!.end){valid=false;break;}
+     run.push(next);
+    }
+    if(!valid)break;
+    const assignmentsForDay=trial[String(day)]??={};
+    if(run.some(p=>!!assignmentsForDay[p.id])){valid=false;break;}
+    for(const period of run)assignmentsForDay[period.id]=subjectId;
+   }
+   if(!valid)break;
+  }
+  if(!valid)continue;
+  // Do not merge/split old slots while adopting the series; they may be referenced by other data.
+  const signature=(s:{start:unknown;end:unknown;days:unknown})=>JSON.stringify([s.start,s.end,[...(s.days as number[])].sort((a,b)=>a-b)]);
+  const desired=buildSlots(trial,subjectId).map(signature).sort();
+  const original=slots.map(s=>signature({start:s.start,end:s.end,days:s.days})).sort();
+  if(JSON.stringify(desired)!==JSON.stringify(original))continue;
+  assignments=trial;matches.push({eventId:str(event.id),name:str(event.name)});
+ }
+ return {assignments,matches,unmatched:candidates.length-matches.length};
+}

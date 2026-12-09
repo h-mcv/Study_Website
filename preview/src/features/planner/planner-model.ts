@@ -6,6 +6,7 @@ import type { TemplateSlot } from './custom-study-template.ts';
 import type { SelfStudyPreview } from './self-study-automation.ts';
 import type {SchoolPeriodView} from './school-periods.ts';
 import type {SchoolPresetView} from './school-presets.ts';
+import type {SchoolSyncView} from './school-schedule-sync.ts';
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const eventKinds = {
@@ -32,6 +33,7 @@ export type PlannerData = {
   bestStudyStreak?:number;
   schoolPeriods?: SchoolPeriodView|null;
   schoolPresets?: SchoolPresetView[];
+  schoolSync?:SchoolSyncView|null;
   reviewTopics?: {id:string;subjectId:string;label:string}[];
   selfStudyPreview?: SelfStudyPreview;
   studyDays?: SavedStudyDay[]|null;

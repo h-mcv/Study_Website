@@ -13,6 +13,7 @@ import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
 import {saveStudySession,type StudySessionLogCommand} from './study-session-log.ts';
 import {applySchoolPeriod,type SchoolPeriodCommand} from './school-periods.ts';
 import {applySchoolPreset,type SchoolPresetCommand} from './school-presets.ts';
+import {applySchoolSync} from './school-schedule-sync.ts';
 
 export type EventDraft = {
   id?: string;
@@ -23,6 +24,8 @@ export type EventDraft = {
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
 export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand
+  | {kind:'sync-school-schedule';fingerprint:string}
+  | {kind:'save-managed-event-details';eventId:string;location:string;notes:string}
   | {kind:'move-study-occurrence';eventId:string;slotId:string;sourceDate:string;date:string;start:string;end:string}
   | {kind:'restore-study-occurrence';replacementId:string}
   | {kind:'save-event-series';event:EventSeriesDraft}
@@ -186,9 +189,16 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       return clash?{error:'Restoring this occurrence would overlap with '+clash+'.'}:{snapshot:next};
     }
 
+    case 'save-managed-event-details': {
+      if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
+      const events=snapshot.events,old=findUnique(events,command.eventId);
+      if(!old||old.examPeriodId||!protectedStructure(old)||typeof command.location!=='string'||command.location.length>160||typeof command.notes!=='string'||command.notes.length>3000)return {error:'Choose a managed school event and valid details.'};
+      return {snapshot:{...snapshot,events:upsert(events,old,{...old,teacher:command.location,details:command.notes})}};
+    }
+    case 'sync-school-schedule':
     case 'set-school-period':
     case 'set-school-preset': {
-      const result=command.kind==='set-school-period'?applySchoolPeriod(snapshot,command,today):applySchoolPreset(snapshot,command,today);
+      const result=command.kind==='sync-school-schedule'?applySchoolSync(snapshot,command.fingerprint):command.kind==='set-school-period'?applySchoolPeriod(snapshot,command,today):applySchoolPreset(snapshot,command,today);
       if('error' in result)return result;
       for(const id of result.changedEventIds){const clash=findEventClash(result.snapshot,id);if(clash)return {error:'The school timetable would overlap with '+clash+'. Review conflicting events first.'};}
       return {snapshot:result.snapshot};

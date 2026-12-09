@@ -9,6 +9,7 @@ import { readPlanningMode } from './study-plan-generation.ts';
 import { readCustomStudyTemplate } from './custom-study-template.ts';
 import {readSchoolPeriods} from './school-periods.ts';
 import {readSchoolPresets} from './school-presets.ts';
+import {schoolSyncPreview} from './school-schedule-sync.ts';
 
 type Row = Readonly<Record<string, unknown>> & { id: string };
 
@@ -102,6 +103,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     ...(typeof snapshot.longestStudyStreak==='number'&&Number.isSafeInteger(snapshot.longestStudyStreak)&&snapshot.longestStudyStreak>=0?{bestStudyStreak:snapshot.longestStudyStreak}:{}),
     schoolPeriods:readSchoolPeriods(snapshot),
     schoolPresets:readSchoolPresets(snapshot),
+    schoolSync:schoolSyncPreview(snapshot),
     reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), tasks, holidays,

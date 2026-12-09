@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {Button,Checkbox,SelectField} from '../../ui/controls';
 import {weekdays,type PlannerData} from './planner-model';
 import type {SavePlanner} from './PlannerWorkspace';
+import {schoolSyncFingerprint} from './school-schedule-sync';
 
 export function SchoolPeriods({data,save}:{data:PlannerData;save:SavePlanner|undefined}){
  const school=data.schoolPeriods;
@@ -13,6 +14,12 @@ export function SchoolPeriods({data,save}:{data:PlannerData;save:SavePlanner|und
  const names=new Map(data.subjects.map(s=>[s.id,s.name]));
  return <details className="sl-card sl-disclosure"><summary>School period timetable · {school.name}</summary><div className="sl-stack">
  {school.assignments===null?<p role="status">Saved period assignments need recovery before editing. Existing timetable events have not been changed.</p>:<>
+ {data.schoolSync&&(data.schoolSync.pending||data.schoolSync.matches.length>0)&&<section className="sl-card sl-stack"><h4>Match an existing timetable to your school</h4>
+  <p>{data.schoolSync.matches.length} existing event{data.schoolSync.matches.length===1?'':'s'} can be matched without changing any times or IDs.</p>
+  {data.schoolSync.matches.length>0&&<ul>{data.schoolSync.matches.map(m=><li key={m.eventId}>{m.name} · {m.kind==='class'?'School period':'School preset'}</li>)}</ul>}
+  {data.schoolSync.unmatchedClasses>0&&<p>{data.schoolSync.unmatchedClasses} class series will remain freeform because they cannot be matched exactly without splitting, merging or overwriting another event.</p>}
+  {save&&<Button onClick={()=>{const sync=data.schoolSync;if(sync&&window.confirm('Match the listed events to the school timetable? No times, event IDs or slot IDs will change.'))void save({kind:'sync-school-schedule',fingerprint:schoolSyncFingerprint(sync)});}}>{data.schoolSync.matches.length?'Apply school matches':'Acknowledge school timetable review'}</Button>}
+ </section>}
  <p className="sl-help">Pick a class and select a period. Selecting the same class again clears it. Adjacent periods combine into a double or triple; repeated times share one recurring slot.</p>
  {save&&<SelectField label="Class to assign" value={selected?subject:''} options={[{id:'',label:'Choose a class'},{id:'__erase__',label:'Eraser'},...school.subjects.map(s=>({id:s.id,label:s.name}))]} onChange={setSubject}/>}
  <div style={{overflowX:'auto'}}><table><thead><tr><th>Period</th>{dayKeys.map(day=><th key={day}>{weekdays[day]}</th>)}</tr></thead><tbody>
