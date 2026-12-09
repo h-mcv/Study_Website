@@ -34,7 +34,7 @@ function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
 function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
  const prefs=isRecord(snapshot.settings.studyPreferences)?snapshot.settings.studyPreferences:{};
  const target=str(prefs.pointsTarget),range=target.match(/(\d+)\D+(\d+)/);
- const mid=/^under/i.test(target)?250:/^600/.test(target)?620:range?(Number(range[1])+Number(range[2]))/2:null;
+ const mid=target.toLowerCase().startsWith('under')?250:target.startsWith('600')?620:range?(Number(range[1])+Number(range[2]))/2:null;
  const threshold=mid===null?60:mid>=580?80:mid>=480?70:mid>=380?60:50;
  const weak=(r:unknown)=>isRecord(r)&&(typeof r.percent==='number'&&r.percent>=0&&r.percent<=100?r.percent<threshold:r.markingType==='lc'&&typeof r.band==='number'?r.band>=6:r.markingType==='jc'?['achieved','partiallyAchieved','notGraded'].includes(str(r.jcGrade)):r.markingType==='letter'&&['D','E','F'].includes(str(r.letter)));
  const recent=(v:unknown)=>{const d=readDate(v);return !!d&&d<=date&&dayGap(d,date)<=180;};
