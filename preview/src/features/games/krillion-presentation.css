@@ -1,0 +1,22 @@
+.ok-react-ocean{margin:0;min-width:0}
+.ok-react-scene{position:relative;overflow:hidden;height:clamp(150px,27vw,220px);border:1px solid #53677d;border-radius:12px;color:#fff;isolation:isolate}
+.ok-react-water{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.ok-react-buddy{position:absolute;left:48%;top:42%;width:clamp(56px,12vw,92px);height:clamp(56px,12vw,92px);transform:translate(-50%,-50%);animation:ok-react-float 2.8s ease-in-out infinite}
+.ok-react-buddy img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px #96e5ff55)}
+.ok-react-depth{position:absolute;top:12px;left:12px;display:grid;gap:2px;text-shadow:0 1px 3px #000}
+.ok-react-depth strong{font-size:clamp(18px,4vw,27px);font-variant-numeric:tabular-nums}
+.ok-react-depth span{font-size:12px}
+.ok-react-rail{position:absolute;right:13px;top:18px;bottom:18px;width:3px;background:#ffffff55;border-radius:4px}
+.ok-react-rail span{position:absolute;width:12px;height:12px;border:2px solid #fff;background:#4de3ff;border-radius:50%;left:50%;transform:translate(-50%,-50%);transition:top .45s}
+.ok-react-caption{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:6px 0}
+.ok-react-rounds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ok-react-rounds span{padding:5px;text-align:center;border:1px solid var(--sl-border);border-radius:5px;font-size:12px}
+.ok-react-rounds span[data-complete=true]{background:#176a6d;color:#fff}
+.ok-react-rounds span[data-current=true]{outline:2px solid currentColor;outline-offset:-2px}
+.ok-react-contrast .ok-react-rounds span[data-complete=true]{background:#243e74;border:2px solid #fff}
+.ok-react-bubbles{animation:ok-react-bubbles 8s linear infinite alternate}
+.ok-react-still .ok-react-buddy,.ok-react-still .ok-react-bubbles{animation:none}
+.ok-react-still .ok-react-rail span{transition:none}
+@keyframes ok-react-float{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-58%)}}
+@keyframes ok-react-bubbles{from{transform:translateY(12px)}to{transform:translateY(-18px)}}
+@media(prefers-reduced-motion:reduce){.ok-react-buddy,.ok-react-bubbles{animation:none}.ok-react-rail span{transition:none}}

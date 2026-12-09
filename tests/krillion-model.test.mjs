@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendDiveHistory,changeDiveSetting,changeDiveBuddy,readDiveBuddy,resumablePracticeRun,diveRecords,diveStats,readDiveSettings} from '../preview/src/features/games/krillion-model.ts';
+import {appendDiveHistory,changeDiveSetting,changeDivePresentation,readDivePresentation,appendDiveFeedback,diveDepthZone,changeDiveBuddy,readDiveBuddy,resumablePracticeRun,diveRecords,diveStats,readDiveSettings} from '../preview/src/features/games/krillion-model.ts';
 const record=(date,score,mode='daily')=>({date,dayNumber:1,mode,score,results:Array.from({length:7},()=>({score:0}))});
 test('native history preserves legacy records and does not replace existing entries',()=>{
  const original={'2026-12-07':record('2026-12-07',300),unknown:{future:true}};
@@ -39,4 +39,19 @@ test('buddy selection respects legacy streak unlocks and preserves settings',()=
  assert.throws(()=>changeDiveBuddy(original,'evil',44));
  assert.deepEqual(changeDiveBuddy(original,'evil',45),{...original,buddy:'evil'});
  assert.throws(()=>changeDiveBuddy([],'krill',0));
+});
+
+test('presentation settings and local feedback retain original keys and bounds',()=>{
+ const old={buddy:'rare',corrections:false,extra:{keep:true}};
+ const next=changeDivePresentation(old,'lowPower',true);
+ assert.deepEqual(next,{...old,lowPower:true});
+ assert.deepEqual(readDivePresentation(next),{muted:false,lowPower:true,colorblind:false});
+ assert.throws(()=>changeDivePresentation(old,'unknown',true));
+ assert.throws(()=>changeDivePresentation([], 'muted',true));
+ const feedback=[{date:'2026-12-08',kind:'rating',text:'4',future:true}];
+ assert.deepEqual(appendDiveFeedback(feedback,'suggestion','  More prompts  ','2026-12-09'),[...feedback,{date:'2026-12-09',kind:'suggestion',text:'More prompts'}]);
+ assert.throws(()=>appendDiveFeedback({},'rating','5','2026-12-09'));
+ assert.throws(()=>appendDiveFeedback(null,'rating','6','2026-12-09'));
+ assert.deepEqual(diveDepthZone(700),{depth:7000,zone:'Hadal zone'});
+ assert.deepEqual(diveDepthZone(NaN),{depth:0,zone:'Sunlight zone'});
 });

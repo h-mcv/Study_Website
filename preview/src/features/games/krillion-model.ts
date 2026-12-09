@@ -59,3 +59,26 @@ export function resumablePracticeRun(pointer:unknown,runs:unknown,today:string):
  candidates.sort(([,a],[,b])=>Number((b as RecordValue).created)-Number((a as RecordValue).created));
  return candidates[0]?.[0]??null;
 }
+
+export type DivePresentationSettings={muted:boolean;lowPower:boolean;colorblind:boolean};
+export const defaultDivePresentation:DivePresentationSettings={muted:false,lowPower:false,colorblind:false};
+export function readDivePresentation(value:unknown):DivePresentationSettings{
+ const row=object(value)?value:{};
+ return {muted:row.muted===true,lowPower:row.lowPower===true,colorblind:row.colorblind===true};
+}
+export function changeDivePresentation(value:unknown,key:keyof DivePresentationSettings,enabled:boolean):RecordValue{
+ if(value!==null&&!object(value))throw Error('Existing game settings cannot be safely edited.');
+ if(!['muted','lowPower','colorblind'].includes(key)||typeof enabled!=='boolean')throw Error('Invalid presentation setting.');
+ return {...value,[key]:enabled};
+}
+export function appendDiveFeedback(value:unknown,kind:'rating'|'suggestion',text:string,date:string):unknown[]{
+ if(value!==null&&!Array.isArray(value))throw Error('Existing feedback cannot be safely edited.');
+ if(!validDate(date)||typeof text!=='string'||!text.trim()||text.length>1000||!['rating','suggestion'].includes(kind))throw Error('Enter valid feedback.');
+ if(kind==='rating'&&!['1','2','3','4','5'].includes(text))throw Error('Choose a rating.');
+ // Keep the original local feedback format and bounded legacy retention.
+ return [...(value??[]),{date,kind,text:text.trim()}].slice(-50);
+}
+export function diveDepthZone(score:number){
+ const depth=Number.isFinite(score)?Math.max(0,Math.min(7000,Math.round(score*10))):0;
+ return {depth,zone:depth<200?'Sunlight zone':depth<1000?'Twilight zone':depth<3000?'Midnight zone':depth<6000?'Abyssal zone':'Hadal zone'};
+}
