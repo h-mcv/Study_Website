@@ -2,6 +2,7 @@ import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts
 import { readStudyDecks,mixedRecallCards,shuffleStudyCards,type StudyCard } from './backup-decks.ts';
 import { bankMode,type BankMode } from './adaptive-bank.ts';
 import { type StoredQuestion,studyQuestion } from './stored-study-question.ts';
+import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
 
 type Source={key:string;deckId:string;cardId:string;subject:string;topic:string;prompt:string;material:string};
@@ -144,4 +145,16 @@ export function applyGeneratedQuestions(snapshot:LegacyStudySnapshot,plan:Genera
   const quiz=isRecord(row.aiQuiz)?row.aiQuiz:{};
   return {...row,_syncUpdatedAt:deckSyncStamp(row,now),aiQuiz:{...quiz,questions:[...(Array.isArray(quiz.questions)?quiz.questions:[]),...rows]}};
  })},added};
+}
+
+
+/** Keep generation separate from saving: the caller must commit against the
+ * exact verified account revision from which this request was prepared. */
+export async function requestAdaptiveBatch(snapshot:LegacyStudySnapshot,deckIds:readonly string[],mode:BankMode,request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal){
+ const plan=prepareAdaptiveGeneration(snapshot,deckIds,mode);
+ if(!plan)return {status:'error',message:'No compatible text, list, timeline or information cards are available for AI generation.'} as const;
+ const result=await request({system:adaptiveGenerationPrompt,text:JSON.stringify(plan)},value=>decodeAdaptiveQuestions(value,plan),signal);
+ if(signal.aborted||result.status==='cancelled')return {status:'error',message:'Generation cancelled.'} as const;
+ if(result.status!=='ready')return {status:'error',message:result.status==='rate-limited'?'The AI service is rate limited. Try again later.':'The AI could not return a valid batch. No questions were saved.'} as const;
+ return {status:'ready',plan,questions:result.value} as const;
 }
