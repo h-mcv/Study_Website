@@ -594,6 +594,70 @@ async function checkDiagramFeed(browser){
  }finally{await page.close();}
 }
 
+async function checkCourseInsights(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  const {findCourseSpec,parserVersion}=await import('../../preview/src/features/classes/course-catalogue.ts');
+  const spec=findCourseSpec('Accounting');
+  const subjectId='accounting',official='Students should calculate depreciation using the straight-line method.';
+  let remote={state:{settings:{},subjects:[{id:subjectId,name:'Accounting'}],flashcardDecks:[{id:'d',subjectId,topic:'Fixed assets',cards:[{id:'c',front:'Calculate depreciation',back:'Cost less residual value divided by useful life'}]}]},user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'};
+  let cache=null,writes=0,cacheWrites=0,analyses=0,matches=0;
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-course-spec-cache',route=>{
+   const body=route.request().postDataJSON();
+   if(body.action==='get'){
+    assert.equal(body.specId,spec.id);assert.equal(body.sourceSha,spec.sha);
+   }else{
+    assert.equal(body.action,'save');assert.equal(route.request().headers().authorization,'Bearer fixture-token');assert.equal(body.record.sourceSha,spec.sha);
+    cacheWrites++;cache={user_id:'fixture-account',spec_id:spec.id,source_sha:spec.sha,source_path:spec.file,parser_version:parserVersion,page_count:body.record.pageCount,analysed_pages:body.record.analysedPages,outcomes:body.record.outcomes};
+   }
+   return route.fulfill({json:{record:cache}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
+   const input=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
+   let response;
+   if(input.pages){
+    analyses++;assert.deepEqual(input.pages,[{page:1,text:official}]);
+    response={outcomes:[{section:'Fixed assets',strand:'',officialText:analyses===1?'Invented statement from nowhere.':official,page:1,kind:'learning_outcome',flashcardSuitability:'flashcard',subObjectives:[{text:'Calculate straight-line depreciation',dimension:'application',flashcardSuitability:'flashcard'}]}]};
+   }else{
+    matches++;assert.equal(input.cards.length,1);assert.equal(input.cards[0].material,'Cost less residual value divided by useful life');
+    response={mappings:[{alias:input.cards[0].alias,objectiveIds:[matches===1?'invented':input.cards[0].candidates[0].id],confidence:0.9}]};
+   }
+   return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async()=>{const container=document.createElement('main');document.body.append(container);await (await import('/fixture.js')).mountCourseInsights(container);});
+  await page.getByRole('button',{name:'Course spec',exact:true}).click();
+  const tracker=page.getByRole('region',{name:'Course specification tracker'});
+  const importButton=tracker.getByRole('button',{name:'Import and analyse specification'});
+  await importButton.click();
+  await tracker.getByText('A source batch could not be verified. No partial cache was saved.',{exact:true}).waitFor();
+  assert.equal(cacheWrites,0);
+  await importButton.click();
+  await tracker.getByText('Specification saved.',{exact:true}).waitFor();
+  assert.equal(cacheWrites,1);
+  assert.equal(cache.page_count,2);assert.equal(cache.analysed_pages,1);
+  const check=tracker.getByRole('button',{name:'Check flashcard coverage'});
+  await check.click();
+  await tracker.getByText('The AI did not return a valid mapping for every card. No mappings were saved.',{exact:true}).waitFor();
+  assert.equal(writes,0);
+  await check.click();
+  await tracker.getByText('Coverage saved.',{exact:true}).waitFor();
+  await tracker.getByText('1 of 1 cards checked against this specification. Coverage check complete for the saved cards.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  assert.equal(remote.state.flashcardLearning.curriculumCardMap['d:c'].objectiveIds[0],cache.outcomes[0].subObjectives[0].id);
+  await tracker.getByText('Fixed assets · 1 covered',{exact:true}).click();
+  await tracker.getByText(official,{exact:true}).waitFor();
+  await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
+  await page.getByText('Course account unavailable.',{exact:true}).waitFor();
+  assert.equal(await tracker.count(),0);
+ }finally{await page.close();}
+}
+
 async function checkDirtyRecovery(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -1623,6 +1687,8 @@ try {
   console.log('Verified persistent Smart Test refill, invalid AI output, guarded marks and sign-out isolation in Chromium.');
   await checkDiagramFeed(browser);
   console.log('Verified diagram label masking, two-image marking, rejected invalid grade and preserved source geometry in Chromium.');
+  await checkCourseInsights(browser);
+  console.log('Verified native curriculum Insights import, invalid source/ID rejection, account saves and sign-out isolation in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
