@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { NativeInput, NativeTextArea } from '../../ui/native-controls';
-import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
+import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 
 
-function BoxPosition({box,index,onMove}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void}){
+function BoxPosition({box,index,onMove,onResize}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void}){
  const [x,setX]=useState(String(typeof box.x==='number'?box.x:10)),[y,setY]=useState(String(typeof box.y==='number'?box.y:10));
  useEffect(()=>{setX(String(typeof box.x==='number'?box.x:10));setY(String(typeof box.y==='number'?box.y:10));},[box.x,box.y]);
+ const [width,setWidth]=useState(String(typeof box.w==='number'?box.w:26));
+ useEffect(()=>{setWidth(String(typeof box.w==='number'?box.w:26));},[box.w]);
+ const left=typeof box.x==='number'&&Number.isFinite(box.x)?Math.min(97,Math.max(0,box.x)):10;
+ const validWidth=width.trim()!==''&&Number.isFinite(Number(width))&&Number(width)>=3&&Number(width)<=100-left;
  const valid=x.trim()!==''&&y.trim()!==''&&[Number(x),Number(y)].every(n=>Number.isFinite(n)&&n>=0&&n<=97);
  return <div className="sl-stack">
   <div className="planner-fields">
@@ -18,6 +22,7 @@ function BoxPosition({box,index,onMove}:{box:Readonly<Record<string,unknown>>;in
    <TextInput label={'Box '+index+' top (%)'} type="number" min={0} max={97} step="any" value={y} onChange={e=>setY(e.target.value)}/>
   </div>
   <Button variant="outline" disabled={!valid} onClick={()=>onMove(Number(x),Number(y))}>Apply position for box {index}</Button>
+  {box.type==='text'&&<><TextInput label={'Box '+index+' width (%)'} type="number" min={3} max={100-left} step="any" value={width} onChange={e=>setWidth(e.target.value)}/><Button variant="outline" disabled={!validWidth} onClick={()=>onResize(Number(width))}>Apply width for box {index}</Button></>}
  </div>;
 }
 function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraft;pageId:string;pdf:RenderedPdf|null;onAdd:(color:string,points:InkPoint[])=>void;onUndo:()=>void;onMove:(id:string,x:number,y:number)=>void;onUpdate:(id:string,value:string|boolean)=>void}){
@@ -86,7 +91,7 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
  </section>;
 }
 
-export function PaperAnswers({document,dirty,onDirty,account}:{document:PaperDocument;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService}){
+export function PaperAnswers({document,dirty,onDirty,account,requestedPage}:{document:PaperDocument;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;requestedPage?:number}){
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
@@ -139,7 +144,8 @@ export function PaperAnswers({document,dirty,onDirty,account}:{document:PaperDoc
    }
   }finally{accountPending.current=false;setAccountBusy(false);}
  }
- const currentPage=draft?.data.pageOrder.includes(page)?page:draft?.data.pageOrder[0]??'';
+ useEffect(()=>{setPage('');},[requestedPage]);
+ const currentPage=draft?(draft.data.pageOrder.includes(page)?page:requestedAnswerPage(draft,requestedPage)):'';
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
  async function load(file:File){
   if(accountPending.current)return;
@@ -191,7 +197,8 @@ export function PaperAnswers({document,dirty,onDirty,account}:{document:PaperDoc
    </div>
    {draft.data.boxes.filter(box=>box.page===currentPage).map((box,i)=><div className="sl-stack" key={String(box.id)}>
     {box.type==='text'&&typeof box.value==='string'?<TextArea label={'Answer box '+(i+1)} value={box.value} maxLength={20000} rows={3} onChange={event=>update(String(box.id),event.target.value)}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<Checkbox label={'Answer checkbox '+(i+1)} checked={box.value} onChange={value=>update(String(box.id),value)}/>:<p>Unsupported answer-box type retained without changes.</p>}
-    {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{setDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}}/>}
+    {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{setDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}} onResize={width=>{try{setDraft(resizePaperAnswer(draft,String(box.id),width,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}}/>}
+    {(box.type==='text'||box.type==='checkbox')&&<Button variant="outline" onClick={()=>{if(window.confirm('Remove this answer box and its contents from the draft?')){setDraft(removePaperAnswer(draft,String(box.id),time()));onDirty(true);}}}>Remove answer box {i+1}</Button>}
    </div>)}
    <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{setDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
    <InkPad key={currentPage+':'+(pdf?'pdf':'coordinates')} draft={draft} pageId={currentPage} pdf={pdf} onUpdate={update} onMove={(id,x,y)=>{setDraft(movePaperAnswer(draft,id,x,y,time()));onDirty(true);}} onAdd={(color,points)=>{try{setDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{setDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>
