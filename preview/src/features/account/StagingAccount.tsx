@@ -210,7 +210,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       if(session.getSnapshot()!==baseline||!recoveryCurrent())return 'Password updated for the reviewed recovery account. Sign in again.';
       const out=await client.auth.signOut({scope:'local'});
       if(out.error)return 'Password updated. Sign out of this recovery session, then sign in again.';
-      if(!finishRecovery())return 'Password updated. The shared recovery lock remains; reopen the account to finish signing out.';
+      const signedOut=await client.auth.getSession();
+      if(signedOut.error||signedOut.data.session||!finishRecovery())return 'Password updated. The shared recovery lock remains; reopen the account to finish signing out.';
       setMessage('Password updated. Sign in with your new password.');
       return '';
     }catch{return 'The password update could not be confirmed. Reopen the reset link if necessary.';}
@@ -225,7 +226,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     try {
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) setMessage('Could not complete sign-out. Try again.');
-      else if(!finishRecovery())setMessage('Signed out. The recovery lock changed; reopen the account.');
+      else {
+        const after=await client.auth.getSession();
+        if(after.error||after.data.session||!finishRecovery())setMessage('Sign-out could not be confirmed or the recovery lock changed; reopen the account.');
+      }
     } catch {
       setMessage('Could not complete sign-out. Try again.');
     } finally { setBusy(false); }
@@ -394,8 +398,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 }
 
 export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { config:StudyAccountConfig; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
-  const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null>(null);
+  const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string;recoveryMarker?:string}|null>(null);
   const [sessionState,setSessionState]=useState<{client:SupabaseClient;marker:string|null;session:Session}|null>(null);
+  const activeSession=useRef<{marker:string|null;session:Session}|null>(null);
   const [guestPaperDirty,setGuestPaperDirty]=useState(false);
   const [opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
   const pending=useRef(false);
@@ -410,19 +415,29 @@ export default function StagingAccount({ config, initialView='planner', plannerV
   },sharedRecoveryKey),[sharedRecoveryKey]);
   const [marker,setMarker]=useState(()=>lock.read());
   const [clearing,setClearing]=useState(false);
-  const blocked=marker!==null&&(!connection?.recoveryId||recoveryOwner(marker)!==connection.recoveryId);
+  const blocked=marker!==null&&(!connection?.recoveryId||connection.recoveryMarker!==marker||recoveryOwner(marker)!==connection.recoveryId);
   const session=sessionState&&sessionState.client===client&&sessionState.marker===marker&&!blocked?sessionState.session:null;
   useEffect(()=>{
-    const sync=()=>setMarker(lock.read());
-    const changed=(event:StorageEvent)=>{if(event.key===sharedRecoveryKey||event.key===null)sync();};
+    const sync=()=>{
+      const next=lock.read();
+      if(activeSession.current&&activeSession.current.marker!==next)activeSession.current.session.close();
+      setMarker(next);
+    };
+    const changed=(event:StorageEvent)=>{
+      if(event.key!==sharedRecoveryKey&&event.key!==null)return;
+      if(event.key===sharedRecoveryKey&&event.newValue===null&&recoveryOwner(event.oldValue)){
+        try{if(sessionStorage.getItem(recoveryKey)===recoveryOwner(event.oldValue))sessionStorage.removeItem(recoveryKey);}catch{/* Best effort for old marker. */}
+      }
+      sync();
+    };
     window.addEventListener('storage',changed);window.addEventListener('focus',sync);
     sync();
     return ()=>{window.removeEventListener('storage',changed);window.removeEventListener('focus',sync);};
-  },[lock,sharedRecoveryKey]);
+  },[lock,sharedRecoveryKey,recoveryKey]);
 
   function finishRecovery(){
     if(marker===null)return lock.read()===null;
-    if(!connection?.recoveryId||recoveryOwner(marker)!==connection.recoveryId||!lock.clear(marker))return false;
+    if(!connection?.recoveryId||connection.recoveryMarker!==marker||recoveryOwner(marker)!==connection.recoveryId||!lock.clear(marker))return false;
     try{sessionStorage.removeItem(recoveryKey);}catch{/* Old tab-only marker is best effort. */}
     setMarker(lock.read());return true;
   }
@@ -455,7 +470,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
     pending.current=true;setOpening(true);setOpenError('');
     const callback=readAuthReturn(window.location.href);
     const legacy=readLegacyAuthReturn(window.location.href);
-    let opened: {client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null=null;
+    let opened: {client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string;recoveryMarker?:string}|null=null;
     try{
       // Remove callback credentials before any further network activity.
       if(callback||legacy)window.history.replaceState(null,'',window.location.pathname);
@@ -464,6 +479,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
         auth:{storageKey:config.storageKey,detectSessionInUrl:false,flowType:'pkce'}});
       opened={client,recoveryFetch};
       let recoveryId:string|undefined;
+      let recoveryMarker:string|undefined;
       if(callback||legacy){
         if(callback&&callback.status!=='code'||legacy&&(!production||legacy.status!=='tokens')||callback&&legacy)throw Error('Invalid callback');
         if(lock.read()!==null)throw Error('Another recovery is active');
@@ -497,6 +513,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
           recoveryId=result.data.user.id;
           const confirmed=lock.confirm(pendingLock,recoveryId);
           if(!confirmed)throw Error('Recovery lock changed');
+          recoveryMarker=confirmed;
           setMarker(confirmed);
           try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Shared marker is authoritative. */}
         }else{
@@ -508,10 +525,14 @@ export default function StagingAccount({ config, initialView='planner', plannerV
         const oldMarker=sessionStorage.getItem(recoveryKey);
         let shared=lock.read();
         if(oldMarker&&shared===null){
-          const pendingLock=lock.begin(crypto.randomUUID());
-          if(!pendingLock)throw Error('Recovery lock unavailable');
-          shared=lock.confirm(pendingLock,oldMarker);
-          if(!shared)throw Error('Recovery lock unavailable');
+          const current=await client.auth.getSession();
+          if(current.error)throw Error('Recovery identity unavailable');
+          if(current.data.session?.user.id===oldMarker){
+            const pendingLock=lock.begin(crypto.randomUUID());
+            if(!pendingLock)throw Error('Recovery lock unavailable');
+            shared=lock.confirm(pendingLock,oldMarker);
+            if(!shared)throw Error('Recovery lock unavailable');
+          }else sessionStorage.removeItem(recoveryKey);
         }
         setMarker(lock.read());
         if(shared){
@@ -519,11 +540,11 @@ export default function StagingAccount({ config, initialView='planner', plannerV
           const current=await client.auth.getSession();
           if(owner&&!current.error&&current.data.session?.user.id===owner){
             const verified=await client.auth.getUser(current.data.session.access_token);
-            if(!verified.error&&verified.data.user?.id===owner&&lock.read()===shared)recoveryId=owner;
+            if(!verified.error&&verified.data.user?.id===owner&&lock.read()===shared){recoveryId=owner;recoveryMarker=shared;}
           }
         }
       }
-      setConnection({...opened,...(recoveryId?{recoveryId}:{})});
+      setConnection({...opened,...(recoveryId&&recoveryMarker?{recoveryId,recoveryMarker}:{})});
     }catch{
       setMarker(lock.read());
       if(opened&&lock.read()!==null)setConnection(opened);
@@ -539,8 +560,9 @@ export default function StagingAccount({ config, initialView='planner', plannerV
     if (!connection||blocked||lock.read()!==marker) return;
     const next = createStudySession(connection.client as unknown as Parameters<typeof createStudySession>[0],
       storage, browserStudyConnectivity(window),marker?connection.recoveryId:undefined);
+    activeSession.current={marker,session:next};
     setSessionState({client:connection.client,marker,session:next});
-    return () => next.close();
+    return () => {next.close();if(activeSession.current?.session===next)activeSession.current=null;};
   }, [connection,storage,blocked,marker,lock]);
 
 
@@ -549,7 +571,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       <h2 id="staging-account" >{production?'Your study account':'Staging account'}</h2>
       <p>{production?'This release candidate opens the existing study account. Unsynced browser copies are protected from overwrite.':'Use a disposable staging account to open and edit supported study data. This does not connect to your production account.'}</p>
       {openError&&<p role="alert">{openError}</p>}
-      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
+      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&connection.recoveryMarker===marker&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
