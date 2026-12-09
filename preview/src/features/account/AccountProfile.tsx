@@ -24,8 +24,10 @@ export function AccountProfile({ snapshot, revision, writer, disabled = false }:
 }) {
   const [editing,setEditing] = useState<{ revision: string; values: Record<string,string> } | null>(null);
   const [busy,setBusy] = useState(false), [message,setMessage] = useState('');
+  const [dirty,setDirty] = useState<Set<string>>(() => new Set());
   function open() {
     setEditing({ revision, values: formValues(snapshot) });
+    setDirty(new Set());
     setMessage('');
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -35,12 +37,12 @@ export function AccountProfile({ snapshot, revision, writer, disabled = false }:
     const patch: ProfilePatch = {};
     for (const key of profileFields) {
       const value = String(values.get(key) ?? '');
-      if (value !== editing.values[key]) patch[key] = value;
+      if (dirty.has(key) && value !== editing.values[key]) patch[key] = value;
     }
     const preferences: NonNullable<ProfilePatch['studyPreferences']> = {};
     for (const key of preferenceFields) {
       const value = String(values.get(key) ?? '');
-      if (value !== editing.values[key]) preferences[key] = value;
+      if (dirty.has(key) && value !== editing.values[key]) preferences[key] = value;
     }
     if (Object.keys(preferences).length) patch.studyPreferences = preferences;
     if (!Object.keys(patch).length) { setEditing(null); return; }
@@ -54,13 +56,17 @@ export function AccountProfile({ snapshot, revision, writer, disabled = false }:
   return <section className="planner-form" aria-label="Account profile and study preferences">
     <h3>Account profile and study preferences</h3>
     {!editing ? <NativeButton type="button" disabled={disabled} onClick={open}>Edit profile and preferences</NativeButton> :
-      <form onSubmit={submit}>
+      <form onSubmit={submit} onChange={event=>{
+        const field=event.target;
+        if(field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement)
+          setDirty(previous=>new Set([...previous,field.name]));
+      }}>
         <fieldset disabled={disabled || busy || editing.revision !== revision}>
           <label>First name<NativeInput name="firstName" defaultValue={editing.values.firstName} maxLength={160} /></label>
           <label>Last name<NativeInput name="lastName" defaultValue={editing.values.lastName} maxLength={160} /></label>
           <label>Date of birth (optional)<NativeInput type="date" name="dob" defaultValue={editing.values.dob} /></label>
           <label>School year<NativeSelect name="yearGroup" defaultValue={editing.values.yearGroup}>
-            <option value="">Not selected</option>
+            <option value="" disabled>Not selected</option>
             {editing.values.yearGroup && !(yearGroups as readonly string[]).includes(editing.values.yearGroup) && <option value={editing.values.yearGroup}>Existing year</option>}
             {yearGroups.map(year=><option key={year} value={year}>{year} Year</option>)}
           </NativeSelect></label>
