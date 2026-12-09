@@ -30,3 +30,15 @@ test('bounded scanning reports full, unreadable and unavailable documents separa
  assert.equal(result.scanned,1);assert.equal(result.failed,1);assert.equal(result.emptyPages,1);assert.equal(destroyed,1);assert.equal(cleaned,3);
  await assert.rejects(scanQuestions([paper,paper],'rate','phrase',new AbortController().signal,()=>{}));
 });
+
+test('print plan preserves page order and bounds source PDFs',async()=>{
+ const {printPlan}=await import('../preview/src/features/papers/practice-print.ts');
+ const another={...paper,id:'lc/maths/2025/paper.pdf',year:2025};
+ const hits=[{file:another.id,page:3,snippet:''},{file:paper.id,page:1,snippet:''},{file:another.id,page:2,snippet:''}];
+ assert.deepEqual(printPlan(hits,[paper,another]).map(row=>[row.paper.id,row.hit.page]),hits.map(hit=>[hit.file,hit.page]));
+ assert.throws(()=>printPlan([hits[0],hits[0]],[paper,another]));
+ assert.throws(()=>printPlan([{...hits[0],page:0}],[paper,another]));
+ assert.throws(()=>printPlan(hits,[paper]));
+ assert.throws(()=>printPlan(hits,[paper,{...another,bytes:33*1024*1024}]));
+ assert.throws(()=>printPlan([], [paper]));
+});
