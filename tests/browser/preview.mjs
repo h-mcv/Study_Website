@@ -5,6 +5,8 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import sites from '../../config/site-variants.json' with { type: 'json' };
+import { referencePages } from '../../study-prep/pages.js';
+import { releaseCatalogue,reactReferenceHtml,reactOpenKrillionHtml } from '../../scripts/react-release-seo.mjs';
 
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'study-preview-test-'));
 let browser;
@@ -874,6 +876,16 @@ async function checkVariant(variant, site) {
   assert.equal(await fs.readFile(path.join(output, 'sw.js')).catch(error => error.code), 'ENOENT');
   assert.equal(await fs.access(path.join(output, 'design-system', 'index.html')).catch(error => error.code), 'ENOENT');
   assert.ok(!(await fs.readdir(path.join(output, 'assets'))).some(name => name.startsWith('StagingAccount-')));
+  if (variant !== 'hub') {
+    const shell = await fs.readFile(path.join(output, 'index.html'), 'utf8');
+    for (const reference of referencePages(variant,site.brand,site.origin)) {
+      const target = path.join(output, reference.path, 'index.html');
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.writeFile(target, reactReferenceHtml(shell,reference));
+    }
+    await fs.mkdir(path.join(output,'openkrillion'), { recursive: true });
+    await fs.writeFile(path.join(output,'openkrillion','index.html'),reactOpenKrillionHtml(shell,releaseCatalogue(variant)));
+  }
   const server = await preview({
     build: { outDir: output },
     preview: { host: '127.0.0.1', port: 0, strictPort: true }
@@ -1346,6 +1358,19 @@ async function checkVariant(variant, site) {
       const recent=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),stored[0]);
       assert.deepEqual(recent.map(item=>item.file),[examDoc.file]);
       await page.evaluate(key=>localStorage.removeItem(key),stored[0]);
+      const gamePage=await page.goto(origin+'/openkrillion/');
+      assert.equal(gamePage.status(),200);
+      await page.getByRole('region',{name:'OpenKrillion game'}).waitFor();
+      await page.getByRole('heading',{name:'OpenKrillion',exact:true}).waitFor();
+      await page.getByText('How to play and original guide',{exact:true}).click();
+      await page.getByRole('navigation',{name:'Guide contents'}).waitFor();
+      for(const reference of referencePages(variant,site.brand,site.origin)){
+        const response=await page.goto(origin+reference.path);
+        assert.equal(response.status(),200);
+        await page.getByRole('navigation',{name:'Study navigation'}).getByRole('link',{name:'Exam preparation'}).waitFor();
+        assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site.origin+reference.path);
+        assert.equal(await page.getByRole('heading',{name:'Reference not available',exact:true}).count(),0);
+      }
     }
     if(variant==='hub')assert.equal((await page.request.get(origin+'/scientific-calculator')).status(),404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
