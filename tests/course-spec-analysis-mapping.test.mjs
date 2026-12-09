@@ -6,6 +6,9 @@ import {gitBlobSha,splitSpecPages,decodeSpecOutcomes,analyseCourseSpec} from '..
 import {createCourseSpecImporter} from '../preview/src/features/classes/course-spec-importer.ts';
 import {prepareCourseMapping,decodeCourseMappings,applyCourseMappings} from '../preview/src/features/classes/course-mapping.ts';
 import {courseCoverage} from '../preview/src/features/classes/course-progress.ts';
+import {buildCurriculumGuidance,currentGuidance} from '../preview/src/features/classes/course-guidance.ts';
+import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
+import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 const spec=findCourseSpec('Accounting'),subjectId='accounting',owner='user-one';
 const official='Students should calculate depreciation using the straight-line method.';
 const page={page:2,text:official};
@@ -57,4 +60,31 @@ test('coverage mapping rejects invented IDs, stale source cards and incomplete b
  assert.equal(prepareCourseMapping(saved.snapshot,subjectId,spec,record),null);
  const changed=fixture();changed.flashcardDecks[0].cards[0].back='Edited';
  assert.ok(applyCourseMappings(changed,spec,plan,mappings).error);
+});
+
+test('Smart Test receives only matching objectives, rejects invented references and records explicit review evidence',async()=>{
+ const snapshot=fixture(),mappingPlan=prepareCourseMapping(snapshot,subjectId,spec,record),id=record.outcomes[0].subObjectives[0].id;
+ const mapped=applyCourseMappings(snapshot,spec,mappingPlan,[{alias:'c1',objectiveIds:[id],confidence:0.9}]).snapshot;
+ const plan=prepareAdaptiveGeneration(mapped,['d'],'short');
+ let reads=0;
+ plan.curriculumGuidance=await buildCurriculumGuidance(mapped,plan.sources,async(s,signal,useMemory)=>{assert.equal(s,spec);assert.equal(useMemory,true);reads++;return {status:'ready',record};},new AbortController().signal);
+ assert.equal(reads,1);assert.deepEqual(plan.curriculumGuidance.map(g=>[g.id,g.sourceKeys]),[[id,['s1']]]);
+ const make=refs=>({questions:[{objective:'Calculate straight-line depreciation',type:'short',question:'How do you calculate annual depreciation?',answer:'Cost less residual value divided by useful life',choices:[],acceptedAnswers:[],rubric:['Cost less residual value','Useful life'],rationale:'Use the formula on the card.',dimension:'application',sourceKeys:['s1'],curriculumRefs:refs}]});
+ assert.equal(decodeAdaptiveQuestions(make(['invented']),plan),undefined);
+ const decoded=decodeAdaptiveQuestions(make([id]),plan);
+ assert.ok(decoded);
+ const added=applyGeneratedQuestions(mapped,plan,decoded);
+ assert.ok(added.snapshot,added.error);
+ const q=added.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.deepEqual(q.curriculumRefs,[id]);
+ const sessionId='11111111-1111-4111-8111-111111111111';
+ const started=applyStoredStudyCommand(added.snapshot,{kind:'start-bank',sessionId,deckIds:['d'],mode:'short'});
+ assert.ok(started.snapshot,started.error);
+ const graded=applyStoredStudyCommand(started.snapshot,{kind:'grade',sessionId,questionId:q.id,answer:{kind:'text',value:q.answer,selfScore:1}});
+ assert.ok(graded.snapshot,graded.error);
+ assert.deepEqual(graded.snapshot.flashcardLearning.reviewHistory.at(-1).curriculumRefs,[id]);
+ assert.equal(courseCoverage(graded.snapshot,subjectId,spec,record).practised,1);
+ const changed=structuredClone(mapped);changed.flashcardLearning.curriculumCardMap['d:c'].objectiveIds=[];
+ assert.equal(currentGuidance(changed,plan.sources,plan.curriculumGuidance),false);
+ assert.ok(applyGeneratedQuestions(changed,plan,decoded).error);
 });
