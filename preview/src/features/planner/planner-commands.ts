@@ -146,6 +146,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     }
     case 'log-study-item': return applyStudyLog(snapshot,command,today);
     case 'add-study-item':
+    case 'edit-study-item':
     case 'remove-study-item': return editStudyPlan(snapshot,command,today);
     case 'delete-event': {
       if(!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};

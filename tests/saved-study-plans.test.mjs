@@ -127,3 +127,22 @@ test('explicit regeneration replaces only unlogged items on the selected date an
  assert.ok(applyPlannerCommand(movedLogged,{kind:'regenerate-study-plan',date:today},today).error);
  assert.ok(applyPlannerCommand(second,{kind:'regenerate-study-plan',date:'2026-12-08'},today).error);
 });
+
+
+test('edit unlogged study activity preserves identity, unknown fields and links and never exceeds block duration',()=>{
+ const snapshot=applyPlannerCommand(fixture(),add,today).snapshot;
+ const item=snapshot.studyPlans[today].blocks[0].items[0];
+ item.future={keep:true};
+ const command={kind:'edit-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id,label:'Algebra',minutes:60};
+ const edited=applyPlannerCommand(snapshot,command,today);
+ assert.ok(edited.snapshot,edited.error);
+ assert.deepEqual(edited.snapshot.studyPlans[today].blocks[0].items[0],{...item,label:'Algebra',minutes:60});
+ assert.deepEqual(edited.snapshot.studyPlans['2026-12-08'],snapshot.studyPlans['2026-12-08']);
+ assert.ok(applyPlannerCommand(snapshot,{...command,minutes:76},today).error);
+ assert.equal(item.label,'Review: Calculus');
+ item.classTopicId='linked';
+ assert.ok(applyPlannerCommand(snapshot,command,today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...command,label:item.label},today).snapshot);
+ item.logged=true;item.loggedLabel='Calculus';
+ assert.ok(applyPlannerCommand(snapshot,{...command,label:item.label},today).error);
+});

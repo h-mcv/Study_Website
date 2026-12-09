@@ -4,10 +4,10 @@ import {calendarSegments} from './planner-calendar.ts';
 import {addDays,readDate} from './planner-model.ts';
 
 type Row=Readonly<Record<string,unknown>>;
-export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string};
+export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string;linked?:boolean};
 export type SavedStudyBlock={eventId:string;slotId:string;start:number;end:number;items:SavedStudyItem[]};
 export type SavedStudyDay={date:string;blocks:SavedStudyBlock[];readable:boolean};
-export type StudyPlanCommand={kind:'log-study-item';date:string;eventId:string;slotId:string;itemId:string;actualLabel:string}|{kind:'add-study-item';date:string;eventId:string;slotId:string;subjectId:string;label:string;minutes:number}|{kind:'remove-study-item';date:string;eventId:string;slotId:string;itemId:string};
+export type StudyPlanCommand={kind:'log-study-item';date:string;eventId:string;slotId:string;itemId:string;actualLabel:string}|{kind:'add-study-item';date:string;eventId:string;slotId:string;subjectId:string;label:string;minutes:number}|{kind:'remove-study-item';date:string;eventId:string;slotId:string;itemId:string}|{kind:'edit-study-item';date:string;eventId:string;slotId:string;itemId:string;label:string;minutes:number};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const label=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=500&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 const integer=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max;
@@ -23,7 +23,7 @@ function decodeDay(value:unknown,date:string):SavedStudyDay{
   const items:SavedStudyItem[]=[];
   for(const item of raw.items){
    if(!isRecord(item)||!str(item.id)||!str(item.subjectId)||!label(item.label)||!integer(item.minutes,1,1440)||typeof item.logged!=='boolean'||item.logged===true&&!label(item.loggedLabel)||itemKeys.has(str(item.id)))return invalid;
-   itemKeys.add(str(item.id));items.push({id:str(item.id),subjectId:str(item.subjectId),label:item.label,minutes:item.minutes,logged:item.logged,loggedLabel:str(item.loggedLabel)});
+   itemKeys.add(str(item.id));items.push({id:str(item.id),subjectId:str(item.subjectId),label:item.label,minutes:item.minutes,logged:item.logged,loggedLabel:str(item.loggedLabel),linked:!!(item.taskId||item.topicId||item.classTopicId)});
   }
   blocks.push({eventId,slotId,start:raw.start,end:raw.end,items});
  }
@@ -104,6 +104,14 @@ export function editStudyPlan(snapshot:LegacyStudySnapshot,command:Exclude<Study
  const data=readPlannerData(snapshot);
  const matches=calendarSegments(data,date).filter(s=>s.sourceDate===date&&s.event.type==='study'&&s.eventId===command.eventId&&s.event.slots.find(slot=>slot.index===s.slotIndex)?.id===command.slotId);
  const segment=matches.length===1?matches[0]:undefined;
+ if(command.kind==='edit-study-item'){
+  const existing=selected?.items.find(i=>i.id===command.itemId);
+  if(!segment||!prior||!selected||!existing||existing.logged||selected.start!==segment.start||selected.end!==segment.end)return {error:'Choose an unlogged item in an unchanged scheduled study block.'};
+  if(!label(command.label)||!integer(command.minutes,1,1440)||existing.linked&&command.label.trim()!==existing.label)return {error:'Enter valid minutes and keep linked activity labels unchanged.'};
+  if(selected.items.reduce((sum,i)=>sum+i.minutes,0)-existing.minutes+command.minutes>segment.end-segment.start)return {error:'This item does not fit the remaining block time.'};
+  const items=(prior.items as Row[]).map(i=>i.id===existing.id?{...i,label:command.label.trim(),minutes:command.minutes}:i);
+  return {snapshot:{...snapshot,studyPlans:{...plans,[date]:{...rawDay,blocks:rawBlocks.map(b=>b===prior?{...b,items}:b)}}}};
+ }
  const subject=unique(snapshot.subjects,command.subjectId);
  if(!segment||!subject||subject.active===false||!label(command.label)||!integer(command.minutes,1,1440))return {error:'Choose a valid scheduled study block, subject and time.'};
  if(selected&&(selected.start!==segment.start||selected.end!==segment.end))return {error:'The saved block no longer matches the timetable. Keep its history and review the schedule before editing.'};
