@@ -1,11 +1,13 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {readPlannerData} from './backup-planner.ts';
+import {calendarSegments} from './planner-calendar.ts';
 import {addDays,readDate} from './planner-model.ts';
 
 type Row=Readonly<Record<string,unknown>>;
 export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string};
 export type SavedStudyBlock={eventId:string;slotId:string;start:number;end:number;items:SavedStudyItem[]};
 export type SavedStudyDay={date:string;blocks:SavedStudyBlock[];readable:boolean};
-export type StudyPlanCommand={kind:'log-study-item';date:string;eventId:string;slotId:string;itemId:string;actualLabel:string};
+export type StudyPlanCommand={kind:'log-study-item';date:string;eventId:string;slotId:string;itemId:string;actualLabel:string}|{kind:'add-study-item';date:string;eventId:string;slotId:string;subjectId:string;label:string;minutes:number}|{kind:'remove-study-item';date:string;eventId:string;slotId:string;itemId:string};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 const label=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=500&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 const integer=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max;
@@ -32,7 +34,7 @@ export function readSavedStudyPlans(value:unknown):SavedStudyDay[]|null{
  if(!isRecord(value))return null;
  return Object.entries(value).filter(([date])=>readDate(date)).map(([date,day])=>decodeDay(day,date)).sort((a,b)=>a.date.localeCompare(b.date));
 }
-export function applyStudyLog(snapshot:LegacyStudySnapshot,command:StudyPlanCommand,today:string):{snapshot:LegacyStudySnapshot}|{error:string}{
+export function applyStudyLog(snapshot:LegacyStudySnapshot,command:Extract<StudyPlanCommand,{kind:'log-study-item'}>,today:string):{snapshot:LegacyStudySnapshot}|{error:string}{
  const date=command.date;
  if(!readDate(date)||!readDate(today)||date>today||typeof command.actualLabel!=='string'||command.actualLabel.length>500)return {error:'Choose a valid past or current study item.'};
  const plans=snapshot.studyPlans;
@@ -79,4 +81,36 @@ export function applyStudyLog(snapshot:LegacyStudySnapshot,command:StudyPlanComm
  const priorReview=readDate(subject.lastReview);
  const nextItem={...rawItem,logged:true,loggedLabel:actual};
  return {snapshot:{...snapshot,...topicPatch,coins:balance+earned,subjects:(snapshot.subjects as unknown[]).map(r=>r===subject?{...subject,lastReview:priorReview&&priorReview>date?priorReview:date}:r),studyPlans:{...plans,[date]:{...rawDay,blocks:rawBlocks.map(b=>b===rawBlock?{...rawBlock,items:rawItems.map(i=>i===rawItem?nextItem:i)}:b)}}}};
+}
+
+/** Edit one exact scheduled block. Never reconstruct or discard existing days. */
+export function editStudyPlan(snapshot:LegacyStudySnapshot,command:Exclude<StudyPlanCommand,{kind:'log-study-item'}>,today:string):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const date=command.date;
+ if(!readDate(date)||!readDate(today)||date<today)return {error:'Only current or future plans can be edited.'};
+ if(snapshot.studyPlans!==undefined&&!isRecord(snapshot.studyPlans))return {error:'Saved plans need recovery.'};
+ const plans=isRecord(snapshot.studyPlans)?snapshot.studyPlans:{};
+ const original=Object.hasOwn(plans,date)?plans[date]:{blocks:[]};
+ const day=decodeDay(original,date);
+ if(!day.readable)return {error:'The saved study day needs recovery.'};
+ const rawDay=original as Row,rawBlocks=rawDay.blocks as Row[];
+ const prior=rawBlocks.find(b=>b.blockEventId===command.eventId&&b.blockSlotId===command.slotId);
+ const selected=day.blocks.find(b=>b.eventId===command.eventId&&b.slotId===command.slotId);
+ if(command.kind==='remove-study-item'){
+  const item=selected?.items.find(i=>i.id===command.itemId);
+  if(!prior||!item||item.logged)return {error:'Only an unlogged saved item can be removed.'};
+  const items=(prior.items as Row[]).filter(i=>i.id!==item.id);
+  return {snapshot:{...snapshot,studyPlans:{...plans,[date]:{...rawDay,blocks:rawBlocks.map(b=>b===prior?{...b,items}:b)}}}};
+ }
+ const data=readPlannerData(snapshot);
+ const matches=calendarSegments(data,date).filter(s=>s.sourceDate===date&&s.event.type==='study'&&s.eventId===command.eventId&&s.event.slots.find(slot=>slot.index===s.slotIndex)?.id===command.slotId);
+ const segment=matches.length===1?matches[0]:undefined;
+ const subject=unique(snapshot.subjects,command.subjectId);
+ if(!segment||!subject||subject.active===false||!label(command.label)||!integer(command.minutes,1,1440))return {error:'Choose a valid scheduled study block, subject and time.'};
+ if(selected&&(selected.start!==segment.start||selected.end!==segment.end))return {error:'The saved block no longer matches the timetable. Keep its history and review the schedule before editing.'};
+ const used=selected?.items.reduce((sum,item)=>sum+item.minutes,0)??0;
+ if(used+command.minutes>segment.end-segment.start)return {error:'This item does not fit the remaining block time.'};
+ const item={id:crypto.randomUUID(),subjectId:command.subjectId,label:command.label.trim(),minutes:command.minutes,kind:'balance',taskId:'',topicId:'',classTopicId:'',logged:false,loggedLabel:'',examName:''};
+ const next={...(prior??{blockEventId:command.eventId,blockSlotId:command.slotId,start:segment.start,end:segment.end}),items:[...(prior?prior.items as Row[]:[]),item]};
+ const blocks=prior?rawBlocks.map(b=>b===prior?next:b):[...rawBlocks,next].sort((a,b)=>Number(a.start)-Number(b.start));
+ return {snapshot:{...snapshot,studyPlans:{...plans,[date]:{...rawDay,blocks}}}};
 }
