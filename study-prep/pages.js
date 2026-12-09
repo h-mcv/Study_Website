@@ -2,7 +2,7 @@ import {sectionLink} from './routes.js';
 import {escape as h} from './model.js';
 import {topicExamples,officialExams,courseworkSource,examSources} from './content.js';
 
-const topicPages = [
+export const topicPages = [
     ['maths','differentiation','Differentiation','Use derivatives to find gradients, stationary points, and rates of change.',
         ['Differentiate the function before substituting the given x-coordinate.','Solve f′(x) = 0 for stationary points, then use a sign change or second derivative to classify them.','Label the units of any rate of change.']],
     ['physics','mechanics','Mechanics','Practise motion, force and momentum using past Leaving Certificate Physics papers.',
