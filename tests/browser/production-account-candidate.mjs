@@ -27,6 +27,9 @@ try{
   process.env.STUDY_DESIGN_PREVIEW='0';
   const outDir=path.join(directory,variant);
   await build({logLevel:'error',build:{outDir}});
+  // Vite preview serves the already-built files; do not enable candidate mode for its server configuration.
+  delete process.env.STUDY_REACT_PRODUCTION_CANDIDATE;
+  delete process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY;
   server=await preview({logLevel:'error',build:{outDir},preview:{host:'127.0.0.1',port:0,strictPort:true}});
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
@@ -37,7 +40,8 @@ try{
    if([canonical,'https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin].includes(url.origin)){
     // Fetch only from the local build; never forward browser cookies, auth or requests to live sites.
     const response=await fetch(local+url.pathname+url.search,{redirect:'manual'});
-    return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
+    const headers=Object.fromEntries(response.headers);delete headers['content-encoding'];delete headers['content-length'];
+    return route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
    }
    if(url.origin===project){
     const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS','content-type':'application/json'};
@@ -66,7 +70,7 @@ try{
    const page=await context.newPage();
    await page.goto(canonical+'/flashcards');
    const account=page.getByRole('region',{name:'Your study account'});
-   await account.getByRole('button',{name:'Fixture Arithmetic'}).waitFor();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.ok(reads.includes('user')&&reads.includes('state'));
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
