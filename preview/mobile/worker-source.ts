@@ -3,7 +3,7 @@
  * brand/version cache name and Vite asset list. No production activation is
  * performed here; preview and installed-app release policy remains separate.
  */
-export const mobileWorkerVersion = 'worker-v4';
+export const mobileWorkerVersion = 'worker-v5';
 
 export function createMobileWorkerSource(cache: string, prefix: string, files: readonly string[], mode: 'preview'|'installed' = 'preview'): string {
  const brand=prefix==='studylc-react-mobile-lc-'?'StudyLC':prefix==='studylc-react-mobile-jc-'?'StudyJC':null;
@@ -46,6 +46,11 @@ async function installShell(){
   if(path==='/mobile/'){
    const html=await response.clone().text();
    if(!/<html\b[^>]*\bdata-surface\s*=\s*["']mobile["']/i.test(html))throw new Error('Invalid offline mobile document');
+   // An HTML response from a newer deployment can have the correct surface
+   // and brand yet reference assets outside this worker's immutable build.
+   const assets=[...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*["'](\/assets\/[^"']+)["']/gi)].map(match=>match[1]);
+   if(!assets.some(asset=>asset.endsWith('.js'))||assets.some(asset=>!ALLOWED.has(asset)))
+    throw new Error('Invalid offline mobile document assets');
   }
   if(path==='/mobile/manifest.json'){
    const manifest=await response.clone().json();

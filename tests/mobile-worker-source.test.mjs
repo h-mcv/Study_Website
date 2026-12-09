@@ -10,7 +10,7 @@ const cacheName=prefix+'fixture';
 const files=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/mobile/icon-512.png','/assets/main.js','/assets/main.css'];
 const mime=path=>path==='/mobile/'?'text/html':path.endsWith('.json')?'application/manifest+json':path.endsWith('.png')?'image/png':path.endsWith('.js')?'application/javascript':'text/css';
 
-const shell='<!doctype html><html data-surface="mobile"><body>Fixture</body></html>';
+const shell='<!doctype html><html data-surface="mobile"><head><script type="module" src="/assets/main.js"></script><link rel="stylesheet" href="/assets/main.css"></head><body>Fixture</body></html>';
 function fixture(overrides={},mode='preview'){
  let rollbackResponse=null;
  const handlers={},names=new Map(),network=[];
@@ -186,4 +186,17 @@ test('preview, callback and query navigation do not probe installed rollback',as
  assert.equal(await (await installed.request('/mobile/?offline-fixture')).text(),shell);
  assert.equal(installed.request('/mobile/?auth=oauth&code=fixture'),undefined);
  assert.equal(installed.network.length,before);
+});
+
+test('mobile document must reference only the exact versioned entry assets',async()=>{
+ for(const html of [
+  '<html data-surface="mobile"><body>Missing bundle</body></html>',
+  '<html data-surface="mobile"><script src="/assets/newer-release.js"></script></html>',
+  '<html data-surface="mobile"><script src="/assets/main.js"></script><link rel="stylesheet" href="/assets/newer-release.css"></html>'
+ ]){
+  const sw=fixture({'/mobile/':()=>new Response(html,{headers:{'content-type':'text/html'}})});
+  await assert.rejects(sw.lifecycle('install'),/Invalid offline mobile document assets/);
+  assert.equal(sw.names.has(cacheName),false);
+  assert.ok(sw.names.has(prefix+'older'));
+ }
 });
