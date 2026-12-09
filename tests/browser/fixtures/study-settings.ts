@@ -1,4 +1,9 @@
 import { createElement, Fragment,useSyncExternalStore,useState } from 'react';
+import { InsightsView } from '../../../preview/src/features/insights/InsightsView.tsx';
+import { createCourseSpecReader } from '../../../preview/src/features/classes/course-spec-reader.ts';
+import { createCourseSpecImporter } from '../../../preview/src/features/classes/course-spec-importer.ts';
+import { analyseCourseSpec } from '../../../preview/src/features/classes/course-spec-analysis.ts';
+import { requestCourseCoverage,applyCourseCoverage } from '../../../preview/src/features/classes/course-mapping.ts';
 import { createRoot } from 'react-dom/client';
 import { createStudySession } from '../../../preview/src/data/study-session.ts';
 import { browserStudyConnectivity } from '../../../preview/src/data/study-connectivity.ts';
@@ -203,11 +208,6 @@ export function mountAdaptiveFeed(container:HTMLElement,sessionId:string){
 
 
 export async function mountCourseInsights(container:HTMLElement){
- const {InsightsView}=await import('../../../preview/src/features/insights/InsightsView.tsx');
- const {createCourseSpecReader}=await import('../../../preview/src/features/classes/course-spec-reader.ts');
- const {createCourseSpecImporter}=await import('../../../preview/src/features/classes/course-spec-importer.ts');
- const {analyseCourseSpec}=await import('../../../preview/src/features/classes/course-spec-analysis.ts');
- const {requestCourseCoverage,applyCourseCoverage}=await import('../../../preview/src/features/classes/course-mapping.ts');
  const writer=createAccountStudyWriter(client,session,localStorage);
  const functions={async invoke(name:string,{body,headers}:{body:unknown;headers?:Record<string,string>}){
   const response=await fetch('/fixture-'+name,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
