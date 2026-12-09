@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
 import { type AccountStudyWriter } from '../../data/account-study-writer';
-import { setupSubjects } from './account-setup';
+import { parseSetupSubjects, setupSubjects } from './account-setup';
 
 export function AccountSetup({snapshot,revision,writer,onSaved}:{snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;onSaved:()=>void}){
  const [names,setNames]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -12,7 +12,7 @@ export function AccountSetup({snapshot,revision,writer,onSaved}:{snapshot:Legacy
    if(busy)return;
    setBusy(true);setMessage('');
    try{
-    const result=await writer.commit(revision,current=>setupSubjects(current,names.split(/\\r?\\n/).map(name=>name.trim()).filter(Boolean)));
+    const result=await writer.commit(revision,current=>setupSubjects(current,parseSetupSubjects(names)));
     if(result.status==='saved')onSaved();
     else setMessage('message' in result?result.message:'Setup could not be confirmed. Refresh account data before trying again.');
    }finally{setBusy(false);}

@@ -15,3 +15,5 @@ export function setupSubjects(snapshot:LegacyStudySnapshot,names:string[]){
  }
  return {snapshot:{...current,settings:{...current.settings,onboarded:true}}};
 }
+
+export function parseSetupSubjects(text:string){return text.split(/\r?\n/).map(name=>name.trim()).filter(Boolean);}

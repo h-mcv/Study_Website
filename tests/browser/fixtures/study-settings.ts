@@ -4,6 +4,7 @@ import { createStudySession } from '../../../preview/src/data/study-session.ts';
 import { browserStudyConnectivity } from '../../../preview/src/data/study-connectivity.ts';
 import { createStudyGuestImport } from '../../../preview/src/data/study-guest-import.ts';
 import { createAccountStudyWriter } from '../../../preview/src/data/account-study-writer.ts';
+import { AccountSetup } from '../../../preview/src/features/account/AccountSetup.tsx';
 import { AccountDraftRecovery } from '../../../preview/src/features/flashcards/AccountDraftRecovery.tsx';
 import { createStudySettingsWriter } from '../../../preview/src/data/study-settings-writer.ts';
 import { GuestImportPanel } from '../../../preview/src/features/account/GuestImportPanel.tsx';
@@ -170,4 +171,11 @@ export async function mountAccountDraftRecovery(container:HTMLElement){
   if(state.status!=='account'||state.cloud.status!=='ready')throw new Error('Account fixture is unavailable.');
   const writer=createAccountStudyWriter(client,session,localStorage);
   createRoot(container).render(createElement(AccountDraftRecovery,{session,writer,snapshot:state.cloud.snapshot}));
+}
+
+export async function mountAccountSetup(container:HTMLElement){
+  const state=await loaded();
+  if(state.status!=='account'||state.cloud.status!=='ready')throw new Error('Account fixture is unavailable.');
+  const writer=createAccountStudyWriter(client,session,localStorage);
+  createRoot(container).render(createElement(AccountSetup,{writer,snapshot:state.cloud.snapshot,revision:state.cloud.revision,onSaved:()=>{container.dataset.saved='yes';}}));
 }

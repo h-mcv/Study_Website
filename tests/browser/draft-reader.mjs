@@ -600,6 +600,37 @@ async function checkAccountDraftRecovery(browser) {
   }finally{await page.close();}
 }
 
+async function checkAccountSetup(browser) {
+  const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+  try{
+    const revision='2025-01-03T00:00:00.123400Z';
+    const current={settings:{theme:'dark'},subjects:[],flashcardDecks:[],keep:{unknown:true}};
+    let saved=null,writes=0;
+    await page.route('https://drafts.example.test/fixture-state**',route=>{
+      if(route.request().method()==='GET')return route.fulfill({json:{user_id:'fixture-account',updated_at:revision,state:current}});
+      const {name,input}=route.request().postDataJSON();
+      assert.equal(name,'save_study_state');
+      assert.equal(input.p_user_id,'fixture-account');
+      assert.equal(input.p_expected_updated_at,revision);
+      writes++;saved=input.p_state;
+      return route.fulfill({json:{data:'2025-01-03T00:00:00.123401Z',error:null}});
+    });
+    await page.evaluate(async()=>{
+      const container=document.createElement('main');document.body.append(container);
+      await (await import('/fixture.js')).mountAccountSetup(container);
+    });
+    await page.getByLabel('Subject names').fill('Maths\nEnglish\nPhysics');
+    assert.equal(writes,0);
+    await page.getByRole('button',{name:'Save study subjects'}).click();
+    await page.locator('main[data-saved="yes"]').waitFor();
+    assert.equal(writes,1);
+    assert.deepEqual(saved.subjects.map(s=>s.name),['Maths','English','Physics']);
+    assert.equal(saved.settings.onboarded,true);
+    assert.equal(saved.settings.theme,'dark');
+    assert.deepEqual(saved.keep,current.keep);
+  }finally{await page.close();}
+}
+
 async function checkAccountHistory(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -1369,6 +1400,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
   console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
+  await checkAccountSetup(browser);
+  console.log('Verified native subject onboarding and preservation of existing account settings in Chromium.');
   await checkAccountHistory(browser);
   console.log('Verified metadata-only account history listing, selected download and sign-out isolation in Chromium.');
   await checkMathsHelper(browser);

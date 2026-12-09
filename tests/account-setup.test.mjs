@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {setupSubjects} from '../preview/src/features/account/account-setup.ts';
+import {parseSetupSubjects,setupSubjects} from '../preview/src/features/account/account-setup.ts';
 
 test('initial setup creates independent subjects and preserves existing study records',()=>{
  const source={settings:{theme:'dark'},subjects:[],tasks:[{id:'old'}],extra:{preserve:true}};
@@ -17,3 +17,5 @@ test('initial setup creates independent subjects and preserves existing study re
  assert.ok(setupSubjects({...source,subjects:[{id:'existing'}]},['Physics']).error);
  assert.ok(setupSubjects({...source,subjects:{}},['Physics']).error);
 });
+
+test('setup accepts separate lines on Windows and mobile browsers',()=>{assert.deepEqual(parseSetupSubjects(' Maths \r\n\nEnglish\n Physics '),['Maths','English','Physics']);});
