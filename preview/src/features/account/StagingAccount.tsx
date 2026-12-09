@@ -1,7 +1,7 @@
 import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
-import { createRecoveryFetch, readAuthReturn } from './auth-lifecycle';
+import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner } from './auth-lifecycle';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { browserStudyConnectivity } from '../../data/study-connectivity.ts';
 import { createStudySession } from '../../data/study-session.ts';
@@ -69,10 +69,9 @@ type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
 export type AccountView='papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
-function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
+function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, recoveryCurrent, finishRecovery, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
-  const recoveryKey=config.storageKey+':password-recovery';
   const baseline=useMemo(()=>production?createLegacyCacheBaseline(storage):undefined,[production,storage]);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
     storage,baseline), [client, session,storage,baseline]);
@@ -198,7 +197,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 
   async function changePassword(password:string){
     const baseline=session.getSnapshot(),owner=session.recoveryIdentity();
-    if(baseline.status!=='password-recovery'||!owner||busy)return 'The recovery session is unavailable.';
+    if(baseline.status!=='password-recovery'||!owner||busy||!recoveryCurrent())return 'The recovery session is unavailable.';
     setBusy(true);setMessage('');
     try{
       const cached=await client.auth.getSession();
@@ -206,12 +205,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       if(cached.error||!token||cached.data.session?.user.id!==owner||session.getSnapshot()!==baseline)return 'The recovery session changed. Open the reset link again.';
       const verified=await client.auth.getUser(token);
       if(verified.error||verified.data.user?.id!==owner||session.getSnapshot()!==baseline)return 'The recovery identity could not be verified.';
-      const result=await recoveryFetch.bound(token,()=>client.auth.updateUser({password}));
+      const result=await recoveryFetch.bound(token,()=>client.auth.updateUser({password}),()=>recoveryCurrent()&&session.getSnapshot()===baseline);
       if(result.error||result.data.user?.id!==owner)return 'The password update could not be confirmed.';
-      if(session.getSnapshot()!==baseline)return 'Password updated for the reviewed recovery account. Sign in again.';
+      if(session.getSnapshot()!==baseline||!recoveryCurrent())return 'Password updated for the reviewed recovery account. Sign in again.';
       const out=await client.auth.signOut({scope:'local'});
       if(out.error)return 'Password updated. Sign out of this recovery session, then sign in again.';
-      try{sessionStorage.removeItem(recoveryKey);}catch{/* The session is signed out. */}
+      if(!finishRecovery())return 'Password updated. The shared recovery lock remains; reopen the account to finish signing out.';
       setMessage('Password updated. Sign in with your new password.');
       return '';
     }catch{return 'The password update could not be confirmed. Reopen the reset link if necessary.';}
@@ -226,7 +225,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     try {
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) setMessage('Could not complete sign-out. Try again.');
-      else try{sessionStorage.removeItem(recoveryKey);}catch{/* Session is signed out. */}
+      else if(!finishRecovery())setMessage('Signed out. The recovery lock changed; reopen the account.');
     } catch {
       setMessage('Could not complete sign-out. Try again.');
     } finally { setBusy(false); }
@@ -396,13 +395,55 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 
 export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { config:StudyAccountConfig; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
   const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null>(null);
-  const [session,setSession]=useState<Session|null>(null);
+  const [sessionState,setSessionState]=useState<{client:SupabaseClient;marker:string|null;session:Session}|null>(null);
   const [guestPaperDirty,setGuestPaperDirty]=useState(false);
   const [opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
   const pending=useRef(false);
   const client=connection?.client??null;
   const production=config.mode==='production';
   const recoveryKey=config.storageKey+':password-recovery';
+  const sharedRecoveryKey=recoveryKey+':shared';
+  const lock=useMemo(()=>createRecoveryLock({
+    getItem:key=>window.localStorage.getItem(key),
+    setItem:(key,value)=>window.localStorage.setItem(key,value),
+    removeItem:key=>window.localStorage.removeItem(key)
+  },sharedRecoveryKey),[sharedRecoveryKey]);
+  const [marker,setMarker]=useState(()=>lock.read());
+  const [clearing,setClearing]=useState(false);
+  const blocked=marker!==null&&(!connection?.recoveryId||recoveryOwner(marker)!==connection.recoveryId);
+  const session=sessionState&&sessionState.client===client&&sessionState.marker===marker&&!blocked?sessionState.session:null;
+  useEffect(()=>{
+    const sync=()=>setMarker(lock.read());
+    const changed=(event:StorageEvent)=>{if(event.key===sharedRecoveryKey||event.key===null)sync();};
+    window.addEventListener('storage',changed);window.addEventListener('focus',sync);
+    sync();
+    return ()=>{window.removeEventListener('storage',changed);window.removeEventListener('focus',sync);};
+  },[lock,sharedRecoveryKey]);
+
+  function finishRecovery(){
+    if(marker===null)return lock.read()===null;
+    if(!connection?.recoveryId||recoveryOwner(marker)!==connection.recoveryId||!lock.clear(marker))return false;
+    try{sessionStorage.removeItem(recoveryKey);}catch{/* Old tab-only marker is best effort. */}
+    setMarker(lock.read());return true;
+  }
+
+  async function abandonRecovery(){
+    if(!client||!marker||clearing||lock.read()!==marker||!window.confirm('Sign out and abandon this password recovery attempt? You can request a new recovery link.'))return;
+    setClearing(true);setOpenError('');
+    try{
+      const cached=await client.auth.getSession();
+      if(cached.error||lock.read()!==marker)throw Error('Recovery changed');
+      if(cached.data.session){
+        const result=await client.auth.signOut({scope:'local'});
+        if(result.error)throw Error('Sign-out failed');
+      }
+      const after=await client.auth.getSession();
+      if(after.error||after.data.session||!lock.clear(marker))throw Error('Recovery changed');
+      try{sessionStorage.removeItem(recoveryKey);}catch{/* Old marker is best effort. */}
+      setMarker(lock.read());
+    }catch{setOpenError('The recovery session could not be safely cleared. Request a new link or try signing out again.');}
+    finally{setClearing(false);}
+  }
   const storage=useMemo<Pick<Storage,'getItem'|'setItem'>>(()=>production?{
     getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)
   }:emptyLegacyStorage,[production]);
@@ -413,48 +454,94 @@ export default function StagingAccount({ config, initialView='planner', plannerV
     setGuestPaperDirty(false);
     pending.current=true;setOpening(true);setOpenError('');
     const callback=readAuthReturn(window.location.href);
+    const legacy=readLegacyAuthReturn(window.location.href);
+    let opened: {client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null=null;
     try{
-      const recoveryFetch=createRecoveryFetch(config.projectUrl,window.fetch.bind(window));
+      // Remove callback credentials before any further network activity.
+      if(callback||legacy)window.history.replaceState(null,'',window.location.pathname);
+      const recoveryFetch=createRecoveryFetch(config.projectUrl,window.fetch.bind(window),()=>lock.read()!==null);
       const client=createClient(config.projectUrl,config.publicKey,{global:{fetch:recoveryFetch.fetch},
         auth:{storageKey:config.storageKey,detectSessionInUrl:false,flowType:'pkce'}});
+      opened={client,recoveryFetch};
       let recoveryId:string|undefined;
-      if(callback){
-        window.history.replaceState(null,'',window.location.pathname);
-        if(callback.status!=='code')throw new Error('Invalid callback');
-        const result=await client.auth.exchangeCodeForSession(callback.code);
-        if(result.error||!result.data.user||!result.data.session)throw new Error('Callback failed');
+      if(callback||legacy){
+        if(callback&&callback.status!=='code'||legacy&&(!production||legacy.status!=='tokens')||callback&&legacy)throw Error('Invalid callback');
+        if(lock.read()!==null)throw Error('Another recovery is active');
+        let verifiedLegacyId:string|undefined;
+        if(legacy?.status==='tokens'){
+          const verified=await client.auth.getUser(legacy.accessToken);
+          if(verified.error||!verified.data.user?.id||!verified.data.user.email)throw Error('Legacy identity unavailable');
+          if(!window.confirm('Continue with this older sign-in link for '+verified.data.user.email+'? Only continue if you requested this link.')){
+            setConnection(opened);return;
+          }
+          verifiedLegacyId=verified.data.user.id;
+        }
+        const pendingLock=lock.begin(crypto.randomUUID());
+        if(!pendingLock)throw Error('Recovery lock unavailable');
+        setMarker(pendingLock);
+        let mode:string|undefined;
+        let result;
+        if(callback?.status==='code'){
+          mode=callback.mode;
+          result=await client.auth.exchangeCodeForSession(callback.code);
+        }else if(legacy?.status==='tokens'){
+          mode=legacy.mode;
+          result=await client.auth.setSession({access_token:legacy.accessToken,refresh_token:legacy.refreshToken});
+        }else throw Error('Invalid callback');
+        if(result.error||!result.data.user||!result.data.session||lock.read()!==pendingLock||
+          (verifiedLegacyId&&result.data.user.id!==verifiedLegacyId))throw Error('Callback failed');
+        const verified=await client.auth.getUser(result.data.session.access_token);
+        if(verified.error||verified.data.user?.id!==result.data.user.id||lock.read()!==pendingLock)throw Error('Callback identity unavailable');
         const redirectType='redirectType' in result.data?result.data.redirectType:null;
-        if(callback.mode==='recovery'||redirectType==='recovery'){
+        if(mode==='recovery'||redirectType==='recovery'){
           recoveryId=result.data.user.id;
-          try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Keep the current tab locked even if persistence is unavailable. */}
+          const confirmed=lock.confirm(pendingLock,recoveryId);
+          if(!confirmed)throw Error('Recovery lock changed');
+          setMarker(confirmed);
+          try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Shared marker is authoritative. */}
+        }else{
+          if(!lock.clear(pendingLock))throw Error('Recovery lock changed');
+          setMarker(null);
         }
       }else{
-        let marker:string|null=null;
-        try{marker=sessionStorage.getItem(recoveryKey);}catch{/* Storage is unavailable. */}
-        if(marker){
+        // Upgrade the earlier per-tab marker without opening an unlocked account.
+        const oldMarker=sessionStorage.getItem(recoveryKey);
+        let shared=lock.read();
+        if(oldMarker&&shared===null){
+          const pendingLock=lock.begin(crypto.randomUUID());
+          if(!pendingLock)throw Error('Recovery lock unavailable');
+          shared=lock.confirm(pendingLock,oldMarker);
+          if(!shared)throw Error('Recovery lock unavailable');
+        }
+        setMarker(lock.read());
+        if(shared){
+          const owner=recoveryOwner(shared);
           const current=await client.auth.getSession();
-          if(!current.error&&current.data.session?.user.id===marker)recoveryId=marker;
-          else if(!current.error)sessionStorage.removeItem(recoveryKey);
-          else throw new Error('Recovery session unavailable');
+          if(owner&&!current.error&&current.data.session?.user.id===owner){
+            const verified=await client.auth.getUser(current.data.session.access_token);
+            if(!verified.error&&verified.data.user?.id===owner&&lock.read()===shared)recoveryId=owner;
+          }
         }
       }
-      setConnection({client,recoveryFetch,...(recoveryId?{recoveryId}:{})});
+      setConnection({...opened,...(recoveryId?{recoveryId}:{})});
     }catch{
-      setOpenError('The account session could not be opened. If this was an email or Google link, request a new link and open it in the same browser.');
+      setMarker(lock.read());
+      if(opened&&lock.read()!==null)setConnection(opened);
+      setOpenError('The account session could not be opened. If this was an email or Google link, request a new link and open it in the same browser. An unfinished recovery must be cleared before continuing.');
     }finally{pending.current=false;setOpening(false);}
   }
 
   useEffect(()=>{
-    if(production||readAuthReturn(window.location.href))void open();
+    if(production||readAuthReturn(window.location.href)||readLegacyAuthReturn(window.location.href))void open();
   },[]);
 
   useEffect(() => {
-    if (!connection) return;
+    if (!connection||blocked||lock.read()!==marker) return;
     const next = createStudySession(connection.client as unknown as Parameters<typeof createStudySession>[0],
-      storage, browserStudyConnectivity(window),connection.recoveryId);
-    setSession(next);
+      storage, browserStudyConnectivity(window),marker?connection.recoveryId:undefined);
+    setSessionState({client:connection.client,marker,session:next});
     return () => next.close();
-  }, [connection,storage]);
+  }, [connection,storage,blocked,marker,lock]);
 
 
   return (
@@ -462,7 +549,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       <h2 id="staging-account" >{production?'Your study account':'Staging account'}</h2>
       <p>{production?'This release candidate opens the existing study account. Unsynced browser copies are protected from overwrite.':'Use a disposable staging account to open and edit supported study data. This does not connect to your production account.'}</p>
       {openError&&<p role="alert">{openError}</p>}
-      {client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
+      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
