@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { publicSiteOrigins } from './site';
+import { publicSiteOrigins, variant } from './site';
+import { inspectLegacyPreviewShell, requestShellStatus } from './features/mobile/offline-readiness';
 
 const workerPath = '/mobile/react-preview-sw.js';
 type InstallStatus = 'unavailable' | 'preparing' | 'ready' | 'error';
@@ -8,7 +9,7 @@ export function useMobileInstall() {
  const [status, setStatus] = useState<InstallStatus>('unavailable');
  useEffect(() => {
   // Never replace a live installed app's service worker from an isolated preview.
-  if (!import.meta.env.PROD || publicSiteOrigins.includes(window.location.origin)
+  if (!import.meta.env.PROD || variant==='hub' || publicSiteOrigins.includes(window.location.origin)
     || !('serviceWorker' in navigator) || !window.isSecureContext) return;
 
   const workers = navigator.serviceWorker;
@@ -17,17 +18,30 @@ export function useMobileInstall() {
   let registration: ServiceWorkerRegistration | undefined;
   let observed: ServiceWorker | null = null;
   let failed = false;
+  let generation = 0;
+  let lastController:ServiceWorker|null=null;
 
   function refresh() {
    if (!active) return;
+   const check = ++generation;
+   const controller = workers.controller;
    // An installed or active worker is not necessarily controlling this client.
-   // In particular, a legacy controller may still own the installed app.
-   if (workers.controller?.scriptURL === expectedURL && workers.controller.state === 'activated') {
-    setStatus('ready');
-   } else if (failed || observed?.state === 'redundant') {
-    setStatus('error');
+   if (controller?.scriptURL === expectedURL && controller.state === 'activated') {
+    if(lastController!==controller)setStatus('preparing');
+    lastController=controller;
+    void (async()=>{
+     const result=await requestShellStatus(controller);
+     const complete=result==='complete'||(result==='unsupported'&&'caches' in window&&
+      await inspectLegacyPreviewShell(window.caches,window.location.origin,variant));
+     // Discard a result from a replaced controller, unmounted component or
+     // earlier visibility/network check.
+     if(active&&generation===check&&workers.controller===controller)setStatus(complete?'ready':'error');
+    })().catch(()=>{
+     if(active&&generation===check&&workers.controller===controller)setStatus('error');
+    });
    } else {
-    setStatus('preparing');
+    lastController=null;
+    setStatus(failed||observed?.state==='redundant'?'error':'preparing');
    }
   }
 
@@ -41,7 +55,11 @@ export function useMobileInstall() {
    refresh();
   }
 
+  const visible=()=>{if(document.visibilityState==='visible')refresh();};
   workers.addEventListener('controllerchange', refresh);
+  window.addEventListener('online',refresh);
+  window.addEventListener('offline',refresh);
+  document.addEventListener('visibilitychange',visible);
   refresh();
   void workers.register(workerPath, {scope: '/mobile/', updateViaCache: 'none'}).then(next => {
    if (!active) return;
@@ -55,7 +73,11 @@ export function useMobileInstall() {
 
   return () => {
    active = false;
+   generation++;
    workers.removeEventListener('controllerchange', refresh);
+   window.removeEventListener('online',refresh);
+   window.removeEventListener('offline',refresh);
+   document.removeEventListener('visibilitychange',visible);
    registration?.removeEventListener('updatefound', observe);
    observed?.removeEventListener('statechange', refresh);
   };
