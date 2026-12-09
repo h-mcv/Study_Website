@@ -13,6 +13,7 @@ export function releaseCatalogue(variant){
  add('/',brand,`Free study planning, flashcards, past papers and revision tools for ${cycle} students in Ireland.`,brand+' | Free '+cycle+' Study Planner, Flashcards & Exam Tools');
  add('/tools','Free study tools',`Explore calculators, interactive simulations and revision tools for ${cycle} study.`);
  add('/past-papers',cycle+' Past Papers & Marking Schemes',`Find ${cycle} exam papers and marking schemes by subject, year, level and language.`);
+ add('/openkrillion/','OpenKrillion daily trivia','Play seven daily trivia prompts and review your answers.');
  add('/games','Free study games','Practise maths, language and other study skills with interactive revision games.');
  add('/maths-helper','AI Maths Helper',`Work through ${cycle} maths problems with the account-based Maths Helper.`);
  if(variant==='lc')add('/formula-book','Leaving Certificate Formulae & Tables','Browse the Formulae and Tables reference for Leaving Certificate mathematics and science.');

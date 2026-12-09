@@ -6,7 +6,6 @@ import { WordSolitaire, UltimateTicTacToe } from './AssociationGames';
 import { Breakout, FlappyBird, CrossyRoad } from './ArcadeGames';
 import { Blackjack, Solitaire } from './CardGames';
 import { Wordle, Connections, Crossword } from './WordPuzzleGames';
-import { site } from '../../site';
 import { OpenKrillion } from './OpenKrillion';
 
 function TicTacToe(){
@@ -216,13 +215,13 @@ const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,mine
 type GameId=keyof typeof migrated;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
 export function Games(){
- const [selected,setSelected]=useState<GameId|null>(null);
+ const [selected,setSelected]=useState<GameId|null>(()=>location.pathname.startsWith('/openkrillion')?'openkrillion':null);
  const Game=selected?migrated[selected]:null;
  return <section className="study-panel sl-stack" aria-label="Games workspace">
-  <p>Take a short study break. These games are for recreation, not learning evidence. Preview scores stay in this visit and are not published to leaderboards.</p>
+  <p>Take a short study break. These games are for recreation, not learning evidence. Most game scores stay in this visit. Daily OpenKrillion progress stays in this browser; no scores are published to leaderboards.</p>
   {Game?<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2><Game/></>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
-   <p><a href={site.origin+'/openkrillion/'}>Original OpenKrillion daily game and settings ↗</a></p>
+   <p><a href="/openkrillion/">Open daily OpenKrillion directly</a></p>
   </>}
  </section>;
 }

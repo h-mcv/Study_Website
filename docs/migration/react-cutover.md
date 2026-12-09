@@ -180,3 +180,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Explicit browser-cache preservation and guest import
 
 - Production candidate now surfaces the existing explicit guest-import panel, plus a reviewed keep-both-copies flow for incompatible local caches. Same-owner or guest source must be reviewed and exported before approval; another owner's cache is never read, only its ownership marker is checked. Approval binds the source fingerprint to the verified account and revision and is invalidated on change. Original cache bytes are untouched; subsequent writes still use current cloud CAS. This is not automatic reconciliation or deletion. Unreadable/untagged-revision copies remain blocked; full dirty local merge and an absent cloud row with owned device work remain outstanding. Model verification pending. No production data was accessed.
+
+## Native OpenKrillion daily route
+
+- Migrated daily run, resume, pause, countdown, answer confirmation, results, full answer-sheet review and share text to React. Reuses the original framework-independent bank/rules/backend; old default API retained for rollback. Native daily storage uses original `ok:` keys only on matching canonical origins, isolated keys on previews; malformed stored runs fail closed. `/openkrillion/` is native in candidate builds instead of copied legacy HTML. The original animated ocean, sound, wardrobe and settings remain outstanding; no shared leaderboard exists in the original local backend. Production remains legacy. Verification pending.

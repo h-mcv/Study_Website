@@ -35,7 +35,7 @@ export default defineConfig(({ command }) => {
         const tool = isPreviewTool(slug) ? previewTools[slug]
           : isPreviewTool(workspaceSlug)?previewTools[workspaceSlug]
           : isWorkspaceRoute(workspaceSlug)?workspaceRoutes[workspaceSlug].label
-          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : '';
+          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : context.filename.endsWith('/openkrillion/index.html')?'OpenKrillion':'';
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
@@ -52,7 +52,7 @@ export default defineConfig(({ command }) => {
       rolldownOptions: {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
-          : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
+          : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'), fromRoot('./preview/openkrillion/index.html'),
             ...Object.keys(previewTools).filter(tool=>toolAvailable(tool as PreviewTool,variant)).map(tool => fromRoot(`./preview${previewToolPath(tool as PreviewTool)}.html`)),
             ...Object.keys(workspaceRoutes).filter(route=>!('lcOnly' in workspaceRoutes[route as keyof typeof workspaceRoutes])||variant==='lc').map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]

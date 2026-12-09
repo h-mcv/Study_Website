@@ -26,7 +26,7 @@ for(const file of html){
  const contents=await readFile(path.join(out,file),'utf8');
  if(!/<meta name="robots" content="noindex, nofollow">/.test(contents)) throw new Error('Staging page lacks noindex: '+file);
 }
-for(const required of ['index.html','mobile/index.html','flashcards.html','games.html','account-preview.html','past-papers.html','scientific-calculator.html']){
+for(const required of ['index.html','mobile/index.html','flashcards.html','games.html','openkrillion/index.html','account-preview.html','past-papers.html','scientific-calculator.html']){
  if(!html.includes(required)) throw new Error('Missing staging page: '+required);
 }
 if(variant==='jc'&&html.some(file=>['cao-planner.html','formula-book.html','cao-points-calculator.html'].includes(file))) throw new Error('LC-only route in JC package.');

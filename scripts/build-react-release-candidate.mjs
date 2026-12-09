@@ -1,6 +1,5 @@
 import { build } from 'vite';
 import { cp,mkdir,readFile,readdir,writeFile,lstat } from 'node:fs/promises';
-import { lstatSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { referencePages } from '../study-prep/pages.js';
@@ -23,7 +22,7 @@ const pages=async(dir,prefix='')=>{
  return result;
 };
 const actual=await pages(out),expected=new Set([...catalogue.publicRoutes.keys(),...catalogue.privateRoutes.keys()]);
-const routeFor=file=>file==='index.html'?'/':file==='mobile/index.html'?'/mobile/':'/'+file.slice(0,-5);
+const routeFor=file=>file==='index.html'?'/':file==='mobile/index.html'?'/mobile/':file==='openkrillion/index.html'?'/openkrillion/':'/'+file.slice(0,-5);
 for(const file of actual){
  const route=routeFor(file);
  if(!expected.delete(route))throw Error('Unexpected release HTML route: '+file);
@@ -42,12 +41,6 @@ for(const name of ['favicon.svg','favicon.png','icon.svg','study-prep/style.css'
  if(!(await lstat(src)).isFile())throw Error('Invalid public asset: '+name);
  await mkdir(path.dirname(dest),{recursive:true});await cp(src,dest);
 }
-// Retain the standalone daily game until native daily parity is finished.
-// This is an independent existing static game, not a legacy app fallback.
-await cp(path.join(root,'openkrillion'),path.join(out,'openkrillion'),{recursive:true,filter:src=>!path.basename(src).startsWith('.')&&!lstatSync(src).isSymbolicLink()});
-const originalGame=path.join(out,'openkrillion/index.html');
-const gameHtml=await readFile(originalGame,'utf8');
-await writeFile(originalGame,gameHtml.replace('</head>','<meta name="robots" content="noindex, nofollow"></head>'));
 const redirects=[
  {source:'/practice',destination:'/tools',permanent:false},
  {source:'/practice/:tool',destination:'/tools/:tool',permanent:false},
@@ -62,5 +55,5 @@ if(variant==='lc')redirects.push({source:'/marks-needed-calculator',destination:
 await writeFile(path.join(out,'vercel.json'),JSON.stringify({cleanUrls:true,redirects,headers:[{source:'/(.*)',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'}]}]},null,2)+'\n');
 await writeFile(path.join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
 await writeFile(path.join(out,'sitemap.candidate.xml'),candidateSitemap(catalogue,references));
-await writeFile(path.join(out,'release-candidate.json'),JSON.stringify({variant,stage:'noindex-release-candidate',canonicalOrigin:catalogue.origin,publicRoutes:[...catalogue.publicRoutes.keys(),...references.map(page=>page.path)],privateRoutes:[...catalogue.privateRoutes.keys()],legacyStandalone:['/openkrillion/'],productionAccountEnabled:process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1',notForProduction:true},null,2)+'\n');
+await writeFile(path.join(out,'release-candidate.json'),JSON.stringify({variant,stage:'noindex-release-candidate',canonicalOrigin:catalogue.origin,publicRoutes:[...catalogue.publicRoutes.keys(),...references.map(page=>page.path)],privateRoutes:[...catalogue.privateRoutes.keys()],legacyStandalone:[],productionAccountEnabled:process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1',notForProduction:true},null,2)+'\n');
 console.log('Packaged '+catalogue.brand+' noindex release candidate; existing production build is unchanged.');
