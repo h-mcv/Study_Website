@@ -94,3 +94,21 @@ html[data-surface="mobile"] .mobile-deck-folder {
 html[data-surface="mobile"] .mobile-deck-folder h4 {
   margin-block:0 6px;
 }
+
+html[data-surface="mobile"] .mobile-workspace-switch {
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+}
+html[data-surface="mobile"] .mobile-workspace-switch .sl-button {
+ flex:1 1 6rem;
+ min-height:44px;
+ white-space:normal;
+}
+html[data-surface="mobile"] .mobile-workspace-panels,
+html[data-surface="mobile"] .mobile-workspace-panels > section {
+ min-width:0;
+}
+html[data-surface="mobile"] .mobile-workspace-panels > section[hidden] {
+ display:none!important;
+}
