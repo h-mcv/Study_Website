@@ -16,12 +16,16 @@ import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 import { adaptiveRefillScope } from './adaptive-bank.ts';
 import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
 
+import { readDiagramTask } from './stored-diagram-task.ts';
+import { DiagramReview } from './DiagramReview';
+
 type SaveRefill=(plan:GenerationPlan,questions:GeneratedQuestion[],signal:AbortSignal)=>Promise<boolean>;
 type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
 function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill }) {
   const model = studyQuestion(entry.current);
+  const diagram=useMemo(()=>readDiagramTask(snapshot,entry.current),[snapshot,entry.current]);
   const items = model?.kind === 'timeline' ? model.items : [];
   const [answer, setAnswer] = useState(entry.pendingAnswer);
   const [revealed, setRevealed] = useState(false);
@@ -70,6 +74,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: 
     }catch{if(!control.signal.aborted)setMarkMessage('AI marking failed. Your answer has not been graded.');}
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
+  if(diagram)return <DiagramReview task={diagram} entry={entry} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
   return (
     <section>
       <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
