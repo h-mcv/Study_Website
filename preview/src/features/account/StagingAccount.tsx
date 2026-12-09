@@ -35,7 +35,7 @@ import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
 import { createStudyRecovery } from '../../data/study-recovery.ts';
 import { createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
-import { AccountSetup } from './AccountSetup';
+import { GuidedAccountSetup } from './GuidedAccountSetup';
 import { AccountProfile } from './AccountProfile';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
@@ -88,7 +88,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [paperDirty,setPaperDirty]=useState(false);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
-  useEffect(()=>setView(mobile?'flashcards':initialView),[initialView,viewRequest,mobile]);
+  const [setupTimetable,setSetupTimetable] = useState(false);
+  useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);},[initialView,viewRequest,mobile]);
+  useEffect(()=>setSetupTimetable(false),[plannerView,plannerRequest]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [studyStatus, setStudyStatus] = useState<{ owner: string; message: string; reload?: boolean } | null>(null);
@@ -280,8 +282,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               }}>Discard device copy</NativeButton>
             </div>
           </div>}
-          {cloud&&!mobile&&(view==='recovery'||cloud.snapshot.settings.onboarded!==true)&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
-          {cloud&&!mobile&&<AccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Study subjects saved.'});setView('planner');}}/>}
+          {cloud&&!mobile&&view==='recovery'&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
           <nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>setView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>setView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>setView('sparky')}>Sparky</NativeButton>
@@ -295,7 +297,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>setView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
