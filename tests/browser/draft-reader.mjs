@@ -706,13 +706,23 @@ async function checkSharedCopies(browser) {
     const savedCards = [{ front: 'What is two plus two?', back: 'Four' }, { front: 'Next', back: 'New' }];
     const first = { id: '00000000-0000-0000-0000-000000000001', owner_id: 'fixture-account', subject_name: 'Maths',
       deck_id: 'maths-deck', topic: 'My Community deck', updated_at: '2025-01-03T03:00:00Z' };
-    const state = {
+    let state = {
       settings: {}, subjects: [{ id: 'maths', name: 'Maths' }],
-      flashcardDecks: [{ id: 'maths-deck', subjectId: 'maths', topic: first.topic,
+      flashcardDecks: [{ id: 'maths-deck', subjectId: 'maths', topic: first.topic, isPrivate:true,
         cards: [{ id: 'card-a', front: 'What is two plus two?', back: 'four' }] }]
     };
-    await page.route('https://drafts.example.test/fixture-state**', route =>
-      route.fulfill({ json: { user_id: 'fixture-account', updated_at: first.updated_at, state } }));
+    let writes=0,revision=first.updated_at;
+    await page.route('https://drafts.example.test/fixture-state**', route =>{
+      if(route.request().method()==='GET')return route.fulfill({json:{user_id:'fixture-account',updated_at:revision,state}});
+      const {name,input}=route.request().postDataJSON();
+      assert.equal(name,'save_study_state');
+      assert.equal(input.p_user_id,'fixture-account');
+      assert.equal(input.p_expected_updated_at,revision);
+      writes++;
+      state=input.p_state;
+      revision=new Date(Date.parse(revision)+1000).toISOString();
+      return route.fulfill({json:{data:revision,error:null}});
+    });
     await page.route('https://drafts.example.test/fixture-community_decks**', route => {
       const request = route.request();
       const parameters = new URL(request.url()).searchParams;
@@ -747,6 +757,28 @@ async function checkSharedCopies(browser) {
     const event = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download shared copy' }).click();
     assert.deepEqual(JSON.parse(await readFile(await (await event).path(), 'utf8')).snapshot.cards, savedCards);
+    const existingCard=structuredClone(state.flashcardDecks[0].cards[0]);
+    await page.getByText('Review 1 missing cards',{exact:true}).click();
+    await page.getByText('Next',{exact:true}).waitFor();
+    assert.equal(writes,0);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Restore missing cards',exact:true}).click();
+    await page.getByText('Recovery saved. Original shared copies are unchanged.',{exact:true}).waitFor();
+    assert.equal(writes,1);
+    assert.equal(state.flashcardDecks.length,1);
+    assert.deepEqual(state.flashcardDecks[0].cards[0],existingCard);
+    assert.equal(state.flashcardDecks[0].cards[1].front,'Next');
+    await page.getByRole('button',{name:'Find community copies'}).click();
+    await page.getByRole('button',{name:'View My Community deck (Maths)'}).click();
+    await page.getByText('Matching cards: 2',{exact:true}).waitFor();
+    assert.equal(await page.getByRole('button',{name:'Restore missing cards',exact:true}).count(),0);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Restore private copy',exact:true}).click();
+    await page.getByText('Recovery saved. Original shared copies are unchanged.',{exact:true}).waitFor();
+    assert.equal(writes,2);
+    assert.equal(state.flashcardDecks.length,2);
+    assert.equal(state.flashcardDecks[1].isPrivate,true);
+    assert.equal(state.flashcardDecks[1].cards.length,2);
     await legacy.click();
     await page.getByRole('button', { name: 'View Earlier shared set (Maths)' }).waitFor();
     await page.evaluate(async () => (await import('/fixture.js')).signOutFixture());

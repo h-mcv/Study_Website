@@ -162,7 +162,7 @@ export function mountAccountHistory(container: HTMLElement) {
 }
 
 export function mountSharedCopies(container: HTMLElement) {
-  const service = createStudySharedCopies(sharedCopiesClient, session);
+  const service = createStudySharedCopies(sharedCopiesClient, session,createAccountStudyWriter(client,session,localStorage));
   createRoot(container).render(createElement(SharedCopiesPanel, { service, session }));
 }
 
