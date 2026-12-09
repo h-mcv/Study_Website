@@ -11,7 +11,7 @@ function stored(key:string):unknown{
 function initialSettings(){try{return readDiveSettings(stored('ok:settings'));}catch{return readDiveSettings(null);}}
 function initialHistory(){try{return stored('ok:history');}catch{return null;}}
 export function OpenKrillion({initialMode='practice'}:{initialMode?:DiveMode}={}){
- const [mode,setMode]=useState<DiveMode>(initialMode),[settings,setSettings]=useState(initialSettings),[history,setHistory]=useState<unknown>(initialHistory),[message,setMessage]=useState(''),[active,setActive]=useState(false),[presentation,setPresentation]=useState<unknown>(()=>{try{return stored('ok:settings');}catch{return null;}});
+ const [mode,setMode]=useState<DiveMode>(initialMode),[settings,setSettings]=useState(initialSettings),[history,setHistory]=useState<unknown>(initialHistory),[message,setMessage]=useState(''),[presentation,setPresentation]=useState<unknown>(()=>{try{return stored('ok:settings');}catch{return null;}});
  const records=diveRecords(history),stats=diveStats(records,etDate());
  function refreshHistory(){try{setHistory(stored('ok:history'));}catch{setMessage('The existing game logbook could not be read.');}}
  function setting(key:keyof DiveSettings,enabled:boolean){
@@ -31,8 +31,8 @@ export function OpenKrillion({initialMode='practice'}:{initialMode?:DiveMode}={}
   }catch(error){setMessage(error instanceof Error?error.message:'Game history could not be exported.');}
  }
  return <div className="sl-stack">
-  {active?<p role="status">Pause the current round before switching dive mode.</p>:<Segmented label="Dive mode" options={[{id:'practice',label:'Practice'},{id:'daily',label:'Daily dive'}]} value={mode} onChange={value=>{if(value==='practice'||value==='daily')setMode(value);}}/>}
-  <DailyOpenKrillion key={mode} mode={mode} settings={settings} onHistoryChange={refreshHistory} onActivityChange={setActive}/>
+  <Segmented label="Dive mode" options={[{id:'practice',label:'Practice'},{id:'daily',label:'Daily dive'}]} value={mode} onChange={value=>{if(value==='practice'||value==='daily')setMode(value);}}/>
+  <DailyOpenKrillion key={mode} mode={mode} settings={settings} onHistoryChange={refreshHistory}/>
   <details className="sl-card"><summary>Game settings</summary><div className="sl-stack">
    <Checkbox label="Preview answer corrections" checked={settings.corrections} onChange={value=>setting('corrections',value)}/>
    <Checkbox label="Clear rejected entries" checked={settings.clearRejected} onChange={value=>setting('clearRejected',value)}/>

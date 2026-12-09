@@ -29,7 +29,7 @@ function saveHistory(run:Run){
   return save('ok:history',JSON.stringify(next));
  }catch{return false;}
 }
-export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onHistoryChange,onActivityChange}:{mode?:DiveMode;settings?:DiveSettings;onHistoryChange?:()=>void;onActivityChange?:(active:boolean)=>void}={}){
+export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onHistoryChange}:{mode?:DiveMode;settings?:DiveSettings;onHistoryChange?:()=>void}={}){
  const daily=mode==='daily';
  const [run,setRun]=useState<Run|null>(null),[answer,setAnswer]=useState(''),[correction,setCorrection]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now),[review,setReview]=useState<Review|null>(null),[showShare,setShowShare]=useState(false),[reviewQuery,setReviewQuery]=useState('');
  const pending=useRef(false),auto=useRef('');
@@ -37,9 +37,8 @@ export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onH
  const remaining=run?.roundStart===null||!run?25:Math.max(0,Math.ceil((run.roundStart+ROUND_MS-now)/1000));
  const practiceId=!daily&&!run?resumablePracticeRun(jsonStorage('ok:run'),jsonStorage('ok:local-runs'),etDate()):null;
  const share=run?(settings.shareLink?shareText(run.dayNumber,run.results):shareText(run.dayNumber,run.results).replace('\nhttps://openkrillion.com','')).replace('OpenKrillion #',daily?'OpenKrillion #':'OpenKrillion practice #'):'';
- useEffect(()=>{onActivityChange?.(busy||phase==='preview'||phase==='answer');return()=>onActivityChange?.(false);},[busy,phase,onActivityChange]);
  function adopt(value:unknown){
-  const next=verifiedRun(value,mode);save('ok:run',JSON.stringify({runId:next.runId,date:next.date,mode:next.mode}));setRun(next);setNow(Date.now());setCorrection('');setAnswer(next.completed||next.roundStart===null?'':(()=>{try{const raw=storage(draftKey(next));const parsed:unknown=raw?JSON.parse(raw):'';return typeof parsed==='string'?parsed.slice(0,256):'';}catch{return '';}})());
+  const next=verifiedRun(value,mode);setRun(next);setNow(Date.now());setCorrection('');setAnswer(next.completed||next.roundStart===null?'':(()=>{try{const raw=storage(draftKey(next));const parsed:unknown=raw?JSON.parse(raw):'';return typeof parsed==='string'?parsed.slice(0,256):'';}catch{return '';}})());
   if(!saveHistory(next))setMessage('The score is saved by the game. The existing logbook could not be updated safely.');
   else if(next.completed)onHistoryChange?.();
  }
