@@ -475,6 +475,69 @@ async function checkReviewWithMarking(browser) {
   }
 }
 
+async function checkAdaptiveFeed(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  const {applyStoredStudyCommand}=await import('../../preview/src/features/flashcards/stored-study-commands.ts');
+  const sessionId='11111111-1111-4111-8111-111111111111';
+  const base={settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Define speed',back:'Distance per unit time'}],aiQuiz:{questions:[{id:'q',type:'definition',question:'Define speed',answer:'Distance per unit time',objective:'Definition of speed',sourceRefs:[{deckId:'d',cardId:'c'}],rubric:['Distance','Per unit time']}]}}]};
+  const started=applyStoredStudyCommand(base,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed',aiFeed:true});
+  assert.ok(started.snapshot,started.error);
+  let remote={state:started.snapshot,user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'},writes=0,marks=0,generations=0;
+  let releaseSlow;const slow=new Promise(resolve=>{releaseSlow=resolve;});
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();
+   assert.equal(name,'save_study_state');assert.equal(input.p_user_id,'fixture-account');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
+   const input=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
+   let response;
+   if('studentAnswer' in input){
+    marks++;
+    assert.equal(input.sourceMaterial[0].answer,'Distance per unit time');
+    if(marks===3)await slow;
+    response=marks===1?{score:'1',feedback:'Wrong type',missing:[]}:{score:1,feedback:'Correct definition.',missing:[]};
+   }else{
+    generations++;
+    assert.equal(input.sources[0].key,'s1');
+    assert.equal(input.sources[0].material,'Distance per unit time');
+    response={questions:[{objective:'Identify quantities used to describe speed',type:'short',question:'Which quantities are related in the definition of speed?',answer:'Distance and time',choices:[],rubric:['Distance','Time'],acceptedAnswers:[],rationale:'The definition relates distance to time.',dimension:'understanding',sourceKeys:[generations===1?'invented':'s1']}]};
+   }
+   await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async id=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountAdaptiveFeed(container,id);},sessionId);
+  const mark=page.getByRole('button',{name:'Mark and save with AI'});
+  await page.getByLabel('Your answer').fill('Distance per unit time');
+  await mark.click();
+  await page.getByText('AI marking unavailable. You can compare and self-grade instead.',{exact:true}).waitFor();
+  assert.equal(writes,0);
+  await mark.click();
+  await page.getByRole('heading',{name:'Saved result · 100%'}).waitFor();
+  assert.equal(writes,1);
+  assert.equal(remote.state.flashcardLearning.reviewHistory[0].score,1);
+  await page.getByRole('button',{name:'Continue review'}).click();
+  await page.getByText('The AI could not return a valid batch. No questions were saved.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  await page.getByRole('button',{name:'Continue review'}).click();
+  await page.getByRole('heading',{name:'Which quantities are related in the definition of speed?'}).waitFor();
+  assert.equal(writes,2);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].id,sessionId);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].totalAnswered,1);
+  assert.equal(remote.state.flashcardDecks[0].aiQuiz.questions.length,2);
+  await page.getByLabel('Your answer').fill('Distance and time');
+  await mark.click();
+  await page.getByRole('button',{name:'Cancel marking'}).waitFor();
+  await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
+  releaseSlow();
+  await page.getByText('Adaptive account unavailable.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  assert.equal(await page.evaluate(()=>localStorage.length),0);
+ }finally{await page.close();}
+}
+
 async function checkDirtyRecovery(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -1500,6 +1563,8 @@ try {
   console.log('Verified saved review rehydration, answer placement and sign-out isolation in Chromium.');
   await checkReviewWithMarking(browser);
   console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
+  await checkAdaptiveFeed(browser);
+  console.log('Verified persistent Smart Test refill, invalid AI output, guarded marks and sign-out isolation in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
