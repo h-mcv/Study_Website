@@ -158,3 +158,5 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ### Production account candidate (disabled by default)
 
 The React account client can now be compiled with an explicit `STUDY_REACT_PRODUCTION_CANDIDATE=1` and `STUDY_REACT_PRODUCTION_PUBLIC_KEY` (publishable only). It refuses the hub, staging configuration, dev server and wrong canonical origin. It uses the legacy production auth storage key and owner-scoped clean cache proof, and surfaces browser backup recovery. Ordinary preview and production legacy builds are unchanged. This is not permission to deploy: no live authentication, old implicit callback compatibility, guest/dirty-cache reconciliation, or production rollback exercise has been verified. No production key has been configured by this change.
+
+- Initial candidate regression detected a keyless-build bundle size/isolation regression: the dynamic account chunk was emitted even when no account was configured. Restored a compile-time guard and added staging-packaging refusal for production candidate configuration. Reverification required.

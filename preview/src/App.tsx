@@ -48,7 +48,9 @@ import { resolveAccountConfig } from './data/account-config';
 declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
 declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
 const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__});
-const StagingAccount = accountConfig ? lazy(() => import('./features/account/StagingAccount')) : null;
+// Keep the entire account bundle out of keyless builds, not merely hidden at runtime.
+const StagingAccount = (__STUDY_PRODUCTION_CANDIDATE__ || import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY) && accountConfig
+  ? lazy(() => import('./features/account/StagingAccount')) : null;
 
 const calculators = {
   'matrix-calculator': MatrixCalculator,
