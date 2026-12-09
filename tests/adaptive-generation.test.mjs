@@ -33,3 +33,22 @@ test('valid bank insertion preserves existing deck data and rejects stale conten
  const damaged=fixture();damaged.flashcardDecks[0].aiQuiz={questions:'bad'};
  assert.ok(applyGeneratedQuestions(damaged,plan,decoded).error);
 });
+
+test('diagram generation can target only actual verified shape IDs and preserves labels from the source',()=>{
+ const snapshot=fixture(),board={shapes:[{id:'line',t:'line',x1:80,y1:520,x2:900,y2:520,color:'#2356a8',sw:4},{id:'l1',t:'text',x:850,y:560,text:'Quantity',color:'#2356a8',fs:20},{id:'l2',t:'text',x:10,y:30,text:'Price',color:'#2356a8',fs:20}]};
+ snapshot.flashcardDecks[0].cards=[{id:'c',type:'graph',front:'Draw the graph',back:'Label the axes',data:{board,notes:'Label both axes'}}];
+ const plan=prepareAdaptiveGeneration(snapshot,['m1'],'mixed');
+ assert.deepEqual(plan.sources[0].graphElements.map(shape=>shape.id),['line','l1','l2']);
+ const make=(ids)=>({questions:[{objective:'Label the axes',type:'diagram_label',question:'Name the numbered axes',answer:'Untrusted generated answer',choices:[],rubric:['Both axes'],acceptedAnswers:[],rationale:'Identify the source axis labels.',dimension:'recall',sourceKeys:['s1'],taskData:{labelShapeIds:ids}}]});
+ assert.equal(decodeAdaptiveQuestions(make(['l1','fake']),plan),undefined);
+ assert.equal(decodeAdaptiveQuestions(make(['l1','line']),plan),undefined);
+ const decoded=decodeAdaptiveQuestions(make(['l1','l2']),plan);
+ assert.ok(decoded);
+ const saved=applyGeneratedQuestions(snapshot,plan,decoded);
+ assert.ok(saved.snapshot,saved.error);
+ const question=saved.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.deepEqual(question.taskData.labelTargets,[{shapeId:'l1',label:'Quantity'},{shapeId:'l2',label:'Price'}]);
+ assert.equal(question.answer,'1. Quantity\n2. Price');
+ assert.equal(bankSelection(saved.snapshot,{deckIds:['m1'],mode:'mixed'},Date.now())[0].id,question.id);
+ assert.deepEqual(saved.snapshot.flashcardDecks[0].cards[0].data.board,board);
+});
