@@ -38,7 +38,7 @@ export function StagingAuthForm({client,mobile,onBusy}:{client:SupabaseClient;mo
  }
  function choose(next:typeof mode){setMode(next);setMessage('');}
  return <div className="planner-form">
-  <form onSubmit={submit}>
+  <form key={mode} onSubmit={submit}>
    <label>Staging email<NativeInput name="email" type="email" autoComplete="username" value={email} onChange={event=>setEmail(event.currentTarget.value)} required maxLength={254} disabled={busy}/></label>
    {(mode==='signin'||mode==='signup')&&<label>Staging password<NativeInput name="password" type="password" autoComplete={mode==='signup'?'new-password':'current-password'} required maxLength={500} disabled={busy}/></label>}
    {mode==='signup'&&<label>Confirm password<NativeInput name="confirm" type="password" autoComplete="new-password" required maxLength={500} disabled={busy}/></label>}

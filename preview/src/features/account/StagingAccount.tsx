@@ -330,10 +330,11 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
         const redirectType='redirectType' in result.data?result.data.redirectType:null;
         if(callback.mode==='recovery'||redirectType==='recovery'){
           recoveryId=result.data.user.id;
-          sessionStorage.setItem(recoveryKey,recoveryId);
+          try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Keep the current tab locked even if persistence is unavailable. */}
         }
       }else{
-        const marker=sessionStorage.getItem(recoveryKey);
+        let marker:string|null=null;
+        try{marker=sessionStorage.getItem(recoveryKey);}catch{/* Storage is unavailable. */}
         if(marker){
           const current=await client.auth.getSession();
           if(!current.error&&current.data.session?.user.id===marker)recoveryId=marker;
@@ -359,8 +360,6 @@ export default function StagingAccount({ publicKey, initialView='planner', plann
     return () => next.close();
   }, [connection]);
 
-  return () => next.close();
-  }, [client]);
 
   return (
     <section className="study-panel" aria-labelledby="staging-account">
