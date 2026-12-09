@@ -172,3 +172,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Native question finder and practice list
 
 - Added bounded, cancellable keyword search over the actual PDF text of up to eight selected papers (64 MB total, up to 100 pages per paper). Reports full/partial/failed scans and textless pages; no claims about unscanned papers or semantic question boundaries. Opens exact PDF pages and lets students collect, reorder and download a practice list with original source links and candidate marking schemes. `?section=questions` and `?section=mock` now open the native workspace. Does not fabricate marks or merge whole PDFs. The legacy shared AI topic-index tables lack checked-in migrations; AI semantic categorisation/cache, exact question extraction and printable combined mock PDF remain open. No schema or provider changes. Verification pending.
+
+## Marking scheme pairing
+
+- Exact archive-provided paths and unambiguous same-edition, same-part labels now offer one-click split-screen marking schemes. Paper One/Two, sections, parts, aural and other named components are distinguished. Conflicting labelled parts are excluded from the candidate menu; generic multi-part schemes remain explicit choices. Current archive manifest inspected: no explicit scheme links present, so the conservative labelled matching is used. No assertion that every SEC code or combined scheme is an exact match. Model verification pending.
