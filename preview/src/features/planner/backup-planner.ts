@@ -71,7 +71,9 @@ function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod
 }
 
 export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
-  const subjects = new Map(distinctRecords(snapshot.subjects).flatMap(subject =>
+  const subjectRows=distinctRecords(snapshot.subjects);
+  const activeSubjectIds=new Set(subjectRows.filter(s=>s.active!==false).map(s=>s.id));
+  const subjects = new Map(subjectRows.flatMap(subject =>
     typeof subject.name === 'string' && subject.name.trim() ? [[subject.id, subject.name] as const] : []));
   const tasks = distinctRecords(snapshot.tasks).flatMap((task): PlannerTask[] => {
     if (typeof task.title !== 'string' || !task.title.trim()) return [];
@@ -95,7 +97,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
   const events=plannerEvents(snapshot.events);
   return {
     customTemplate:readCustomStudyTemplate(snapshot.settings,{events}),
-    reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const s=distinctRecords(snapshot.subjects).find(row=>row.id===t.subjectId);return s&&s.active!==false&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:s.id,label:t.label}]:[];}),
+    reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), tasks, holidays,
     reminders: distinctRecords(snapshot.reminders).flatMap((r):PlannerReminder[]=>{const date=readDate(r.targetDate);return date&&string(r.eventId)&&string(r.text).trim()?[{id:r.id,eventId:string(r.eventId),date,text:string(r.text),important:r.importance===true,taskId:string(r.taskId),dismissed:r.dismissed===true}]:[];}),

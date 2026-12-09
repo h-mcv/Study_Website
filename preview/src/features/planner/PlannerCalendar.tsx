@@ -18,6 +18,15 @@ export function SubjectPicker({ data, initial = '', required = false }: { data: 
 const availableKinds = Object.entries(eventKinds).filter(([key]) => key !== 'holiday' && key !== 'examSitting');
 const valueOf = (form: FormData, key: string) => String(form.get(key) ?? '');
 
+function OccurrenceContext({data,slot,date}:{data:PlannerData;slot:Segment;date:string|null}){
+  if(!date||slot.sourceDate!==date||slot.skipped)return null;
+  const due=slot.event.type==='class'&&slot.event.subjectId?data.tasks.filter(t=>!t.done&&t.subjectId===slot.event.subjectId&&t.due===date):[];
+  const saved=data.studyDays?.find(d=>d.date===date&&d.readable);
+  const slotId=slot.event.slots.find(s=>s.index===slot.slotIndex)?.id;
+  const block=slot.event.type==='study'&&slotId?saved?.blocks.find(b=>b.eventId===slot.eventId&&b.slotId===slotId):undefined;
+  return <>{due.length>0&&<details><summary>Work due for this class ({due.length})</summary><ul>{due.map(t=><li key={t.id}>{t.title}{t.minutes!==null?' · '+t.minutes+' min':''}</li>)}</ul></details>}{block&&block.items.length>0&&<details><summary>Saved study activities ({block.items.length})</summary><ul>{block.items.map(i=><li key={i.id}>{i.logged?(i.loggedLabel||i.label):i.label} · {i.minutes} min{i.logged?' · Logged':''}</li>)}</ul></details>}</>;
+}
+
 function EventForm({ editor, data, save, close }: { editor: EventEditor; data: PlannerData; save: SavePlanner; close: () => void }) {
   const event = editor.segment?.event;
   const slot = event?.slots.find(row => row.index === editor.segment?.slotIndex);
@@ -122,6 +131,7 @@ export function PlannerCalendar({ data, save, weekly }: { data: PlannerData; sav
                   <strong>{slot.title}</strong>
                   <span>{slot.kind}{slot.location && ' · ' + slot.location}</span>
                   {slot.event.notes && <details><summary>Event notes</summary><p>{slot.event.notes}</p></details>}
+                  {!weekly&&<OccurrenceContext data={data} slot={slot} date={dayDate}/>}
                   {!weekly && slot.sourceDate && current.date===slot.sourceDate && (data.reminders??[]).filter(r=>r.eventId===slot.eventId&&r.date===slot.sourceDate&&!r.dismissed).length>0&&<div className="sl-stack" aria-label={'Reminders for '+slot.title}>{(data.reminders??[]).filter(r=>r.eventId===slot.eventId&&r.date===slot.sourceDate&&!r.dismissed).map(r=><div key={r.id} className="study-actions"><span>{r.important?'Important · ':''}{r.text}</span>{save&&<NativeButton type="button" aria-label={'Dismiss '+r.text} onClick={()=>void save({kind:'dismiss-reminder',id:r.id})}>Dismiss</NativeButton>}</div>)}</div>}
                   {save && !editor && !weekly && !slot.skipped && slot.sourceDate===current.date && !['sleep','study'].includes(slot.event.type) && (reminder?.eventId===slot.eventId&&reminder.date===slot.sourceDate?<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget);if(await save({kind:'add-reminder',eventId:slot.eventId,date:slot.sourceDate,text:String(fields.get('text')??''),important:fields.has('important')}))setReminder(null);}}><label>Reminder text<NativeInput name="text" maxLength={160} required/></label><label className="planner-check"><NativeInput name="important" type="checkbox"/> Important reminder</label><div className="study-actions"><NativeButton type="submit">Save reminder</NativeButton><NativeButton type="button" onClick={()=>setReminder(null)}>Cancel reminder</NativeButton></div></form>:<NativeButton type="button" aria-label={'Add reminder for '+slot.title} onClick={()=>setReminder({eventId:slot.eventId,date:slot.sourceDate})}>Add reminder</NativeButton>)}
                   {save && !editor && <div className="study-actions">
