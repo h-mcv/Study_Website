@@ -42,3 +42,22 @@ test('print plan preserves page order and bounds source PDFs',async()=>{
  assert.throws(()=>printPlan(hits,[paper,{...another,bytes:33*1024*1024}]));
  assert.throws(()=>printPlan([], [paper]));
 });
+
+test('native answer box resizing and deletion retain other records and original metadata',async()=>{
+ const {createPaperDraft,appendPaperAnswer,resizePaperAnswer,removePaperAnswer,requestedAnswerPage}=await import('../preview/src/features/papers/paper-workspace.ts');
+ let draft=appendPaperAnswer(createPaperDraft(3,1),'pdf-2','text',2);
+ draft=appendPaperAnswer(draft,'pdf-1','checkbox',3);
+ const [first,second]=draft.data.boxes;
+ draft={...draft,data:{...draft.data,boxes:[{...first,customMetadata:'keep'},second]}};
+ const resized=resizePaperAnswer(draft,first.id,50,4);
+ assert.equal(resized.data.boxes[0].w,50);
+ assert.equal(resized.data.boxes[0].customMetadata,'keep');
+ assert.deepEqual(resized.data.boxes[1],second);
+ assert.throws(()=>resizePaperAnswer(draft,first.id,95,4));
+ assert.throws(()=>resizePaperAnswer(draft,second.id,20,4));
+ assert.throws(()=>removePaperAnswer(draft,'missing',4));
+ assert.deepEqual(removePaperAnswer(resized,first.id,5).data.boxes,[second]);
+ assert.equal(requestedAnswerPage(draft,2),'pdf-2');
+ assert.equal(requestedAnswerPage(draft,99),'pdf-1');
+ assert.equal(requestedAnswerPage(draft),'pdf-1');
+});
