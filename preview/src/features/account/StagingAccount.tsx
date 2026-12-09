@@ -23,7 +23,8 @@ import { applyCourseCommand } from '../cao/cao-records.ts';
 import { ClassesView } from '../classes/ClassesView';
 import { createCourseSpecReader } from '../classes/course-spec-reader';
 import { createCourseSpecImporter } from '../classes/course-spec-importer';
-import { requestCourseMapping,applyCourseMappings } from '../classes/course-mapping';
+import { requestCourseCoverage,applyCourseCoverage } from '../classes/course-mapping';
+import { type CheckCoverage } from '../classes/CourseSpecView';
 import { InsightsView } from '../insights/InsightsView';
 import { PlannerWorkspace, type PlannerView } from '../planner/PlannerWorkspace.tsx';
 import { FlashcardStudy } from '../flashcards/FlashcardStudy.tsx';
@@ -163,6 +164,17 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       return false;
     } finally { saving.current = false; setStudyBusy(false); }
   }
+
+  const checkCourseCoverage:CheckCoverage=async(subjectId,spec,record,signal,progress)=>{
+    if(!cloud||!account)return 'Verified account required.';
+    const result=await requestCourseCoverage(cloud.snapshot,subjectId,spec,record,mathsRequest,signal,progress);
+    if(result.status==='error')return result.message;
+    if(result.status==='empty')return 'No remaining supported cards can be matched in this check.';
+    if(signal.aborted||session.getSnapshot()!==account)return 'The account changed or the check was cancelled.';
+    progress('Saving verified card mappings…');
+    const saved=await saveStudy(cloud.revision,current=>signal.aborted?{error:'Coverage check cancelled.'}:applyCourseCoverage(current,spec,result.batches));
+    return saved?'Checked and saved '+result.total+' cards. Run another check if cards remain unchecked.':'Mappings were not confirmed saved. Review the account status.';
+  };
 
   async function initializeAccount() {
     if (!account || saving.current || account.cloud.status !== 'absent') return;
@@ -361,14 +373,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={cloud.ownerId} snapshot={cloud.snapshot} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} photoRequest={mathsRequest}/></fieldset>}
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={cloud.ownerId} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
-          {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={async(subjectId,spec,record,signal)=>{
-              const result=await requestCourseMapping(cloud.snapshot,subjectId,spec,record,mathsRequest,signal);
-              if(result.status==='error')return result.message;
-              if(result.status==='empty')return 'No remaining supported cards can be matched in this batch.';
-              if(signal.aborted||session.getSnapshot()!==account)return 'The account changed or the check was cancelled.';
-              const saved=await saveStudy(cloud.revision,current=>signal.aborted?{error:'Coverage check cancelled.'}:applyCourseMappings(current,spec,result.plan,result.mappings));
-              return saved?'Checked and saved '+result.mappings.length+' cards.':'Mappings were not confirmed saved. Review the account status.';
-            }} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}
+          {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={checkCourseCoverage} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}
           {view==='closet'&&cloud&&<fieldset className="planner-workspace" aria-label="Account closet" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Closet key={cloud.ownerId} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyClosetCommand(current,command))}/></fieldset>}
           {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}
           {view === 'recovery' && cloud && <>
