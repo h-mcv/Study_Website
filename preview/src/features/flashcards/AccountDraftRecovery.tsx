@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { NativeSelect } from '../../ui/native-controls';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot';
 import { type createStudySession } from '../../data/study-session';
@@ -7,6 +7,7 @@ import { createDraftRecovery } from './draft-recovery';
 import { DraftRecoveryEditor } from './DraftRecoveryEditor';
 
 export function AccountDraftRecovery({session,writer,snapshot}:{session:ReturnType<typeof createStudySession>;writer:AccountStudyWriter;snapshot:LegacyStudySnapshot}){
+  const identity=useSyncExternalStore(session.subscribe,session.getSnapshot);
   const [subject,setSubject]=useState('');
   const [recovery,setRecovery]=useState<ReturnType<typeof createDraftRecovery>|null>(null);
   const subjects=Array.isArray(snapshot.subjects)?snapshot.subjects.flatMap(s=>isRecord(s)&&typeof s.id==='string'&&typeof s.name==='string'?[{id:s.id,name:s.name}]:[]):[];
@@ -22,6 +23,6 @@ export function AccountDraftRecovery({session,writer,snapshot}:{session:ReturnTy
     <label>Draft subject<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}>
       <option value="">General</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
     </NativeSelect></label>
-    {recovery?<DraftRecoveryEditor key={subject} recovery={recovery} subjectId={subject} accountReviewAvailable allowCopy/>:<p role="status">Browser draft recovery is unavailable.</p>}
+    {recovery?<DraftRecoveryEditor key={subject} recovery={recovery} subjectId={subject} accountReviewAvailable={identity.status==='account'} allowCopy={identity.status==='account'&&identity.cloud.status==='ready'}/>:<p role="status">Browser draft recovery is unavailable.</p>}
   </details>;
 }

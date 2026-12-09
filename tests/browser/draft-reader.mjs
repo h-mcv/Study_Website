@@ -548,19 +548,21 @@ async function checkAccountDraftRecovery(browser) {
     const next='2025-01-03T00:00:00.123401Z';
     const current={settings:{},subjects:[{id:'maths',name:'Maths'}],flashcardDecks:[],keep:{unknown:true}};
     const original={_backupId:'recover-a',_backupUserId:'fixture-account',_backupSavedAt:1,subjectId:'maths',mode:'manual',topic:'Recovered draft',cards:[{id:'old',front:'Original prompt',back:'Original answer',custom:true}]};
+    const third='2025-01-03T00:00:00.123402Z';
     let saved=null,writes=0;
     await page.route('https://drafts.example.test/fixture-state**',route=>{
       if(route.request().method()==='GET')return route.fulfill({json:{user_id:'fixture-account',updated_at:revision,state:current}});
       const {name,input}=route.request().postDataJSON();
       assert.equal(name,'save_study_state');
       assert.equal(input.p_user_id,'fixture-account');
-      assert.equal(input.p_expected_updated_at,revision);
+      assert.equal(input.p_expected_updated_at,writes===0?revision:next);
       writes++;saved=input.p_state;
-      return route.fulfill({json:{data:next,error:null}});
+      return route.fulfill({json:{data:writes===1?next:third,error:null}});
     });
     await page.evaluate(async(original)=>{
       localStorage.setItem('fc-draft-backup:recover-a',JSON.stringify(original));
       localStorage.setItem('fc-draft-backup:recover-b',JSON.stringify({...original,_backupId:'recover-b',_backupUserId:'different-account',topic:'Foreign draft'}));
+      localStorage.setItem('fc-draft-backup:recover-graph',JSON.stringify({...original,_backupId:'recover-graph',topic:'Recovered diagram',cards:[{id:'old-graph',type:'graph',front:'Supply curve',back:'Notes',board:{shapes:[{id:'old-line',t:'line',x1:10,y1:30,x2:100,y2:90,color:'#000000'}]}}]}));
       const container=document.createElement('main');document.body.append(container);
       await (await import('/fixture.js')).mountAccountDraftRecovery(container);
     },original);
@@ -579,7 +581,20 @@ async function checkAccountDraftRecovery(browser) {
     assert.equal(saved.flashcardDecks[0].isPrivate,true);
     assert.equal(saved.flashcardDecks[0].cards[0].front,'Recovered edited prompt');
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('fc-draft-backup:recover-a'))),original);
+    await page.getByRole('button',{name:'Back to backups'}).click();
+    await page.getByRole('button',{name:'Restore Recovered diagram'}).click();
+    await page.getByRole('button',{name:'View diagram'}).click();
+    await page.locator('canvas').waitFor();
+    assert.equal(writes,1);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Copy supported saved cards'}).click();
+    await page.getByText('Recovered cards saved as a new private deck. The original backup is unchanged.',{exact:true}).waitFor();
+    assert.equal(writes,2);
+    assert.equal(saved.flashcardDecks.length,2);
+    assert.equal(saved.flashcardDecks[1].cards[0].data.board.shapes[0].t,'line');
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('fc-draft-backup:recover-graph')).cards[0].board.shapes[0].id),'old-line');
     await page.evaluate(async()=> (await import('/fixture.js')).signOutFixture());
+    await page.getByRole('button',{name:'Copy supported saved cards'}).waitFor({state:'detached'});
     await page.getByRole('button',{name:'Save as private deck'}).waitFor({state:'detached'});
     assert.equal(await page.getByRole('button',{name:'Save as private deck'}).count(),0);
   }finally{await page.close();}

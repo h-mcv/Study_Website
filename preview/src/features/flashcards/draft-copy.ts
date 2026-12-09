@@ -47,7 +47,7 @@ export function structuredDraftCards(raw:unknown):Readonly<Record<string,unknown
       const keys=['t','x','y','w','h','x1','y1','x2','y2','cx','cy','color','sw','dash','text','fs','fill','h1','h2','v','pts','src'];
       const shapes=source.shapes.map((shape:unknown)=>{
         if(!isRecord(shape))return null;
-        return {...Object.fromEntries(keys.filter(key=>Object.hasOwn(shape,key)).map(key=>[key,shape[key]])),id:crypto.randomUUID()};
+        return {...Object.fromEntries(keys.filter(key=>Object.hasOwn(shape,key)).map(key=>[key,shape[key]])),id:typeof shape.id==='string'?shape.id:''};
       });
       const notes=typeof data.notes==='string'?data.notes:typeof entry.back==='string'?entry.back:'';
       if(notes.length>20000||JSON.stringify(shapes).length>3_000_000)return null;
@@ -67,5 +67,9 @@ export function structuredDraftCards(raw:unknown):Readonly<Record<string,unknown
 export function copyStructuredDraft(snapshot:LegacyStudySnapshot,subjectId:string,topic:string,raw:unknown){
   const cards=structuredDraftCards(raw);
   if(!cards)return {error:'Some cards contain unsupported content. The original backup is retained.'} as const;
-  return appendPrivateDraft(snapshot,subjectId,topic,cards);
+  const fresh=cards.map(card=>{
+    if(card.type!=='graph'||!isRecord(card.data)||!isRecord(card.data.board)||!Array.isArray(card.data.board.shapes))return card;
+    return {...card,data:{...card.data,board:{...card.data.board,shapes:card.data.board.shapes.map((shape:unknown)=>isRecord(shape)?{...shape,id:crypto.randomUUID()}:shape)}}};
+  });
+  return appendPrivateDraft(snapshot,subjectId,topic,fresh);
 }
