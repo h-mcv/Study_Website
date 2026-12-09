@@ -58,7 +58,7 @@ try{
    return route.abort();
   });
   await context.addInitScript(({canonical,storageKey,stored,snapshot,revision})=>{
-   if(location.origin!==canonical)return;
+   if(location.origin!==canonical||localStorage.getItem(storageKey))return;
    localStorage.setItem(storageKey,JSON.stringify(stored));
    localStorage.setItem('simple-study-v1',JSON.stringify(snapshot));
    localStorage.setItem('simple-study-v1:userId',stored.user.id);
@@ -74,6 +74,29 @@ try{
    assert.ok(reads.includes('user')&&reads.includes('state'));
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   // Simulate unsynced work created by the original app, without touching any real origin or account.
+   const dirtyCopy={...snapshot,syntheticUnsyncedWork:true};
+   await page.evaluate(copy=>{
+    localStorage.setItem('simple-study-v1',JSON.stringify(copy));
+    localStorage.setItem('simple-study-v1:dirty','1');
+   },dirtyCopy);
+   await page.reload();
+   const review=page.getByRole('region',{name:'Review browser copy',exact:true});
+   await review.getByRole('button',{name:'Review browser copy',exact:true}).click();
+   await review.getByText('This is a retained copy belonging to your verified account.',{exact:true}).waitFor();
+   assert.equal(await review.getByRole('button',{name:'Keep browser copy and use account version'}).isDisabled(),true);
+   const download=page.waitForEvent('download');
+   await review.getByRole('button',{name:'Download browser copy'}).click();
+   assert.deepEqual(JSON.parse(await readFile(await (await download).path(),'utf8')),dirtyCopy);
+   page.once('dialog',dialog=>dialog.accept());
+   await review.getByRole('button',{name:'Keep browser copy and use account version'}).click();
+   await review.waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(dirtyCopy));
+   assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1:dirty')),'1');
+   assert.ok(await page.evaluate(id=>localStorage.getItem('studylc-react:retained-legacy-copy:'+id),user.id));
+   await page.reload();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
+   assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(dirtyCopy));
    const wrong=await context.newPage();
    const before=reads.length;
    for(const origin of ['https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin]){
