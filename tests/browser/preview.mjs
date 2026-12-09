@@ -19,6 +19,17 @@ async function checkFlashcards(page) {
   await deck.waitFor();
   await page.getByText('Skipped decks: 1', { exact: false }).waitFor();
   assert.equal(await page.getByRole('button', { name: /Fixture Recovery/ }).count(), 0);
+  const mixed=page.getByRole('region',{name:'Mixed deck practice'});
+  await mixed.getByLabel('Practice scope').selectOption({label:'Mathematics'});
+  await mixed.getByRole('button',{name:'Start mixed practice (3)',exact:true}).click();
+  await page.getByRole('heading',{name:'Mathematics · mixed practice'}).waitFor();
+  await page.getByText('Mathematics · Fixture Arithmetic',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Two plus two',exact:true}).waitFor();
+  await page.getByLabel('Your answer').fill('Four');
+  await page.getByRole('button',{name:'Reveal model answer'}).click();
+  await page.getByRole('button',{name:'Got it',exact:true}).click();
+  await page.getByRole('heading',{name:'Three plus three',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Back to decks',exact:true}).click();
   const search = page.getByRole('searchbox', { name: 'Search decks' });
   await search.fill('another subject');
   await page.getByText('No matching decks.').waitFor();
