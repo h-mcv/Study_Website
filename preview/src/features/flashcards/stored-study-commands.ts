@@ -13,6 +13,8 @@ import { bankMode,bankSelection,type BankMode } from './adaptive-bank.ts';
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
+import { validStudentBoard } from './stored-diagram-task.ts';
+
 type Cursor = { sessionId: string; questionId: string };
 export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
@@ -53,13 +55,15 @@ function readLearning(snapshot: LegacyStudySnapshot) {
   return saved && history && sessions ? { learning, saved, history, sessions } : null;
 }
 
-function savedAnswer(question: StoredQuestion, answer: StudyAnswer) {
-  const model = studyQuestion(question);
-  if (answer.kind === 'text' && (model?.kind === 'text' || model?.kind === 'list')
+function savedAnswer(question: StoredQuestion, answer: StudyAnswer,snapshot:LegacyStudySnapshot) {
+  const model = studyQuestion(question,snapshot);
+  if (answer.kind === 'text' && (model?.kind === 'text' || model?.kind === 'list'||model?.kind==='identify'||model?.kind==='describe')
     && typeof answer.value === 'string' && answer.value.length <= 3000) return { pendingAnswer: answer.value };
   if (answer.kind === 'timeline' && model?.kind === 'timeline' && scoreStoredQuestion(question, answer)) {
     return { timelineQuestionId: question.id, timelineOrder: answer.order.slice() };
   }
+  if(answer.kind==='labels'&&model?.kind==='labels'&&scoreStoredQuestion(question,answer,snapshot))return {diagramLabelAnswers:answer.values.slice()};
+  if(answer.kind==='diagram'&&(model?.kind==='draw'||model?.kind==='complete')&&validStudentBoard(model,answer.board)&&typeof answer.description==='string'&&answer.description.length<=3000)return {diagramAnswerBoard:answer.board,diagramAnswerBoardQuestionId:question.id,diagramDescription:answer.description};
   return null;
 }
 
@@ -160,7 +164,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
 
   const read = readLegacyReviewSessions(snapshot);
   const entry = read.status === 'ready' && read.entries.find(row => row.status === 'ready' && row.id === command.sessionId);
-  if (!entry || entry.status !== 'ready' || entry.current.id !== command.questionId || !studyQuestion(entry.current)) {
+  if (!entry || entry.status !== 'ready' || entry.current.id !== command.questionId || !studyQuestion(entry.current,snapshot)) {
     return { error: 'This saved question could not be matched to the current session.' };
   }
   const lastActivity = entry.raw.updatedAt ?? entry.raw.startedAt;
@@ -189,7 +193,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     };
   } else {
     if (entry.raw.currentResult != null) return { error: 'This question already has a saved result.' };
-    const response = savedAnswer(entry.current, command.answer);
+    const response = savedAnswer(entry.current, command.answer,snapshot);
     if (command.kind === 'checkpoint') {
       if (!response) return { error: 'This response could not be saved.' };
       changed = { ...entry.raw, ...response };
@@ -197,7 +201,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const aiGrade=command.kind==='grade-ai'?decodeAdaptiveGrade(command.grade):undefined;
       const score=command.kind==='grade-ai'
         ?aiGrade&&adaptiveGradingInput(snapshot,entry.current,command.answer.value)?{score:aiGrade.score,value:command.answer.value,missing:aiGrade.missing,feedback:aiGrade.feedback,selected:undefined}:null
-        :scoreStoredQuestion(entry.current,command.answer);
+        :scoreStoredQuestion(entry.current,command.answer,snapshot);
       if (!score || !isWritableQuestion(entry.current)) return { error: 'This response could not be scored.' };
       const outcome = recordFlashcardReview(entry.current, {
         ...entry.raw, id: entry.id, reviewSessionId, scopeLabel: entry.label,
