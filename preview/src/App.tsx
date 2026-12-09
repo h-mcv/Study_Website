@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useMobileInstall } from './mobile-install';
 import { Games } from './features/games/Games';
+import { ExamPrep } from './features/exam-prep/ExamPrep';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
@@ -199,6 +200,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
       <main className="preview-content" id="content" tabIndex={-1}>
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
+        {route.kind==='exam-prep'&&<ExamPrep/>}
         {route.kind==='papers'&&(staging??<PastPapers/>)}
         {route.kind==='games'&&<Games/>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
