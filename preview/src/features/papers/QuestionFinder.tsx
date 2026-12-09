@@ -3,6 +3,7 @@ import { Button,Checkbox,SelectField,TextInput,Segmented } from '../../ui/contro
 import { documentUrl,type PaperDocument } from './paper-catalogue';
 import { addPracticePage,practiceList,questionKey,searchTerms,type QuestionHit,type SearchMode } from './question-search';
 import { scanQuestions,type SearchSummary } from './pdf-question-search';
+import { printPracticeSet } from './practice-print';
 
 type Props={documents:readonly PaperDocument[];initialSection:string;onOpen:(doc:PaperDocument,page?:number)=>void};
 export function QuestionFinder({documents,initialSection,onOpen}:Props){
@@ -12,6 +13,16 @@ export function QuestionFinder({documents,initialSection,onOpen}:Props){
  const [mode,setMode]=useState<SearchMode>('phrase'),[level,setLevel]=useState(''),[selected,setSelected]=useState<string[]>([]),[page,setPage]=useState(0);
  const [summary,setSummary]=useState<SearchSummary|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [practice,setPractice]=useState<QuestionHit[]>([]);
+ const [printing,setPrinting]=useState(false),[printMessage,setPrintMessage]=useState('');
+ const printControl=useRef<AbortController|null>(null);
+ useEffect(()=>()=>{printControl.current?.abort();},[]);
+ async function printPages(){
+  if(printControl.current||!practice.length)return;
+  const request=new AbortController();printControl.current=request;setPrinting(true);setPrintMessage('');
+  try{await printPracticeSet(practice,documents,request.signal,setPrintMessage);}
+  catch(error){setPrintMessage(error instanceof Error?error.message:'Could not prepare practice pages.');}
+  finally{if(printControl.current===request){printControl.current=null;setPrinting(false);}}
+ }
  const [tab,setTab]=useState(initialSection==='mock'?'mock':'questions');
  const [manualFile,setManualFile]=useState(''),[manualPage,setManualPage]=useState('1');
  const control=useRef<AbortController|null>(null);
@@ -65,7 +76,9 @@ export function QuestionFinder({documents,initialSection,onOpen}:Props){
    {papers.length>200&&<p className="sl-help">Filter by subject or level to see more papers.</p>}
    {!practice.length&&<p>Your practice set is empty. Add pages from the question search or choose a paper manually.</p>}
    {practice.map((hit,index)=>{const doc=documents.find(p=>p.id===hit.file);if(!doc)return null;const move=(offset:number)=>setPractice(previous=>{const next=[...previous],target=index+offset;if(target<0||target>=next.length)return previous;const [item]=next.splice(index,1);next.splice(target,0,item!);return next;});return <article key={questionKey(hit)} className="sl-card sl-stack"><strong>{index+1}. {doc.subjectName} · {doc.year} · {doc.label} · Page {hit.page}</strong><a href={documentUrl(doc)+'#page='+hit.page} target="_blank" rel="noopener noreferrer">Open original PDF page</a><div className="sl-row"><Button variant="outline" disabled={index===0} onClick={()=>move(-1)}>Move up</Button><Button variant="outline" disabled={index===practice.length-1} onClick={()=>move(1)}>Move down</Button><Button variant="outline" onClick={()=>setPractice(previous=>previous.filter(row=>questionKey(row)!==questionKey(hit)))}>Remove page</Button></div></article>;})}
-   <Button disabled={!practice.length} onClick={exportPractice}>Download practice list</Button>
+   <div className="sl-row"><Button disabled={!practice.length} onClick={exportPractice}>Download practice list</Button><Button disabled={!practice.length||printing} onClick={()=>void printPages()}>Print selected PDF pages</Button>{printing&&<Button variant="outline" onClick={()=>printControl.current?.abort()}>Cancel print preparation</Button>}</div>
+   {printMessage&&<p role="status">{printMessage}</p>}
+   <p className="sl-help">Print uses complete selected source pages, including their original instructions and numbering. Choose Save as PDF in your browser print dialog to retain a copy.</p>
    <p className="sl-help">The list stays in this tab until downloaded. Manually entered page numbers must be checked against the actual PDF.</p>
   </>}
  </section>;
