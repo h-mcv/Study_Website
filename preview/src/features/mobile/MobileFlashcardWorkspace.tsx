@@ -33,8 +33,8 @@ export function MobileFlashcardWorkspace({study,editor,recovery,draftStatus,onVi
   setRequested(view);
   onViewChange?.(view);
  }
- return <div className="mobile-flashcard-workspace sl-stack" data-no-card-swipe>
-  <div className="mobile-workspace-switch" role="group" aria-label="Flashcard tools">
+ return <div className="mobile-flashcard-workspace sl-stack">
+  <div className="mobile-workspace-switch" data-no-card-swipe role="group" aria-label="Flashcard tools">
    {entries.map(entry=><NativeButton key={entry.view} type="button" aria-pressed={selected===entry.view}
     aria-controls={id+'-'+entry.view} disabled={draftStatus?.saving&&selected!==entry.view}
     onClick={()=>choose(entry.view)}>{entry.name}</NativeButton>)}
@@ -43,7 +43,7 @@ export function MobileFlashcardWorkspace({study,editor,recovery,draftStatus,onVi
    draftStatus?.dirty&&<p role="status">You have unsaved edits. Switching flashcard tools keeps the form open, but closing the app may lose those edits.</p>}
   <div ref={panels} className="mobile-workspace-panels">
    {entries.map(entry=><section key={entry.view} id={id+'-'+entry.view} aria-label={entry.name}
-    hidden={selected!==entry.view} data-mobile-workspace-panel={entry.view}>
+    hidden={selected!==entry.view} {...(entry.view==='study'?{}:{'data-no-card-swipe':true})} data-mobile-workspace-panel={entry.view}>
     {(visited.has(entry.view)||selected===entry.view)&&entry.content}
    </section>)}
   </div>
