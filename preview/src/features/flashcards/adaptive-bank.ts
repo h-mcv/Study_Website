@@ -18,7 +18,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const groups=new Map<string,Map<string,{question:StoredQuestion;priority:number;due:number}[]>>();
  for(const question of questions.values()){
   if(!question||ignore.has(question.id)||!isWritableQuestion(question))continue;
-  const model=studyQuestion(question);
+  const model=studyQuestion(question,snapshot);
   if(!model||scope.mode==='mcq'&&model.kind!=='choice'||scope.mode==='short'&&model.kind==='choice')continue;
   if(!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!allowed.has(ref.deckId)))continue;
   if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
