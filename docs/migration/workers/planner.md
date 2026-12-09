@@ -67,3 +67,44 @@ The earlier calendar patch and report checkpoints are fully green, superseding p
 - Lead should run dedicated browser and disposable staging scenarios on exact latest code, review all remaining parity before integration, and preserve the common branch boundaries.
 
 No integration/main merge, production deployment, or live production records modified.
+
+
+## Continuation checkpoint 3 (2026-12-09)
+
+Implementation head: `6424cffc3dc7aa515373f579bf231eadb7089e74`.
+
+- `f58dfc8db109979d5fa938a207db0df3a4b90156`: reviewed dated move and undo for eligible recurring self-study occurrences, using existing skipDates/replacement metadata. Refuses ambiguous multi-slot days, supervised or managed events, linked reminders/saved work and clashes. Test: planner-dated-occurrence.
+- `11cef84133165a264c59c6475cc91e484ee4f76a`: reviewed freeform-to-school conversion (needsScheduleSync) using exact whole-series matches, preserving times/IDs/metadata, leaving unmatched events freeform. Match eligible existing school preset events without duplication. Managed teacher/notes editing without structural edits. Test: planner-school-sync.
+- `2ee12a303687224c2a43e04034820f1735e43cca`: opt-in, atomic yielding of untouched future auto-generated self-study conflicts during timetable edits. Never remove blocks on a failed edit; protect locks/pins, links, history, supervised and manual work. Historical replacement dates no longer permanently lock source series. Additional regression coverage.
+- `54e10aaad9599c908752f57003f1735e0e0f5b1e`: non-diagnostic workload check-in based on two of three original pressure signals, hourly read-only proposal refresh during mounted view and explicit refresh button, valid complete CAO grade coverage.
+- `b895bd1a969a9829ad93eeab7f09dd7c94dbdbd1`: all ten original timetable appearance modes (boxes, outline, monochrome, table, periods, agenda, day, subject, timeline, clock), validated accent and style persistence, overlap lanes and accessible event navigation. Test: planner-timetable-layout.
+- `2d99d4e1c0b3263d40f73b4d9efb29d41b514785`: visual weekly timetable on Overview, date navigation, local planner-copy preservation of school settings, appearance and planning mode/template. No new account or storage contract.
+- `91ecad0e3e857e129f4941aad926c1f2a73e4395`: distinguish visual timetable time labels from the editable event list; resolves shared browser locator ambiguity without editing shared harness.
+- `7ff82b7d1dac85bee2c4d676f49f6ecb7d208558`: original task deadline groups, subject/search/importance filters, guarded quick rescheduling, missing-estimate annotation and cushion explanation. Test: planner-task-groups.
+- `6424cffc3dc7aa515373f579bf231eadb7089e74`: differential comparison of native weekly template, availability and cumulative deadline cushions with original index.html functions across eight mixed schedule fixtures. Narrow fix for explicit Saturday supervised-study preset previously hidden by generic school weekend filter; holidays and days off still suppress it.
+
+### Verification observed
+
+| SHA | GitHub Actions | Status |
+| --- | --- | --- |
+| `6424cff` | [48415132870](https://github.com/h-mcv/Study_Website/actions/runs/48415132870) | Node/legacy success; TypeScript and lint success; preview pipeline in progress at observation |
+| `7ff82b7` | [48414911146](https://github.com/h-mcv/Study_Website/actions/runs/48414911146) | success |
+| `91ecad0` | [48414734035](https://github.com/h-mcv/Study_Website/actions/runs/48414734035) | success |
+| `2d99d4e` | [48414621362](https://github.com/h-mcv/Study_Website/actions/runs/48414621362) | browser strict locator failure, fixed in 91ecad0 |
+| `b895bd1` | [48414398885](https://github.com/h-mcv/Study_Website/actions/runs/48414398885) | browser strict locator failure, fixed in 91ecad0 |
+| `54e10aa` | [48413932063](https://github.com/h-mcv/Study_Website/actions/runs/48413932063) | success |
+| `2ee12a3` | [48413624788](https://github.com/h-mcv/Study_Website/actions/runs/48413624788) | success |
+| `11cef84` | [48413290646](https://github.com/h-mcv/Study_Website/actions/runs/48413290646) | success |
+| `f58dfc8` | [48412993762](https://github.com/h-mcv/Study_Website/actions/runs/48412993762) | success |
+| `acaa014` | [48411605780](https://github.com/h-mcv/Study_Website/actions/runs/48411605780) | success |
+
+The preceding checkpoints' pending statuses are superseded by successful later runs. No local execution or live disposable-account staging testing by this worker.
+
+### Remaining / integration boundaries
+
+- Reviewed whole-series school conversion deliberately leaves partial/ambiguous matches unchanged rather than reconstructing original IDs. Reviewed dated moves deliberately limited to safe unambiguous self-study occurrences. Weekly proposals remain current-week-only and require approval; no unattended timetable mutations. Full original next-14-day placement/heuristic equivalence is not established.
+- Lead/account worker: consolidate school registry with onboarding, verify account migration and CAS on disposable staging. Lead/assessment: linked coursework/task and Sparky integration. Lead/shared shell/game: global focus overlay/PiP, audio/Spotify and break-game integrations. Timer reload/navigation persistence is an enhancement over the in-memory legacy focus implementation, not a proven legacy capability.
+- Dedicated browser scenarios for new layouts, school conversion, dated moves, proposal refresh/staleness, task filters, keyboard/accessibility, and focus review remain outstanding. Shared browser harness is lead-owned; existing regression success does not replace these scenarios.
+- Check final implementation head's full CI and reconcile with integration branch. This is substantial native planner coverage, not an assertion of complete application parity.
+
+All writes are confined to assigned planner branch, planner files/tests and this report. No merge to integration/main, deployment or production data modification.
