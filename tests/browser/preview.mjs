@@ -94,6 +94,14 @@ async function checkStudyWorkspace(page) {
   const drawing = page.getByRole('img', { name: 'Saved drawing' });
   assert.ok(await drawing.evaluate(canvas => canvas.getContext('2d').getImageData(30, 100, 1, 1).data[3] > 0));
   await page.getByText('Label both axes').waitFor();
+  await page.getByRole('button', { name: 'Start card-type test' }).click();
+  await page.getByRole('group', { name: 'Your answer drawing' }).getByRole('button', { name: 'Add axes' }).click();
+  await page.getByLabel('Explain your diagram').fill('Both axes should be labelled.');
+  await page.getByRole('button', { name: 'Reveal model answer' }).click();
+  await page.getByRole('heading', { name: 'Your diagram' }).waitFor();
+  await page.getByText('Label both axes').waitFor();
+  await page.getByRole('button', { name: 'Got it', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to deck' }).click();
 
   await section.selectOption({ label: 'Methods › Recall' });
   await page.getByRole('button', { name: 'Start card-type test' }).click();
