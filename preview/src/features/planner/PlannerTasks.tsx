@@ -3,9 +3,10 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { dateKey, daysTo, makeStudyPlan } from '../../../../study-prep/model.js';
 import { freeIntervals, taskCushions } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';
-import { dayLabel, timeLabel, type PlannerData, type PlannerTask } from './planner-model.ts';
+import { dayLabel, timeLabel, readDate, type PlannerData, type PlannerTask } from './planner-model.ts';
 import { SubjectPicker } from './PlannerCalendar.tsx';
 import { type SavePlanner } from './PlannerWorkspace.tsx';
+import {groupPlannerTasks} from './planner-task-groups';
 
 type PlanItem = { id: string; title: string; minutes: number };
 const timeInDublin = new Intl.DateTimeFormat('sv-SE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Dublin' });
@@ -44,13 +45,16 @@ function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data:
 
 export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlanner | undefined }) {
   const [filter, setFilter] = useState<'open' | 'done' | 'all'>('open');
+  const [subjectFilter,setSubjectFilter]=useState('all'),[priorityOnly,setPriorityOnly]=useState(false),[search,setSearch]=useState('');
+  const [rescheduling,setRescheduling]=useState<string|null>(null);
   const [budget, setBudget] = useState<number | null>(null);
   const [booked, setBooked] = useState<string[]>([]);
   const [editor, setEditor] = useState<PlannerTask | 'new' | null>(null);
   const now = new Date();
   const today = dateKey(now);
   const cushions = useMemo(() => taskCushions(data, today), [data, today]);
-  const visible = data.tasks.filter(task => filter === 'all' || task.done === (filter === 'done'));
+  const visible = data.tasks.filter(task => (filter === 'all' || task.done === (filter === 'done'))&&(subjectFilter==='all'||task.subjectId===subjectFilter)&&(!priorityOnly||task.important)&&(!search.trim()||[task.title,task.subject,task.notes].some(text=>text.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))));
+  const groups=groupPlannerTasks(visible,today);
   const pending = data.tasks.filter(task => !task.done && task.type !== 'test' && !booked.includes(task.id));
   const plan: PlanItem[] | null = budget === null ? null : makeStudyPlan(pending.map(task => ({
     ...task, days: task.due ? Math.max(0, daysTo(task.due, today)) : null,
@@ -117,7 +121,10 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
       }}>
         <option value="open">Open tasks</option><option value="done">Completed tasks</option><option value="all">All tasks</option>
       </NativeSelect></label>
-      {visible.length ? <ul className="planner-list">{visible.map(task => {
+      <div className="planner-fields"><label>Filter by subject<NativeSelect value={subjectFilter} onChange={event=>setSubjectFilter(event.currentTarget.value)}><option value="all">All subjects</option>{data.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>Search tasks<NativeInput type="search" value={search} onChange={event=>setSearch(event.currentTarget.value)}/></label></div>
+      <label className="planner-check"><NativeInput type="checkbox" checked={priorityOnly} onChange={event=>setPriorityOnly(event.currentTarget.checked)}/> Important tasks only</label>
+      <p className="sl-help">Deadline cushion is the unoccupied waking time before each deadline minus cumulative unfinished work. Exam sittings are busy time; missing estimates are not counted as known work.</p>
+      {visible.length ? groups.filter(group=>group.tasks.length).map(group=><section key={group.id} aria-label={group.title+' tasks'}><h4>{group.title} · {group.tasks.length}</h4><ul className="planner-list">{group.tasks.map(task => {
         const cushion = cushions.get(task.id);
         return (
           <li key={task.id}>
@@ -127,16 +134,20 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
               <time dateTime={task.due}>{dayLabel(task.due)}</time></span>}
             {cushion !== undefined && task.minutes !== null && <span>{Math.abs(cushion)} min {cushion < 0 ? 'short before deadline' : 'cushion'}</span>}
             {task.done && <span>Completed</span>}
+            {task.important&&<span className="sl-help">Important / graded</span>}
+            {!task.done&&task.type!=='test'&&task.minutes===null&&<span className="sl-help">No positive time estimate</span>}
             {task.notes && <details><summary>Task notes</summary><p className="card-text">{task.notes}</p></details>}
-            {save && !editor && <div className="study-actions">
+            {save&&!editor&&rescheduling===task.id&&<form className="planner-form" onSubmit={async event=>{event.preventDefault();const due=readDate(new FormData(event.currentTarget).get('due'));if(due&&await save({kind:'reschedule-task',id:task.id,due}))setRescheduling(null);}}><label>New due date<NativeInput type="date" name="due" defaultValue={task.due??today} required/></label><div className="study-actions"><NativeButton type="submit">Save new deadline</NativeButton><NativeButton type="button" onClick={()=>setRescheduling(null)}>Cancel reschedule</NativeButton></div></form>}
+            {save && !editor && !rescheduling && <div className="study-actions">
               {task.type !== 'test' && <NativeButton type="button" aria-label={'Edit ' + task.title} onClick={() => setEditor(task)}>Edit</NativeButton>}
+              {!task.done&&task.type!=='test'&&<NativeButton type="button" aria-label={'Reschedule '+task.title} onClick={()=>setRescheduling(task.id)}>Reschedule</NativeButton>}
               {task.type!=='test'&&<NativeButton type="button" aria-label={'Delete task '+task.title} onClick={()=>{if(window.confirm('Delete '+task.title+'? Logged study history will be retained.'))void save({kind:'delete-task',id:task.id});}}>Delete</NativeButton>}
               <NativeButton type="button" aria-label={(task.done ? 'Reopen ' : 'Complete ') + task.title}
                 onClick={() => void save({ kind: 'complete-task', id: task.id, done: !task.done })}>{task.done ? 'Reopen' : 'Complete'}</NativeButton>
             </div>}
           </li>
         );
-      })}</ul> : <p>No matching tasks.</p>}
+      })}</ul></section>) : <p>No matching tasks.</p>}
     </section>
   );
 }
