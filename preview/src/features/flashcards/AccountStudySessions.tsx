@@ -74,7 +74,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: 
     }catch{if(!control.signal.aborted)setMarkMessage('AI marking failed. Your answer has not been graded.');}
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
-  if(diagram)return <DiagramReview task={diagram} entry={entry} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
+  if(diagram)return <DiagramReview task={diagram} entry={entry} request={request} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
   return (
     <section>
       <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
