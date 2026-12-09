@@ -600,6 +600,50 @@ async function checkAccountDraftRecovery(browser) {
   }finally{await page.close();}
 }
 
+async function checkFlashcardManagement(browser){
+ const page=await openFixture(browser,'./fixtures/flashcard-management.tsx',false);
+ try{
+  await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
+  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).inspect());
+  await page.locator('summary').filter({hasText:'Edit private flashcards'}).click();
+  await page.getByLabel('Private deck',{exact:true}).selectOption('d');
+  await page.getByRole('button',{name:'Paste multiple cards'}).click();
+  await page.getByLabel('Paste flashcards').fill('First: One\ninvalid');
+  assert.equal(await page.getByRole('button',{name:'Import reviewed cards'}).isDisabled(),true);
+  assert.equal((await read()).writes,0);
+  await page.getByLabel('Paste flashcards').fill('First: One\nSecond: Two');
+  await page.getByRole('button',{name:'Import reviewed cards'}).click();
+  await page.getByRole('button',{name:'Edit Second'}).waitFor();
+  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
+  await page.locator('summary').filter({hasText:'Manage flashcard folders'}).click();
+  await page.getByLabel('Folder subject').selectOption('m');
+  await page.getByLabel('Folder name').fill('Mocks');
+  await page.getByRole('button',{name:'Create folder',exact:true}).click();
+  await page.getByRole('button',{name:'Delete folder Mocks'}).waitFor();
+  const id=(await read()).snapshot.flashcardFolders[0].id;
+  await page.getByLabel('Deck folder').selectOption(id);
+  assert.deepEqual((await read()).snapshot.flashcardFolders[0].deckIds,['d']);
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Remove section Equations'}).click();
+  assert.equal((await read()).snapshot.flashcardDecks[0].cards[0].secId,undefined);
+  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
+  page.once('dialog',d=>d.dismiss());
+  await page.getByRole('button',{name:'Delete First',exact:true}).click();
+  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Delete First',exact:true}).click();
+  await page.getByRole('button',{name:'Edit First',exact:true}).waitFor({state:'detached'});
+  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,2);
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Delete private deck'}).click();
+  await page.getByRole('button',{name:'Create private deck'}).waitFor();
+  const deleted=await read();
+  assert.equal(deleted.snapshot.flashcardDecks.length,0);
+  assert.ok(deleted.snapshot.flashcardDeckTombstones.d);
+  assert.deepEqual(deleted.snapshot.flashcardFolders[0].deckIds,[]);
+ }finally{await page.close();}
+}
+
 async function checkPaperAccount(browser){
   const page=await openFixture(browser,'./fixtures/paper-account.tsx',false);
   try{
@@ -1504,6 +1548,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
   console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
+  await checkFlashcardManagement(browser);
+  console.log('Verified reviewed bulk paste, private deletion, folder assignment and section removal in Chromium.');
   await checkPaperAccount(browser);
   console.log('Verified paper answer opening, guarded saving and preservation of competing drafts in Chromium.');
   await checkAuthForms(browser);
