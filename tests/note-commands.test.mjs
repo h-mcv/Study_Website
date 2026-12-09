@@ -144,3 +144,12 @@ test('equations and safe external links round-trip in the original document repr
   assert.ok(applyNoteCommand(base,{...command,html:invalid},1201).error,invalid);
  }
 });
+
+test('original equation style and image dimensions remain valid without allowing arbitrary CSS',()=>{
+ const math='<math-field virtual-keyboard-mode="manual" style="padding:3px 6px;border:1px solid #cfd5e5" value="x^2"></math-field>';
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=';
+ const html='<p>'+math+'<img src="'+png+'" loading="lazy" width="100" height="100" style="max-width:100%"></p>';
+ const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml:base.subjectNotes[0].html,html};
+ assert.equal(applyNoteCommand(base,command,1300).snapshot.subjectNotes[0].html,html);
+ assert.ok(applyNoteCommand(base,{...command,html:math.replace('padding:3px 6px','background-image:url(https://example.com/a)')},1301).error);
+});

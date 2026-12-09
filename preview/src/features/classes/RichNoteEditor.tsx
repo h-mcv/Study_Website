@@ -17,20 +17,20 @@ function renderEquation(node:HTMLElement,latex:string){
  try{katex.render(latex,node,{throwOnError:true,trust:false,maxExpand:200,maxSize:10,strict:'ignore'});}
  catch{node.textContent=latex;}
 }
-function equationSpan(latex:string){
- const node=document.createElement('span');node.dataset.noteEquation=latex;node.contentEditable='false';node.setAttribute('aria-label','Equation: '+latex);node.style.display='inline-block';node.style.margin='0 4px';renderEquation(node,latex);return node;
+function equationSpan(latex:string,original?:string){
+ const node=document.createElement('span');node.dataset.noteEquation=latex;if(original)node.dataset.noteOriginal=original;node.contentEditable='false';node.setAttribute('aria-label','Equation: '+latex);node.style.display='inline-block';node.style.margin='0 4px';renderEquation(node,latex);return node;
 }
 function mountNote(node:HTMLElement,html:string){
  const template=document.createElement('template');template.innerHTML=html;
  // Template content is inert; never connect a saved custom element to the live DOM.
- for(const field of template.content.querySelectorAll('math-field'))field.replaceWith(equationSpan(field.getAttribute('value')??''));
+ for(const field of template.content.querySelectorAll('math-field'))field.replaceWith(equationSpan(field.getAttribute('value')??'',field.outerHTML));
  node.replaceChildren(template.content);
 }
 function storedNote(node:HTMLElement){
  const clone=node.cloneNode(true) as HTMLElement;
  for(const placeholder of clone.querySelectorAll<HTMLElement>('[data-note-equation]')){
-  const latex=placeholder.dataset.noteEquation??'',markup=noteEquationHtml(latex);
-  if(!markup)return null;
+  const latex=placeholder.dataset.noteEquation??'',markup=placeholder.dataset.noteOriginal??noteEquationHtml(latex);
+  if(!markup||!editableNoteHtml(markup))return null;
   const template=document.createElement('template');template.innerHTML=markup;
   placeholder.replaceWith(template.content);
  }
