@@ -702,7 +702,7 @@ async function checkWordbankAI(browser){
   await classes.getByRole('button',{name:'Save wordbank entry'}).click();
   await classes.getByText('Saved to the staging account.',{exact:true}).waitFor();
   assert.equal(writes,1);
-  await classes.getByLabel('Search wordbank').fill('I think that');
+  await classes.getByRole('searchbox', { name: 'Search wordbank', exact: true }).fill('I think that');
   await classes.getByRole('button',{name:'Search by meaning with AI'}).click();
   await classes.getByText(/Similar essay meaning.*Checked 3 of 3/).waitFor();
   await classes.getByRole('button',{name:'Suggest alternatives to diría que'}).click();
