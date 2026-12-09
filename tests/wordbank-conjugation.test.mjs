@@ -32,7 +32,7 @@ test('AI fallback only requests unsupported learned tenses and rejects malformed
  const snapshot=fixture(),subject=readClassRecords(snapshot).find(s=>s.id==='f');
  const result=await proposeVerbConjugations(subject,'vf',async(input,decode)=>{
   assert.deepEqual(JSON.parse(input.text).tenses.map(t=>t.id),['preterite']);
-  const table={tenseId:'preterite',irregular:true,note:'Passé simple',forms:[{pronoun:'je',form:'fus'},{pronoun:'tu',form:'fus'}]};
+  const table={tenseId:'preterite',irregular:true,note:'Passé simple',forms:[{pronoun:'je',form:'fus'},{pronoun:'tu',form:'fus'},{pronoun:'il / elle',form:'fut'},{pronoun:'nous',form:'fûmes'},{pronoun:'vous',form:'fûtes'},{pronoun:'ils / elles',form:'furent'}]};
   assert.equal(decode({tenses:[{...table,tenseId:'invented'}]}),undefined);
   assert.equal(decodeConjugations({tenses:[{...table,forms:[{pronoun:'je',form:'fus'},{pronoun:'je',form:'fut'}]}]},['preterite']),undefined);
   return {status:'ready',value:decode({tenses:[table]})};
