@@ -658,6 +658,81 @@ async function checkCourseInsights(browser){
  }finally{await page.close();}
 }
 
+async function checkWordbankAI(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  let remote={state:{settings:{},subjects:[{id:'s',name:'Spanish',category:'language',taxonomyId:'spanish'}],wordbankVocab:[{id:'v1',subjectId:'s',phrase:'creo que',english:'I think that'},{id:'v2',subjectId:'s',phrase:'diría que',english:'I would say that'}]},user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'};
+  let writes=0,lookups=0,photos=0;
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
+   const body=route.request().postDataJSON(),parts=body.contents[0].parts,input=JSON.parse(parts[0].text);
+   let response;
+   if(parts.length===2){
+    photos++;assert.equal(parts[1].inlineData.mimeType,'image/jpeg');
+    response={items:photos===1?[{phrase:'hola',english:''}]:[{phrase:'hola',english:'hello'},{phrase:'adiós',english:'goodbye'}]};
+   }else if(input.candidates){
+    const candidate=input.candidates.find(c=>c.front==='diría que');assert.ok(candidate);assert.equal('id' in candidate,false);
+    response={aliases:[candidate.alias],note:'Similar essay meaning.'};
+   }else if(input.front&&input.back){
+    response={items:[{front:'opino que',back:'I am of the opinion that'}]};
+   }else{
+    lookups++;assert.equal(input.front,'gracias');assert.equal(input.back,'');
+    response=lookups===1?{front:'changed source',back:'thank you'}:{front:'gracias',back:'thank you'};
+   }
+   return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async()=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountWordbankAI(container);});
+  const classes=page.getByRole('region',{name:'Saved classes'});
+  await classes.getByRole('button',{name:'Spanish · 0 in progress'}).click();
+  await classes.getByRole('tab',{name:'Wordbank'}).click();
+  await classes.getByRole('button',{name:'Add phrase',exact:true}).click();
+  await classes.getByLabel('Phrase',{exact:true}).fill('gracias');
+  const lookup=classes.getByRole('button',{name:'Look up missing translation'});
+  await lookup.click();
+  await classes.getByText('No valid translation returned. Enter the missing side manually.',{exact:true}).waitFor();
+  assert.equal(writes,0);assert.equal(await classes.getByLabel('Phrase',{exact:true}).inputValue(),'gracias');
+  await lookup.click();
+  await classes.getByText('Translation suggested. Review it before saving.',{exact:true}).waitFor();
+  assert.equal(await classes.getByLabel('English meaning',{exact:true}).inputValue(),'thank you');assert.equal(writes,0);
+  await classes.getByRole('button',{name:'Save wordbank entry'}).click();
+  await classes.getByText('Saved to the staging account.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  await classes.getByLabel('Search wordbank').fill('I think that');
+  await classes.getByRole('button',{name:'Search by meaning with AI'}).click();
+  await classes.getByText(/Similar essay meaning.*Checked 3 of 3/).waitFor();
+  await classes.getByRole('button',{name:'Suggest alternatives to diría que'}).click();
+  const suggestions=classes.getByRole('region',{name:'Suggested alternatives'});
+  await suggestions.getByText('opino que',{exact:true}).waitFor();
+  await suggestions.getByRole('button',{name:'Use as new entry'}).click();
+  assert.equal(await classes.getByLabel('Phrase',{exact:true}).inputValue(),'opino que');
+  assert.equal(writes,1);
+  await classes.getByRole('button',{name:'Cancel',exact:true}).click();
+  await classes.getByText('Import vocabulary from a photo',{exact:true}).click();
+  const photo=classes.getByRole('region',{name:'Vocabulary photo import'});
+  const png=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=400;canvas.height=180;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,400,180);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('hola = hello',20,50);return canvas.toDataURL('image/png').split(',')[1];});
+  await photo.getByLabel('Choose vocabulary photo').setInputFiles({name:'notes.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await photo.getByRole('img',{name:'Prepared vocabulary photo'}).waitFor();
+  await photo.getByRole('button',{name:'Extract vocabulary pairs'}).click();
+  await photo.getByText('No valid vocabulary pairs were returned. No entries were saved.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  await photo.getByRole('button',{name:'Extract vocabulary pairs'}).click();
+  await photo.getByRole('heading',{name:'Review extracted vocabulary'}).waitFor();
+  await photo.getByLabel('English meaning 1').fill('hello / hi');
+  await photo.getByRole('checkbox',{name:'Include pair 2'}).uncheck();
+  await photo.getByRole('button',{name:'Save selected vocabulary (1)'}).click();
+  await photo.getByText('Reviewed vocabulary saved; existing duplicate pairs were skipped.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  assert.equal(remote.state.wordbankVocab.length,4);assert.equal(remote.state.wordbankVocab.at(-1).phrase,'hola');assert.equal(remote.state.wordbankVocab.at(-1).english,'hello / hi');assert.equal(remote.state.wordbankVocab.at(-1).source,'photo');
+  await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
+  await page.getByText('Wordbank account unavailable.',{exact:true}).waitFor();
+ }finally{await page.close();}
+}
+
 async function checkDirtyRecovery(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -1706,6 +1781,8 @@ try {
   console.log('Verified diagram label masking, two-image marking, rejected invalid grade and preserved source geometry in Chromium.');
   await checkCourseInsights(browser);
   console.log('Verified native curriculum Insights import, invalid source/ID rejection, account saves and sign-out isolation in Chromium.');
+  await checkWordbankAI(browser);
+  console.log('Verified reviewed translations, exact-source semantic search, alternatives and atomic vocabulary photo import in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
