@@ -99,3 +99,30 @@ test('structured draft inspection preserves raw media while previewing only vali
   assert.deepEqual(backup, before);
   assert.equal(inspectLegacyDraft({ ...backup, snapshot: { mode: 'unknown', images: snapshot.images } }), null);
 });
+
+test('reviewed manual drafts append private text copies through the guarded writer and preserve backups',async()=>{
+  const base={settings:{},subjects:[{id:'history'}],flashcardDecks:[],unknown:{keep:true}};
+  const auth=session({status:'account',accountId:'account-a',cloud:{status:'ready',ownerId:'account-a',revision:'rev',snapshot:base}});
+  const original={_backupId:'manual',_backupUserId:'account-a',_backupSavedAt:1,subjectId:'history',mode:'manual',topic:'Recovered',cards:[{id:'old',front:'Question',back:'Answer',metadata:{keep:true}}]};
+  let raw=JSON.stringify(original),writes=0,output;
+  const recovery=createDraftRecovery(auth,{storage:{length:1,key:()=> 'fc-draft-backup:manual',getItem:()=>raw}},{async commit(revision,change){
+    assert.equal(revision,'rev');writes++;
+    const result=change(base);if(result.error)return {status:'rejected',message:result.error};
+    output=result.snapshot;return {status:'saved',revision:'next',snapshot:output};
+  }});
+  await recovery.reviewAccount('history');recovery.restore('manual');
+  raw=JSON.stringify({...original,_backupSavedAt:2});
+  assert.equal((await recovery.saveManualCopy('Recovered',[{front:'Question',back:'Answer'}])).ok,false);
+  assert.equal(writes,0);
+  await recovery.reviewAccount('history');recovery.restore('manual');
+  assert.equal((await recovery.saveManualCopy('Recovered',[{front:'Edited',back:'Answer'}])).ok,true);
+  assert.equal(writes,1);
+  assert.equal(output.flashcardDecks[0].isPrivate,true);
+  assert.equal(output.flashcardDecks[0].cards[0].front,'Edited');
+  assert.notEqual(output.flashcardDecks[0].cards[0].id,'old');
+  assert.deepEqual(output.unknown,base.unknown);
+  assert.equal(JSON.parse(raw).cards[0].front,'Question');
+  auth.change({status:'guest'});
+  assert.equal((await recovery.saveManualCopy('Again',[{front:'Question',back:'Answer'}])).ok,false);
+  assert.equal(writes,1);recovery.close();
+});

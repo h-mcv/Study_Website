@@ -126,3 +126,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Account recovery integration
 
 - Empty workspace checkpoint `e4fb08f` passed [48254507651](https://github.com/h-mcv/Study_Website/actions/runs/48254507651). Connected current account export and previously tested selective history-deck recovery to the actual React account workspace. Recovery runs through the same revision-checked writer as planner and flashcard commands, publishes a confirmed new state, and retains existing private and public records. Only eligible independent term decks can be recovered; full structured/deleted deck reconciliation remains incomplete. No schema or live data changes. Verification pending.
+
+## Native account draft recovery
+
+- Account recovery checkpoint `b0020db` passed workflow 48255366804. Added actual account workspace draft scanning by subject, explicit owner/unowned review and manual text copy into independent private decks via the shared writer. Rechecks the original draft and account identity/revision at save time. New deck/card IDs prevent collision; original backups and unknown metadata remain untouched. Structured/photo draft inspection is still read-only, and origin isolation prevents a staging host from accessing live-origin backups. Added model verification; hosted and browser verification pending.
