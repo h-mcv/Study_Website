@@ -37,6 +37,7 @@ import { downloadStudyBackup } from './download-study-backup.ts';
 import { useOfflineDeckEdits } from '../flashcards/use-offline-deck-edits.ts';
 import { isOwnedRecording } from '../flashcards/music-file.ts';
 import { variant, site } from '../../site.ts';
+import { prepareAdaptiveGeneration,decodeAdaptiveQuestions,adaptiveGenerationPrompt,applyGeneratedQuestions } from '../flashcards/adaptive-generation';
 import { createStudyAiJson } from '../../data/study-ai-json';
 import MathsHelper from '../assistant/MathsHelper';
 import Sparky from '../assistant/Sparky';
@@ -313,6 +314,22 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
                 kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
               }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
+            }, generateBank:async(deckIds,mode,signal)=>{
+              const plan=prepareAdaptiveGeneration(cloud.snapshot,deckIds,mode);
+              if(!plan)return 'No compatible text, list, timeline or information cards are available for AI generation.';
+              const result=await mathsRequest({system:adaptiveGenerationPrompt,text:JSON.stringify(plan)},value=>decodeAdaptiveQuestions(value,plan),signal);
+              if(signal.aborted||result.status==='cancelled')return 'Generation cancelled.';
+              if(result.status!=='ready')return result.status==='rate-limited'?'The AI service is rate limited. Try again later.':'The AI could not return a valid batch. No questions were saved.';
+              if(session.getSnapshot()!==account)return 'The account changed. No questions were saved.';
+              let added=0;
+              const saved=await saveStudy(cloud.revision,current=>{
+                if(signal.aborted)return {error:'Generation cancelled.'};
+                const updated=applyGeneratedQuestions(current,plan,result.value);
+                if('error' in updated)return updated;
+                added=updated.added;
+                return {snapshot:updated.snapshot};
+              });
+              return saved?'Saved '+added+' new AI questions to your question bank.':'Questions were not confirmed saved. Review the account status.';
             } } : {})} />
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
