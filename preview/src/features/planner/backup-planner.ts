@@ -6,6 +6,8 @@ import { readSavedStudyPlans } from './saved-study-plans.ts';
 
 import { readPlanningMode } from './study-plan-generation.ts';
 
+import { readCustomStudyTemplate } from './custom-study-template.ts';
+
 type Row = Readonly<Record<string, unknown>> & { id: string };
 
 export function distinctRecords(value: unknown): Row[] {
@@ -90,11 +92,13 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
   });
   const start = readDate(snapshot.settings.termStart);
   const end = readDate(snapshot.settings.termEnd);
+  const events=plannerEvents(snapshot.events);
   return {
+    customTemplate:readCustomStudyTemplate(snapshot.settings,{events}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), tasks, holidays,
     reminders: distinctRecords(snapshot.reminders).flatMap((r):PlannerReminder[]=>{const date=readDate(r.targetDate);return date&&string(r.eventId)&&string(r.text).trim()?[{id:r.id,eventId:string(r.eventId),date,text:string(r.text),important:r.importance===true,taskId:string(r.taskId),dismissed:r.dismissed===true}]:[];}),
-    events: plannerEvents(snapshot.events), exams: plannerExams(snapshot.exams, subjects),
+    events, exams: plannerExams(snapshot.exams, subjects),
     term: start && end && start <= end ? { start, end } : null
   };
 }
