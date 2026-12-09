@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect,useMemo, useRef, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks, shuffleStudyCards, mixedRecallCards, type StudyCard, type StudyDeck, type MixedRecallRef } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
@@ -11,6 +11,7 @@ import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
 import { bankSelection,bankMode,type BankMode } from './adaptive-bank.ts';
 
+type GenerateBank=(deckIds:string[],mode:BankMode,signal:AbortSignal)=>Promise<string>;
 type StartBankReview=(deckIds:string[],mode:BankMode,subjectId?:string)=>void;
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
@@ -108,13 +109,17 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, readRecording, mobile=false }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview; readRecording?: ReadRecording | undefined;mobile?:boolean;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, readRecording, mobile=false }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank; readRecording?: ReadRecording | undefined;mobile?:boolean;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mixedSubject,setMixedSubject]=useState('');
   const [reviewMode,setReviewMode]=useState<BankMode>('mixed');
+  const [generating,setGenerating]=useState(false),[generationMessage,setGenerationMessage]=useState('');
+  const generation=useRef<AbortController|null>(null);
+  useEffect(()=>()=>generation.current?.abort(),[]);
+  function cancelGeneration(){generation.current?.abort();generation.current=null;setGenerating(false);setGenerationMessage('');}
   const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
   const [dueOnly,setDueOnly]=useState(false);
@@ -147,12 +152,21 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
     <>
       {backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
         <h3>Study across decks</h3>
-        <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>setMixedSubject(event.currentTarget.value)}>
+        <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>{cancelGeneration();setMixedSubject(event.currentTarget.value);}}>
           <option value="">All subjects</option>
           {[...subjects].map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </NativeSelect></label>
         <p>Mix cards across decks and subjects, up to 80 in one round.</p>
-        {startBankReview&&<div className="sl-stack"><h4>Adaptive saved review</h4><p>Practise due and unseen questions from your saved question bank. More questions load as you progress; future scheduled questions are not brought forward.</p><label>Question mode<NativeSelect value={reviewMode} onChange={event=>{const mode=event.currentTarget.value;if(bankMode(mode))setReviewMode(mode);}}><option value="mixed">Mixed questions</option><option value="mcq">Multiple choice</option><option value="short">Written and structured answers</option></NativeSelect></label><p>{bankCount===80?'80+':bankCount} eligible saved questions (as of the last refresh).</p><NativeButton type="button" disabled={!bankCount} onClick={()=>startBankReview(scopeDeckIds,reviewMode,scopeId)}>Start adaptive saved review</NativeButton></div>}
+        {startBankReview&&<div className="sl-stack"><h4>Adaptive saved review</h4><p>Practise due and unseen questions from your saved question bank. More questions load as you progress; future scheduled questions are not brought forward.</p><label>Question mode<NativeSelect value={reviewMode} onChange={event=>{const mode=event.currentTarget.value;if(bankMode(mode)){cancelGeneration();setReviewMode(mode);}}}><option value="mixed">Mixed questions</option><option value="mcq">Multiple choice</option><option value="short">Written and structured answers</option></NativeSelect></label><p>{bankCount===80?'80+':bankCount} eligible saved questions (as of the last refresh).</p><NativeButton type="button" disabled={!bankCount} onClick={()=>startBankReview(scopeDeckIds,reviewMode,scopeId)}>Start adaptive saved review</NativeButton>
+          {generateBank&&<><p>Generate new exam-style questions using your selected flashcards as source material. Generated questions may contain mistakes; check the model answer against your cards.</p><div className="study-actions"><NativeButton type="button" disabled={generating} onClick={async()=>{
+            const controller=new AbortController();generation.current=controller;setGenerating(true);setGenerationMessage('');
+            try{const message=await generateBank(scopeDeckIds,reviewMode,controller.signal);if(!controller.signal.aborted){setGenerationMessage(message);setAsOf(Date.now());}}
+            catch{if(!controller.signal.aborted)setGenerationMessage('Question generation could not be completed.');}
+            finally{if(generation.current===controller){generation.current=null;setGenerating(false);}}
+          }}>{generating?'Generating questions…':'Generate and save AI questions'}</NativeButton>
+          {generating&&<NativeButton type="button" onClick={()=>{cancelGeneration();setGenerationMessage('Generation cancelled. A save already submitted may still complete.');}}>Cancel generation</NativeButton>}</div>
+          {generationMessage&&<p role="status">{generationMessage}</p>}</>}
+          </div>}
         <div className="study-actions">
           <NativeButton type="button" disabled={!testableCount} onClick={()=>{
             const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));
