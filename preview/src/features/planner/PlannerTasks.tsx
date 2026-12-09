@@ -18,7 +18,7 @@ function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data:
       kind: 'save-task', ...(task ? { id: task.id } : {}), title: String(form.get('title')),
       category: form.get('category') === 'project' ? 'project' : 'homework',
       subjectId: String(form.get('subject')), due: String(form.get('due')), minutes: Number(form.get('minutes')),
-      notes: String(form.get('notes')), online: form.has('online')
+      notes: String(form.get('notes')), online: form.has('online'), important:form.has('important')
     });
     if (saved) close();
   }
@@ -35,6 +35,7 @@ function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data:
         <label>Time estimate (minutes)<NativeInput name="minutes" type="number" defaultValue={task?.minutes ?? 30} min={0} max={10000} required /></label>
       </div>
       <label className="planner-check"><NativeInput name="online" type="checkbox" defaultChecked={task?.online} /> Can submit online</label>
+      <label className="planner-check"><NativeInput name="important" type="checkbox" defaultChecked={task?.important}/> Important / graded</label>
       <label>Task notes<NativeTextArea name="notes" rows={2} defaultValue={task?.notes} maxLength={3000} /></label>
       <div className="study-actions"><NativeButton type="submit">Save task</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div>
     </form>
@@ -120,7 +121,7 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
         const cushion = cushions.get(task.id);
         return (
           <li key={task.id}>
-            <strong>{task.title}</strong>
+            <strong>{task.title}{task.important?' · Important':''}</strong>
             <span>{task.kind}{task.subject && ' · ' + task.subject}{task.minutes !== null && ' · ' + task.minutes + ' min'}</span>
             {task.due && <span>{!task.done && task.due < today ? 'Overdue · ' : 'Due '}
               <time dateTime={task.due}>{dayLabel(task.due)}</time></span>}

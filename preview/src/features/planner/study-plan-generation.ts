@@ -17,8 +17,8 @@ const rows=(v:unknown)=>Array.isArray(v)?v.filter(isRecord):[];
 const bounded=(v:unknown,lo:number,hi:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo;
 type Candidate={subjectId:string;label:string;minutes:number;kind:string;taskId:string;topicId:string;classTopicId:string;examName:string;score:number};
 const key=(r:Row)=>JSON.stringify([r.kind,r.subjectId,r.taskId||'',r.topicId||'',r.classTopicId||'']);
-function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
- let best={score:0,name:''};
+export function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
+ let best={score:0,name:'',ramp:1};
  for(const exam of rows(snapshot.exams)){
   const ramp=['mock','jc','lc'].includes(str(exam.kind))?9:exam.kind==='test'?2:5;
   for(const sitting of rows(exam.sittings)){
@@ -26,12 +26,12 @@ function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
    const weeks=Math.round(dayGap(date,d)/7);
    if(weeks>ramp)continue;
    const score=weeks<=0?ramp*0.6:Math.max(0,ramp-weeks);
-   if(score>best.score)best={score,name:str(exam.name)};
+   if(score>best.score)best={score,name:str(exam.name),ramp};
   }
  }
  return best;
 }
-function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
+export function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
  const prefs=isRecord(snapshot.settings.studyPreferences)?snapshot.settings.studyPreferences:{};
  const target=str(prefs.pointsTarget),range=target.match(/(\d+)\D+(\d+)/);
  const mid=target.toLowerCase().startsWith('under')?250:target.startsWith('600')?620:range?(Number(range[1])+Number(range[2]))/2:null;
@@ -40,7 +40,7 @@ function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
  const recent=(v:unknown)=>{const d=readDate(v);return !!d&&d<=date&&dayGap(d,date)<=180;};
  return rows(snapshot.exams).some(e=>recent(e.end)&&rows(e.sittings).some(s=>s.subjectId===subjectId&&weak(s.result)))||rows(snapshot.pastPapers).some(p=>p.subjectId===subjectId&&isRecord(p.result)&&recent(p.result.recordedDate)&&weak(p.result));
 }
-function due(ct:Row,date:string,boost:number){
+export function due(ct:Row,date:string,boost:number){
  const last=readDate(ct.lastStudied);if(!last)return !ct.lastStudied;
  const base=Math.max(1,(ct.rating==='bad'?2:ct.rating==='good'?9:5)-Math.min(4,Math.round(boost/3)));
  let hash=0;for(const c of str(ct.id))hash=(hash*31+c.charCodeAt(0))>>>0;

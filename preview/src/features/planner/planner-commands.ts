@@ -9,6 +9,7 @@ import { applyStudyLog,editStudyPlan,type StudyPlanCommand } from './saved-study
 import { generateSavedStudyPlan,readPlanningMode,type PlanningMode } from './study-plan-generation.ts';
 
 import {saveCustomStudyTemplate,updateCustomStudyTemplate,type TemplateEntry} from './custom-study-template.ts';
+import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
 
 type EventDraft = {
   id?: string;
@@ -19,6 +20,7 @@ type EventDraft = {
 export type PlannerCommand = StudyPlanCommand
   | {kind:'generate-study-plan';date:string}
   | {kind:'regenerate-study-plan';date:string}
+  | {kind:'apply-self-study-preview';date:string;cutoffMinute:number;fingerprint:string}
   | {kind:'update-custom-template';action:'fill-empty'|'clear'}
   | {kind:'save-custom-template';key:string;entries:TemplateEntry[]}
   | {kind:'set-planning-mode';mode:PlanningMode}
@@ -31,7 +33,7 @@ export type PlannerCommand = StudyPlanCommand
   | { kind: 'set-term'; start: string; end: string }
   | { kind: 'save-subject'; title: string }
   | { kind: 'save-task'; id?: string; title: string; category: 'homework' | 'project'; subjectId: string;
-      due: string; minutes: number; notes: string; online: boolean }
+      due: string; minutes: number; notes: string; online: boolean; important?:boolean }
   | { kind: 'complete-task'; id: string; done: boolean }
   | { kind: 'add-reminder'; eventId:string; date:string; text:string; important:boolean }
   | { kind: 'dismiss-reminder'; id:string }
@@ -91,12 +93,13 @@ function findEventClash(snapshot: LegacyStudySnapshot, eventId: string, sourceDa
 
 function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');}
 
-export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday()): Result {
+export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
     case 'save-custom-template': return saveCustomStudyTemplate(snapshot,command.key,command.entries);
     case 'update-custom-template': return updateCustomStudyTemplate(snapshot,command.action);
     case 'generate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today);
     case 'regenerate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today,true);
+    case 'apply-self-study-preview': return applySelfStudyPreview(snapshot,readPlannerData(snapshot),command,today,nowMinute);
     case 'set-planning-mode': {
       if(!['topics','subject','custom','none'].includes(command.mode)||!readPlanningMode(snapshot.settings))return {error:'Choose a valid planning mode.'};
       return {snapshot:{...snapshot,settings:{...snapshot.settings,studyPlanningMode:command.mode,studyEngineDisabled:command.mode==='none'}}};
@@ -206,11 +209,12 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       if (!validTitle(command.title) || !readDate(command.due) || !Number.isInteger(command.minutes)
         || command.minutes < 0 || command.minutes > 10_000 || (command.category !== 'homework' && command.category !== 'project')
         || typeof command.notes !== 'string' || command.notes.length > 3000
+        || (command.important!==undefined&&typeof command.important!=='boolean')
         || (command.subjectId && !findUnique(rowsOf(snapshot.subjects), command.subjectId))
         || (command.id && (!old || old.type === 'test'))) return { error: 'Enter a valid task, deadline and estimate.' };
       const item = { ...old, id: command.id ?? newId(), title: command.title.trim(), type: command.category,
         subjectId: command.subjectId, due: command.due, minutes: command.minutes, details: command.notes,
-        done: old?.done === true, online: command.online === true };
+        done: old?.done === true, online: command.online === true,...(command.important===undefined?{}:{important:command.important}) };
       return { snapshot: { ...snapshot, tasks: upsert(tasks, old, item) } };
     }
     case 'complete-task': {

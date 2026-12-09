@@ -5,6 +5,12 @@ import { readReviewSummary, type ReviewSummary } from '../flashcards/review-summ
 import { readPlannerData } from './backup-planner.ts';
 import { applyPlannerCommand, type PlannerCommand } from './planner-commands.ts';
 import { type PlannerData } from './planner-model.ts';
+import {plannerClock,previewSelfStudy} from './self-study-automation.ts';
+
+function workspaceData(snapshot:LegacyStudySnapshot):PlannerData{
+ const data=readPlannerData(snapshot),clock=plannerClock();
+ return {...data,selfStudyPreview:previewSelfStudy(snapshot,data,clock.date,Math.min(1440,Math.ceil(clock.minute/5)*5))};
+}
 
 export type PlannerRead =
   | { status: 'ready'; data: PlannerData; revision: string | null; review?: ReviewSummary }
@@ -49,7 +55,7 @@ function reviewForPlanner(snapshot:LegacyStudySnapshot):ReviewSummary {
 export function createSnapshotPlannerRepository(snapshot: LegacyStudySnapshot): PlannerRepository {
   return {
     writable: false,
-    async load() { return { status: 'ready', data: readPlannerData(snapshot), revision: null, review: reviewForPlanner(snapshot) }; },
+    async load() { return { status: 'ready', data: workspaceData(snapshot), revision: null, review: reviewForPlanner(snapshot) }; },
     async commit() { return { status: 'read-only' }; }
   };
 }
@@ -66,7 +72,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
       if (state.status !== 'account' || state.cloud.status !== 'ready' || state.cloud.ownerId !== state.accountId) {
         return { status: 'unavailable' };
       }
-      const data = readPlannerData(state.cloud.snapshot);
+      const data = workspaceData(state.cloud.snapshot);
       const review = reviewForPlanner(state.cloud.snapshot);
       return state === session.getSnapshot() ? { status: 'ready', data, review, revision: state.cloud.revision } : { status: 'unavailable' };
     },
@@ -86,7 +92,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
           || confirmed.cloud.snapshot !== result.snapshot || confirmed.cloud.revision !== result.revision) {
           return { status: 'unavailable' };
         }
-        return { status: 'saved', revision: result.revision, data: readPlannerData(result.snapshot), review: reviewForPlanner(result.snapshot), source: confirmed };
+        return { status: 'saved', revision: result.revision, data: workspaceData(result.snapshot), review: reviewForPlanner(result.snapshot), source: confirmed };
       }
       if (result.status === 'rejected') return result;
       return { status: result.status === 'reload' ? 'unconfirmed' : result.status === 'superseded' ? 'unavailable' : result.status };
@@ -100,9 +106,9 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
     async load() {
       try {
         const raw = await storage.read();
-        if (raw === undefined) return { status: 'ready', data: readPlannerData({ settings: {} }), revision: null };
+        if (raw === undefined) return { status: 'ready', data: workspaceData({ settings: {} }), revision: null };
         const stored = storedPlanner(raw);
-        return stored ? { status: 'ready', data: readPlannerData(stored.snapshot), revision: stored.revision } : { status: 'invalid' };
+        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision } : { status: 'invalid' };
       } catch {
         return { status: 'unavailable' };
       }
@@ -117,7 +123,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         if ('error' in change) return { status: 'rejected', message: change.error };
         const revision = crypto.randomUUID();
         const result = await storage.compareAndSwap(expected, { revision, snapshot: change.snapshot });
-        return result === 'saved' ? { status: 'saved', revision, data: readPlannerData(change.snapshot) } : { status: result };
+        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot) } : { status: result };
       } catch {
         return { status: 'unavailable' };
       }

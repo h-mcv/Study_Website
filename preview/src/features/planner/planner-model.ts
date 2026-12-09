@@ -3,6 +3,7 @@ import type { SavedStudyDay } from './saved-study-plans.ts';
 import type { PlanningMode } from './study-plan-generation.ts';
 
 import type { TemplateSlot } from './custom-study-template.ts';
+import type { SelfStudyPreview } from './self-study-automation.ts';
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const eventKinds = {
@@ -18,7 +19,7 @@ export type PlannerEvent = {
 };
 export type PlannerTask = {
   id: string; title: string; subjectId: string; subject: string; due: string | null; minutes: number | null;
-  done: boolean; type: 'homework' | 'project' | 'test' | 'other'; kind: string; notes: string; online: boolean;
+  done: boolean; type: 'homework' | 'project' | 'test' | 'other'; kind: string; notes: string; online: boolean; important?: boolean;
 };
 export type Holiday = { id: string; name: string; start: string; end: string; kind: 'holiday' | 'dayoff' };
 export type Sitting = { id: string; subjectId?: string; editable?: boolean; subject: string; date: string; start: number | null; end: number | null; notes: string };
@@ -26,6 +27,7 @@ export type ExamPeriod = { id: string; name: string; start: string | null; end: 
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
   reminders?: PlannerReminder[];
+  selfStudyPreview?: SelfStudyPreview;
   studyDays?: SavedStudyDay[]|null;
   planningMode?: PlanningMode|null;
   customTemplate?: TemplateSlot[]|null;

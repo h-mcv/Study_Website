@@ -80,7 +80,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     return [{
       id: task.id, title: task.title, subject: subjects.get(subjectId) ?? '', subjectId,
       due: readDate(task.due), minutes: typeof task.minutes === 'number' && Number.isFinite(task.minutes) && task.minutes > 0
-        ? task.minutes : null, done: task.done === true, notes: string(task.details), type, online: task.online === true,
+        ? task.minutes : null, done: task.done === true, notes: string(task.details), type, online: task.online === true, important:task.important===true,
       kind: type === 'homework' ? 'Homework' : type === 'project' ? 'Project' : type === 'test' ? 'Test' : 'Task'
     }];
   }).sort((left, right) => (left.due ?? '9999-12-31').localeCompare(right.due ?? '9999-12-31'));
