@@ -17,7 +17,8 @@ export type StoredStudyCommand =
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
   | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string }
-  | (Cursor & { kind: 'advance'|'finish-bank' });
+  | (Cursor & { kind: 'advance' })
+  | (Cursor & { kind: 'finish-bank' });
 
 const maxQuestions = 80;
 const reviewSessionGap = 6 * 60 * 60 * 1000;
