@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { StandaloneOpenKrillion } from './features/games/StandaloneOpenKrillion';
 import { ReferencePage } from './features/exam-prep/ReferencePage';
 import { ErrorBoundary } from './ErrorBoundary';
 import { variant } from './site';
@@ -18,6 +19,6 @@ const workspace=variant!=='hub'&&isWorkspaceRoute(requestedTool)?requestedTool:n
 
 createRoot(mount).render(
   <StrictMode>
-    <ErrorBoundary>{document.documentElement.dataset.reference==='true'&&variant!=='hub'?<ReferencePage/>:<App surface={surface} tool={tool} workspace={workspace} />}</ErrorBoundary>
+    <ErrorBoundary>{document.documentElement.dataset.game==='openkrillion'&&variant!=='hub'?<StandaloneOpenKrillion/>:document.documentElement.dataset.reference==='true'&&variant!=='hub'?<ReferencePage/>:<App surface={surface} tool={tool} workspace={workspace} />}</ErrorBoundary>
   </StrictMode>
 );
