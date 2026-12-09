@@ -13,10 +13,14 @@ import { type SaveAccountChange } from './AccountFlashcardEditor.tsx';
 import { adaptiveGradingInput,decodeAdaptiveGrade } from './adaptive-grading.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 
+import { adaptiveRefillScope } from './adaptive-bank.ts';
+import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
+
+type SaveRefill=(plan:GenerationPlan,questions:GeneratedQuestion[],signal:AbortSignal)=>Promise<boolean>;
 type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
-function SessionQuestion({ entry, save, close, snapshot, request }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined }) {
+function SessionQuestion({ entry, save, close, snapshot, request, saveRefill }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill }) {
   const model = studyQuestion(entry.current);
   const items = model?.kind === 'timeline' ? model.items : [];
   const [answer, setAnswer] = useState(entry.pendingAnswer);
@@ -37,6 +41,21 @@ function SessionQuestion({ entry, save, close, snapshot, request }: { entry: Rea
   }
   async function grade(response: StudyAnswer) {
     await save({ kind: 'grade', ...cursor, answer: response });
+  }
+
+  async function advance(){
+    if(pending.current)return;
+    const scope=adaptiveRefillScope(snapshot,entry,Date.now());
+    if(!scope){await save({kind:'advance',...cursor});return;}
+    if(!request){setMarkMessage('AI generation is unavailable. You can finish this review without losing saved answers.');return;}
+    const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
+    try{
+      const batch=await requestAdaptiveBatch(snapshot,scope.deckIds,scope.mode,request,control.signal);
+      if(control.signal.aborted)return;
+      if(batch.status==='error'){setMarkMessage(batch.message);return;}
+      if(!await saveRefill(batch.plan,batch.questions,control.signal))setMarkMessage('No new questions were confirmed saved. Review the account status, or finish the review.');
+    }catch{if(!control.signal.aborted)setMarkMessage('Could not generate the next questions. Saved answers are unchanged.');}
+    finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
 
   async function markWithAi(){
@@ -64,10 +83,12 @@ function SessionQuestion({ entry, save, close, snapshot, request }: { entry: Rea
           {entry.pendingAnswer && <p className="card-text">{entry.pendingAnswer}</p>}
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
-          <NativeButton type="button" onClick={() => void save({ kind: 'advance', ...cursor })}>
-            {feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
+          <NativeButton type="button" disabled={marking} onClick={() => void advance()}>
+            {marking?'Preparing more questions…':feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
           </NativeButton>
-          {feed&&<NativeButton type="button" onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
+          {feed&&<NativeButton type="button" disabled={marking} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
+          {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}>Cancel generation</NativeButton>}
+          {markMessage&&<p role="status">{markMessage}</p>}
         </div>
       ) : model.kind === 'choice' ? (
         <div className="study-actions">{model.choices.map(choice => <NativeButton key={choice} type="button"
@@ -97,7 +118,7 @@ function SessionQuestion({ entry, save, close, snapshot, request }: { entry: Rea
           <div className="study-actions">
             {model.kind === 'list' ? <NativeButton type="button" disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
               : !revealed && <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</NativeButton>}
-            {request&&model.kind==='text'&&!revealed&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark with AI'}</NativeButton>}
+            {request&&model.kind==='text'&&!revealed&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark and save with AI'}</NativeButton>}
             {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('AI marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
             {markMessage&&<p role="status">{markMessage}</p>}
             <NativeButton type="button" disabled={marking} onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</NativeButton>
@@ -121,7 +142,13 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
   const completed = sessions.filter(row => isRecord(row) && row.status === 'completed').slice(-10).reverse();
   if (current) return (
     <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
-      entry={current} snapshot={snapshot} request={request} save={command => save(revision, state => applyStoredStudyCommand(state, command))} close={() => select(null)} />
+      entry={current} snapshot={snapshot} request={request} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
+      saveRefill={(plan,questions,signal)=>save(revision,state=>{
+        if(signal.aborted)return {error:'Generation cancelled.'};
+        const updated=applyGeneratedQuestions(state,plan,questions);
+        if('error' in updated)return updated;
+        return applyStoredStudyCommand(updated.snapshot,{kind:'advance',sessionId:current.id,questionId:current.current.id});
+      })} close={() => select(null)} />
   );
 
   return (
