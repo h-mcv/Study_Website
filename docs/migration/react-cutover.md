@@ -192,3 +192,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Reference pages in React
 
 - Migrated all five LC and two JC generated reference pages to a shared React component using original schedule/topic data and source links. Existing exact nested URLs are real Vite inputs; the candidate build pre-renders the same React component for search metadata and no-JS readers, instead of copying the legacy HTML generator. Variant isolation remains explicit. Legacy reference generator is retained only for old build rollback. Tests pending.
+
+## Official exam calendar workspace
+
+- Migrated the original exam preparation calendar's year/subject/level filters, class-subject matching, historical and clearly provisional schedules, personal exam dates, removal, printable view and calendar export to React. Account edits use the original `examPrep.exams` and `examPrep.examFilters` shape through the shared revision writer; unknown records are preserved. A guest calendar is tab-local and exports to ICS. Uses the original Dublin timezone export helper and source inventory, not invented future dates. Personal calendar entries remain separate from grade-bearing assessment sittings (as in the original feature); multiple grade-bearing papers per subject remain a separate schema question. Tests pending.

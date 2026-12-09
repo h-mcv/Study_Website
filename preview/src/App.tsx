@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useMobileInstall,useRetireLegacyRootWorker } from './mobile-install';
 import { Games } from './features/games/Games';
+import { OfficialExamCalendar } from './features/assessments/OfficialExamCalendar';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
@@ -201,6 +202,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='papers'&&(staging??<PastPapers/>)}
+        {route.kind==='backup'&&route.view==='assessments'&&!staging&&new URLSearchParams(location.search).get('section')==='exams'&&<OfficialExamCalendar standalone/>}
         {route.kind==='games'&&<Games/>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
