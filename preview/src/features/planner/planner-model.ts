@@ -27,6 +27,7 @@ export type ExamPeriod = { id: string; name: string; start: string | null; end: 
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
   reminders?: PlannerReminder[];
+  reviewTopics?: {id:string;subjectId:string;label:string}[];
   selfStudyPreview?: SelfStudyPreview;
   studyDays?: SavedStudyDay[]|null;
   planningMode?: PlanningMode|null;

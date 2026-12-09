@@ -1,0 +1,85 @@
+import {useEffect,useState} from 'react';
+import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
+import {calendarSegments} from './planner-calendar';
+import {plannerClock} from './self-study-automation';
+import {timeLabel,type PlannerData} from './planner-model';
+import {advanceStudyMode,canTakeBreak,createStudyMode,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
+import type {SavePlanner} from './PlannerWorkspace';
+
+const suggestions=['Stand up and stretch or get fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
+const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
+type Rating='good'|'ok'|'bad'|'';
+export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
+ const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
+ const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
+ const phase=session?.phase;
+ useEffect(()=>{
+  if(!phase||phase==='review')return;
+  const tick=()=>{const now=performance.now();setSession(previous=>previous?advanceStudyMode(previous,'tick',now):previous);};
+  const interval=window.setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
+  return ()=>{window.clearInterval(interval);document.removeEventListener('visibilitychange',tick);};
+ },[phase]);
+ const current=plannerClock();
+ const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
+ const scheduled=active.length===1?active[0]:undefined;
+ function begin(mode:'open'|'timed'|'scheduled'){
+  if(session)return;
+  const now=plannerClock(),value=Number(minutes);
+  const segment=mode==='scheduled'?calendarSegments(data,now.date).filter(s=>s.sourceDate===now.date&&s.event.type==='study'&&s.start<=now.minute&&s.end>now.minute):[];
+  if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240)||mode==='scheduled'&&segment.length!==1)return;
+  const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
+  const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
+  const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
+  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);
+  setSession(createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled'));
+ }
+ function action(value:StudyModeAction){
+  const now=performance.now();
+  setSession(previous=>previous?advanceStudyMode(previous,value,now):previous);
+ }
+ function toggle(id:string,checked:boolean,set:(update:(old:string[])=>string[])=>void){
+  set(old=>checked?[...new Set([...old,id])]:old.filter(value=>value!==id));
+ }
+ async function log(){
+  if(!session||session.phase!=='review'||!save||saving)return;
+  setSaving(true);
+  try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))setSession(null);}
+  finally{setSaving(false);}
+ }
+ if(!visible)return session?<section className="sl-card sl-row" aria-label="Active guided study"><span>{phase==='review'?'Study session awaiting review':'Guided study session in progress'}</span><Button variant="outline" onClick={open}>Return to guided study</Button></section>:null;
+ const time=session?studyModeTime(session):null;
+ const planned=session?.plannedItems[session.completedTasks];
+ return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
+ <h3>Guided study mode</h3>
+ {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
+ {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
+ <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
+ <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
+ <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
+ {save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
+ <h4>Homework or projects completed</h4>
+ {data.tasks.filter(task=>!task.done&&task.type!=='test').map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>)}
+ <h4>Topics actually studied</h4>
+ {(data.reviewTopics??[]).map(topic=><Checkbox key={topic.id} label={(data.subjects.find(s=>s.id===topic.subjectId)?.name??'Subject')+' · '+topic.label} checked={topicIds.includes(topic.id)} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}
+ <p className="sl-help">Saving completes only the selected homework, updates only selected topic review dates, records focused duration and awards {Math.round(session.taskMs/3600000*10)} coins. It does not infer a grade.</p>
+ <Button disabled={saving||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
+ <Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))setSession(null);}}>Discard session</Button>
+ </>:<>
+ <div className="sl-row"><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
+ {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
+ {session.phase==='task'?<>
+ <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4><output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
+ {time!.taskElapsed>=3600000&&<p>You've been working for an hour. Consider a break soon.</p>}
+ <Button onClick={()=>action('finish-task')}>Finish task</Button>
+ </>:session.phase==='deciding'?<>
+ <h4>{canTakeBreak(session)?'Next task, or finish for now?':'Planned activities complete'}</h4>
+ {canTakeBreak(session)&&<Button onClick={()=>action('take-break')}>Take a break, then next task</Button>}
+ <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
+ </>:<>
+ <h4>Break</h4><p>{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
+ <Button onClick={()=>action('next-task')}>Start Task {session.completedTasks+1}</Button>
+ </>}
+ <p>{session.completedTasks} tasks finished. Switch planner views to minimise this session; it continues until you return or the timer ends.</p>
+ </>}
+ </section>;
+}

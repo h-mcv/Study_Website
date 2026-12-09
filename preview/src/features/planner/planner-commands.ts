@@ -10,6 +10,7 @@ import { generateSavedStudyPlan,readPlanningMode,type PlanningMode } from './stu
 
 import {saveCustomStudyTemplate,updateCustomStudyTemplate,type TemplateEntry} from './custom-study-template.ts';
 import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
+import {saveStudySession,type StudySessionLogCommand} from './study-session-log.ts';
 
 type EventDraft = {
   id?: string;
@@ -17,7 +18,7 @@ type EventDraft = {
   title: string; type: EventKind; date: string; days: number[]; start: string; end: string;
   subjectId: string; location: string; notes: string; inSchool: boolean; supervised: boolean;
 };
-export type PlannerCommand = StudyPlanCommand
+export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand
   | {kind:'generate-study-plan';date:string}
   | {kind:'regenerate-study-plan';date:string}
   | {kind:'apply-self-study-preview';date:string;cutoffMinute:number;fingerprint:string}
@@ -95,6 +96,7 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
+    case 'save-study-session': return saveStudySession(snapshot,command,today,(state,id)=>applyPlannerCommand(state,{kind:'complete-task',id,done:true},today,nowMinute));
     case 'save-custom-template': return saveCustomStudyTemplate(snapshot,command.key,command.entries);
     case 'update-custom-template': return updateCustomStudyTemplate(snapshot,command.action);
     case 'generate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today);
