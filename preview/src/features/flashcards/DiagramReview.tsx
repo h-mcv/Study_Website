@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import { NativeButton,NativeInput,NativeTextArea } from '../../ui/native-controls';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { type ReadySavedReview } from './legacy-review-sessions.ts';
@@ -10,8 +10,12 @@ import { type BoardAddition } from './legacy-board.ts';
 import { CardBoardEditor } from './CardBoardEditor';
 import { LegacyBoardPreview } from './LegacyBoardPreview';
 
-type Props={task:DiagramTask;entry:ReadySavedReview;save:(command:StoredStudyCommand)=>Promise<boolean>;close:()=>void;advance:()=>Promise<void>;busy:boolean;message:string;cancel:()=>void};
-export function DiagramReview({task,entry,save,close,advance,busy,message,cancel}:Props){
+import { type createStudyAiJson } from '../../data/study-ai-json.ts';
+import { decodeAdaptiveGrade } from './adaptive-grading.ts';
+import { diagramGradingInput } from './diagram-grading.ts';
+
+type Props={task:DiagramTask;entry:ReadySavedReview;save:(command:StoredStudyCommand)=>Promise<boolean>;close:()=>void;advance:()=>Promise<void>;busy:boolean;message:string;cancel:()=>void;request?:ReturnType<typeof createStudyAiJson>|undefined};
+export function DiagramReview({task,entry,save,close,advance,busy,message,cancel,request}:Props){
  const saved=readLegacyReviewResponse(entry.current,entry.raw,entry.pendingAnswer);
  const drawing=task.kind==='draw'||task.kind==='complete';
  const [base]=useState(()=>drawing&&saved.kind==='drawing'&&validStudentBoard(task,saved.board)?saved.board:task.preview);
@@ -20,6 +24,9 @@ export function DiagramReview({task,entry,save,close,advance,busy,message,cancel
  const [text,setText]=useState(()=>saved.kind==='drawing'?saved.description:saved.kind==='text'?saved.answer:entry.pendingAnswer);
  const [labels,setLabels]=useState(()=>task.kind==='labels'?task.targets.map((_,i)=>saved.kind==='labels'?saved.values[i]??'':''):[]);
  const [revealed,setRevealed]=useState(false);
+ const [marking,setMarking]=useState(false),[markMessage,setMarkMessage]=useState('');
+ const pending=useRef<AbortController|null>(null);
+ useEffect(()=>()=>pending.current?.abort(),[]);
  const result=isRecord(entry.raw.currentResult)?entry.raw.currentResult:null;
  const feed=entry.raw.nativeBankFeed===true;
  const board={...base,shapes:[...base.shapes,...additions]};
@@ -31,6 +38,21 @@ export function DiagramReview({task,entry,save,close,advance,busy,message,cancel
   return {kind:'text',value:text,...(selfScore===undefined?{}:{selfScore})};
  }
  async function pause(){if(await save({kind:'checkpoint',...cursor,answer:answer()}))close();}
+ async function markDiagram(){
+  if(!drawing||!ready||!request||pending.current)return;
+  const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
+  try{
+   const input=await diagramGradingInput(entry.current,task,board,text,control.signal);
+   if(control.signal.aborted)return;
+   if(!input){setMarkMessage('The diagrams could not be prepared for AI marking. Compare and self-grade instead.');return;}
+   const grade=await request(input,decodeAdaptiveGrade,control.signal);
+   if(control.signal.aborted)return;
+   if(grade.status!=='ready'){setMarkMessage('A usable AI diagram mark is unavailable. Compare and self-grade instead.');return;}
+   if(!await save({kind:'grade-diagram-ai',...cursor,answer:{kind:'diagram',board,description:text},grade:grade.value}))setMarkMessage('The mark was not confirmed saved. Review the account status.');
+  }catch{if(!control.signal.aborted)setMarkMessage('AI marking failed. Your drawing has not been graded.');}
+  finally{if(pending.current===control){pending.current=null;setMarking(false);}}
+ }
+
  const comparison=<div className="app-tool-grid">
   {drawing&&<section className="sl-stack"><h4>Your diagram</h4><LegacyBoardPreview board={board}/></section>}
   <section className="sl-stack"><h4>Model diagram</h4><LegacyBoardPreview board={task.model}/><p className="card-text">{task.answer}</p></section>
@@ -54,12 +76,15 @@ export function DiagramReview({task,entry,save,close,advance,busy,message,cancel
    <div className="study-actions">{([[1,'Got it'],[0.5,'Partly'],[0,'Missed it']] as const).map(([score,label])=><NativeButton key={score} type="button" disabled={!ready} onClick={()=>void save({kind:'grade',...cursor,answer:answer(score)})}>{label}</NativeButton>)}
    <NativeButton type="button" onClick={()=>setRevealed(false)}>Edit answer</NativeButton></div>
   </div>:<div className="sl-stack">
-   {drawing?<><p>{task.kind==='complete'?'Add the missing components to the supplied partial diagram.':'Draw the diagram from memory.'}</p><CardBoardEditor board={base} additions={additions} change={setAdditions} legend="Your answer drawing" allowImages={false}/><label>{task.requireDescription?'Required explanation':'Explanation (optional)'}<NativeTextArea rows={3} maxLength={3000} value={text} onChange={event=>setText(event.currentTarget.value)}/></label></>:<>
+   {drawing?<><p>{task.kind==='complete'?'Add the missing components to the supplied partial diagram.':'Draw the diagram from memory.'}</p>{marking?<LegacyBoardPreview board={board}/>:<CardBoardEditor board={base} additions={additions} change={setAdditions} legend="Your answer drawing" allowImages={false}/>}<label>{task.requireDescription?'Required explanation':'Explanation (optional)'}<NativeTextArea rows={3} maxLength={3000} disabled={marking} value={text} onChange={event=>setText(event.currentTarget.value)}/></label></>:<>
     <LegacyBoardPreview board={task.preview}/>
     {task.kind==='labels'?<fieldset><legend>Enter the missing labels</legend>{task.targets.map((target,i)=><label key={target.shapeId}>Label {i+1}<NativeInput maxLength={500} value={labels[i]??''} onChange={event=>setLabels(previous=>previous.map((value,j)=>j===i?event.target.value:value))}/></label>)}</fieldset>:<label>Your answer<NativeTextArea rows={4} maxLength={3000} value={text} onChange={event=>setText(event.currentTarget.value)}/></label>}
    </>}
-   <div className="study-actions">{task.kind==='labels'?<NativeButton type="button" onClick={()=>void save({kind:'grade',...cursor,answer:answer()})}>Check labels and save</NativeButton>:<NativeButton type="button" disabled={!ready} onClick={()=>setRevealed(true)}>Compare with model answer</NativeButton>}
-   <NativeButton type="button" onClick={()=>void pause()}>Save answer and pause</NativeButton></div>
+   <div className="study-actions">{task.kind==='labels'?<NativeButton type="button" onClick={()=>void save({kind:'grade',...cursor,answer:answer()})}>Check labels and save</NativeButton>:<NativeButton type="button" disabled={marking||!ready} onClick={()=>setRevealed(true)}>Compare with model answer</NativeButton>}
+   {drawing&&request&&<NativeButton type="button" disabled={marking||!ready} onClick={()=>void markDiagram()}>{marking?'Marking diagram…':'Mark and save diagram with AI'}</NativeButton>}
+   {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
+   <NativeButton type="button" disabled={marking} onClick={()=>void pause()}>Save answer and pause</NativeButton></div>
+   {markMessage&&<p role="status">{markMessage}</p>}
   </div>}
  </section>;
 }
