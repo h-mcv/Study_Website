@@ -11,7 +11,7 @@ function eventColor(slot:Segment,style:TimetableStyle,accent:string){
 const vars=(color:string):CSSProperties=>({'--planner-event-color':color} as CSSProperties);
 type Props={days:TimetableDay[];style:TimetableStyle;accent:string;onSelect:(day:TimetableDay,slot:Segment)=>void};
 function EventChip({day,slot,style,accent,onSelect,position}:{day:TimetableDay;slot:Segment;style:TimetableStyle;accent:string;onSelect:Props['onSelect'];position?:CSSProperties}){
- const label=timeLabel(slot.start)+'–'+timeLabel(slot.end)+' · '+slot.title+(slot.skipped?' (skipped)':'');
+ const label=timeLabel(slot.start)+' to '+timeLabel(slot.end)+' · '+slot.title+(slot.skipped?' (skipped)':'');
  return <Button variant="outline" size="sm" className="sl-planner-event-chip" data-skipped={slot.skipped} data-layout={style} style={{...vars(eventColor(slot,style,accent)),...position}} title={day.label+' · '+label} aria-label={'View timetable details: '+day.label+' · '+label} onClick={()=>onSelect(day,slot)}>{label}</Button>;
 }
 function TimeGrid({days,style,accent,onSelect,horizontal=false}:Props&{horizontal?:boolean}){
