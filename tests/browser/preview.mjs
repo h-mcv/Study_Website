@@ -1053,9 +1053,11 @@ async function checkVariant(variant, site) {
       // fixture. This does not claim that a real remote PDF was decoded.
       await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',route=>route.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`
         export const GlobalWorkerOptions={};
+        export const OPS={constructPath:91,rectangle:19,moveTo:13,lineTo:14,curveTo:15,curveTo2:16,curveTo3:17,closePath:18,stroke:20,closeStroke:21,fill:22,eoFill:23,fillStroke:24,eoFillStroke:25,closeFillStroke:26,closeEOFillStroke:27,endPath:28,clip:29,eoClip:30};
+        const packed=(x,y,w,h)=>new Float32Array([0,x,y,1,x+w,y,1,x+w,y+h,1,x,y+h,4]);
         export function getDocument(options){
           if(options.data[0]!==37)throw Error('Missing PDF header');
-          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale,scale,transform:[scale,0,0,scale,0,0],convertToViewportPoint(x,y){return [x*scale,y*scale];}};},async getOperatorList(){return {fnArray:[91,91],argsArray:[[20,[packed(100,100,200,80)],null],[20,[packed(350,100,20,20)],null]]};},async getTextContent(){return {items:[]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
           return {promise:Promise.resolve(document),async destroy(){}};
         }`
       }));
@@ -1337,6 +1339,16 @@ async function checkVariant(variant, site) {
       await answers.getByLabel('Box 1 left (%)',{exact:true}).fill('22');
       await answers.getByLabel('Box 1 top (%)',{exact:true}).fill('31');
       await answers.getByRole('button',{name:'Apply position for box 1'}).click();
+      const detection=answers.getByRole('region',{name:'Automatic answer-field detection'});
+      await detection.getByRole('button',{name:'Detect on this PDF page'}).click();
+      await detection.getByText('Proposed fields: 1 text boxes and 1 tick boxes.',{exact:true}).waitFor();
+      await detection.getByRole('button',{name:'Add detected fields'}).click();
+      await detection.getByRole('button',{name:'Clear untouched automatic fields (2)'}).waitFor();
+      assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
+      page.once('dialog',d=>d.accept());
+      await detection.getByRole('button',{name:'Clear untouched automatic fields (2)'}).click();
+      await detection.getByText('Untouched automatic fields removed.',{exact:true}).waitFor();
+      assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
       await answers.getByRole('button',{name:'Insert blank page after this page'}).click();
       const drawing=answers.getByRole('img',{name:'Ink drawing area'});
       await drawing.scrollIntoViewIfNeeded();
