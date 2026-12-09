@@ -42,6 +42,7 @@ export function createAccountStudyWriter(
     } catch { return false; }
   }
   return {
+    isBusy: () => dispatching,
     verifyLocalBaseline: () => compatibleLocal(session.getSnapshot()),
     reviewLocalCopy(): LocalCopyReview | null {
       const account=session.getSnapshot();
