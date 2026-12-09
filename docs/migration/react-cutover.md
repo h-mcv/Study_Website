@@ -212,3 +212,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 - Restored legacy paste separators with a reviewed, bounded, atomic bulk import into private decks. React now supports explicit private card/deck deletion using monotonic legacy deck tombstones and folder membership cleanup, while retaining historical review evidence. Published, ambiguous and damaged decks are refused. Offline destructive commands are not exposed; AI/photo generation and remaining media/draft parity are still outstanding. Tests pending.
 
 - Restored folder creation, rename, deck assignment and deletion using the original `flashcardFolders` shape. Folder removal never removes decks. Section and subsection removal retains all cards and removes only affected placement fields. Unknown or invalid folder structures fail closed. Model checks pending.
+
+## React editor draft autosave
+
+- Account-scoped browser drafts capture unfinished card/deck text, selected format, placement, graph additions, section names and pasted cards. Each editor has a unique ID; exact saved-record comparisons reject stale updates/removals from another tab. Close preserves the draft; successful confirmed save removes only the exact draft; explicit discard and JSON export available. Resume requires the original account revision, otherwise export for review. MP3 file bytes are not retained and a restored selection must be reattached. Legacy draft stores remain unchanged. Tests pending.
