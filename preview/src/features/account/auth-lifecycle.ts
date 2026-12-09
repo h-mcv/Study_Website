@@ -25,7 +25,7 @@ export function readAuthReturn(href:string):AuthReturn|null{
  * changes in another tab while the user is submitting the recovery form.
  */
 export function createRecoveryFetch(origin:string,transport:typeof fetch,locked:()=>boolean=()=>false){
- let expected:string|null=null;
+ let expected:{token:string;isCurrent:()=>boolean}|null=null;
  return {
   fetch:((input:RequestInfo|URL,init?:RequestInit)=>{
    const url=new URL(input instanceof Request?input.url:String(input),origin);
@@ -33,13 +33,13 @@ export function createRecoveryFetch(origin:string,transport:typeof fetch,locked:
    if(url.origin===origin&&locked()&&!url.pathname.startsWith('/auth/v1/'))return Promise.reject(new Error('Account requests are locked during password recovery.'));
    if(url.origin===origin&&url.pathname==='/auth/v1/user'&&method==='PUT'){
     const headers=new Headers(init?.headers??(input instanceof Request?input.headers:undefined));
-    if(!expected||headers.get('authorization')!=='Bearer '+expected)return Promise.reject(new Error('Password update identity changed.'));
+    if(!expected||!expected.isCurrent()||headers.get('authorization')!=='Bearer '+expected.token)return Promise.reject(new Error('Password update identity changed.'));
    }
    return transport(input,init);
   }) as typeof fetch,
-  async bound<T>(token:string,action:()=>Promise<T>){
+  async bound<T>(token:string,action:()=>Promise<T>,isCurrent:()=>boolean=()=>true){
    if(expected||!token)throw new Error('A recovery update is already active.');
-   expected=token;
+   expected={token,isCurrent};
    try{return await action();}finally{expected=null;}
   }
  };
