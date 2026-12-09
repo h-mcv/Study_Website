@@ -81,3 +81,15 @@ export function candidateSitemap(catalogue,references){
  if(new Set(routes).size!==routes.length)throw Error('Duplicate public canonical route.');
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(route=>'  <url><loc>'+esc(catalogue.origin+route)+'</loc></url>').join('\n')+'\n</urlset>\n';
 }
+
+/** Keep the original crawlable reference content and canonical metadata while
+ * mounting the same compiled React application on the existing nested URL. */
+export function reactReferenceHtml(shell,reference){
+ if(!shell.includes('<div id="app"></div>')||!/<meta name="robots" content="noindex, nofollow">/.test(shell)||!/<script[^>]+type="module"[^>]+src="\/assets\//.test(shell))throw Error('Invalid compiled reference shell.');
+ const title=reference.html.match(/<title>[^<]*<\/title>/)?.[0];
+ const description=reference.html.match(/<meta name="description" content="[^"]*">/)?.[0];
+ const canonical=reference.html.match(/<link rel="canonical" href="[^"]*">/)?.[0];
+ const main=reference.html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+ if(!title||!description||!canonical||!main)throw Error('Invalid original reference content: '+reference.path);
+ return shell.replace('<html ','<html data-reference="true" ').replace(/<title>[\s\S]*?<\/title>/,title).replace('</head>',description+'\n'+canonical+'\n<link rel="icon" href="/favicon.svg">\n</head>').replace('<div id="app"></div>',()=>'<div id="app">'+main+'</div>');
+}
