@@ -142,3 +142,7 @@ Sparky is deliberately limited to general chat, optional explicitly selected pla
 ## Shared-copy private recovery
 
 - Connected owned Community and older shared-set inspection to an explicit private-deck restore action. Re-fetches the exact owned copy, validates identical content and revision, rejects unsupported content, preserves existing records and uses the shared revision-checked writer. No remote publication, count increment or deletion. Independent restored copies intentionally have fresh identifiers; automatic in-place reconciliation remains outstanding. Added model verification; complete regression pending.
+
+## Missing card reconciliation
+
+- Owned Community recovery now offers an append-only action for unambiguous missing prompts in a stable-ID, complete private deck. Preserves existing IDs, cards, review history and study state; never changes public/published or tombstoned decks, never overwrites conflicting answers, skips duplicate prompts and uses fresh IDs without guessing section placement. Re-fetches and validates the owned backup before the guarded account write. Separate private copy remains available. Added model tests; complete regression pending.

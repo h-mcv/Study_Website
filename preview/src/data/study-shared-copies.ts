@@ -1,5 +1,6 @@
 import { type AccountStudyWriter, type AccountWrite } from './account-study-writer.ts';
 import { sameStudyData } from './study-recovery.ts';
+import { planMissingSharedCards, appendMissingSharedCards } from '../features/flashcards/shared-copy-merge.ts';
 import { inspectCommunitySnapshot, importCommunityDeck } from '../features/flashcards/community-model.ts';
 import { isRecord } from './legacy-snapshot.ts';
 import { assessSharedCopy } from '../features/flashcards/shared-copy-assessment.ts';
@@ -23,7 +24,7 @@ export type SharedCopy = Readonly<{
   kind: SharedKind; id: string; savedAt: string; topic: string; subject: string; deckId: string | null;
 }>;
 type Inspection = Readonly<{
-  copy: SharedCopy; totalCards: number; comparison: ReturnType<typeof assessSharedCopy>; canRestore?: boolean;
+  copy: SharedCopy; totalCards: number; comparison: ReturnType<typeof assessSharedCopy>; canRestore?: boolean; missingPrompts?: readonly string[];
 }>;
 type Failure = { status: 'blocked' | 'unavailable' | 'cancelled' | 'invalid' | 'absent' };
 
@@ -114,14 +115,14 @@ export function createStudySharedCopies(client: SharedCopiesClient, session: Ver
           return { status: 'invalid' } as const;
         }
         const current = account.cloud.status === 'ready' && account.cloud.ownerId === account.accountId ? account.cloud.snapshot : null;
-        const inspection = Object.freeze({ copy, totalCards: snapshot.cards.length, comparison: assessSharedCopy(copy, snapshot.cards, current), ...(writer?{canRestore:!!recoverable(snapshot)}:{}) });
+        const inspection = Object.freeze({ copy, totalCards: snapshot.cards.length, comparison: assessSharedCopy(copy, snapshot.cards, current), ...(writer?{canRestore:!!recoverable(snapshot),missingPrompts:current?planMissingSharedCards(current,copy.deckId,snapshot)?.additions.map(c=>String(c.front))??[]:[]}:{}) });
         inspected.set(inspection, { account, json: JSON.stringify({ ...copy, snapshot }) });
         return { status: 'ready', inspection } as const;
       }, signal);
     },
-    async restore(inspection:Inspection,title:string,subjectId:string):Promise<AccountWrite>{
+    async restore(inspection:Inspection,title:string,subjectId:string,missingOnly=false):Promise<AccountWrite>{
       const stored=inspected.get(inspection),account=session.getSnapshot();
-      if(!writer||restoring||account.status!=='account'||stored?.account!==account||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId||!inspection.canRestore)
+      if(!writer||restoring||account.status!=='account'||stored?.account!==account||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId||!inspection.canRestore||(missingOnly&&!inspection.missingPrompts?.length))
         return {status:'unavailable'};
       restoring=true;
       try{
@@ -134,7 +135,7 @@ export function createStudySharedCopies(client: SharedCopiesClient, session: Ver
         const freshJson=service.export(fresh.inspection);
         if(!freshJson||!sameStudyData(JSON.parse(freshJson),reviewed))return {status:'conflict'};
         const result=await writer.commit(account.cloud.revision,snapshot=>session.getSnapshot()===account
-          ?importCommunityDeck(snapshot,original,title,subjectId):{error:'The reviewed account changed.'});
+          ?missingOnly?appendMissingSharedCards(snapshot,inspection.copy.deckId,reviewed.snapshot):importCommunityDeck(snapshot,original,title,subjectId):{error:'The reviewed account changed.'});
         if(result.status==='saved')inspected.delete(inspection);
         return result;
       }catch{return {status:'unconfirmed'};}
