@@ -1,4 +1,7 @@
 import { NativeButton } from '../../ui/native-controls';
+import {SelfStudyAutomation} from './SelfStudyAutomation';
+import {studyStreak,workloadSummary,weekBreakdown} from './planner-summary';
+import type {SavePlanner} from './PlannerWorkspace';
 import { dateKey } from '../../../../study-prep/model.js';
 import { nextPersonalExam } from './exam-countdown';
 import { calendarSegments, holidayOn } from './planner-calendar.ts';
@@ -6,9 +9,11 @@ import { dayLabel, timeLabel, type PlannerData } from './planner-model.ts';
 
 type Destination = 'Recommended study' | 'Calendar' | 'Tasks and study plan' | 'Exams';
 
-export function PlannerOverview({ data, open }: { data: PlannerData; open: (view: Destination) => void }) {
+export function PlannerOverview({ data, open,save }: { data: PlannerData; open: (view: Destination) => void;save?:SavePlanner }) {
   const today = dateKey();
   const schedule = calendarSegments(data, today);
+  const streak=studyStreak(data,today),workload=workloadSummary(data,today),breakdown=weekBreakdown(data,today);
+  const minutes=(value:number)=>Math.floor(value/60)+'h '+value%60+'m';
   const nextExam = nextPersonalExam(data,today);
   const holiday = holidayOn(data, today);
   const openTasks = data.tasks.filter(task => !task.done);
@@ -22,6 +27,12 @@ export function PlannerOverview({ data, open }: { data: PlannerData; open: (view
       <h3>Study overview</h3>
       <NativeButton type="button" onClick={()=>open('Recommended study')}>What should I study today?</NativeButton>
       <p>{dayLabel(today, 'full')}</p>
+      <div className="timetable-days">
+        <section className="sl-card sl-stack" aria-label="Study streak"><h4>Study streak</h4>{streak?<><strong>{streak.current} day{streak.current===1?'':'s'}</strong><p>Best: {streak.best} day{streak.best===1?'':'s'}</p></>:<p>Saved study history needs review.</p>}</section>
+        <section className="sl-card sl-stack" aria-label="Workload check"><h4>Workload check</h4><strong>{workload.kind==='clear'?'Clear':workload.kind==='tight'?'Tight':workload.kind==='overbooked'?'Overbooked':'On track'}</strong><p>{workload.minutes===null?'No dated outstanding work with a calculated cushion.':minutes(Math.abs(workload.minutes))+(workload.minutes<0?' short before the tightest deadline':' minimum deadline cushion')}</p>{workload.unestimated>0&&<p>{workload.unestimated} unfinished tasks lack positive time estimates.</p>}</section>
+        <section className="sl-card sl-stack" aria-label="Week breakdown"><h4>Week breakdown</h4><p>Week beginning {dayLabel(breakdown.week)}</p><ul>{Object.entries(breakdown.totals).filter(([,n])=>n>0).map(([key,n])=><li key={key}>{({class:'Classes',supervised:'Supervised study',selfStudy:'Self study',activity:'Activities / meals',sleep:'Sleep',travel:'Travel',other:'Other events',exam:'Exams'} as Record<string,string>)[key]}: {minutes(n)}</li>)}<li>Unscheduled: {minutes(breakdown.free)}</li></ul>{breakdown.overlap>0&&<p className="sl-help">{minutes(breakdown.overlap)} of commitments overlap. Category totals can overlap; unscheduled time is counted only once.</p>}</section>
+      </div>
+      <SelfStudyAutomation data={data} save={save}/>
       <div className="timetable-days">
         <section aria-label="Today's agenda">
           <h4>Today's agenda</h4>

@@ -99,6 +99,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
   const events=plannerEvents(snapshot.events);
   return {
     customTemplate:readCustomStudyTemplate(snapshot.settings,{events}),
+    ...(typeof snapshot.longestStudyStreak==='number'&&Number.isSafeInteger(snapshot.longestStudyStreak)&&snapshot.longestStudyStreak>=0?{bestStudyStreak:snapshot.longestStudyStreak}:{}),
     schoolPeriods:readSchoolPeriods(snapshot),
     schoolPresets:readSchoolPresets(snapshot),
     reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
