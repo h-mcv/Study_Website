@@ -16,8 +16,11 @@ function customRow(v:unknown):CalendarExam|null{
  if(!isRecord(v)||!text(v.id)||!validCycle(v.cycle)||v.custom!==true||!validSubject(text(v.subject))||!text(v.title).trim()||text(v.title).length>100||!readDate(v.date)||typeof v.start!=='string'||typeof v.end!=='string'||!timeValid(v.start,v.end))return null;
  return {id:text(v.id),subject:text(v.subject),title:text(v.title),date:text(v.date),start:v.start,end:v.end,custom:true,cycle:v.cycle};
 }
-export function calendarSubjects(snapshot:LegacyStudySnapshot,rows:readonly CalendarExam[]){
- const labels=new Map<string,string>(rows.map(row=>[row.subject,row.subject==='maths'?'Mathematics':row.subject.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())]));
+function officialRows(cycle:Cycle,year:number):CalendarExam[]{
+ return officialExams(cycle,year).flatMap(row=>{const subject=text(row.subject),title=text(row.title),date=text(row.date),start=text(row.start),end=text(row.end),level=text(row.level);return subject&&title&&readDate(date)&&timeValid(start,end)?[{id:row.id,subject,title,date,start,end,...(level?{level}:{})}]:[];});
+}
+export function calendarSubjects(snapshot:LegacyStudySnapshot,rows:readonly CalendarExam[],cycle:Cycle='lc'){
+ const labels=new Map<string,string>([...officialRows(cycle,2026),...rows].map(row=>[row.subject,row.subject==='maths'?'Mathematics':row.subject.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())]));
  const active=new Set<string>();
  if(Array.isArray(snapshot.subjects))for(const s of snapshot.subjects){
   if(!isRecord(s)||!validSubject(text(s.taxonomyId||s.id))||!text(s.name))continue;
@@ -33,7 +36,7 @@ export function readExamCalendar(snapshot:LegacyStudySnapshot,cycle:Cycle,year:n
  const custom=raw.map(customRow).filter((row):row is CalendarExam=>!!row);
  const ids=new Set<string>();
  const valid=custom.filter(row=>{if(ids.has(row.id))return false;ids.add(row.id);return true;});
- const rows:CalendarExam[]=[...officialExams(cycle,year).map(row=>({id:row.id,subject:row.subject,title:row.title,date:row.date,start:row.start,end:row.end,...(row.level?{level:row.level}:{})})),...valid.filter(row=>row.cycle===cycle&&row.date.startsWith(String(year)))].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+ const rows:CalendarExam[]=[...officialRows(cycle,year),...valid.filter(row=>row.cycle===cycle&&row.date.startsWith(String(year)))].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
  const filters=isRecord(prep.examFilters)?prep.examFilters:{},value=filters[cycle+year];
  const filter:ExamFilter=isRecord(value)&&Array.isArray(value.subjects)&&value.subjects.every(v=>typeof v==='string')&&typeof value.level==='string'&&validLevel(value.level)?{subjects:[...new Set(value.subjects)],level:value.level}:{subjects:[],level:''};
  const detail=year===2026?'Historical timetable. Check the SEC publication for the full list.':year===2027&&cycle==='lc'?'Only selected provisional exams are included. Check the SEC for the final written timetable.':'No verified dates are included for this year and cycle. Add dates from the SEC timetable.';

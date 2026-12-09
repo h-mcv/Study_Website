@@ -10,11 +10,11 @@ export function OfficialExamCalendar({snapshot=empty,save,standalone=false}:{sna
  const [local,setLocal]=useState<LegacyStudySnapshot>(snapshot);
  const current=standalone?local:snapshot;
  const requested=Number(new URLSearchParams(location.search).get('year'));
- const [year,setYear]=useState(requested>=2026&&requested<=2035?requested:Math.max(2027,Math.min(2035,new Date().getFullYear())));
+ const [year,setYear]=useState(Number.isInteger(requested)&&requested>=2026&&requested<=2035?requested:Math.max(2027,Math.min(2035,new Date().getFullYear())));
  const data=readExamCalendar(current,cycle,year);
  const [selection,setSelection]=useState<{year:number;filter:ExamFilter}|null>(null);
  const filter=selection?.year===year?selection.filter:data.filter;
- const subjects=calendarSubjects(current,data.rows),rows=filterExamCalendar(data.rows,filter);
+ const subjects=calendarSubjects(current,data.rows,cycle),rows=filterExamCalendar(data.rows,filter);
  const [subject,setSubject]=useState(''),[title,setTitle]=useState(''),[date,setDate]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState('');
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function commit(command:CalendarCommand){
