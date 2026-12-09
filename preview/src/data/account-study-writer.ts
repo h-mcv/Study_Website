@@ -34,7 +34,15 @@ export function createAccountStudyWriter(
     if(!copy||copy.fingerprint!==record.fingerprint||session.getSnapshot()!==account)return null;
     return {account,copy};
   }
+  async function compatibleLocal(account:ReturnType<Session['getSnapshot']>) {
+    if(account.status!=='account'||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return false;
+    try {
+      const compatible=baseline?await baseline.verify(account.cloud):hasCompatibleLocalBaseline(storage,account.cloud);
+      return compatible&&session.getSnapshot()===account;
+    } catch { return false; }
+  }
   return {
+    verifyLocalBaseline: () => compatibleLocal(session.getSnapshot()),
     reviewLocalCopy(): LocalCopyReview | null {
       const account=session.getSnapshot();
       if(account.status!=='account'||(account.cloud.status!=='absent'&&
@@ -118,8 +126,10 @@ export function createAccountStudyWriter(
       const { cloud, accountId } = account;
       if (expected !== cloud.revision) return { status: 'conflict' };
       if (submitted.has(cloud)) return { status: 'reload' };
+      // The synchronous fallback retains its original dispatch timing; the
+      // production baseline also rechecks identity after fingerprinting.
       let compatible = false;
-      try { compatible = baseline ? await baseline.verify(cloud) : hasCompatibleLocalBaseline(storage, cloud); }
+      try { compatible = baseline ? await compatibleLocal(account) : hasCompatibleLocalBaseline(storage, cloud); }
       catch { /* An unavailable cache proof must not permit a write. */ }
       if(session.getSnapshot()!==account)return {status:'superseded'};
       if(dispatching||submitted.has(cloud))return {status:'reload'};
