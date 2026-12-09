@@ -600,6 +600,51 @@ async function checkAccountDraftRecovery(browser) {
   }finally{await page.close();}
 }
 
+async function checkAuthForms(browser){
+  const page=await openFixture(browser,'./fixtures/staging-auth-forms.tsx',false);
+  try{
+    await page.evaluate(async()=>{
+      const container=document.createElement('main');document.body.append(container);
+      (await import('/fixture.js')).mountAuth(container);
+    });
+    const read=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
+    await page.getByLabel('Staging email').fill('fixture@example.test');
+    await page.getByRole('button',{name:'Sign up',exact:true}).click();
+    await page.getByLabel('Staging password').fill('fixturepassword');
+    await page.getByLabel('Confirm password',{exact:true}).fill('notmatching');
+    await page.getByRole('button',{name:'Create staging account'}).click();
+    await page.getByText('Use matching passwords of at least eight characters.',{exact:true}).waitFor();
+    assert.equal((await read()).length,0);
+    await page.getByLabel('Confirm password',{exact:true}).fill('fixturepassword');
+    await page.getByRole('button',{name:'Create staging account'}).click();
+    await page.getByText('Check your email for a confirmation link.',{exact:true}).waitFor();
+    assert.deepEqual((await read())[0],{kind:'signup',input:{email:'fixture@example.test',options:{emailRedirectTo:'https://drafts.example.test/account-preview?auth=signup'}}});
+    await page.getByRole('button',{name:'Back to sign in'}).click();
+    await page.getByRole('button',{name:'Forgot password?'}).click();
+    await page.getByRole('button',{name:'Send reset link'}).click();
+    await page.getByText(/If the account exists, check your email/).waitFor();
+    assert.deepEqual((await read())[1],{kind:'recover',input:{email:'fixture@example.test',options:{redirectTo:'https://drafts.example.test/account-preview?auth=recovery'}}});
+    await page.getByRole('button',{name:'Back to sign in'}).click();
+    await page.getByRole('button',{name:'Resend confirmation email'}).click();
+    await page.getByRole('button',{name:'Resend confirmation',exact:true}).click();
+    await page.getByText('If confirmation is needed, check your email.',{exact:true}).waitFor();
+    assert.equal((await read())[2].kind,'resend');
+    await page.getByRole('button',{name:'Back to sign in'}).click();
+    await page.getByRole('button',{name:'Continue with Google'}).click();
+    await page.waitForFunction(async()=> (await (await import('/fixture.js')).read()).length===4);
+    assert.deepEqual((await read())[3],{kind:'oauth',input:{provider:'google',options:{redirectTo:'https://drafts.example.test/account-preview?auth=oauth'}}});
+    await page.evaluate(async()=>{
+      const container=document.createElement('section');document.body.append(container);
+      (await import('/fixture.js')).mountRecovery(container);
+    });
+    await page.getByLabel('New password',{exact:true}).fill('fixturepassword');
+    await page.getByLabel('Confirm new password',{exact:true}).fill('fixturepassword');
+    await page.getByRole('button',{name:'Update password'}).click();
+    await page.getByText('Recovery update confirmed.',{exact:true}).waitFor();
+    assert.deepEqual((await read())[4],{kind:'update',input:{length:15}});
+  }finally{await page.close();}
+}
+
 async function checkAccountSetup(browser) {
   const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
   try{
@@ -1432,6 +1477,8 @@ try {
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
   console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
+  await checkAuthForms(browser);
+  console.log('Verified native auth forms, validation and fixed-origin redirect requests in Chromium.');
   await checkAccountSetup(browser);
   console.log('Verified native subject onboarding and preservation of existing account settings in Chromium.');
   await checkAccountHistory(browser);
