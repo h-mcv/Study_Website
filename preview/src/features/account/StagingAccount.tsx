@@ -26,6 +26,7 @@ import { applyRevisionPlan } from '../revision/revision-plan';
 import { ExamEvidence } from '../revision/ExamEvidence';
 import { applyEvidenceCommand } from '../revision/exam-evidence';
 import { ClassesView } from '../classes/ClassesView';
+import {createCourseSpecService} from '../insights/course-spec-service';
 import { InsightsView } from '../insights/InsightsView';
 import { PlannerWorkspace, type PlannerView } from '../planner/PlannerWorkspace.tsx';
 import { FlashcardStudy } from '../flashcards/FlashcardStudy.tsx';
@@ -98,6 +99,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [selection, setSelection] = useState<{ owner: string; id: string | null } | null>(null);
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
+  const courseSpec=useMemo(()=>createCourseSpecService(client.functions,session),[client,session]);
   const mathsRequest = useMemo(() => createStudyAiJson(client.functions, session), [client, session]);
   const cloud = account?.cloud.status === 'ready' && account.cloud.ownerId === account.accountId ? account.cloud : null;
   const drafts = useOfflineDeckEdits(variant === 'jc' ? 'jc' : 'lc', snapshot, cloud);
@@ -321,7 +323,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={cloud.ownerId} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))} saveEvidence={command=>saveStudy(cloud.revision,current=>applyEvidenceCommand(current,command))}/></fieldset>}
           {view==='closet'&&cloud&&<fieldset className="planner-workspace" aria-label="Account closet" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Closet key={cloud.ownerId} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyClosetCommand(current,command))}/></fieldset>}
-          {view==='insights'&&cloud&&<InsightsView snapshot={cloud.snapshot}/>}
+          {view==='insights'&&cloud&&<InsightsView key={cloud.ownerId} snapshot={cloud.snapshot} {...(variant==='lc'?{courseSpec}:{})}/>}
           {view === 'recovery' && cloud && <>
             <p>Download your current account copy before restoring older work. Recovery adds independent private decks without replacing your existing records.</p>
             <NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-current.json')}>Download current account backup</NativeButton>

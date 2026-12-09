@@ -224,3 +224,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Cross-deck saved Smart Test practice
 
 - Added subject/all-subject saved mixed sessions, due-first and new-question selection, interleaved by source deck. Reuses valid existing single-card MCQ/list/timeline/text questions and their saved schedule; generates deterministic recall only when no usable question exists. Exact deck/card references and globally unique question IDs are checked. Up to 80 questions per resumable session, existing retry/scoring/history writer retained. Still finite batches, not yet full endless feed or AI-generated diagram/music grading. Verification pending.
+
+## Course specification cache and progress
+
+- Migrated the original 41-entry LC PDF catalogue, account-owned parser-v2 cache read, original card fingerprint, source-version validation, outcome/sub-objective rendering, and conservative mapping/evidence status into native React Insights. Unchecked cards are not labelled as missing knowledge. Cache loads use existing authenticated Edge Function; no service-role key or schema changes. The import/extraction and new AI mapping workflows still need migration. Verification pending.

@@ -1,3 +1,5 @@
+import {CourseSpecPanel} from './CourseSpecPanel';
+import {type CourseSpecService} from './course-spec-service';
 import { ExamEvidence } from '../revision/ExamEvidence';
 import { useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
@@ -7,7 +9,7 @@ import { ScatterChart } from '../../../design-system/react-ui/scatter';
 import { readLegacyInsights } from './legacy-insights';
 import { variant } from '../../site';
 
-export function InsightsView({snapshot}:{snapshot:LegacyStudySnapshot}){
+export function InsightsView({snapshot,courseSpec}:{snapshot:LegacyStudySnapshot;courseSpec?:CourseSpecService}){
  const result=useMemo(()=>{try{return readLegacyInsights(snapshot);}catch{return null;}},[snapshot]);
  const [selected,setSelected]=useState('');
  const [source,setSource]=useState('');
@@ -21,6 +23,7 @@ export function InsightsView({snapshot}:{snapshot:LegacyStudySnapshot}){
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights">
   <h3>Insights from your saved results</h3><details open={new URLSearchParams(location.search).get('section')==='readiness'||undefined}><summary>Exam readiness</summary><ExamEvidence snapshot={snapshot} mode="readiness"/></details>
   <p>Read-only projection of the opened study snapshot. Results are not predictions; grade-band midpoints are labelled as estimates.</p>
+  {variant==='lc'&&<details open={new URLSearchParams(location.search).get('section')==='course-spec'||undefined}><summary>Course specification</summary><CourseSpecPanel snapshot={snapshot} {...(courseSpec?{service:courseSpec}:{})}/></details>}
   {variant==='lc'&&<div className="sl-card sl-stack">
    <h4>CAO trajectory over time</h4>
    {result.cao.length>=2?<LineChart title="Recorded mock and LC points" series={[{id:'cao',label:'Recorded points',markers:true,points:result.cao.slice(-500).map((row,i)=>({x:i+1,y:row.points}))}]}/>:<p>Log complete results from at least two eligible exams to see a trajectory.</p>}
