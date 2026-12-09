@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
+import {bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
+const fixture=()=>({settings:{},subjects:[{id:'m',name:'Maths'},{id:'p',name:'Physics'}],flashcardDecks:[{id:'m1',topic:'Algebra',subjectId:'m',cards:[{id:'c',front:'What is x?',back:'An unknown value'}]},{id:'p1',topic:'Motion',subjectId:'p',cards:[{id:'c',front:'Define speed',back:'Distance per unit time'}]}]});
+const response=(sourceKeys=['s1'])=>({questions:[{objective:'Define unknown',type:'mcq',question:'What is an unknown?',answer:'An unknown value',choices:['An unknown value','A known value','A unit of time','A fixed numerical constant'],acceptedAnswers:[],rubric:['Unknown value'],rationale:'The flashcard describes x as unknown.',dimension:'recall',sourceKeys}]});
+test('source aliases distinguish duplicate card IDs and the decoder rejects invented IDs and weak choice schemas',()=>{
+ const plan=prepareAdaptiveGeneration(fixture(),['m1','p1'],'mcq');
+ assert.ok(plan);
+ assert.deepEqual(plan.sources.map(s=>[s.key,s.deckId,s.cardId]),[['s1','m1','c'],['s2','p1','c']]);
+ assert.equal(decodeAdaptiveQuestions(response(['invented']),plan),undefined);
+ const bad=response();bad.questions[0].choices[1]='an unknown value';
+ assert.equal(decodeAdaptiveQuestions(bad,plan),undefined);
+ assert.ok(decodeAdaptiveQuestions(response(),plan));
+ const wrong=response();wrong.questions[0].type='short';
+ assert.equal(decodeAdaptiveQuestions(wrong,plan),undefined);
+});
+test('valid bank insertion preserves existing deck data and rejects stale content and duplicate objectives',()=>{
+ const snapshot=fixture(),plan=prepareAdaptiveGeneration(snapshot,['m1','p1'],'mcq');
+ const decoded=decodeAdaptiveQuestions(response(),plan);
+ const result=applyGeneratedQuestions(snapshot,plan,decoded);
+ assert.ok(result.snapshot,result.error);
+ assert.equal(result.added,1);
+ assert.equal(snapshot.flashcardDecks[0].aiQuiz,undefined);
+ assert.deepEqual(result.snapshot.flashcardDecks[1],snapshot.flashcardDecks[1]);
+ const question=result.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.deepEqual(question.sourceRefs,[{deckId:'m1',cardId:'c'}]);
+ assert.equal(question.dueAt,null);
+ assert.equal(bankSelection(result.snapshot,{deckIds:['m1'],mode:'mcq'},Date.now())[0].id,question.id);
+ assert.ok(applyGeneratedQuestions(result.snapshot,plan,decoded).error);
+ const changed=fixture();changed.flashcardDecks[0].cards[0].back='Different material';
+ assert.ok(applyGeneratedQuestions(changed,plan,decoded).error);
+ const damaged=fixture();damaged.flashcardDecks[0].aiQuiz={questions:'bad'};
+ assert.ok(applyGeneratedQuestions(damaged,plan,decoded).error);
+});
