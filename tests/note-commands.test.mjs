@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {hitNoteShape,noteShapeBounds} from '../preview/src/features/classes/note-board.ts';
 import {applyNoteCommand,plainNoteHtml,plainNoteText} from '../preview/src/features/classes/note-commands.ts';
 const base={subjects:[{id:'m'},{id:'other'}],subjectNoteSections:[{id:'s',subjectId:'m',name:'General',order:0},{id:'x',subjectId:'other',name:'Other'}],subjectNotes:[{id:'rich',subjectId:'m',sectionId:'s',type:'document',title:'Rich',html:'<p><b>Important</b></p>',marginHtml:'keep',board:{shapes:[{id:'a'}]}}]};
 test('plain text round-trips safely without flattening rich documents',()=>{
@@ -152,4 +153,20 @@ test('original equation style and image dimensions remain valid without allowing
  const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml:base.subjectNotes[0].html,html};
  assert.equal(applyNoteCommand(base,command,1300).snapshot.subjectNotes[0].html,html);
  assert.ok(applyNoteCommand(base,{...command,html:math.replace('padding:3px 6px','background-image:url(https://example.com/a)')},1301).error);
+});
+
+test('drawing hit testing selects the topmost unique known element and uses actual stroke distance',()=>{
+ const box={id:'box',t:'rect',x:10,y:10,w:100,h:100,color:'#123456',sw:4};
+ const line={id:'line',t:'line',x1:0,y1:0,x2:200,y2:200,color:'#123456',sw:4};
+ const board={shapes:[box,line,{id:'unknown',t:'future'}],canvasWidth:1000,canvasHeight:640};
+ assert.equal(hitNoteShape(board,[50,50],5),'line');
+ assert.equal(hitNoteShape(board,[20,90],5),'box');
+ assert.equal(hitNoteShape(board,[150,50],5),null);
+ assert.equal(hitNoteShape({...board,shapes:[box,line,line]},[50,50],5),'box');
+ assert.deepEqual(noteShapeBounds(box),{x:10,y:10,width:100,height:100});
+ assert.equal(noteShapeBounds({id:'unknown',t:'future'}),null);
+ const snapshot={...base,subjectNotes:[{...base.subjectNotes[0],type:'maths',board}]};
+ const command={kind:'revise-board',subjectId:'m',id:'rich',expectedBoard:board,actions:[{kind:'fill',id:'box',fill:2},{kind:'arrows',id:'line',start:true,end:false}]};
+ assert.deepEqual(applyNoteCommand(snapshot,command,1400).snapshot.subjectNotes[0].board.shapes,[{...box,fill:2},{...line,h1:true,h2:false},board.shapes[2]]);
+ assert.ok(applyNoteCommand(snapshot,{...command,actions:[{kind:'fill',id:'line',fill:2}]},1401).error);
 });

@@ -50,6 +50,8 @@ export type BoardRevision=
  |{kind:'add-shape';id:string;shape:NotebookShapeType;x:number;y:number;width:number;height:number;color:string;stroke:number;arrow:boolean}
  |{kind:'resize';id:string;width:number;height:number}
  |{kind:'style';id:string;color:string;stroke:number;dash:'solid'|'dashed'|'dotted'}
+ |{kind:'fill';id:string;fill:0|1|2}
+ |{kind:'arrows';id:string;start:boolean;end:boolean}
  |{kind:'move';id:string;dx:number;dy:number}
  |{kind:'text';id:string;text:string}
  |{kind:'layer';id:string;direction:'forward'|'backward'}
@@ -91,6 +93,14 @@ export function reviseNoteDrawing(board:unknown,actions:unknown){
    if(old.t==='image'||typeof action.color!=='string'||!/^#[0-9a-f]{6}$/i.test(action.color)||typeof action.stroke!=='number'||!Number.isFinite(action.stroke)||action.stroke<1||action.stroke>32||!['solid','dashed','dotted'].includes(String(action.dash)))return null;
    shapes[index]={...old,color:action.color,sw:action.stroke,dash:action.dash};continue;
   }
+  if(action.kind==='fill'){
+   if(!['rect','oval','triangle','rhombus','blockarrow'].includes(old.t)||![0,1,2].includes(action.fill as number))return null;
+   shapes[index]={...old,fill:action.fill};continue;
+  }
+  if(action.kind==='arrows'){
+   if(!['line','curve','elbow'].includes(old.t)||typeof action.start!=='boolean'||typeof action.end!=='boolean')return null;
+   shapes[index]={...old,h1:action.start,h2:action.end};continue;
+  }
   if(action.kind==='layer'){
    const next=index+(action.direction==='forward'?1:action.direction==='backward'?-1:0);
    if(next===index||next<0||next>=shapes.length)return null;
@@ -123,4 +133,45 @@ export function reviseNoteDrawing(board:unknown,actions:unknown){
   shapes[index]=next;
  }
  return {...board,shapes};
+}
+
+type BoardPoint=[number,number];
+export type NoteBounds={x:number;y:number;width:number;height:number};
+function shapePoints(shape:NonNullable<ReturnType<typeof readLegacyBoard>>['shapes'][number]):BoardPoint[]{
+ if(shape.kind!=='stroke')return [];
+ if(!shape.control)return shape.points;
+ const start=shape.points[0],end=shape.points.at(-1),control=shape.control;
+ if(!start||!end)return [];
+ return Array.from({length:25},(_,i)=>{const t=i/24,s=1-t;return [s*s*start[0]+2*s*t*control[0]+t*t*end[0],s*s*start[1]+2*s*t*control[1]+t*t*end[1]];});
+}
+export function noteShapeBounds(raw:unknown):NoteBounds|null{
+ if(!editableNoteShape(raw))return null;
+ const shape=readLegacyBoard({shapes:[raw]})?.shapes[0];if(!shape)return null;
+ if(shape.kind==='box'||shape.kind==='image')return {x:shape.at[0],y:shape.at[1],width:shape.size[0],height:shape.size[1]};
+ if(shape.kind==='text'){const lines=shape.text.split('\n');return {x:shape.at[0],y:shape.at[1],width:Math.max(shape.font,Math.max(...lines.map(line=>line.length))*shape.font*.65+14),height:lines.length*shape.font*1.3+8};}
+ const points=shapePoints(shape);if(!points.length)return null;
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
+ return {x,y,width:Math.max(...xs)-x,height:Math.max(...ys)-y};
+}
+function distanceToSegment(p:BoardPoint,a:BoardPoint,b:BoardPoint){
+ const dx=b[0]-a[0],dy=b[1]-a[1],length=dx*dx+dy*dy;
+ const t=length?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/length)):0;
+ return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);
+}
+/** Select topmost known unique element only; use stroke distance instead of
+ * the rectangular extent for ink/lines, including sampled quadratic curves. */
+export function hitNoteShape(board:unknown,p:BoardPoint,tolerance=15):string|null{
+ if(!noteBoardSize(board)||!isRecord(board)||!Array.isArray(board.shapes)||board.shapes.length>1000||!p.every(Number.isFinite)||!Number.isFinite(tolerance)||tolerance<0||tolerance>100)return null;
+ const ids=new Map<string,number>();for(const row of board.shapes){if(isRecord(row)&&typeof row.id==='string')ids.set(row.id,(ids.get(row.id)??0)+1);}
+ for(let i=board.shapes.length-1;i>=0;i--){
+  const raw=board.shapes[i];if(!editableNoteShape(raw)||ids.get(raw.id)!==1)continue;
+  const shape=readLegacyBoard({shapes:[raw]})?.shapes[0];if(!shape)continue;
+  if(shape.kind==='stroke'){
+   const points=shapePoints(shape),limit=tolerance+shape.width/2;
+   if(points.some((point,j)=>distanceToSegment(p,point,points[j-1]??point)<=limit))return raw.id;
+  }else{
+   const bounds=noteShapeBounds(raw);if(bounds&&p[0]>=bounds.x-tolerance&&p[0]<=bounds.x+bounds.width+tolerance&&p[1]>=bounds.y-tolerance&&p[1]<=bounds.y+bounds.height+tolerance)return raw.id;
+  }
+ }
+ return null;
 }
