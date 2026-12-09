@@ -1,6 +1,6 @@
 import { planIndependentDeckCopies, selectedDeckCopies } from '../features/flashcards/deck-copy-reconciliation.ts';
 import { parseLegacyStudySnapshot } from './legacy-snapshot.ts';
-import { type DeviceBackup, type createStudyRecovery } from './study-recovery.ts';
+import { sameStudyData, type DeviceBackup, type createStudyRecovery } from './study-recovery.ts';
 import { type HistoryBackup, type createStudyHistory } from './study-history.ts';
 import { type StudySessionState } from './study-session.ts';
 import { writeStudySnapshot, type StudyStateWriteClient, type StudyStateWriteReceipt } from './study-state-write.ts';
@@ -62,7 +62,7 @@ export function createDeckBackupRecovery(
       submitted.add(cloud);
       if (writer) {
         const result = await writer.commit(cloud.revision, current => {
-          if (!active() || read(source) !== raw || current !== cloud.snapshot) return { error: 'The reviewed backup or account changed.' };
+          if (!active() || read(source) !== raw || !sameStudyData(current, cloud.snapshot)) return { error: 'The reviewed backup or account changed.' };
           const next = selectedDeckCopies(snapshot, current, selectedIds);
           return next.status === 'ready' ? { snapshot: next.snapshot } : { error: 'The selected decks can no longer be recovered.' };
         });
