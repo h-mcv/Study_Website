@@ -2,6 +2,7 @@ import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts
 import { readStudyDecks } from './backup-decks.ts';
 import { readLegacyBoard } from './legacy-board.ts';
 import { type StoredQuestion } from './stored-study-question.ts';
+import { sameStudyData } from '../../data/study-recovery.ts';
 import { scoreList } from './card-test-scoring.ts';
 
 type Board=Readonly<Record<string,unknown>>&{shapes:unknown[]};
@@ -63,4 +64,23 @@ export function scoreDiagramLabels(task:Extract<DiagramTask,{kind:'labels'}>,val
  if(!Array.isArray(values)||values.length!==task.targets.length||values.some(value=>typeof value!=='string'||value.length>500))return null;
  const matched=task.targets.map((target,i)=>scoreList([target.label],[values[i]],true)===1);
  return {score:matched.filter(Boolean).length/matched.length,value:values.join('\n'),missing:task.targets.filter((_,i)=>!matched[i]).map(target=>target.label),selected:undefined};
+}
+
+
+export function validStudentBoard(task:Extract<DiagramTask,{kind:'draw'|'complete'}>,board:unknown):board is Board{
+ if(!isRecord(board)||!Array.isArray(board.shapes)||board.shapes.length>1000||board.shapes.length<task.preview.shapes.length)return false;
+ const parsed=readLegacyBoard(board);
+ if(!parsed||parsed.skipped)return false;
+ const ids=new Set<string>();
+ for(const [i,shape] of board.shapes.entries()){
+  if(!isRecord(shape)||!validId(shape.id)||ids.has(shape.id))return false;
+  ids.add(shape.id);
+  if(i<task.preview.shapes.length){if(!sameStudyData(shape,task.preview.shapes[i]))return false;}
+  else if(shape.t==='image')return false;
+ }
+ return true;
+}
+export function scoreDiagramDrawing(task:Extract<DiagramTask,{kind:'draw'|'complete'}>,board:unknown,description:unknown,score:unknown){
+ if(!validStudentBoard(task,board)||board.shapes.length<=task.preview.shapes.length||typeof description!=='string'||description.length>3000||task.requireDescription&&!description.trim()||![0,0.5,1].includes(score as number))return null;
+ return {score:score as number,value:description,missing:[],selected:undefined};
 }
