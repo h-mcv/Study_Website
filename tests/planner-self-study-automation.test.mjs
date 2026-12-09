@@ -65,3 +65,15 @@ test('automation never extends an activity with leftover self-study metadata or 
  const saved=apply(state,p).snapshot;assert.deepEqual(saved.events[0],state.events[0]);
  assert.ok('error' in preview({...state,exams:[{id:'ex',name:'Exam',sittings:[{id:'s',date:'invalid'}]}]}));
 });
+
+
+test('workload check-in uses two independent scheduling signals and excludes future session ratings',async()=>{
+ const {studyPressureSignals}=await import('../preview/src/features/planner/self-study-automation.ts');
+ const today='2026-12-09';
+ const snapshot={settings:{},events:[{id:'sleep',name:'Sleep',type:'sleep',date:'',slots:[{id:'night',days:[0,1,2,3,4,5,6],start:'01:00',end:'07:00'}]}],studySessionLog:[
+  {date:'2026-12-06',overallRating:'bad'},{date:'2026-12-07',overallRating:'bad'},{date:'2026-12-08',overallRating:'ok'}]};
+ assert.equal(studyPressureSignals(snapshot,readPlannerData(snapshot),today).length,2);
+ const insufficient={...snapshot,studySessionLog:[{date:'2026-12-07',overallRating:'bad'},{date:'2026-12-10',overallRating:'bad'},{date:'2026-12-08',overallRating:'ok'}]};
+ assert.deepEqual(studyPressureSignals(insufficient,readPlannerData(insufficient),today),[]);
+ assert.deepEqual(studyPressureSignals({...snapshot,events:[]},readPlannerData({...snapshot,events:[]}),today),[]);
+});

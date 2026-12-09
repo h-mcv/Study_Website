@@ -22,7 +22,7 @@ export type SelfStudyChange={
 };
 export type SelfStudyProposal={
  date:string;cutoffMinute:number;week:string;coreMinutes:number;stretchMinutes:number;currentMinutes:number;
- notes:string[];changes:SelfStudyChange[];
+ notes:string[];changes:SelfStudyChange[];pressureReasons?:string[];
 };
 export type SelfStudyPreview=SelfStudyProposal|{error:string};
 
@@ -52,6 +52,19 @@ function completionRatio(data:PlannerData,week:string,today:string){
  }
  return total>=60?logged/total:null;
 }
+/** Legacy check-in: two independent signals must agree. These are scheduling
+ * indicators, not a medical assessment, and never trigger a write. */
+export function studyPressureSignals(snapshot:LegacyStudySnapshot,data:PlannerData,today:string){
+ if(!readDate(today))return [];
+ const week=weekOf(today),reasons:string[]=[];
+ const nights=weekDays(week).map(d=>nightlySleep(data,d)).filter((v):v is number=>v!==null);
+ if(nights.length&&nights.reduce((n,v)=>n+v,0)/nights.length/60<6.5)reasons.push('Scheduled sleep averages less than 6.5 hours.');
+ const history=rows(snapshot.studySessionLog).filter(s=>{const date=readDate(s.date);return !!date&&date<=today&&dayGap(date,today)<=14;});
+ if(history.length>=3&&history.filter(s=>s.overallRating==='bad').length/history.length>0.5)reasons.push('More than half of recent guided study sessions were rated tough.');
+ const ratio=completionRatio(data,week,today);
+ if(ratio!==null&&ratio<0.4)reasons.push('Less than 40% of tracked recent self-study time was logged.');
+ return reasons.length>=2?reasons:[];
+}
 function pointsTarget(value:unknown){
  const target=text(value);
  if(target.toLowerCase().startsWith('under'))return 250;
@@ -72,7 +85,7 @@ function latestCao(snapshot:LegacyStudySnapshot,subjects:Subject[],today:string)
    return [{id:text(s.subjectId),points:points[grade]!+bonus}];
   });
   // A multi-paper subject cannot count twice toward six subjects.
-  if(!grades.length||new Set(grades.map(g=>g.id)).size!==grades.length)continue;
+  if(!grades.length||grades.length!==sittings.length||grades.some(g=>!g.id)||new Set(grades.map(g=>g.id)).size!==grades.length)continue;
   return grades.map(g=>g.points).sort((a,b)=>b-a).slice(0,6).reduce((a,b)=>a+b,0);
  }
  return null;
@@ -153,6 +166,8 @@ export function previewSelfStudy(snapshot:LegacyStudySnapshot,data:PlannerData,d
  const week=weekOf(date),prefs=isRecord(snapshot.settings.studyPreferences)?snapshot.settings.studyPreferences:{};
  const subjects=distinctRecords(snapshot.subjects).filter(s=>s.active!==false&&text(s.name).trim());
  const summary:SelfStudyProposal={date,cutoffMinute,week,...target(snapshot,data,subjects,date,week,prefs),currentMinutes:weeklyMinutes(data,week,undefined,true),changes:[]};
+ const pressure=studyPressureSignals(snapshot,data,date);
+ if(pressure.length)summary.pressureReasons=pressure;
  const gap=summary.stretchMinutes-summary.currentMinutes;
  if(summary.currentMinutes>=summary.coreMinutes&&gap>-30){summary.notes.push('Core goal met. No automatic changes are needed.');return summary;}
  const shares=needShares(snapshot,data,subjects,date,week);
