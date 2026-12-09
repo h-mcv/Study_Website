@@ -4,6 +4,7 @@ import {dateKey} from '../../../../study-prep/model.js';
 import {calendarSegments} from './planner-calendar';
 import {addDays,dayLabel,readDate,timeLabel,type PlannerData} from './planner-model';
 import {type SavedStudyBlock,type SavedStudyItem} from './saved-study-plans';
+import {type PlanningMode} from './study-plan-generation';
 import {type SavePlanner} from './PlannerWorkspace';
 
 function StudyBlock({block,data,date,scheduled,save}:{block:SavedStudyBlock;data:PlannerData;date:string;scheduled:boolean;save:SavePlanner|undefined}){
@@ -34,6 +35,7 @@ function StudyBlock({block,data,date,scheduled,save}:{block:SavedStudyBlock;data
 }
 export function SavedStudyPlan({data,save}:{data:PlannerData;save:SavePlanner|undefined}){
  const [date,setDate]=useState(()=>dateKey());
+ const mode=data.planningMode??'topics';
  const saved=data.studyDays?.find(day=>day.date===date);
  const scheduled=calendarSegments(data,date).flatMap(segment=>{
   const slot=segment.event.slots.find(s=>s.index===segment.slotIndex);
@@ -41,6 +43,7 @@ export function SavedStudyPlan({data,save}:{data:PlannerData;save:SavePlanner|un
  });
  const blocks=[...(saved?.blocks??[]),...scheduled.filter(b=>!saved?.blocks.some(s=>s.eventId===b.eventId&&s.slotId===b.slotId))].sort((a,b)=>a.start-b.start);
  return <section className="sl-ui sl-tool sl-stack" aria-label="Dated study plan"><h3>Study plan</h3><div className="sl-row"><Button variant="outline" onClick={()=>setDate(addDays(date,-1))}>Previous day</Button><Button variant="outline" onClick={()=>setDate(dateKey())}>Today</Button><Button variant="outline" onClick={()=>setDate(addDays(date,1))}>Next day</Button></div><TextInput label="Study date" type="date" value={date} onChange={event=>{if(readDate(event.target.value))setDate(event.target.value);}}/><p>{dayLabel(date,'full')}</p>
+ {save&&data.planningMode!==null&&<div className="sl-card sl-stack"><SelectField label="Study planning mode" options={[{id:'topics',label:'Automatic — by topic'},{id:'subject',label:'Automatic — by subject'},{id:'custom',label:'My own timetable'},{id:'none',label:'Manual only'}]} value={mode} onChange={value=>{if(['topics','subject','custom','none'].includes(value))void save({kind:'set-planning-mode',mode:value as PlanningMode});}}/>{mode!=='none'&&date>=dateKey()&&scheduled.length>0&&<Button onClick={()=>void save({kind:'generate-study-plan',date})}>Fill remaining study blocks</Button>}<p className="sl-help">Generation fills available scheduled time without replacing saved items. Custom mode uses your existing saved weekly template.</p></div>}
  {data.studyDays===null||saved?.readable===false?<p role="status">Saved study data needs recovery before editing. Existing records have not been changed.</p>:<>{blocks.length?blocks.map(block=><StudyBlock key={JSON.stringify([date,block.eventId,block.slotId])} block={block} data={data} date={date} scheduled={scheduled.some(s=>s.eventId===block.eventId&&s.slotId===block.slotId&&s.start===block.start&&s.end===block.end)} save={save}/>):<p>No study blocks scheduled or saved for this date.</p>}</>}
- <p className="sl-help">Manually plan activities within your scheduled study blocks. Existing logs remain available even if the timetable changes. Automatic recommendations are available in the separate Recommended study view.</p></section>;
+ <p className="sl-help">Manually plan activities within your scheduled study blocks. Existing logs remain available even if the timetable changes. Additional free-window recommendations are available in the separate Recommended study view.</p></section>;
 }
