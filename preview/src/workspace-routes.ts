@@ -10,6 +10,7 @@ export const workspaceRoutes = {
   'formula-book': {label:'Formula book',kind:'formula',view:null,lcOnly:true},
   'classes': {label:'Classes',kind:'backup',view:'classes'},
   'insights': {label:'Insights',kind:'backup',view:'insights'},
+  'exam-prep': {label:'Exam preparation',kind:'exam-prep',view:null},
   'past-papers': {label:'Past papers',kind:'papers',view:null},
   'games': {label:'Games',kind:'games',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
