@@ -2,12 +2,14 @@ import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.t
 import { readLearnedTenses, tenseCatalogue } from './learned-tenses.ts';
 import { readDate } from '../planner/planner-model.ts';
 
+import { applyVerbConjugations,type ConjugationCommand } from './wordbank-conjugation.ts';
+
 type Identity={subjectId:string;id?:string};
 export type WordbankCommand=Identity&(
  {kind:'vocab';phrase:string;english:string}|
  {kind:'verb';infinitive:string;english:string}|
  {kind:'synonyms';word:string;synonyms:string[]}
-)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'}|{kind:'learned-tense';subjectId:string;tenseId:string;learned:boolean};
+)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'}|{kind:'learned-tense';subjectId:string;tenseId:string;learned:boolean}|ConjugationCommand;
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const fields={vocab:'wordbankVocab',verb:'wordbankVerbs',synonyms:'wordbankSynonyms'} as const;
 const valid=(value:unknown,max=500):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
@@ -16,6 +18,7 @@ export function parseSynonyms(value:string){
  return [...new Map(value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).map(s=>[normalized(s),s])).values()];
 }
 export function applyWordbankCommand(snapshot:LegacyStudySnapshot,command:WordbankCommand,today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())):Result{
+ if(command.kind==='conjugations')return applyVerbConjugations(snapshot,command);
  if(!readDate(today)||!Array.isArray(snapshot.subjects))return {error:'Choose an available language subject.'};
  const subjects=snapshot.subjects.filter(s=>isRecord(s)&&s.id===command.subjectId);
  const subject=subjects.length===1&&isRecord(subjects[0])?subjects[0]:null;
