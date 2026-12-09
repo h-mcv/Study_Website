@@ -24,7 +24,7 @@ export function decodeConjugations(value:unknown,needed:readonly string[]):Conju
  for(const raw of value.tenses){
   if(!isRecord(raw)||typeof raw.tenseId!=='string'||!needed.includes(raw.tenseId)||seen.has(raw.tenseId))return;
   const table=readConjugationTable(raw);
-  if(!table)return;
+  if(!table||raw.tenseId!=='imperative'&&table.forms.length<6)return;
   seen.add(raw.tenseId);result.push({tenseId:raw.tenseId,source:'ai',table});
  }
  return result;
@@ -67,7 +67,7 @@ export function applyVerbConjugations(snapshot:LegacyStudySnapshot,command:Conju
  for(const proposal of command.tables){
   if(!isRecord(proposal)||typeof proposal.tenseId!=='string'||seen.has(proposal.tenseId)||!learned.includes(proposal.tenseId)||!catalog.some(t=>t.id===proposal.tenseId)||Object.hasOwn(existing,proposal.tenseId)||(proposal.source!=='local'&&proposal.source!=='ai'))return {error:'A tense already exists or is no longer selected. Refresh before saving.'};
   const table=readConjugationTable(proposal.table);
-  if(!table)return {error:'A proposed conjugation table is incomplete.'};
+  if(!table||proposal.tenseId!=='imperative'&&table.forms.length<(subject.taxonomyId==='irish'?7:6))return {error:'A proposed conjugation table is incomplete.'};
   seen.add(proposal.tenseId);next[proposal.tenseId]=table;
  }
  return {snapshot:{...snapshot,wordbankVerbs:snapshot.wordbankVerbs.map(row=>row===verb?{...verb,conjugations:next}:row)}};
