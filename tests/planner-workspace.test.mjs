@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { applyPlannerCommand } from '../preview/src/features/planner/planner-commands.ts';
 import { createAccountPlannerRepository, createLocalPlannerRepository, createSnapshotPlannerRepository } from '../preview/src/features/planner/planner-repository.ts';
-import { calendarSegments } from '../preview/src/features/planner/planner-calendar.ts';
+import { calendarSegments, weeklyTimetable } from '../preview/src/features/planner/planner-calendar.ts';
 import { readPlannerData } from '../preview/src/features/planner/backup-planner.ts';
 import { addDays, readTime, weekday } from '../preview/src/features/planner/planner-model.ts';
 import { freeIntervals, taskCushions } from '../preview/src/features/planner/planner-availability.ts';
@@ -248,4 +248,35 @@ test('local planner backup copy preserves managed timetable and appearance setti
  assert.equal(result.data.timetableStyle,'clock');assert.equal(result.data.timetableAccent,'#123456');
  assert.equal(result.data.events[0].managedSchedule,true);assert.equal(raw.snapshot.settings.firstName,undefined);assert.equal(raw.snapshot.settings.theme,undefined);assert.equal(raw.snapshot.flashcardDecks,undefined);
  assert.ok(result.data.selfStudyPreview);
+});
+
+
+test('legacy differential: weekly templates, waking gaps and cumulative deadline cushions across mixed recurring schedules',async()=>{
+ const today='2027-01-04';
+ const page=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ const start=page.indexOf('function isHoliday(date)'),end=page.indexOf('function globalCushion()',start);
+ assert.ok(start>=0&&end>start,'legacy planner anchor not found');
+ const snapshots=Array.from({length:8},(_,i)=>({
+  settings:{termStart:'2027-01-01',termEnd:'2027-01-31'},
+  events:[
+   scheduleEvent('sleep','Sleep',i%2?'22:30':'23:15',i%2?'07:30':'06:45',{type:'sleep',skipDates:i%3===0?['2027-01-06']:[]}),
+   scheduleEvent('maths','Maths','09:00','10:00',{type:'class',subjectId:'m',slots:[{id:'m1',start:'09:00',end:'10:00',days:[0,1,3,4]}]}),
+   scheduleEvent('activity','Activity','18:15','19:45',{type:'activity',slots:[{id:'a1',start:'18:15',end:'19:45',days:[i%7]}]}),
+   scheduleEvent('study','Study','16:00','17:00',{studyKind:'supervised',inSchool:true,slots:[{id:'s1',start:'16:00',end:'17:00',days:[0,1,3]}]}),
+   scheduleEvent('one','One-off','14:00','14:30',{date:'2027-01-05',type:'activity'}),
+  ],
+  holidays:[{id:'h',name:'Away',kind:i%2?'dayoff':'holiday',start:'2027-01-07',end:'2027-01-07'}],
+  exams:[],
+  tasks:[{id:'late',title:'Late task',due:'2027-01-03',type:'homework',minutes:15},{id:'a',title:'Maths work',due:'2027-01-04',subjectId:'m',type:'homework',minutes:20+i*10},{id:'b',title:'Report',due:'2027-01-06',type:'project',minutes:70,online:true},{id:'done',title:'Done',due:'2027-01-06',minutes:10,done:true},{id:'c',title:'Other work',due:'2027-01-11',type:'homework',minutes:60}]
+ }));
+ for(const snapshot of snapshots){
+  const legacy=runInNewContext(page.slice(start,end)+'\n({freeIntervals,templateSegmentsForDate,cushions})',{state:snapshot,addDays,mins:readTime,mondayIndex:weekday,localDate:()=>today});
+  const data=readPlannerData(snapshot),template=weeklyTimetable(data);
+  for(let i=0;i<7;i++){
+   const date=addDays(today,i);
+   assert.deepEqual(freeIntervals(data,date),JSON.parse(JSON.stringify(legacy.freeIntervals(date))),date);
+   assert.deepEqual(template[i].map(s=>[s.eventId,s.start,s.end]),Array.from(legacy.templateSegmentsForDate(date),s=>[s.event.id,s.start,s.end]),date);
+  }
+  assert.deepEqual(Object.fromEntries(taskCushions(data,today)),JSON.parse(JSON.stringify(legacy.cushions())));
+ }
 });

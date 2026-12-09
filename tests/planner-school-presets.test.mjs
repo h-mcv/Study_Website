@@ -26,3 +26,13 @@ test('preset mutation refuses conflicts, duplicate identities and malformed hist
  assert.equal(readPlannerData(added).schoolPresets.find(p=>p.id==='evening-study').enabledDays,null);
  assert.ok(preset(added,'evening-study',[0,1]).error);
 });
+
+
+test('explicit Saturday supervised preset remains visible in calendar and not on a school day off',async()=>{
+ const {calendarSegments}=await import('../preview/src/features/planner/planner-calendar.ts');
+ const added=preset(base(),'saturday-study',[5]);assert.ok(added.snapshot,added.error);
+ const saturday='2026-12-12';
+ assert.equal(calendarSegments(readPlannerData(added.snapshot),saturday).length,1);
+ assert.equal(calendarSegments(readPlannerData({...added.snapshot,holidays:[{id:'h',name:'Closed',kind:'dayoff',start:saturday,end:saturday}]}),saturday).length,0);
+ assert.equal(calendarSegments(readPlannerData({...added.snapshot,holidays:[{id:'h',name:'Holiday',kind:'holiday',start:saturday,end:saturday}]}),saturday).length,0);
+});

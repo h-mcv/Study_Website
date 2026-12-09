@@ -26,6 +26,9 @@ function visibleOn(data: PlannerData, event: PlannerEvent, date: string) {
   if (event.examPeriodId || event.type === 'sleep' || event.type === 'meal') return true;
   const holiday = holidayOn(data, date);
   if (holiday?.kind === 'holiday') return false;
+  // The legacy school registry explicitly includes supervised Saturday study.
+  // Its general weekend filter inadvertently hid this opted-in preset.
+  if(holiday?.kind!=='dayoff'&&weekday(date)===5&&event.schoolPresetKey==='saturday-study'&&event.supervised)return true;
   return !((holiday?.kind === 'dayoff' || weekday(date) >= 5) && (event.type === 'class' || event.inSchool));
 }
 

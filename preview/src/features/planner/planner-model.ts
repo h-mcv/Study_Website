@@ -19,7 +19,7 @@ export type Slot = { id: string | null; index: number; start: number; end: numbe
 export type PlannerEvent = {
   id: string; title: string; type: string; kind: string; location: string; notes: string;
   subjectId: string; date: string | null; examPeriodId: string; inSchool: boolean; supervised: boolean;
-  skipDates: string[]; slots: Slot[]; color?:string; managedSchedule?:boolean; replacementOf?:{eventId:string;date:string};
+  skipDates: string[]; slots: Slot[]; color?:string; schoolPresetKey?:string; managedSchedule?:boolean; replacementOf?:{eventId:string;date:string};
 };
 export type PlannerTask = {
   id: string; title: string; subjectId: string; subject: string; due: string | null; minutes: number | null;
