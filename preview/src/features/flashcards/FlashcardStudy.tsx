@@ -1,7 +1,7 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { useMemo, useRef, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { readStudyDecks, shuffleStudyCards, type StudyCard, type StudyDeck } from './backup-decks.ts';
+import { readStudyDecks, shuffleStudyCards, mixedRecallCards, type StudyCard, type StudyDeck, type MixedRecallRef } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
 import { StudyCardAnswer } from './StudyCardAnswer.tsx';
 import { canStoreStudyCard } from './stored-study-question.ts';
@@ -10,6 +10,7 @@ import { readReviewSummary } from './review-summary';
 import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
+type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
 
 function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean }) {
   const [index, setIndex] = useState(0);
@@ -104,11 +105,13 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, readRecording, mobile=false }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, readRecording, mobile=false }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mixedSubject,setMixedSubject]=useState('');
+  const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
   const [dueOnly,setDueOnly]=useState(false);
   const [asOf,setAsOf]=useState(()=>Date.now());
@@ -120,9 +123,40 @@ export function FlashcardStudy({ snapshot, startSavedTest, readRecording, mobile
   const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
   const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
   const selected = backup.decks.find(deck => deck.id === selectedId);
+  const subjects=new Map<string,string>();
+  for(const deck of backup.decks)if(deck.subjectId&&deck.subject)subjects.set(deck.subjectId,deck.subject);
+  const scopeId=subjects.has(mixedSubject)?mixedSubject:undefined;
+  const scoped=scopeId?backup.decks.filter(deck=>deck.subjectId===scopeId):backup.decks;
+  const scopeLabel=scopeId?subjects.get(scopeId)!:'All subjects';
+  const testableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(card=>canTestCard(card,!!readRecording)).length,0);
+  const storableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(canStoreStudyCard).length,0);
+  if(mixedRound)return <>
+    <NativeButton type="button" onClick={()=>setMixedRound(null)}>Back to decks</NativeButton>
+    <h3>{mixedRound.label} · mixed practice</h3><p>Practice results stay in this tab.</p>
+    <FlashcardTest cards={mixedRound.cards} readRecording={readRecording}/>
+  </>;
+
   return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile}
     {...(startSavedTest ? { startSavedTest } : {})} /> : (
     <>
+      {backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
+        <h3>Study across decks</h3>
+        <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>setMixedSubject(event.currentTarget.value)}>
+          <option value="">All subjects</option>
+          {[...subjects].map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        </NativeSelect></label>
+        <p>Mix cards across decks and subjects, up to 80 in one round.</p>
+        <div className="study-actions">
+          <NativeButton type="button" disabled={!testableCount} onClick={()=>{
+            const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));
+            setMixedRound({label:scopeLabel,cards});
+          }}>Start mixed practice ({Math.min(80,testableCount)})</NativeButton>
+          {startMixedSavedTest&&<NativeButton type="button" disabled={!storableCount} onClick={()=>{
+            const refs=mixedRecallCards(scoped,canStoreStudyCard,80).map(({deck,card})=>({deckId:deck.id,cardId:card.id}));
+            startMixedSavedTest(refs,scopeId);
+          }}>Start mixed saved test ({Math.min(80,storableCount)})</NativeButton>}
+        </div>
+      </section>}
       {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
       {backup.decks.length > 0 && <label>Search decks
