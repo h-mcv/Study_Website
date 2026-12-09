@@ -216,3 +216,7 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## React editor draft autosave
 
 - Account-scoped browser drafts capture unfinished card/deck text, selected format, placement, graph additions, section names and pasted cards. Each editor has a unique ID; exact saved-record comparisons reject stale updates/removals from another tab. Close preserves the draft; successful confirmed save removes only the exact draft; explicit discard and JSON export available. Resume requires the original account revision, otherwise export for review. MP3 file bytes are not retained and a restored selection must be reattached. Legacy draft stores remain unchanged. Tests pending.
+
+## AI-assisted flashcard creation
+
+- Native reviewed question/answer generation from typed notes or one locally compressed study photo uses the existing authenticated AI JSON adapter. Only explicit Generate sends material; results are schema checked, editable, individually removable and exportable. Save appends a bounded batch through the original private-deck revision writer. No generated IDs, HTML, external links or structured payloads are interpreted. No live provider verification yet; legacy multi-photo and structured AI generation remain open. Suggestions are tab-local until saved/exported. Tests pending.

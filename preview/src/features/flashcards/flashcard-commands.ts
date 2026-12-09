@@ -3,6 +3,7 @@ import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
 import { buildStructuredCard, readCardFields, type CardFields } from './structured-card-editor.ts';
 
+import {validReviewedCards,type ReviewedCard} from './ai-card-generation.ts';
 import {parsePastedCards} from './paste-cards.ts';
 
 type Placement = { sectionId: string; subId: string };
@@ -15,6 +16,7 @@ export type FlashcardCommand =
   | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
   | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 }
   | {kind:'paste-cards';deckId:string;input:string}
+  | {kind:'import-reviewed';deckId:string;cards:ReviewedCard[]}
   | {kind:'delete-card';deckId:string;cardId:string}
   | {kind:'delete-deck';deckId:string}
   | {kind:'delete-section';deckId:string;sectionId:string;subId?:string}
@@ -68,10 +70,14 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
   }
   // No destructive writes to a published or incompletely recovered deck.
-  if(target&&(command.kind==='paste-cards'||command.kind==='delete-card'||command.kind==='delete-deck'||command.kind==='delete-section')){
+  if(target&&(command.kind==='paste-cards'||command.kind==='import-reviewed'||command.kind==='delete-card'||command.kind==='delete-deck'||command.kind==='delete-section')){
     const published=snapshot.settings.communityPublishedIds;
     if(target.raw.communitySig||published!==undefined&&(!Array.isArray(published)||published.includes(target.raw.id))||!Array.isArray(target.raw.cards)||target.cards.some(c=>c.status!=='identified'))return {error:'Recover or unpublish this deck before managing its cards.'};
     const cards:unknown[]=target.raw.cards;
+    if(command.kind==='import-reviewed'){
+      if(!validReviewedCards(command.cards))return {error:'Review all suggested cards before saving.'};
+      return updateDeck({cards:[...cards,...command.cards.map(card=>({id:crypto.randomUUID(),front:card.front.trim(),back:card.back.trim()}))]});
+    }
     if(command.kind==='paste-cards'){
       const parsed=parsePastedCards(command.input);
       if(parsed.tooLarge||parsed.invalid.length||!parsed.cards.length)return {error:'Review all lines before importing (up to 200 complete cards).'};

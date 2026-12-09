@@ -7,6 +7,8 @@ import { buildStructuredCard, cardFormats, readCardFields, type CardFields, type
 import { CardBoardEditor } from './CardBoardEditor.tsx';
 import { readDeckSections } from './backup-decks.ts';
 import { type BoardAddition } from './legacy-board.ts';
+import {AiCardImport} from './AiCardImport';
+import {type createStudyAiJson} from '../../data/study-ai-json';
 import {createEditorDraftStore,type EditorDraft,type DraftEditor} from './editor-drafts';
 import { parsePastedCards } from './paste-cards';
 import { inspectMp3, type Recording, type UploadRecording } from './music-file.ts';
@@ -152,9 +154,9 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   );
 }
 
-export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, owner }: {
+export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, owner, aiRequest }: {
   snapshot: LegacyStudySnapshot; revision: string; save: SaveAccountChange; offline?: boolean;
-  uploadRecording?: UploadRecording | undefined; owner?:string;
+  uploadRecording?: UploadRecording | undefined; owner?:string;aiRequest?:ReturnType<typeof createStudyAiJson>;
 }) {
   const decks = editableFlashcardDecks(snapshot);
   const folders=readFlashcardFolders(snapshot);
@@ -162,6 +164,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const [paste,setPaste]=useState(''),[pasting,setPasting]=useState(false);
   const parsedPaste=parsePastedCards(paste);
   const [deckId, setDeckId] = useState('');
+  const [aiEditor,setAiEditor]=useState<{deckId:string;revision:string}|null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   const store=useMemo(()=>{try{return owner?createEditorDraftStore(window.localStorage,owner):null;}catch{return null;}},[owner]);
   const [drafts,setDrafts]=useState(()=>store?.list().drafts??[]);
@@ -215,7 +218,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     <details className="planner-form" open={offline || undefined}>
       <summary>{offline ? 'Edit flashcards offline' : 'Edit private flashcards'}</summary>
       {draftMessage&&<p role="status">{draftMessage}</p>}
-      {!editor && <>
+      {aiEditor&&aiRequest&&<AiCardImport request={aiRequest} close={()=>setAiEditor(null)} save={cards=>submit(aiEditor.revision,{kind:'import-reviewed',deckId:aiEditor.deckId,cards})}/>}
+      {!editor&&!aiEditor && <>
         {store&&<details><summary>Saved editor drafts ({drafts.length})</summary><NativeButton type="button" onClick={refreshDrafts}>Refresh saved drafts</NativeButton>{drafts.map(entry=><div key={entry.draft.id} className="planner-form"><strong>{entry.draft.fields.topic||entry.draft.fields.front||entry.draft.fields.name||'Unfinished '+entry.draft.editor.kind}</strong><span>{new Date(entry.draft.savedAt).toLocaleString()}</span><div className="study-actions"><NativeButton type="button" disabled={entry.draft.editor.revision!==revision} onClick={()=>resume(entry)}>Resume saved draft</NativeButton><NativeButton type="button" onClick={()=>downloadDraft(entry.raw)}>Download draft</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this browser draft?')){if(!store.remove(entry.draft.id,entry.raw))setDraftMessage('The draft changed. Refresh and review it again.');refreshDrafts();}}}>Discard draft</NativeButton></div>{entry.draft.editor.revision!==revision&&<p>Account revision changed; download to review.</p>}</div>)}</details>}
         {!offline&&folders&&<details><summary>Manage flashcard folders</summary>
           <form className="planner-form" onSubmit={async event=>{event.preventDefault();if(await submit(revision,{kind:'create-folder',subjectId:folderSubject,name:folderName}))setFolderName('');}}>
@@ -239,7 +243,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <NativeButton type="button" onClick={() => openEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
-            {!offline&&<><NativeButton type="button" onClick={()=>{setPaste('');openEditor({kind:'paste',revision});}}>Paste multiple cards</NativeButton>
+            {!offline&&<><NativeButton type="button" onClick={()=>{setPaste('');openEditor({kind:'paste',revision});}}>Paste multiple cards</NativeButton>{aiRequest&&<NativeButton type="button" onClick={()=>setAiEditor({deckId,revision})}>Generate from notes or photo</NativeButton>}
             <NativeButton type="button" onClick={async()=>{if(window.confirm('Delete this private deck and its cards? Export a backup first if you need it.')){if(await submit(revision,{kind:'delete-deck',deckId}))setDeckId('');}}}>Delete private deck</NativeButton></>}
           </div>
           {sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>

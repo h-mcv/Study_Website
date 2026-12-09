@@ -287,7 +287,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
             {cloud&&<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>}
-            {!mobile&&<AccountFlashcardEditor key={activeOwner} owner={activeOwner} snapshot={displayedDecks} revision={deckRevision}
+            {!mobile&&<AccountFlashcardEditor key={activeOwner} owner={activeOwner} {...(cloud?{aiRequest:mathsRequest}:{})} snapshot={displayedDecks} revision={deckRevision}
               save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} uploadRecording={cloud ? async (file, duration) => {
                 if (session.getSnapshot() !== account) return null;
                 const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
