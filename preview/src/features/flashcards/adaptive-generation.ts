@@ -1,5 +1,5 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { readStudyDecks,mixedRecallCards,type StudyCard } from './backup-decks.ts';
+import { readStudyDecks,mixedRecallCards,shuffleStudyCards,type StudyCard } from './backup-decks.ts';
 import { bankMode,type BankMode } from './adaptive-bank.ts';
 import { type StoredQuestion,studyQuestion } from './stored-study-question.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
@@ -44,7 +44,7 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
    if(text(q.objective,250)){
     alreadyAsked.push(q.objective);
     if(q.struggling===true||typeof q.lastScore==='number'&&q.lastScore<0.85){
-     weakObjectives.push({objective:q.objective,missing:Array.isArray(q.lastMissing)?q.lastMissing.filter(item=>text(item,200)).slice(0,6):[]});
+     weakObjectives.push({objective:q.objective,missing:Array.isArray(q.lastMissing)?q.lastMissing.filter(item=>text(item,160)).slice(0,4):[]});
     }
    }
   }
@@ -55,11 +55,11 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
   const source=sourceFor(deck,card,'s'+(sources.length+1));
   if(!source)continue;
   const length=JSON.stringify(source).length;
-  if(size+length>12500)continue;
+  if(size+length>11000)continue;
   sources.push(source);size+=length;
   if(sources.length>=16)break;
  }
- return sources.length?{deckIds:[...deckIds],mode,sources,alreadyAsked:alreadyAsked.slice(-20),weakObjectives:weakObjectives.slice(-5)}:null;
+ return sources.length?{deckIds:[...deckIds],mode,sources,alreadyAsked:alreadyAsked.slice(-12),weakObjectives:weakObjectives.slice(-4)}:null;
 }
 export function decodeAdaptiveQuestions(value:unknown,plan:GenerationPlan):GeneratedQuestion[]|undefined{
  if(!isRecord(value)||!Array.isArray(value.questions)||!value.questions.length||value.questions.length>12)return;
@@ -129,7 +129,7 @@ export function applyGeneratedQuestions(snapshot:LegacyStudySnapshot,plan:Genera
   ids.add(id);
   const {sourceKeys:unused,...rest}=q;
   void unused;
-  const record={...rest,id,sourceRefs:refs,createdAt:now,dueAt:null,intervalDays:0,ease:2.5,attempts:0,reps:0,lapses:0,successfulSessionStreak:0,correctSessionCount:0,failedThisSession:false,correctThisSession:false,mastered:false,struggling:false,lastReviewed:null,lastMissing:[],weaknessTags:[],difficulty:q.dimension==='understanding'?'analysis':q.dimension,generatedByReact:true};
+  const record={...rest,choices:shuffleStudyCards(rest.choices),id,sourceRefs:refs,createdAt:now,dueAt:null,intervalDays:0,ease:2.5,attempts:0,reps:0,lapses:0,successfulSessionStreak:0,correctSessionCount:0,failedThisSession:false,correctThisSession:false,mastered:false,struggling:false,lastReviewed:null,lastMissing:[],weaknessTags:[],difficulty:q.dimension==='understanding'?'analysis':q.dimension,generatedByReact:true};
   if(!studyQuestion(record))return {error:'The generated question could not be played.'};
   const rows=additions.get(owner)??[];rows.push(record);additions.set(owner,rows);added++;
  }
