@@ -32,7 +32,7 @@ function graphElements(card:StudyCard):GraphElement[]|null{
   ids.add(shape.id);
   const geometry:Record<string,unknown>={};
   for(const key of ['x','y','w','h','x1','y1','x2','y2','cx','cy'])if(typeof shape[key]==='number')geometry[key]=shape[key];
-  if(shape.t==='pen'&&Array.isArray(shape.pts))geometry.points=Array.from({length:Math.min(10,shape.pts.length)},(_,i)=>shape.pts[Math.round(i*(shape.pts.length-1)/Math.max(1,Math.min(10,shape.pts.length)-1))]);
+  if(shape.t==='pen'&&Array.isArray(shape.pts)){const points=shape.pts;geometry.points=Array.from({length:Math.min(10,points.length)},(_,i)=>points[Math.round(i*(points.length-1)/Math.max(1,Math.min(10,points.length)-1))]);}
   rows.push({id:shape.id,type:shape.t,geometry,...(typeof shape.text==='string'&&shape.text.trim()?{text:shape.text.slice(0,500)}:{})});
  }
  return rows;
@@ -110,7 +110,8 @@ export function decodeAdaptiveQuestions(value:unknown,plan:GenerationPlan):Gener
    }
   }
   if(type.startsWith('diagram_')){
-   const source=raw.sourceKeys.length===1?plan.sources.find(s=>s.key===raw.sourceKeys[0]):undefined;
+   const sourceKeys=raw.sourceKeys;
+   const source=sourceKeys.length===1?plan.sources.find(s=>s.key===sourceKeys[0]):undefined;
    const elements=source?.graphElements;
    if(!elements?.length)return;
    const data=isRecord(raw.taskData)?raw.taskData:{};
