@@ -207,7 +207,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
-          ...(score.score < passingReviewScore ? [entry.current.id] : [])])]
+          ...(score.score < passingReviewScore && entry.raw.nativeAiFeed!==true ? [entry.current.id] : [])])]
       };
       nextHistory = outcome.history;
       nextDecks = decks.map((deck: unknown) => {
