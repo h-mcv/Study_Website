@@ -1,3 +1,4 @@
+import {useReportWin} from './GameProgress';
 import {useState} from 'react';
 import {Button} from '../../ui/controls';
 import {blackjackValue,startTwentyOne,hitTwentyOne,standTwentyOne,startSolitaire,drawSolitaire,moveSolitaire,solitaireSelection,solitaireComplete,solitaireSuits,type SolitaireSource,type SolitaireTarget} from './card-games-model';
@@ -7,17 +8,19 @@ const cardName=(c:Card)=>c.rank+' '+c.suit;
 const cardColor=(c:Card)=>c.suit==='♥'||c.suit==='♦'?'#af283d':'#15212f';
 function PlayingCard({card}:{card:Card}){return <div aria-label={cardName(card)} style={{width:56,height:78,border:'1px solid #aeb8c3',borderRadius:8,background:'#fff',color:cardColor(card),display:'grid',placeItems:'center',fontWeight:700,fontSize:20}}>{cardName(card)}</div>;}
 export function Blackjack(){
- const [game,setGame]=useState(startTwentyOne);
+ const [game,setGame]=useState(startTwentyOne),[hand,setHand]=useState(0);
+ useReportWin(game.status==='won',hand);
  return <div className="sl-stack"><p className="sl-help">A no-stakes card game. No betting, currency or rewards.</p>
   <h3>Dealer {game.status!=='playing'?'· '+blackjackValue(game.dealer):''}</h3>
   <div className="sl-row" role="group" aria-label="Dealer cards">{game.dealer.map((c,i)=>game.status==='playing'&&i===1?<div key={i} style={{width:56,height:78,borderRadius:8,background:'#315ba7',color:'#fff',display:'grid',placeItems:'center'}} aria-label="Hidden card">◆</div>:<PlayingCard key={i} card={c}/>)}</div>
   <h3>Your hand · {blackjackValue(game.player)}</h3><div className="sl-row" role="group" aria-label="Your cards">{game.player.map((c,i)=><PlayingCard key={i} card={c}/>)}</div>
   <p role="status">{game.status==='won'?'You win.':game.status==='lost'?'Dealer wins.':game.status==='push'?'Equal totals — draw.':'Draw a card or stand. Try to reach 21 without going over.'}</p>
-  <div className="sl-row"><Button disabled={game.status!=='playing'} onClick={()=>setGame(hitTwentyOne(game))}>Hit</Button><Button disabled={game.status!=='playing'} onClick={()=>setGame(standTwentyOne(game))}>Stand</Button><Button variant="outline" onClick={()=>setGame(startTwentyOne())}>New hand</Button></div>
+  <div className="sl-row"><Button disabled={game.status!=='playing'} onClick={()=>setGame(hitTwentyOne(game))}>Hit</Button><Button disabled={game.status!=='playing'} onClick={()=>setGame(standTwentyOne(game))}>Stand</Button><Button variant="outline" onClick={()=>{setHand(n=>n+1);setGame(startTwentyOne());}}>New hand</Button></div>
  </div>;
 }
 export function Solitaire(){
  const [game,setGame]=useState(startSolitaire),[selected,setSelected]=useState<SolitaireSource|null>(null),[message,setMessage]=useState('');
+ useReportWin(solitaireComplete(game));
  const count=solitaireSuits.reduce((n,s)=>n+game.foundations[s].length,0);
  function move(target:SolitaireTarget){
   if(!selected)return;

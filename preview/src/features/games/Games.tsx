@@ -1,3 +1,5 @@
+import {GameProgress,useGameProgress,useReportScore,useReportWin,type GameSave} from './GameProgress';
+import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {JellyBusters} from './JellyBusters';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Segmented } from '../../ui/controls';
@@ -13,6 +15,7 @@ function TicTacToe(){
  const [board,setBoard]=useState<TicCell[]>(()=>Array<TicCell>(9).fill(null));
  const [computer,setComputer]=useState(false),[wins,setWins]=useState(0);
  const winner=ticWinner(board);
+ useReportWin(winner==='X');
  useEffect(()=>{
   if(!computer||winner)return;
   const timer=window.setTimeout(()=>{setBoard(ticComputer(board));setComputer(false);},350);
@@ -32,6 +35,7 @@ function TicTacToe(){
 }
 function HigherLower(){
  const [state,setState]=useState(()=>startHigherLower()),[best,setBest]=useState(0);
+ useReportScore(best);
  function guess(direction:'higher'|'lower'){const next=guessCard(state,direction);setState(next);setBest(v=>Math.max(v,next.streak));}
  return <div className="sl-stack"><p>Streak: {state.streak} · Best this visit: {best} · {state.deck.length} cards remaining</p>
   <div className="react-playing-card" data-red={state.current.suit==='♥'||state.current.suit==='♦'} aria-label={state.current.rank+' '+state.current.suit}><strong>{state.current.rank}</strong><span>{state.current.suit}</span></div>
@@ -45,6 +49,7 @@ function TileGame(){
  const [state,setState]=useState(()=>start2048()),[best,setBest]=useState(0);
  const touch=useRef<{x:number;y:number}|null>(null);
  const over=!canMove2048(state.tiles);
+ useReportScore(best);
  function move(direction:Direction){if(over)return;const next=move2048(state,direction);setState(next);setBest(v=>Math.max(v,next.score));}
  return <div className="sl-stack"><p>Score: {state.score} · Best this visit: {best}</p>
   <div className="react-game-grid react-tile-grid" style={{gridTemplateColumns:'repeat(4,minmax(0,1fr))'}} role="group" aria-label="2048 board" tabIndex={0} onKeyDown={e=>{const direction=arrows[e.key];if(direction){e.preventDefault();move(direction);}}}
@@ -59,6 +64,7 @@ function TileGame(){
 }
 function Minesweeper(){
  const [state,setState]=useState(startMines),[mode,setMode]=useState('reveal');
+ useReportWin(state.status==='won');
  return <div className="sl-stack"><p role="status">{state.status==='won'?'You cleared the board!':state.status==='lost'?'Mine hit — game over.':'Mines left: '+(10-state.flagged.length)}</p>
   <Segmented label="Cell action" options={[{id:'reveal',label:'Reveal'},{id:'flag',label:'Flag'}]} value={mode} onChange={setMode}/>
   <div className="react-game-grid react-mine-grid" style={{gridTemplateColumns:'repeat(9,minmax(0,1fr))'}} role="group" aria-label="Minesweeper board">{Array.from({length:81},(_,i)=>{
@@ -72,6 +78,7 @@ const colors=['Green','Red','Yellow','Blue'] as const;
 const colorValues=['#237d53','#ad343c','#987119','#315ba7'] as const;
 function Simon(){
  const [sequence,setSequence]=useState<number[]>([]),[step,setStep]=useState(0),[lit,setLit]=useState(-1),[phase,setPhase]=useState<'idle'|'watch'|'play'|'next'|'lost'>('idle'),[best,setBest]=useState(0);
+ useReportScore(best);
  const run=useRef(0);
  useEffect(()=>{
   if(phase!=='watch'&&phase!=='next')return;
@@ -99,14 +106,16 @@ const snakeSpeeds={slow:160,normal:110,fast:75,extreme:50} as const;
 const snakeSizes={small:12,medium:18,large:26} as const;
 const snakeKeys:Record<string,Direction>={...arrows,w:'up',a:'left',s:'down',d:'right'};
 function Snake(){
- const [speed,setSpeed]=useState<keyof typeof snakeSpeeds>('normal');
- const [size,setSize]=useState<keyof typeof snakeSizes>('medium');
- const [walls,setWalls]=useState('solid');
- const [state,setState]=useState(()=>startSnake());
+ const progress=useGameProgress();
+ const [speed,setSpeed]=useState<keyof typeof snakeSpeeds>(()=>typeof progress?.preferences.speed==='string'&&Object.hasOwn(snakeSpeeds,progress.preferences.speed)?progress.preferences.speed as keyof typeof snakeSpeeds:'normal');
+ const [size,setSize]=useState<keyof typeof snakeSizes>(()=>typeof progress?.preferences.boardSize==='string'&&Object.hasOwn(snakeSizes,progress.preferences.boardSize)?progress.preferences.boardSize as keyof typeof snakeSizes:'medium');
+ const [walls,setWalls]=useState(()=>progress?.preferences.walls==='wrap'?'wrap':'solid');
+ const [state,setState]=useState(()=>startSnake(snakeSizes[size]));
  const [started,setStarted]=useState(false),[best,setBest]=useState(0);
  const pending=useRef<Direction>('right'),boardRef=useRef<HTMLDivElement>(null);
  const touch=useRef<{x:number;y:number}|null>(null);
  const running=started&&state.status==='playing';
+ useReportScore(Math.max(best,state.score));
  useEffect(()=>{
   if(!running)return;
   const timer=window.setInterval(()=>{
@@ -131,12 +140,12 @@ function Snake(){
   </div>
   <p role="status">{!started?'Choose your settings and start.':state.status==='lost'?'Game over.':state.status==='won'?'You filled the board!':'Collect apples without hitting the snake or solid walls.'}</p>
   {running?<div className="sl-row">{(['left','up','down','right'] as const).map(direction=><Button variant="outline" key={direction} onClick={()=>turn(direction)}>{direction[0]!.toUpperCase()+direction.slice(1)}</Button>)}</div>:<>
-   <Segmented label="Speed" value={speed} options={[{id:'slow',label:'Slow'},{id:'normal',label:'Normal'},{id:'fast',label:'Fast'},{id:'extreme',label:'Extreme'}]} onChange={v=>{if(Object.hasOwn(snakeSpeeds,v))setSpeed(v as keyof typeof snakeSpeeds);}}/>
-   <Segmented label="Board size" value={size} options={[{id:'small',label:'Small'},{id:'medium',label:'Medium'},{id:'large',label:'Large'}]} onChange={v=>{if(Object.hasOwn(snakeSizes,v)){setBest(b=>Math.max(b,state.score));const next=v as keyof typeof snakeSizes;setSize(next);setState(startSnake(snakeSizes[next]));setStarted(false);}}}/>
-   <Segmented label="Walls" value={walls} options={[{id:'solid',label:'Solid'},{id:'wrap',label:'Wrap around'}]} onChange={setWalls}/>
+   <Segmented label="Speed" value={speed} options={[{id:'slow',label:'Slow'},{id:'normal',label:'Normal'},{id:'fast',label:'Fast'},{id:'extreme',label:'Extreme'}]} onChange={v=>{if(Object.hasOwn(snakeSpeeds,v)){setSpeed(v as keyof typeof snakeSpeeds);progress?.setPreference('speed',v);}}}/>
+   <Segmented label="Board size" value={size} options={[{id:'small',label:'Small'},{id:'medium',label:'Medium'},{id:'large',label:'Large'}]} onChange={v=>{if(Object.hasOwn(snakeSizes,v)){setBest(b=>Math.max(b,state.score));const next=v as keyof typeof snakeSizes;setSize(next);progress?.setPreference('boardSize',next);setState(startSnake(snakeSizes[next]));setStarted(false);}}}/>
+   <Segmented label="Walls" value={walls} options={[{id:'solid',label:'Solid'},{id:'wrap',label:'Wrap around'}]} onChange={v=>{setWalls(v);progress?.setPreference('walls',v);}}/>
    <Button onClick={start}>{started?'Play again':'Start Snake'}</Button>
   </>}
-  <p className="sl-help">Focus the board and use arrows or WASD, swipe, or use the on-screen arrows. Settings and best score are for this visit.</p>
+  <p className="sl-help">Focus the board and use arrows or WASD, swipe, or use the on-screen arrows. Save game progress to keep settings and records when account editing is available.</p>
  </div>;
 }
 function WhackAMole(){
@@ -144,6 +153,7 @@ function WhackAMole(){
  const [remaining,setRemaining]=useState(30),[best,setBest]=useState(0);
  const delay=useRef(400),deadline=useRef(0);
  const running=state.phase==='visible'||state.phase==='waiting';
+ useReportScore(state.phase==='finished'?Math.max(best,state.score):best);
  useEffect(()=>{
   if(!running)return;
   const update=()=>setRemaining(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)));
@@ -182,6 +192,7 @@ function BlockBlast(){
  const [state,setState]=useState(()=>startBlocks());
  const [selected,setSelected]=useState<number|null>(null),[best,setBest]=useState(0);
  const [message,setMessage]=useState('');
+ useReportScore(state.over?Math.max(best,state.score):best);
  function place(i:number){
   if(selected===null){setMessage('Select a piece first.');return;}
   if(state.over)return;
@@ -215,12 +226,12 @@ const catalogue=[
 const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
 type GameId=keyof typeof migrated;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
-export function Games(){
+export function Games({snapshot,save}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined}={}){
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
  return <section className="study-panel sl-stack" aria-label="Games workspace">
-  <p>Take a short study break. These games are for recreation, not learning evidence. Preview scores stay in this visit and are not published to leaderboards.</p>
-  {Game?<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2><Game/></>:<>
+  <p>Take a short study break. These games are for recreation, not learning evidence. {save?'You can save personal game records to your account.':'Preview scores stay in this visit.'} Leaderboard publication is not connected.</p>
+  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={selected} gameId={selected} snapshot={snapshot} save={save} back={()=>setSelected(null)}><Game/></GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
    <p><a href={site.origin+'/openkrillion/'}>Original OpenKrillion daily game and settings ↗</a></p>
   </>}

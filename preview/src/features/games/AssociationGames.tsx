@@ -1,3 +1,4 @@
+import {useGameProgress} from './GameProgress';
 import {useState} from 'react';
 import {Button,SelectField} from '../../ui/controls';
 import {site} from '../../site';
@@ -5,7 +6,9 @@ import {WORDASSOC_CLASSIC_LEVELS,WORDASSOC_SUBJECTS,type AssociationLevel} from 
 import {associationComplete,startAssociation,sortAssociation,undoAssociation,startUltimate,ultimateLegalBoards,ultimateMove,ultimateResults,ultimateWinner,type AssociationGame} from './association-model';
 
 export function WordSolitaire(){
+ const progress=useGameProgress();
  const [category,setCategory]=useState('classic'),[game,setGame]=useState<AssociationGame|null>(null),[selected,setSelected]=useState<number|null>(null),[completed,setCompleted]=useState<string[]>([]),[message,setMessage]=useState('');
+ const allCompleted=[...new Set([...completed,...(progress?.levels??[])])];
  const levels=category==='classic'?WORDASSOC_CLASSIC_LEVELS:WORDASSOC_SUBJECTS.find(s=>s.id===category)?.levels??[];
  function start(level:AssociationLevel){setGame(startAssociation(level));setSelected(null);setMessage('');}
  function sort(i:number){
@@ -13,9 +16,9 @@ export function WordSolitaire(){
   const next=sortAssociation(game,selected,i);
   if(next===game){setMessage('That word belongs in another category.');setSelected(null);return;}
   setGame(next);setSelected(null);setMessage('');
-  if(associationComplete(next))setCompleted(v=>v.includes(next.level.id)?v:[...v,next.level.id]);
+  if(associationComplete(next)){setCompleted(v=>v.includes(next.level.id)?v:[...v,next.level.id]);progress?.recordLevel(next.level.id);}
  }
- return <div className="sl-stack">{!game?<><SelectField label="Puzzle collection" value={category} options={[{id:'classic',label:'Classic'},...WORDASSOC_SUBJECTS.map(s=>({id:s.id,label:s.title}))]} onChange={setCategory}/><div className="app-tool-grid">{levels.map(l=><Button variant="outline" key={l.id} onClick={()=>start(l)}>{completed.includes(l.id)?'✓ ':''}{l.title}</Button>)}</div><p>{completed.length} levels completed this visit.</p></>:<>
+ return <div className="sl-stack">{!game?<><SelectField label="Puzzle collection" value={category} options={[{id:'classic',label:'Classic'},...WORDASSOC_SUBJECTS.map(s=>({id:s.id,label:s.title}))]} onChange={setCategory}/><div className="app-tool-grid">{levels.map(l=><Button variant="outline" key={l.id} onClick={()=>start(l)}>{allCompleted.includes(l.id)?'✓ ':''}{l.title}</Button>)}</div><p>{allCompleted.length} levels completed.</p></>:<>
  <div className="sl-row"><Button variant="ghost" onClick={()=>setGame(null)}>← Levels</Button><strong>{game.level.title}</strong></div>
  <p role="status">{associationComplete(game)?'Level complete!':game.moves+' moves · '+game.stock.length+' stock cards. '+message}</p>
  <div role="group" aria-label="Word categories" className="app-tool-grid">{game.level.categories.map((cat,i)=><Button key={i} variant="outline" disabled={selected===null||associationComplete(game)} style={{whiteSpace:'normal'}} onClick={()=>sort(i)}>{cat.name} · {game.done[i]!.length}/{cat.words.length}</Button>)}</div>

@@ -1,3 +1,4 @@
+import {useReportWin} from './GameProgress';
 import { useMemo, useRef, useState } from 'react';
 import { Button, TextInput } from '../../ui/controls';
 import { NativeInput } from '../../ui/native-controls';
@@ -6,6 +7,7 @@ import { allWordAnswers,candidateWords,cellKey,connectionGroups,crossCells,gener
 const letterColors:Record<LetterResult,string>={correct:'#237d53',present:'#987119',absent:'#616975'};
 export function Wordle(){
  const [game,setGame]=useState(startWordGame),[guess,setGuess]=useState(''),[error,setError]=useState(''),[bot,setBot]=useState(false);
+ useReportWin(game.status==='won');
  const candidates=useMemo(()=>bot?candidateWords(game.guesses):[],[bot,game.guesses]);
  const suggestions=useMemo(()=>bot&&game.status==='playing'?wordSuggestions(candidates,allWordAnswers):[],[bot,candidates,game.status]);
  const keyboard=new Map<string,LetterResult>();
@@ -26,6 +28,7 @@ export function Wordle(){
 const groupColors=['#c39b30','#509357','#467eaf','#8963a6'];
 export function Connections(){
  const [game,setGame]=useState(startConnections),[selected,setSelected]=useState<string[]>([]),[message,setMessage]=useState('');
+ useReportWin(game.status==='won');
  const groups=connectionGroups(game);
  function submit(){const next=submitConnections(game,selected);setGame(next);setSelected([]);setMessage(next.solved.length>game.solved.length?'Correct group!':next.mistakes>game.mistakes?'Not a group. Try again.':'Select four words.');}
  return <div className="sl-stack"><p role="status">{game.status==='won'?'All four groups solved!':game.status==='lost'?'No mistakes remaining. Solutions below.':(4-game.mistakes)+' mistakes remaining · '+game.solved.length+' of 4 groups solved. '+message}</p>
@@ -37,6 +40,7 @@ export function Connections(){
 export function Crossword(){
  const [puzzle,setPuzzle]=useState(generateCrossword),[values,setValues]=useState<Record<string,string>>({}),[active,setActive]=useState<CrossWord|null>(null),[checked,setChecked]=useState(false),[revealed,setRevealed]=useState(false);
  const refs=useRef(new Map<string,HTMLInputElement>());
+ useReportWin(!!puzzle&&!revealed&&[...puzzle.solution].every(([key,value])=>values[key]===value),puzzle);
  function restart(){setPuzzle(generateCrossword());setValues({});setActive(null);setChecked(false);setRevealed(false);}
  if(!puzzle)return <div className="sl-stack"><p>Could not generate a connected puzzle. Try again.</p><Button onClick={restart}>Generate crossword</Button></div>;
  const filled=[...puzzle.solution.keys()].filter(k=>values[k]).length,correct=[...puzzle.solution].filter(([k,v])=>values[k]===v).length;
