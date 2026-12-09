@@ -2,7 +2,7 @@ import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../u
 import { useRef, useState, type FormEvent } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyMutation } from '../../data/account-study-writer.ts';
-import { applyFlashcardCommand, editableFlashcardDecks, type FlashcardCommand } from './flashcard-commands.ts';
+import { applyFlashcardCommand, editableFlashcardDecks, readFlashcardFolders, type FlashcardCommand } from './flashcard-commands.ts';
 import { buildStructuredCard, cardFormats, readCardFields, type CardFields, type CardFormat } from './structured-card-editor.ts';
 import { CardBoardEditor } from './CardBoardEditor.tsx';
 import { readDeckSections } from './backup-decks.ts';
@@ -139,6 +139,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   uploadRecording?: UploadRecording | undefined;
 }) {
   const decks = editableFlashcardDecks(snapshot);
+  const folders=readFlashcardFolders(snapshot);
+  const [folderName,setFolderName]=useState(''),[folderSubject,setFolderSubject]=useState('');
   const [paste,setPaste]=useState(''),[pasting,setPasting]=useState(false);
   const parsedPaste=parsePastedCards(paste);
   const [deckId, setDeckId] = useState('');
@@ -163,12 +165,24 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     <details className="planner-form" open={offline || undefined}>
       <summary>{offline ? 'Edit flashcards offline' : 'Edit private flashcards'}</summary>
       {!editor && <>
+        {!offline&&folders&&<details><summary>Manage flashcard folders</summary>
+          <form className="planner-form" onSubmit={async event=>{event.preventDefault();if(await submit(revision,{kind:'create-folder',subjectId:folderSubject,name:folderName}))setFolderName('');}}>
+            <label>Folder subject<NativeSelect value={folderSubject} onChange={event=>setFolderSubject(event.currentTarget.value)}><option value="">General</option>{subjects.map(s=>isRecord(s)&&typeof s.id==='string'&&typeof s.name==='string'?<option key={s.id} value={s.id}>{s.name}</option>:null)}</NativeSelect></label>
+            <label>Folder name<NativeInput value={folderName} maxLength={120} required onChange={event=>setFolderName(event.currentTarget.value)}/></label>
+            <NativeButton type="submit">Create folder</NativeButton>
+          </form>
+          {folders.map(folder=><div key={folder.id} className="study-actions"><strong>{folder.name} · {folder.deckIds.length} decks</strong>
+            <NativeButton type="button" onClick={()=>{const name=window.prompt('Rename folder',folder.name);if(name?.trim())void submit(revision,{kind:'rename-folder',folderId:folder.id,name});}}>Rename folder {folder.name}</NativeButton>
+            <NativeButton type="button" onClick={()=>{if(window.confirm('Delete this folder? Its decks will not be deleted.'))void submit(revision,{kind:'delete-folder',folderId:folder.id});}}>Delete folder {folder.name}</NativeButton>
+          </div>)}
+        </details>}
         <NativeButton type="button" onClick={() => setEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
         {decks.length > 0 && <label>Private deck<NativeSelect value={deckId} onChange={event => setDeckId(event.currentTarget.value)}>
           <option value="">Choose a deck</option>
           {decks.map(item => <option key={item.raw.id} value={item.raw.id}>{String(item.raw.topic ?? 'Untitled deck')}</option>)}
         </NativeSelect></label>}
         {deck && <>
+          {!offline&&folders&&<label>Deck folder<NativeSelect value={folders.find(f=>f.deckIds.includes(deckId))?.id??''} onChange={event=>void submit(revision,{kind:'assign-folder',deckId,folderId:event.currentTarget.value})}><option value="">No folder</option>{folders.filter(f=>f.subjectId===deck.raw.subjectId).map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</NativeSelect></label>}
           <div className="study-actions">
             <NativeButton type="button" onClick={() => setEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
             <NativeButton type="button" onClick={() => setEditor({ kind: 'card', revision })}>Add card</NativeButton>
@@ -181,9 +195,11 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <div className="study-actions">
               <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision, sectionId: section.id })}>Rename {section.name}</NativeButton>
               <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision, parentId: section.id })}>Add subsection to {section.name}</NativeButton>
+              {!offline&&<NativeButton type="button" onClick={()=>{if(window.confirm('Remove this section? Its cards will become unsorted, not deleted.'))void submit(revision,{kind:'delete-section',deckId,sectionId:section.id});}}>Remove section {section.name}</NativeButton>}
             </div>
             {section.subs.length > 0 && <ul>{section.subs.map(sub => <li key={sub.id}>
               <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision, parentId: section.id, sectionId: sub.id })}>Rename {sub.name}</NativeButton>
+              {!offline&&<NativeButton type="button" onClick={()=>{if(window.confirm('Remove this subsection? Its cards will stay in the parent section.'))void submit(revision,{kind:'delete-section',deckId,sectionId:section.id,subId:sub.id});}}>Remove subsection {sub.name}</NativeButton>}
             </li>)}</ul>}
           </li>)}</ul>}
           <ul className="planner-list">{cards.map(item => <li key={item.raw.id}>

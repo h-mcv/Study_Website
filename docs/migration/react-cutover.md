@@ -210,3 +210,5 @@ The React account client can now be compiled with an explicit `STUDY_REACT_PRODU
 ## Private flashcard management
 
 - Restored legacy paste separators with a reviewed, bounded, atomic bulk import into private decks. React now supports explicit private card/deck deletion using monotonic legacy deck tombstones and folder membership cleanup, while retaining historical review evidence. Published, ambiguous and damaged decks are refused. Offline destructive commands are not exposed; AI/photo generation and remaining media/draft parity are still outstanding. Tests pending.
+
+- Restored folder creation, rename, deck assignment and deletion using the original `flashcardFolders` shape. Folder removal never removes decks. Section and subsection removal retains all cards and removes only affected placement fields. Unknown or invalid folder structures fail closed. Model checks pending.
