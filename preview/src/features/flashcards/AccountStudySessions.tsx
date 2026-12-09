@@ -23,6 +23,7 @@ function SessionQuestion({ entry, save, close }: { entry: ReadySavedReview; save
   });
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
+  const feed=entry.raw.nativeBankFeed===true;
 
   async function pause(response: StudyAnswer) {
     if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
@@ -35,7 +36,7 @@ function SessionQuestion({ entry, save, close }: { entry: ReadySavedReview; save
     <section>
       <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
       <h3>{entry.label}</h3>
-      <p>Question {entry.index + 1} of {entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
+      <p>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review': 'Question '+(entry.index+1)+' of '+entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
       <h4>{entry.current.question}</h4>
       {!model ? <p>Use the original player for this question format.</p> : result ? (
         <div className="flashcard-face">
@@ -45,8 +46,9 @@ function SessionQuestion({ entry, save, close }: { entry: ReadySavedReview; save
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
           <NativeButton type="button" onClick={() => void save({ kind: 'advance', ...cursor })}>
-            {entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
+            {feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
           </NativeButton>
+          {feed&&<NativeButton type="button" onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void save({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
         </div>
       ) : model.kind === 'choice' ? (
         <div className="study-actions">{model.choices.map(choice => <NativeButton key={choice} type="button"
