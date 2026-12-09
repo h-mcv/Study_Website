@@ -42,7 +42,10 @@ async function pdfBytes(document:PaperDocument,signal:AbortSignal){
  return data;
 }
 export async function openRenderedPdf(document:PaperDocument,signal:AbortSignal):Promise<RenderedPdf>{
- const [pdf,data]=await Promise.all([library(),pdfBytes(document,signal)]);
+ return openPdfData(await pdfBytes(document,signal),signal);
+}
+export async function openPdfData(data:Uint8Array,signal:AbortSignal):Promise<RenderedPdf>{
+ const pdf=await library();
  if(signal.aborted)throw Error('PDF loading cancelled.');
  const task=pdf.getDocument({data,enableXfa:false,isEvalSupported:false,useWasm:false});
  const cancel=()=>{void task.destroy().catch(()=>{});};

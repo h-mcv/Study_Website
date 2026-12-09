@@ -20,3 +20,13 @@ test('coverage only uses current mapped card fingerprints and distinguishes miss
  progress=specProgress({...snapshot,flashcardDecks:[{...deck,cards:[{...card,back:'Changed'}]}]},'m',record);
  assert.equal(progress.complete,false);assert.equal(progress.groups[0].objectives[0].status,'unchecked');
 });
+
+import {gitBlobSha,decodeSpecChunk,mergeSpecOutcomes,splitSpecPages} from '../preview/src/features/insights/course-spec-import.ts';
+test('spec extraction verifies quotations against exact pages and preserves stable original IDs',async()=>{
+ assert.equal(await gitBlobSha(new TextEncoder().encode('hello\n')),'ce013625030ba8dba906f756967f9e9ca394464a');
+ const pages=[{page:12,text:'Students should Solve equations in a variety of contexts.'}];
+ const raw={outcomes:[{...parent,subObjectives:parent.subObjectives.map(({id,...s})=>s)},{...parent,officialText:'Invented outcome'}]};
+ const result=decodeSpecChunk(raw,pages,spec);assert.equal(result.outcomes.length,1);assert.equal(result.rejected,1);
+ assert.equal(mergeSpecOutcomes(spec,[...result.outcomes,...result.outcomes],30,1).outcomes.length,1);
+ assert.equal(splitSpecPages([{page:1,text:'a'.repeat(8000)},{page:2,text:'b'.repeat(8000)}]).length,2);
+});
