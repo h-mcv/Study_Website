@@ -1,4 +1,6 @@
 import {useMemo,useState} from 'react';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import {AdminWorkspace} from '../../../preview/src/features/account/AdminWorkspace';
 import {Announcements} from '../../../preview/src/features/account/Announcements';
 import {dismissAnnouncement,type AnnouncementReader} from '../../../preview/src/data/announcements';
 import type {StudySessionState} from '../../../preview/src/data/study-session';
@@ -50,5 +52,20 @@ function NoticeFixture(){
  const reader=useMemo<AnnouncementReader>(()=>async signal=>signal.aborted?{status:'cancelled'}:{status:'ready',announcements:owner==='notice-owner'?[{id:1,kind:'banner',message:'Only the first fixture owner sees this banner',createdAt:'2026-12-10T12:00Z'},{id:2,kind:'popup',message:'Read this fixture popup',createdAt:'2026-12-10T12:00Z'},{id:3,kind:'banner',message:'Previously dismissed fixture notice',createdAt:'2026-12-10T12:00Z'}]:[]},[owner]);
  return <section aria-label="Announcement fixture"><Button onClick={()=>setEnabled(v=>!v)}>Enable notice fixture</Button><Button onClick={()=>setOwner('second-notice-owner')}>Switch notice owner</Button><p>Notice saves: {writes}</p>{enabled&&<Announcements key={owner} session={session} reader={reader} settings={settings} canPopup onDismiss={async id=>{const next=dismissAnnouncement({settings},id);if('error' in next)return false;setSettings(next.snapshot.settings);setWrites(n=>n+1);return true;}}/>}</section>;
 }
-function Fixture(){const [owner,setOwner]=useState('first');return <><Button onClick={()=>setOwner(value=>value==='first'?'second':'first')}>Switch fixture owner</Button><Workspace key={owner} owner={owner}/><NoticeFixture/></>;}
+function AdminFixture(){
+ const [owner,setOwner]=useState('fixture-admin'),[open,setOpen]=useState(false),[calls,setCalls]=useState(0);
+ const account=useMemo<Extract<StudySessionState,{status:'account'}>>(()=>({status:'account',accountId:owner,local:{status:'absent'},cloud:{status:'absent'},guestReview:null}),[owner]);
+ const session=useMemo(()=>({getSnapshot:()=>account,subscribe:()=>()=>{}}),[account]);
+ const auth=useMemo(()=>({getSession:async()=>({data:{session:{user:{id:owner},access_token:'fixture-jwt'}},error:null}),getUser:async()=>({data:{user:{id:owner}},error:null})}) as unknown as Pick<SupabaseClient['auth'],'getSession'|'getUser'>,[owner]);
+ const config=useMemo(()=>({mode:'staging' as const,projectUrl:'https://admin-fixture.example.test',publicKey:'fixture-public',storageKey:'fixture'}),[]);
+ const transport=useMemo<typeof fetch>(()=>async(_url,init)=>{
+  setCalls(n=>n+1);const body=JSON.parse(String(init?.body));
+  if(owner!=='fixture-admin'||body.action==='unlock'&&body.password!=='fixture-password')return new Response('{}',{status:403});
+  if(body.action==='unlock'){const expiresAt=Date.now()+60_000;return new Response(JSON.stringify({token:owner+'.'+expiresAt+'.sig',expiresAt}));}
+  if(body.action==='list-users'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({users:[{id:'fixture-student',email:'synthetic-student@example.test'}]}));
+  return new Response('{}',{status:400});
+ },[owner]);
+ return <section aria-label="Admin fixture"><Button onClick={()=>setOpen(true)}>Open fixture admin</Button><Button onClick={()=>setOwner('ordinary-fixture-user')}>Switch admin fixture owner</Button><p>Admin requests: {calls}</p>{open&&<AdminWorkspace key={owner} auth={auth} session={session} account={account} config={config} transport={transport} onClose={()=>setOpen(false)}/>}</section>;
+}
+function Fixture(){const [owner,setOwner]=useState('first');return <><Button onClick={()=>setOwner(value=>value==='first'?'second':'first')}>Switch fixture owner</Button><Workspace key={owner} owner={owner}/><NoticeFixture/><AdminFixture/></>;}
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);
