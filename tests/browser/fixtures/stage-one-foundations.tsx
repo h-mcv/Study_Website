@@ -1,3 +1,6 @@
+import {AdaptivePracticeControls} from '../../../preview/src/features/flashcards/AdaptivePracticeControls';
+import {DeckDiagramEditor} from '../../../preview/src/features/flashcards/DeckDiagramEditor';
+import type {BankMode} from '../../../preview/src/features/flashcards/adaptive-bank';
 import {useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {SocialNotifications} from '../../../preview/src/features/account/SocialNotifications';
@@ -6,6 +9,10 @@ import type {SocialActivity,AccountActivity} from '../../../preview/src/data/acc
 import type {StudySessionState} from '../../../preview/src/data/study-session';
 import {NativeButton} from '../../../preview/src/ui/native-controls';
 function Fixture(){
+ const [mode,setMode]=useState<BankMode|null>(null);
+ const [diagramDraft,setDiagramDraft]=useState<Record<string,string>>({});
+ const [diagramMounted,setDiagramMounted]=useState(true);
+ const [diagramSaves,setDiagramSaves]=useState(0);
  const [owner,setOwner]=useState('first'),[room,setRoom]=useState<string|null>(null),[view,setView]=useState('dashboard');
  const [polls,setPolls]=useState(0),[opens,setOpens]=useState(0);
  const activity=useRef<SocialActivity>({messages:[{roomId:'a',id:'9007199254740992'},{roomId:'b',id:'9007199254740993'}],chatInvites:['invite'],gameInvites:[],turns:[]});
@@ -18,6 +25,6 @@ function Fixture(){
  <NativeButton type="button" onClick={()=>{setView('chat');setRoom('b');}}>Open room B</NativeButton>
  <NativeButton type="button" onClick={()=>{setOwner('second');setRoom(null);setView('dashboard');}}>Switch social owner</NativeButton>
  <SocialNotifications key={owner} owner={owner} session={session} service={service} activeRoom={room} view={view} blocked={false} showPermission={false} openChat={()=>setOpens(n=>n+1)} openGames={()=>setOpens(n=>n+1)}/>
- </section><div aria-label="Physics cohort"><CurriculumSummary cycle="lc" subjectId="lc-physics" examYear={2027} level="H"/></div><div aria-label="Maths cohort"><CurriculumSummary cycle="lc" subjectId="lc-mathematics" examYear={2029} level="H"/></div><div aria-label="Junior cycle"><CurriculumSummary cycle="jc" subjectId="jc-mathematics" examYear={2027}/></div></>;
+ </section><div aria-label="Physics cohort"><CurriculumSummary cycle="lc" subjectId="lc-physics" examYear={2027} level="H"/></div><div aria-label="Maths cohort"><CurriculumSummary cycle="lc" subjectId="lc-mathematics" examYear={2029} level="H"/></div><div aria-label="Junior cycle"><CurriculumSummary cycle="jc" subjectId="jc-mathematics" examYear={2027}/></div><section aria-label="Adaptive modes fixture"><AdaptivePracticeControls snapshot={{}} deckIds={['fixture-deck']} startBankReview={()=>{}} generateBank={async(ids,kind)=>{if(ids[0]==='fixture-deck')setMode(kind);return 'Generated fixture';}}/><p>Mode: {mode??'none'}</p></section><section aria-label="Diagram fixture"><NativeButton type="button" onClick={()=>setDiagramMounted(!diagramMounted)}>Toggle diagram editor</NativeButton><p>Diagram saves: {diagramSaves}</p>{diagramMounted&&<DeckDiagramEditor original={undefined} restored={diagramDraft} persist={(diagram,fields)=>setDiagramDraft({...fields,diagram:JSON.stringify(diagram)})} busy={false} save={async()=>{setDiagramSaves(n=>n+1);return false;}} cancel={()=>setDiagramMounted(false)}/>}</section></>;
 }
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);

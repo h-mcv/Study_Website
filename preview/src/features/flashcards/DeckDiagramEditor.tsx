@@ -3,13 +3,13 @@ import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {readDeckDiagram,readDiagramDraft,type DeckDiagram} from './deck-diagram.ts';
 import {legacyRasterUrl} from './legacy-raster.ts';
 import {DeckDiagramImage} from './DeckDiagramImage';
-export function DeckDiagramEditor({original,restored,persist,busy,save,cancel}:{original:unknown;restored?:string|undefined;persist:(diagram:DeckDiagram)=>void;busy:boolean;save:(diagram:DeckDiagram)=>Promise<boolean>;cancel:()=>void}){
- const [diagram,setDiagram]=useState(()=>restored?readDiagramDraft(restored):readDeckDiagram(original));
- const [x,setX]=useState('50'),[y,setY]=useState('50'),[label,setLabel]=useState(''),[selected,setSelected]=useState('');
+export function DeckDiagramEditor({original,restored,persist,busy,save,cancel}:{original:unknown;restored?:Record<string,string>|undefined;persist:(diagram:DeckDiagram,fields:Record<string,string>)=>void;busy:boolean;save:(diagram:DeckDiagram)=>Promise<boolean>;cancel:()=>void}){
+ const [diagram,setDiagram]=useState(()=>restored?.diagram?readDiagramDraft(restored.diagram):readDeckDiagram(original));
+ const [x,setX]=useState(restored?.diagramX??'50'),[y,setY]=useState(restored?.diagramY??'50'),[label,setLabel]=useState(restored?.diagramLabel??''),[selected,setSelected]=useState(()=>diagram?.points.some(point=>point.id===restored?.diagramSelected)?restored?.diagramSelected??'':'');
  const [message,setMessage]=useState(''),[loading,setLoading]=useState(false);
  const version=useRef(0);const persistRef=useRef(persist);persistRef.current=persist;
  useEffect(()=>()=>{version.current++;},[]);
- useEffect(()=>{if(diagram)persistRef.current(diagram);},[diagram]);
+ useEffect(()=>{if(diagram)persistRef.current(diagram,{diagramX:x,diagramY:y,diagramLabel:label,diagramSelected:selected});},[diagram,x,y,label,selected]);
  async function pickImage(file:File){
   if(!diagram||busy||loading)return;
   if(file.size>1_000_000){setMessage('Choose a raster image up to 1 MB.');return;}

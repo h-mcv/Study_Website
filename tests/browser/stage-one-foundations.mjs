@@ -39,6 +39,25 @@ export async function checkFoundationComponents(){
   const jc=page.locator('[aria-label="Junior cycle"]');
   await jc.getByText(/Official Junior Cycle subject specification/).waitFor();
   assert.match(await jc.getByRole('link',{name:'Check official curriculum and assessment guidance'}).getAttribute('href'),/junior-cycle/);
+  const modes=page.getByRole('region',{name:'Adaptive modes fixture'});
+  assert.equal(await modes.getByRole('option').count(),6);
+  await modes.getByLabel('Question mode').selectOption('diagrams');
+  await modes.getByRole('button',{name:'Generate and save AI questions'}).click();
+  await modes.getByText('Mode: diagrams',{exact:true}).waitFor();
+  const diagram=page.getByRole('region',{name:'Diagram fixture'});
+  const image=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='red';ctx.fillRect(0,0,32,32);return canvas.toDataURL().split(',')[1];});
+  await diagram.getByLabel('Diagram image').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+  await diagram.getByLabel('Point label').fill('Nucleus');
+  await diagram.getByLabel('Horizontal position (%)').fill('25');
+  await diagram.getByRole('button',{name:'Toggle diagram editor'}).click();
+  await diagram.getByRole('button',{name:'Toggle diagram editor'}).click();
+  assert.equal(await diagram.getByLabel('Point label').inputValue(),'Nucleus');
+  assert.equal(await diagram.getByLabel('Horizontal position (%)').inputValue(),'25');
+  await diagram.getByRole('button',{name:'Add labelled point'}).click();
+  await diagram.getByText('Nucleus (25%, 50%)',{exact:true}).waitFor();
+  await diagram.getByRole('button',{name:'Save deck diagram'}).click();
+  await diagram.getByText('Save not confirmed. Your diagram draft is retained.',{exact:true}).waitFor();
+  await diagram.getByText('Diagram saves: 1',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}

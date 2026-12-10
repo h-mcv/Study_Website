@@ -1,3 +1,4 @@
+import {curriculumTransitions,findCurriculumSubject,redevelopmentScheduleUrl,resolveCurriculum,resolveCurriculumAssessment} from '../../data/curriculum-cohorts.ts';
 export const topics = {
     maths: ['Differentiation', 'Integration', 'Trigonometry', 'Probability', 'Complex numbers', 'Sequences', 'Statistics'],
     physics: ['Mechanics', 'Electricity', 'Waves', 'Light', 'Heat', 'Modern physics'],
@@ -12,13 +13,9 @@ export const topicAliases = {
     integration: ['integrate', 'integral', 'area under'], elasticity: ['elasticity', 'inelastic', 'elastic demand'],
     'chemical equilibrium': ['equilibrium constant', 'le chatelier'], enzymes: ['enzyme', 'enzymes']
 };
-export const cohortSource = 'https://www.gov.ie/en/department-of-education/publications/senior-cycle-redevelopment-what-it-means-for-me/';
-export const firstRevisedExam = {
-    biology: 2027, physics: 2027, chemistry: 2027, business: 2027, arabic: 2027, latin: 2027, 'ancient-greek': 2027,
-    'construction-studies': 2028, engineering: 2028, geography: 2028, lcvp: 2028, 'physical-education': 2028,
-    'agricultural-science': 2029, 'computer-science': 2029, dcg: 2029, history: 2029,
-    'home-economics': 2029, maths: 2029, music: 2029, 'physics-chemistry': 2029
-};
+export const cohortSource=redevelopmentScheduleUrl;
+const referenceSubjectIds:Readonly<Record<string,string>>={'lc-mathematics':'maths','lc-construction-technology':'construction-studies'};
+export const firstRevisedExam:Readonly<Record<string,number>>=Object.freeze(Object.fromEntries(curriculumTransitions.map(t=>[referenceSubjectIds[t.subjectId]??t.subjectId.slice(3),t.firstRevisedExamYear])));
 export const courseworkSource = 'https://scoilpol.ie/Downloads/Examinations/2027/LeavingCertificateExaminationProvisionalSchedule_of_Examination-and_Completion_Dates_2026.2027.pdf';
 export const courseworkDates: [string,string,string][] = [
     ['physics','Physics in Practice Investigation','2026-12-11'], ['economics','Economics Research Study','2026-12-18'],
@@ -106,6 +103,20 @@ const spanish = 'https://curriculumonline.ie/getmedia/07bbdb0e-e958-4eac-8629-31
 const french = 'https://curriculumonline.ie/getmedia/52ac0a4a-562b-410a-83f3-02fa2d666f9e/SCSEC15_French_syllabus_eng.pdf#page=25';
 export type AssessmentPreset={written:number;other:[string,number][];source:string};
 export function assessmentPreset(subject:string, year:number, level:string):AssessmentPreset|null {
+    if(!Number.isInteger(year)||!['H','O','common'].includes(level))return null;
+    const known=findCurriculumSubject('lc',subject);
+    if(known){
+        const resolution=resolveCurriculum('lc',known.id,year);
+        const verified=resolveCurriculumAssessment(resolution,level);
+        if(verified){
+            const written=verified.components.filter(c=>c.kind==='written').reduce((n,c)=>n+c.weightPercent,0);
+            return {written,other:verified.components.filter(c=>c.kind==='additional').map(c=>[c.label,c.weightPercent]),source:verified.sourceUrl};
+        }
+        // Never apply old assessment percentages to a revised or uncertain cohort.
+        if(resolution.transition&&year>=resolution.transition.firstRevisedExamYear)return null;
+        if(known.schedule&&year>=known.schedule.year+2)return null;
+    }
+    if(level==='common')return null;
     if (['spanish','french'].includes(subject) && year >= 2026 && year <= 2029) return {
         written: 55, other: [['Oral', level === 'H' ? 25 : 20], ['Aural', level === 'H' ? 20 : 25]], source: subject === 'spanish' ? spanish : french
     };
@@ -122,21 +133,9 @@ export function assessmentPreset(subject:string, year:number, level:string):Asse
     if (Object.hasOwn(published,subject)) {
         const [written,other,last,source] = published[subject]!;
         if (year >= 2026 && year <= last) return {written,other,source};
-        if (subject === 'physical-education' && year >= 2028 && year <= 2029) return {written:50,other:[['Physical Education Project',50]],
-            source:'https://www.curriculumonline.ie/getmedia/2acfd0b3-f9b4-416c-a711-fd7f6428d8cf/GuidelinesAAC_EN.pdf#page=4'};
     }
     if (['physics','biology','chemistry','business'].includes(subject) && year === 2026) {
         return {written:100,other:[],source:'https://www.gov.ie/en/department-of-education/publications/information-for-schools-on-delivering-revised-and-new-specifications/'};
-    }
-    const revised:Record<string,[string,string]> = {
-        physics: ['Physics in Practice Investigation','https://curriculumonline.ie/getmedia/aec702a9-4818-45f1-917e-497c3a9a2466/SC-PHYSICS-Spec-EN.pdf#page=35'],
-        business: ['Business Alive Investigative Study','https://www.curriculumonline.ie/getmedia/875b16f7-be29-4fc0-acec-42eefcb88f75/AAC_Guidelines_LCBusiness_November-2024_EN.pdf#page=5'],
-        biology: ['Biology in Practice Investigation','https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/biology/'],
-        chemistry: ['Chemistry in Practice Investigation','https://www.curriculumonline.ie/senior-cycle/senior-cycle-subjects/chemistry/']
-    };
-    if (year >= 2027 && year <= 2029 && Object.hasOwn(revised, subject)) {
-        const [name, source] = revised[subject]!;
-        return {written: 60, other: [[name,40]], source};
     }
     return null;
 }
