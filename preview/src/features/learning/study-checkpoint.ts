@@ -1,7 +1,8 @@
 import {isRecord} from '../../data/legacy-snapshot.ts';
 import {advanceStudyMode,type StudyModeSession} from '../planner/study-mode.ts';
+import {decodeActivityMeasurement,type ActivityLogRow} from './activity-history.ts';
 import {readDate} from '../planner/planner-model.ts';
-export type StudyCheckpoint={version:1;date:string;session:StudyModeSession;wallSavedAt:number;scheduledDeadline:number|null;activityId:string|null;reviewId:string;handled:string[];sinceBreak:number;scope:string;allowUntracked:boolean;taskIds:string[];topicIds:string[];rating:'good'|'ok'|'bad'|'';activityLog:{title:string;outcome:'finished'|'skipped'}[]};
+export type StudyCheckpoint={version:1;date:string;session:StudyModeSession;wallSavedAt:number;scheduledDeadline:number|null;activityId:string|null;reviewId:string;handled:string[];sinceBreak:number;scope:string;allowUntracked:boolean;taskIds:string[];topicIds:string[];rating:'good'|'ok'|'bad'|'';activityLog:ActivityLogRow[]};
 const DAY=86400000;
 const str=(v:unknown,max=500):v is string=>typeof v==='string'&&v.length<=max;
 const number=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
@@ -16,7 +17,10 @@ export function decodeStudyCheckpoint(raw:unknown):StudyCheckpoint|null{
  if(!isRecord(s)||!str(s.id,128)||!s.id||!['task','deciding','break','review'].includes(String(s.phase))||!number(s.startedAt,-DAY,1e15)||!number(s.observedAt,s.startedAt,s.startedAt+DAY)||!number(s.phaseStartedAt,s.startedAt,s.observedAt)||!(s.endAt===null||number(s.endAt,s.observedAt,s.startedAt+DAY))||!number(s.taskMs,0,DAY)||!number(s.breakMs,0,DAY)||s.taskMs+s.breakMs>s.observedAt-s.startedAt+1||!Number.isSafeInteger(s.completedTasks)||!number(s.completedTasks,0,500)||typeof s.scheduled!=='boolean'||(s.adaptive!==undefined&&typeof s.adaptive!=='boolean')||!Array.isArray(s.plannedItems)||s.plannedItems.length>200)return null;
  if(s.scheduled&&(s.endAt===null||raw.scheduledDeadline===null)||!s.scheduled&&raw.scheduledDeadline!==null)return null;
  for(const item of s.plannedItems)if(!isRecord(item)||!str(item.id,200)||!str(item.subjectId,200)||!str(item.label)||!str(item.loggedLabel)||!Number.isSafeInteger(item.minutes)||!number(item.minutes,1,1440)||typeof item.logged!=='boolean'||(item.linked!==undefined&&typeof item.linked!=='boolean')||(item.learningActivityId!==undefined&&!str(item.learningActivityId)))return null;
- for(const row of raw.activityLog)if(!isRecord(row)||!str(row.title)||!(row.outcome==='finished'||row.outcome==='skipped'))return null;
+ for(const row of raw.activityLog){
+  if(!isRecord(row)||!str(row.title)||!(row.outcome==='finished'||row.outcome==='skipped'))return null;
+  if(row.measurement!==undefined){const measurement=decodeActivityMeasurement(row.measurement);if(!measurement||measurement.outcome!==row.outcome)return null;}
+ }
  // Only bounded, validated checkpoint fields are accepted. No original
  // question, uploaded image, AI response or draft is persisted here.
  return raw as unknown as StudyCheckpoint;
