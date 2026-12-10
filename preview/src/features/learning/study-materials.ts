@@ -1,17 +1,18 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readClassCoverage,type ClassCoverage} from './class-coverage.ts';
 import {type MistakeCategory} from './saved-practice.ts';
+import {readArchive,type ArchiveSelection} from './exam-evidence.ts';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
 
-export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes'|'licensed';
+export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes'|'licensed'|'sec-paper';
 export type Material={id:string;subjectId:string;title:string;kind:MaterialKind;edition:string;permission:'private-authorised';createdAt:number};
 export type MarkLoss={category:MistakeCategory;marks:number;description:string};
-export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
+export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
 export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
- | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
+ | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
  | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
  | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;attemptId:string;sessionId:string;mode:'paper'|'online';feedback:MarkFeedback}
  | {kind:'remove-material-question';questionId:string}
@@ -20,7 +21,7 @@ export type MaterialCommand=
 const id=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
 const txt=(v:unknown,max:number,empty=false):v is string=>typeof v==='string'&&v.length<=max&&(empty||!!v.trim());
 const int=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
-const kinds:MaterialKind[]=['textbook','solutions','worksheet','school-exam','notes','licensed'];
+const kinds:MaterialKind[]=['textbook','solutions','worksheet','school-exam','notes','licensed','sec-paper'];
 const categories:MistakeCategory[]=['not-attempted','incorrect','forgotten','slip','unknown'];
 const empty=():StudyMaterials=>({version:1,materials:[],questions:[],attempts:[]});
 function decode(value:unknown):StudyMaterials|null{
@@ -35,6 +36,8 @@ function decode(value:unknown):StudyMaterials|null{
  let characters=0;
  for(const q of value.questions){
   if(!isRecord(q)||!id(q.id)||ids.has(q.id)||!id(q.materialId)||!byId.has(q.materialId)||!txt(q.reference,200)||!txt(q.prompt,6000)||!txt(q.solution,6000,true)||!(q.originalWorkings===undefined||txt(q.originalWorkings,6000,true))||!Array.isArray(q.sectionIds)||q.sectionIds.length>20||!q.sectionIds.every(id)||new Set(q.sectionIds).size!==q.sectionIds.length||!int(q.minutes,5,120)||!(q.maxMarks===null||int(q.maxMarks,1,1000))||!(q.teacherMarks===null||q.maxMarks!==null&&int(q.teacherMarks,0,q.maxMarks as number))||!Array.isArray(q.losses)||q.losses.length>50||!int(q.reviewedAt,0,8640000000000000))return null;
+  const archive=isRecord(q.archive)&&typeof q.archive.subjectKey==='string'?readArchive(q.archive,q.archive.subjectKey):null;
+  if(q.archive!==undefined&&(!archive||byId.get(q.materialId)?.kind!=='sec-paper'||archive.paperPage===undefined)||byId.get(q.materialId)?.kind==='sec-paper'&&!archive)return null;
   const losses:MarkLoss[]=[];
   for(const l of q.losses){
    if(!isRecord(l)||!categories.includes(l.category as MistakeCategory)||!int(l.marks,1,1000)||!txt(l.description,500))return null;
@@ -44,7 +47,7 @@ function decode(value:unknown):StudyMaterials|null{
   if(q.teacherMarks!==null&&byId.get(q.materialId)?.kind!=='school-exam')return null;
   characters+=q.prompt.length+q.solution.length+(typeof q.originalWorkings==='string'?q.originalWorkings.length:0)+losses.reduce((n,l)=>n+l.description.length,0);
   if(characters>240000)return null;
-  ids.add(q.id);questions.push({id:q.id,materialId:q.materialId,reference:q.reference,prompt:q.prompt,solution:q.solution,...(typeof q.originalWorkings==='string'?{originalWorkings:q.originalWorkings}:{}),sectionIds:[...q.sectionIds],minutes:q.minutes,maxMarks:q.maxMarks,teacherMarks:q.teacherMarks,losses,reviewedAt:q.reviewedAt});
+  ids.add(q.id);questions.push({id:q.id,materialId:q.materialId,reference:q.reference,prompt:q.prompt,solution:q.solution,...(typeof q.originalWorkings==='string'?{originalWorkings:q.originalWorkings}:{}),...(archive?{archive}:{}),sectionIds:[...q.sectionIds],minutes:q.minutes,maxMarks:q.maxMarks,teacherMarks:q.teacherMarks,losses,reviewedAt:q.reviewedAt});
  }
  const attempts:MaterialAttempt[]=[],attemptIds=new Set<string>(),sessions=new Set<string>();
  const byQuestion=new Map(questions.map(q=>[q.id,q]));
@@ -83,7 +86,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const coverage=readClassCoverage(snapshot);
   const sections=coverage?.chapters.filter(c=>c.subjectId===material?.subjectId).flatMap(c=>c.sections)??[];
   if(!material||!active(material.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!sections.some(s=>s.id===id)))return {error:'Review the original question and choose only sections in the source subject.'};
-  const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
+  const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),...(command.archive?{archive:command.archive}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
   next={...prior,questions:[...prior.questions,q]};
  }else if(command.kind==='remap-material-question'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
