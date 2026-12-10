@@ -55,6 +55,37 @@ try{
  await history.getByText('Mathematics · Mechanics · 1 recorded · Reviewed',{exact:true}).waitFor();
  await page.getByText('Confirmed fixture writes: 2',{exact:true}).waitFor();
  assert.equal(await page.getByText('Original projects: [{"id":"retained-project"}]',{exact:true}).count(),1);
+ // Custom mock: actual persisted list, timer survives the workspace remount, and score uses the same history.
+ await page.getByRole('button',{name:'Open custom mock',exact:true}).click();
+ const mock=page.getByRole('region',{name:'Question finder and practice builder'});
+ await mock.getByRole('combobox',{name:'Add paper to practice set'}).selectOption('lc/maths/2025/paper.pdf');
+ await mock.getByLabel('PDF page number').fill('2');
+ await mock.getByLabel('Manual practice topic').fill('Algebra');
+ await mock.getByRole('button',{name:'Add selected page'}).click();
+ await page.getByRole('button',{name:'Confirm fixture receipt'}).click();
+ await mock.getByRole('button',{name:'Remove page',exact:true}).waitFor();
+ const timer=mock.getByRole('region',{name:'Timed mock practice'});
+ await timer.getByLabel('Exam time (minutes)').fill('10');
+ await timer.getByRole('button',{name:'Start timed mock'}).click();
+ await page.getByRole('button',{name:'Confirm fixture receipt'}).click();
+ await timer.getByRole('timer').waitFor();
+ assert.equal(await mock.getByRole('button',{name:'Remove page'}).isDisabled(),true);
+ assert.equal(await timer.getByRole('button',{name:'Save mock practice result'}).count(),0);
+ await page.getByRole('button',{name:'Open marking',exact:true}).click();
+ await page.getByRole('region',{name:'AI practice marking'}).waitFor();
+ await page.getByRole('button',{name:'Open custom mock',exact:true}).click();
+ await timer.getByRole('timer').waitFor();
+ await timer.getByRole('button',{name:'Finish mock'}).click();
+ await page.getByRole('button',{name:'Confirm fixture receipt'}).click();
+ await timer.getByRole('combobox',{name:'Mock question'}).selectOption('lc/maths/2025/paper.pdf#2');
+ await timer.getByLabel('Score (%)').fill('75');
+ await timer.getByLabel('What needs practice?').fill('Factorise first');
+ await timer.getByRole('button',{name:'Save mock practice result'}).click();
+ await page.getByRole('button',{name:'Confirm fixture receipt'}).click();
+ await page.getByText('Confirmed fixture writes: 6',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Open marking',exact:true}).click();
+ await page.getByRole('button',{name:'Open practice history',exact:true}).click();
+ await history.getByText('Mathematics · Algebra · 75% estimated · 1 attempts · Limited evidence',{exact:true}).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Practice marking validates feedback, retains rejected saves, records original mastery and supports mistake review.');
 }finally{await browser.close();}

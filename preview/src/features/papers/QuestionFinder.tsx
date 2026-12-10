@@ -22,7 +22,7 @@ export function QuestionFinder({documents,initialSection,onOpen,onMark,markingDi
  const [localEnd,setLocalEnd]=useState<number|null>(null),[mockClock,setMockClock]=useState(Date.now);
  const mockEnd=persisted?savedMock?.end??null:localEnd;
  const mockActive=mockEnd!==null&&mockEnd>mockClock;
- useEffect(()=>{setMockClock(Date.now());if(mockEnd===null)return;const timer=window.setInterval(()=>setMockClock(Date.now()),1000);return()=>window.clearInterval(timer);},[mockEnd]);
+ useEffect(()=>{setMockClock(Date.now());if(mockEnd===null)return;if(mockEnd<=Date.now())return;const timer=window.setInterval(()=>{const now=Date.now();setMockClock(now);if(now>=mockEnd)window.clearInterval(timer);},1000);return()=>window.clearInterval(timer);},[mockEnd]);
  const [mockBusy,setMockBusy]=useState(false),[mockMessage,setMockMessage]=useState('');const mockPending=useRef(false);
  useEffect(()=>{onMockPendingChange?.(mockBusy);return()=>onMockPendingChange?.(false);},[mockBusy,onMockPendingChange]);
  const dispatch:MockSave=async command=>{

@@ -6,7 +6,7 @@ import {mistakeTypes} from './practice-marking.ts';
 import type {MockCommand,MockItem,MockSave} from './mock-commands.ts';
 export function MockTimer({snapshot,items,end,busy,save,hasPages,onLocalEnd}:{snapshot?:LegacyStudySnapshot;items:readonly MockItem[];end:number|null;busy:boolean;save?:MockSave;hasPages:boolean;onLocalEnd:(end:number|null)=>void}){
  const [clock,setClock]=useState(Date.now),[minutes,setMinutes]=useState('60'),[item,setItem]=useState(''),[score,setScore]=useState(''),[feedback,setFeedback]=useState(''),[kind,setKind]=useState('other'),[year,setYear]=useState(String(snapshot?defaultPrepYear(snapshot):2027));
- useEffect(()=>{setClock(Date.now());if(end===null)return;const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>window.clearInterval(timer);},[end]);
+ useEffect(()=>{setClock(Date.now());if(end===null)return;if(end<=Date.now())return;const timer=window.setInterval(()=>{const now=Date.now();setClock(now);if(now>=end)window.clearInterval(timer);},1000);return()=>window.clearInterval(timer);},[end]);
  const seconds=end===null?0:Math.max(0,Math.ceil((end-clock)/1000));
  const active=seconds>0;
  const duration=Number(minutes),percent=score.trim()?Number(score):NaN;
