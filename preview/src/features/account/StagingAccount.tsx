@@ -40,6 +40,8 @@ import { AccountProfile } from './AccountProfile';
 import { SchoolChoicePanel } from './SchoolChoicePanel';
 import { SchoolYearPanel } from './SchoolYearPanel';
 import { AccountPreferencesPanel } from './AccountPreferencesPanel';
+import { AccountConnectionsPanel } from './AccountConnectionsPanel';
+import { createAccountConnections } from '../../data/account-connections.ts';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
 import { downloadStudyBackup } from './download-study-backup.ts';
@@ -88,6 +90,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session, writer), [client, session, writer]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
+  const connections=useMemo(()=>createAccountConnections(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [paperDirty,setPaperDirty]=useState(false);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -295,6 +298,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&(view==='settings'||view==='recovery')&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&<SchoolYearPanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
           {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&(view==='settings'||!cloud.snapshot.settings.schoolId)&&<SchoolChoicePanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');}}/>}
+          {cloud&&!mobile&&view==='settings'&&<AccountConnectionsPanel key={cloud.ownerId} connections={connections} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&view==='settings'&&<AccountPreferencesPanel snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
           {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
