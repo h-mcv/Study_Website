@@ -16,6 +16,8 @@ const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'auth
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const revision='2026-01-01T10:00:00.123456+00:00';
 const snapshot=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
+snapshot.subjectNoteSections=[{id:'fixture-section',subjectId:'fixture-maths',name:'General'}];
+snapshot.subjectNotes=[{id:'fixture-note',subjectId:'fixture-maths',sectionId:'fixture-section',title:'Fixture drawing',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'shape',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4}]},gridSize:28,updatedAt:10}];
 let browser,server;
 try{
  browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
@@ -34,7 +36,8 @@ try{
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
   const context=await browser.newContext({serviceWorkers:'block'});
-  const reads=[],unexpected=[],passwordUpdates=[];
+  const reads=[],unexpected=[],passwordUpdates=[],writes=[];
+  let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
    if([canonical,'https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin].includes(url.origin)){
@@ -54,11 +57,20 @@ try{
      return route.fulfill({headers,json:user});
     }
     if(url.pathname==='/auth/v1/logout'&&request.method()==='POST')return route.fulfill({status:204,headers});
+    if(url.pathname==='/rest/v1/rpc/save_study_state'&&request.method()==='POST'){
+     const body=request.postDataJSON();
+     assert.equal(body.p_user_id,user.id);
+     assert.equal(body.p_expected_updated_at,remoteRevision);
+     assert.deepEqual(body.p_state,{...remoteSnapshot,gameSettings:{snake:{speed:'fast'}}});
+     assert.equal(writes.length,0);
+     remoteSnapshot=structuredClone(body.p_state);remoteRevision='2026-01-01T10:00:01.123456+00:00';writes.push(body);
+     return route.fulfill({headers,json:remoteRevision});
+    }
     assert.equal(request.method(),'GET');
     if(url.pathname==='/auth/v1/user'){reads.push('user');return route.fulfill({headers,json:user});}
     if(url.pathname==='/rest/v1/study_state'&&url.searchParams.get('user_id')==='eq.'+user.id){
      reads.push('state');
-     return route.fulfill({headers,json:[{user_id:user.id,updated_at:revision,state:snapshot}]});
+     return route.fulfill({headers,json:[{user_id:user.id,updated_at:remoteRevision,state:remoteSnapshot}]});
     }
    }
    unexpected.push(url.origin+url.pathname);
@@ -80,6 +92,67 @@ try{
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.ok(reads.includes('user')&&reads.includes('state'));
    assert.equal(await account.getByLabel('Staging email').count(),0);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   // Actual core route + account writer. The intercepted RPC is the only
+   // expected write; private legacy cache and unrelated records stay unchanged.
+   const nav=page.getByRole('navigation',{name:'Preview'});
+   await nav.getByRole('link',{name:'Games',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/games');
+   const game=account.getByRole('region',{name:'Games workspace'});
+   await game.getByRole('button',{name:'Snake',exact:true}).click();
+   const speed=game.getByRole('group',{name:'Speed'});
+   await speed.getByRole('button',{name:'Fast',exact:true}).click();
+   await game.getByText('Unsaved game progress: settings',{exact:true}).waitFor();
+   await nav.getByRole('link',{name:'Classes',exact:true}).click();
+   await page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+   assert.equal(new URL(page.url()).pathname,'/games');
+   assert.equal(writes.length,0);
+   await game.getByRole('button',{name:'Save game progress'}).click();
+   await game.getByText('Game progress saved.',{exact:true}).waitFor();
+   assert.equal(writes.length,1);
+   assert.equal(remoteSnapshot.gameSettings.snake.speed,'fast');
+   await page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor({state:'detached'});
+   await nav.getByRole('link',{name:'Classes',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/classes');
+   await nav.getByRole('link',{name:'Games',exact:true}).click();
+   await game.getByRole('button',{name:'Snake',exact:true}).click();
+   assert.equal(await speed.getByRole('button',{name:'Fast',exact:true}).getAttribute('aria-pressed'),'true');
+   // The account notebook keeps a form mounted until save or explicit cancel;
+   // a selected crop becomes an editable, unsent question in the same account.
+   await nav.getByRole('link',{name:'Classes',exact:true}).click();
+   const classes=account.getByRole('region',{name:'Saved classes'});
+   await classes.getByRole('button',{name:'Mathematics · 0 in progress',exact:true}).click();
+   await classes.getByRole('tab',{name:'Notes',exact:true}).click();
+   await classes.getByRole('button',{name:'Fixture drawing · maths',exact:true}).click();
+   await classes.getByRole('button',{name:'Shapes and element editing'}).click();
+   await classes.getByRole('tab',{name:'Topics',exact:true}).waitFor();
+   assert.equal(await classes.getByRole('tab',{name:'Topics',exact:true}).isDisabled(),true);
+   await account.getByRole('button',{name:'Sign out',exact:true}).click();
+   await account.getByText('Save or cancel the open notebook or game changes before continuing.',{exact:true}).waitFor();
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/classes');
+   await classes.getByRole('button',{name:'Cancel',exact:true}).click();
+   const selectedNote=classes.getByRole('region',{name:'Selected note: Fixture drawing',exact:true});
+   await selectedNote.getByText('Prepare a question for Maths Helper',{exact:true}).click();
+   await selectedNote.getByRole('button',{name:'Use saved drawing'}).click();
+   await selectedNote.getByRole('img',{name:'Question image to crop'}).waitFor();
+   await selectedNote.getByRole('button',{name:'Select entire image'}).click();
+   await selectedNote.getByRole('button',{name:'Open question in Maths Helper'}).click();
+   const maths=account.getByRole('region',{name:'Maths Helper workspace'});
+   await maths.getByRole('img',{name:'Prepared question photo'}).waitFor();
+   assert.equal(new URL(page.url()).pathname,'/maths-helper');
+   assert.match(await maths.getByLabel('Maths question').inputValue(),/read the selected question/);
+   assert.equal(await maths.getByRole('button',{name:'Send question'}).isEnabled(),true);
+   assert.deepEqual(unexpected,[]);
+   assert.equal(writes.length,1);
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
+   await nav.getByRole('link',{name:'Maths Helper',exact:true}).click();
+   await maths.getByLabel('Maths question').waitFor();
+   assert.equal(await maths.getByLabel('Maths question').inputValue(),'');
+   assert.equal(await maths.getByRole('img',{name:'Prepared question photo'}).count(),0);
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
    // A real fragment-shaped synthetic legacy callback, with all backend requests
    // intercepted. Verify the previously opened tab is locked before any study
