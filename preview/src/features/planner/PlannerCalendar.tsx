@@ -66,7 +66,7 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
       <label>Event type<NativeSelect value={kind} onChange={e=>setKind(e.currentTarget.value)}>
         {availableKinds.map(([type,label])=><option key={type} value={type}>{label}</option>)}
       </NativeSelect></label>
-      <SubjectPicker data={data} initial={event?.subjectId??''}/>
+      <SubjectPicker data={data} initial={event?.subjectId??''}/><p className="sl-help">If a class has no selected subject, its name will match or create a subject automatically.</p>
       {kind==='study'&&<label className="planner-check"><NativeInput name="supervised" type="checkbox" defaultChecked={event?.supervised}/> Supervised study</label>}
       <label className="planner-check"><NativeInput name="school" type="checkbox" defaultChecked={event?.inSchool}/> In school</label>
       <label className="planner-check"><NativeInput type="checkbox" checked={recurring} disabled={!!event&&event.slots.length>1} onChange={e=>setRecurring(e.currentTarget.checked)}/> Repeat weekly</label>

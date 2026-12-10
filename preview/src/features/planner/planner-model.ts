@@ -1,3 +1,4 @@
+import type {SubjectProfile} from '../../data/subject-profile.ts';
 import type { SavedStudyDay } from './saved-study-plans.ts';
 
 import type { PlanningMode } from './study-plan-generation.ts';
@@ -43,7 +44,7 @@ export type PlannerData = {
   planningMode?: PlanningMode|null;
   customTemplate?: TemplateSlot[]|null;
   events: PlannerEvent[]; tasks: PlannerTask[]; holidays: Holiday[]; exams: ExamPeriod[];
-  subjects: { id: string; name: string }[]; term: { start: string; end: string } | null;
+  subjects: { id: string; name: string }[]; subjectProfiles?:SubjectProfile[]; term: { start: string; end: string } | null;
 };
 export type Segment = {
   eventId: string; slotIndex: number; start: number; end: number; title: string; kind: string; location: string;

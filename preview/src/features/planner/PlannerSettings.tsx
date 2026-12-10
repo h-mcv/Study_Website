@@ -1,3 +1,4 @@
+import {subjectCategories,subjectLevels,subjectTaxonomy,type SubjectProfile,type SubjectCategory,type SubjectLevel} from '../../data/subject-profile.ts';
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { useState } from 'react';
 import {dateKey} from '../exam-prep/prep-model.ts';
@@ -35,8 +36,25 @@ function HolidayForm({ holiday, save, close }: { holiday?: Holiday; save: SavePl
   );
 }
 
+function SubjectEditor({subject,save,close}:{subject:SubjectProfile;save:SavePlanner;close:()=>void}){
+ const [taxonomy,setTaxonomy]=useState(subject.taxonomyId);
+ const [category,setCategory]=useState<SubjectCategory>(subject.category);
+ return <form className="planner-form" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(await save({kind:'edit-subject',id:subject.id,changes:{name:valueOf(f,'name'),taxonomyId:taxonomy,category,level:valueOf(f,'level') as SubjectLevel,target:Number(valueOf(f,'target')),color:valueOf(f,'color'),active:f.has('active'),examSubject:f.has('exam')}}))close();}}>
+ <h4>Edit {subject.name}</h4><label>Subject name<NativeInput name="name" defaultValue={subject.name} required maxLength={160}/></label>
+ <label>Curriculum subject<NativeSelect value={taxonomy} onChange={e=>{setTaxonomy(e.target.value);const tax=subjectTaxonomy.find(t=>t.id===e.target.value);if(tax)setCategory(tax.category);}}><option value="">Custom / not selected</option>{taxonomy&&!subjectTaxonomy.some(t=>t.id===taxonomy)&&<option value={taxonomy}>Saved classification: {taxonomy}</option>}{subjectTaxonomy.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</NativeSelect></label>
+ <label>Study category<NativeSelect value={category} onChange={e=>setCategory(e.target.value as SubjectCategory)}>{subjectCategories.map(c=><option key={c} value={c}>{c}</option>)}</NativeSelect></label>
+ <label>Exam level<NativeSelect name="level" defaultValue={subject.level}>{subjectLevels.map(l=><option key={l} value={l}>{({'H':'Higher','O':'Ordinary','F':'Foundation','common':'Common','':'Not specified'})[l]}</option>)}</NativeSelect></label>
+ <label>Weekly target (minutes)<NativeInput type="number" name="target" min={0} max={10080} step={1} required defaultValue={subject.target}/></label>
+ <label>Subject colour<NativeInput name="color" type="color" defaultValue={subject.color}/></label>
+ <label><NativeInput name="active" type="checkbox" defaultChecked={subject.active}/> Active subject</label><label><NativeInput name="exam" type="checkbox" defaultChecked={subject.examSubject}/> Exam subject</label>
+ <p>Changes keep existing notes, decks, tasks and results. Linked class colours update, but class names and historical records do not change. Future unlogged study plans are recalculated.</p>
+ <div className="study-actions"><NativeButton type="submit">Save subject details</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div></form>;
+}
+
 export function PlannerSettings({ data, save }: { data: PlannerData; save: SavePlanner }) {
   const [holiday, setHoliday] = useState<Holiday | 'new' | null>(null);
+  const [subjectEdit,setSubjectEdit]=useState<string|null>(null);
+  const editing=data.subjectProfiles?.find(s=>s.id===subjectEdit);
   return (
     <section>
       <h3>Planner settings</h3>
@@ -68,10 +86,11 @@ export function PlannerSettings({ data, save }: { data: PlannerData; save: SaveP
         if (await save({ kind: 'save-subject', title: valueOf(new FormData(source), 'subject') })) source.reset();
       }}>
         <h4>Subjects</h4>
-        {data.subjects.length > 0 && <ul>{data.subjects.map(subject => <li key={subject.id}>{subject.name}</li>)}</ul>}
+        {data.subjects.length > 0 && <ul>{data.subjects.map(subject => <li key={subject.id}>{subject.name}{data.subjectProfiles?.some(s=>s.id===subject.id)&&<NativeButton type="button" aria-label={'Edit subject '+subject.name} onClick={()=>setSubjectEdit(subject.id)}>Edit</NativeButton>}</li>)}</ul>}
         <label>Subject name<NativeInput name="subject" required maxLength={160} /></label>
         <NativeButton type="submit">Add subject</NativeButton>
       </form>
+      {editing&&<SubjectEditor key={editing.id} subject={editing} save={save} close={()=>setSubjectEdit(null)}/>}
     </section>
   );
 }
