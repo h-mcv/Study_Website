@@ -4,6 +4,8 @@ import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button, ButtonGroup, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
 import { findCourseSpec } from './course-catalogue.ts';
+import { findCurriculumSubject } from '../../data/curriculum-cohorts.ts';
+import { CurriculumSummary } from './CurriculumSummary';
 import { type CourseSpecImporter } from './course-spec-importer.ts';
 import { type CheckCoverage } from './CourseSpecView';
 import { CourseSpecView } from './CourseSpecView';
@@ -19,7 +21,14 @@ import { variant } from '../../site';
 
 function CourseView({subject,snapshot,reader,importer,checkCoverage,onPendingChange}:{subject:ClassRecord;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const spec=variant==='lc'?findCourseSpec(subject.name):null;
- if(!spec)return <p>No matching specification document in the existing archive for this subject and cycle.</p>;
+ if(!spec){
+  const cycle=variant==='jc'?'jc':'lc';
+  const official=findCurriculumSubject(cycle,subject.name);
+  return <section className="sl-card sl-stack" aria-label="Course specification tracker"><h4>{subject.name}</h4>
+   <CurriculumSummary cycle={cycle} subjectId={official?.id??''} examYear={cycle==='lc'?snapshot.settings.graduationYear:null}/>
+   <p>No matching specification document in the existing archive for this subject and cycle. The official subject page above remains available.</p>
+  </section>;
+ }
  return <CourseSpecView key={subject.id} onPendingChange={onPendingChange} spec={spec} subjectId={subject.id} snapshot={snapshot} {...(reader?{reader}:{})} {...(importer?{importer}:{})} {...(checkCoverage?{checkCoverage}:{})}/>;
 }
 type TopicSave=(command:TopicCommand)=>Promise<boolean>;

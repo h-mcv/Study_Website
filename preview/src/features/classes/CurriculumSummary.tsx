@@ -1,0 +1,14 @@
+import {resolveCurriculum,resolveCurriculumAssessment,redevelopmentScheduleUrl,curriculumCheckedAt,type CurriculumCycle} from '../../data/curriculum-cohorts.ts';
+export function CurriculumSummary({cycle,subjectId,examYear,level}:{cycle:CurriculumCycle;subjectId:string;examYear:unknown;level?:unknown}){
+ const cohort=resolveCurriculum(cycle,subjectId,examYear),schedule=cohort.subject?.schedule;
+ const assessment=resolveCurriculumAssessment(cohort,level);
+ return <section className="sl-stack" aria-label="Curriculum version and assessment">
+  {cycle==='jc'?<p>Official Junior Cycle subject specification. Check the examination-year assessment arrangements separately; the saved Leaving Certificate graduation year is not used as a Junior Cycle exam year.</p>:<>
+   {cohort.transition?<p>{cohort.status==='last-legacy-cohort'?'Your saved examination year is the final cohort of the earlier syllabus.':cohort.status==='first-revised-cohort'?'Your saved examination year is the first cohort of the revised specification.':cohort.status==='expected-revised-cohort'?'Your saved examination year is expected to follow the revised specification; confirm the exact assessment arrangements.':'Your saved examination year has not been matched to a verified curriculum version.'} Revised specification introduced September {cohort.transition.introductionYear}; earlier syllabus examined through June {cohort.transition.lastLegacyExamYear}.</p>:schedule?<p>{schedule.status==='new-pilot'?'This subject was introduced through selected schools; check school availability and cohort.':schedule.status==='retirement-planned'?'The NCCA schedule plans retirement of the separate subject in '+schedule.year+'. Do not assume a replacement exam.':schedule.status==='published-future'?'A revised specification is published for planned introduction in September '+schedule.year+'.':'The NCCA currently plans redevelopment no earlier than '+schedule.year+'.'} No automatic cohort assignment is made for this subject.</p>:<p>No verified cohort assignment is available.</p>}
+   <a href={redevelopmentScheduleUrl} target="_blank" rel="noreferrer">Official senior cycle redevelopment schedule</a>
+  </>}
+  <a href={cohort.officialUrl} target="_blank" rel="noreferrer">Check official curriculum and assessment guidance</a>
+  {assessment?<div><h5>Verified assessment components</h5><ul>{assessment.components.map(item=><li key={item.id}>{item.label}: {item.weightPercent}%</li>)}</ul><a href={assessment.sourceUrl} target="_blank" rel="noreferrer">Official component weightings</a></div>:<p className="sl-help">Exact component weightings are not available for this verified cohort and level. No weighting is assumed.</p>}
+  <p className="sl-help">Official directory and schedule checked {curriculumCheckedAt}.</p>
+ </section>;
+}

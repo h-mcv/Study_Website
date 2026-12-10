@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from 'react';
-import {resolveCurriculum} from '../../data/curriculum-cohorts.ts';
+import {CurriculumSummary} from './CurriculumSummary';
+import {isRecord} from '../../data/legacy-snapshot.ts';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button,SelectField } from '../../ui/controls';
 import { type CourseSpec,courseSpecUrl } from './course-catalogue.ts';
@@ -36,12 +37,13 @@ export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCov
  const coverage=record?courseCoverage(snapshot,subjectId,spec,record):null;
  const groups=coverage?.groups.filter(g=>filter==='all'||g.objectives.some(o=>o.status===filter))??[];
  const url=courseSpecUrl(spec);
- const cohort=resolveCurriculum('lc',spec.id,snapshot.settings.graduationYear);
+ const subjects=Array.isArray(snapshot.subjects)?snapshot.subjects.filter(s=>isRecord(s)&&s.id===subjectId):[];
+ const level=subjects.length===1&&isRecord(subjects[0])?subjects[0].level:undefined;
  return <section className="sl-card sl-stack" aria-label="Course specification tracker">
   <h4>{spec.name}</h4>
   <p>Archived specification. Check that the source applies to your exam year, especially for revised subjects.</p>
-  {cohort.transition&&<p>{cohort.status==='last-legacy-cohort'?'Your saved examination year is the final cohort of the earlier syllabus.':cohort.status==='first-revised-cohort'?'Your saved examination year is the first cohort of the revised specification.':cohort.status==='expected-revised-cohort'?'Your saved examination year is expected to follow the revised specification; confirm the exact assessment arrangements.':'Your saved examination year has not been matched to a verified curriculum version.'} Revised specification introduced September {cohort.transition.introductionYear}; earlier syllabus examined through June {cohort.transition.lastLegacyExamYear}. Source checked {cohort.transition.verifiedAt}. The archived PDF has not been certified as the correct cohort document.</p>}
-  <a href={cohort.officialUrl} target="_blank" rel="noreferrer">Check official curriculum and assessment guidance</a>
+  <CurriculumSummary cycle="lc" subjectId={spec.id} examYear={snapshot.settings.graduationYear} level={level}/>
+  <p className="sl-help">The archived PDF has not been certified as the correct cohort document.</p>
   <a href={url} target="_blank" rel="noreferrer">Open archived specification PDF</a>
   {!reader?<p>Sign in to load your previously analysed course specification.</p>:status==='loading'?<p role="status">Loading your saved specification…</p>:status==='missing'?<p role="status">No analysed specification for this source version was found in your account.</p>:status!=='ready'?<p role="status">The cached specification could not be verified or loaded.</p>:null}
   {reader&&status!=='loading'&&<Button variant="outline" disabled={busy||!!draft} onClick={()=>setRefresh(n=>n+1)}>Reload saved specification</Button>}
