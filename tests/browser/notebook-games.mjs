@@ -87,6 +87,25 @@ try{
  const legacy=(await read()).snapshot.subjectNotes.find(item=>item.id==='legacy');
  assert.match(legacy.blocks[0].html,/value="x\^4"/);assert.equal(legacy.blocks[0].future,'keep');assert.deepEqual(legacy.board.shapes,[]);
  assert.equal((await read()).notebookPending,false);
+ // A separately preserved rich layer must remain intact while editing shapes.
+ await notebook.getByRole('button',{name:'Shapes and element editing'}).click();
+ await notebook.getByRole('button',{name:'Add selected shape'}).click();
+ await notebook.getByRole('button',{name:'Save',exact:true}).click();
+ await notebook.getByText('Saved to staging account.',{exact:true}).waitFor();
+ const layered=(await read()).snapshot.subjectNotes.find(item=>item.id==='legacy');
+ assert.equal(layered.board.shapes.length,1);assert.deepEqual(layered.blocks,legacy.blocks);
+ assert.equal(await notebook.locator('.sl-notebook-rich-block').count(),1);
+ await notebook.getByRole('button',{name:'Equation note · document'}).click();
+ await notebook.getByRole('button',{name:'Change note type'}).click();
+ await notebook.getByLabel('New note type').selectOption('maths');
+ await notebook.getByRole('checkbox',{name:'I confirm changing the note type'}).check();
+ await notebook.getByRole('button',{name:'Save',exact:true}).click();
+ await notebook.getByText('Saved to staging account.',{exact:true}).waitFor();
+ const converted=(await read()).snapshot.subjectNotes.find(item=>item.id==='equation');
+ assert.equal(converted.type,'maths');assert.equal(converted.html,'');
+ assert.match(converted.blocks[0].html,/value="x\^3"/);
+ assert.equal(converted.board.canvasWidth,2200);assert.equal(converted.board.canvasHeight,1600);
+ await notebook.getByRole('button',{name:'Shapes and element editing'}).waitFor();
  const leaderboard=page.getByRole('region',{name:'Online game leaderboard'});
  await leaderboard.getByRole('checkbox',{name:'Show me on leaderboards'}).waitFor();
  await leaderboard.getByRole('button',{name:'Publish saved best score'}).click();
