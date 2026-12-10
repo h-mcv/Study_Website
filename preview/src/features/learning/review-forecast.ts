@@ -1,5 +1,5 @@
 import {DAY} from './engine.ts';
-import {fsrsReview,fsrsRetrievability,fsrsProposedDue,type FsrsMemory,type FsrsRating} from './fsrs-memory.ts';
+import {fsrsReview,fsrsRetrievability,fsrsProposedDue,FSRS_VERSION,type FsrsMemory,type FsrsRating} from './fsrs-memory.ts';
 import {type MemoryPreview} from './memory-preview.ts';
 export type ForecastItem={id:string;memory:FsrsMemory;dueAt:number;minutes:number};
 export type ForecastDay={day:number;expectedMinutes:number;successfulMinutes:number;expectedReviews:number;newReviews:number};
@@ -11,7 +11,7 @@ function seeded(id:string,trial:number){
 }
 function valid(item:ForecastItem,now:number){
  const m=item.memory;
- return !!item.id&&item.id.length<=500&&Number.isFinite(item.minutes)&&item.minutes>0&&item.minutes<=120&&Number.isSafeInteger(item.dueAt)&&item.dueAt>=0&&Number.isSafeInteger(m.lastReviewAt)&&m.lastReviewAt<=now&&m.stability>=.001&&m.stability<=36500&&m.difficulty>=1&&m.difficulty<=10;
+ return !!item.id&&item.id.length<=500&&m.version===FSRS_VERSION&&Number.isSafeInteger(m.reviews)&&m.reviews>=1&&[1,2,3,4].includes(m.lastRating)&&Number.isFinite(item.minutes)&&item.minutes>0&&item.minutes<=120&&Number.isSafeInteger(item.dueAt)&&item.dueAt>=0&&Number.isSafeInteger(m.lastReviewAt)&&m.lastReviewAt>=0&&m.lastReviewAt<=now&&m.stability>=.001&&m.stability<=36500&&m.difficulty>=1&&m.difficulty<=10;
 }
 /** Forecast is a scenario under the experimental FSRS schedule and assumes
  * every scheduled review is attempted. It is not a validated grade or actual
