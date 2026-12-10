@@ -218,3 +218,62 @@ test('conflicted or uncertain browser deck recovery does not approve the local b
   assert.equal(env.values.get('simple-study-v1'),JSON.stringify(env.local));
  }
 });
+
+function foreignFixture(empty=false){
+ const env=reconciliationFixture({empty});
+ env.values.set('simple-study-v1:userId','other-owner');
+ env.values.set('simple-study-v1','unreadable private data');
+ const reads=[];
+ const storage={getItem(key){reads.push(key);if(key==='simple-study-v1')throw Error('Foreign snapshot must never be read');return env.values.get(key)??null;},setItem:(key,value)=>env.values.set(key,value)};
+ const writer=createAccountStudyWriter({async rpc(name,input){env.writes.push(input);return {data:next,error:null};}},env.session,storage,createLegacyCacheBaseline(storage));
+ return {...env,storage,writer,reads};
+}
+test('reviewing a foreign cache exposes no data or owner identity and permits only explicitly approved cloud edits',async()=>{
+ const env=foreignFixture();
+ const before=new Map(env.values);
+ const mutate=snapshot=>({snapshot:{...snapshot,myWork:true}});
+ assert.equal((await env.writer.commit(first,mutate)).status,'rejected');
+ assert.equal(env.writer.reviewLocalCopy(),null);
+ const review=env.writer.reviewForeignCache();
+ assert.deepEqual(review,{destination:'existing'});
+ assert.equal((await env.writer.retainForeignCache({...review})).status,'superseded');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'retained');
+ assert.equal((await env.writer.commit(first,mutate)).status,'saved');
+ assert.deepEqual(env.writes[0].p_state,{...original,myWork:true});
+ for(const [key,value] of before)assert.equal(env.values.get(key),value);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+ const baseline=createLegacyCacheBaseline(env.storage);
+ assert.equal(await baseline.verify(env.session.getSnapshot().cloud),true);
+ assert.equal(await baseline.verify({...env.session.getSnapshot().cloud,ownerId:'another-target'}),false);
+ env.values.set('simple-study-v1:userId','changed-owner');
+ assert.equal(await baseline.verify(env.session.getSnapshot().cloud),false);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+});
+test('a reviewed separate empty account is created insert-only and cannot skip a same-owner recovery backup',async()=>{
+ const env=foreignFixture(true);
+ assert.equal((await env.writer.initialize()).status,'rejected');
+ const review=env.writer.reviewForeignCache();
+ assert.deepEqual(review,{destination:'empty'});
+ env.values.set('simple-study-v1:recovery:account-a','{}');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'rejected');
+ assert.equal(env.writes.length,0);
+ env.values.delete('simple-study-v1:recovery:account-a');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'saved');
+ assert.equal(env.writes.length,1);
+ assert.equal(env.writes[0].p_expected_updated_at,null);
+ assert.deepEqual(env.writes[0].p_state,{settings:{},subjects:[],events:[],tasks:[],holidays:[],exams:[],reminders:[],flashcardDecks:[]});
+ assert.equal(env.values.get('simple-study-v1'),'unreadable private data');
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+ assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),true);
+});
+test('foreign retention approval fails on ownership and account changes before use',async()=>{
+ const env=foreignFixture();
+ const review=env.writer.reviewForeignCache();
+ env.values.set('simple-study-v1:userId','changed-owner');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'superseded');
+ const changed=env.writer.reviewForeignCache();
+ env.change({...env.session.getSnapshot(),accountId:'other-target'});
+ assert.equal((await env.writer.retainForeignCache(changed)).status,'superseded');
+ assert.equal(env.writes.length,0);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+});
