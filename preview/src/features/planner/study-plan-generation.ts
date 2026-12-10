@@ -80,7 +80,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  };
  const used=new Set(blocks.flatMap(b=>b.items.map(key)));
  const review=mode==='topics'?readReviewSummary(snapshot,Date.now()):undefined;
- const adaptive=mode==='topics'&&(data.learningCoverage===null||!!data.learningCoverage?.chapters.length||!!data.savedPractice?.length||review?.status==='ready'&&review.decks.length>0);
+ const adaptive=mode==='topics'&&(data.learningCoverage===null||!!data.learningCoverage?.chapters.length||!!data.savedPractice?.length||!!data.studyMaterials?.questions.length||review?.status==='ready'&&review.decks.length>0);
  if(adaptive){
   for(const activity of studyActivityCandidates(data,review,{date,allowUntrackedDecks:true})){
    if(!activity.subjectId||!byId.has(activity.subjectId))continue;
