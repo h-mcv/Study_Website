@@ -9,6 +9,7 @@ import type {EventSlotDraft} from './planner-commands.ts';
 import {SchoolPeriods} from './SchoolPeriods';
 import {TimetableVisual} from './TimetableVisual';
 import {timetableDetailId} from './timetable-layout';
+import {SchedulePrint} from './SchedulePrint';
 
 type EventEditor = { segment?: Segment; date: string; weekly: boolean; timeOnly?:boolean };
 
@@ -129,6 +130,7 @@ export function PlannerCalendar({ data, save, weekly,initialDate }: { data: Plan
           <NativeButton type="button" aria-pressed={datedWeek} onClick={() => setDatedWeek(!datedWeek)}>Show week</NativeButton>
         </div>
       )}
+      <SchedulePrint data={data} date={date} weekly={weekly}/>
       {weekly&&!editor&&<SchoolPeriods data={data} save={save}/>}
       {save && !editor && <NativeButton type="button" onClick={() => setEditor({ date:weekly&&day!=='week'?addDays(date,Number(day)-weekday(date)):date, weekly })}>Add event</NativeButton>}
       {managed&&save&&<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget);if(await save({kind:'save-managed-event-details',eventId:managed.eventId,location:valueOf(fields,'room'),notes:valueOf(fields,'notes')}))setManaged(null);}}><h4>Edit school event details · {managed.title}</h4><p>All scheduled times and school assignments stay unchanged.</p><label>Room or teacher<NativeInput name="room" defaultValue={managed.event.location} maxLength={160}/></label><label>Notes<NativeTextArea name="notes" defaultValue={managed.event.notes} maxLength={3000} rows={2}/></label><div className="study-actions"><NativeButton type="submit">Save event details</NativeButton><NativeButton type="button" onClick={()=>setManaged(null)}>Cancel</NativeButton></div></form>}
