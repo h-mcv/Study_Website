@@ -31,6 +31,32 @@ export function MaterialBatchImport({material,data,request,save}:{material:Mater
   }catch(e){if(pending.current===controller&&!controller.signal.aborted)setMessage(e instanceof Error?e.message:'Extraction stopped. Completed drafts remain.');}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
+ async function suggestGroup(){
+  if(!options.length||pending.current||saving)return;
+  // Bound both the number of questions and total request size. Do not send
+  // answers, teacher corrections, or student workings to the scope classifier.
+  const group:Draft[]=[];
+  for(const d of drafts){
+   if(d.reviewed||d.suggestion||!d.row.prompt.trim())continue;
+   if(group.length>=12)break;
+   const candidate=[...group,d];
+   const payload=JSON.stringify({questions:candidate.map((q,index)=>({index,prompt:q.row.prompt,reference:q.row.reference,maxMarks:q.row.maxMarks,uncertain:q.row.uncertain})),sections:options});
+   if(payload.length>24000)continue;
+   group.push(d);
+  }
+  if(!group.length){setMessage('No unsuggested questions fit this request. Review remaining questions individually.');return;}
+  const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
+  try{
+   const result=await suggestMaterialScope(group.map(d=>d.row),options,request,controller.signal);
+   if(pending.current!==controller||controller.signal.aborted)return;
+   if(result.status==='ready'){
+    const suggestions=new Map(group.map((d,i)=>[d.id,result.value[i]!]));
+    setDrafts(old=>old.map(d=>suggestions.has(d.id)?{...d,suggestion:suggestions.get(d.id)}:d));
+    setMessage('Suggested sections for '+group.length+' questions. Check each suggestion before saving.');
+   }else setMessage('No valid group suggestions. Review scope manually or try individual questions.');
+  }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Group scope suggestion unavailable.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
  async function suggest(id:string){
   const draft=drafts.find(d=>d.id===id);
   if(!draft||!options.length||pending.current||saving)return;
@@ -58,6 +84,7 @@ export function MaterialBatchImport({material,data,request,save}:{material:Mater
   <TextInput label="Last PDF page" type="number" min={1} max={1000} value={last} disabled={locked} onChange={e=>setLast(e.target.value)}/>
   <div className="sl-row"><Button disabled={locked||!file||drafts.length>72||!materialPageRange(Number(first),Number(last))} onClick={()=>void extract()}>Extract page range</Button>{busy&&<Button variant="outline" onClick={cancel}>Cancel</Button>}</div>
   {message&&<p role="status">{message}</p>}
+  {drafts.length>0&&<div className="sl-row"><Button variant="outline" disabled={locked||!options.length||!drafts.some(d=>!d.reviewed&&!d.suggestion&&d.row.prompt.trim())} onClick={()=>void suggestGroup()}>Suggest scope for next group</Button><Button variant="outline" disabled={locked||!drafts.some(d=>!d.reviewed&&d.suggestion?.complete&&d.suggestion.sectionIds.every(id=>options.some(o=>o.id===id)))} onClick={()=>{if(window.confirm('Copy complete proposals into the drafts? Each question still needs individual review.'))setDrafts(old=>old.map(d=>!d.reviewed&&d.suggestion?.complete&&d.suggestion.sectionIds.every(id=>options.some(o=>o.id===id))?{...d,sectionIds:[...d.suggestion.sectionIds],minutes:d.suggestion.minutes,reviewed:false}:d));}}>Apply complete suggestions for review</Button></div>}
   {drafts.map(d=><details key={d.id} className="sl-disclosure"><summary>{d.reviewed?'Reviewed':'Needs review'} · {d.row.reference}</summary><div className="sl-stack">
    {d.row.uncertain&&<p>Check extraction carefully: {d.row.notes||'Source may be incomplete.'}</p>}
    <TextInput label="Question reference" value={d.row.reference} maxLength={200} disabled={locked} onChange={e=>edit(d.id,{...d.row,reference:e.target.value})}/>
