@@ -1,4 +1,5 @@
 import {useEffect,useState,type ReactNode} from 'react';
+import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,type StudyCheckpoint} from '../learning/study-checkpoint';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {ReviewSummary} from '../flashcards/review-summary';
 import {studyActivityCandidates,chooseStudyActivity,type StudyActivity} from '../learning/study-activities';
@@ -18,10 +19,11 @@ const suggestions=['Stand up and stretch or get fresh air.','Get a glass of wate
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 export type StudyReviewRenderer=(scope:{deckId:string;subjectId:string;reviewId:string})=>ReactNode;
 type Rating='good'|'ok'|'bad'|'';
-export function StudyMode({data,review,visible,save,open,request,renderReview}:{data:PlannerData;renderReview?:StudyReviewRenderer|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
+export function StudyMode({data,review,visible,save,open,request,renderReview,checkpointKey}:{data:PlannerData;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<{title:string;outcome:'finished'|'skipped'}[]>([]);
  const [reviewId,setReviewId]=useState('');
+ const [sessionDate,setSessionDate]=useState(''),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const phase=session?.phase;
@@ -33,6 +35,10 @@ export function StudyMode({data,review,visible,save,open,request,renderReview}:{
   const interval=window.setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
   return ()=>{window.clearInterval(interval);document.removeEventListener('visibilitychange',tick);};
  },[phase]);
+ useEffect(()=>{
+  if(!checkpointKey||!session||!sessionDate)return;
+  try{const wallSavedAt=Date.now();const value:StudyCheckpoint={version:1,date:sessionDate,session,wallSavedAt,scheduledDeadline:session.scheduled&&session.endAt!==null?wallSavedAt+Math.max(0,session.endAt-session.observedAt):null,activityId:activity?.id??null,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog};setCheckpointFailed(!writeCheckpoint(window.sessionStorage,checkpointKey,value));}catch{setCheckpointFailed(true);}
+ },[checkpointKey,sessionDate,session,activity,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog]);
  const current=plannerClock();
  const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
  const scheduled=active.length===1?active[0]:undefined;
@@ -48,15 +54,29 @@ export function StudyMode({data,review,visible,save,open,request,renderReview}:{
   }
   return result;
  }
+ function discardCheckpoint(){if(checkpointKey){try{clearCheckpoint(window.sessionStorage,checkpointKey);}catch{/* Storage unavailable. */}}setRecovery(null);setSession(null);}
+ function resumeCheckpoint(){
+  if(!recovery)return;
+  const restored=restoreStudyCheckpoint(recovery,plannerClock().date,performance.now(),Date.now());
+  if(!restored)return;
+  const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope).filter(a=>restored.allowUntracked||a.kind!=='saved-practice'&&a.kind!=='flashcard-review'||a.kind==='flashcard-review'&&data.learningCoverage?.chapters.some(c=>c.subjectId===a.subjectId));
+  const active=fresh.find(a=>a.id===restored.activityId)??null;
+  const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
+  setSessionDate(restored.date);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
+  setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setRating(restored.rating);
+  setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
+  setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
+  setActivityLog(restored.activityLog);setPrevious(undefined);setMinimized(false);setRecovery(null);setSession(next);
+ }
  function begin(mode:'open'|'timed'|'scheduled'){
-  if(session)return;
+  if(session||recovery)return;
   const now=plannerClock(),value=Number(minutes);
   const segment=mode==='scheduled'?calendarSegments(data,now.date).filter(s=>s.sourceDate===now.date&&s.event.type==='study'&&s.start<=now.minute&&s.end>now.minute):[];
   if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240)||mode==='scheduled'&&segment.length!==1)return;
   const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
   const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
   const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
-  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
+  setSessionDate(now.date);setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
   const nextSession=createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled',automatic);
   setReviewId(crypto.randomUUID());setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
   setActivity(automatic?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null);
@@ -85,7 +105,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview}:{
  async function log(){
   if(!session||session.phase!=='review'||!save||saving)return;
   setSaving(true);
-  try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))setSession(null);}
+  try{if(sessionDate===plannerClock().date&&await save({kind:'save-study-session',sessionId:session.id,date:sessionDate,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))discardCheckpoint();}
   finally{setSaving(false);}
  }
  const time=session?studyModeTime(session):null;
@@ -98,7 +118,8 @@ export function StudyMode({data,review,visible,save,open,request,renderReview}:{
  const planned=session?.plannedItems[session.completedTasks];
  return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
  <h3>Study Mode</h3>
- {!session?<><p>Let the learning engine choose homework, flashcard reviews, new deck creation and practice from material you have covered. Existing custom and manual study plans remain available.</p>
+ {checkpointFailed&&<p role="status">Browser checkpoint storage is unavailable. Save before leaving Study Mode.</p>}
+ {!session&&recovery?<div className="sl-card sl-stack"><h4>Recover your study session</h4><p>Last checkpoint: {recovery.date}. Time away from this page is not counted as study. Saved test answers remain in your account.</p>{restoreStudyCheckpoint(recovery,current.date,performance.now(),Date.now())?<Button onClick={resumeCheckpoint}>Resume session</Button>:<p>This checkpoint is expired or from another study day. It cannot be resumed as today's study.</p>}<Button variant="outline" onClick={()=>{if(window.confirm('Discard this unsaved timer checkpoint? Saved test answers remain in your account.'))discardCheckpoint();}}>Discard checkpoint</Button></div>:!session?<><p>Let the learning engine choose homework, flashcard reviews, new deck creation and practice from material you have covered. Existing custom and manual study plans remain available.</p>
  {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks and saved practice in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/><ClassCoverageEditor data={data} review={review} save={save} request={request}/><StudyMaterialsEditor data={data} save={save} request={request}/></>}
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
@@ -110,8 +131,8 @@ export function StudyMode({data,review,visible,save,open,request,renderReview}:{
  <h4>Topics actually studied</h4>
  {(data.reviewTopics??[]).map(topic=><Checkbox key={topic.id} label={(data.subjects.find(s=>s.id===topic.subjectId)?.name??'Subject')+' · '+topic.label} checked={topicIds.includes(topic.id)} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}
  <p className="sl-help">Saving completes only the selected homework, updates only selected topic review dates, records focused duration and awards {Math.round(session.taskMs/3600000*10)} coins. It does not infer a grade.</p>
- <Button disabled={saving||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
- <Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))setSession(null);}}>Discard session</Button>
+ <Button disabled={saving||sessionDate!==current.date||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
+ <Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))discardCheckpoint();}}>Discard session</Button>
  </>:<>
  <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
@@ -129,7 +150,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview}:{
  </>}
  <p aria-live="polite">{session.completedTasks} tasks finished.</p>
  {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}
- <p className="sl-help">Minimise or switch planner views while the timer continues. Leaving the planner or reloading the page can discard this unsaved session.</p>
+ <p className="sl-help">Minimise or switch planner views while the timer continues. Leaving the planner pauses your saved timer checkpoint when browser recovery is available. Unsaved typed answers and photos are not retained.</p>
  </>}
  </section>;
 }
