@@ -1,5 +1,6 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useMemo,useRef,useState } from 'react';
+import {useResponseDuration} from '../learning/use-response-duration.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { startTimeline,readStudyDecks } from './backup-decks.ts';
 import { readLegacyReviewResponse } from './legacy-review-response.ts';
@@ -45,12 +46,13 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=entry.raw.nativeBankFeed===true;
+  const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
 
   async function pause(response: StudyAnswer) {
     if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
   }
   async function grade(response: StudyAnswer) {
-    await save({ kind: 'grade', ...cursor, answer: response });
+    await save({ kind: 'grade', ...cursor, answer: response, ...(!revealed?duration():{}) });
   }
 
   async function advance(){
@@ -71,12 +73,13 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   async function markWithAi(){
     const input=adaptiveGradingInput(snapshot,entry.current,answer);
     if(!input||!request||pending.current)return;
+    const measured=duration();
     const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
     try{
       const grade=await request(input,decodeAdaptiveGrade,control.signal);
       if(control.signal.aborted)return;
       if(grade.status!=='ready'){setMarkMessage(grade.status==='rate-limited'?'AI marking is rate limited. Your answer has not been graded.':'AI marking unavailable. You can compare and self-grade instead.');return;}
-      if(!await save({kind:'grade-ai',...cursor,answer:{kind:'text',value:answer},grade:grade.value}))setMarkMessage('The mark was not confirmed saved. Review the account status.');
+      if(!await save({kind:'grade-ai',...cursor,answer:{kind:'text',value:answer},grade:grade.value,...measured}))setMarkMessage('The mark was not confirmed saved. Review the account status.');
     }catch{if(!control.signal.aborted)setMarkMessage('AI marking failed. Your answer has not been graded.');}
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
