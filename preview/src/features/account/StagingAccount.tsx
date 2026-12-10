@@ -70,6 +70,8 @@ import { createFeatureRequests, type FeatureRequestClient } from '../../data/fea
 import { Community, CommunityGuest } from '../flashcards/Community';
 import {applyPaperResult} from '../papers/paper-results.ts';
 import type {PracticeSection} from '../../workspace-navigation';
+import {OfficialExamCalendar} from '../assessments/OfficialExamCalendar';
+import {applyCalendarCommand} from '../assessments/official-exam-calendar';
 import {applyPrepProjectCommand} from '../exam-prep/prep-projects';
 import {applyExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
 import {applyMockCommand} from '../papers/mock-commands.ts';
@@ -111,7 +113,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
-  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false),[communityPending,setCommunityPending]=useState(false),[tutorPending,setTutorPending]=useState(false),[prepProjectPending,setPrepProjectPending]=useState(false);
+  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false),[communityPending,setCommunityPending]=useState(false),[tutorPending,setTutorPending]=useState(false),[prepProjectPending,setPrepProjectPending]=useState(false),[calendarPending,setCalendarPending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -146,11 +148,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const otherPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending||tutorPending||prepProjectPending;
+  const otherPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending||tutorPending||prepProjectPending||calendarPending;
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(calendarPending){setMessage('Save or discard the personal exam date before continuing.');return false;}
     if(prepProjectPending){setMessage('Save or discard the coursework project draft before continuing.');return false;}
     if(tutorPending){setMessage('Cancel or finish the deck tutoring request before continuing.');return false;}
     if(communityPending){setMessage('Finish the current Community operation before continuing.');return false;}
@@ -412,6 +415,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='sparky'&&!account&&!busy&&<Sparky key="guest" originalUrl={site.origin}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
+      {view==='assessments'&&snapshot.status==='guest'&&<OfficialExamCalendar/>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
       {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} markingRequest={mathsRequest} onMarkingPendingChange={setMarkingPending} onMockPendingChange={setMockPending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command)),savePracticeResult:command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command)),saveMock:(command,documents)=>saveStudy(cloud.revision,current=>applyMockCommand(current,command,documents))}:{})}/>}
       {activeOwner && !busy && view!=='papers' && (
@@ -468,7 +472,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
-          {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={cloud.ownerId} snapshot={cloud.snapshot} onGradePendingChange={setGradePending} onPrepProjectPendingChange={setPrepProjectPending} savePrepProject={command=>saveStudy(cloud.revision,current=>applyPrepProjectCommand(current,command))} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} photoRequest={mathsRequest}/></fieldset>}
+          {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={cloud.ownerId} snapshot={cloud.snapshot} onGradePendingChange={setGradePending} onPrepProjectPendingChange={setPrepProjectPending} onCalendarPendingChange={setCalendarPending} saveCalendar={command=>saveStudy(cloud.revision,current=>applyCalendarCommand(current,command))} savePrepProject={command=>saveStudy(cloud.revision,current=>applyPrepProjectCommand(current,command))} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} photoRequest={mathsRequest}/></fieldset>}
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={cloud.ownerId} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
           {view==='games'&&cloud&&<fieldset className="planner-workspace" aria-label="Account games" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Games key={cloud.ownerId} online={gameOnline} leaderboards={gameOnline} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyGameProgressCommand(current,command))} onPendingChange={setGamePending}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} onPendingChange={setNotebookPending} onGradePendingChange={setGradePending} mathsHandoff={handoffNotebookMaths} wordbankRequest={mathsRequest} saveEssay={command=>saveStudy(cloud.revision,current=>applyEssayMark(current,command))} savePaperResult={command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command))} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={checkCourseCoverage} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}
@@ -671,6 +675,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
+      {!client&&initialView==='assessments'&&!opening&&<OfficialExamCalendar/>}
       {!client&&initialView==='papers'&&!opening&&<PastPapers onDirtyChange={setGuestPaperDirty}/>}
       {!client&&initialView==='games'&&<Games/>}
       {!client&&initialView==='formula'&&AccountFormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><AccountFormulaBook/></Suspense>}

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { MobileInstallPanel } from './features/mobile/MobileInstallPanel';
 import { Games } from './features/games/Games';
+import {OfficialExamCalendar} from './features/assessments/OfficialExamCalendar';
 import { ExamPrep } from './features/exam-prep/ExamPrep';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
@@ -226,6 +227,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<ExamPrep/>}
+        {workspace==='tests-and-exams'&&!staging&&<OfficialExamCalendar/>}
         {route.kind==='papers'&&(staging??<PastPapers/>)}
         {route.kind==='games'&&!staging&&<Games/>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
