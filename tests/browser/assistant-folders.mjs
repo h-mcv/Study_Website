@@ -110,6 +110,21 @@ try{
  await page.getByRole('button',{name:'Algebra · Mathematics',exact:true}).click();
  await page.getByRole('button',{name:'Ask Sparky about this deck'}).click();
  assert.equal(await tutor.getByText('Deck fixture explanation',{exact:true}).count(),0);
+ const notice=page.getByRole('region',{name:'Announcement fixture'});
+ await notice.getByRole('button',{name:'Enable notice fixture'}).click();
+ const popup=page.getByRole('dialog',{name:'Announcement'});
+ await popup.getByText('Read this fixture popup',{exact:true}).waitFor();
+ await popup.getByRole('button',{name:'Got it'}).click();
+ await popup.waitFor({state:'detached'});
+ await notice.getByText('Notice saves: 1',{exact:true}).waitFor();
+ const banner=notice.getByRole('region',{name:'Study announcement'});
+ await banner.getByText('Only the first fixture owner sees this banner',{exact:true}).waitFor();
+ assert.equal(await notice.getByText('Previously dismissed fixture notice',{exact:true}).count(),0);
+ await banner.getByRole('button',{name:'Dismiss announcement'}).click();
+ await notice.getByText('Notice saves: 2',{exact:true}).waitFor();
+ await banner.waitFor({state:'detached'});
+ await notice.getByRole('button',{name:'Switch notice owner'}).click();
+ assert.equal(await notice.getByRole('region',{name:'Study announcement'}).count(),0);
  assert.deepEqual(errors,[]);
  console.log('Floating assistant preserves owner-scoped conversation, confirms valid study sessions and refuses clashes; folders preserve the underlying decks.');
 }finally{await browser.close();}

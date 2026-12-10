@@ -50,6 +50,11 @@ try{
    if(url.origin===project){
     const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,OPTIONS','content-type':'application/json'};
     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+    if(url.pathname==='/rest/v1/announcements'&&request.method()==='GET'){
+     assert.equal(url.searchParams.get('select'),'id,kind,message,active,created_at');
+     assert.ok(!request.headers().authorization||request.headers().authorization==='Bearer '+token);
+     return route.fulfill({headers,json:request.headers().authorization?[{id:1,kind:'banner',message:'Verified fixture announcement',active:true,created_at:'2026-01-01T10:00:00Z'}]:[]});
+    }
     assert.equal(request.headers().authorization,'Bearer '+token);
     if(url.pathname==='/auth/v1/user'&&request.method()==='PUT'){
      const body=request.postDataJSON();
@@ -118,6 +123,7 @@ try{
    const account=page.getByRole('region',{name:'Your study account'});
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.ok(reads.includes('user')&&reads.includes('state'));
+   await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
    // Actual core route + account writer. The intercepted RPC is the only

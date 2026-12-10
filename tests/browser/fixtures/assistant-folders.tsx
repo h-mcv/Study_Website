@@ -1,4 +1,7 @@
-import {useState} from 'react';
+import {useMemo,useState} from 'react';
+import {Announcements} from '../../../preview/src/features/account/Announcements';
+import {dismissAnnouncement,type AnnouncementReader} from '../../../preview/src/data/announcements';
+import type {StudySessionState} from '../../../preview/src/data/study-session';
 import {createRoot} from 'react-dom/client';
 import {Button} from '../../../preview/src/ui/controls';
 import {SparkyDock} from '../../../preview/src/features/assistant/SparkyDock';
@@ -41,5 +44,11 @@ function Workspace({owner}:{owner:string}){
  <GeneratedCards snapshot={snapshot} revision={revision} request={request} onPendingChange={setGeneratedPending} save={async(expected,change)=>{if(rejectGenerated){setRejectGenerated(false);return false;}return write(expected,change);}}/>
  <FolderManager snapshot={snapshot} revision={revision} save={async(expected,change)=>write(expected,change)}/><FlashcardStudy snapshot={snapshot} tutorRequest={request}/></div>;
 }
-function Fixture(){const [owner,setOwner]=useState('first');return <><Button onClick={()=>setOwner(value=>value==='first'?'second':'first')}>Switch fixture owner</Button><Workspace key={owner} owner={owner}/></>;}
+function NoticeFixture(){
+ const [owner,setOwner]=useState('notice-owner'),[settings,setSettings]=useState<Record<string,unknown>>({dismissedAnnouncementIds:[3]}),[enabled,setEnabled]=useState(false),[writes,setWrites]=useState(0);
+ const session=useMemo<StudySessionState>(()=>({status:'account',accountId:owner,local:{status:'absent'},cloud:{status:'absent'},guestReview:null}),[owner]);
+ const reader=useMemo<AnnouncementReader>(()=>async signal=>signal.aborted?{status:'cancelled'}:{status:'ready',announcements:owner==='notice-owner'?[{id:1,kind:'banner',message:'Only the first fixture owner sees this banner',createdAt:'2026-12-10T12:00Z'},{id:2,kind:'popup',message:'Read this fixture popup',createdAt:'2026-12-10T12:00Z'},{id:3,kind:'banner',message:'Previously dismissed fixture notice',createdAt:'2026-12-10T12:00Z'}]:[]},[owner]);
+ return <section aria-label="Announcement fixture"><Button onClick={()=>setEnabled(v=>!v)}>Enable notice fixture</Button><Button onClick={()=>setOwner('second-notice-owner')}>Switch notice owner</Button><p>Notice saves: {writes}</p>{enabled&&<Announcements key={owner} session={session} reader={reader} settings={settings} canPopup onDismiss={async id=>{const next=dismissAnnouncement({settings},id);if('error' in next)return false;setSettings(next.snapshot.settings);setWrites(n=>n+1);return true;}}/>}</section>;
+}
+function Fixture(){const [owner,setOwner]=useState('first');return <><Button onClick={()=>setOwner(value=>value==='first'?'second':'first')}>Switch fixture owner</Button><Workspace key={owner} owner={owner}/><NoticeFixture/></>;}
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);

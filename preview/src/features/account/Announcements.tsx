@@ -5,7 +5,7 @@ import type {StudySessionState} from '../../data/study-session.ts';
 
 function Popup({item,busy,notice,dismiss}:{item:Announcement;busy:boolean;notice:string;dismiss:()=>void}){
  const ref=useRef<HTMLDialogElement>(null);
- useEffect(()=>{const dialog=ref.current;if(dialog&&!dialog.open)dialog.showModal();return()=>dialog?.close();},[]);
+ useEffect(()=>{const dialog=ref.current;if(dialog&&!dialog.open)dialog.showModal();return()=>{if(dialog?.open)dialog.close();};},[]);
  return <dialog ref={ref} className="sl-card sl-stack" aria-labelledby="study-announcement-title" onCancel={event=>event.preventDefault()} style={{maxWidth:'min(440px, 90vw)',background:'var(--sl-surface, white)',color:'var(--sl-text, currentColor)'}}>
   <h3 id="study-announcement-title">Announcement</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{item.message}</p>
   {notice&&<p role="status">{notice}</p>}
