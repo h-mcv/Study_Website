@@ -15,7 +15,7 @@ try{
  });
  await page.goto(origin);await page.getByRole('button',{name:'Browse Community',exact:true}).click();
  await page.getByRole('button',{name:'Preview Algebra',exact:true}).click();
- const diff=page.getByRole('region',{name:'Compare your saved library'});await diff.getByText('1 missing from your library · 1 local-only cards').waitFor();
+ const diff=page.getByRole('region',{name:'Compare your published deck'});await diff.getByText('1 missing from your library · 1 local-only cards').waitFor();
  await diff.getByText('Review missing cards').click();await diff.getByText('Recovered answer',{exact:true}).waitFor();
  page.once('dialog',dialog=>dialog.accept());await diff.getByRole('button',{name:'Add missing cards from Community'}).click();
  await page.getByText('Missing cards restored to your account.',{exact:true}).waitFor();
