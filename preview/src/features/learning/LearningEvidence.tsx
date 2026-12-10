@@ -2,6 +2,7 @@ import {useMemo,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {readObjectiveEvidence,type ObjectiveEvidence} from './evidence-projection';
+import {ReviewForecast} from './ReviewForecast';
 import {readMemoryPreview} from './memory-preview';
 
 type Group={key:string;label:string;recorded:number;modelled:number;due:number;practise:number;limited:number};
@@ -42,6 +43,7 @@ export function LearningEvidence({snapshot}:{snapshot:LegacyStudySnapshot}){
   {model.ignored>0&&<p role="status">{model.ignored} records excluded due to invalid values, duplicates, changed questions or missing links.</p>}
   <p className="sl-help">Self-marking and same-session retries do not increase the ability estimate. Repeated questions contribute at most one model update in 24 hours. Generated questions remain provisional. No independent examination-transfer score is inferred.</p>
   {memory?.status==='ready'&&<section className="sl-card sl-stack" aria-label="Memory scheduler preview"><h4>FSRS memory scheduler preview</h4><p>Experimental comparison for classified free-recall responses only. Saved review dates remain unchanged.</p><div className="sl-grid"><div><strong>{memory.rows.length}</strong><p>Modelled questions</p></div><div><strong>{memory.existingDue}</strong><p>Due under current schedule</p></div><div><strong>{memory.proposedDue}</strong><p>Due under experimental schedule</p></div></div>{memory.brier!==null&&<p className="sl-help">Pre-response prediction error (Brier): {memory.brier.toFixed(3)} across {memory.predictionCount} later graded responses. Lower is better; this is not a validated retention estimate.</p>}{memory.rows.length===0&&<p>More classified recall responses are needed before comparing schedules.</p>}</section>}
+  {memory?.status==='ready'&&<ReviewForecast rows={memory.rows} now={model.asOf}/>}
   <Button size="sm" variant="outline" onClick={()=>setRefresh(n=>n+1)}>Refresh learning evidence</Button>
  </section>;
 }
