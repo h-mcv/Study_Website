@@ -108,8 +108,8 @@ try{
  await page.getByText('Fixture receipt confirmed',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Edit Actual mobile draft',exact:true}).waitFor();
  await page.getByText(/You have unsaved edits/).waitFor({state:'detached'});
- assert.equal(await page.getByRole('button',{name:'Resume saved form'}).count(),0);
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('study-react:flashcard-form:v1:lc:first:')).length),0);
+ await page.getByRole('button',{name:'Resume saved form'}).waitFor({state:'detached'});
  assert.equal(await beforeUnload(),false);
  await page.getByRole('button',{name:'Attempt leave actual editor'}).click();
  await page.getByText('Leave allowed',{exact:true}).waitFor();

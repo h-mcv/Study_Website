@@ -60,6 +60,28 @@ export function resizePaperAnswer(draft:PaperDraft,id:string,width:number,now:nu
  if(width>100-x)throw Error('The answer box must fit within the page.');
  return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?{...b,w:width,auto:false}:b)}};
 }
+/** Render imported fitting geometry without modifying the saved record. */
+export function paperAnswerLayout(box:Row){
+ const number=(v:unknown,fallback:number,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.min(max,Math.max(min,v)):fallback;
+ const x=number(box.x,10,0,97),y=number(box.y,10,0,97);
+ const dimension=(v:unknown,max:number)=>typeof v==='number'&&Number.isFinite(v)&&v>0?Math.min(max,v):null;
+ const fitted=box.fit===true;
+ const width=box.type==='text'?number(box.w,Math.min(26,100-x),3,100-x):dimension(box.w,100-x);
+ const height=dimension(box.h,100-y);
+ const lineHeight=fitted&&height!==null&&typeof box.lh==='number'&&Number.isFinite(box.lh)&&box.lh>0&&box.lh<=100?box.lh:null;
+ const indent=lineHeight!==null?number(box.ind,0,0,100):0;
+ return {x,y,width,height,fitted,lineHeight,indent};
+}
+export function resizePaperAnswerHeight(draft:PaperDraft,id:string,height:number|null,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt)throw Error('Invalid edit timestamp.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||box.type!=='text')throw Error('Choose a text answer box.');
+ const {y}=paperAnswerLayout(box);
+ if(height!==null&&(!Number.isFinite(height)||height<1||height>100-y))throw Error('The answer box must fit within the page.');
+ const next={...box,auto:false} as Record<string,unknown>;
+ if(height===null){delete next.h;delete next.lh;delete next.ind;delete next.fit;}else next.h=height;
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?next:b)}};
+}
 export function removePaperAnswer(draft:PaperDraft,id:string,now:number):PaperDraft{
  if(!date(now)||now<draft.updatedAt)throw Error('Invalid edit timestamp.');
  const box=draft.data.boxes.find(b=>b.id===id);

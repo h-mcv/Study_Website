@@ -53,3 +53,17 @@ test('ink is percentage-based, bounded and page-specific, with unknown legacy st
  assert.throws(()=>appendPaperInk(original,'pdf-1','#20202b',2,[[1,2],[101,4]],2));
  assert.throws(()=>appendPaperInk(original,'pdf-3','#20202b',2,[[1,2],[3,4]],2));
 });
+
+test('fitted answer geometry preserves printed dimensions and bounds imported percentages',async()=>{
+ const {paperAnswerLayout,resizePaperAnswerHeight,createPaperDraft}=await import('../preview/src/features/papers/paper-workspace.ts');
+ const box={id:'a',page:'pdf-1',type:'text',value:'work',x:10,y:15,w:70,h:20,fit:true,lh:25,ind:12,auto:true,custom:'keep'};
+ assert.deepEqual(paperAnswerLayout(box),{x:10,y:15,width:70,height:20,fitted:true,lineHeight:25,indent:12});
+ const check=paperAnswerLayout({type:'checkbox',fit:true,x:97,y:97,w:30,h:30});
+ assert.equal(check.width,3);assert.equal(check.height,3);
+ const invalid=paperAnswerLayout({...box,lh:Infinity,ind:-2,h:-1});assert.equal(invalid.lineHeight,null);assert.equal(invalid.height,null);
+ const draft=createPaperDraft(1,1);draft.data.boxes=[box];
+ const updated=resizePaperAnswerHeight(draft,'a',25,2);assert.equal(updated.data.boxes[0].h,25);assert.equal(updated.data.boxes[0].lh,25);assert.equal(updated.data.boxes[0].custom,'keep');assert.equal(updated.data.boxes[0].auto,false);
+ assert.equal(box.h,20);
+ const reset=resizePaperAnswerHeight(updated,'a',null,3);assert.equal(reset.data.boxes[0].h,undefined);assert.equal(reset.data.boxes[0].fit,undefined);assert.equal(reset.data.boxes[0].value,'work');
+ assert.throws(()=>resizePaperAnswerHeight(draft,'a',86,2));
+});

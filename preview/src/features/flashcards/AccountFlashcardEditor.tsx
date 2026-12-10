@@ -203,7 +203,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     const active=activeForm.current;activeForm.current=null;
     if(active?.raw&&store&&!store.remove(active.draft,active.raw))setDraftNotice('A device draft could not be cleared. Review it before restoring.');
     else setDraftNotice('');
-    setEditor(null);setRestored(undefined);
+    refreshForms();setEditor(null);setRestored(undefined);
   }
   function openEditor(next:Editor){
     if(submission.busy||guard?.getSnapshot().saving)return;

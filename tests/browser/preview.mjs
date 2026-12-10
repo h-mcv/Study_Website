@@ -1344,6 +1344,12 @@ async function checkVariant(variant, site) {
       await detection.getByText('Proposed fields: 1 text boxes and 1 tick boxes.',{exact:true}).waitFor();
       await detection.getByRole('button',{name:'Add detected fields'}).click();
       await detection.getByRole('button',{name:'Clear untouched automatic fields (2)'}).waitFor();
+      const fitted=answers.locator('[data-paper-field][data-paper-fitted="true"]');
+      assert.equal(await fitted.count(),2);
+      for(const field of await fitted.all()){const dimensions=await field.evaluate(element=>({width:element.style.width,height:element.style.height}));assert.match(dimensions.width,/%$/);assert.match(dimensions.height,/%$/);}
+      await answers.getByLabel('Box 1 height (%)',{exact:true}).fill('12');
+      await answers.getByRole('button',{name:'Apply height for box 1',exact:true}).click();
+      assert.equal(await overlay.evaluate(element=>element.parentElement.style.height),'12%');
       assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
       page.once('dialog',d=>d.accept());
       await detection.getByRole('button',{name:'Clear untouched automatic fields (2)'}).click();
@@ -1363,7 +1369,7 @@ async function checkVariant(variant, site) {
       await answers.getByRole('button',{name:'Download answer JSON'}).click();
       const saved=JSON.parse(await fs.readFile(await (await exported).path(),'utf8'));
       assert.equal(saved.file,examDoc.file);assert.equal(saved.draft.data.boxes[0].value,'My working');
-      assert.equal(saved.draft.data.boxes[0].x,22);assert.equal(saved.draft.data.boxes[0].y,31);
+      assert.equal(saved.draft.data.boxes[0].x,22);assert.equal(saved.draft.data.boxes[0].y,31);assert.equal(saved.draft.data.boxes[0].h,12);
       assert.equal(saved.draft.data.pageOrder.length,3);
       assert.match(saved.draft.data.pageOrder[1],/^blank-/);
       assert.equal(saved.draft.data.strokes.length,1);assert.equal(saved.draft.data.strokes[0].page,saved.draft.data.pageOrder[1]);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { NativeInput, NativeTextArea } from '../../ui/native-controls';
-import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
+import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, resizePaperAnswerHeight, paperAnswerLayout, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
@@ -9,11 +9,15 @@ import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 import { PaperFieldDetection } from './PaperFieldDetection';
 
 
-function BoxPosition({box,index,onMove,onResize}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void}){
+function BoxPosition({box,index,onMove,onResize,onHeight}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void;onHeight:(height:number|null)=>void}){
  const [x,setX]=useState(String(typeof box.x==='number'?box.x:10)),[y,setY]=useState(String(typeof box.y==='number'?box.y:10));
  useEffect(()=>{setX(String(typeof box.x==='number'?box.x:10));setY(String(typeof box.y==='number'?box.y:10));},[box.x,box.y]);
  const [width,setWidth]=useState(String(typeof box.w==='number'?box.w:26));
  useEffect(()=>{setWidth(String(typeof box.w==='number'?box.w:26));},[box.w]);
+ const [height,setHeight]=useState(String(typeof box.h==='number'?box.h:''));
+ useEffect(()=>{setHeight(String(typeof box.h==='number'?box.h:''));},[box.h]);
+ const maxHeight=100-paperAnswerLayout(box).y;
+ const validHeight=height.trim()!==''&&Number.isFinite(Number(height))&&Number(height)>=1&&Number(height)<=maxHeight;
  const left=typeof box.x==='number'&&Number.isFinite(box.x)?Math.min(97,Math.max(0,box.x)):10;
  const validWidth=width.trim()!==''&&Number.isFinite(Number(width))&&Number(width)>=3&&Number(width)<=100-left;
  const valid=x.trim()!==''&&y.trim()!==''&&[Number(x),Number(y)].every(n=>Number.isFinite(n)&&n>=0&&n<=97);
@@ -23,7 +27,7 @@ function BoxPosition({box,index,onMove,onResize}:{box:Readonly<Record<string,unk
    <TextInput label={'Box '+index+' top (%)'} type="number" min={0} max={97} step="any" value={y} onChange={e=>setY(e.target.value)}/>
   </div>
   <Button variant="outline" disabled={!valid} onClick={()=>onMove(Number(x),Number(y))}>Apply position for box {index}</Button>
-  {box.type==='text'&&<><TextInput label={'Box '+index+' width (%)'} type="number" min={3} max={100-left} step="any" value={width} onChange={e=>setWidth(e.target.value)}/><Button variant="outline" disabled={!validWidth} onClick={()=>onResize(Number(width))}>Apply width for box {index}</Button></>}
+  {box.type==='text'&&<><TextInput label={'Box '+index+' width (%)'} type="number" min={3} max={100-left} step="any" value={width} onChange={e=>setWidth(e.target.value)}/><Button variant="outline" disabled={!validWidth} onClick={()=>onResize(Number(width))}>Apply width for box {index}</Button><TextInput label={'Box '+index+' height (%)'} type="number" min={1} max={maxHeight} step="any" value={height} onChange={e=>setHeight(e.target.value)}/><div className="sl-row"><Button variant="outline" disabled={!validHeight} onClick={()=>onHeight(Number(height))}>Apply height for box {index}</Button><Button variant="outline" disabled={box.h===undefined} onClick={()=>onHeight(null)}>Reset fitted height for box {index}</Button></div></>}
  </div>;
 }
 function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraft;pageId:string;pdf:RenderedPdf|null;onAdd:(color:string,points:InkPoint[])=>void;onUndo:()=>void;onMove:(id:string,x:number,y:number)=>void;onUpdate:(id:string,value:string|boolean)=>void}){
@@ -37,7 +41,6 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
  const positioned=!isPdf||render.status==='ready';
  const boxes=draft.data.boxes.filter(box=>box.page===pageId&&['text','checkbox'].includes(String(box.type)));
  const boxId=boxes.some(box=>box.id===selected)?selected:String(boxes[0]?.id??'');
- const numeric=(value:unknown,fallback:number,min:number,max:number)=>typeof value==='number'&&Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;
  function point(e:PointerEvent<SVGSVGElement>):InkPoint{
   const rect=e.currentTarget.getBoundingClientRect();
   const percent=(n:number,d:number)=>Math.round(Math.max(0,Math.min(100,n/Math.max(1,d)*100))*100)/100;
@@ -81,9 +84,10 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
    {preview.length>0&&<polyline points={line(preview)} stroke={color} strokeWidth=".4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}
   </svg>
    {positioned&&boxes.map((box,i)=>{
-    const x=numeric(box.x,10,0,97),y=numeric(box.y,10,0,97),width=numeric(box.w,26,3,100-x),edit=mode==='answers';
-    return <div key={String(box.id)} style={{position:'absolute',left:x+'%',top:y+'%',width:box.type==='text'?width+'%':'auto',maxWidth:(100-x)+'%',pointerEvents:edit?'auto':'none',opacity:edit?1:.8}}>
-     {box.type==='text'&&typeof box.value==='string'?<NativeTextArea aria-label={'Positioned answer box '+(i+1)} value={box.value} maxLength={20000} rows={2} readOnly={!edit} tabIndex={edit?0:-1} onChange={e=>onUpdate(String(box.id),e.target.value)} style={{display:'block',width:'100%',minWidth:0,padding:2,resize:'vertical',border:'1px solid #2e63f6',background:'#ffffffd9',color:'#20202b',fontSize:'clamp(10px, 2.2vw, 15px)'}}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<NativeInput type="checkbox" aria-label={'Positioned answer checkbox '+(i+1)} checked={box.value} disabled={!edit} onChange={e=>onUpdate(String(box.id),e.target.checked)}/>:null}
+    const layout=paperAnswerLayout(box),{x,y,width,height,fitted,lineHeight,indent}=layout,edit=mode==='answers';
+    const sized=height!==null&&width!==null;
+    return <div key={String(box.id)} data-paper-field={box.type} data-paper-fitted={fitted?'true':'false'} style={{position:'absolute',left:x+'%',top:y+'%',width:width===null?'auto':width+'%',height:height===null?'auto':height+'%',maxWidth:(100-x)+'%',maxHeight:(100-y)+'%',containerType:sized?'size':undefined,pointerEvents:edit?'auto':'none',opacity:edit?1:.8}}>
+     {box.type==='text'&&typeof box.value==='string'?<NativeTextArea aria-label={'Positioned answer box '+(i+1)} value={box.value} maxLength={20000} rows={2} readOnly={!edit} tabIndex={edit?0:-1} onChange={e=>onUpdate(String(box.id),e.target.value)} style={{display:'block',boxSizing:'border-box',width:'100%',height:height===null?undefined:'100%',minHeight:height===null?undefined:0,minWidth:0,padding:lineHeight!==null?'0 2px':2,resize:'none',overflow:'auto',border:'1px '+(box.auto?'dashed':'solid')+' #2e63f6',background:fitted?'rgba(255,255,255,.22)':'#ffffffd9',color:'#20202b',fontSize:lineHeight!==null?'clamp(9px, '+(lineHeight*.56)+'cqh, 17px)':'clamp(10px, 2.2vw, 15px)',lineHeight:lineHeight!==null?lineHeight+'cqh':'1.3',textIndent:indent?indent+'cqw':undefined}}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<NativeInput type="checkbox" aria-label={'Positioned answer checkbox '+(i+1)} checked={box.value} disabled={!edit} onChange={e=>onUpdate(String(box.id),e.target.checked)} style={sized?{display:'block',margin:0,width:'100%',height:'100%',accentColor:'#2e63f6'}:undefined}/>:null}
     </div>;
    })}
   </div>
@@ -198,7 +202,7 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage}:{doc
    </div>
    {draft.data.boxes.filter(box=>box.page===currentPage).map((box,i)=><div className="sl-stack" key={String(box.id)}>
     {box.type==='text'&&typeof box.value==='string'?<TextArea label={'Answer box '+(i+1)} value={box.value} maxLength={20000} rows={3} onChange={event=>update(String(box.id),event.target.value)}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<Checkbox label={'Answer checkbox '+(i+1)} checked={box.value} onChange={value=>update(String(box.id),value)}/>:<p>Unsupported answer-box type retained without changes.</p>}
-    {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{setDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}} onResize={width=>{try{setDraft(resizePaperAnswer(draft,String(box.id),width,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}}/>}
+    {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{setDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}} onResize={width=>{try{setDraft(resizePaperAnswer(draft,String(box.id),width,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}} onHeight={height=>{try{setDraft(resizePaperAnswerHeight(draft,String(box.id),height,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}}/>}
     {(box.type==='text'||box.type==='checkbox')&&<Button variant="outline" onClick={()=>{if(window.confirm('Remove this answer box and its contents from the draft?')){setDraft(removePaperAnswer(draft,String(box.id),time()));onDirty(true);}}}>Remove answer box {i+1}</Button>}
    </div>)}
    <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{setDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
