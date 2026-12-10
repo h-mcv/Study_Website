@@ -12,7 +12,7 @@ import {downloadStudyBackup} from '../account/download-study-backup';
 type Draft=GeneratedCard&{include:boolean};
 export function GeneratedCards({snapshot,revision,save,request,onPendingChange}:{snapshot:LegacyStudySnapshot;revision:string;save:SaveAccountChange;request:ReturnType<typeof createStudyAiJson>;onPendingChange?:((value:boolean)=>void)|undefined}){
  const subjects=folderSubjects(snapshot),decks=editableFlashcardDecks(snapshot).filter(deck=>!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deck.raw.id)));
- const [subject,setSubject]=useState(''),[deckId,setDeckId]=useState(''),[topic,setTopic]=useState(''),[notes,setNotes]=useState(''),[format,setFormat]=useState<GenerateInput['format']>('mixed');
+ const [subject,setSubject]=useState(''),[deckId,setDeckId]=useState(''),[topic,setTopic]=useState(''),[notes,setNotes]=useState(''),[format,setFormat]=useState<GenerateInput['format']>('mixed'),[count,setCount]=useState('10');
  const [file,setFile]=useState<File|null>(null),[start,setStart]=useState('1'),[end,setEnd]=useState('1'),[image,setImage]=useState<StudyAiImage|null>(null);
  const [cards,setCards]=useState<Draft[]>([]),[outline,setOutline]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[preparing,setPreparing]=useState(false),[baseline,setBaseline]=useState('');
  const pending=useRef<AbortController|null>(null),imageEpoch=useRef(0),savePending=useRef(false);
@@ -37,10 +37,10 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange}:
  async function generate(){
   if(!selectedSubject||!selectedTopic.trim()||locked||pending.current||!notes.trim()&&!image)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
-  try{const result=await generateCards({subject:selectedSubject.name,topic:selectedTopic,notes,format,...(image?{image}:{})},request,controller.signal);
+  try{const result=await generateCards({subject:selectedSubject.name,topic:selectedTopic,notes,format,maxCards:Number(count),...(image?{image}:{})},request,controller.signal);
    if(controller.signal.aborted||pending.current!==controller)return;
    if(result.status==='ready'){setCards(result.value.cards.map(card=>({...card,include:true})));setOutline(result.value.outline);setBaseline(revision);}
-   else setMessage(result.status==='rate-limited'?'The AI service is busy. Try again later.':'No valid card batch was returned. Try clearer or shorter source notes.');
+   else setMessage(result.status==='rate-limited'?'The AI service is busy. Try again later.':result.status==='invalid-request'?'Source material or selected options exceed the safe request limit. Shorten the notes.':'No valid card batch was returned. Try clearer or shorter source notes.');
   }catch{if(!controller.signal.aborted)setMessage('Card generation could not be completed.');}finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
  function change(index:number,patch:Partial<Draft>){setCards(old=>old.map((row,i)=>i===index?{...row,...patch}:row));}
@@ -59,7 +59,8 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange}:
  <SelectField label="AI card destination" options={[{id:'',label:'New private deck'},...eligible.map(deck=>({id:deck.raw.id,label:String(deck.raw.topic??'Untitled deck')}))]} value={deckId} disabled={locked} onChange={setDeckId}/>
  {!selectedDeck&&<TextInput label="New AI deck topic" value={topic} maxLength={120} disabled={locked} onChange={event=>setTopic(event.target.value)}/>}
  <SelectField label="Generated card format" options={[{id:'mixed',label:'Mixed types'},{id:'term',label:'Question and answer'},{id:'list',label:'Lists'},{id:'timeline',label:'Timelines'},{id:'info',label:'Information cards'}]} value={format} disabled={locked} onChange={value=>setFormat(value as GenerateInput['format'])}/>
- <TextArea label="Source notes" value={notes} onChange={event=>setNotes(event.target.value)} maxLength={14000} rows={6} disabled={locked}/>
+ <SelectField label="Maximum suggestions" options={[5,10,20,30,40].map(n=>({id:String(n),label:String(n)}))} value={count} disabled={locked} onChange={setCount}/>
+ <TextArea label="Source notes" value={notes} onChange={event=>setNotes(event.target.value)} maxLength={18000} rows={6} disabled={locked}/>
  <label className="sl-field"><span className="sl-label">Source photo (optional)</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={event=>{const selected=event.target.files?.[0];event.target.value='';if(selected)void choosePhoto(selected);}}/></label>
  {image&&<><img src={'data:image/jpeg;base64,'+image.data} alt="Prepared notes photo" style={{maxWidth:'100%',maxHeight:220,objectFit:'contain'}}/><Button variant="outline" disabled={locked} onClick={()=>setImage(null)}>Remove source photo</Button></>}
  <label className="sl-field"><span className="sl-label">Local PDF notes (text pages)</span><NativeInput type="file" accept="application/pdf" disabled={locked} onChange={event=>{setFile(event.target.files?.[0]??null);event.target.value='';}}/></label>

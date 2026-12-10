@@ -79,7 +79,15 @@ export function createLegacyCacheBaseline(storage:Ports,digest:(value:string)=>P
   if(!copy)return false;
   try{
    const hash=await digest(copy.fingerprint);
-   return hash===proof.digest&&readReviewableLegacyCopy(storage,cloud.ownerId)?.fingerprint===copy.fingerprint;
+   if(readReviewableLegacyCopy(storage,cloud.ownerId)?.fingerprint!==copy.fingerprint)return false;
+   if(hash===proof.digest)return true;
+   // Earlier main used a nested [kind, serialized payload] signature. The
+   // existing owner/guest reader must still accept the exact same copy.
+   const local=readLegacyStudyStorage(storage,copy.kind==='guest'?null:cloud.ownerId);
+   if(local.status!=='ready'||local.sync.ownerId!==(copy.kind==='guest'?null:cloud.ownerId))return false;
+   const old=JSON.stringify([copy.kind==='account'?'owned':'guest',payload(local)]);
+   const oldHash=await digest(old);
+   return oldHash===proof.digest&&readReviewableLegacyCopy(storage,cloud.ownerId)?.fingerprint===copy.fingerprint&&JSON.stringify([copy.kind,local.sync,local.snapshot])===copy.fingerprint;
   }catch{return false;}
  }
  async function verifyForeign(cloud:Cloud){
@@ -87,11 +95,16 @@ export function createLegacyCacheBaseline(storage:Ports,digest:(value:string)=>P
   if(!other)return false;
   let proof=foreign.get(cloud.ownerId);
   if(!proof)try{proof=readProof(storage.getItem(foreignPrefix+cloud.ownerId))??undefined;}catch{return false;}
+  // Earlier versions stored foreign-cache consent under the general retained
+  // proof key. Only the exact foreign marker digest is compatible; never read
+  // the other owner's snapshot or fall back past a newer foreign proof.
+  const prior=!proof;
+  if(!proof)proof=retainedProof(cloud.ownerId)??undefined;
   if(!proof||proof.owner!==cloud.ownerId)return false;
   const current=revisionTime(cloud.revision),approved=revisionTime(proof.revision);
   if(current===null||approved===null||current<approved)return false;
   try{
-   const hash=await digest(JSON.stringify(['foreign-owner',other]));
+   const hash=await digest(JSON.stringify([prior?'foreign':'foreign-owner',other]));
    return hash===proof.digest&&otherCacheOwner(storage,cloud.ownerId)===other;
   }catch{return false;}
  }

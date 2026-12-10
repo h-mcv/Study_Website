@@ -82,6 +82,7 @@ try{
  await page.getByLabel('AI card subject').selectOption('m');
  await page.getByLabel('New AI deck topic').fill('Generated algebra');
  await page.getByLabel('Source notes').fill('Variables and expansion.');
+ await page.getByLabel('Maximum suggestions').selectOption('5');
  await page.getByRole('button',{name:'Generate flashcards',exact:true}).click();
  const generated=page.getByRole('region',{name:'Review generated flashcards'});
  await generated.getByLabel('Prompt 1',{exact:true}).fill('Reviewed prompt');

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readLegacyStudyStorage} from '../preview/src/data/legacy-storage.ts';
+import {createHash} from 'node:crypto';
 import {createLegacyCacheBaseline} from '../preview/src/data/legacy-cache-baseline.ts';
 import {createAccountStudyWriter} from '../preview/src/data/account-study-writer.ts';
 
@@ -275,5 +277,38 @@ test('foreign retention approval fails on ownership and account changes before u
  env.change({...env.session.getSnapshot(),accountId:'other-target'});
  assert.equal((await env.writer.retainForeignCache(changed)).status,'superseded');
  assert.equal(env.writes.length,0);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+});
+
+const oldDigest=value=>createHash('sha256').update(value).digest('hex');
+test('earlier reviewed owner and guest approval fingerprints remain valid only for the exact unchanged source',async()=>{
+ for(const guest of [false,true]){
+  const {storage,values,cloud}=setup();
+  values.set('simple-study-v1:dirty','1');
+  if(guest){values.delete('simple-study-v1:userId');values.delete('simple-study-v1:cloudRevision');}
+  const local=readLegacyStudyStorage(storage,guest?null:cloud.ownerId);assert.equal(local.status,'ready');
+  const key='studylc-react:retained-legacy-copy:'+cloud.ownerId;
+  const proof=JSON.stringify({owner:cloud.ownerId,revision:first,digest:oldDigest(JSON.stringify([guest?'guest':'owned',JSON.stringify([local.sync,local.snapshot])]))});
+  values.set(key,proof);
+  const policy=createLegacyCacheBaseline(storage);
+  assert.equal(await policy.verify({...cloud,revision:next}),true);
+  assert.equal(values.get(key),proof);
+  values.set('simple-study-v1',JSON.stringify({...original,changed:true}));
+  assert.equal(await policy.verify({...cloud,revision:next}),false);
+  values.set('simple-study-v1',JSON.stringify(original));
+  values.set('simple-study-v1:userId','other-owner');
+  assert.equal(await policy.verify({...cloud,revision:next}),false);
+ }
+});
+test('earlier foreign approval checks only the exact owner marker and never reads private content',async()=>{
+ const env=foreignFixture();
+ const key='studylc-react:retained-legacy-copy:account-a';
+ const proof=JSON.stringify({owner:'account-a',revision:first,digest:oldDigest(JSON.stringify(['foreign','other-owner']))});
+ env.values.set(key,proof);
+ const cloud=env.session.getSnapshot().cloud,policy=createLegacyCacheBaseline(env.storage);
+ assert.equal(await policy.verify({...cloud,revision:next}),true);
+ assert.equal(env.values.get(key),proof);
+ env.values.set('simple-study-v1:userId','changed-owner');
+ assert.equal(await policy.verify({...cloud,revision:next}),false);
  assert.equal(env.reads.includes('simple-study-v1'),false);
 });
