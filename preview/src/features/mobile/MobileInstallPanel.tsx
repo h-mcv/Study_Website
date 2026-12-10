@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NativeButton } from '../../ui/native-controls';
 import { useMobileInstall } from '../../mobile-install';
-import { publicSiteOrigins } from '../../site';
+import { publicSiteOrigins,liveRelease } from '../../site';
 
 interface InstallPromptEvent extends Event {
  prompt():Promise<unknown>;
@@ -33,7 +33,7 @@ export function MobileInstallPanel(){
   window.addEventListener('online',syncConnection);
   window.addEventListener('offline',syncConnection);
   display.addEventListener('change',syncDisplay);
-  const eligible=import.meta.env.PROD&&window.isSecureContext&&!publicSiteOrigins.includes(window.location.origin);
+  const eligible=import.meta.env.PROD&&window.isSecureContext&&(liveRelease||!publicSiteOrigins.includes(window.location.origin));
   if(eligible){
    window.addEventListener('beforeinstallprompt',capture);
    window.addEventListener('appinstalled',installed);
@@ -66,11 +66,11 @@ export function MobileInstallPanel(){
 
  return <section className="sl-card sl-stack" aria-label="Mobile installation and connectivity">
   <h2>Mobile app</h2>
-  <p role="status">{status==='ready'?'Offline app shell ready. Open a flashcard backup to study without a network.':status==='preparing'?'Preparing offline app shell. An existing app window may need to close before an update can take control.':status==='error'?'Offline installation could not be completed. You can still study an open backup.':'Flashcard-only mobile preview. Installation is available in secure built previews.'}</p>
+  <p role="status">{status==='ready'?'Offline app shell ready. Open a flashcard backup to study without a network.':status==='preparing'?'Preparing offline app shell. An existing app window may need to close before an update can take control.':status==='error'?'Offline installation could not be completed. You can still study an open backup.':liveRelease?'Flashcard-only mobile app. Open in a secure browser to install.':'Flashcard-only mobile preview. Installation is available in secure built previews.'}</p>
   {!online&&<p role="status">Your browser reports that it is offline. Account changes and AI services may require a connection.</p>}
   {standalone?<p>Opened as an installed app.</p>:status==='ready'&&<>
-   {prompt&&<NativeButton type="button" disabled={opening} onClick={()=>void install()}>Install mobile preview</NativeButton>}
-   <details><summary>Install from your browser</summary><p>On iPhone or iPad, open in Safari and use Share → Add to Home Screen. In supported Android or desktop browsers, use the install option in the browser menu. This preview installs separately from your original app.</p></details>
+   {prompt&&<NativeButton type="button" disabled={opening} onClick={()=>void install()}>{liveRelease?'Install mobile app':'Install mobile preview'}</NativeButton>}
+   <details><summary>Install from your browser</summary><p>On iPhone or iPad, open in Safari and use Share → Add to Home Screen. In supported Android or desktop browsers, use the install option in the browser menu. {liveRelease?'This update retains the existing installed app identity.':'This preview installs separately from your original app.'}</p></details>
   </>}
   {message&&<p role="status">{message}</p>}
  </section>;

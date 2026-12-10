@@ -15,6 +15,8 @@ export default defineConfig(({ command }) => {
   }
   const site = sites[variant as keyof typeof sites];
   const productionCandidate=process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1';
+  const releaseBuild=process.env.STUDY_REACT_RELEASE_BUILD==='1';
+  if(releaseBuild&&(command!=='build'||process.env.STUDY_DESIGN_PREVIEW==='1'||process.env.VITE_STUDY_STAGING_PUBLIC_KEY||variant!=='hub'&&!productionCandidate))throw Error('Release packaging requires explicit production account configuration for LC/JC, no staging key, and a compiled build.');
   const productionKey=process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY||'';
   if(productionCandidate){
     if(command!=='build'||variant==='hub'||process.env.STUDY_DESIGN_PREVIEW==='1'||process.env.VITE_STUDY_STAGING_PUBLIC_KEY||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(productionKey))
@@ -39,11 +41,12 @@ export default defineConfig(({ command }) => {
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand)],
+    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
       __STUDY_PRODUCTION_CANDIDATE__: JSON.stringify(productionCandidate),
+      __STUDY_RELEASE_BUILD__: JSON.stringify(releaseBuild),
       __STUDY_PRODUCTION_PUBLIC_KEY__: JSON.stringify(productionCandidate?productionKey:'')
     },
     build: {

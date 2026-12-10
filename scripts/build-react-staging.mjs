@@ -5,7 +5,7 @@ import path from 'node:path';
 import { referencePages } from '../study-prep/pages.js';
 import { releaseCatalogue,reactReferenceHtml,reactOpenKrillionHtml } from './react-release-seo.mjs';
 
-if(process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1'||process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY)throw new Error('Production account candidates cannot be packaged as staging sites.');
+if(process.env.STUDY_REACT_RELEASE_BUILD==='1'||process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1'||process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY)throw new Error('Production account candidates cannot be packaged as staging sites.');
 const variant=process.env.SITE_VARIANT;
 if(!['lc','jc'].includes(variant)) throw new Error('Set SITE_VARIANT=lc or jc explicitly for a React staging package.');
 const root=fileURLToPath(new URL('../',import.meta.url));

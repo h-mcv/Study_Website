@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { publicSiteOrigins, variant } from './site';
+import { publicSiteOrigins, liveRelease, variant } from './site';
 import { inspectLegacyPreviewShell, requestShellStatus } from './features/mobile/offline-readiness';
 
-const workerPath = '/mobile/react-preview-sw.js';
+const workerPath = liveRelease?'/mobile/sw.js':'/mobile/react-preview-sw.js';
 type InstallStatus = 'unavailable' | 'preparing' | 'ready' | 'error';
 
 export function useMobileInstall() {
@@ -10,7 +10,7 @@ export function useMobileInstall() {
  useEffect(() => {
   const mobileBrand=variant;
   // Never replace a live installed app's service worker from an isolated preview.
-  if (!import.meta.env.PROD || mobileBrand==='hub' || publicSiteOrigins.includes(window.location.origin)
+  if (!import.meta.env.PROD || mobileBrand==='hub' || (!liveRelease&&publicSiteOrigins.includes(window.location.origin))
     || !('serviceWorker' in navigator) || !window.isSecureContext) return;
 
   const workers = navigator.serviceWorker;
@@ -32,11 +32,11 @@ export function useMobileInstall() {
     lastController=controller;
     void (async()=>{
      const result=await requestShellStatus(controller);
-     const complete=result==='complete'||(result==='unsupported'&&'caches' in window&&(mobileBrand==='lc'||mobileBrand==='jc')&&
+     const complete=result==='complete'||(!liveRelease&&result==='unsupported'&&'caches' in window&&(mobileBrand==='lc'||mobileBrand==='jc')&&
       await inspectLegacyPreviewShell(window.caches,window.location.origin,mobileBrand));
      // Discard a result from a replaced controller, unmounted component or
      // earlier visibility/network check.
-     if(active&&generation===check&&workers.controller===controller)setStatus(complete?'ready':'error');
+     if(active&&generation===check&&workers.controller===controller)setStatus(complete?'ready':liveRelease&&result==='unsupported'?'preparing':'error');
     })().catch(()=>{
      if(active&&generation===check&&workers.controller===controller)setStatus('error');
     });
@@ -84,4 +84,11 @@ export function useMobileInstall() {
   };
  }, []);
  return status;
+}
+
+/** The legacy desktop worker is network-first and passes React HTML through. Request its same-URL replacement, without deleting caches or forcing activation. */
+export function useRetireLegacyRootWorker(mobile:boolean){
+ useEffect(()=>{if(mobile||!liveRelease||variant==='hub'||!('serviceWorker' in navigator)||!window.isSecureContext)return;
+  void navigator.serviceWorker.getRegistration('/').then(registration=>{if(registration?.active?.scriptURL===location.origin+'/sw.js')return registration.update();return undefined;}).catch(()=>{});
+ },[mobile]);
 }

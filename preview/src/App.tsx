@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
+import {useRetireLegacyRootWorker} from './mobile-install';
 import { MobileInstallPanel } from './features/mobile/MobileInstallPanel';
 import { Games } from './features/games/Games';
 import {OfficialExamCalendar} from './features/assessments/OfficialExamCalendar';
@@ -38,7 +39,7 @@ import { OralPractice, ListeningPractice } from './features/tools/LanguagePracti
 import { TranslationTool } from './features/tools/TranslationTool';
 import { GradeExplorer } from './features/tools/GradeExplorer';
 import { EquationBalancer } from './features/tools/EquationBalancer';
-import { site, studySites, variant, type Surface } from './site';
+import { site, studySites, variant, liveRelease, type Surface } from './site';
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
@@ -145,6 +146,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
 export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
+  useRetireLegacyRootWorker(mobile);
   const hub = variant === 'hub';
   const livePath = mobile ? '/mobile/' : '/';
   const core=!tool&&coreWorkspace(initialWorkspace,variant);
@@ -163,7 +165,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     document.querySelectorAll<HTMLMediaElement>('#content audio, #content video').forEach(element=>element.pause());
     setNavigationMessage('');
     setNavigation(previous=>nextNavigation(previous,target));
-    document.title=coreTitle(target,site.brand);
+    document.title=liveRelease?coreTitle(target,site.brand).replace(/ Preview$/,''):coreTitle(target,site.brand);
     window.scrollTo(0,0);
     document.getElementById('content')?.focus({preventScroll:true});
   },[]);
@@ -217,7 +219,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
    <div className="preview-shell sl-ui app-shell" data-theme={theme}>
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="preview-header">
-      <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">2.0 preview</span></a>
+      <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">{liveRelease?'2.0':'2.0 preview'}</span></a>
       <SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>
     </header>
     <div className={hub?'app-body app-hub':'app-body'}>
@@ -238,13 +240,13 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
         {route.kind==='account'&&route.view==='requests'&&!staging&&<FeatureRequestsGuest originalUrl={site.origin}/>}
         {route.kind==='account'&&route.view!== 'community'&&route.view!=='requests'&&route.view!=='closet'&&!staging&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
        </>:<>
-        <h1>{site.brand}{mobile?' Mobile':''} Preview</h1>
+        <h1>{site.brand}{mobile?' Mobile':''}{liveRelease?'':' Preview'}</h1>
         <div className="preview-actions">
-         {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>}
+         {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):!liveRelease?<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>:null}
         </div>
         {mobile&&<MobileInstallPanel/>}
         {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
-        {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>Explore the new workspace. Your original site remains separate while migration is in progress.</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
+        {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>{liveRelease?'Plan your study, practise flashcards and explore the tools.':'Explore the new workspace. Your original site remains separate while migration is in progress.'}</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
        </>}
        {core&&<>
         {staging}
