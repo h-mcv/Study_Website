@@ -22,6 +22,7 @@
 // every user's account. Treat any change here as security-sensitive.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { decodeActionPayload } from "./announcement-actions.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -208,7 +209,9 @@ Deno.serve(async (req) => {
       case "create-announcement": {
         const kind = String(body.kind || "");
         const message = String(body.message || "").trim();
-        if (kind !== "banner" && kind !== "popup") return jsonResponse({ error: "kind must be 'banner' or 'popup'." }, 400);
+        if (kind !== "banner" && kind !== "popup" && kind !== "action") return jsonResponse({ error: "Invalid announcement kind." }, 400);
+        const payload = kind === "action" ? decodeActionPayload(body.payload) : null;
+        if (kind === "action" && !payload) return jsonResponse({ error: "Invalid settings action buttons." }, 400);
         if (!message) return jsonResponse({ error: "Message can't be empty." }, 400);
         if (message.length > 2000) return jsonResponse({ error: "Message is too long (max 2000 characters)." }, 400);
 
@@ -225,7 +228,7 @@ Deno.serve(async (req) => {
         }
 
         const { error } = await db.from("announcements").insert({
-          kind, message, target_emails: targetEmails.length ? targetEmails : null,
+          kind, message, target_emails: targetEmails.length ? targetEmails : null, ...(payload ? { payload } : {}),
         });
         if (error) return jsonResponse({ error: error.message }, 400);
         return jsonResponse({ ok: true });

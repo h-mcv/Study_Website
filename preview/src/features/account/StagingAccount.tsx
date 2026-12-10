@@ -1,4 +1,4 @@
-import {createAnnouncements,dismissAnnouncement} from '../../data/announcements';
+import {createAnnouncements,dismissAnnouncement,applyAnnouncementAction} from '../../data/announcements';
 import {Announcements} from './Announcements';
 import {AdminWorkspace} from './AdminWorkspace';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
@@ -393,7 +393,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   return (
     <>
       {message && <p role="status">{message}</p>}
-      {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={account?.accountId??'guest'} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined}/>}
+      {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={account?.accountId??'guest'} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined} onApply={cloud?(item,index)=>saveStudy(cloud.revision,current=>applyAnnouncementAction(current,item,index)):undefined}/>}
       {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (

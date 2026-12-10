@@ -1,3 +1,4 @@
+import {decodeActionPayload,describeAction} from '../../../../supabase/functions/admin-api/announcement-actions.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudyAccountConfig} from '../../data/account-config';
@@ -32,16 +33,18 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
  const [data,setData]=useState<{scope:VerifiedStudyAccount;section:AdminRead;value:Record<string,unknown>;userId?:string}|null>(null);
  const [pending,setPending]=useState<VerifiedStudyAccount|null>(null);
  const [message,setMessage]=useState<{scope:VerifiedStudyAccount;text:string}|null>(null);
+ const [noticeKind,setNoticeKind]=useState<'banner'|'popup'|'action'>('banner'),[actionJson,setActionJson]=useState('');
+ const actionPayload=useMemo(()=>{try{return decodeActionPayload(JSON.parse(actionJson));}catch{return null;}},[actionJson]);
  const password=useRef<HTMLInputElement>(null),generation=useRef(0);
  const busy=pending===account;
  const unlocked=access?.scope===account&&access.expiresAt>Date.now();
  useEffect(()=>()=>{generation.current++;reader.lock();},[reader]);
  useEffect(()=>{
   if(!access||access.scope!==account)return;
-  const timer=window.setTimeout(()=>{generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setMessage({scope:account,text:'Admin session expired.'});},Math.max(0,access.expiresAt-Date.now()));
+  const timer=window.setTimeout(()=>{generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setNoticeKind('banner');setActionJson('');setMessage({scope:account,text:'Admin session expired.'});},Math.max(0,access.expiresAt-Date.now()));
   return()=>window.clearTimeout(timer);
  },[access,account,reader]);
- function lock(){generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setMessage(null);if(password.current)password.current.value='';}
+ function lock(){generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setMessage(null);setNoticeKind('banner');setActionJson('');if(password.current)password.current.value='';}
  async function unlock(){
   if(!password.current||busy)return;
   const pw=password.current.value;password.current.value='';
@@ -102,12 +105,12 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
     {typeof object(data.value.authUser).email==='string'&&<NativeButton type="button" disabled={busy} onClick={()=>{const email=String(object(data.value.authUser).email);void change({action:'send-reset-email',email,redirectTo:authReturnUrl(window.location.origin,false,'recovery')},'Send a password reset email to '+email+'?');}}>Send password reset email</NativeButton>}
    </div>}
    {data.section==='list-announcements'&&<>
-    <form className="planner-form" onSubmit={event=>{event.preventDefault();const values=new FormData(event.currentTarget);const kind=values.get('kind')==='popup'?'popup':'banner';const message=String(values.get('message')??'');const targetEmails=String(values.get('targets')??'').split(/[,\n]/).map(email=>email.trim()).filter(Boolean);void change({action:'create-announcement',kind,message,targetEmails},targetEmails.length?'Publish this announcement to the listed email addresses?':'Publish this announcement to everyone?');}}>
+    <form className="planner-form" onSubmit={event=>{event.preventDefault();const values=new FormData(event.currentTarget);const kind=noticeKind;if(kind==='action'&&!actionPayload){setMessage({scope:account,text:'Review valid announcement buttons first.'});return;}const message=String(values.get('message')??'');const targetEmails=String(values.get('targets')??'').split(/[,\n]/).map(email=>email.trim()).filter(Boolean);void change({action:'create-announcement',kind,message,targetEmails,...(kind==='action'&&actionPayload?{payload:actionPayload}:{})},targetEmails.length?'Publish this announcement to the listed email addresses?':'Publish this announcement to everyone?');}}>
      <h4>New announcement</h4>
-     <label>Announcement type<NativeSelect name="kind"><option value="banner">Banner</option><option value="popup">Popup</option></NativeSelect></label>
+     <label>Announcement type<NativeSelect name="kind" value={noticeKind} onChange={event=>{const value=event.currentTarget.value;if(value==='banner'||value==='popup'||value==='action')setNoticeKind(value);}}><option value="banner">Banner</option><option value="popup">Popup</option><option value="action">Settings action popup</option></NativeSelect></label>
      <label>Announcement message<NativeTextArea name="message" rows={3} required maxLength={2000}/></label>
      <label>Target email addresses (optional)<NativeTextArea name="targets" rows={2} placeholder="Blank means everyone. Separate addresses with commas."/></label>
-     <NativeButton type="submit" disabled={busy}>Publish announcement</NativeButton>
+     <NativeButton type="submit" disabled={busy||noticeKind==='action'&&!actionPayload}>Publish announcement</NativeButton>
     </form>
     {records(data.value.announcements).map(row=>typeof row.id==='number'&&typeof row.active==='boolean'&&<div key={row.id} className="study-panel sl-stack"><p>{label(row.kind)} · {row.active?'Active':'Inactive'}</p><p>{label(row.message)}</p><p>{Array.isArray(row.target_emails)?row.target_emails.map(label).join(', '):'Everyone'}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'set-announcement-active',id:Number(row.id),active:!row.active},row.active?'Deactivate this announcement?':'Reactivate this announcement?')}>{row.active?'Deactivate':'Reactivate'}</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'delete-announcement',id:Number(row.id)},'Permanently delete this announcement?')}>Delete announcement</NativeButton></div></div>)}
    </>}

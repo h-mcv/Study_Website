@@ -63,7 +63,7 @@ try{
     const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,OPTIONS','content-type':'application/json'};
     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
     if(url.pathname==='/rest/v1/announcements'&&request.method()==='GET'){
-     assert.equal(url.searchParams.get('select'),'id,kind,message,active,created_at');
+     assert.equal(url.searchParams.get('select'),request.headers().authorization?'id,kind,message,active,created_at,payload':'id,kind,message,active,created_at');
      assert.ok(!request.headers().authorization||request.headers().authorization==='Bearer '+token);
      if(url.searchParams.get('target_emails')==='is.null'){
       assert.equal(request.headers().authorization,undefined);

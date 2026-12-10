@@ -1,3 +1,4 @@
+import {decodeActionPayload,type ActionPayload} from '../../../supabase/functions/admin-api/announcement-actions.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudyAccountConfig} from './account-config.ts';
 import type {VerifiedStudySession} from './verified-study-read.ts';
@@ -10,7 +11,7 @@ type Failure={status:'locked'|'unavailable'|'cancelled'|'busy'};
 type Unlocked={status:'unlocked';expiresAt:number};
 type Ready={status:'ready';data:Record<string,unknown>};
 export type AdminMutation=
- | {action:'create-announcement';kind:'banner'|'popup';message:string;targetEmails:string[]}
+ | {action:'create-announcement';kind:'banner'|'popup'|'action';message:string;targetEmails:string[];payload?:ActionPayload}
  | {action:'set-announcement-active';id:number;active:boolean}
  | {action:'delete-announcement';id:number}
  | {action:'moderate-study-feature-request';id:number|string;status:'published'|'declined'}
@@ -33,7 +34,7 @@ const entityId=(id:unknown):id is string=>typeof id==='string'&&/^[a-zA-Z0-9_-]{
 export function adminMutationBody(command:AdminMutation,owner?:string,returnOrigin?:string):Record<string,unknown>|null{
  switch(command.action){
   case 'create-announcement':{
-   if(command.kind!=='banner'&&command.kind!=='popup'||typeof command.message!=='string'||!command.message.trim()||command.message.length>2000||!Array.isArray(command.targetEmails)||command.targetEmails.length>100)return null;
+   if(command.kind!=='banner'&&command.kind!=='popup'&&command.kind!=='action'||typeof command.message!=='string'||!command.message.trim()||command.message.length>2000||!Array.isArray(command.targetEmails)||command.targetEmails.length>100)return null;
    if(command.targetEmails.some(email=>typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())))return null;
    return {action:command.action,kind:command.kind,message:command.message.trim(),targetEmails:[...new Set(command.targetEmails.map(email=>email.trim().toLowerCase()))]};
   }

@@ -88,3 +88,10 @@ test('account management validates explicit targets, secrets, self-lockout and e
  assert.equal(calls.length,5);
  assert.equal(calls[4].userId,'other');
 });
+
+test('action announcements share the server validated settings contract',()=>{
+ const command={action:'create-announcement',kind:'action',message:'Choose settings',targetEmails:[],payload:{buttons:[{label:' Dark ',settings:{theme:'dark'}}]}};
+ assert.deepEqual(adminMutationBody(command),{...command,payload:{buttons:[{label:'Dark',settings:{theme:'dark'}}]}});
+ assert.equal(adminMutationBody({...command,payload:{buttons:[{label:'Bad',settings:{admin:true}}]}}),null);
+ assert.deepEqual(adminMutationBody({...command,kind:'banner'}),{action:'create-announcement',kind:'banner',message:'Choose settings',targetEmails:[]});
+});
