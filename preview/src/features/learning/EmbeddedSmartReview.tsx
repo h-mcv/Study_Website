@@ -19,7 +19,7 @@ export function embeddedDeckAllowed(snapshot:LegacyStudySnapshot,deckId:string,s
 export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,save,request,courseReader,readRecording}:{snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(true);
  const read=useMemo(()=>readLegacyReviewSessions(snapshot),[snapshot]);
- const entry=read.status==='ready'?read.entries.find(e=>e.id===reviewId):undefined;
+ const entry=read.status==='ready'?read.entries.find(e=>e.status==='ready'&&e.id===reviewId):undefined;
  const learning=isRecord(snapshot.flashcardLearning)?snapshot.flashcardLearning:{};
  const finished=Array.isArray(learning.sessions)&&learning.sessions.some(s=>isRecord(s)&&s.id===reviewId&&s.status==='completed');
  const allowed=embeddedDeckAllowed(snapshot,deckId,subjectId);
