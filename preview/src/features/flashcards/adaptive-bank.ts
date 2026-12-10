@@ -5,9 +5,26 @@ import { isWritableQuestion } from './review-checkpoint.ts';
 import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
+import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 
 export type BankMode='mixed'|'mcq'|'short';
 export type BankScope={deckIds:readonly string[];mode:BankMode};
+type BankRow={question:StoredQuestion;priority:number;due:number;modelPriority:number|null};
+const order=(a:BankRow,b:BankRow)=>b.priority-a.priority||a.due-b.due||a.question.id.localeCompare(b.question.id);
+/** Only compare model scores in a complete comparable legacy priority tier.
+ * Preserve eligibility, due/weak tiers, and subject/deck rotation.
+ */
+function orderWithinDeck(rows:BankRow[]){
+ const sorted=rows.sort(order),output:BankRow[]=[];
+ for(let start=0;start<sorted.length;){
+  let end=start+1;
+  while(end<sorted.length&&sorted[end]!.priority===sorted[start]!.priority)end++;
+  const tier=sorted.slice(start,end);
+  if(tier.every(row=>row.modelPriority!==null))tier.sort((a,b)=>b.modelPriority!-a.modelPriority!||order(a,b));
+  output.push(...tier);start=end;
+ }
+ return output;
+}
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
 export function bankMode(value:unknown):value is BankMode{return value==='mixed'||value==='mcq'||value==='short';}
 export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[]){
@@ -16,8 +33,12 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  if(library.status!=='ready')return [];
  const allowed=new Set(scope.deckIds),ignore=new Set(excluded),decks=new Map(library.decks.map(deck=>[deck.id,deck]));
  if(allowed.size!==scope.deckIds.length||[...allowed].some(id=>!decks.has(id)))return [];
- const {questions}=buildQuestionIndex(snapshot);
- const groups=new Map<string,Map<string,{question:StoredQuestion;priority:number;due:number}[]>>();
+ const index=buildQuestionIndex(snapshot),{questions}=index;
+ const learning=snapshot.flashcardLearning;
+ const hasNativeEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
+ const projection=hasNativeEvidence?readObjectiveEvidence(snapshot,now,index):null;
+ const modelPriorities=new Map(projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
+ const groups=new Map<string,Map<string,BankRow[]>>();
  for(const question of questions.values()){
   if(!question||ignore.has(question.id)||!isWritableQuestion(question))continue;
   const model=studyQuestion(question,snapshot);
@@ -29,14 +50,13 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   const source=question.sourceRefs[0];
   const deck=decks.get(source.deckId);
   if(!deck)continue;
-  const subject=deck.subjectId??deck.id,group=groups.get(subject)??new Map();
+  const subject=deck.subjectId??deck.id,group=groups.get(subject)??new Map<string,BankRow[]>();
   const list=group.get(deck.id)??[];
   const due=validTime(question.dueAt)?question.dueAt:now;
   const priority=(validTime(question.dueAt)?2:0)+(question.struggling===true?1:0);
-  list.push({question,priority,due});group.set(deck.id,list);groups.set(subject,group);
+  list.push({question,priority,due,modelPriority:modelPriorities.get(question.id)??null});group.set(deck.id,list);groups.set(subject,group);
  }
- const order=(a:{question:StoredQuestion;priority:number;due:number},b:typeof a)=>b.priority-a.priority||a.due-b.due||a.question.id.localeCompare(b.question.id);
- const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(rows=>rows.sort(order)).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
+ const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(orderWithinDeck).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
  subjects.sort((a,b)=>order(a.decks[0]![0]!,b.decks[0]![0]!));
  const output:StoredQuestion[]=[];
  while(output.length<limit){
