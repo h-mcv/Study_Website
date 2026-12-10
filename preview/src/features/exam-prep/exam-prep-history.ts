@@ -4,7 +4,7 @@ import {topics as defaultTopics,officialExams} from './reference-content.ts';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
 import {saveMistakeFlashcard} from './mistake-flashcard.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number}|{kind:'complete-prep-block';year:number;id:string};
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number;carry?:boolean}|{kind:'complete-prep-block';year:number;id:string};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -29,6 +29,17 @@ function readPrep(snapshot:LegacyStudySnapshot){
  for(const key of ['plans','targets'])if(prep[key]!==undefined&&!isRecord(prep[key]))return null;
  return {...prep,attempts:Array.isArray(prep.attempts)?prep.attempts:[],mistakes:Array.isArray(prep.mistakes)?prep.mistakes:[],projects:prep.projects??[],exams:prep.exams??[],plans:prep.plans??{},targets:prep.targets??{}};
 }
+function readableAttempt(row:unknown){
+ return isRecord(row)&&!!text(row.subject)&&!!topicKey(row.topic)&&typeof row.score==='number'&&Number.isFinite(row.score)&&row.score>=0&&row.score<=1&&sources.includes(row.source as typeof sources[number])&&validTime(row.at)&&validYear(row.year);
+}
+function readableMistake(row:unknown){
+ return isRecord(row)&&!!text(row.id)&&!!text(row.subject)&&!!topicKey(row.topic)&&!!text(row.prompt)&&typeof row.answer==='string'&&validTime(row.at)&&types.includes(row.type as typeof types[number])&&typeof row.resolved==='boolean'&&typeof row.count==='number'&&Number.isSafeInteger(row.count)&&row.count>=1;
+}
+/** History remains readable even with damaged rows, but appending would
+ * eventually trim them from the bounded legacy collections. Stop before that. */
+function writableEvidence(prep:NonNullable<ReturnType<typeof readPrep>>){
+ return prep.attempts.every(readableAttempt)&&prep.mistakes.every(readableMistake)&&new Set(prep.mistakes.map(row=>isRecord(row)?row.id:null)).size===prep.mistakes.length;
+}
 export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPrepCommand,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
  if(command.kind==='build-prep-plan'||command.kind==='complete-prep-block')return applyPrepPlan(snapshot,command,now);
@@ -40,6 +51,7 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
   return saveMistakeFlashcard(snapshot,command.id,subjects[0]!.id,text(row.prompt),text(row.answer),now);
  }
  if(command.kind==='add-mistake'||command.kind==='diagnostic'){
+  if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
   const subject=prepSubjects(snapshot).find(row=>row.id===command.subjectId);
   const topic=text(command.topic).trim();
   if(!subject||!topic||topic.length>150||!topicKey(topic)||!validYear(command.year))return {error:'Choose an active subject, exam year and topic.'};
@@ -69,6 +81,7 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
 export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean};
 export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvidence,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
+ if(!writableEvidence(prep))return {error:'Unreadable practice evidence needs recovery before adding records.'};
  const {subject,topic,score,source,year,prompt,answer,type}=evidence;
  if(!subject||subject.length>100||!topic.trim()||topic.length>150||!topicKey(topic)||!Number.isFinite(score)||score<0||score>1||!sources.includes(source)||!validYear(year)||!validTime(now)||!types.includes(type)||!prompt.trim()||prompt.length>3000||answer.length>3000)return {error:'Invalid practice evidence.'};
  const attempts=[...prep.attempts,{subject,topic,score,source,at:now,year}].slice(-1500);
@@ -120,6 +133,7 @@ export function prepBlockHref(block:PrepBlock):string|null{
  if(block.kind==='Break')return '/tools/pomodoro-timer';
  if(block.kind==='Due flashcards')return '/flashcards';
  if(block.kind==='Coursework')return '/tests-and-exams?section=coursework';
+ if(block.kind==='Mistake practice')return '/study?section=mistakes';
  if(block.kind==='Topic practice'&&typeof block.href==='string'&&block.href.startsWith('/past-papers?section=questions&'))return block.href;
  return null;
 }
@@ -134,7 +148,7 @@ function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepComm
   if(!existing||!existing.blocks.some(block=>block.id===command.id)||existing.completed.includes(command.id))return {error:'This plan block is unavailable or already complete.'};
   return {snapshot:{...snapshot,examPrep:{...prep,plans:{...plans,[today]:{...existing,completed:[...existing.completed,command.id]}}}}};
  }
- if(!['lc','jc'].includes(command.cycle)||!Number.isInteger(command.minutes)||command.minutes<5||command.minutes>480||command.minutes%5!==0)return {error:'Choose 5–480 available minutes in five-minute steps.'};
+ if(!['lc','jc'].includes(command.cycle)||command.carry!==undefined&&typeof command.carry!=='boolean'||!Number.isInteger(command.minutes)||command.minutes<5||command.minutes>480||command.minutes%5!==0)return {error:'Choose 5–480 available minutes in five-minute steps.'};
  const history=readExamPrepHistory(snapshot,command.year);if(!history)return {error:'Practice history needs recovery.'};
  const subjects=prepSubjects(snapshot);
  const dates:Record<string,unknown>[]=[...officialExams(command.cycle,command.year),...(Array.isArray(prep.exams)?prep.exams.filter(isRecord).filter(row=>row.cycle===command.cycle):[])];
@@ -153,9 +167,9 @@ function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepComm
  const unique=[...new Map(candidates.map(row=>[row.id,row])).values()];
  const prior=Object.entries(plans).filter(([date,row])=>date<today&&planRow(row)).sort(([a],[b])=>b.localeCompare(a))[0];
  const carry=new Set<string>();
- if(prior&&daysTo(today,prior[0])<=7&&planRow(prior[1])&&(prior[1].year===undefined||prior[1].year===command.year))for(const block of prior[1].blocks)if(!prior[1].completed.includes(block.id))carry.add(block.id);
+ if(command.carry!==false&&prior&&daysTo(today,prior[0])<=7&&planRow(prior[1])&&(prior[1].year===undefined||prior[1].year===command.year))for(const block of prior[1].blocks)if(!prior[1].completed.includes(block.id))carry.add(block.id);
  const completed=existing?.completed??[];
- const done=(existing?.blocks??[]).filter(block=>completed.includes(block.id)&&block.id!=='break');
+ const done=(existing?.blocks??[]).filter(block=>completed.includes(block.id));
  const remaining=command.minutes-done.reduce((sum,row)=>sum+row.minutes,0);
  if(remaining<0)return {error:'Available minutes cannot be less than completed work.'};
  const rest=command.minutes>=60&&remaining>=45&&!completed.includes('break')?10:0;

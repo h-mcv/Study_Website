@@ -13,11 +13,12 @@ export function saveMistakeFlashcard(snapshot:LegacyStudySnapshot,mistakeId:stri
   return {snapshot:{...snapshot,flashcardDecks:[...decks,deck]}};
  }
  const deck=editableFlashcardDecks(snapshot).find(row=>row.raw===candidates[0]);
- if(!deck||deck.cards.some(card=>card.status!=='identified')||deck.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deck.raw.id))return {error:'The dedicated mistake deck is published or needs recovery.'};
+ if(!deck||deck.raw.isPrivate!==true||deck.cards.some(card=>card.status!=='identified')||deck.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deck.raw.id))return {error:'The dedicated mistake deck is published or needs recovery.'};
  const matches=deck.cards.filter(card=>card.status==='identified'&&card.raw.examPrepMistakeId===mistakeId);
  if(matches.length>1)return {error:'Multiple cards reference this mistake. Review the deck first.'};
  const old=matches[0];
  if(old&&old.status!=='identified')return {error:'The linked card needs recovery.'};
+ if(old&&old.raw.type!=null&&old.raw.type!=='term')return {error:'The linked flashcard has a different format. Edit it directly.'};
  if(old&&old.raw.front===prompt&&old.raw.back===answer)return {error:'This correction is already saved as a flashcard.'};
  const card={...old?.raw,id:old?.raw.id??crypto.randomUUID(),front:prompt,back:answer,examPrepMistakeId:mistakeId};
  const cards=Array.isArray(deck.raw.cards)?deck.raw.cards:[];
