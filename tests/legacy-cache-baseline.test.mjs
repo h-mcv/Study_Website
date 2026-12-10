@@ -166,3 +166,55 @@ test('a changing device copy during explicit retention fingerprinting is never a
  assert.equal((await pending).status,'superseded');
  assert.equal([...values.keys()].some(key=>key.startsWith('studylc-react:retained-')),false);
 });
+
+const existingDeck={id:'cloud-deck',subjectId:'maths',topic:'Keep current',cards:[{id:'cloud-card',front:'Current',back:'Answer'}]};
+const missingDeck={id:'local-deck',subjectId:'maths',topic:'Missing deck',cards:[{id:'local-card',front:'Local',back:'Answer',unknown:42}]};
+function deckReconciliationFixture(guest=false){
+ const env=reconciliationFixture({guest});
+ const snapshot={...original,subjects:[{id:'maths',name:'Maths'}],flashcardDecks:[existingDeck],flashcardDeckTombstones:{removed:1}};
+ env.change({...env.session.getSnapshot(),cloud:{...env.session.getSnapshot().cloud,snapshot}});
+ const local={...snapshot,flashcardDecks:[{...existingDeck,topic:'Conflicting edit'},missingDeck,
+   {...missingDeck,id:'removed',topic:'Previously removed',cards:[{id:'removed-card',front:'Old',back:'Old'}]},
+   {...missingDeck,id:'different-subject',subjectId:'other',topic:'Other subject',cards:[{id:'other-card',front:'Other',back:'Other'}]}],
+   settings:{theme:'dark'},localOnly:true};
+ env.values.set('simple-study-v1',JSON.stringify(local));
+ return {...env,snapshot,local};
+}
+test('recover selected browser decks through exact revision CAS without replacing existing account records',async()=>{
+ for(const guest of [false,true]){
+  const env=deckReconciliationFixture(guest);
+  const review=env.writer.reviewLocalCopy();
+  assert.deepEqual(review.independentDecks,[{id:missingDeck.id,topic:missingDeck.topic}]);
+  assert.equal((await env.writer.recoverLocalDecks(review,['removed'])).status,'rejected');
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id,missingDeck.id])).status,'rejected');
+  assert.equal(env.writes.length,0);
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'saved');
+  assert.equal(env.writes[0].p_expected_updated_at,first);
+  assert.deepEqual(env.writes[0].p_state,{...env.snapshot,flashcardDecks:[existingDeck,{...missingDeck,isPrivate:true}]});
+  assert.equal(env.values.get('simple-study-v1'),JSON.stringify(env.local));
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'superseded');
+  env.respond({data:later,error:null});
+  assert.equal((await env.writer.commit(next,snapshot=>({snapshot:{...snapshot,newWork:true}}))).status,'saved');
+ }
+});
+test('browser recovery never accepts an altered review or changed device copy',async()=>{
+ const env=deckReconciliationFixture();
+ const review=env.writer.reviewLocalCopy();
+ assert.equal((await env.writer.recoverLocalDecks({...review},[missingDeck.id])).status,'superseded');
+ env.values.set('simple-study-v1',JSON.stringify({...env.local,changed:true}));
+ assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'superseded');
+ assert.equal(env.writes.length,0);
+});
+test('conflicted or uncertain browser deck recovery does not approve the local baseline or retry',async()=>{
+ for(const response of [{data:null,error:null},{data:null,error:'Lost receipt'}]){
+  const env=deckReconciliationFixture();
+  const review=env.writer.reviewLocalCopy();
+  env.respond(response);
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,response.error?'unconfirmed':'conflict');
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'reload');
+  assert.equal(env.writes.length,1);
+  assert.deepEqual(env.session.getSnapshot().cloud.snapshot,env.snapshot);
+  assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),false);
+  assert.equal(env.values.get('simple-study-v1'),JSON.stringify(env.local));
+ }
+});
