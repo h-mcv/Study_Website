@@ -90,6 +90,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
       <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
       <h3>{entry.label}</h3>
       <p>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review': 'Question '+(entry.index+1)+' of '+entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
+      {feed&&!result&&<p className="sl-help">Approximate focused answer duration may be saved to improve review time estimates; grading time is excluded.</p>}
       <h4>{entry.current.question}</h4>
       {recording.kind==='ready'&&<div className="sl-card"><p>Listen to the saved extract before answering.</p><MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/></div>}
       {!model ? <p>Use the original player for this question format.</p> : result ? (
