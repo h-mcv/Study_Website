@@ -18,7 +18,7 @@ export function useReportWin(won:boolean,roundKey?:unknown){
  useEffect(()=>{if(!Object.is(reported.current.key,roundKey))reported.current={key:roundKey,won:false};if(won&&!reported.current.won){reported.current.won=true;record?.();}else if(!won&&roundKey===undefined)reported.current.won=false;},[won,record,roundKey]);
 }
 
-export function GameProgress({gameId,snapshot,save,back,children}:{gameId:ProgressGameId;snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;back:()=>void;children:ReactNode}){
+export function GameProgress({gameId,snapshot,save,back,children,onPendingChange}:{gameId:ProgressGameId;snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;back:()=>void;children:ReactNode;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const [baseline,setBaseline]=useState(()=>readGameProgress(snapshot,gameId));
  const [pending,setPending]=useState(empty),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[message,setMessage]=useState(''),[leaving,setLeaving]=useState(false);
  const enabled=!!save&&!!baseline;
@@ -37,6 +37,9 @@ export function GameProgress({gameId,snapshot,save,back,children}:{gameId:Progre
   });
  },[enabled,gameId,baseline,busy]);
  const dirty=!!(pending.score||pending.wins||pending.levels.length||Object.keys(pending.preferences).length);
+ const hasPending=dirty||busy||uncertain;
+ useEffect(()=>{onPendingChange?.(hasPending);return()=>onPendingChange?.(false);},[hasPending,onPendingChange]);
+ useEffect(()=>{if(!hasPending)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[hasPending]);
  async function commit(){
   if(!save||!snapshot||!baseline||!dirty||busy||uncertain)return;
   const sent=pending;

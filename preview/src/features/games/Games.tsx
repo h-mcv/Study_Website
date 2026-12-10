@@ -228,12 +228,12 @@ const catalogue=[
 const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
 type GameId=keyof typeof migrated;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
-export function Games({snapshot,save,online}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:GameOnlinePort|undefined}={}){
+export function Games({snapshot,save,online,onPendingChange}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:GameOnlinePort|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
  return <section className="study-panel sl-stack" aria-label="Games workspace">
   <p>Take a short study break. These games are for recreation, not learning evidence. {save?'You can save personal game records to your account.':'Preview scores stay in this visit.'} {online?'Online game services are available.':'Leaderboard publication is not connected.'}</p>
-  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} back={()=>setSelected(null)}><Game/>{online&&<GameLeaderboard key={online.ownerId+':'+selected} port={online} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
+  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}><Game/>{online&&<GameLeaderboard key={online.ownerId+':'+selected} port={online} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
    <p><a href={site.origin+'/openkrillion/'}>Original OpenKrillion daily game and settings ↗</a></p>
   </>}

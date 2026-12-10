@@ -1,4 +1,4 @@
-import { useRef,useState } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import { NotebookQuestionCrop,useNotebookPrint,type NotebookMathsHandoff } from './NotebookOutput';
 import { Button, TextInput, TextArea, SelectField, Checkbox } from '../../ui/controls';
 import { type ClassRecord } from './class-records.ts';
@@ -15,9 +15,12 @@ import { site } from '../../site';
 
 export type NoteSave=(command:NoteCommand)=>Promise<boolean>;
 type Draft={kind:'recover-canvas';id:string;expectedBoard:unknown;expectedUpdatedAt:number|null;confirmed:boolean}|{kind:'remove-section';id:string;expectedName:string;targetId:string;confirmed:boolean}|{kind:'remove-note';id:string;expectedTitle:string;expectedSectionId:string;expectedUpdatedAt:number|null;confirmed:boolean}|{kind:'section';id:string;name:string}|{kind:'new';sectionId:string;title:string;text:string}|{kind:'new-board';sectionId:string;title:string;noteType:'whiteboard'|'maths'}|{kind:'drawing';id:string;expectedCount:number;additions:BoardAddition[]}|{kind:'revise-board';id:string;expectedBoard:unknown;actions:BoardRevision[]}|{kind:'maths-grid';id:string;gridSize:18|28|40}|{kind:'organise';id:string;sectionId:string;title:string}|{kind:'text';id:string;text:string}|{kind:'rich';id:string;html:string;expectedHtml:string}|{kind:'margin';id:string;html:string;expectedHtml:string}|{kind:'layout';id:string;pageStyle:'blank'|'lined';marginEnabled:boolean};
-export function Notes({subject,save,mathsHandoff}:{subject:ClassRecord;save?:NoteSave;mathsHandoff?:NotebookMathsHandoff}){
+export function Notes({subject,save,mathsHandoff,onPendingChange}:{subject:ClassRecord;save?:NoteSave;mathsHandoff?:NotebookMathsHandoff;onPendingChange?:(pending:boolean)=>void}){
  const printSource=useRef<HTMLDivElement>(null),printNote=useNotebookPrint();
  const [section,setSection]=useState('');const [selected,setSelected]=useState('');const [query,setQuery]=useState('');const [draft,setDraft]=useState<Draft|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
+ const pending=!!draft||busy;
+ useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
+ useEffect(()=>{if(!pending)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[pending]);
  const options=subject.sections.map(s=>({id:s.id,label:s.name}));
  const notes=subject.notes.filter(n=>(!section||n.sectionId===section)&&n.title.toLowerCase().includes(query.trim().toLowerCase()));
  const note=notes.find(n=>n.id===selected);
