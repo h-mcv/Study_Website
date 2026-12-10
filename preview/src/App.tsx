@@ -1,12 +1,12 @@
 import type {SpotifyReturn} from './data/spotify-auth';
-import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent,type CSSProperties } from 'react';
 import {useRetireLegacyRootWorker} from './mobile-install';
 import { MobileInstallPanel } from './features/mobile/MobileInstallPanel';
 import { Games } from './features/games/Games';
 import {OfficialExamCalendar} from './features/assessments/OfficialExamCalendar';
 import { ExamPrep } from './features/exam-prep/ExamPrep';
 import { PastPapers } from './features/papers/PastPapers';
-import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
+import { ApplicationNavigation, SidebarFrame, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
 import { coreWorkspace, coreTitle, resolveCoreLocation, practiceSectionFor,type PracticeSection } from './workspace-navigation';
 import type { PlannerView } from './features/planner/PlannerWorkspace';
@@ -41,6 +41,7 @@ import { TranslationTool } from './features/tools/TranslationTool';
 import { GradeExplorer } from './features/tools/GradeExplorer';
 import { EquationBalancer } from './features/tools/EquationBalancer';
 import { site, studySites, variant, liveRelease, type Surface } from './site';
+import {accountColourTokens,type AccountAppearance} from './features/account/account-appearance';
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
@@ -148,6 +149,9 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
 export function App({ surface, tool, workspace:initialWorkspace=null,spotifyReturn=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null;spotifyReturn?:SpotifyReturn|null }) {
   const [adminOpen,setAdminOpen]=useState(false);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
+  const [accountAppearance,setAccountAppearance]=useState<AccountAppearance|null>(null);
+  const activeTheme=accountAppearance?.theme??theme;
+  const themeStyle=accountAppearance?.theme==='color'?accountColourTokens(accountAppearance.accent):{};
   const mobile = surface === 'mobile';
   useRetireLegacyRootWorker(mobile);
   const hub = variant === 'hub';
@@ -210,7 +214,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
@@ -220,14 +224,14 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
   const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
   return (
-   <div className="preview-shell sl-ui app-shell" data-theme={theme}>
+   <div className="preview-shell sl-ui app-shell" data-theme={activeTheme} style={{...themeStyle,'--mascot-filter':accountAppearance?.mascotFilter??'none'} as CSSProperties}>
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="preview-header">
       <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">{liveRelease?'2.0':'2.0 preview'}</span></a>
-      <SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>
+      {accountAppearance?<span className="sl-help" aria-label="Account appearance">Account appearance: {activeTheme==='color'?'Custom colour':activeTheme==='dark'?'Dark':'Light'} · change in account settings</span>:<SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>}
     </header>
-    <div className={hub?'app-body app-hub':'app-body'}>
-      {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/>}
+    <div className={hub||mobile?'app-body app-hub':'app-body'} data-sidebar-mode={accountAppearance?.sidebarMode??'expanded'}>
+      {!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
        {!core&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}

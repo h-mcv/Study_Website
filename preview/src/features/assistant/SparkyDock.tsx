@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {closetArt} from '../rewards/closet-art';
 import {Button} from '../../ui/controls';
 /** The conversation stays mounted for this verified owner, even when the dock is closed.
  * The owner-keyed caller must unmount this component on account loss or change.
@@ -20,9 +21,9 @@ export function SparkyDock({inline,blocked,pending,children}:{inline:boolean;blo
   return()=>window.removeEventListener('keydown',onKey);
  },[open,inline,pending]);
  return <>
-  {!inline&&!open&&<div ref={opener} className="sparky-dock-launch"><Button disabled={blocked} onClick={()=>{setVisited(true);setOpen(true);}}>Ask Sparky</Button></div>}
+  {!inline&&!open&&<div ref={opener} className="sparky-dock-launch"><Button disabled={blocked} onClick={()=>{setVisited(true);setOpen(true);}}><img src={closetArt.idle} alt="" width={24} height={24} style={{filter:'var(--mascot-filter, none)'}}/>Ask Sparky</Button></div>}
   {(visited||visible)&&<section ref={panel} tabIndex={-1} aria-label={inline?'Sparky workspace':'Floating study assistant'} className={inline?'sl-stack':'sparky-dock-panel sl-stack'} hidden={!visible}>
-   {!inline&&<div className="sl-row sparky-dock-bar"><strong>Study assistant</strong><Button variant="outline" disabled={pending} onClick={close}>Close Sparky</Button></div>}
+   {!inline&&<div className="sl-row sparky-dock-bar"><img src={closetArt.idle} alt="" width={28} height={28} style={{filter:'var(--mascot-filter, none)'}}/><strong>Study assistant</strong><Button variant="outline" disabled={pending} onClick={close}>Close Sparky</Button></div>}
    {children}
   </section>}
  </>;

@@ -232,3 +232,16 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
 
 .app-persistent-panel[hidden]{display:none!important;}
 .app-persistent-panel:not([hidden]){display:contents;}
+
+/* Account appearance remains scoped to this verified shell. Guest and private
+   surfaces never share persisted theme values. */
+.app-shell[data-theme=color]{color-scheme:light;}
+.app-shell[data-theme=color] .preview-header{border-block-end:3px solid var(--account-theme-color);}
+.app-shell .account-sidebar-frame{min-width:0;position:sticky;top:0;}
+.app-shell .account-sidebar-frame>.sl-button{margin:8px;max-width:calc(100% - 16px);}
+.app-shell .account-sidebar-frame [hidden]{display:none!important;}
+@media(min-width:801px){
+ .app-body[data-sidebar-mode=collapsed],.app-body[data-sidebar-mode=hover]{grid-template-columns: minmax(0,160px) minmax(0,1fr);}
+ .app-body[data-sidebar-mode=collapsed]:has(.account-sidebar-frame[data-open=true]),.app-body[data-sidebar-mode=hover]:has(.account-sidebar-frame[data-open=true]){grid-template-columns:244px minmax(0,1fr);}
+}
+@media(max-width:800px){.app-shell .account-sidebar-frame{position:static;}}

@@ -1,8 +1,17 @@
-import { useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent,type ReactNode } from 'react';
 import { Button, TextInput } from './controls';
 import { workspaceRoutes, toolGroups, legacyRoutes, type WorkspaceRoute } from '../workspace-routes';
 import { previewTools, previewToolPath, toolAvailable, type PreviewTool } from '../tools';
 import { designPreview, site, variant } from '../site';
+
+export function SidebarFrame({mode,children}:{mode:'hover'|'expanded'|'collapsed';children:ReactNode}){
+ const [manual,setManual]=useState(false),[hovered,setHovered]=useState(false);
+ const open=mode==='expanded'||manual||mode==='hover'&&hovered;
+ return <div className="account-sidebar-frame" data-open={open} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}>
+  {mode!=='expanded'&&<Button variant="outline" aria-expanded={open} aria-controls="account-sidebar-content" onClick={()=>{if(mode==='hover'&&hovered&&!manual){setHovered(false);return;}setManual(v=>!v);}}>{open?'Hide navigation':'Show navigation'}</Button>}
+  <div id="account-sidebar-content" hidden={!open}>{children}</div>
+ </div>;
+}
 
 export function ApplicationNavigation({mobile,tool,workspace,onNavigate,onOpenAdmin}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null;onNavigate?:(event:MouseEvent<HTMLAnchorElement>)=>void;onOpenAdmin?:()=>void}){
  const [query,setQuery]=useState('');

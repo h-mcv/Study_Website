@@ -18,6 +18,7 @@ const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'auth
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const revision='2026-01-01T10:00:00.123456+00:00';
 const snapshot=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
+snapshot.settings={...snapshot.settings,theme:'dark',sidebarMode:'expanded'};
 snapshot.subjectNoteSections=[{id:'fixture-section',subjectId:'fixture-maths',name:'General'}];
 snapshot.subjectNotes=[{id:'fixture-note',subjectId:'fixture-maths',sectionId:'fixture-section',title:'Fixture drawing',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'shape',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4}]},gridSize:28,updatedAt:10}];
 let browser,server;
@@ -159,6 +160,8 @@ try{
    const account=page.getByRole('region',{name:'Your study account'});
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.ok(reads.includes('user')&&reads.includes('state'));
+   await page.locator('.app-shell[data-theme="dark"]').waitFor();
+   assert.equal(await page.getByLabel('Account appearance').textContent(),'Account appearance: Dark · change in account settings');
    await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
@@ -294,6 +297,7 @@ try{
    await recovering.getByRole('heading',{name:'Set a new password'}).waitFor();
    await account.getByText('Account access is locked while a password recovery attempt is active in this browser.').waitFor();
    assert.equal(await account.getByRole('button',{name:/Fixture Arithmetic/}).count(),0);
+   await page.locator('.app-shell[data-theme="system"]').waitFor();
    assert.equal(new URL(recoveryPage.url()).hash,'');
    assert.equal(reads.filter(value=>value==='state').length,beforeRecoveryReads);
    const sharedKey=storageKey+':password-recovery:shared';

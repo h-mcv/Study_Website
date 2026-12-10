@@ -51,7 +51,7 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
  }
  return <section className="planner-form" aria-label="Saved appearance and accessibility preferences">
   <h3>Appearance and accessibility preferences</h3>
-  <p>These preferences are saved in the original account format. Global appearance, timetable layouts, notification delivery, guided tours and flashcard audio/focus still require integration in the React preview.</p>
+  <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Notification delivery, guided tours and flashcard speech/focus still require parity verification.</p>
   {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>Edit appearance and accessibility</NativeButton>:<form onSubmit={save}>
    <fieldset disabled={disabled||busy||edit.revision!==revision}>
     {(Object.keys(accountPreferenceChoices) as (keyof typeof accountPreferenceChoices)[]).map(key=><label key={key}>{choiceLabels[key]}<NativeSelect value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value as AccountPreferences[typeof key])}>

@@ -1,3 +1,5 @@
+import {reviewAdminSchool} from './admin-school-choice';
+import {onboardingSchools} from './account-setup';
 import {suggestAnnouncementActions} from './announcement-action-generation';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import {decodeActionPayload,describeAction} from '../../../../supabase/functions/admin-api/announcement-actions.ts';
@@ -132,6 +134,9 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose,re
      <label>Ban duration<NativeSelect name="duration" aria-label="Ban duration"><option value="24h">24 hours</option><option value="168h">7 days</option><option value="876000h">Indefinite (100 years)</option></NativeSelect></label>
      <label>Type the email or ID to confirm deletion<NativeInput name="deleteConfirmation" autoComplete="off"/></label>
      <NativeButton type="submit" disabled={busy}>Review account action</NativeButton>
+    </form>}
+    {data.userId!==account.accountId&&<form className="planner-form" key={data.userId+':school'} onSubmit={event=>{event.preventDefault();const schoolId=String(new FormData(event.currentTarget).get('school')??'');const review=reviewAdminSchool(data.value.state,data.value.stateUpdatedAt,schoolId);if(review.status!=='ready'){setMessage({scope:account,text:review.message});return;}void change({action:'patch-state-verified',userId:data.userId!,expectedRevision:review.review.revision,patch:review.review.patch},'Change the school for '+(label(object(data.value.authUser).email)||data.userId)+'? Existing timetable and study records are retained; a history backup will be created.');}}>
+     <h4>School assignment</h4><p>Current school: {label(object(object(data.value.state).settings).schoolName)||'Not selected'}</p><label>Assign school<NativeSelect name="school" aria-label="Assign school" required defaultValue=""><option value="">Choose school</option>{onboardingSchools.map(school=><option key={school.id} value={school.id}>{school.name}</option>)}</NativeSelect></label><NativeButton type="submit" disabled={busy}>Review school assignment</NativeButton>
     </form>}
     {data.userId!==account.accountId&&<AdminStateEditor key={data.userId+':'+label(data.value.stateUpdatedAt)} state={data.value.state} revision={data.value.stateUpdatedAt} target={label(object(data.value.authUser).email)||data.userId} busy={busy} onSave={review=>void change({action:'patch-state-verified',userId:data.userId!,expectedRevision:review.revision,patch:review.patch},'Save the reviewed '+review.key+' field for '+(label(object(data.value.authUser).email)||data.userId)+' and create a backup?')}/>}
     {typeof object(data.value.authUser).email==='string'&&<NativeButton type="button" disabled={busy} onClick={()=>{const email=String(object(data.value.authUser).email);void change({action:'send-reset-email',email,redirectTo:authReturnUrl(window.location.origin,false,'recovery')},'Send a password reset email to '+email+'?');}}>Send password reset email</NativeButton>}
