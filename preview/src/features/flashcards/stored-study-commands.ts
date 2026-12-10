@@ -209,11 +209,12 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         ?aiGrade&&task&&(task.kind==='draw'||task.kind==='complete')&&validStudentBoard(task,command.answer.board)&&command.answer.board.shapes.length>task.preview.shapes.length&&typeof command.answer.description==='string'&&command.answer.description.length<=3000&&(!task.requireDescription||!!command.answer.description.trim())?{score:aiGrade.score,value:command.answer.description,missing:aiGrade.missing,feedback:aiGrade.feedback,selected:undefined}:null
         :scoreStoredQuestion(entry.current,command.answer,snapshot);
       if (!score || !isWritableQuestion(entry.current)) return { error: 'This response could not be scored.' };
+      const markingOrigin = aiGrade ? 'ai' : command.answer.kind === 'diagram' || (command.answer.kind === 'text' && command.answer.selfScore !== undefined) ? 'self' : 'matching';
       const outcome = recordFlashcardReview(entry.current, {
         ...entry.raw, id: entry.id, reviewSessionId, scopeLabel: entry.label,
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
-      }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID() });
+      }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin });
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
