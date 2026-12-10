@@ -94,3 +94,26 @@ test('AI chapter outlines require exact source support, unique headings and rema
  assert.equal(decodeChapterOutline({sections:[...rows,{title:'Relativity',sourcePhrase:'Relativity'}]},source),undefined);
  assert.equal(decodeChapterOutline({sections:[rows[0],rows[0]]},source),undefined);
 });
+
+test('unseen playable bank questions enter Study Mode only when deck coverage is confirmed',()=>{
+ let {state,chapter}=scopeFixture();
+ state=structuredClone(state);delete state.flashcardDecks[0].aiQuiz.questions[0].dueAt;
+ const rows=()=>studyActivityCandidates(readPlannerData(state),readReviewSummary(state,now),{date});
+ assert.equal(readReviewSummary(state,now).decks[0].readyUnseen,1);
+ assert.ok(!rows().some(a=>a.kind==='flashcard-review'));
+ state=write(state,{kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[chapter.sections[0].id]});
+ assert.ok(rows().some(a=>a.kind==='flashcard-review'));
+ state=structuredClone(state);state.flashcardDecks[0].aiQuiz.questions[0].dueAt='damaged';
+ assert.equal(readReviewSummary(state,now).decks[0].readyUnseen,0);
+ assert.ok(!rows().some(a=>a.kind==='flashcard-review'));
+});
+test('alternate substantive practice after short retrieval, but do not discard urgent homework or due-only choices',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:15,minimum:5,priority:90,essential:false,reason:'Test',instructions:'Test'};
+ const flash={...base,id:'deck:1',kind:'flashcard-review'};
+ const long={...base,id:'exercise',kind:'chapter-review',priority:30};
+ const due={...base,id:'hw',kind:'homework',essential:true};
+ assert.equal(chooseStudyActivity([flash,long],30,new Set(),flash).id,'exercise');
+ assert.equal(chooseStudyActivity([flash,long,due],30,new Set(),flash).id,'hw');
+ assert.equal(chooseStudyActivity([flash],30,new Set(),flash).id,'deck:1');
+ assert.equal(chooseStudyActivity([flash,{...long,minimum:40}],30,new Set(),flash).id,'deck:1');
+});
