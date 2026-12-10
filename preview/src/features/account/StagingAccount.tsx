@@ -463,7 +463,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>chooseView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>chooseView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => chooseView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} request={mathsRequest} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
