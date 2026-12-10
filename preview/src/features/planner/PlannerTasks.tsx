@@ -115,14 +115,14 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
           ))}</ol> : <p>No more blocks fit the selected time.</p>}
         </div>
       )}
-      <label>Show tasks<NativeSelect value={filter} onChange={event => {
+      <label>Show tasks<NativeSelect aria-label="Show tasks" value={filter} onChange={event => {
         const value = event.currentTarget.value;
         if (value === 'open' || value === 'done' || value === 'all') setFilter(value);
       }}>
         <option value="open">Open tasks</option><option value="done">Completed tasks</option><option value="all">All tasks</option>
       </NativeSelect></label>
-      <div className="planner-fields"><label>Filter by subject<NativeSelect value={subjectFilter} onChange={event=>setSubjectFilter(event.currentTarget.value)}><option value="all">All subjects</option>{data.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>Search tasks<NativeInput type="search" value={search} onChange={event=>setSearch(event.currentTarget.value)}/></label></div>
-      <label className="planner-check"><NativeInput type="checkbox" checked={priorityOnly} onChange={event=>setPriorityOnly(event.currentTarget.checked)}/> Important tasks only</label>
+      <div className="planner-fields"><label>Filter by subject<NativeSelect aria-label="Filter by subject" value={subjectFilter} onChange={event=>setSubjectFilter(event.currentTarget.value)}><option value="all">All subjects</option>{data.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>Search tasks<NativeInput type="search" value={search} onChange={event=>setSearch(event.currentTarget.value)}/></label></div>
+      <label className="planner-check"><NativeInput aria-label="Important tasks only" type="checkbox" checked={priorityOnly} onChange={event=>setPriorityOnly(event.currentTarget.checked)}/> Important tasks only</label>
       <p className="sl-help">Deadline cushion is the unoccupied waking time before each deadline minus cumulative unfinished work. Exam sittings are busy time; missing estimates are not counted as known work.</p>
       {visible.length ? groups.filter(group=>group.tasks.length).map(group=><section key={group.id} aria-label={group.title+' tasks'}><h4>{group.title} · {group.tasks.length}</h4><ul className="planner-list">{group.tasks.map(task => {
         const cushion = cushions.get(task.id);
@@ -137,7 +137,7 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
             {task.important&&<span className="sl-help">Important / graded</span>}
             {!task.done&&task.type!=='test'&&task.minutes===null&&<span className="sl-help">No positive time estimate</span>}
             {task.notes && <details><summary>Task notes</summary><p className="card-text">{task.notes}</p></details>}
-            {save&&!editor&&rescheduling===task.id&&<form className="planner-form" onSubmit={async event=>{event.preventDefault();const due=readDate(new FormData(event.currentTarget).get('due'));if(due&&await save({kind:'reschedule-task',id:task.id,due}))setRescheduling(null);}}><label>New due date<NativeInput type="date" name="due" defaultValue={task.due??today} required/></label><div className="study-actions"><NativeButton type="submit">Save new deadline</NativeButton><NativeButton type="button" onClick={()=>setRescheduling(null)}>Cancel reschedule</NativeButton></div></form>}
+            {save&&!editor&&rescheduling===task.id&&<form className="planner-form" onSubmit={async event=>{event.preventDefault();const due=readDate(new FormData(event.currentTarget).get('due'));if(due&&await save({kind:'reschedule-task',id:task.id,due}))setRescheduling(null);}}><label>New due date<NativeInput aria-label="New due date" type="date" name="due" defaultValue={task.due??today} required/></label><div className="study-actions"><NativeButton type="submit">Save new deadline</NativeButton><NativeButton type="button" onClick={()=>setRescheduling(null)}>Cancel reschedule</NativeButton></div></form>}
             {save && !editor && !rescheduling && <div className="study-actions">
               {task.type !== 'test' && <NativeButton type="button" aria-label={'Edit ' + task.title} onClick={() => setEditor(task)}>Edit</NativeButton>}
               {!task.done&&task.type!=='test'&&<NativeButton type="button" aria-label={'Reschedule '+task.title} onClick={()=>setRescheduling(task.id)}>Reschedule</NativeButton>}
