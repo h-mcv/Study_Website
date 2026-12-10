@@ -15,12 +15,14 @@ const categories=[{id:'not-attempted',label:'Not attempted'},{id:'incorrect',lab
 export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:SavePlanner|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined}){
  const library=data.studyMaterials;
  const [subject,setSubject]=useState(''),[title,setTitle]=useState(''),[kind,setKind]=useState('worksheet'),[edition,setEdition]=useState(''),[authorised,setAuthorised]=useState(false);
+ const [batchMaterialId,setBatchMaterialId]=useState('');
  const [materialId,setMaterialId]=useState(''),[reference,setReference]=useState(''),[prompt,setPrompt]=useState(''),[solution,setSolution]=useState(''),[workings,setWorkings]=useState(''),[sections,setSections]=useState<string[]>([]),[minutes,setMinutes]=useState('15'),[max,setMax]=useState(''),[earned,setEarned]=useState(''),[reviewed,setReviewed]=useState(false);
  const [losses,setLosses]=useState<MarkLoss[]>([]),[category,setCategory]=useState<MistakeCategory>('unknown'),[lost,setLost]=useState('1'),[description,setDescription]=useState('');
  const [archive,setArchive]=useState<ArchiveSelection|null>(null);
  const [remapId,setRemapId]=useState(''),[remapSections,setRemapSections]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const material=library?.materials.find(m=>m.id===materialId);
+ const batchMaterial=library?.materials.find(m=>m.id===batchMaterialId&&m.kind!=='sec-paper');
  const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
  async function commit(command:MaterialCommand){
   if(!save||busy)return false;
@@ -60,7 +62,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
     <Checkbox label="I am authorised to use this material privately" checked={authorised} onChange={setAuthorised}/>
     <Button type="submit" disabled={busy||!subject||!title.trim()||!authorised}>Save material source</Button>
    </form></details>}
-   {save&&request&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Batch question import</summary><SelectField label="Batch material source" value={materialId} options={[{id:'',label:'Choose source'},...library.materials.filter(m=>m.kind!=='sec-paper').map(m=>({id:m.id,label:m.title}))]} onChange={v=>{if((prompt||solution||workings)&&!window.confirm('Switch source and clear the single-question draft?'))return;setMaterialId(v);resetQuestion();}}/>{material&&material.kind!=='sec-paper'&&<MaterialBatchImport key={material.id} material={material} data={data} request={request} save={save}/>}</details>}
+   {save&&request&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Batch question import</summary><SelectField label="Batch material source" value={batchMaterialId} options={[{id:'',label:'Choose source'},...library.materials.filter(m=>m.kind!=='sec-paper').map(m=>({id:m.id,label:m.title}))]} onChange={v=>{if(batchMaterialId&&v!==batchMaterialId&&!window.confirm('Switch batch source? Unsaved batch drafts will be discarded.'))return;setBatchMaterialId(v);}}/>{batchMaterial&&<MaterialBatchImport key={batchMaterial.id} material={batchMaterial} data={data} request={request} save={save}/>}</details>}
    {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
     <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
     {material&&<>
