@@ -131,7 +131,7 @@ try{
    assert.equal(reads.length,0);assert.equal(writes.length,0);assert.ok(publicNotices.length>=1);
    await publicNotice.getByRole('button',{name:'Dismiss announcement'}).click();
    await publicNotice.waitFor({state:'detached'});
-   await publicPage.goto(canonical+'/'+(variant==='lc'?'leaving-cert':'junior-cycle')+'/exam-timetable/2026');
+   await publicPage.goto(canonical+'/'+(variant==='lc'?'leaving-cert':'junior-cycle')+'/exam-timetable/2026/');
    await publicPage.getByRole('region',{name:'Study announcement'}).getByText('Public fixture announcement',{exact:true}).waitFor();
    assert.equal(reads.length,0);assert.equal(writes.length,0);
    await publicPage.close();
