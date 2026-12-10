@@ -1,3 +1,5 @@
+import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
+import {decodeScopeSuggestions,decodeLossSuggestions} from '../preview/src/features/learning/material-classification.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
@@ -93,4 +95,38 @@ test('SEC material provenance requires matching archive prefixes and real page r
  assert.ok(applyPlannerCommand(state,{...command,archive:{...archive,paperPage:undefined}},today).error);
  state=write(state,command);
  assert.deepEqual(readStudyMaterials(state).questions[0].archive,archive);
+});
+
+test('reviewed batch saves atomically and rejects duplicates and invalid scope without partial writes',()=>{
+ const {s,c,m}=setup(),base=question(m,[c.sections[0].id]);
+ const first={...base,reference:'Page 2, Q1',prompt:'Calculate the speed.'};
+ const second={...base,reference:'Page 2, Q2',prompt:'Calculate the average speed.'};
+ const command={kind:'add-material-batch',questions:[first,second]};
+ const r=applyPlannerCommand(s,command,today);
+ assert.ok(r.snapshot,r.error);assert.equal(readStudyMaterials(r.snapshot).questions.length,2);
+ assert.equal(readStudyMaterials(s).questions.length,0);
+ assert.ok(applyPlannerCommand(s,{...command,questions:[first,{...second,reviewed:false}]},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,questions:[first,{...second,sectionIds:['foreign']}]},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,questions:[first,{...first,prompt:' CALCULATE  THE SPEED. '}]},today).error);
+ assert.ok(applyPlannerCommand(r.snapshot,command,today).error);
+ assert.ok(applyPlannerCommand(s,{...command,questions:Array(25).fill(first)},today).error);
+ assert.equal(readStudyMaterials(s).questions.length,0);
+});
+test('bounded page range and automatic scope suggestions cannot invent section IDs or duplicate rows',()=>{
+ assert.deepEqual(materialPageRange(2,7),[2,3,4,5,6,7]);
+ for(const [a,b] of [[0,2],[5,4],[1,7],[999,1001],[1.5,2]])assert.equal(materialPageRange(a,b),null);
+ const row={index:0,sectionIds:['known'],complete:true,reason:'Requires speed',minutes:15};
+ assert.deepEqual(decodeScopeSuggestions({rows:[row]},['known'],1),[{sectionIds:['known'],complete:true,reason:'Requires speed',minutes:15}]);
+ assert.equal(decodeScopeSuggestions({rows:[{...row,sectionIds:['unknown']}]},['known'],1),undefined);
+ assert.equal(decodeScopeSuggestions({rows:[{...row,sectionIds:[]}]},['known'],1),undefined);
+ assert.equal(decodeScopeSuggestions({rows:[row,row]},['known'],2),undefined);
+ assert.equal(decodeScopeSuggestions({rows:[{...row,minutes:121}]},['known'],1),undefined);
+});
+test('suggested mistake classifications preserve total lost marks and permit unknown causes',()=>{
+ const l={category:'unknown',marks:2,description:'Unclear original workings'};
+ assert.deepEqual(decodeLossSuggestions({losses:[l]},2),[l]);
+ assert.deepEqual(decodeLossSuggestions({losses:[]},2),[]);
+ assert.equal(decodeLossSuggestions({losses:[{...l,marks:3}]},2),undefined);
+ assert.equal(decodeLossSuggestions({losses:[l,l]},4),undefined);
+ assert.equal(decodeLossSuggestions({losses:[{...l,category:'lazy'}]},2),undefined);
 });
