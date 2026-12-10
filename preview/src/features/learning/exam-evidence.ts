@@ -10,7 +10,7 @@ const page=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>
 const year=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=1900&&v<=2100;
 const attemptId=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const path=(v:unknown):v is string=>typeof v==='string'&&v.length<=600&&/^(lc|jc)\/[a-z0-9-]+\/\d{4}\/(?:[a-z0-9._-]+\/)*[a-z0-9._-]+\.pdf$/i.test(v)&&v.split('/').every(p=>p!=='.'&&p!=='..');
-function readArchive(v:unknown,subjectKey:string):ArchiveSelection|null{
+export function readArchive(v:unknown,subjectKey:string):ArchiveSelection|null{
  if(!isRecord(v)||!path(v.paperId)||!path(v.schemeId)||v.paperId===v.schemeId||v.subjectKey!==subjectKey||!year(v.paperYear)||!page(v.schemePage)||v.paperPage!==undefined&&!page(v.paperPage))return null;
  const prefix=v.paperId.split('/').slice(0,3).join('/')+'/';
  if(prefix!==v.schemeId.split('/').slice(0,3).join('/')+'/'||prefix.split('/')[1]!==subjectKey||Number(prefix.split('/')[2])!==v.paperYear)return null;
