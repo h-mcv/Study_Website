@@ -1,6 +1,6 @@
 import { useCallback,useEffect,useRef } from 'react';
 import { DiveOcean } from './DiveOcean';
-import { TIERS,BANDS } from '../../../../openkrillion/rules.js';
+import { TIERS,BANDS } from './krillion-rules';
 import { Button } from '../../ui/controls';
 import { Sound } from '../../../../openkrillion/sound.js';
 import { diveDepthZone,type DiveBuddy,type DivePresentationSettings } from './krillion-model';

@@ -3,7 +3,7 @@ import { Button,Checkbox,Segmented,TextArea } from '../../ui/controls';
 import { DailyOpenKrillion } from './DailyOpenKrillion';
 import { useDiveSound } from './DivePresentation';
 import { changeDiveSetting,changeDiveBuddy,changeDivePresentation,readDivePresentation,appendDiveFeedback,type DivePresentationSettings,diveBuddies,readDiveBuddy,diveRecords,diveStats,readDiveSettings,type DiveBuddy,type DiveMode,type DiveSettings } from './krillion-model';
-import { etDate } from '../../../../openkrillion/rules.js';
+import { etDate } from './krillion-rules';
 
 function stored(key:string):unknown{
  const raw=localStorage.getItem(key);

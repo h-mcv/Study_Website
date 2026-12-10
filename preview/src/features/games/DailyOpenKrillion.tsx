@@ -1,27 +1,19 @@
 import { useEffect,useRef,useState } from 'react';
 import { Button,TextInput } from '../../ui/controls';
-import { createLocalGameApi } from '../../../../openkrillion/backend.js';
-import { ROUND_MS,TIERS,bandFor,shareText,etDate } from '../../../../openkrillion/rules.js';
+import {createLocalGameApi,remainingDiveSeconds,type DiveRun as Run,type DiveReview as Review} from './krillion-backend';
+import { TIERS,bandFor,shareText,etDate } from './krillion-rules';
 
 import { DivePresentation,DiveResultChart,type DiveSound } from './DivePresentation';
 import { appendDiveHistory,defaultDiveSettings,defaultDivePresentation,resumablePracticeRun,type DiveMode,type DiveSettings,type DiveBuddy,type DivePresentationSettings } from './krillion-model';
 
-type Round={round:number;rawAnswer:string|null;answer:string|null;tier:string|null;score:number;quip?:string|null};
-type Run={runId:string;date:string;dayNumber:number;round:number;roundStart:number|null;pausedAt:number|null;completed:boolean;results:Round[];score:number;prompts:{id:string;text:string}[];mode:'daily'|'practice'};
-type Reply={state?:Run;rejected?:boolean;message?:string;correction?:string;alreadyScored?:boolean};
-type Review={prompts:{text:string;answers:{answer:string;tier:string;score:number}[]}[]};
 // The original storage keys are preserved on existing installed apps. Fail closed if saved runs cannot be read or writes cannot be verified.
-const api=createLocalGameApi({getItem:(key:string)=>localStorage.getItem(key),setItem:(key:string,value:string)=>localStorage.setItem(key,value)},'ok:',true);
+const api=createLocalGameApi({getItem:(key:string)=>localStorage.getItem(key),setItem:(key:string,value:string)=>localStorage.setItem(key,value)},'ok:');
 const storage=(key:string)=>{try{return localStorage.getItem(key);}catch{return null;}};
 const save=(key:string,value:string)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
 const jsonStorage=(key:string):unknown=>{try{return JSON.parse(storage(key)??'null');}catch{return null;}};
 const draftKey=(run:Run)=>'ok:draft:'+run.runId+':'+run.round;
 const tierName=(tier:string|null)=>tier&&Object.hasOwn(TIERS,tier)?TIERS[tier as keyof typeof TIERS].name:'Miss';
-function verifiedRun(value:unknown,mode:DiveMode):Run{
- const run=value as Run;
- if(!run||typeof run.runId!=='string'||typeof run.date!=='string'||!Number.isInteger(run.dayNumber)||!Number.isInteger(run.round)||run.round<0||run.round>7||!Array.isArray(run.prompts)||run.prompts.length!==7||run.prompts.some(p=>typeof p?.text!=='string')||!Array.isArray(run.results)||run.results.length!==run.round||!Number.isFinite(run.score)||typeof run.completed!=='boolean'||(run.roundStart!==null&&!Number.isFinite(run.roundStart))||(run.pausedAt!==null&&!Number.isFinite(run.pausedAt))||run.mode!==mode)throw Error('The saved dive could not be read.');
- return run;
-}
+function verifiedRun(run:Run,mode:DiveMode):Run{if(run.mode!==mode)throw Error('The saved dive could not be read.');return run;}
 function saveHistory(run:Run){
  if(!run.completed)return true;
  try{
@@ -36,11 +28,11 @@ export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onH
  const daily=mode==='daily';
  const [run,setRun]=useState<Run|null>(null),[answer,setAnswer]=useState(''),[correction,setCorrection]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now),[review,setReview]=useState<Review|null>(null),[showShare,setShowShare]=useState(false),[reviewQuery,setReviewQuery]=useState('');
  const pending=useRef(false),auto=useRef(''),lastTick=useRef('');
- const phase=!run?'idle':run.completed?'done':run.pausedAt?'paused':run.roundStart===null?'landed':now<run.roundStart?'preview':'answer';
- const remaining=run?.roundStart===null||!run?25:Math.max(0,Math.ceil((run.roundStart+ROUND_MS-now)/1000));
+ const phase=!run?'idle':run.completed?'done':run.pausedAt!==null?'paused':run.roundStart===null?'landed':now<run.roundStart?'preview':'answer';
+ const remaining=remainingDiveSeconds(run,now);
  const practiceId=!daily&&!run?resumablePracticeRun(jsonStorage('ok:run'),jsonStorage('ok:local-runs'),etDate()):null;
  const share=run?(settings.shareLink?shareText(run.dayNumber,run.results):shareText(run.dayNumber,run.results).replace('\nhttps://openkrillion.com','')).replace('OpenKrillion #',daily?'OpenKrillion #':'OpenKrillion practice #'):'';
- function adopt(value:unknown){
+ function adopt(value:Run){
   const next=verifiedRun(value,mode);setRun(next);setNow(Date.now());setCorrection('');setAnswer(next.completed||next.roundStart===null?'':(()=>{try{const raw=storage(draftKey(next));const parsed:unknown=raw?JSON.parse(raw):'';return typeof parsed==='string'?parsed.slice(0,256):'';}catch{return '';}})());
   if(!saveHistory(next))setMessage('The score is saved by the game. The existing logbook could not be updated safely.');
   else if(next.completed)onHistoryChange?.();
@@ -51,9 +43,10 @@ export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onH
   if(name==='start'||name==='resume'||name==='next')sound?.('begin',true);
   try{
    if(name==='start'||name==='resume'){setReview(null);setReviewQuery('');setShowShare(false);auto.current='';}
-   if(name==='resume'){if(!practiceId)throw Error('No saved practice dive is available.');adopt(await api('state?run='+encodeURIComponent(practiceId),undefined));return;}
-   const data=name==='start'?{practice:!daily}:{runId:run?.runId,...(name==='pause'?{paused:!run?.pausedAt}:{})};
-   adopt(await api(name,data));
+   if(name==='resume'){if(!practiceId)throw Error('No saved practice dive is available.');adopt(await api(`state?run=${encodeURIComponent(practiceId)}`));return;}
+   if(name==='start'){adopt(await api('start',{practice:!daily}));return;}
+   if(!run)throw Error('No active dive.');
+   adopt(await api(name,{runId:run.runId,...(name==='pause'?{paused:run.pausedAt===null}:{})}));
   }catch(error){setMessage(error instanceof Error?error.message:'Dive could not be opened.');}
   finally{pending.current=false;setBusy(false);}
  }
@@ -62,10 +55,10 @@ export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onH
   pending.current=true;setBusy(true);setMessage('');
   if(!timeout)sound?.('submit',true);
   try{
-   const reply=await api('answer',{runId:run.runId,round:run.round,answer,timeout,confirm:correction===answer,previewCorrection:settings.corrections}) as unknown as Reply;
-   if(reply.rejected){sound?.('reject');setMessage(reply.message??'Try another answer.');setCorrection('');if(settings.clearRejected){setAnswer('');save(draftKey(run),JSON.stringify(''));}}
-   else if(reply.correction){setAnswer(reply.correction);setCorrection(reply.correction);save(draftKey(run),JSON.stringify(reply.correction));setMessage('Suggested correction: '+reply.correction+'. Submit again to confirm.');}
-   else if(reply.state){const last=reply.state.results.at(-1);sound?.(last?.tier??'miss');if(reply.state.completed)sound?.('surface');adopt(reply.state);}
+   const reply=await api('answer',{runId:run.runId,round:run.round,answer,timeout,confirm:correction===answer,previewCorrection:settings.corrections});
+   if('rejected' in reply){sound?.('reject');setMessage(reply.message??'Try another answer.');setCorrection('');if(settings.clearRejected){setAnswer('');save(draftKey(run),JSON.stringify(''));}}
+   else if('correction' in reply){setAnswer(reply.correction);setCorrection(reply.correction);save(draftKey(run),JSON.stringify(reply.correction));setMessage('Suggested correction: '+reply.correction+'. Submit again to confirm.');}
+   else if('state' in reply){const last=reply.state.results.at(-1);sound?.(last?.tier??'miss');if(reply.state.completed)sound?.('surface');adopt(reply.state);}
    else throw Error('The answer response could not be read.');
   }catch(error){setMessage(error instanceof Error?error.message:'The answer could not be submitted.');}
   finally{pending.current=false;setBusy(false);}
@@ -85,7 +78,7 @@ export function DailyOpenKrillion({mode='daily',settings=defaultDiveSettings,onH
  async function openReview(){
   if(!run?.completed||pending.current)return;
   pending.current=true;setBusy(true);setMessage('');
-  try{const data=await api('review?run='+encodeURIComponent(run.runId),undefined) as unknown as Review;
+  try{const data=await api(`review?run=${encodeURIComponent(run.runId)}`);
    if(!Array.isArray(data.prompts)||data.prompts.length!==7)throw Error('Answer review is unavailable.');
    setReview(data);
   }catch(error){setMessage(error instanceof Error?error.message:'Review is unavailable.');}

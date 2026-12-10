@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 import {Seascape} from '../../../../openkrillion/seascape.js';
-import {TIERS} from '../../../../openkrillion/rules.js';
+import {TIERS} from './krillion-rules';
 import {DROP_MS,easeInOut} from '../../../../openkrillion/presentation.js';
 
 type Tier=keyof typeof TIERS;
