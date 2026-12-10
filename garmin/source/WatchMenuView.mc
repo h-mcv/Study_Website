@@ -9,14 +9,15 @@ class WatchMenuView extends WatchUi.View {
     function initialize(parent as SimpleStudyWidgetView){View.initialize();_parent=parent;}
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);dc.clear();
-        var w=dc.getWidth();var labels=["Subjects","Previous day","Next day","Today","Reminders"];
-        for(var i=0;i<labels.size();i+=1){dc.drawText(w/2,68+i*44,Graphics.FONT_TINY,labels[i],Graphics.TEXT_JUSTIFY_CENTER);}
+        var w=dc.getWidth();var labels=["Subjects","Previous day","Next day","Today","Reminders","Tools"];
+        for(var i=0;i<labels.size();i+=1){dc.drawText(w/2,64+i*42,Graphics.FONT_TINY,labels[i],Graphics.TEXT_JUSTIFY_CENTER);}
     }
     function select(y as Number) as Void {
-        if(y<68||y>=288){return;}
-        var i=(y-68)/44;
+        if(y<64||y>=316){return;}
+        var i=(y-64)/42;
         if(i==0){var v=new SubjectBrowserView(null);WatchUi.pushView(v,new SubjectBrowserDelegate(v),WatchUi.SLIDE_UP);}
         else if(i==4){var r=new ReminderView();WatchUi.pushView(r,new ReminderDelegate(r),WatchUi.SLIDE_UP);}
+        else if(i==5){StudyTools.open();}
         else{if(i==1){_parent.changeDay(-1);}else if(i==2){_parent.changeDay(1);}else{_parent.resetDay();}WatchUi.popView(WatchUi.SLIDE_DOWN);}
     }
 }

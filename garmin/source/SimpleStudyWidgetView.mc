@@ -107,6 +107,8 @@ class SimpleStudyWidgetView extends WatchUi.View {
         _visibleItems = [];
         if (!ScheduleStore.hasToken()) {
             drawMessage(dc, ScheduleStore.status.equals("") ? "Not paired\nTap to enter code" : ScheduleStore.status + "\nTap to retry");
+            dc.setColor(0x9CC8FF, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(dc.getWidth()/2, dc.getHeight()*7/10, Graphics.FONT_TINY, "Tools (offline) >", Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
 
@@ -171,7 +173,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.drawText(w/2,36,Graphics.FONT_TINY,_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate(),Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w/2-82,43,Graphics.FONT_TINY,"<",Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w/2+82,43,Graphics.FONT_TINY,">",Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(w/2,58,Graphics.FONT_XTINY,"Subjects / Reminders",Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2,58,Graphics.FONT_XTINY,"Menu / Tools",Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawTile(dc as Graphics.Dc, item as Dictionary, y as Number, width as Number, nowMin as Number) as Void {

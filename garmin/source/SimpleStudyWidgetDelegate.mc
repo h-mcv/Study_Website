@@ -31,6 +31,7 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
         if (!ScheduleStore.hasToken()) {
+            if (clickEvent.getCoordinates()[1]>=260) {StudyTools.open();return true;}
             if (WatchUi has :TextPicker) {
                 WatchUi.pushView(new WatchUi.TextPicker(""), new PairCodeDelegate(), WatchUi.SLIDE_UP);
             } else {
