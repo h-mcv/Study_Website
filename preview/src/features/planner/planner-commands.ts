@@ -1,3 +1,4 @@
+import {applyClassCoverage,type ClassCoverageCommand} from '../learning/class-coverage.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from './backup-planner.ts';
 import { invalidatePlans } from '../classes/class-topic-commands.ts';
@@ -25,7 +26,7 @@ export type EventDraft = {
 };
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
-export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand | DailyStudyBooking
+export type PlannerCommand = ClassCoverageCommand | StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand | DailyStudyBooking
   | {kind:'save-timetable-appearance';style:TimetableStyle;accent:string}
   | {kind:'sync-school-schedule';fingerprint:string}
   | {kind:'save-managed-event-details';eventId:string;location:string;notes:string}
@@ -246,6 +247,10 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       for(const id of result.changedEventIds){const clash=findEventClash(result.snapshot,id);if(clash)return {error:'The school timetable would overlap with '+clash+'. Review conflicting events first.'};}
       return {snapshot:result.snapshot};
     }
+    case 'add-learning-chapter':
+    case 'set-learning-section':
+    case 'link-learning-deck':
+    case 'unlink-learning-deck': return applyClassCoverage(snapshot,command);
     case 'save-study-session': return saveStudySession(snapshot,command,today,(state,id)=>applyPlannerCommand(state,{kind:'complete-task',id,done:true},today,nowMinute));
     case 'save-custom-template': return saveCustomStudyTemplate(snapshot,command.key,command.entries);
     case 'update-custom-template': return updateCustomStudyTemplate(snapshot,command.action);
