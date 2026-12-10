@@ -4,6 +4,11 @@ import type {PastedCard} from './paste-cards.ts';
 
 export type QuizletOptions={termSep:'tab'|'comma'|'custom'|'auto';rowSep:'newline'|'semicolon'|'custom';termCustom:string;rowCustom:string;joinOrphans:boolean};
 export const defaultQuizletOptions:QuizletOptions={termSep:'tab',rowSep:'newline',termCustom:'-',rowCustom:'\\n\\n',joinOrphans:true};
+export function readQuizletOptions(raw:string):QuizletOptions|null{
+ try{const o:unknown=JSON.parse(raw);if(!isRecord(o)||!['tab','comma','custom','auto'].includes(String(o.termSep))||!['newline','semicolon','custom'].includes(String(o.rowSep))||typeof o.termCustom!=='string'||o.termCustom.length>100||typeof o.rowCustom!=='string'||o.rowCustom.length>100||typeof o.joinOrphans!=='boolean')return null;
+ return {termSep:o.termSep as QuizletOptions['termSep'],rowSep:o.rowSep as QuizletOptions['rowSep'],termCustom:o.termCustom,rowCustom:o.rowCustom,joinOrphans:o.joinOrphans};
+ }catch{return null;}
+}
 export type ReviewedPair=PastedCard&{include:boolean};
 export type QuizletResult={cards:PastedCard[];invalid:number[];tooLarge:boolean};
 const unescapeSeparator=(value:string)=>value.replace(/\\n/g,'\n').replace(/\\t/g,'\t');

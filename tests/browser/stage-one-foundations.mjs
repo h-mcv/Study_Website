@@ -58,6 +58,24 @@ export async function checkFoundationComponents(){
   await diagram.getByRole('button',{name:'Save deck diagram'}).click();
   await diagram.getByText('Save not confirmed. Your diagram draft is retained.',{exact:true}).waitFor();
   await diagram.getByText('Diagram saves: 1',{exact:true}).waitFor();
+  const quizlet=page.getByRole('region',{name:'Quizlet fixture'});
+  await quizlet.getByLabel('New deck subject').selectOption('bio');
+  await quizlet.getByLabel('New deck name').fill('Cells');
+  await quizlet.getByLabel('Between term and definition').selectOption('custom');
+  await quizlet.getByLabel('Custom term separator').fill('::');
+  await quizlet.getByLabel('Between rows').selectOption('semicolon');
+  await quizlet.getByLabel('Quizlet export text').fill('A::B;C::D');
+  await quizlet.getByRole('button',{name:'Review imported pairs'}).click();
+  await quizlet.getByRole('button',{name:'Swap terms and definitions'}).click();
+  await quizlet.getByLabel('Definition 1',{exact:true}).fill('edited');
+  await quizlet.getByLabel('Include pair 2',{exact:true}).uncheck();
+  await quizlet.getByRole('button',{name:'Toggle Quizlet'}).click();
+  await quizlet.getByRole('button',{name:'Toggle Quizlet'}).click();
+  assert.equal(await quizlet.getByLabel('Definition 1',{exact:true}).inputValue(),'edited');
+  assert.equal(await quizlet.getByLabel('Include pair 2',{exact:true}).isChecked(),false);
+  await quizlet.getByRole('button',{name:'Save selected imported pairs'}).click();
+  await quizlet.getByText('Save not confirmed. Your reviewed pairs are retained.',{exact:true}).waitFor();
+  assert.deepEqual(JSON.parse(await quizlet.getByTestId('quizlet-save').textContent()),{cards:[{front:'B',back:'edited'}],destination:{subjectId:'bio',topic:'Cells'}});
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}

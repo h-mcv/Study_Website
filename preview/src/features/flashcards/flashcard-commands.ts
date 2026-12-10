@@ -1,6 +1,7 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
+import {folderSubjects,readFolders} from './folder-commands.ts';
 import {mergeDeckDiagram,type DeckDiagram} from './deck-diagram.ts';
 import { buildStructuredCard, readCardFields, type CardFields } from './structured-card-editor.ts';
 
@@ -10,6 +11,8 @@ type CardInput = { front: string; back: string; fields?: CardFields };
 export type FlashcardCommand =
   | ({ kind: 'create-deck'; topic: string; subjectId: string } & CardInput)
   | { kind: 'rename-deck'; deckId: string; topic: string }
+  | {kind:'create-deck-terms';subjectId:string;topic:string;cards:readonly {front:string;back:string}[]}
+  | {kind:'move-deck-subject';deckId:string;subjectId:string}
   | { kind:'save-diagram';deckId:string;diagram:DeckDiagram }
   | ({ kind: 'save-card'; deckId: string; cardId?: string; placement?: Placement; beforeCardId?:string } & CardInput)
   | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
@@ -55,14 +58,30 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     return { error: 'The flashcard library needs recovery before editing.' };
   }
   const decks: unknown[] = Array.isArray(flashcardDecks) ? flashcardDecks : [];
-  const target = command.kind === 'create-deck' ? null : editableFlashcardDecks(snapshot).find(deck => deck.raw.id === command.deckId);
-  if (command.kind !== 'create-deck' && !target) return { error: 'Choose an available private deck.' };
+  const target = command.kind === 'create-deck' || command.kind==='create-deck-terms' ? null : editableFlashcardDecks(snapshot).find(deck => deck.raw.id === command.deckId);
+  if (command.kind !== 'create-deck' && command.kind!=='create-deck-terms' && !target) return { error: 'Choose an available private deck.' };
 
   const now = Date.now();
   function updateDeck(changes: Readonly<Record<string, unknown>>) {
     if (!target) return { error: 'Choose an available private deck.' };
     const updated = { ...target.raw, ...changes, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
     return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
+  }
+  if(command.kind==='create-deck-terms'){
+    if(!folderSubjects(snapshot).some(s=>s.id===command.subjectId)||!text(command.topic,120)||!Array.isArray(command.cards)||command.cards.length<1||command.cards.length>200||command.cards.some(card=>!isRecord(card)||!text(card.front,2000)||!text(card.back,20000)))return {error:'Choose an active subject, deck name and up to 200 complete pairs.'};
+    const topic=command.topic.trim();
+    if(decks.some(deck=>isRecord(deck)&&deck.subjectId===command.subjectId&&typeof deck.topic==='string'&&deck.topic.trim().toLowerCase()===topic.toLowerCase()))return {error:'A deck with that name already exists. Import into it explicitly.'};
+    const seen=new Set<string>(),cards:Record<string,unknown>[]=[];let total=0;
+    for(const row of command.cards){const front=row.front.trim(),back=row.back.trim(),key=JSON.stringify([front,back]);total+=key.length;if(total>1000000)return {error:'Import a smaller batch.'};if(seen.has(key))continue;seen.add(key);cards.push({id:crypto.randomUUID(),front,back});}
+    return {snapshot:{...snapshot,flashcardDecks:[...decks,{id:crypto.randomUUID(),subjectId:command.subjectId,topic,isPrivate:true,keepOrder:true,createdAt:now,_syncUpdatedAt:now,cards}]}};
+  }
+  if(command.kind==='move-deck-subject'&&target){
+    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified')||!folderSubjects(snapshot).some(s=>s.id===command.subjectId)||target.raw.subjectId===command.subjectId||!text(target.raw.topic,120))return {error:'Choose an identified, unpublished deck and a different active subject.'};
+    const topic=target.raw.topic.trim().toLowerCase();
+    if(decks.some(deck=>deck!==target.raw&&isRecord(deck)&&deck.subjectId===command.subjectId&&typeof deck.topic==='string'&&deck.topic.trim().toLowerCase()===topic))return {error:'The destination subject already has a deck with that name.'};
+    const folders=readFolders(snapshot);if(!folders)return {error:'Existing folders need recovery before moving the deck.'};
+    const updated={...target.raw,subjectId:command.subjectId,_syncUpdatedAt:deckSyncStamp(target.raw,now)};
+    return {snapshot:{...snapshot,flashcardDecks:decks.map(deck=>deck===target.raw?updated:deck),...(snapshot.flashcardFolders!==undefined?{flashcardFolders:folders.map(folder=>folder.deckIds.includes(target.raw.id)?{...folder,deckIds:folder.deckIds.filter(id=>id!==target.raw.id)}:folder)}:{})}};
   }
   if(command.kind==='save-diagram'&&target){
     if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
@@ -127,8 +146,9 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     const cards=Array.isArray(target.raw.cards)?target.raw.cards:[];
     const seen=new Set(cards.flatMap(card=>isRecord(card)&&typeof card.front==='string'&&typeof card.back==='string'?[JSON.stringify([card.front.trim(),card.back.trim()])]:[]));
     const additions:Record<string,unknown>[]=[];
+    let total=0;
     for(const card of command.cards){
-      const front=card.front.trim(),back=card.back.trim(),key=JSON.stringify([front,back]);
+      const front=card.front.trim(),back=card.back.trim(),key=JSON.stringify([front,back]);total+=key.length;if(total>1000000)return {error:'Import a smaller batch.'};
       if(seen.has(key))continue;
       seen.add(key);additions.push({id:crypto.randomUUID(),front,back,...(placement?.sectionId?{secId:placement.sectionId}:{}),...(placement?.subId?{subId:placement.subId}:{})});
     }

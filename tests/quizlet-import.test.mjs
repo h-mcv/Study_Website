@@ -33,3 +33,22 @@ test('reviewed imports preserve exact IDs and fields, skip duplicates and refuse
  assert.equal(result.snapshot.flashcardDecks[0].cards[1].secId,'s');assert.equal(original.cards.length,1);
  assert.ok(applyFlashcardCommand({...before,settings:{communityPublishedIds:['d']}},{kind:'import-terms',deckId:'d',cards:[{front:'C',back:'D'}]}).error);
 });
+
+test('reviewed Quizlet new-deck batch is atomic, private, deduplicated and subject validated',()=>{
+ const snapshot={settings:{},subjects:[{id:'bio',name:'Biology'}],flashcardDecks:[]};
+ const command={kind:'create-deck-terms',subjectId:'bio',topic:'Cells',cards:[{front:'A',back:'B'},{front:' A ',back:' B '},{front:'C',back:'D'}]};
+ const result=applyFlashcardCommand(snapshot,command);
+ assert.ok(result.snapshot,result.error);const deck=result.snapshot.flashcardDecks[0];assert.equal(deck.cards.length,2);assert.equal(deck.isPrivate,true);assert.equal(deck.subjectId,'bio');assert.equal(snapshot.flashcardDecks.length,0);
+ assert.ok(applyFlashcardCommand(result.snapshot,command).error);
+ assert.ok(applyFlashcardCommand(snapshot,{...command,subjectId:'missing'}).error);
+ assert.ok(applyFlashcardCommand(snapshot,{...command,cards:[{front:'x',back:''}]}).error);
+});
+test('moving an identified deck preserves card/history identities and removes only its previous folder memberships',()=>{
+ const deck={id:'d',subjectId:'old',topic:'Cells',isPrivate:true,cards:[{id:'c',front:'A',back:'B',custom:3}],aiQuiz:{questions:[{id:'q',dueAt:100}]}};
+ const snapshot={settings:{},subjects:[{id:'old',name:'Old'},{id:'new',name:'New'}],flashcardDecks:[deck],flashcardFolders:[{id:'f',subjectId:'old',name:'Folder',deckIds:['d','other']}],reviewHistory:[{deckId:'d',cardId:'c'}]};
+ const command={kind:'move-deck-subject',deckId:'d',subjectId:'new'};
+ const result=applyFlashcardCommand(snapshot,command);assert.ok(result.snapshot,result.error);
+ assert.equal(result.snapshot.flashcardDecks[0].subjectId,'new');assert.deepEqual(result.snapshot.flashcardDecks[0].cards,deck.cards);assert.deepEqual(result.snapshot.flashcardDecks[0].aiQuiz,deck.aiQuiz);assert.deepEqual(result.snapshot.reviewHistory,snapshot.reviewHistory);assert.deepEqual(result.snapshot.flashcardFolders[0].deckIds,['other']);assert.deepEqual(snapshot.flashcardFolders[0].deckIds,['d','other']);
+ assert.ok(applyFlashcardCommand({...snapshot,flashcardDecks:[deck,{...deck,id:'other',subjectId:'new'}]},command).error);
+ assert.ok(applyFlashcardCommand({...snapshot,flashcardFolders:'bad'},command).error);
+});
