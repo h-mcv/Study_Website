@@ -172,6 +172,15 @@ try{
    assert.equal(await cardPanel.getByRole('button',{name:'Read term aloud'}).count(),0);
    await cardPanel.getByRole('button',{name:'Back to decks',exact:true}).click();
    await page.locator('.app-shell[data-study-focus="false"]').waitFor();
+   await account.getByRole('button',{name:'Account settings',exact:true}).click();
+   const walkthrough=account.getByRole('region',{name:'Workspace walkthrough'});
+   await walkthrough.getByLabel('Tour chapter',{exact:true}).selectOption('topic-review');
+   await walkthrough.getByRole('button',{name:'Start walkthrough'}).click();
+   const demonstration=page.getByRole('dialog',{name:'Workspace demonstration'});
+   await demonstration.getByRole('button',{name:'Reveal example answer'}).click();
+   await demonstration.getByText('Four. Try recalling before revealing an answer.',{exact:true}).waitFor();
+   await demonstration.getByRole('button',{name:'Finish walkthrough'}).click();
+   assert.equal(await demonstration.count(),0);assert.equal(writes.length,0);
    // Actual core route + account writer. The intercepted RPC is the only
    // expected write; private legacy cache and unrelated records stay unchanged.
    const nav=page.getByRole('navigation',{name:'Preview'});

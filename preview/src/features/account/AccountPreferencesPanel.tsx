@@ -51,7 +51,7 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
  }
  return <section className="planner-form" aria-label="Saved appearance and accessibility preferences">
   <h3>Appearance and accessibility preferences</h3>
-  <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Notification delivery and guided tours still require parity verification.</p>
+  <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Study reminders and replayable walkthroughs are available. Chat and multiplayer notification parity still requires verification.</p>
   {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>Edit appearance and accessibility</NativeButton>:<form onSubmit={save}>
    <fieldset disabled={disabled||busy||edit.revision!==revision}>
     {(Object.keys(accountPreferenceChoices) as (keyof typeof accountPreferenceChoices)[]).map(key=><label key={key}>{choiceLabels[key]}<NativeSelect value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value as AccountPreferences[typeof key])}>
