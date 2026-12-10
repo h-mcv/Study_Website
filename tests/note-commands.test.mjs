@@ -39,7 +39,7 @@ test('rich document and margin edits preserve metadata and reject unsupported or
  assert.deepEqual(changed.subjectNotes[0].board,snapshot.subjectNotes[0].board);
  assert.equal(changed.subjectNotes[0].marginHtml,'<p>Margin</p>');
  assert.ok(applyNoteCommand(changed,command,601).error);
- for(const html of ['<script>alert(1)</script>','<img src=x onerror=alert(1)>','<svg><script>alert(1)</script></svg>','<p onclick="alert(1)">x</p>','<p><b>x</p></b>','<math-field>x</math-field>','<a href="https://example.com">x</a>','<span style="color:red">x</span>']){
+ for(const html of ['<script>alert(1)</script>','<img src=x onerror=alert(1)>','<svg><script>alert(1)</script></svg>','<p onclick="alert(1)">x</p>','<p><b>x</p></b>','<math-field>x</math-field>','<a href="https://example.com">x</a>','<span style="color:invalid-colour">x</span>']){
   assert.ok(applyNoteCommand(snapshot,{...command,html},602).error,html);
   assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...snapshot.subjectNotes[0],html}]},{...command,expectedHtml:html},603).error,html);
  }
@@ -194,7 +194,7 @@ test('legacy canvas recovery is explicit, atomic and retains the original ink, b
 });
 
 test('legacy formatting supports bounded border, padding, colour and font variants without arbitrary CSS',()=>{
- const html='<p style="font-family:Arial, sans-serif;color:rgb(10, 20, 30);margin:0 12px;text-decoration:underline line-through">Text</p><table style="width:100%;border:1px solid #aaa"><tbody><tr><td style="padding:4px 8px;background-color:rgba(10, 20, 30, 0.4)">Cell</td></tr></tbody></table>';
+ const html='<p style="font-family:Arial, sans-serif;color:rgb(10, 20, 30);margin:0 12px;text-decoration:underline line-through"><span style="color:red">Text</span></p><table style="width:100%;border:1px solid #aaa"><tbody><tr><td style="padding:4px 8px;background-color:rgba(10, 20, 30, 0.4)">Cell</td></tr></tbody></table>';
  const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml:base.subjectNotes[0].html,html};
  assert.equal(applyNoteCommand(base,command,1600).snapshot.subjectNotes[0].html,html);
  for(const bad of ['width:20000px','padding:1000px','background-color:rgba(999,0,0,1)','border:1px solid url(https://example.test)','margin:-200px','font-family:custom','width:calc(100%)']){
