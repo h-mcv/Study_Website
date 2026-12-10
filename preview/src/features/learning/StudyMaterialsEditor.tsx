@@ -2,6 +2,7 @@ import {useState,type FormEvent} from 'react';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import {ArchiveMaterialImport} from './ArchiveMaterialImport';
 import type {ArchiveSelection} from './exam-evidence';
+import {MaterialBatchImport} from './MaterialBatchImport';
 import {MaterialImport} from './MaterialImport';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type PlannerData} from '../planner/planner-model';
@@ -58,6 +59,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
     <Checkbox label="I am authorised to use this material privately" checked={authorised} onChange={setAuthorised}/>
     <Button type="submit" disabled={busy||!subject||!title.trim()||!authorised}>Save material source</Button>
    </form></details>}
+   {save&&request&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Batch question import</summary><SelectField label="Batch material source" value={materialId} options={[{id:'',label:'Choose source'},...library.materials.filter(m=>m.kind!=='sec-paper').map(m=>({id:m.id,label:m.title}))]} onChange={v=>{if((prompt||solution||workings)&&!window.confirm('Switch source and clear the single-question draft?'))return;setMaterialId(v);resetQuestion();}}/>{material&&material.kind!=='sec-paper'&&<MaterialBatchImport key={material.id} material={material} data={data} request={request} save={save}/>}</details>}
    {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
     <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
     {material&&<>
