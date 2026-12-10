@@ -1,7 +1,6 @@
 import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.Application.Storage;
 
 // Foreground screen; only an explicitly confirmed task completion writes. Grades and homework remain in RAM, not the
 // persistent schedule cache. Leaving the view discards the loaded details.
@@ -42,9 +41,17 @@ class SubjectBrowserView extends WatchUi.View {
         _rows = [];
         _offset = 0;
         _message = "Loading...";
-        if(WatchCache.isDemo()){
-            var sample=_id==null?DemoData.directory():DemoData.subject(_id as String);
-            onResponse(sample==null?404:200,sample);return;
+        if (WatchCache.isDemo()) {
+            try {
+                var sample = _id == null ? DemoData.directory() : DemoData.subject(_id as String);
+                onResponse(sample == null ? 404 : 200, sample);
+            } catch (e) {
+                _pending = false;
+                _rows = [];
+                _message = "Demo data error - tap to retry";
+                WatchUi.requestUpdate();
+            }
+            return;
         }
         try {
             SubjectApi.fetch(_token as String, _id, method(:onResponse));
@@ -55,7 +62,7 @@ class SubjectBrowserView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
     function onResponse(code as Number, data as Dictionary?) as Void {
-        if (!_active || !_pending || _token == null || !_token.equals(Storage.getValue("watchToken"))) { return; }
+        if (!_active || !_pending || _token == null || !_token.equals(WatchCache.activeToken())) { return; }
         _pending = false;
         if (code == 401) {
             WatchCache.clearPairing();
@@ -182,17 +189,27 @@ class SubjectBrowserView extends WatchUi.View {
         }
     }
     private function submitTask(taskId as String) as Void {
-        if (_saving || _id == null || _token == null || !_token.equals(Storage.getValue("watchToken"))) { return; }
+        if (_saving || _id == null || _token == null || !_token.equals(WatchCache.activeToken())) { return; }
         _saving = true;
         _confirmId = null;
         _message = "Saving...";
-        if(WatchCache.isDemo()){var ok=DemoData.complete(_id as String,taskId);onTaskSaved(ok?200:404,{"completed"=>ok});return;}
+        if (WatchCache.isDemo()) {
+            try {
+                var ok = DemoData.complete(_id as String, taskId);
+                onTaskSaved(ok ? 200 : 404, {"completed"=>ok});
+            } catch (e) {
+                _saving = false;
+                _message = "Save failed - retry";
+                WatchUi.requestUpdate();
+            }
+            return;
+        }
         try { SubjectApi.complete(_token as String,_id as String,taskId,method(:onTaskSaved)); }
         catch(e) { _saving=false; _message="Save failed - retry"; }
         WatchUi.requestUpdate();
     }
     function onTaskSaved(code as Number, data as Dictionary?) as Void {
-        if (!_active || !_saving || _token == null || !_token.equals(Storage.getValue("watchToken"))) { return; }
+        if (!_active || !_saving || _token == null || !_token.equals(WatchCache.activeToken())) { return; }
         _saving=false;
         if(code==200 && data!=null && data.get("completed")==true){ load(); return; }
         if(code==401){WatchCache.clearPairing();_rows=[];_message="Pair again";}

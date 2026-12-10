@@ -6,7 +6,7 @@ import Toybox.Communications;
 
 module WatchMenu {
     function open(parent as SimpleStudyWidgetView) as Void {
-        var menu=new WatchUi.Menu2({:title=>WatchCache.isDemo()?"Demo menu":"StudyLC"});
+        var menu=new WatchUi.Menu2({:title=>"Menu"});
         menu.addItem(new WatchUi.MenuItem("Subjects","Homework and results",:subjects,null));
         menu.addItem(new WatchUi.MenuItem("Previous day",null,:previous,null));
         menu.addItem(new WatchUi.MenuItem("Next day",null,:next,null));

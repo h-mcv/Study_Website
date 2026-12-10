@@ -191,7 +191,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.drawText(w/2-94,_dateY,Graphics.FONT_TINY,"<",center);
         dc.drawText(w/2+94,_dateY,Graphics.FONT_TINY,">",center);
         dc.setColor(0x9CC8FF,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w/2,_menuY,Graphics.FONT_XTINY,WatchCache.isDemo()?"DEMO | Menu":"Subjects / Menu",center);
+        dc.drawText(w/2,_menuY,Graphics.FONT_XTINY,"Menu",center);
     }
 
     private function drawTile(dc as Graphics.Dc, item as Dictionary, y as Number, width as Number, nowMin as Number) as Void {
