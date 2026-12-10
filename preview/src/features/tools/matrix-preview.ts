@@ -1,4 +1,4 @@
-import { matrixOperation, parseMatrix } from '../../../../study-prep/math.js';
+import { matrixOperation, parseMatrix } from './math-engine';
 
 export const matrixOperations={
  add:'Add',subtract:'Subtract',multiply:'Multiply',transpose:'Transpose',

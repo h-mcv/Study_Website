@@ -1,4 +1,4 @@
-import { distribution } from '../../../../study-prep/math.js';
+import { distribution } from './math-engine';
 import { binomialDistribution, normalDensity, normalRange } from '../../../design-system/subject-models/probability.ts';
 
 export type ProbabilityInput={kind:'binomial'|'poisson';n:number;parameter:number;k:number;lower:number|null};

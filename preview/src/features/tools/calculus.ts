@@ -1,4 +1,4 @@
-import { polynomial } from '../../../../study-prep/math.js';
+import { polynomial } from './math-engine';
 
 export type CalculusMode = 'differentiate' | 'integrate';
 type Term = [number, number];
