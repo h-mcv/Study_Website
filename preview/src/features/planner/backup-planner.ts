@@ -1,3 +1,4 @@
+import {readSavedPractice} from '../learning/saved-practice.ts';
 import {readClassCoverage} from '../learning/class-coverage.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { eventKinds, readDate, readTime, type ExamPeriod, type Holiday, type PlannerData,
@@ -108,7 +109,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     schoolPeriods:readSchoolPeriods(snapshot),
     schoolPresets:readSchoolPresets(snapshot),
     schoolSync:schoolSyncPreview(snapshot),
-    learningCoverage:readClassCoverage(snapshot),
+    learningCoverage:readClassCoverage(snapshot),savedPractice:readSavedPractice(snapshot),
     reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), tasks, holidays,
