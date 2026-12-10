@@ -47,6 +47,8 @@ import { SchoolChoicePanel } from './SchoolChoicePanel';
 import { SchoolYearPanel } from './SchoolYearPanel';
 import { AccountPreferencesPanel } from './AccountPreferencesPanel';
 import { AccountConnectionsPanel } from './AccountConnectionsPanel';
+import { createStudyChat } from '../../data/study-chat.ts';
+import { ChatWorkspace } from '../chat/ChatWorkspace';
 import { createAccountConnections } from '../../data/account-connections.ts';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
@@ -82,7 +84,7 @@ type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
-export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula';
+export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula'|'chat';
 function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
@@ -99,6 +101,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
   const connections=useMemo(()=>createAccountConnections(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
+  const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
+  const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [paperDirty,setPaperDirty]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
@@ -134,10 +138,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty;
+  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
     if(gamePending||notebookPending){setMessage('Save or cancel the open notebook or game changes before continuing.');return false;}
     return canLeaveMobileEditor();
   }
@@ -383,6 +388,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='games'&&!busy&&!cloud&&(snapshot.status==='guest'||!!account)&&<Games key={account?.accountId??'guest'}/>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
+      {view==='chat'&&!busy&&(account?<ChatWorkspace key={account.accountId} service={chat} owner={account.accountId} onPendingChange={setChatPending}/>:<p>Sign in to open chat rooms.</p>)}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
@@ -415,7 +421,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
           {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
           <nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
-            {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>chooseView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>chooseView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>chooseView('community')}>Community</NativeButton>
+            {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>chooseView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>chooseView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>chooseView('community')}>Community</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='chat'} onClick={()=>chooseView('chat')}>Chat rooms</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>chooseView('sparky')}>Sparky</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>chooseView('maths')}>Maths Helper</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => chooseView('planner')}>Planner</NativeButton></>}

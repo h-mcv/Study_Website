@@ -18,6 +18,7 @@ export const workspaceRoutes = {
   'maths-helper': {label:'Maths Helper',kind:'assistant',view:'maths'},
   'sparky-closet': {label:'Sparky’s Closet',kind:'account',view:'closet'},
   'feature-requests': {label:'Feature requests',kind:'account',view:'requests'},
+  'chat-rooms': {label:'Chat rooms',kind:'account',view:'chat'},
   'community': {label:'Community',kind:'account',view:'community'},
   'account-preview': {label:'Account and recovery',kind:'account',view:null}
 } as const;
