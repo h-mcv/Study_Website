@@ -12,7 +12,7 @@ test('typed readiness and revision planning preserve legacy weighting, prioritie
  assert.deepEqual(native.projectStages('2027-04-09','2026-12-10'),old.projectStages('2027-04-09','2026-12-10'));
 });
 test('native plot preserves canvas geometry, discontinuities and styles',()=>{
- const recording=()=>{const calls=[];const ctx=new Proxy({}, {get(target,key){return (...args)=>calls.push([key,...args.map(a=>key==='fillText'&&args.indexOf(a)===0?String(a):a)]);},set(target,key,value){calls.push([key,value]);return true;}});return {calls,canvas:{width:760,height:420,getContext:()=>ctx}};};
+ const recording=()=>{const calls=[];const ctx=new Proxy({}, {get(target,key){return (...args)=>calls.push([key,...args.map((a,i)=>key==='fillText'&&i===0?String(a):a)]);},set(target,key,value){calls.push([key,value]);return true;}});return {calls,canvas:{width:760,height:420,getContext:()=>ctx}};};
  const a=recording(),b=recording(),options={xmin:-5,xmax:5,ymin:-10,ymax:20,series:[x=>1/x,x=>x*x],segments:[[0,0,2,2,'#aaa',true]]};
  oldPlot(a.canvas,options);drawPlot(b.canvas,options);assert.deepEqual(a.calls,b.calls);
 });
