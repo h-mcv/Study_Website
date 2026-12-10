@@ -108,7 +108,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
-  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false);
+  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -143,10 +143,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending;
+  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(practicePending){setMessage('Save or discard the unfinished practice entry before continuing.');return false;}
     if(mockPending){setMessage('Wait for the current mock save to finish.');return false;}
     if(markingPending){setMessage('Clear the open AI marking form before continuing.');return false;}
     if(gradePending){setMessage('Save or cancel the open grade result before continuing.');return false;}
@@ -462,7 +463,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view==='games'&&cloud&&<fieldset className="planner-workspace" aria-label="Account games" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Games key={cloud.ownerId} online={gameOnline} leaderboards={gameOnline} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyGameProgressCommand(current,command))} onPendingChange={setGamePending}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={cloud.ownerId} snapshot={cloud.snapshot} onPendingChange={setNotebookPending} onGradePendingChange={setGradePending} mathsHandoff={handoffNotebookMaths} wordbankRequest={mathsRequest} saveEssay={command=>saveStudy(cloud.revision,current=>applyEssayMark(current,command))} savePaperResult={command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command))} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={checkCourseCoverage} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}
           {view==='closet'&&cloud&&<fieldset className="planner-workspace" aria-label="Account closet" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Closet key={cloud.ownerId} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyClosetCommand(current,command))}/></fieldset>}
-          {view==='insights'&&cloud&&<fieldset className="planner-workspace" aria-label="Account insights" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><InsightsView key={cloud.ownerId} snapshot={cloud.snapshot} saveExamPrep={command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command))} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={checkCourseCoverage}/></fieldset>}
+          {view==='insights'&&cloud&&<fieldset className="planner-workspace" aria-label="Account insights" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><InsightsView key={cloud.ownerId} snapshot={cloud.snapshot} onPracticePendingChange={setPracticePending} saveExamPrep={command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command))} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={checkCourseCoverage}/></fieldset>}
           {view === 'recovery' && cloud && <>
             <p>Download your current account copy before restoring older work. Recovery adds independent private decks without replacing your existing records.</p>
             <NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-current.json')}>Download current account backup</NativeButton>

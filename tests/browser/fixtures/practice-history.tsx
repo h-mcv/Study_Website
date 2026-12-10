@@ -34,7 +34,7 @@ function Fixture(){
  const saveMock:MockSave=command=>saveMutation(applyMockCommand(snapshot,command,documents));
  return <><Button disabled={pending||waiting} onClick={()=>setView(view==='mark'?'history':'mark')}>{view==='mark'?'Open practice history':'Open marking'}</Button><Button disabled={pending||waiting} onClick={()=>setView('mock')}>Open custom mock</Button><p>Confirmed fixture writes: {writes}</p>
  {waiting&&<><Button onClick={()=>receipt.current?.(false)}>Reject fixture receipt</Button><Button onClick={()=>receipt.current?.(true)}>Confirm fixture receipt</Button></>}
- {view==='mark'?<PracticeMarking request={request} snapshot={snapshot} save={save} onPendingChange={setPending}/>:view==='mock'?<QuestionFinder documents={documents} initialSection="mock" snapshot={snapshot} saveMock={saveMock} onMockPendingChange={setPending} onOpen={()=>{}}/>:<ExamPrepHistory snapshot={snapshot} save={save}/>}
- <p>Original projects: {JSON.stringify((snapshot.examPrep as Record<string,unknown>).projects)}</p></>;
+ {view==='mark'?<PracticeMarking request={request} snapshot={snapshot} save={save} onPendingChange={setPending}/>:view==='mock'?<QuestionFinder documents={documents} initialSection="mock" snapshot={snapshot} saveMock={saveMock} onMockPendingChange={setPending} onOpen={()=>{}}/>:<ExamPrepHistory snapshot={snapshot} save={save} onPendingChange={setPending}/>}
+ <p>Saved flashcards: {JSON.stringify(snapshot.flashcardDecks??[])}</p><p>Original projects: {JSON.stringify((snapshot.examPrep as Record<string,unknown>).projects)}</p></>;
 }
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);
