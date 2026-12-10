@@ -2,7 +2,7 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {distinctRecords} from './backup-planner.ts';
 import {calendarSegments,holidayOn} from './planner-calendar.ts';
 import {freeIntervals} from './planner-availability.ts';
-import {addDays,readDate,timeLabel,weekday,type PlannerData,type PlannerEvent} from './planner-model.ts';
+import {addDays,readDate,readTime,timeLabel,weekday,type PlannerData,type PlannerEvent} from './planner-model.ts';
 import {due,examUrgency,readPlanningMode,weakResult} from './study-plan-generation.ts';
 
 type Row=Readonly<Record<string,unknown>>;
@@ -153,8 +153,26 @@ function readableSources(snapshot:LegacyStudySnapshot,data:PlannerData){
  if(data.studyDays===null||data.studyDays?.some(d=>!d.readable))return false;
  if(snapshot.settings.studyPreferences!==undefined&&!isRecord(snapshot.settings.studyPreferences))return false;
  if(rows(snapshot.events).length!==data.events.length||rows(snapshot.holidays).length!==data.holidays.length||rows(snapshot.exams).length!==data.exams.length)return false;
- if(!rows(snapshot.exams).every(e=>(e.sittings===undefined||Array.isArray(e.sittings))&&(!Array.isArray(e.sittings)||e.sittings.length===data.exams.find(row=>row.id===e.id)?.sittings.length)))return false;
- return rows(snapshot.events).every(e=>Array.isArray(e.slots)&&e.slots.length===data.events.find(row=>row.id===e.id)?.slots.length);
+ if(!rows(snapshot.exams).every(e=>{
+  if(e.sittings!==undefined&&!Array.isArray(e.sittings)||Array.isArray(e.sittings)&&e.sittings.length!==data.exams.find(row=>row.id===e.id)?.sittings.length)return false;
+  return rows(e.sittings).every(s=>{
+   const hasStart=s.time!==undefined&&s.time!==null&&s.time!=='';
+   const hasEnd=s.end!==undefined&&s.end!==null&&s.end!=='';
+   if(!hasStart)return !hasEnd; // genuine untimed sittings are valid
+   const start=readTime(s.time),end=hasEnd?readTime(s.end):null;
+   return start!==null&&start<1440&&(!hasEnd||end!==null&&end>start);
+  });
+ }))return false;
+ const termStart=snapshot.settings.termStart,termEnd=snapshot.settings.termEnd;
+ if(termStart&&!readDate(termStart)||termEnd&&!readDate(termEnd)||termStart&&termEnd&&String(termStart)>String(termEnd))return false;
+ return rows(snapshot.events).every(e=>{
+  if(!Array.isArray(e.slots)||e.slots.length!==data.events.find(row=>row.id===e.id)?.slots.length)return false;
+  if(e.skipDates!==undefined&&(!Array.isArray(e.skipDates)||e.skipDates.some(d=>!readDate(d))))return false;
+  const slots=rows(e.slots),ids=slots.flatMap(s=>text(s.id)?[text(s.id)]:[]);
+  if(new Set(ids).size!==ids.length)return false;
+  return slots.every(s=>(!!e.date&&s.days===undefined||Array.isArray(s.days)&&s.days.every(d=>typeof d==='number'&&Number.isInteger(d)&&d>=0&&d<=6))
+   &&(!!e.date||Array.isArray(s.days)&&s.days.length>0));
+ });
 }
 
 /** Reviewable weekly gap engine, with a bounded 14-day fallback. Future-week

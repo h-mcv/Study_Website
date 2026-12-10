@@ -92,3 +92,14 @@ test('automatic extension never changes an existing empty saved block',()=>{
  state.studyPlans={[today]:{blocks:[{blockEventId:'auto',blockSlotId:'auto-slot',start:600,end:660,items:[]}]}};
  assert.ok(preview(state).changes.every(c=>c.eventId!=='auto'));
 });
+
+test('automation refuses malformed busy-time sources instead of scheduling across unknown commitments',()=>{
+ const state=base(),sitting={id:'s',date:today,time:'09:30',end:'11:30'};
+ for(const patch of [{time:'invalid'},{time:'24:00'},{end:'invalid'},{end:'09:00'},{time:'',end:'11:00'}]){
+  assert.ok('error' in preview({...state,exams:[{id:'exam',name:'Exam',sittings:[{...sitting,...patch}]}]}),JSON.stringify(patch));
+ }
+ assert.ok(!('error' in preview({...state,exams:[{id:'exam',name:'Untimed exam',sittings:[{id:'s',date:today}]}]})));
+ assert.ok('error' in preview({...state,settings:{termStart:'2026-12-10',termEnd:'2026-12-01'}}));
+ assert.ok('error' in preview({...state,events:[...state.events,event('bad',today,'09:00','10:00',{skipDates:['bad-date']})]}));
+ assert.ok('error' in preview({...state,events:[...state.events,event('bad','','09:00','10:00',{slots:[{id:'s',days:[1,9],start:'09:00',end:'10:00'}]})]}));
+});
