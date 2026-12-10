@@ -257,6 +257,9 @@ try{
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    // Real React marking form; all AI requests are intercepted and no grade is saved.
    await nav.getByRole('link',{name:'Past papers',exact:true}).click();
+   await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();
+   assert.equal(await page.getByText('Public fixture popup',{exact:true}).count(),0);
+   assert.equal(await page.getByText('Public fixture announcement',{exact:true}).count(),0);
    await account.getByRole('button',{name:'AI answer correction',exact:true}).click();
    const marking=account.getByRole('region',{name:'AI practice marking'});
    await marking.getByLabel('Question including number').fill('Explain the fixture concept');

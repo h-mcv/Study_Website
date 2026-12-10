@@ -230,7 +230,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
-       {!core&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
+       {!core&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<ExamPrep/>}
