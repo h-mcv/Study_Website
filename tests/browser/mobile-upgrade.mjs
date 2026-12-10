@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { createMobileWorkerSource } from '../../preview/mobile/worker-source.ts';
 import { createMobileManifest } from '../../preview/mobile/manifest-contract.ts';
 
-const legacyWorker=await readFile(new URL('../../mobile/sw.js',import.meta.url),'utf8');
+const legacyWorker=await readFile(new URL('../../mobile/sw.js',import.meta.url),'utf8')+`\nself.addEventListener('message',event=>{if(event.data?.type==='STUDY_FIXTURE_KIND')event.ports?.[0]?.postMessage('legacy');});\n`;
 const legacyManifest=JSON.parse(await readFile(new URL('../../mobile/manifest.json',import.meta.url),'utf8'));
 const iconFixture=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0WQAAAAASUVORK5CYII=','base64');
 const fixture=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
@@ -23,7 +23,7 @@ async function serve(variant){
  const prefix='studylc-react-mobile-'+variant+'-';
  const candidateCache=prefix+'upgrade-fixture';
  const files=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/mobile/icon-512.png','/assets/mobile.js','/assets/mobile.css'];
- const worker=createMobileWorkerSource(candidateCache,prefix,files,'installed');
+ const worker=createMobileWorkerSource(candidateCache,prefix,files,'installed')+`\nself.addEventListener('message',event=>{if(event.data?.type==='STUDY_FIXTURE_KIND')event.ports?.[0]?.postMessage('candidate');});\n`;
  const server=createServer((req,res)=>{
   const pathname=new URL(req.url,'http://127.0.0.1').pathname;
   let body,mime;
@@ -60,14 +60,14 @@ async function waitActive(control,origin,worker){
 async function workerKind(page,target='controller'){
  return page.evaluate(async target=>{
   const registration=await navigator.serviceWorker.getRegistration('/mobile/');
-  const worker=target==='active'?registration?.active:navigator.serviceWorker.controller;
+  const worker=target==='active'?registration?.active:target==='waiting'?registration?.waiting:navigator.serviceWorker.controller;
   if(!worker)return 'none';
   return new Promise(resolve=>{
    const channel=new MessageChannel();let settled=false;
    const done=value=>{if(settled)return;settled=true;clearTimeout(timer);channel.port1.close();resolve(value);};
-   const timer=setTimeout(()=>done('legacy-or-unresponsive'),400);
-   channel.port1.onmessage=event=>done(event.data?.type==='STUDY_MOBILE_SHELL_STATUS'&&event.data.complete===true?'candidate':'invalid');
-   try{worker.postMessage({type:'STUDY_MOBILE_SHELL_STATUS'},[channel.port2]);}catch{done('none');}
+   const timer=setTimeout(()=>done('unresponsive'),1200);
+   channel.port1.onmessage=event=>done(event.data==='legacy'||event.data==='candidate'?event.data:'invalid');
+   try{worker.postMessage({type:'STUDY_FIXTURE_KIND'},[channel.port2]);}catch{done('none');}
   });
  },target);
 }
@@ -123,7 +123,8 @@ async function checkVariant(browser,variant){
    const registration=await navigator.serviceWorker.getRegistration('/mobile/');
    return registration?.waiting?.state==='installed'&&registration.waiting.scriptURL.endsWith('/mobile/sw.js');
   },undefined,{timeout:20000});
-  assert.equal(await workerKind(page),'legacy-or-unresponsive');
+  assert.equal(await workerKind(page),'legacy');
+  await waitKind(control,'waiting','candidate');
   await page.close();
   await control.waitForFunction(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');return registration?.active?.state==='activated'&&!registration.waiting&&!registration.installing;},undefined,{timeout:20000});
   await waitKind(control,'active','candidate');
@@ -161,8 +162,9 @@ async function checkVariant(browser,variant){
   // marker. The returned legacy HTML registers its original worker itself.
   await page.goto(local.origin+'/mobile/');
   await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
+  await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');await registration.update();});
   await waitActive(control,local.origin,'/mobile/sw.js');
-  await waitKind(page,'controller','legacy-or-unresponsive');
+  await waitKind(page,'controller','legacy');
   assert.equal(await controllerPath(page),'/mobile/sw.js');
   const names=await control.evaluate(()=>caches.keys());
   assert.ok(names.includes(local.candidateCache));

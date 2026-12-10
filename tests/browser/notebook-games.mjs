@@ -28,7 +28,7 @@ try{
  await notebook.getByRole('button',{name:'Equation note · document'}).click();
  await notebook.locator('[aria-label="Equation: x^2"]').waitFor();
  await notebook.getByRole('button',{name:'Format document'}).click();
- assert.equal((await read()).notebookPending,true);
+ await page.waitForFunction(async filename=>(await import('/'+filename)).read().notebookPending===true,entry.fileName);
  await notebook.getByText('Equations and links',{exact:true}).click();
  await notebook.getByLabel('Existing equation').selectOption('0');
  await notebook.getByLabel('Equation (LaTeX)').fill('x^3');
@@ -42,7 +42,7 @@ try{
  await notebook.getByText('Saved to staging account.',{exact:true}).waitFor();
  assert.match((await read()).snapshot.subjectNotes[0].html,/value="x\^3"/);
  assert.equal((await read()).snapshot.subjectNotes[0].html.includes('data-note-equation'),false);
- assert.equal((await read()).notebookPending,false);
+ await page.waitForFunction(async filename=>(await import('/'+filename)).read().notebookPending===false,entry.fileName);
  await page.evaluate(()=>{window.print=()=>{const copy=document.querySelector('.sl-note-print-copy');window.__fixturePrint={text:copy?.textContent??'',math:!!copy?.querySelector('[aria-label="Equation: x^3"]'),isolated:document.body.classList.contains('sl-note-printing'),canvasCount:copy?.querySelectorAll('img').length??0};window.dispatchEvent(new Event('afterprint'));};});
  await notebook.getByRole('button',{name:'Print selected note'}).click();
  const printed=await page.evaluate(()=>window.__fixturePrint);
@@ -79,7 +79,7 @@ try{
  const blocks=notebook.getByRole('region',{name:'Original canvas text and media'});
  await blocks.getByLabel('Original canvas block').selectOption('rich-block');
  await blocks.getByRole('button',{name:'Edit rich block'}).click();
- assert.equal((await read()).notebookPending,true);
+ await page.waitForFunction(async filename=>(await import('/'+filename)).read().notebookPending===true,entry.fileName);
  await blocks.getByText('Equations and links',{exact:true}).click();
  await blocks.getByLabel('Existing equation').selectOption('0');
  await blocks.getByLabel('Equation (LaTeX)').fill('x^4');
@@ -88,7 +88,7 @@ try{
  await blocks.getByText('Legacy block saved.',{exact:true}).waitFor();
  const legacy=(await read()).snapshot.subjectNotes.find(item=>item.id==='legacy');
  assert.match(legacy.blocks[0].html,/value="x\^4"/);assert.equal(legacy.blocks[0].future,'keep');assert.deepEqual(legacy.board.shapes,[]);
- assert.equal((await read()).notebookPending,false);
+ await page.waitForFunction(async filename=>(await import('/'+filename)).read().notebookPending===false,entry.fileName);
  // A separately preserved rich layer must remain intact while editing shapes.
  await notebook.getByRole('button',{name:'Shapes and element editing'}).click();
  await notebook.getByRole('button',{name:'Add selected shape'}).click();
