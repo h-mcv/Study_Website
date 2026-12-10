@@ -103,7 +103,7 @@ export function NotebookQuestionCrop({source,hasDrawing,subjectId,noteId,handoff
   }catch(error){if(id===generation.current)setMessage(error instanceof Error?error.message:'Could not prepare the question.');}
   finally{if(id===generation.current)setBusy(false);}
  }
- return <details className="sl-card"><summary>Prepare a question for Maths Helper</summary><div className="sl-stack">
+ return <details className="sl-card" data-notebook-question-crop={noteId}><summary>Prepare a question for Maths Helper</summary><div className="sl-stack">
   <p className="sl-help">Choose a saved drawing, screenshot or image, then select only the question. Captures stay on this device until you explicitly send or download the selected crop.</p>
   <div className="sl-row"><Button size="sm" variant="outline" disabled={busy||!hasDrawing} onClick={()=>void prepare(savedDrawing)}>Use saved drawing</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>void prepare(()=>{const id=generation.current;return captureScreen(value=>{if(id!==generation.current){value?.getTracks().forEach(track=>track.stop());return;}stream.current=value;});})}>Capture screen or window</Button></div>
   <TextInput label="Choose question image" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void prepare(()=>fileImage(file));}}/>

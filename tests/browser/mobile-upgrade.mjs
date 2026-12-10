@@ -30,8 +30,7 @@ async function serve(variant){
   switch(pathname){
    case '/control':body='<!doctype html><title>Migration control</title>';mime='text/html';break;
    case '/mobile/':case '/mobile/index.html':body=phase==='legacy'?legacyShell:candidateShell;mime='text/html';break;
-   case '/mobile/sw.js':body=legacyWorker;mime='application/javascript';break;
-   case '/mobile/react-preview-sw.js':body=worker;mime='application/javascript';break;
+   case '/mobile/sw.js':body=phase==='legacy'?legacyWorker:worker;mime='application/javascript';break;
    case '/mobile/manifest.json':body=JSON.stringify(phase==='legacy'?{...legacyManifest,name:variant==='lc'?'StudyLC':'StudyJC',short_name:variant==='lc'?'StudyLC':'StudyJC'}:createMobileManifest(variant,'installed'));mime='application/manifest+json';break;
    case '/mobile/icon-192.png':case '/mobile/icon-512.png':body=iconFixture;mime='image/png';break;
    case '/course-spec-feature.js.gz.b64':body='fixture';mime='text/plain';break;
@@ -56,6 +55,25 @@ async function waitActive(control,origin,worker){
   const registration=await navigator.serviceWorker.getRegistration(origin+'/mobile/');
   return registration?.active?.state==='activated'&&new URL(registration.active.scriptURL).pathname===worker;
  },{origin,worker},{timeout:20000});
+}
+// Probe a particular worker instance, not its URL: installed upgrades reuse /mobile/sw.js.
+async function workerKind(page,target='controller'){
+ return page.evaluate(async target=>{
+  const registration=await navigator.serviceWorker.getRegistration('/mobile/');
+  const worker=target==='active'?registration?.active:navigator.serviceWorker.controller;
+  if(!worker)return 'none';
+  return new Promise(resolve=>{
+   const channel=new MessageChannel();let settled=false;
+   const done=value=>{if(settled)return;settled=true;clearTimeout(timer);channel.port1.close();resolve(value);};
+   const timer=setTimeout(()=>done('legacy-or-unresponsive'),400);
+   channel.port1.onmessage=event=>done(event.data?.type==='STUDY_MOBILE_SHELL_STATUS'&&event.data.complete===true?'candidate':'invalid');
+   try{worker.postMessage({type:'STUDY_MOBILE_SHELL_STATUS'},[channel.port2]);}catch{done('none');}
+  });
+ },target);
+}
+async function waitKind(page,target,expected){
+ for(let attempt=0;attempt<30;attempt++){if(await workerKind(page,target)===expected)return;await new Promise(resolve=>setTimeout(resolve,300));}
+ throw Error('Expected '+expected+' '+target+' worker, got '+await workerKind(page,target));
 }
 async function register(page,worker){
  await page.evaluate(async worker=>{await navigator.serviceWorker.register(worker,{scope:'/mobile/',updateViaCache:'none'});},worker);
@@ -100,19 +118,20 @@ async function checkVariant(browser,variant){
   assert.equal(rollbackManifest.icons[0].src,'/icon.svg');
 
   // The replacement installs but cannot claim a currently controlled client.
-  await register(page,'/mobile/react-preview-sw.js');
+  await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');await registration.update();});
   await control.waitForFunction(async ()=>{
    const registration=await navigator.serviceWorker.getRegistration('/mobile/');
-   return registration?.waiting?.state==='installed'&&registration.waiting.scriptURL.endsWith('/mobile/react-preview-sw.js');
+   return registration?.waiting?.state==='installed'&&registration.waiting.scriptURL.endsWith('/mobile/sw.js');
   },undefined,{timeout:20000});
-  assert.equal(await controllerPath(page),'/mobile/sw.js');
+  assert.equal(await workerKind(page),'legacy-or-unresponsive');
   await page.close();
-  await waitActive(control,local.origin,'/mobile/react-preview-sw.js');
+  await control.waitForFunction(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');return registration?.active?.state==='activated'&&!registration.waiting&&!registration.installing;},undefined,{timeout:20000});
+  await waitKind(control,'active','candidate');
   page=await context.newPage();
   await page.goto(local.origin+'/mobile/');
-  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/mobile/react-preview-sw.js'),undefined,{timeout:20000});
   await page.getByRole('heading',{name:'React fixture'}).waitFor();
-  assert.equal(await controllerPath(page),'/mobile/react-preview-sw.js');
+  assert.equal(await controllerPath(page),'/mobile/sw.js');
+  await waitKind(page,'controller','candidate');
   await page.waitForFunction(()=>window.mobileFixtureLoaded===true);
   const complete=await page.evaluate(()=>new Promise(resolve=>{
    const channel=new MessageChannel();
@@ -143,7 +162,7 @@ async function checkVariant(browser,variant){
   await page.reload();
   await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
   await waitActive(control,local.origin,'/mobile/sw.js');
-  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/mobile/sw.js'));
+  await waitKind(page,'controller','legacy-or-unresponsive');
   assert.equal(await controllerPath(page),'/mobile/sw.js');
   const names=await control.evaluate(()=>caches.keys());
   assert.ok(names.includes(local.candidateCache));
