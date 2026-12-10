@@ -285,7 +285,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
     recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
     editor:<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
-              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} guard={mobile?mobileDraft:undefined} uploadRecording={cloud ? async (file, duration) => {
+              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} guard={mobile?mobileDraft:undefined} draftOwner={activeOwner} {...(variant==='lc'||variant==='jc'?{draftBrand:variant}:{})} uploadRecording={cloud ? async (file, duration) => {
                 if (session.getSnapshot() !== account) return null;
                 const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
                 const { data, error } = await client.storage.from('music-audio').upload(path, file, {

@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
-import { useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { applyFlashcardCommand, editableFlashcardDecks, type FlashcardCommand } from './flashcard-commands.ts';
@@ -10,6 +10,8 @@ import { type BoardAddition } from './legacy-board.ts';
 import { inspectMp3, type Recording, type UploadRecording } from './music-file.ts';
 
 import type { createMobileDraftGuard } from '../mobile/draft-leave-guard';
+import { captureEditorForm, createEditorDraftStore, editorDeckStamp, emptyEditorValues, type EditorIdentity, type EditorFormValues, type SavedEditorDraft } from './editor-draft-store.ts';
+import { downloadStudyBackup } from '../account/download-study-backup';
 
 type DraftGuard=ReturnType<typeof createMobileDraftGuard>;
 /** A save receipt, not a file upload or a dispatched request, clears the form.
@@ -32,25 +34,29 @@ function useConfirmedEditorSave(guard?:DraftGuard){
 }
 
 export type SaveAccountChange = (revision: string, change: StudyMutation) => Promise<boolean>;
-type Editor = { kind: 'new' | 'rename' | 'card' | 'section' | 'import'; revision: string; cardId?: string; sectionId?: string; parentId?: string };
+type Editor = EditorIdentity;
 type SectionOption = { label: string; sectionId: string; subId: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
-function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard }: {
+function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard, restored, persist }: {
   editor: Editor; initial: CardFields; board: unknown; topic: string; subjects: unknown[];
   sections: SectionOption[]; placement: number; save: (form: FormData, values: CardFields) => Promise<boolean>; close: () => void; cancel: () => void;
-  uploadRecording?: UploadRecording | undefined; guard?:DraftGuard|undefined;
+  uploadRecording?: UploadRecording | undefined; guard?:DraftGuard|undefined; restored?:EditorFormValues|undefined; persist:(values:EditorFormValues)=>void;
 }) {
-  const [format, setFormat] = useState(initial.format);
-  const [additions, setAdditions] = useState<BoardAddition[]>([]);
+  const [format, setFormat] = useState(restored?.format??initial.format);
+  const [additions, setAdditions] = useState<BoardAddition[]>(restored?.additions??[]);
+  const [requiresAudio,setRequiresAudio]=useState(restored?.requiresAudio??false);
+  const formRef=useRef<HTMLFormElement>(null);
   const [picked, setPicked] = useState<{ file: File; duration: number; uploaded?: Recording } | null>(null);
-  const [trimStart, setTrimStart] = useState(initial.start || '0');
-  const [trimEnd, setTrimEnd] = useState(initial.end);
+  const [trimStart, setTrimStart] = useState(restored?.fields.start??(initial.start || '0'));
+  const [trimEnd, setTrimEnd] = useState(restored?.fields.end??initial.end);
   const [audioBusy, setAudioBusy] = useState(false);
   const [audioMessage, setAudioMessage] = useState('');
   const request = useRef(0);
   const submission=useConfirmedEditorSave(guard);
   const music = format === 'music-extract' || format === 'music-set-work';
+  const capture=useCallback(()=>{if(formRef.current&&!submission.busy)persist(captureEditorForm(formRef.current,format,additions,music&&requiresAudio));},[persist,format,additions,music,requiresAudio,submission.busy]);
+  useEffect(()=>{capture();},[capture,trimStart,trimEnd]);
   const instructions = format === 'timeline' ? 'One event per line. Put a date before a dash.'
     : format === 'info' || music ? 'Start headings with # and points with -. Indent sub-points two spaces.'
       : format === 'list' ? 'Enter one item per line.' : '';
@@ -60,6 +66,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(audioBusy||submission.busy)return;
+    if(music&&requiresAudio&&!picked){setAudioMessage('Choose the MP3 again before saving this recovered draft.');return;}
     const form = new FormData(event.currentTarget);
     const confirmed=await submission.run(async()=>{
     let values: CardFields = {
@@ -92,10 +99,10 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   }
 
   return (
-    <form className="planner-form" onSubmit={submit} onChangeCapture={()=>guard?.markEdited()}>
+    <form ref={formRef} className="planner-form" onSubmit={submit} onChangeCapture={()=>{guard?.markEdited();capture();}}>
       <fieldset className="sl-stack" disabled={submission.busy}>
-      {editor.kind !== 'card' && <label>Deck name<NativeInput name="topic" required maxLength={120} defaultValue={topic} /></label>}
-      {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject">
+      {editor.kind !== 'card' && <label>Deck name<NativeInput name="topic" required maxLength={120} defaultValue={restored?.fields.topic??topic} /></label>}
+      {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject" defaultValue={restored?.fields.subject??''}>
         <option value="">General</option>
         {subjects.map(subject => isRecord(subject) && typeof subject.id === 'string' && typeof subject.name === 'string'
           ? <option key={subject.id} value={subject.id}>{subject.name}</option> : null)}
@@ -108,17 +115,18 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
           {Object.entries(cardFormats).filter(([id]) => id !== 'music-extract' || !!uploadRecording).map(([id, name]) =>
             <option key={id} value={id}>{name}</option>)}
         </NativeSelect></label>}
-        {sections.length > 1 && <label>Card section<NativeSelect name="section" defaultValue={placement}>
+        {sections.length > 1 && <label>Card section<NativeSelect name="section" defaultValue={restored?.fields.section??placement}>
           {sections.map((entry, index) => <option key={index} value={index}>{entry.label}</option>)}
         </NativeSelect></label>}
-        {format !== 'music-set-work' && <label>Card prompt<NativeTextArea name="front" rows={2} defaultValue={initial.front} required maxLength={2000} /></label>}
+        {format !== 'music-set-work' && <label>Card prompt<NativeTextArea name="front" rows={2} defaultValue={restored?.fields.front??initial.front} required maxLength={2000} /></label>}
         {music && <>
-          <label>Set work or piece<NativeInput name="piece" defaultValue={initial.piece} maxLength={200} required={format === 'music-set-work'} /></label>
-          <label>Composer<NativeInput name="composer" defaultValue={initial.composer} maxLength={200} /></label>
+          <label>Set work or piece<NativeInput name="piece" defaultValue={restored?.fields.piece??initial.piece} maxLength={200} required={format === 'music-set-work'} /></label>
+          <label>Composer<NativeInput name="composer" defaultValue={restored?.fields.composer??initial.composer} maxLength={200} /></label>
           {uploadRecording && <label>MP3 recording<NativeInput type="file" accept=".mp3,audio/mpeg" disabled={audioBusy}
             onChange={async event => {
               const file = event.currentTarget.files?.[0];
               if (!file) return;
+              setRequiresAudio(true);
               const version = ++request.current;
               setAudioBusy(true);
               setAudioMessage('');
@@ -136,11 +144,12 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
               finally { if (version === request.current) setAudioBusy(false); }
             }} /></label>}
           {picked && <p>{picked.file.name}</p>}
+          {requiresAudio&&!picked&&<p role="status">The draft fields are retained, but select the MP3 again before saving.</p>}
         </>}
-        {format === 'list' && <label className="planner-check"><NativeInput name="ordered" type="checkbox" defaultChecked={initial.ordered} /> Keep answer order</label>}
+        {format === 'list' && <label className="planner-check"><NativeInput name="ordered" type="checkbox" defaultChecked={restored?.ordered??initial.ordered} /> Keep answer order</label>}
         {format === 'graph' && <CardBoardEditor board={board} additions={additions} change={change=>{guard?.markEdited();setAdditions(change);}} />}
         {instructions && <p>{instructions}</p>}
-        <label>{label}<NativeTextArea name="back" rows={4} defaultValue={initial.back} required={format !== 'graph'} maxLength={20000} /></label>
+        <label>{label}<NativeTextArea name="back" rows={4} defaultValue={restored?.fields.back??initial.back} required={format !== 'graph'} maxLength={20000} /></label>
         {format === 'music-extract' && <>
           <div className="planner-fields">
             <label>Start (seconds)<NativeInput name="start" type="number" step="any" min={0} required value={trimStart}
@@ -148,8 +157,8 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
             <label>End (seconds)<NativeInput name="end" type="number" step="any" min={0} required value={trimEnd}
               onChange={event => setTrimEnd(event.currentTarget.value)} /></label>
           </div>
-          <label>Accepted answers, one per line<NativeTextArea name="accepted" rows={3} defaultValue={initial.accepted} maxLength={3000} /></label>
-          <label>Marking notes<NativeTextArea name="marking" rows={3} defaultValue={initial.marking} maxLength={3000} /></label>
+          <label>Accepted answers, one per line<NativeTextArea name="accepted" rows={3} defaultValue={restored?.fields.accepted??initial.accepted} maxLength={3000} /></label>
+          <label>Marking notes<NativeTextArea name="marking" rows={3} defaultValue={restored?.fields.marking??initial.marking} maxLength={3000} /></label>
         </>}
       </>}
       {audioMessage && <p role="status">{audioMessage}</p>}
@@ -163,9 +172,9 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   );
 }
 
-export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard }: {
+export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard, draftOwner, draftBrand }: {
   snapshot: LegacyStudySnapshot; revision: string; save: SaveAccountChange; offline?: boolean;
-  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;
+  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;draftOwner?:string;draftBrand?:'lc'|'jc';
 }) {
   const decks = editableFlashcardDecks(snapshot);
   const [deckId, setDeckId] = useState('');
@@ -173,11 +182,36 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const submission=useConfirmedEditorSave(guard);
   const [importText,setImportText]=useState('');
   const [importError,setImportError]=useState('');
-  function openEditor(next:Editor){if(submission.busy||guard?.getSnapshot().saving)return;guard?.markEdited();setImportText('');setImportError('');setEditor(next);}
+  const store=useMemo(()=>{try{return draftOwner&&draftBrand?createEditorDraftStore(window.localStorage,draftOwner,draftBrand):null;}catch{return null;}},[draftOwner,draftBrand]);
+  const [savedForms,setSavedForms]=useState<ReturnType<NonNullable<typeof store>['list']>['records']>([]);
+  const [draftNotice,setDraftNotice]=useState('');
+  const [restored,setRestored]=useState<EditorFormValues|undefined>(undefined);
+  const activeForm=useRef<{draft:SavedEditorDraft;raw:string|null}|null>(null);
+  const refreshForms=useCallback(()=>{if(!store)return;const result=store.list();setSavedForms(result.records);if(!result.available)setDraftNotice('Device draft storage is unavailable. Keep this form open.');},[store]);
+  useEffect(()=>{if(!editor)refreshForms();},[editor,refreshForms]);
+  const persist=useCallback((values:EditorFormValues)=>{
+    const active=activeForm.current;if(!active||!store)return;
+    const next={...active.draft,values,savedAt:Date.now()};
+    const raw=store.put(next,active.raw);
+    if(raw){activeForm.current={draft:next,raw};setDraftNotice('Unfinished form saved on this device.');}
+    else setDraftNotice('Device draft could not be updated (storage full or another tab changed it). Keep the form open or export it.');
+  },[store]);
+  function closeEditor(){
+    const active=activeForm.current;activeForm.current=null;
+    if(active?.raw&&store&&!store.remove(active.draft,active.raw))setDraftNotice('A device draft could not be cleared. Review it before restoring.');
+    else setDraftNotice('');
+    setEditor(null);setRestored(undefined);
+  }
+  function openEditor(next:Editor){
+    if(submission.busy||guard?.getSnapshot().saving)return;
+    guard?.markEdited();setImportText('');setImportError('');setRestored(undefined);setDraftNotice('');
+    activeForm.current=store&&draftOwner&&draftBrand?{draft:{version:1,id:crypto.randomUUID(),owner:draftOwner,brand:draftBrand,deckId:next.kind==='new'?'':deckId,deckStamp:next.kind==='new'?null:editorDeckStamp(deck?.raw),editor:next,values:emptyEditorValues(),savedAt:Date.now()},raw:null}:null;
+    setEditor(next);
+  }
   function cancelEditor(){
     if(guard&&!guard.canLeave(()=>window.confirm('Discard this unsaved flashcard form?')))return;
     if(guard&&!guard.discard())return;
-    setEditor(null);
+    closeEditor();
   }
   const deck = decks.find(item => item.raw.id === deckId);
   const sections = readDeckSections(deck?.raw.sections);
@@ -194,6 +228,20 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const placement = Math.max(0, choices.findIndex(entry =>
     entry.sectionId === card?.raw.secId && entry.subId === (card.raw.subId ?? '')));
   const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => applyFlashcardCommand(current, command));
+  function resumable(draft:SavedEditorDraft){
+    if(draft.editor.revision!==revision)return false;
+    if(draft.editor.kind==='new')return true;
+    const target=decks.find(item=>item.raw.id===draft.deckId);
+    if(!target||editorDeckStamp(target.raw)!==draft.deckStamp)return false;
+    if(draft.editor.cardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.cardId&&!!readCardFields(card.raw)))return false;
+    return true;
+  }
+  function resume(item:{draft:SavedEditorDraft;raw:string}){
+    if(!resumable(item.draft)||submission.busy||guard?.getSnapshot().saving)return;
+    const latest=store?.list().records.find(record=>record.draft.id===item.draft.id);
+    if(!latest||latest.raw!==item.raw){refreshForms();setDraftNotice('This device draft changed. Review it again.');return;}
+    activeForm.current=item;setDeckId(item.draft.deckId);setRestored(item.draft.values);setImportText(item.draft.values.fields.pairs??'');setImportError('');guard?.markEdited();setEditor(item.draft.editor);
+  }
   const unpublished=!!deck&&!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId));
   async function removeDeck(){
     if(!deck||offline||!unpublished||!window.confirm('Delete this private deck and all its cards? Its existing study history will be retained.'))return;
@@ -207,7 +255,9 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   return (
     <details className="planner-form" open={offline || !!guard || undefined}>
       <summary>{offline ? 'Edit flashcards offline' : 'Edit private flashcards'}</summary>
+      {draftNotice&&<p role="status">{draftNotice}</p>}
       {!editor && <>
+        {savedForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{savedForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
         <NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
         {decks.length > 0 && <label>Private deck<NativeSelect value={deckId} onChange={event => setDeckId(event.currentTarget.value)}>
           <option value="">Choose a deck</option>
@@ -251,10 +301,10 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
           const fields = new FormData(event.currentTarget);
           if (await submission.run(()=>submit(editor.revision, { kind: 'save-section', deckId, name: field(fields, 'name'),
             ...(editor.sectionId ? { id: editor.sectionId } : {}), ...(editor.parentId ? { parentId: editor.parentId } : {})
-          }))) setEditor(null);
-        }} onChangeCapture={()=>guard?.markEdited()}>
+          }))) closeEditor();
+        }} onChangeCapture={event=>{guard?.markEdited();persist(captureEditorForm(event.currentTarget));}}>
           <fieldset className="sl-stack" disabled={submission.busy}>
-          <label>Section name<NativeInput name="name" required maxLength={100} defaultValue={currentSection?.name ?? ''} /></label>
+          <label>Section name<NativeInput name="name" required maxLength={100} defaultValue={restored?.fields.name??currentSection?.name??''} /></label>
           <div className="study-actions"><NativeButton type="submit">Save section</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton></div>
           {submission.failure&&<p role="status">{submission.failure}</p>}
           </fieldset>
@@ -266,12 +316,12 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
         const pairs=rows.map(line=>line.split('\t'));
         if(!rows.length||rows.length>200||pairs.some(pair=>pair.length!==2||!pair[0]?.trim()||!pair[1]?.trim())){setImportError('Use one prompt and answer separated by a tab on each line (up to 200 pairs).');return;}
         const form=new FormData(event.currentTarget),selected=choices[Number(field(form,'section'))];
-        if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards:pairs.map(pair=>({front:pair[0]!,back:pair[1]!})),...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})})))setEditor(null);
-      }}>
+        if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards:pairs.map(pair=>({front:pair[0]!,back:pair[1]!})),...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})})))closeEditor();
+      }} onChangeCapture={event=>{guard?.markEdited();persist(captureEditorForm(event.currentTarget));}}>
         <fieldset className="sl-stack" disabled={submission.busy}>
           <p>Paste tab-separated pairs, for example from Quizlet or a spreadsheet. Exact duplicate pairs are skipped; existing cards stay unchanged.</p>
-          <label>Text pairs<NativeTextArea rows={8} maxLength={1000000} value={importText} onChange={event=>{setImportText(event.currentTarget.value);guard?.markEdited();}} required/></label>
-          {choices.length>1&&<label>Import into section<NativeSelect name="section">{choices.map((option,i)=><option key={i} value={i}>{option.label}</option>)}</NativeSelect></label>}
+          <label>Text pairs<NativeTextArea name="pairs" rows={8} maxLength={1000000} value={importText} onChange={event=>{setImportText(event.currentTarget.value);guard?.markEdited();}} required/></label>
+          {choices.length>1&&<label>Import into section<NativeSelect name="section" defaultValue={restored?.fields.section??'0'}>{choices.map((option,i)=><option key={i} value={i}>{option.label}</option>)}</NativeSelect></label>}
           <p>{importText.split(/\r?\n/).filter(line=>line.trim()).length} rows</p>
           {importError&&<p role="status">{importError}</p>}{submission.failure&&<p role="status">{submission.failure}</p>}
           <div className="study-actions"><NativeButton type="submit">Import cards</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton></div>
@@ -280,7 +330,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       {editor && editor.kind !== 'section' && editor.kind!=='import' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
-          placement={placement} uploadRecording={uploadRecording} guard={guard} close={() => setEditor(null)} cancel={cancelEditor} save={(form, fields) => {
+          placement={placement} uploadRecording={uploadRecording} guard={guard} restored={restored} persist={persist} close={closeEditor} cancel={cancelEditor} save={(form, fields) => {
             const topic = field(form, 'topic');
             const selected = choices[Number(field(form, 'section'))];
             const chosen = (selected && Number(field(form, 'section')) !== placement) ? selected : undefined;
