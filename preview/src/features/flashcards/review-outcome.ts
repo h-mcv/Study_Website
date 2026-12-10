@@ -1,4 +1,5 @@
 import { createReviewEvidence, type MarkingOrigin } from '../learning/evidence-contract.ts';
+import { type CurriculumBinding } from '../learning/curriculum-binding.ts';
 import { passingReviewScore, scheduleFlashcardReview, type ReviewSchedule, type ReviewAttempt } from './review-scheduling.ts';
 
 type QuestionSource = Readonly<{ deckId: string; cardId: string }>;
@@ -32,7 +33,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
   question: Q,
   session: S,
   history: readonly unknown[],
-  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin }
+  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding }
 ) {
   const reviewSessionId = session.reviewSessionId || session.id;
   const firstAttempt = question.lastSessionId !== reviewSessionId || (!question.failedThisSession && !question.correctThisSession);
@@ -59,7 +60,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     dimension: questionDimension(question),
     sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
     ...(Array.isArray(question.curriculumRefs)&&question.curriculumRefs.every(id=>typeof id==='string'&&id.trim())?{curriculumRefs:[...new Set(question.curriculumRefs)]}:{}),
-    ...(evidence ? { learningEvidence: evidence } : {}),
+    ...(evidence ? { learningEvidence: evidence, ...(attempt.curriculumBinding ? { learningCurriculum: attempt.curriculumBinding } : {}) } : {}),
     scopeKind: session.scopeKind || 'all',
     scopeLabel: session.scopeLabel || 'Flashcards',
     missing
