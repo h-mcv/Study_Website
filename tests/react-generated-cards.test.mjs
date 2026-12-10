@@ -35,3 +35,15 @@ test('multi-image generation uses bounded separate requests, exact verification,
  assert.equal(JSON.parse(calls[0].text).notes,'Notes');assert.equal(JSON.parse(calls[2].text).notes,'');assert.equal(calls[0].image,images[0]);assert.equal(calls[2].image,images[1]);
  const signal=AbortSignal.abort();assert.equal((await generateReviewedSources({subject:'Maths',topic:'Algebra',notes:'Notes',format:'term'},images,request,signal)).status,'cancelled');
 });
+
+test('a multi-request AI workflow cannot dispatch to a replacement account',async()=>{
+ const {createStudyAiJson}=await import('../preview/src/data/study-ai-json.ts');
+ let owner='first',calls=0;
+ const session={getSnapshot:()=>({status:'account',accountId:owner}),subscribe:()=>()=>{}};
+ const client={invoke:async()=>{calls++;return {data:{candidates:[{content:{parts:[{text:'{"ok":true}'}]}}]},error:null};}};
+ const request=createStudyAiJson(client,session,'first'),decode=value=>value;
+ assert.equal((await request({system:'test',text:'fixture'},decode)).status,'ready');
+ owner='second';
+ assert.equal((await request({system:'test',text:'fixture'},decode)).status,'blocked');
+ assert.equal(calls,1);
+});

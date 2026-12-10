@@ -44,7 +44,8 @@ function readResponse(data: unknown): unknown {
 /** Call the existing authenticated edge function once and expose only schema-checked JSON. */
 export function createStudyAiJson(
   client: AiClient,
-  session: Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'subscribe'>
+  session: Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'subscribe'>,
+  expectedAccountId?:string
 ) {
   return async function request<T>(
     input: { system: string; text: string; preferProvider?: 'groq'; image?: StudyAiImage;images?:StudyAiImage[] },
@@ -53,7 +54,7 @@ export function createStudyAiJson(
   ): Promise<AiResult<T>> {
     if (signal?.aborted) return { status: 'cancelled' };
     const account = session.getSnapshot();
-    if (account.status !== 'account') return { status: 'blocked' };
+    if (account.status !== 'account' || expectedAccountId!==undefined&&account.accountId!==expectedAccountId) return { status: 'blocked' };
     if (typeof input.system !== 'string' || typeof input.text !== 'string'
       || !input.system.trim() || !input.text.trim() || input.system.length + input.text.length > 24_000
       || (input.preferProvider !== undefined && input.preferProvider !== 'groq')
