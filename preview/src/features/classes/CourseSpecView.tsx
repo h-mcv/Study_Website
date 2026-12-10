@@ -1,5 +1,7 @@
 import { useEffect,useMemo,useRef,useState } from 'react';
 import { readCurriculumEvidence } from '../learning/curriculum-evidence.ts';
+import { PrerequisiteEditor } from '../learning/PrerequisiteEditor';
+import type {PrerequisiteCommand} from '../learning/prerequisites.ts';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button,SelectField } from '../../ui/controls';
 import { type CourseSpec,courseSpecUrl } from './course-catalogue.ts';
@@ -9,7 +11,7 @@ import { type CourseSpecImporter,type CourseSpecReview } from './course-spec-imp
 export type CheckCoverage=(subjectId:string,spec:CourseSpec,record:CachedCourseSpec,signal:AbortSignal,progress:(message:string)=>void)=>Promise<string>;
 
 const statusLabels={practical:'Practical or performance assessment',missing:'Missing from checked cards',unchecked:'Not yet checked',review:'Needs review',secure:'Secure',learning:'Learning',untested:'Covered · not practised'};
-export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage,onPendingChange}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
+export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage,onPendingChange,savePrerequisite}:{spec:CourseSpec;savePrerequisite?:(command:PrerequisiteCommand)=>Promise<boolean>;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const [record,setRecord]=useState<CachedCourseSpec|null>(null),[status,setStatus]=useState('idle'),[refresh,setRefresh]=useState(0),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[draft,setDraft]=useState<CourseSpecReview|null>(null),[draftPage,setDraftPage]=useState(0);
  const draftRef=useRef<CourseSpecReview|null>(null);
@@ -59,6 +61,7 @@ export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCov
    <p>{coverage.checked} of {coverage.total} cards checked against this specification. {coverage.complete?'Coverage check complete for the saved cards.':'Missing coverage is not inferred until all cards are checked.'}</p>
    {checkCoverage&&<Button disabled={busy||coverage.complete} onClick={()=>void run(async signal=>{const result=await checkCoverage(subjectId,spec,record,signal,value=>{if(!signal.aborted)setMessage(value);});if(!signal.aborted)setMessage(result);})}>Check flashcard coverage</Button>}
    <p className="sl-help">Each check prepares up to 96 supported cards in bounded batches. AI matching uses a shortlist of likely objectives; missing means no match found among checked cards, not proof that the topic is absent. Unsupported cards remain unchecked.</p>
+   <PrerequisiteEditor snapshot={snapshot} subjectId={subjectId} spec={spec} record={record} components={evidence?.status==='ready'?evidence.components:undefined} save={savePrerequisite}/>
    <SelectField label="Filter curriculum objectives" value={filter} onChange={v=>{setFilter(v);setPage(0);}} options={[{id:'all',label:'All objectives'},...Object.entries(statusLabels).map(([id,label])=>({id,label}))]}/>
    {!groups.length&&<p>No outcomes match this filter.</p>}
    {groups.slice(page*12,page*12+12).map(g=><details className="sl-disclosure" key={g.id}>
