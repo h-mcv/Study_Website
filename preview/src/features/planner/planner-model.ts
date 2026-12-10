@@ -36,6 +36,7 @@ export type PlannerData = {
   learningCoverage?:ClassCoverage|null;
   savedPractice?:SavedPracticeItem[];
   studyMaterials?:StudyMaterials|null;
+  recallPilotEnabled?:boolean;
   reminders?: PlannerReminder[];
   timetableStyle?:TimetableStyle;
   timetableAccent?:string;
