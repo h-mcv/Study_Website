@@ -19,7 +19,7 @@ export function saveMistakeFlashcard(snapshot:LegacyStudySnapshot,mistakeId:stri
  const old=matches[0];
  if(old&&old.status!=='identified')return {error:'The linked card needs recovery.'};
  if(old&&old.raw.front===prompt&&old.raw.back===answer)return {error:'This correction is already saved as a flashcard.'};
- const card={...(old?.raw??{}),id:old?.raw.id??crypto.randomUUID(),front:prompt,back:answer,examPrepMistakeId:mistakeId};
+ const card={...old?.raw,id:old?.raw.id??crypto.randomUUID(),front:prompt,back:answer,examPrepMistakeId:mistakeId};
  const cards=Array.isArray(deck.raw.cards)?deck.raw.cards:[];
  const updated={...deck.raw,cards:old?cards.map(row=>row===old.raw?card:row):[...cards,card],_syncUpdatedAt:deckSyncStamp(deck.raw,now)};
  return {snapshot:{...snapshot,flashcardDecks:decks.map(row=>row===deck.raw?updated:row)}};
