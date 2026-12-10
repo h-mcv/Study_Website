@@ -39,6 +39,7 @@ import { AccountDraftRecovery } from '../flashcards/AccountDraftRecovery';
 import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx';
 import { MobileFlashcardWorkspace } from '../mobile/MobileFlashcardWorkspace';
 import { useMobileDraftGuard } from '../mobile/use-mobile-draft-guard';
+import {EmbeddedSmartReview} from '../learning/EmbeddedSmartReview';
 import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
 import { createStudyRecovery } from '../../data/study-recovery.ts';
@@ -463,7 +464,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>chooseView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>chooseView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => chooseView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} request={mathsRequest} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace key={cloud.ownerId} repository={planner} retainOnRevision request={mathsRequest} renderReview={scope=><EmbeddedSmartReview key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
