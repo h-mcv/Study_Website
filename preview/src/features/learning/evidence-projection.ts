@@ -94,13 +94,16 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
  for(const event of rows){
   const q=questions.get(event.questionId)!,model=models.get(event.questionId)!;
   const evidence=readReviewEvidence(event.row.learningEvidence);
+  if(!evidence&&event.row.learningEvidence!==undefined){ignored++;continue;}
+  if(evidence){
+   if(!versions.has(q.id))versions.set(q.id,questionVersion(q));
+   if(evidence.questionVersion!==versions.get(q.id)||event.row.type!==(q.type||'short')||event.row.dimension!==dimension(q)){ignored++;continue;}
+  }
   const pair=JSON.stringify([event.questionId,evidence?.reviewSessionId??event.sessionId]);
   const firstPair=!seenPairs.has(pair);seenPairs.add(pair);
   if(firstPair)model.recorded++;
   const previousExposure=model.lastExposureAt;model.lastExposureAt=event.at;
   if(!evidence){if(firstPair){model.unclassified++;unclassified++;}continue;}
-  if(!versions.has(q.id))versions.set(q.id,questionVersion(q));
-  if(evidence.questionVersion!==versions.get(q.id)||event.row.type!==(q.type||'short')||event.row.dimension!==dimension(q)){ignored++;continue;}
   // A retry or a self-assessed response may be useful practice but cannot prove unaided ability.
   // Limit model updates on identical questions to one in a rolling 24-hour window.
   if(!firstPair||!evidence.firstAttempt||evidence.marking==='self'||model.lastModelledAt!==null&&event.at-model.lastModelledAt<DAY)continue;
