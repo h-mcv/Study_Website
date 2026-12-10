@@ -6,7 +6,7 @@ import { build } from 'vite';
 
 const [bundle]=await build({
  configFile:false,logLevel:'error',
- define:{'process.env.NODE_ENV':JSON.stringify('production')},
+ define:{'process.env.NODE_ENV':JSON.stringify('production'),__STUDY_SITE_VARIANT__:JSON.stringify('lc'),__STUDY_DESIGN_PREVIEW__:'false'},
  build:{write:false,lib:{entry:fileURLToPath(new URL('./fixtures/mobile-workspace.tsx',import.meta.url)),formats:['es']}}
 });
 const module=bundle.output.find(asset=>asset.type==='chunk');
@@ -67,6 +67,47 @@ try{
  await tools.getByRole('button',{name:'Edit decks'}).click();
  assert.equal(await draft.inputValue(),'');
  assert.equal(await beforeUnload(),false);
+ // Exercise the real shared flashcard editor, not just the guard fixture.
+ await page.getByRole('button',{name:'Open actual editor fixture'}).click();
+ await page.getByRole('heading',{name:'first actual editor'}).waitFor();
+ await tools.getByRole('button',{name:'Edit decks'}).click();
+ await page.getByLabel('Private deck').selectOption('deck');
+ await page.getByRole('button',{name:'Add card',exact:true}).click();
+ await page.getByLabel('Card prompt').fill('Actual mobile draft');
+ await page.getByLabel('Card answer').fill('Retain until receipt');
+ await page.getByText(/You have unsaved edits/).waitFor();
+ await tools.getByRole('button',{name:'Study'}).click();
+ await page.getByRole('button',{name:'Attempt leave actual editor'}).click();
+ assert.equal(await page.getByText('Leave allowed',{exact:true}).count(),0);
+ await tools.getByRole('button',{name:'Edit decks'}).click();
+ assert.equal(await page.getByLabel('Card prompt').inputValue(),'Actual mobile draft');
+ await page.getByRole('button',{name:'Save card',exact:true}).click();
+ await page.getByRole('button',{name:'Reject actual save'}).waitFor();
+ assert.equal(await tools.getByRole('button',{name:'Study'}).isDisabled(),true);
+ assert.equal(await page.getByLabel('Card answer').isDisabled(),true);
+ await page.getByRole('button',{name:'Reject actual save'}).click();
+ await page.getByText('Fixture save not confirmed',{exact:true}).waitFor();
+ await page.getByText(/You have unsaved edits/).waitFor();
+ assert.equal(await page.getByLabel('Card answer').inputValue(),'Retain until receipt');
+ await page.getByRole('button',{name:'Save card',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm actual save'}).click();
+ await page.getByText('Fixture receipt confirmed',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Edit Actual mobile draft',exact:true}).waitFor();
+ await page.getByText(/You have unsaved edits/).waitFor({state:'detached'});
+ assert.equal(await beforeUnload(),false);
+ await page.getByRole('button',{name:'Attempt leave actual editor'}).click();
+ await page.getByText('Leave allowed',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Edit Actual mobile draft',exact:true}).click();
+ await page.getByLabel('Card answer').fill('First owner secret');
+ await page.getByRole('button',{name:'Change fixture owner'}).click();
+ await page.getByRole('heading',{name:'second actual editor'}).waitFor();
+ await tools.getByRole('button',{name:'Edit decks'}).click();
+ await page.getByLabel('Private deck').selectOption('deck');
+ await page.getByRole('button',{name:'Edit second prompt',exact:true}).click();
+ assert.equal(await page.getByLabel('Card answer').inputValue(),'Original answer');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await page.getByText(/You have unsaved edits/).waitFor({state:'detached'});
  assert.deepEqual(errors,[]);
  await context.close();
  console.log('Mobile workspace preserves local forms, gates pending saves, allows study swipe and isolates owner remounts.');
