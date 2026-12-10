@@ -24,7 +24,7 @@ The website started as a very large `index.html`, because AI-generated whole-fil
 There are four connected deliverables:
 1. A reliable modern application foundation with modular React/TypeScript/Vite, typed services, carefully owned state, tests, and documented deployment.
 2. StudyLC Design System and StudyLC UI: one reusable design foundation and all 50 component families described in this master prompt, including a working developer playground.
-3. StudyLC Interactive: a secure, schema-driven interactive learning renderer with local state binding and validated mathematical models, integrated with Sparky and reusable throughout the application.
+3. StudyLC Interactive: a secure, schema-driven interactive learning renderer with local state binding and validated mathematical models, reusable throughout website lessons, tools and the developer playground. AI-generated interactive responses inside Sparky are excluded by owner decision (10 December 2026); preserve the existing ordinary Sparky chat.
 4. A comprehensive intelligent Irish secondary-school learning platform: integrated exam practice, assessment, curriculum mastery, recommendations, study planning, coursework, future planning, languages, mathematics, science, music, public tools and discovery.
 
 StudyLC should help a student understand what they must learn, what they know, what they struggle with, how to study, how to practise, where they lost marks, what to do next, how to prepare for each type of assessment, and what their evidence suggests about progress. StudyJC should provide the equivalent experience appropriate to Junior Cycle. Students who arrive from a search engine should find complete, helpful free public tools, with a natural path into the wider platform.
@@ -40,7 +40,7 @@ This document consolidates the three earlier specifications. The governing rules
 - Build the design-system playground and feature-flagged previews first. Keep broad changes to the existing visual identity gated by my review of the playground. Continue all safe implementation work in the development branch while awaiting visual approval; do not make a public deployment or replace the live appearance prematurely.
 - Build new educational capabilities using shared services, not copies of existing flashcard, Smart Test, planner, grade, points, or AI systems. A capability may have several entry points and presentations, but one authoritative implementation of its rules and data.
 - The previous migration, UI and feature stage lists are retained as detailed workstream checklists. They are NOT three independent projects to execute in parallel against competing architectures. Follow the master roadmap below; use the corresponding requirements as the definition of done.
-- Use current repository evidence, current official educational sources and actual deployment configuration. Treat proposed URLs, example directory structures, suggested libraries and historical implementation details as examples to verify, not facts to invent.
+- Use current repository evidence, current official educational sources and actual deployment configuration. Treat proposed URLs, example directory structures, suggested libraries and historical implementation details as examples to verify, not facts to invent. **Scope amendment, 10 December 2026:** the owner explicitly removed Sparky-generated in-chat charts, quizzes, simulations, component selection, structured response rendering and interactive-response streaming from this programme. This overrides the historical examples and AI-specific portions of UI-E.07–08, EDU-S.77 and the final UI deliverables. Keep manually authored/website-driven reusable interactive components, models, registry, validation, isolated state, normal text chat, existing AI study capabilities and authorised ordinary service integration. No replacement chat renderer or provider upgrade is required. Do not remove existing Sparky functionality.
 - All material privacy, security, data-integrity, production-approval and copyright restrictions remain binding throughout the project.
 - Do not use any example or demonstration data as real student data. Do not claim a capability is complete when it has only been mocked, documented or wired to a placeholder.
 - When requirements genuinely conflict, choose the safest reversible implementation that preserves user data and product intent; document the decision and alternatives. Ask only where approval or information is genuinely necessary.
@@ -153,9 +153,9 @@ Exit: all 19 families verified, demo and tests; no misleading charts or fake met
 UI-B/C/D. Build tested graphing, geometry, physics, circuits, economics, probability, 3D, whiteboard and animation infrastructure and shared flashcard/quiz/rich-content/composer components. Implement every initial simulation template required in the detailed sections. Use shared engines and preserve existing drawing/review data. Provide specialist fallbacks, accuracy fixtures and resource-cleanup tests.
 Exit: all 50 families work; catalogue includes every required variation and combined example; mathematical models verified; full playground ready for review.
 
-### Phase 08 — StudyLC Interactive and Sparky response infrastructure
-UI-E/G, EDU-S. Implement schema-versioned response blocks, allowlisted registry, model registry, bounded validated props, isolated experience state, safe expression bindings, declarative graphics, streaming-compatible validated render events and text fallback. Integrate Sparky behind a feature flag. Add a controlled capability/action layer for later shared educational services; do not expose arbitrary privileged components or mutation APIs.
-Exit: multiple experiences remain independent, sliders/simulations update locally without AI calls, invalid/hostile input fails closed, ordinary chat remains functional, explicit approval gates for consequential actions tested.
+### Phase 08 — StudyLC Interactive: website-authored experiences (no Sparky response renderer)
+UI-E/G. Implement versioned website-authored experience blocks, allowlisted registry, model registry, bounded validated props, isolated experience state, safe expression bindings, declarative graphics and accessible fallback. Do not add a Sparky response renderer, AI component selection, in-chat interactive streaming or prompts for interactive responses. Preserve ordinary Sparky and its independently scoped educational services.
+Exit: independent website experiences update locally without AI calls, invalid/hostile input fails closed, and ordinary chat remains unchanged. Document registry, model and permitted action contracts.
 
 ### Phase 09 — Integrated platform data foundations
 EDU-B/C/D/V, assessment and curriculum foundations in EDU-G/J. Extend the existing student profile, versioned curriculum registry, assessment records, question metadata, evidence/mistake interfaces, reference data and guest handover contracts. Establish single ownership and meaningful data provenance. Implement or extend common capability contracts for manual public use, signed-in prefill and background recalculation. Plan additive migrations only where necessary; use staging.
@@ -210,7 +210,7 @@ These events describe responsibilities rather than requiring event sourcing or a
 
 Define public and private service interfaces explicitly. Sparky should query an authorised read model or approved service, not scrape UI state, and it should propose typed actions rather than issuing unrestricted mutations. Require explicit confirmation for deletions, bulk edits, overwrites, publishing or other consequential operations, preview their effect and report success only after successful authorised writes. Interactive components should remain local and isolated unless the student explicitly chooses a permitted save action.
 
-Example end-to-end target: a student records a Maths assessment, sees an appropriately qualified estimate, completes a diagnostic, gets an original SEC question for a weak topic, receives transparent marking feedback, reviews a suggested mistake card, has their existing Smart Test scheduler update, and sees tomorrow's planner recommend relevant work. The same calculation/visualisation can be used in a public tool, an integrated subject screen or Sparky's interactive explanation, without three implementations or fabricated data.
+Example end-to-end target: a student records a Maths assessment, sees an appropriately qualified estimate, completes a diagnostic, gets an original SEC question for a weak topic, receives transparent marking feedback, reviews a suggested mistake card, has their existing Smart Test scheduler update, and sees tomorrow's planner recommend relevant work. The same calculation/visualisation can be used in a public tool, an integrated subject screen or a website-authored interactive lesson, without three implementations or fabricated data.
 
 ## 0.8 Read and execute the full detailed requirements
 
@@ -261,7 +261,7 @@ Do not attempt to access or copy proprietary ChatGPT source code. Recreate the g
 This project should establish three permanent systems:
 1. StudyLC Design System: Shared visual styling and design rules.
 2. StudyLC UI: A comprehensive library of 50 reusable component families.
-3. StudyLC Interactive: A secure rendering system that allows the website and its AI assistant, Sparky, to create interactive educational experiences by combining those components.
+3. StudyLC Interactive: A secure rendering system for website-authored educational experiences combining reusable components; Sparky interactive chat generation is excluded.
 This is not simply a visual redesign. It is an investment in the long-term infrastructure of the website.
 
 2. Inspect the existing website before implementation
@@ -2735,7 +2735,7 @@ Build a configurable economic graph and simulation system supporting:
 Use mathematically consistent calculations and correctly labelled axes.
 Allow sliders and other controls to change parameters in real time.
 Use shaded areas to represent meaningful economic quantities.
-Use in economics flashcards, interactive lessons, exam preparation and Sparky explanations.
+Use in economics flashcards, interactive lessons, exam preparation and standalone educational explanations.
 Component 43 — Probability and statistical experiments
 Build a simulation component supporting:
 * Random sampling.
@@ -2884,7 +2884,7 @@ Build a rich content renderer supporting:
 Use KaTeX or another appropriate mathematical rendering library.
 Sanitise all externally supplied and AI-generated content.
 Support accessible mathematical output where possible.
-Use for Sparky responses, flashcards, notes, course specifications, worked solutions and public educational tools.
+Use for flashcards, notes, course specifications, worked solutions and public educational tools.
 Component 50 — Interactive learning experience composer
 Build a higher-level component that combines the other 49 component families into complete educational experiences.
 Support:
@@ -2913,7 +2913,7 @@ For example, an interactive projectile motion lesson might contain:
 * A follow-up question.
 * An answer explanation.
 These must work together as one experience rather than as unrelated individual components.
-This component is the foundation of StudyLC Interactive and Sparky's future interactive capabilities.
+This component is the foundation of website-authored StudyLC Interactive learning experiences.
 
 ## UI-C — SPECIALIST LIBRARIES
 
@@ -3142,9 +3142,9 @@ Inspect the existing navigation and adapt it rather than unnecessarily rebuildin
 ## UI-E — STUDYLC INTERACTIVE AND SPARKY
 
 7. Build a secure structured interactive rendering system
-Create a permanent infrastructure that allows Sparky and other parts of StudyLC to generate interactive experiences.
-The AI should not need to generate the HTML, CSS and JavaScript for ordinary interactive responses.
-Instead, it should return structured configurations describing:
+Create a permanent infrastructure for StudyLC's website-authored interactive experiences, not AI-generated interactive chat responses.
+Website code and approved lesson configurations should not need to recreate HTML, CSS and JavaScript for each experience.
+Instead, approved website-authored configurations describe:
 * Which approved components to display.
 * Their content.
 * Their data.
@@ -3221,9 +3221,9 @@ Create a central registry that defines:
 * Supported mathematical models.
 * Whether the component can be generated by AI.
 * Component schema versions.
-Do not allow the AI to instantiate arbitrary privileged website components.
-Only explicitly approved components should be available to the AI renderer.
-For example, a chart or quiz can be generated by Sparky, but a privileged account-management dialog must not be available through AI-generated configurations.
+* Whether the component may be instantiated by an approved website-authored configuration.
+Do not instantiate arbitrary privileged website components from untrusted configurations.
+For example, a chart or quiz can be assembled by the website, but a privileged account-management dialog must not be available through untrusted configurations.
 Shared state
 Components inside an interactive experience must be able to share state.
 For example:
@@ -3242,34 +3242,34 @@ Support safe configurable expressions where necessary.
 Use a restricted mathematical expression parser or equivalent safe evaluation mechanism.
 Do not use JavaScript eval, new Function or arbitrary executable strings.
 Allow future models to be added through a documented registration process.
-AI integration
-Inspect the existing Sparky AI implementation and integrate the interactive rendering system into its response pipeline.
-Sparky should be able to produce:
-* Ordinary text responses.
-* Responses containing charts.
-* Responses containing diagrams.
-* Responses containing quizzes.
-* Responses containing interactive simulations.
-* Responses containing combinations of multiple components.
-Preserve existing text streaming behaviour where practical.
-Structured interactive content should render once sufficiently complete and validated.
-Do not display raw JSON to the student during normal operation.
-If an interactive configuration is invalid, provide a graceful text fallback rather than breaking the conversation.
-AI instructions
-Update Sparky's relevant system instructions so that it understands:
-* The available approved components.
-* Their schemas.
-* When interactive content is educationally useful.
-* How to combine components.
-* How to create valid configurations.
-* How to use appropriate mathematical models.
-* How to avoid unnecessary visualisations.
-* How to keep explanations appropriate to the Irish Leaving Certificate.
-* How to distinguish illustrative data from factual data.
-Sparky should not generate an interactive component for every response.
-Use interactive content when it genuinely improves understanding, exploration, comparison or practice.
-For simple questions, ordinary text is often preferable.
-Example supported requests
+AI response integration — NOT_APPLICABLE_WITH_REASON (owner scope amendment 2026-12-10).
+Preserve ordinary Sparky chat; do not generate or render interactive components in its responses.
+No AI component-selection prompts, structured interactive response streaming, or special chat rendering pipeline.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 The system should be capable of responding interactively to requests such as:
 * Explain price elasticity of demand.
 * Show me how changing the angle affects projectile motion.
@@ -3290,7 +3290,7 @@ The system should be capable of responding interactively to requests such as:
 The goal is not to create a fixed set of lessons. The goal is to create infrastructure that allows new lessons to be assembled from reusable components.
 
 8. Advanced custom simulations
-The 50 component families should not represent a permanent upper limit on what Sparky can create.
+The 50 component families should not represent a permanent upper limit on what the website can compose.
 Design the infrastructure so that new models, components and educational experiences can be registered in the future.
 Where practical, support a declarative graphics system with approved graphical primitives such as:
 * Points.
@@ -3344,24 +3344,24 @@ If asked:
 "Can I get into this college course?"
 The AI should use verified course eligibility data and explain uncertainty.
 Do not make the AI invent results from unavailable user data.
-77. AI-generated interactive responses
-Where the existing AI interface supports structured responses, allow it to display useful reusable components.
-Examples:
-* Grade prediction summaries.
-* Topic mastery charts.
-* Personalised study plans.
-* Examination question cards.
-* Interactive graphs.
-* Marks-needed calculators.
-* Formula explanations.
-* Comparison tables.
-* Coursework checklists.
-* Relevant simulation components.
-Use a validated component registry.
-The AI should return structured information that approved components render.
-Do not execute arbitrary AI-generated JavaScript or HTML.
-Do not expose database access directly to generated code.
-Validate component types, properties and action parameters.
+77. AI-generated interactive responses — NOT_APPLICABLE_WITH_REASON (owner removed this deliverable on 10 December 2026)
+Keep the reusable components for website-authored lessons and tools. Do not add AI-generated interactive responses to Sparky; preserve its ordinary chat.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 78. AI action permissions
 The AI may help create or suggest:
 * Flashcards.
@@ -6307,7 +6307,7 @@ Phase 8 — AI rendering infrastructure
 * Build validation.
 * Build shared state.
 * Build safe mathematical model handling.
-* Integrate with Sparky behind an appropriate feature flag.
+* Build validated website-authored interactive experiences; Sparky interactive chat generation is excluded.
 * Test interactive AI responses.
 Phase 9 — Documentation and verification
 * Complete the component playground.
@@ -6484,7 +6484,7 @@ Do not claim that deployment succeeded unless it has actually been verified.
 * Shared state and component-binding infrastructure.
 * A mathematical model registry.
 * Initial working educational simulation templates.
-* Sparky interactive response integration behind an appropriate feature flag.
+* Website-authored interactive experience integration; Sparky interactive response integration is excluded.
 * Developer documentation.
 * Updated AGENTS.md instructions.
 * Automated tests where practical.
@@ -6525,7 +6525,7 @@ Every new feature should be able to benefit from the same reusable components.
 A slider should be built once and reused in hundreds of contexts.
 A chart should be configurable rather than rewritten for each dataset.
 A physics simulation should combine existing controls, graphics, calculations and numerical displays.
-An AI-generated lesson should assemble approved components rather than inventing a completely different interface each time.
+A website-authored lesson should assemble approved components rather than inventing a completely different interface each time.
 Changing the shared design system should update all components that use it.
 New components should naturally fit into the existing infrastructure.
 The final result should make StudyLC feel like one coherent, thoughtfully designed application.

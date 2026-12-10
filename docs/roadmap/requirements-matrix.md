@@ -193,10 +193,10 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-D.11 | [Overall design requirements](master-spec.md#L3016) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-D.12 | [Reusable interactive elements](master-spec.md#L3035) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-D.13 | [Navigation and feature organisation](master-spec.md#L3073) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
-| UI-E.07 | [Build a secure structured interactive rendering system](master-spec.md#L3144) | 08 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-E.08 | [Advanced custom simulations](master-spec.md#L3292) | 08 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-E.07 | [Build a secure structured interactive rendering system](master-spec.md#L3144) | 08 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Website-authored experience registry only; initial versioned projectile/quadratic/market examples exist. Sparky chat integration excluded by owner. Full registry and binding checks remain open. |
+| UI-E.08 | [Advanced custom simulations](master-spec.md#L3292) | 08 | By use | NOT_STARTED | NOT_STARTED | Website-authored declarative simulations only; AI-generated chat/custom code excluded. |
 | EDU-S.76 | [Shared AI capability access](master-spec.md#L3325) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-S.77 | [AI-generated interactive responses](master-spec.md#L3347) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-S.77 | [AI-generated interactive responses](master-spec.md#L3347) | 08, 16 | Web | NOT_APPLICABLE_WITH_REASON | NOT_APPLICABLE_WITH_REASON | Owner removed Sparky-generated interactive chat responses, 2026-12-10. Ordinary chat retained. |
 | EDU-S.78 | [AI action permissions](master-spec.md#L3365) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-S.79 | [AI performance and cost controls](master-spec.md#L3384) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
 | UI-F.09 | [Existing application integration plan](master-spec.md#L3404) | 16 | By use | NOT_STARTED | NOT_STARTED | — |
