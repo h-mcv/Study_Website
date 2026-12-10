@@ -183,6 +183,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
 }) {
   const decks = editableFlashcardDecks(snapshot);
   const [deckId, setDeckId] = useState('');
+  const dragging=useRef<{deckId:string;cardId:string;revision:string}|null>(null);
+  const [dragOver,setDragOver]=useState<string|null>(null);
   const [generatedPending,setGeneratedPending]=useState(false);
   const reportGenerated=useCallback((pending:boolean)=>{setGeneratedPending(pending);onGeneratedPendingChange?.(pending);},[onGeneratedPendingChange]);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -241,6 +243,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     if(draft.editor.kind==='new')return true;
     const target=decks.find(item=>item.raw.id===draft.deckId);
     if(!target||editorDeckStamp(target.raw)!==draft.deckStamp)return false;
+    if(draft.editor.beforeCardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.beforeCardId))return false;
     if(draft.editor.cardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.cardId&&!!readCardFields(card.raw)))return false;
     return true;
   }
@@ -254,6 +257,15 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   async function removeDeck(){
     if(!deck||offline||!unpublished||!window.confirm('Delete this private deck and all its cards? Its existing study history will be retained.'))return;
     if(await submission.run(()=>submit(revision,{kind:'delete-deck',deckId})))setDeckId('');
+  }
+  async function removeSection(sectionId:string,subId?:string){
+    if(!unpublished||offline||!window.confirm(subId?'Remove this subsection? Its cards will remain in the parent section.':'Remove this section? Its cards will remain in the deck, without a section.'))return;
+    await submission.run(()=>submit(revision,{kind:'delete-section',deckId,sectionId,...(subId?{subId}:{})}));
+  }
+  function dropBefore(beforeCardId:string|null){
+    const source=dragging.current;dragging.current=null;setDragOver(null);
+    if(!source||source.deckId!==deckId||source.revision!==revision||source.cardId===beforeCardId||!unpublished||offline||submission.busy)return;
+    void submission.run(()=>submit(revision,{kind:'reorder-card',deckId,cardId:source.cardId,beforeCardId}));
   }
   async function removeCard(cardId:string){
     if(!unpublished||offline||!window.confirm('Delete this card? Its previous study history will be retained.'))return;
@@ -281,20 +293,24 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({kind:'import',revision})}>Import text pairs</NativeButton>
-            {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeDeck()}>Delete private deck</NativeButton>}
+            {unpublished&&!offline&&<><label>Keep card order<NativeInput type="checkbox" checked={deck.raw.keepOrder===true} disabled={submission.busy} onChange={event=>void submission.run(()=>submit(revision,{kind:'set-deck-order',deckId,keepOrder:event.target.checked}))}/></label><NativeButton type="button" disabled={submission.busy} onClick={()=>void removeDeck()}>Delete private deck</NativeButton></>}
           </div>
           {sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>
             <strong>{section.name}</strong>
             <div className="study-actions">
               <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, sectionId: section.id })}>Rename {section.name}</NativeButton>
               <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, parentId: section.id })}>Add subsection to {section.name}</NativeButton>
+              {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeSection(section.id)}>Remove section {section.name}</NativeButton>}
             </div>
             {section.subs.length > 0 && <ul>{section.subs.map(sub => <li key={sub.id}>
               <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, parentId: section.id, sectionId: sub.id })}>Rename {sub.name}</NativeButton>
+              {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeSection(section.id,sub.id)}>Remove subsection {sub.name}</NativeButton>}
             </li>)}</ul>}
           </li>)}</ul>}
-          <ul className="planner-list">{cards.map(item => <li key={item.raw.id}>
+          {unpublished&&!offline&&<p className="sl-help">Drag a card by its reorder handle, or use the arrow controls. Insert a new card before any existing card.</p>}
+          <ul className="planner-list">{cards.map(item => <li key={item.raw.id} className={dragOver===item.raw.id?'sl-active-row':undefined} onDragOver={event=>{if(dragging.current){event.preventDefault();setDragOver(item.raw.id);}}} onDrop={event=>{if(dragging.current){event.preventDefault();dropBefore(item.raw.id);}}}>
             <div className="study-actions">
+              {unpublished&&!offline&&<><span draggable={!submission.busy} role="img" aria-label={'Drag to reorder '+String(item.raw.front??'card')} title="Drag to reorder" style={{cursor:'grab',padding:8}} onDragStart={event=>{dragging.current={deckId,cardId:item.raw.id,revision};event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain','flashcard');}} onDragEnd={()=>{dragging.current=null;setDragOver(null);}}>⠿</span><NativeButton type="button" disabled={submission.busy} onClick={()=>openEditor({kind:'card',revision,beforeCardId:item.raw.id})} aria-label={'Insert card before '+String(item.raw.front??'card')}>Insert before</NativeButton></>}
               {item.fields ? <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision, cardId: item.raw.id })}>Edit {item.fields.front}</NativeButton>
                 : <span>{String(item.raw.front ?? 'Unreadable card')} · Original editor</span>}
               {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeCard(item.raw.id)} aria-label={'Delete '+String(item.raw.front??'card')}>Delete card</NativeButton>}
@@ -305,6 +321,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
               ))}
             </div>
           </li>)}</ul>
+          {unpublished&&!offline&&cards.length>0&&<div className={dragOver==='end'?'sl-active-row sl-card':'sl-card'} onDragOver={event=>{if(dragging.current){event.preventDefault();setDragOver('end');}}} onDrop={event=>{if(dragging.current){event.preventDefault();dropBefore(null);}}}>Drop here to move to end</div>}
         </>}
         </fieldset>
       </>}
@@ -352,6 +369,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
               : editor.kind === 'rename' ? { kind: 'rename-deck', deckId, topic }
                 : { kind: 'save-card', deckId, front: fields.front, back: fields.back, fields,
                   ...(editor.cardId ? { cardId: editor.cardId } : {}),
+                  ...(editor.beforeCardId?{beforeCardId:editor.beforeCardId}:{}),
                   ...(chosen ? { placement: { sectionId: chosen.sectionId, subId: chosen.subId } } : {}) };
             return submit(editor.revision, command);
           }} />
