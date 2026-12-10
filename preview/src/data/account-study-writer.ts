@@ -1,7 +1,7 @@
 import { asLegacyStudySnapshot, type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { type createStudySession } from './study-session.ts';
 import { readLegacyRecoveryStorage, readLegacyStudyStorage } from './legacy-storage.ts';
-import { readReviewableLegacyCopy, type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
+import { otherCacheOwner, readReviewableLegacyCopy, type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
 import { planIndependentDeckCopies, selectedDeckCopies } from '../features/flashcards/deck-copy-reconciliation.ts';
 import { sameStudyData } from './study-recovery.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
@@ -18,17 +18,19 @@ export type LocalCopyReview = Readonly<{
   destination: 'empty' | 'existing'; differentDomains: readonly string[];
   independentDecks: ReadonlyArray<Readonly<{id:string;topic:string}>>;
 }>;
+export type ForeignCacheReview=Readonly<{destination:'empty'|'existing'}>;
 type Retention = { status: 'retained' } | { status: 'unavailable' | 'superseded' | 'reload' };
 type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refreshAccount' | 'acceptConfirmedWrite'>;
 
 /** Coordinate planner and flashcard commands over one verified account revision. */
 export function createAccountStudyWriter(
   client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>,
-  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'> & Partial<Pick<ReturnType<typeof createLegacyCacheBaseline>,'approveRetainedCopy'>>
+  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'> & Partial<Pick<ReturnType<typeof createLegacyCacheBaseline>,'approveRetainedCopy'|'approveForeignCache'>>
 ) {
   const submitted = new WeakSet();
   let dispatching = false;
   const reviews = new WeakMap<LocalCopyReview, { account: ReturnType<Session['getSnapshot']>; fingerprint: string }>();
+  const foreignReviews=new WeakMap<ForeignCacheReview,{account:ReturnType<Session['getSnapshot']>;other:string}>();
   function reviewedCopy(review:LocalCopyReview) {
     const record=reviews.get(review), account=session.getSnapshot();
     if(!record||record.account!==account||account.status!=='account')return null;
@@ -45,6 +47,47 @@ export function createAccountStudyWriter(
   }
   return {
     isBusy: () => dispatching,
+    reviewForeignCache():ForeignCacheReview|null {
+      const account=session.getSnapshot();
+      if(account.status!=='account'||(account.cloud.status!=='absent'&&(account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)))return null;
+      const other=otherCacheOwner(storage,account.accountId);
+      if(!other||session.getSnapshot()!==account)return null;
+      const review=Object.freeze({destination:account.cloud.status==='absent'?'empty' as const:'existing' as const});
+      foreignReviews.set(review,{account,other});
+      return review;
+    },
+    async retainForeignCache(review:ForeignCacheReview):Promise<AccountWrite|Retention>{
+      const record=foreignReviews.get(review),account=session.getSnapshot();
+      if(!record||account!==record.account||account.status!=='account'||otherCacheOwner(storage,account.accountId)!==record.other)return {status:'superseded'};
+      if(!baseline?.approveForeignCache)return {status:'unavailable'};
+      const cloud=account.cloud;
+      if(cloud.status!=='absent'&&(cloud.status!=='ready'||cloud.ownerId!==account.accountId))return {status:'unavailable'};
+      if(dispatching||submitted.has(cloud))return {status:'reload'};
+      dispatching=true;
+      try{
+        const isCurrent=()=>session.getSnapshot()===account;
+        if(cloud.status==='ready'){
+          const approved=await baseline.approveForeignCache(cloud,record.other,isCurrent);
+          if(!approved)return {status:'superseded'};
+          foreignReviews.delete(review);
+          return {status:'retained'};
+        }
+        // Never skip an existing backup belonging to the signed-in account.
+        if(readLegacyRecoveryStorage(storage,account.accountId).status!=='absent')
+          return {status:'rejected',message:'Review this account’s saved device backup before creating an empty workspace.'};
+        if(!isCurrent()||otherCacheOwner(storage,account.accountId)!==record.other)return {status:'superseded'};
+        const data:LegacyStudySnapshot={settings:{},subjects:[],events:[],tasks:[],holidays:[],exams:[],reminders:[],flashcardDecks:[]};
+        submitted.add(cloud);
+        const result=await writeStudySnapshot(client,account.accountId,data,null,isCurrent);
+        if(result.status!=='saved')return result;
+        if(!session.acceptConfirmedWrite(account,data,result.revision))return {status:'superseded'};
+        const next=session.getSnapshot();
+        if(next.status==='account'&&next.accountId===account.accountId&&next.cloud.status==='ready'&&next.cloud.revision===result.revision)
+          await baseline.approveForeignCache(next.cloud,record.other,()=>session.getSnapshot()===next);
+        foreignReviews.delete(review);
+        return {...result,snapshot:data};
+      }finally{dispatching=false;}
+    },
     verifyLocalBaseline: () => compatibleLocal(session.getSnapshot()),
     reviewLocalCopy(): LocalCopyReview | null {
       const account=session.getSnapshot();
