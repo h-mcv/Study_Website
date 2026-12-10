@@ -309,7 +309,6 @@ function examPaperMergeEdges(edges:Edge[], minLen:number):Edge[] {
 
 async function examPaperReadPageText(page:PdfGeometryPage, viewport:Viewport):Promise<TextRect[]> {
     const rects:TextRect[] = [];
-    try {
         const tc = await page.getTextContent();
         if (!record(tc)||!Array.isArray(tc.items) || tc.items.length > 6000) throw Error('Page text is too complex.');
         for (const raw of tc.items) {
@@ -326,7 +325,6 @@ async function examPaperReadPageText(page:PdfGeometryPage, viewport:Viewport):Pr
                 rects.push({ x: m[4], y: m[5] - size * 0.9, w: wid, h: size * 1.15, str: it.str, size });
             }
         }
-    } catch (e) { throw e; }
     // Some papers print a blank as one "_" item per character: glue neighbouring underscores into one run.
     const merged:TextRect[] = [];
     for (const r of rects) {
@@ -478,7 +476,7 @@ function examPaperClassifyFrame(f:Rect, ctx:FrameContext):FrameResult {
     if (leftNums >= 3 || botNums >= 3) return { kind: 'container', drawing: true };
 
     // "( , )" style coordinate/answer slots: brackets and commas are not text to type around
-    const lines = examPaperTextLinesIn(f, textRects).filter(l => !/^[\s()\[\]{}.,;:\-\u2212|/]+$/.test(l.text));
+    const lines = examPaperTextLinesIn(f, textRects).filter(l => !/^[\s()[\]{}.,;:\-\u2212|/]+$/.test(l.text));
 
     // tick box: small, empty, roughly square
     if (fw <= 58 && fh <= 58 && fw >= 9 && fh >= 9 && Math.max(fw, fh) / Math.min(fw, fh) <= 1.9 && lines.length === 0) {
