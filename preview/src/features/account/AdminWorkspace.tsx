@@ -3,7 +3,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudyAccountConfig} from '../../data/account-config';
 import type {VerifiedStudySession,VerifiedStudyAccount} from '../../data/verified-study-read';
 import {createAdminReader,type AdminRead} from '../../data/admin-reader';
-import {NativeButton} from '../../ui/native-controls';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
 
 const sections:ReadonlyArray<{id:AdminRead;label:string}>=[
  {id:'list-users',label:'Users'},{id:'analytics-overview',label:'Analytics'},
@@ -47,7 +47,7 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
  return <section className="study-panel sl-stack" aria-label="Admin dashboard">
   <h2>Admin dashboard</h2>
   <div className="study-actions"><NativeButton type="button" onClick={()=>{lock();onClose();}}>Close admin</NativeButton>{unlocked&&<NativeButton type="button" onClick={lock}>Lock admin</NativeButton>}</div>
-  {!unlocked?<form className="sl-stack" onSubmit={event=>{event.preventDefault();void unlock();}}><label>Admin password <input key={account.accountId} ref={password} type="password" autoComplete="off" required maxLength={1024}/></label><NativeButton type="submit" disabled={busy}>Unlock admin</NativeButton></form>:<>
+  {!unlocked?<form className="sl-stack" onSubmit={event=>{event.preventDefault();void unlock();}}><label>Admin password <NativeInput key={account.accountId} ref={password} type="password" autoComplete="off" required maxLength={1024}/></label><NativeButton type="submit" disabled={busy}>Unlock admin</NativeButton></form>:<>
    <p>Read-only admin preview. Account and announcement changes are not enabled here yet.</p>
    <div className="study-actions">{sections.map(section=><NativeButton key={section.id} type="button" disabled={busy} onClick={()=>void load(section.id)}>{section.label}</NativeButton>)}</div>
    {data?.scope===account&&<section aria-label={sections.find(section=>section.id===data.section)?.label??'Admin results'}><h3>{sections.find(section=>section.id===data.section)?.label}</h3><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'32rem',overflow:'auto'}}>{JSON.stringify(data.value,null,2)}</pre></section>}
