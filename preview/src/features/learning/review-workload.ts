@@ -29,6 +29,6 @@ export function workloadEstimate(decks:readonly WorkloadDeck[],dailyMinutes:numb
  // additional reviews per new question and a 15% budget reserve. This is not
  // a complete FSRS forecast or permission to admit new learning automatically.
  const extraCost=6;
- const scenarioNew=known&&newContentFits(scheduled,extraCost,horizonBudget)?Math.floor(Math.max(0,.85*horizonBudget-scheduled)/extraCost):0;
- return {dueMinutes:Math.ceil(due),upcomingMinutes:Math.ceil(upcoming),scheduledMinutes:Math.ceil(scheduled),unknownDates:unknown,ratio:load,status,horizonBudget,scenarioNew:known?scenarioNew:null,forecastComplete:false as const};
+ const scenarioNew=known&&unknown===0&&newContentFits(scheduled,extraCost,horizonBudget)?Math.floor(Math.max(0,.85*horizonBudget-scheduled)/extraCost):0;
+ return {dueMinutes:Math.ceil(due),upcomingMinutes:Math.ceil(upcoming),scheduledMinutes:Math.ceil(scheduled),unknownDates:unknown,ratio:load,status,horizonBudget,scenarioNew:known&&unknown===0?scenarioNew:null,forecastComplete:false as const};
 }
