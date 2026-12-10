@@ -44,6 +44,8 @@ jobs:
         run: npm run test:preview
       - name: Verify isolated production account candidate (synthetic only)
         run: node tests/browser/production-account-candidate.mjs
+      - name: Practice marking and history browser fixture
+        run: node tests/browser/practice-history.mjs
       - name: Browser draft recovery and account isolation
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
