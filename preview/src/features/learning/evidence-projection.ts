@@ -13,7 +13,7 @@ export type ObjectiveEvidence={
  memory:MemoryState;transfer:TransferState[];lastExposureAt:number|null;lastModelledAt:number|null;
  provisionalPriority:number|null;status:'untested'|'limited'|'practise'|'positive';
 };
-export type ModelledObservation={id:string;questionId:string;reviewSessionId:string;at:number;score:number;weight:number;format:QuestionFormat;level:TransferLevel;curriculum:unknown};
+export type ModelledObservation={id:string;questionId:string;reviewSessionId:string;at:number;score:number;weight:number;format:QuestionFormat;level:TransferLevel;curriculum:unknown;responseMs?:number};
 export type EvidenceProjection={status:'ready';observations:ModelledObservation[];asOf:number;historyStatus:'ready'|'missing';objectives:ObjectiveEvidence[];ignored:number;unclassified:number}|{status:'unavailable'};
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
 const validId=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
@@ -116,7 +116,7 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   model.mastery=masteryUpdate(model.mastery,event.score,w,c.format);
   model.effectiveN+=w;model.observations++;model.lastModelledAt=event.at;
   model.transfer[c.level]=transferUpdate(model.transfer[c.level]!,event.score,w);
-  observations.push({id:event.id,questionId:q.id,reviewSessionId:evidence.reviewSessionId,at:event.at,score:event.score,weight:w,format:c.format,level:c.level,curriculum:event.row.learningCurriculum});
+  observations.push({id:event.id,questionId:q.id,reviewSessionId:evidence.reviewSessionId,at:event.at,score:event.score,weight:w,format:c.format,level:c.level,curriculum:event.row.learningCurriculum,...(evidence.responseMs===undefined?{}:{responseMs:evidence.responseMs})});
   if(c.memory!==null){
    const outcome=event.score>=.85?'success':event.score>=.65?'minor':event.score>=.5?'partial':'failure';
    model.memory=reviewMemory(model.memory,{at:event.at,outcome,independent:true,kind:'recall',type:c.memory,target:desiredRetention(c.memory==='definition'?'definition':'fact'),reliability:.5});
