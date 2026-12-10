@@ -1,6 +1,6 @@
 # StudyLC Next progress
 
-Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b697c1952b01d6cceec`. The [master specification](master-spec.md) governs feature scope, dependencies and release approval. Its source is commit `ded2eb4ec7215ea14c592328fbbb81aaeffe2358`, blob `0621ccc937c2393170b0f95b3ad25ed45b8cf35a`. The [requirements matrix](requirements-matrix.md) tracks acceptance evidence. Priority governs scheduling, and independent work can proceed while an external gate is pending.
+Current integration branch `chatgpt/react-hosted-staging` (original planning branch `codex/studylc-next`). Legacy rollback reference `2d0b1f5812725cf24d303b697c1952b01d6cceec`. The [master specification](master-spec.md) governs feature scope, dependencies and release approval. Its source is commit `ded2eb4ec7215ea14c592328fbbb81aaeffe2358`, blob `0621ccc937c2393170b0f95b3ad25ed45b8cf35a`. The [requirements matrix](requirements-matrix.md) tracks acceptance evidence. Priority governs scheduling, and independent work can proceed while an external gate is pending.
 
 | Priority | Remaining work |
 | --- | --- |
@@ -271,3 +271,5 @@ Branch `codex/studylc-next`. Legacy rollback reference `2d0b1f5812725cf24d303b69
 ## Owner scope decision — 10 December 2026
 - Exclude Sparky-generated interactive chat responses (EDU-S.77 and related AI-response clauses). No in-chat component selection, charts, quizzes, simulations, structured response rendering/streaming or special prompting. Preserve normal Sparky and existing AI-powered study functions. Continue the website-authored reusable design system and simulations, including validated config/model registry and isolated state. Stage I remains the immediate priority; no production cutover authorised.
 - Stage I checkpoint 8fc8a29: all six jobs passed (48594294838), including strict application typecheck/lint, all three brands' zero first-party JavaScript dependency gate, Node and legacy regression, notebook/games, mobile workspace, planner and installed-worker upgrade fixtures. The 345 React application .ts/.tsx source files are not proof of complete feature parity. Live hosted account/provider, physical devices, main reconciliation and approved cutover remain open.
+
+- Follow-up reconciliation: restored main's daily-game automatic resume, preview isolation and canonical sharing; explicit reviewed curriculum-cache import; older owner-scoped editor drafts and paste separators. Full checkpoint 3b8707f passed all six jobs. Latest ac5fe61 strict type/lint/zero-JS checks passed; remaining full regression in progress. See [Stage I reconciliation](../migration/stage-one-reconciliation-2026-12-10.md) for precise limitations and remaining gates.
