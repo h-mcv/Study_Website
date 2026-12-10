@@ -26,7 +26,10 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const subjectId=d.planning?.subjectId??'';
   if(!subjectId||!coverageAllowsDeck(coverage,subjectId,d.deckId,d.coverageStamp)||!tracked.has(subjectId)&&context.allowUntrackedDecks===false)continue;
   if(d.repairPoints?.length)add({id:'audit:'+d.deckId,kind:'flashcard-audit',subjectId,title:'Check flashcards: '+d.topic,minutes:10,minimum:5,priority:72,essential:false,reason:'Repeated omissions suggest the existing cards or retrieval practice may need improvement',instructions:'Review your existing cards against these recurring missed requirements: '+d.repairPoints.join('; ')+'. If a card is incomplete, ambiguous or inaccurate, edit it in the normal editor. If the requirement is already covered, leave the card unchanged and practise retrieving it. This is a learning activity, not an independent test.',deckId:d.deckId});
-  if(!d.due)continue;
+  if(!d.due){
+   if((d.readyUnseen??0)>0)add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap((d.readyUnseen??0)*2,5,15),minimum:5,priority:51,essential:false,reason:(d.readyUnseen??0)+' playable questions with no previous review',instructions:'Practise newly available questions from the confirmed deck. Work independently, review feedback, then move to another activity. This is not a claim that the material is already mastered.',deckId:d.deckId});
+   continue;
+  }
   const effort=Math.max(1,Math.ceil(d.planning?.dueMinutes??d.due*2));
   add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap(effort,5,20),minimum:5,priority:55+Math.min(20,effort*.5)+(d.planning?.evidenceNeed??0)*15,essential:false,reason:d.due+' known due questions'+(tracked.has(subjectId)?' in confirmed covered sections':' in your existing deck'),instructions:'Use the existing Smart Test for this deck. Answer independently before asking for hints. Finish this review block when the allocated time is up; remaining questions keep their schedule.',deckId:d.deckId});
  }
@@ -82,7 +85,12 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  if(!Number.isFinite(remaining)||remaining<5)return null;
  const eligible=candidates.filter(a=>!excluded.has(a.id)&&a.minimum<=remaining);
  const essential=eligible.filter(a=>a.essential);
- const ranked=(essential.length?essential:eligible).map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)})).sort((a,b)=>b.score-a.score||a.a.id.localeCompare(b.a.id));
+ // Prefer a substantive activity after a short-question review whenever a
+ // suitable alternative fits. Never defer essential homework for variety.
+ const flashcards=(a:StudyActivity)=>a.kind==='flashcard-review'||a.kind==='flashcard-create'||a.kind==='flashcard-audit';
+ const alternatives=previous?.kind==='flashcard-review'?eligible.filter(a=>!flashcards(a)):[];
+ const pool=essential.length?essential:alternatives.length?alternatives:eligible;
+ const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)})).sort((a,b)=>b.score-a.score||a.a.id.localeCompare(b.a.id));
  const next=ranked[0]?.a;
  return next?{...next,minutes:Math.min(Math.floor(remaining),next.minutes)}:null;
 }
