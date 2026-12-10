@@ -1,0 +1,79 @@
+import {useState,type FormEvent} from 'react';
+import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
+import {type PlannerData} from '../planner/planner-model';
+import {type SavePlanner} from '../planner/PlannerWorkspace';
+import {type MaterialCommand,type MaterialKind,type MarkLoss,materialQuestionEligible} from './study-materials';
+import {type MistakeCategory} from './saved-practice';
+const kinds=[{id:'textbook',label:'Textbook'},{id:'solutions',label:'Worked solutions'},{id:'worksheet',label:'Worksheet'},{id:'school-exam',label:'Previous school examination'},{id:'notes',label:'Class notes'},{id:'licensed',label:'Other permitted source'}];
+const categories=[{id:'not-attempted',label:'Not attempted'},{id:'incorrect',label:'Incorrect knowledge / method'},{id:'forgotten',label:'Forgotten requirement'},{id:'slip',label:'Execution slip'},{id:'unknown',label:'Unknown'}];
+export function StudyMaterialsEditor({data,save}:{data:PlannerData;save:SavePlanner|undefined}){
+ const library=data.studyMaterials;
+ const [subject,setSubject]=useState(''),[title,setTitle]=useState(''),[kind,setKind]=useState('worksheet'),[edition,setEdition]=useState(''),[authorised,setAuthorised]=useState(false);
+ const [materialId,setMaterialId]=useState(''),[reference,setReference]=useState(''),[prompt,setPrompt]=useState(''),[solution,setSolution]=useState(''),[sections,setSections]=useState<string[]>([]),[minutes,setMinutes]=useState('15'),[max,setMax]=useState(''),[earned,setEarned]=useState(''),[reviewed,setReviewed]=useState(false);
+ const [losses,setLosses]=useState<MarkLoss[]>([]),[category,setCategory]=useState<MistakeCategory>('unknown'),[lost,setLost]=useState('1'),[description,setDescription]=useState('');
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const material=library?.materials.find(m=>m.id===materialId);
+ const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
+ async function commit(command:MaterialCommand){
+  if(!save||busy)return false;
+  setBusy(true);setMessage('');
+  try{const ok=await save(command);if(!ok)setMessage('Save not confirmed. Check the planner status.');return ok;}
+  catch{setMessage('Save not confirmed.');return false;}finally{setBusy(false);}
+ }
+ async function addSource(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();
+  if(await commit({kind:'add-study-material',subjectId:subject,title,materialKind:kind as MaterialKind,edition,authorised})){setTitle('');setAuthorised(false);}
+ }
+ function resetQuestion(){setReference('');setPrompt('');setSolution('');setSections([]);setMax('');setEarned('');setLosses([]);setReviewed(false);}
+ async function addQuestion(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();
+  if(await commit({kind:'add-material-question',materialId,reference,prompt,solution,sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
+ }
+ return <section className="sl-card sl-stack" aria-label="Private study materials"><h4>Study materials</h4>
+  <p>Save reviewed questions from your own permitted resources. Only questions mapped to fully covered sections enter automatic Study Mode. Original source documents are not uploaded or shared by this version.</p>
+  {library===null?<p role="status">Saved materials need recovery before editing.</p>:<>
+   {library?.materials.map(m=><details key={m.id} className="sl-disclosure"><summary>{m.title} · {library.questions.filter(q=>q.materialId===m.id).length} reviewed questions</summary>
+    <p>{data.subjects.find(s=>s.id===m.subjectId)?.name??'Previous subject'} · {kinds.find(k=>k.id===m.kind)?.label}{m.edition?' · '+m.edition:''}</p>
+    {library.questions.filter(q=>q.materialId===m.id).map(q=><div key={q.id} className="sl-card sl-stack"><strong>{q.reference}</strong><p>{q.prompt}</p>
+     <p className="sl-help">{q.minutes} min · {materialQuestionEligible(q,m,data.learningCoverage)?'Eligible for automatic practice':'Scope not fully confirmed'}</p>
+     {q.teacherMarks!==null&&<p>Recorded teacher marks: {q.teacherMarks}/{q.maxMarks}</p>}
+     {q.losses.length>0&&<ul>{q.losses.map((l,i)=><li key={i}>{categories.find(c=>c.id===l.category)?.label}: {l.marks} marks · {l.description}</li>)}</ul>}
+     {save&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Remove this reviewed question?'))void commit({kind:'remove-material-question',questionId:q.id});}}>Remove question</Button>}
+    </div>)}
+    {save&&!library.questions.some(q=>q.materialId===m.id)&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Remove this empty material record?'))void commit({kind:'remove-study-material',materialId:m.id});}}>Remove source</Button>}
+   </details>)}
+   {save&&<details className="sl-disclosure"><summary>Add a private material source</summary><form className="sl-stack" onSubmit={addSource}>
+    <SelectField label="Subject" options={[{id:'',label:'Choose subject'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={subject} onChange={setSubject}/>
+    <SelectField label="Source type" options={kinds} value={kind} onChange={setKind}/>
+    <TextInput label="Source title" value={title} maxLength={200} required onChange={e=>setTitle(e.target.value)}/>
+    <TextInput label="Edition / date / ISBN" value={edition} maxLength={100} onChange={e=>setEdition(e.target.value)}/>
+    <Checkbox label="I am authorised to use this material privately" checked={authorised} onChange={setAuthorised}/>
+    <Button type="submit" disabled={busy||!subject||!title.trim()||!authorised}>Save material source</Button>
+   </form></details>}
+   {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
+    <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
+    {material&&<>
+     <TextInput label="Page, question and subpart reference" value={reference} maxLength={200} required onChange={e=>setReference(e.target.value)}/>
+     <TextArea label="Original question wording" rows={5} value={prompt} maxLength={6000} required onChange={e=>{setPrompt(e.target.value);setReviewed(false);}}/>
+     <TextArea label="Reviewed solution or marking guidance (optional)" rows={4} value={solution} maxLength={6000} onChange={e=>{setSolution(e.target.value);setReviewed(false);}}/>
+     <p>Required sections — select every section the question depends on.</p>
+     {scope.flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title+' ('+s.status+')'} checked={sections.includes(s.id)} onChange={checked=>{setSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>))}
+     {!scope.length&&<p className="sl-help">No chapter outline yet. You can save the question, but automatic practice will exclude it.</p>}
+     <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={minutes} onChange={e=>setMinutes(e.target.value)}/>
+     <TextInput label="Maximum marks (optional)" type="number" min={1} max={1000} value={max} onChange={e=>{setMax(e.target.value);setReviewed(false);}}/>
+     {material.kind==='school-exam'&&<><TextInput label="Teacher-awarded marks (optional)" type="number" min={0} max={1000} value={earned} onChange={e=>{setEarned(e.target.value);setReviewed(false);}}/>
+      <p>Classify lost marking points only when supported by the corrected work. Use unknown if unclear.</p>
+      {losses.map((l,i)=><div className="sl-row" key={i}><span>{l.marks} marks · {categories.find(c=>c.id===l.category)?.label} · {l.description}</span><Button variant="outline" onClick={()=>{setLosses(old=>old.filter((_,index)=>index!==i));setReviewed(false);}}>Remove loss</Button></div>)}
+      <SelectField label="Mistake category" options={categories} value={category} onChange={v=>setCategory(v as MistakeCategory)}/>
+      <TextInput label="Marks lost" type="number" min={1} max={1000} value={lost} onChange={e=>setLost(e.target.value)}/>
+      <TextArea label="What the original workings show" value={description} maxLength={500} rows={2} onChange={e=>setDescription(e.target.value)}/>
+      <Button variant="outline" disabled={!description.trim()||!Number.isInteger(Number(lost))||Number(lost)<1||losses.length>=50} onClick={()=>{setLosses(old=>[...old,{category,marks:Number(lost),description:description.trim()}]);setDescription('');setReviewed(false);}}>Add marking-point loss</Button>
+     </>}
+     <Checkbox label="I checked the wording, source, required sections and any recorded marks against the original" checked={reviewed} onChange={setReviewed}/>
+     <Button type="submit" disabled={busy||!reviewed||!reference.trim()||!prompt.trim()}>Save reviewed question</Button>
+    </>}
+   </form></details>}
+  </>}
+  {message&&<p role="status">{message}</p>}
+ </section>;
+}
