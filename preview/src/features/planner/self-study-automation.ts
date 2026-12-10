@@ -146,7 +146,7 @@ export function needShares(snapshot:LegacyStudySnapshot,data:PlannerData,subject
  for(const row of result)row.share=total>0?row.need/total:1/result.length;
  return result.sort((a,b)=>b.need-a.need);
 }
-function readableSources(snapshot:LegacyStudySnapshot,data:PlannerData){
+export function readableSources(snapshot:LegacyStudySnapshot,data:PlannerData){
  for(const field of ['events','subjects','holidays','exams','classTopics','pastPapers','reminders']){
   if(snapshot[field]!==undefined&&(!Array.isArray(snapshot[field])||rows(snapshot[field]).length!==(snapshot[field] as unknown[]).length))return false;
  }
