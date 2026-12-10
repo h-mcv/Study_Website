@@ -28,6 +28,7 @@ export function createSpotifyConnection(
  const enabled=spotifyReleaseEnabled({approved:options.approved,production:config.mode==='production',origin:options.origin});
  const now=options.now??Date.now;
  let pending=false,closed=false,active:AbortController|null=null;
+ let accessInFlight:Promise<Access|Unavailable>|null=null;
  let cached:{owner:string;revision:string;tokens:SpotifyTokens}|null=null;
  const initial=session.getSnapshot();
  const owner=initial.status==='account'?initial.accountId:null;
@@ -145,13 +146,19 @@ export function createSpotifyConnection(
    return {status:'ready'};
   }),
   loadSaved:()=>run<Ready>(async identity=>{cached=null;await refresh(identity);return {status:'ready'};}),
-  access:()=>run<Access>(async identity=>{
+  access:()=>{
+   if(accessInFlight)return accessInFlight;
+   const request=run<Access>(async identity=>{
    if(!cached||cached.owner!==identity.owner)throw new SpotifyFailure('disconnected');
    const latest=await read(identity);
    if(!latest||latest.revision!==cached.revision||latest.refresh!==cached.tokens.refreshToken){cached=null;throw new SpotifyFailure('conflict');}
    const tokens=cached.tokens.expiresAt>now()+60000?cached.tokens:await refresh(identity);
    return {status:'ready',accessToken:tokens.accessToken};
-  }),
+   });
+   accessInFlight=request;
+   void request.finally(()=>{if(accessInFlight===request)accessInFlight=null;});
+   return request;
+  },
   disconnect:()=>run<Ready>(async identity=>{
    cached=null;
    const row=await read(identity);

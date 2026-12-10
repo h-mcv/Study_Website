@@ -1,3 +1,4 @@
+import {SpotifyPlayerPanel} from './SpotifyPlayerPanel';
 import {useEffect,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudyAccountConfig} from '../../data/account-config';
@@ -51,10 +52,10 @@ export function SpotifyConnectionPanel({owner,auth,session,config,transport,retu
   <p className="sl-help">No listening data is saved in StudyLC or StudyJC. The original browser-only Spotify credential is not adopted automatically because it has no verified study-account owner.</p>
   <div className="sl-row">
    <Button variant="outline" disabled={locked||connected} onClick={()=>void perform(connection=>connection.loadSaved(),'Saved Spotify connection loaded.',true)}>Load saved Spotify connection</Button>
-   <Button disabled={locked} onClick={()=>{if(window.confirm('Connect Spotify to this study account? This replaces your saved Spotify connection if one exists.'))void perform(connection=>connection.begin(),'',false,true);}}>Connect Spotify</Button>
-   <Button variant="outline" disabled={locked} onClick={()=>{if(window.confirm('Remove this account’s saved Spotify connection? Revoke access separately in Spotify if you want to remove authorization there.'))void perform(connection=>connection.disconnect(),'Spotify connection removed.',false);}}>Disconnect Spotify</Button>
+   <Button disabled={locked} onClick={()=>{if(window.confirm('Connect Spotify to this study account? This opens Spotify and leaves the current page. Save any open study work first. This replaces your saved Spotify connection if one exists.'))void perform(connection=>connection.begin(),'',false,true);}}>Connect Spotify</Button>
+   <Button variant="outline" disabled={locked} onClick={()=>{if(window.confirm('Remove this account’s saved Spotify connection? Revoke access separately in Spotify if you want to remove authorization there.')){setConnected(false);void perform(connection=>connection.disconnect(),'Spotify connection removed.',false);}}}>Disconnect Spotify</Button>
   </div>
-  {connected&&<p>Spotify connection verified. Browser playback controls require the remaining player integration.</p>}
+  {connected&&service&&<SpotifyPlayerPanel connection={service} session={session} owner={owner} transport={transport} disabled={locked}/>}
   {busy&&<p role="status">Checking Spotify…</p>}{message&&<p role="status">{message}</p>}
   <p><a href="https://open.spotify.com/" target="_blank" rel="noreferrer">Open Spotify</a> · <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noreferrer">Manage Spotify authorization</a></p>
  </section>;
