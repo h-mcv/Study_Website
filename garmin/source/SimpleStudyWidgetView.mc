@@ -53,7 +53,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.clear();
 
         if (!ScheduleStore.hasToken()) {
-            drawMessage(dc, "Not paired\n\nOpen Garmin Connect > this app's Settings and enter a pairing code from the Simple Study website.");
+            drawMessage(dc, ScheduleStore.status.equals("") ? "Not paired\nTap to enter code" : ScheduleStore.status + "\nTap to retry");
             return;
         }
 
@@ -115,7 +115,11 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         var timeLabel = start < 0 ? "Time TBC" : (formatTime(start) + " - " + formatTime(end));
         dc.drawText(16, y + 8, Graphics.FONT_XTINY, timeLabel, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(16, y + 27, Graphics.FONT_TINY, item.get("name"), Graphics.TEXT_JUSTIFY_LEFT);
+        var name = item.get("name") as String;
+        while (name.length() > 1 && dc.getTextWidthInPixels(name, Graphics.FONT_TINY) > width - 48) {
+            name = name.substring(0, name.length() - 1);
+        }
+        dc.drawText(width / 2, y + 27, Graphics.FONT_TINY, name, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawMessage(dc as Graphics.Dc, text as String) as Void {
