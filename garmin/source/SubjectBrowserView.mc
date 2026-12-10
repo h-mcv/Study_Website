@@ -16,6 +16,9 @@ class SubjectBrowserView extends WatchUi.View {
     private var _title = "Subjects";
     private var _message = "Loading...";
     private var _height = 0;
+    private var _rowTop = 90;
+    private var _rowHeight = 42;
+    private var _visibleCount = 0;
     private var _confirmId as String?;
     private var _saving = false;
     function initialize(id as String?) {
@@ -33,12 +36,16 @@ class SubjectBrowserView extends WatchUi.View {
     }
     function load() as Void {
         if (_pending || !_active) { return; }
-        _token = Storage.getValue("watchToken");
+        _token = WatchCache.activeToken();
         if (_token == null) { _message = "Pair again"; WatchUi.requestUpdate(); return; }
         _pending = true;
         _rows = [];
         _offset = 0;
         _message = "Loading...";
+        if(WatchCache.isDemo()){
+            var sample=_id==null?DemoData.directory():DemoData.subject(_id as String);
+            onResponse(sample==null?404:200,sample);return;
+        }
         try {
             SubjectApi.fetch(_token as String, _id, method(:onResponse));
         } catch (e) {
@@ -64,7 +71,7 @@ class SubjectBrowserView extends WatchUi.View {
                     _rows.add({"text"=>s.get("name"),"id"=>s.get("id"),"heading"=>true});
                 }
             }
-            _message = subjects == null ? "Update server first" : "No subjects";
+            _message = subjects == null ? "Server update needed" : "No subjects";
         } else if (!(data.get("name") instanceof String) || !(data.get("tasks") instanceof Array)) {
             _message = "Update server first";
         } else {
@@ -157,8 +164,8 @@ class SubjectBrowserView extends WatchUi.View {
     }
     function tap(y as Number) as Void {
         if (_rows.size() == 0) { load(); return; }
-        if (_saving || y < 72 || y >= _height - 46) { return; }
-        var index = _offset + (y-72)/34;
+        if (_saving || y < _rowTop || y >= _rowTop+_visibleCount*_rowHeight) { return; }
+        var index = _offset + (y-_rowTop)/_rowHeight;
         if (index >= _rows.size() || index < 0) { return; }
         var row = _rows[index] as Dictionary;
         var taskId = row.get("taskId") as String?;
@@ -179,6 +186,7 @@ class SubjectBrowserView extends WatchUi.View {
         _saving = true;
         _confirmId = null;
         _message = "Saving...";
+        if(WatchCache.isDemo()){var ok=DemoData.complete(_id as String,taskId);onTaskSaved(ok?200:404,{"completed"=>ok});return;}
         try { SubjectApi.complete(_token as String,_id as String,taskId,method(:onTaskSaved)); }
         catch(e) { _saving=false; _message="Save failed - retry"; }
         WatchUi.requestUpdate();
@@ -201,9 +209,14 @@ class SubjectBrowserView extends WatchUi.View {
         dc.clear();
         var w=dc.getWidth();
         _height=dc.getHeight();
-        dc.drawText(w/2,47,Graphics.FONT_TINY,fitted(dc,_title,Graphics.FONT_TINY,w-100),Graphics.TEXT_JUSTIFY_CENTER);
-        var count=(_height-118)/34;
+        var center=Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var titleY=_height*13/100;
+        _rowHeight=dc.getFontHeight(Graphics.FONT_TINY)+12;
+        _rowTop=titleY+dc.getFontHeight(Graphics.FONT_TINY)/2+14;
+        dc.drawText(w/2,titleY,Graphics.FONT_TINY,fitted(dc,_title,Graphics.FONT_TINY,w*65/100),center);
+        var count=(_height-60-_rowTop)/_rowHeight;
         if (count < 1) { count=1; }
+        _visibleCount=count;
         _maxOffset=_rows.size()-count;
         if (_maxOffset<0) { _maxOffset=0; }
         if (_offset>_maxOffset) { _offset=_maxOffset; }
@@ -216,10 +229,15 @@ class SubjectBrowserView extends WatchUi.View {
             var text=row.get("text") as String;
             if (_confirmId != null && _confirmId.equals(row.get("taskId"))) { text="Tap again to confirm"; }
             dc.setColor(row.get("heading")==true ? 0x9CC8FF : Graphics.COLOR_WHITE,Graphics.COLOR_TRANSPARENT);
-            dc.drawText(w/2,72+i*34,Graphics.FONT_TINY,fitted(dc,text,Graphics.FONT_TINY,w-76),Graphics.TEXT_JUSTIFY_CENTER);
+            var y=_rowTop+i*_rowHeight;
+            if(row.get("id")!=null || row.get("taskId")!=null){
+                dc.setColor(0x273342,Graphics.COLOR_TRANSPARENT);dc.fillRoundedRectangle(w*16/100,y+2,w*68/100,_rowHeight-4,9);
+                dc.setColor(0xB4D4FF,Graphics.COLOR_TRANSPARENT);
+            }
+            dc.drawText(w/2,y+_rowHeight/2,Graphics.FONT_TINY,fitted(dc,text,Graphics.FONT_TINY,w*64/100),center);
         }
         dc.setColor(Graphics.COLOR_LT_GRAY,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w/2,_height-42,Graphics.FONT_XTINY,(_saving ? "Saving..." : _message.equals("Not saved - retry") || _message.equals("Save failed - retry") ? _message : (_offset+1)+" / "+_rows.size()),Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2,_height-39,Graphics.FONT_XTINY,(_saving ? "Saving..." : _message.equals("Not saved - retry") || _message.equals("Save failed - retry") ? _message : (_offset+1)+" / "+_rows.size()),Graphics.TEXT_JUSTIFY_CENTER);
     }
 }
 class SubjectBrowserDelegate extends WatchUi.BehaviorDelegate {

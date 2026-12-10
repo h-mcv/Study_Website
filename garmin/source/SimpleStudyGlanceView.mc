@@ -16,7 +16,8 @@ class SimpleStudyGlanceView extends WatchUi.GlanceView {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var label = "StudyLC / JC";
-        if (Storage.getValue("watchToken") == null) {
+        if (WatchCache.isDemo()) { label="StudyLC Demo"; }
+        else if (Storage.getValue("watchToken") == null) {
             label = "Not paired – tap to set up";
         } else {
             var items = WatchCache.glanceItems();

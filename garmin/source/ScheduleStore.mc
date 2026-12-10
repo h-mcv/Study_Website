@@ -11,7 +11,7 @@ module ScheduleStore {
     var status = "";
 
     function hasToken() as Boolean {
-        return Storage.getValue("watchToken") != null;
+        return WatchCache.activeToken() != null;
     }
 
     function exchangePairingCodeIfNeeded() as Void {
@@ -21,7 +21,20 @@ module ScheduleStore {
         }
     }
 
+    function enterDemo() as Void {
+        Storage.setValue("demoMode",true);
+        DemoData.reset();
+        status="Demo account";
+        WatchUi.requestUpdate();
+    }
+    function leaveDemo() as Void {
+        Storage.deleteValue("demoMode");
+        status="";
+        requestRefresh();
+        WatchUi.requestUpdate();
+    }
     function pair(code as String) as Void {
+        if(code.equals("11111111")){enterDemo();return;}
         if (pairingCodeInFlight != null) { return; }
         if (code.length() != 8) {
             status = "Enter all 8 digits";
@@ -35,6 +48,7 @@ module ScheduleStore {
                 return;
             }
         }
+        Storage.deleteValue("demoMode");
         pairingCodeInFlight = code;
         status = "Pairing...";
         WatchUi.requestUpdate();
@@ -77,6 +91,7 @@ module ScheduleStore {
     }
 
     function requestRefresh() as Void {
+        if(WatchCache.isDemo()){status="Demo account";WatchUi.requestUpdate();return;}
         var token = Storage.getValue("watchToken");
         if (token == null || requestToken != null || pairingCodeInFlight != null) { return; }
         requestToken = token;
@@ -93,7 +108,7 @@ module ScheduleStore {
     function onScheduleResponse(responseCode as Number, data as Dictionary?) as Void {
         var token = requestToken;
         requestToken = null;
-        if (token == null || !token.equals(Storage.getValue("watchToken"))) { return; }
+        if (WatchCache.isDemo() || token == null || !token.equals(Storage.getValue("watchToken"))) { return; }
         if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
             try {
                 // Foreground schedule only; reminder payload is not persisted.

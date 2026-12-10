@@ -36,11 +36,10 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
             WatchUi.pushView(keypad, new PairCodeDelegate(keypad), WatchUi.SLIDE_UP);
         } else {
             var xy = clickEvent.getCoordinates();
-            if (xy[1] < 70) {
+            if (xy[1] < _view.headerHeight()) {
                 var direction=_view.headerDirection(xy[0],xy[1]);
                 if(direction!=0){_view.changeDay(direction);return true;}
-                var menu = new WatchMenuView(_view);
-                WatchUi.pushView(menu,new WatchMenuDelegate(menu),WatchUi.SLIDE_UP);
+                WatchMenu.open(_view);
             }
             else {
                 var id = _view.tappedSubject(xy[1]);

@@ -12,9 +12,9 @@ import Toybox.Application.Storage;
 // up/down to scroll (SimpleStudyWidgetDelegate); tap to force a refresh.
 class SimpleStudyWidgetView extends WatchUi.View {
 
-    private const TILE_HEIGHT = 64;
+    private const TILE_HEIGHT = 78;
     private const TILE_GAP = 6;
-    private const SWIPE_STEP = 70;
+    private const SWIPE_STEP = 84;
 
     private var _scrollOffset as Number = 0;
     private var _visibleItems as Array = [];
@@ -22,6 +22,11 @@ class SimpleStudyWidgetView extends WatchUi.View {
     private var _dayItems as Array?;
     private var _dayItemsDate as String?;
     private var _screenWidth = 390;
+    private var _headerHeight = 114;
+    private var _contentEnd = 340;
+    private var _dateY = 45;
+    private var _menuY = 82;
+    private var _lastDemo = false;
     private var _dayPending = false;
     private var _dayRequested as String?;
     private var _dayToken = null;
@@ -36,6 +41,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     // this is the "live" part; off-screen freshness is the background
     // service's job (ScheduleServiceDelegate, floored at 5 min by the OS).
     function onShow() as Void {
+        if(_lastDemo!=WatchCache.isDemo()){_dayOffset=0;_dayItems=null;_dayItemsDate=null;_scrollOffset=0;_lastDemo=WatchCache.isDemo();}
         ScheduleStore.requestRefresh();
         _refreshTimer = new Timer.Timer();
         _refreshTimer.start(method(:onRefreshTick), 120000, true);
@@ -49,10 +55,11 @@ class SimpleStudyWidgetView extends WatchUi.View {
     }
 
     function headerDirection(x as Number, y as Number) as Number {
-        if(y>=30 && y<58 && x<_screenWidth/2-62){return -1;}
-        if(y>=30 && y<58 && x>_screenWidth/2+62){return 1;}
+        if(y>=_dateY-18 && y<_dateY+18 && x<_screenWidth/2-75){return -1;}
+        if(y>=_dateY-18 && y<_dateY+18 && x>_screenWidth/2+75){return 1;}
         return 0;
     }
+    function headerHeight() as Number { return _headerHeight; }
     function selectedDate() as String {
         // Anchor at local midday to avoid date drift at DST changes.
         var now = Gregorian.info(Time.now(),Time.FORMAT_SHORT);
@@ -70,8 +77,8 @@ class SimpleStudyWidgetView extends WatchUi.View {
     function resetDay() as Void { changeDay(-_dayOffset); }
     function refreshSelected() as Void { if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();} }
     function fetchDay() as Void {
-        if(_dayPending||_dayOffset==0){return;}
-        _dayToken=Storage.getValue("watchToken");
+        if(_dayPending||_dayOffset==0||WatchCache.isDemo()){return;}
+        _dayToken=WatchCache.activeToken();
         if(_dayToken==null){return;}
         _dayRequested=selectedDate(); _dayPending=true; _dayStatus="Loading...";
         try{ApiClient.fetchSchedule(_dayToken as String,_dayRequested as String,method(:onDayResponse));}
@@ -79,7 +86,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     }
     function onDayResponse(code as Number,data as Dictionary?) as Void {
         _dayPending=false;
-        if(_dayToken==null||!_dayToken.equals(Storage.getValue("watchToken"))){return;}
+        if(_dayToken==null||!_dayToken.equals(WatchCache.activeToken())){return;}
         if(code==401){WatchCache.clearPairing();_dayItems=null;}
         else if(_dayOffset!=0 && !selectedDate().equals(_dayRequested)){fetchDay();}
         else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();_dayStatus="";}
@@ -104,6 +111,10 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.clear();
 
         _screenWidth=dc.getWidth();
+        _dateY=dc.getHeight()*12/100;
+        _menuY=_dateY+dc.getFontHeight(Graphics.FONT_TINY)+9;
+        _headerHeight=_menuY+dc.getFontHeight(Graphics.FONT_XTINY)/2+12;
+        _contentEnd=dc.getHeight()-35;
         _visibleItems = [];
         if (!ScheduleStore.hasToken()) {
             drawMessage(dc, ScheduleStore.status.equals("") ? "Not paired\nTap to enter code" : ScheduleStore.status + "\nTap to retry");
@@ -112,7 +123,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
             return;
         }
 
-        var items = _dayOffset==0 ? ScheduleStore.cachedItems() : selectedDate().equals(_dayItemsDate) ? _dayItems : null;
+        var items = WatchCache.isDemo() ? DemoData.schedule(selectedDate()).get("items") as Array : (_dayOffset==0 ? ScheduleStore.cachedItems() : selectedDate().equals(_dayItemsDate) ? _dayItems : null);
         drawSubjectsHeader(dc);
         if (items == null) {
             drawMessage(dc, _dayOffset==0 ? "No schedule cached\nTap to sync" : _dayStatus);
@@ -127,7 +138,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var upcoming = [];
         for (var n = 0; n < items.size(); n += 1) {
             var candidate = items[n] as Dictionary;
-            if (_dayOffset!=0 || (candidate.get("end") as Number) > nowMin || (candidate.get("start") as Number) < 0) { upcoming.add(candidate); }
+            upcoming.add(candidate);
         }
         items = upcoming;
         _visibleItems = upcoming;
@@ -135,7 +146,9 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var width = dc.getWidth();
         var height = dc.getHeight();
         // Clamp scroll so it can't run past the last tile.
-        var maxOffset = ((items.size()) * (TILE_HEIGHT + TILE_GAP)) - height + TILE_GAP + 70;
+        var visibleCount=(_contentEnd-_headerHeight+TILE_GAP)/(TILE_HEIGHT+TILE_GAP);
+        if(visibleCount<1){visibleCount=1;}
+        var maxOffset=(items.size()-visibleCount)*(TILE_HEIGHT+TILE_GAP);
         if (maxOffset < 0) {
             maxOffset = 0;
         }
@@ -145,9 +158,9 @@ class SimpleStudyWidgetView extends WatchUi.View {
             _scrollOffset = maxOffset;
         }
 
-        var y = 70 - _scrollOffset;
+        var y = _headerHeight - _scrollOffset;
         for (var i = 0; i < items.size(); i += 1) {
-            if (y >= 70 && y <= height) {
+            if (y >= _headerHeight && y+TILE_HEIGHT <= _contentEnd) {
                 drawTile(dc, items[i] as Dictionary, y, width, nowMin);
             }
             y += TILE_HEIGHT + TILE_GAP;
@@ -156,8 +169,10 @@ class SimpleStudyWidgetView extends WatchUi.View {
     }
 
     function tappedSubject(y as Number) as String? {
-        if (y < 70) { return null; }
-        var row = y - 70 + _scrollOffset;
+        if (y < _headerHeight || y >= _contentEnd) { return null; }
+        var local = y - _headerHeight;
+        if(_headerHeight+(local/(TILE_HEIGHT+TILE_GAP))*(TILE_HEIGHT+TILE_GAP)+TILE_HEIGHT>_contentEnd){return null;}
+        var row = local + _scrollOffset;
         var i = row / (TILE_HEIGHT + TILE_GAP);
         if (i < 0 || i >= _visibleItems.size() || row % (TILE_HEIGHT + TILE_GAP) >= TILE_HEIGHT) { return null; }
         var item = _visibleItems[i] as Dictionary;
@@ -167,13 +182,16 @@ class SimpleStudyWidgetView extends WatchUi.View {
 
     private function drawSubjectsHeader(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.fillRectangle(0, 0, dc.getWidth(), 70);
+        dc.fillRectangle(0, 0, dc.getWidth(), _headerHeight);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var w=dc.getWidth();
-        dc.drawText(w/2,36,Graphics.FONT_TINY,_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate(),Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(w/2-82,43,Graphics.FONT_TINY,"<",Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(w/2+82,43,Graphics.FONT_TINY,">",Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(w/2,58,Graphics.FONT_XTINY,"Menu / Tools",Graphics.TEXT_JUSTIFY_CENTER);
+        var center=Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var label=_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate();
+        dc.drawText(w/2,_dateY,Graphics.FONT_TINY,label,center);
+        dc.drawText(w/2-94,_dateY,Graphics.FONT_TINY,"<",center);
+        dc.drawText(w/2+94,_dateY,Graphics.FONT_TINY,">",center);
+        dc.setColor(0x9CC8FF,Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w/2,_menuY,Graphics.FONT_XTINY,WatchCache.isDemo()?"DEMO | Menu":"Subjects / Menu",center);
     }
 
     private function drawTile(dc as Graphics.Dc, item as Dictionary, y as Number, width as Number, nowMin as Number) as Void {
@@ -183,24 +201,25 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var isCurrent = _dayOffset==0 && start >= 0 && start <= nowMin && nowMin < end;
 
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(4, y, width - 8, TILE_HEIGHT, 10);
+        var inset=width*18/100;
+        dc.fillRoundedRectangle(inset, y, width - 2*inset, TILE_HEIGHT, 10);
 
         if (isCurrent) {
             dc.setPenWidth(3);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawRoundedRectangle(4, y, width - 8, TILE_HEIGHT, 10);
+            dc.drawRoundedRectangle(inset, y, width - 2*inset, TILE_HEIGHT, 10);
             dc.setPenWidth(1);
         }
 
         var textColor = contrastColor(color);
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         var timeLabel = start < 0 ? "Time TBC" : (formatTime(start) + " - " + formatTime(end));
-        dc.drawText(16, y + 8, Graphics.FONT_XTINY, timeLabel, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(width/2, y + 18, Graphics.FONT_XTINY, timeLabel, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         var name = item.get("name") as String;
-        while (name.length() > 1 && dc.getTextWidthInPixels(name, Graphics.FONT_TINY) > width - 48) {
+        while (name.length() > 1 && dc.getTextWidthInPixels(name, Graphics.FONT_TINY) > width - 2*inset - 16) {
             name = name.substring(0, name.length() - 1);
         }
-        dc.drawText(width / 2, y + 27, Graphics.FONT_TINY, name, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(width / 2, y + 52, Graphics.FONT_TINY, name, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawMessage(dc as Graphics.Dc, text as String) as Void {

@@ -4,28 +4,32 @@ import Toybox.Lang;
 import Toybox.Application.Storage;
 import Toybox.Communications;
 
-class WatchMenuView extends WatchUi.View {
-    private var _parent as SimpleStudyWidgetView;
-    function initialize(parent as SimpleStudyWidgetView){View.initialize();_parent=parent;}
-    function onUpdate(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);dc.clear();
-        var w=dc.getWidth();var labels=["Subjects","Previous day","Next day","Today","Reminders","Tools"];
-        for(var i=0;i<labels.size();i+=1){dc.drawText(w/2,64+i*42,Graphics.FONT_TINY,labels[i],Graphics.TEXT_JUSTIFY_CENTER);}
-    }
-    function select(y as Number) as Void {
-        if(y<64||y>=316){return;}
-        var i=(y-64)/42;
-        if(i==0){var v=new SubjectBrowserView(null);WatchUi.pushView(v,new SubjectBrowserDelegate(v),WatchUi.SLIDE_UP);}
-        else if(i==4){var r=new ReminderView();WatchUi.pushView(r,new ReminderDelegate(r),WatchUi.SLIDE_UP);}
-        else if(i==5){StudyTools.open();}
-        else{if(i==1){_parent.changeDay(-1);}else if(i==2){_parent.changeDay(1);}else{_parent.resetDay();}WatchUi.popView(WatchUi.SLIDE_DOWN);}
+module WatchMenu {
+    function open(parent as SimpleStudyWidgetView) as Void {
+        var menu=new WatchUi.Menu2({:title=>WatchCache.isDemo()?"Demo menu":"StudyLC"});
+        menu.addItem(new WatchUi.MenuItem("Subjects","Homework and results",:subjects,null));
+        menu.addItem(new WatchUi.MenuItem("Previous day",null,:previous,null));
+        menu.addItem(new WatchUi.MenuItem("Next day",null,:next,null));
+        menu.addItem(new WatchUi.MenuItem("Today",null,:today,null));
+        menu.addItem(new WatchUi.MenuItem("Reminders",null,:reminders,null));
+        menu.addItem(new WatchUi.MenuItem("Tools","CAO calculator",:tools,null));
+        menu.addItem(new WatchUi.MenuItem("Enter pairing code",null,:pair,null));
+        menu.addItem(new WatchUi.MenuItem(WatchCache.isDemo()?"Exit demo":"Demo account","Local sample data",:demo,null));
+        WatchUi.pushView(menu,new WatchMenuDelegate(parent),WatchUi.SLIDE_UP);
     }
 }
-class WatchMenuDelegate extends WatchUi.BehaviorDelegate {
-    private var _view as WatchMenuView;
-    function initialize(v as WatchMenuView){BehaviorDelegate.initialize();_view=v;}
-    function onTap(e as WatchUi.ClickEvent) as Boolean {_view.select(e.getCoordinates()[1]);return true;}
-    function onBack() as Boolean {WatchUi.popView(WatchUi.SLIDE_DOWN);return true;}
+class WatchMenuDelegate extends WatchUi.Menu2InputDelegate {
+    private var _parent as SimpleStudyWidgetView;
+    function initialize(parent as SimpleStudyWidgetView){Menu2InputDelegate.initialize();_parent=parent;}
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var id=item.getId();
+        if(id==:subjects){var v=new SubjectBrowserView(null);WatchUi.pushView(v,new SubjectBrowserDelegate(v),WatchUi.SLIDE_UP);}
+        else if(id==:reminders){var r=new ReminderView();WatchUi.pushView(r,new ReminderDelegate(r),WatchUi.SLIDE_UP);}
+        else if(id==:tools){StudyTools.open();}
+        else if(id==:pair){var p=new PairCodeView();WatchUi.pushView(p,new PairCodeDelegate(p),WatchUi.SLIDE_UP);}
+        else if(id==:demo){if(WatchCache.isDemo()){ScheduleStore.leaveDemo();}else{ScheduleStore.enterDemo();}WatchUi.popView(WatchUi.SLIDE_DOWN);}
+        else{if(id==:previous){_parent.changeDay(-1);}else if(id==:next){_parent.changeDay(1);}else{_parent.resetDay();}WatchUi.popView(WatchUi.SLIDE_DOWN);}
+    }
 }
 class ReminderView extends WatchUi.View {
     private var _rows as Array=[];
@@ -35,14 +39,15 @@ class ReminderView extends WatchUi.View {
     private var _token=null;
     function initialize(){View.initialize();}
     function onShow() as Void {
-        _active=true;_token=Storage.getValue("watchToken");
+        _active=true;_token=WatchCache.activeToken();
+        if(WatchCache.isDemo()){_rows=DemoData.reminders(WatchCache.todayString());_status="No reminders today";WatchUi.requestUpdate();return;}
         if(_token==null){_status="Pair again";return;}
         try{Communications.makeWebRequest(ApiClient.API_BASE+"/watch-schedule",{"date"=>WatchCache.todayString(),"view"=>"reminders"},{:method=>Communications.HTTP_REQUEST_METHOD_GET,:headers=>{"Authorization"=>"Bearer "+_token},:responseType=>Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON},method(:onResponse));}
         catch(e){_status="Offline";}
     }
     function onHide() as Void {_active=false;_rows=[];}
     function onResponse(code as Number,data as Dictionary?) as Void {
-        if(!_active||_token==null||!_token.equals(Storage.getValue("watchToken"))){return;}
+        if(!_active||_token==null||!_token.equals(WatchCache.activeToken())){return;}
         if(code==200&&data!=null&&data.get("reminders") instanceof Array){_rows=data.get("reminders") as Array;_status="No reminders today";}
         else{_status="Unavailable";}
         WatchUi.requestUpdate();
@@ -50,14 +55,14 @@ class ReminderView extends WatchUi.View {
     function scroll(step as Number) as Void {_offset+=step;if(_offset<0){_offset=0;}if(_offset>=_rows.size()){_offset=_rows.size()>0?_rows.size()-1:0;}WatchUi.requestUpdate();}
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);dc.clear();var w=dc.getWidth();
-        dc.drawText(w/2,48,Graphics.FONT_TINY,"Reminders",Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2,48,Graphics.FONT_TINY,"Reminders",Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         if(_rows.size()==0){dc.drawText(w/2,150,Graphics.FONT_TINY,_status,Graphics.TEXT_JUSTIFY_CENTER);return;}
         for(var i=0;i<3&&i+_offset<_rows.size();i+=1){
             var r=_rows[i+_offset] as Dictionary;
-            dc.drawText(w/2,80+i*67,Graphics.FONT_XTINY,r.get("time") as String,Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(w/2,99+i*76,Graphics.FONT_XTINY,r.get("time") as String,Graphics.TEXT_JUSTIFY_CENTER);
             var text=r.get("text") as String;
-            while(text.length()>1&&dc.getTextWidthInPixels(text,Graphics.FONT_TINY)>w-60){text=text.substring(0,text.length()-1);}
-            dc.drawText(w/2,100+i*67,Graphics.FONT_TINY,text,Graphics.TEXT_JUSTIFY_CENTER);
+            while(text.length()>1&&dc.getTextWidthInPixels(text,Graphics.FONT_TINY)>w*65/100){text=text.substring(0,text.length()-1);}
+            dc.drawText(w/2,128+i*76,Graphics.FONT_TINY,text,Graphics.TEXT_JUSTIFY_CENTER);
         }
     }
 }

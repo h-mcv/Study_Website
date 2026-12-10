@@ -5,6 +5,11 @@ import Toybox.Time.Gregorian;
 
 (:background, :glance)
 module WatchCache {
+    function isDemo() as Boolean { return Storage.getValue("demoMode")==true; }
+    function activeToken() as String? {
+        if(isDemo()){return "local-demo-only";}
+        return Storage.getValue("watchToken") as String?;
+    }
     function todayString() as String {
         var now = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         return now.year.format("%04d") + "-" + now.month.format("%02d") + "-" + now.day.format("%02d");

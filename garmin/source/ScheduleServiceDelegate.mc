@@ -9,13 +9,13 @@ class ScheduleServiceDelegate extends System.ServiceDelegate {
     function initialize() { ServiceDelegate.initialize(); }
     function onTemporalEvent() as Void {
         _token = Storage.getValue("watchToken");
-        if (_token == null) { Background.exit(null); return; }
+        if (WatchCache.isDemo() || _token == null) { Background.exit(null); return; }
         try {
             ApiClient.fetchBackground(_token as String, WatchCache.todayString(), WatchCache.nowMinutes(), method(:onBackgroundResponse));
         } catch (e) { Background.exit(null); }
     }
     function onBackgroundResponse(responseCode as Number, data as Dictionary?) as Void {
-        if (_token != null && _token.equals(Storage.getValue("watchToken"))) {
+        if (!WatchCache.isDemo() && _token != null && _token.equals(Storage.getValue("watchToken"))) {
             if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
                 try {
                     if(data.get("compact") == true){WatchCache.saveGlance(data); ReminderAlerts.deliver(data);}

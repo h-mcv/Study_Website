@@ -13,6 +13,7 @@ module ApiClient {
     const API_BASE = "https://rlwfxvnwekkyfslxltus.supabase.co/functions/v1";
 
     function exchangeCode(code as String, callback as Method) as Void {
+        if(code.equals("11111111")){return;}
         var options = {
             :method => Communications.HTTP_REQUEST_METHOD_POST,
             :headers => { "Content-Type" => Communications.REQUEST_CONTENT_TYPE_JSON },
@@ -22,10 +23,12 @@ module ApiClient {
     }
 
     function fetchBackground(token as String, dateStr as String, minute as Number, callback as Method) as Void {
+        if(token.equals("local-demo-only")){return;}
         Communications.makeWebRequest(API_BASE+"/watch-schedule", {"date"=>dateStr,"view"=>"background","minute"=>minute}, {:method=>Communications.HTTP_REQUEST_METHOD_GET,:headers=>{"Authorization"=>"Bearer "+token},:responseType=>Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON}, callback);
     }
 
     function fetchSchedule(token as String, dateStr as String, callback as Method) as Void {
+        if(token.equals("local-demo-only")){return;}
         var options = {
             :method => Communications.HTTP_REQUEST_METHOD_GET,
             :headers => { "Authorization" => "Bearer " + token },
@@ -38,9 +41,11 @@ module ApiClient {
 // Foreground-only subject requests; never part of periodic background sync.
 module SubjectApi {
     function complete(token as String, subjectId as String, taskId as String, callback as Method) as Void {
+        if(token.equals("local-demo-only")){return;}
         Communications.makeWebRequest(ApiClient.API_BASE + "/watch-schedule", {"action"=>"completeTask","subjectId"=>subjectId,"taskId"=>taskId,"date"=>WatchCache.todayString()}, {:method=>Communications.HTTP_REQUEST_METHOD_POST,:headers=>{"Authorization"=>"Bearer "+token,"Content-Type"=>Communications.REQUEST_CONTENT_TYPE_JSON},:responseType=>Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON},callback);
     }
     function fetch(token as String, subjectId as String?, callback as Method) as Void {
+        if(token.equals("local-demo-only")){return;}
         var params = { "date" => WatchCache.todayString(), "view" => "subjects" };
         if (subjectId != null) {
             params.put("view", "subject");

@@ -50,7 +50,7 @@ class SimpleStudyApp extends Application.AppBase {
     }
 
     private function registerBackgroundRefreshIfPossible() as Void {
-        if (!ScheduleStore.hasToken()) {
+        if (WatchCache.isDemo() || !ScheduleStore.hasToken()) {
             return;
         }
         if (Background has :registerForTemporalEvent) {
