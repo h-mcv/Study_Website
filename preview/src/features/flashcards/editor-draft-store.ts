@@ -6,7 +6,7 @@ export type EditorIdentity={kind:'new'|'rename'|'card'|'section'|'import';revisi
 export type EditorFormValues={fields:Record<string,string>;format:CardFormat;ordered:boolean;additions:BoardAddition[];requiresAudio:boolean};
 export type SavedEditorDraft={version:1;id:string;owner:string;brand:'lc'|'jc';deckId:string;deckStamp:number|null;editor:EditorIdentity;values:EditorFormValues;savedAt:number};
 const fields:Record<string,number>={topic:120,subject:300,section:8,front:2000,back:20000,piece:200,composer:200,accepted:3000,marking:3000,start:60,end:60,name:100,pairs:1000000};
-const safeId=(value:unknown):value is string=>typeof value==='string'&&value.length<=300&&!/[\u0000-\u001f]/.test(value);
+const safeId=(value:unknown):value is string=>typeof value==='string'&&value.length<=300&&!Array.from(value).some(character=>character.charCodeAt(0)<32);
 export const emptyEditorValues=():EditorFormValues=>({fields:{},format:'term',ordered:false,additions:[],requiresAudio:false});
 export function captureEditorForm(form:HTMLFormElement,format:CardFormat='term',additions:BoardAddition[]=[],requiresAudio=false):EditorFormValues{
  const data=new FormData(form),values:Record<string,string>={};
