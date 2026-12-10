@@ -273,3 +273,8 @@ Current integration branch `chatgpt/react-hosted-staging` (original planning bra
 - Stage I checkpoint 8fc8a29: all six jobs passed (48594294838), including strict application typecheck/lint, all three brands' zero first-party JavaScript dependency gate, Node and legacy regression, notebook/games, mobile workspace, planner and installed-worker upgrade fixtures. The 345 React application .ts/.tsx source files are not proof of complete feature parity. Live hosted account/provider, physical devices, main reconciliation and approved cutover remain open.
 
 - Follow-up reconciliation: restored main's daily-game automatic resume, preview isolation and canonical sharing; explicit reviewed curriculum-cache import; older owner-scoped editor drafts and paste separators. Full checkpoint 3b8707f passed all six jobs. Latest ac5fe61 strict type/lint/zero-JS checks passed; remaining full regression in progress. See [Stage I reconciliation](../migration/stage-one-reconciliation-2026-12-10.md) for precise limitations and remaining gates.
+
+## Stage I acceptance checkpoint — 10 December 2026 (later)
+
+- Integrated eece218 after all six jobs passed (48634890292); restored account-fenced activity, opt-in workspace social alerts, preceding study deadline reminders, CAO 2027 catalogue and safe walkthrough. Assessment draft guards 4cecd7b: five of six CI jobs passed when recorded; check exact final result.
+- [Current acceptance ledger](../migration/stage-one-acceptance-2026-12-10.md) covers LEG-01–19, intentional differences, Phase 00–04 exits and remaining release gates. This supersedes older summary claims about legacy-only surfaces, not the fine-grained requirement definitions. Stage I remains open. Production and main untouched.
