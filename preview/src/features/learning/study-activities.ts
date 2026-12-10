@@ -2,9 +2,10 @@ import type {PlannerData} from '../planner/planner-model.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck} from './class-coverage.ts';
+import {materialQuestionEligible} from './study-materials.ts';
 
-export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string};
+export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string};
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|undefined,context:ActivityContext):StudyActivity[]{
@@ -50,6 +51,13 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   // an old question for a chapter-tracked subject.
   if(coverage===null||tracked.has(item.subjectId)||context.allowUntrackedDecks===false)continue;
   add({id:'practice:'+item.id,kind:'saved-practice',subjectId:item.subjectId,title:'Reattempt a saved question',minutes:15,minimum:10,priority:66+Math.min(10,item.priorCount),essential:false,reason:'Selected from your saved practice history',instructions:'Try independently before revealing the previous correction. Skip if it contains material you have not covered.',practiceId:item.id});
+ }
+ for(const q of data.studyMaterials?.questions??[]){
+  const m=data.studyMaterials?.materials.find(m=>m.id===q.materialId);
+  if(!m||!materialQuestionEligible(q,m,coverage))continue;
+  const lost=q.teacherMarks!==null&&q.maxMarks!==null?q.maxMarks-q.teacherMarks:0;
+  const priority=62+Math.min(18,lost);
+  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id});
  }
  const examSubjects=new Set<string>();
  const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
