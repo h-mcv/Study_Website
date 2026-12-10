@@ -86,7 +86,7 @@ export function PlannerSettings({ data, save }: { data: PlannerData; save: SaveP
         if (await save({ kind: 'save-subject', title: valueOf(new FormData(source), 'subject') })) source.reset();
       }}>
         <h4>Subjects</h4>
-        {data.subjects.length > 0 && <ul>{data.subjects.map(subject => <li key={subject.id}>{subject.name}{data.subjectProfiles?.some(s=>s.id===subject.id)&&<NativeButton type="button" aria-label={'Edit subject '+subject.name} onClick={()=>setSubjectEdit(subject.id)}>Edit</NativeButton>}</li>)}</ul>}
+        {data.subjects.length > 0 && <ul>{data.subjects.map(subject => <li key={subject.id}><span>{subject.name}</span>{data.subjectProfiles?.some(s=>s.id===subject.id)&&<NativeButton type="button" aria-label={'Edit subject '+subject.name} onClick={()=>setSubjectEdit(subject.id)}>Edit</NativeButton>}</li>)}</ul>}
         <label>Subject name<NativeInput name="subject" required maxLength={160} /></label>
         <NativeButton type="submit">Add subject</NativeButton>
       </form>
