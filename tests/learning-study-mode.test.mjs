@@ -1,8 +1,9 @@
+import {decodeChapterOutline} from '../preview/src/features/learning/chapter-outline.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
-import {coverageAllowsDeck,readClassCoverage,deckCoverageStamp} from '../preview/src/features/learning/class-coverage.ts';
+import {coverageAllowsDeck,readClassCoverage,deckCoverageStamp,embeddedDeckAllowed} from '../preview/src/features/learning/class-coverage.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
 import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
 import {practicePresentation,independentAttempt,escalateAssistance} from '../preview/src/features/learning/saved-practice.ts';
@@ -74,4 +75,22 @@ test('adaptive timer supports skipping without recording a completed task, conti
  s=advanceStudyMode(s,'finish-task',60000);assert.equal(s.completedTasks,1);
  s=advanceStudyMode(s,'next-task',61000);assert.equal(s.phase,'task');
  s=advanceStudyMode(s,'tick',2000000);assert.equal(s.observedAt,1800000);assert.equal(s.phase,'review');
+});
+
+test('embedded review guard rechecks current chapter coverage and changed deck contents',()=>{
+ let {state,chapter}=scopeFixture();
+ state=write(state,{kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[chapter.sections[0].id]});
+ assert.equal(embeddedDeckAllowed(state,'d','p'),true);
+ assert.equal(embeddedDeckAllowed(state,'d','m'),false);
+ const edited=structuredClone(state);edited.flashcardDecks[0].cards[0].back='Changed content';
+ assert.equal(embeddedDeckAllowed(edited,'d','p'),false);
+ const split=write(state,{kind:'split-learning-section',chapterId:chapter.id,sectionId:chapter.sections[0].id,sections:['Part A','Part B']});
+ assert.equal(embeddedDeckAllowed(split,'d','p'),false);
+});
+test('AI chapter outlines require exact source support, unique headings and remain only suggestions',()=>{
+ const source='Motion: speed and velocity. Acceleration and motion graphs.';
+ const rows=[{title:'Speed and velocity',sourcePhrase:'speed and velocity'},{title:'Acceleration',sourcePhrase:'Acceleration'}];
+ assert.deepEqual(decodeChapterOutline({sections:rows},source),rows);
+ assert.equal(decodeChapterOutline({sections:[...rows,{title:'Relativity',sourcePhrase:'Relativity'}]},source),undefined);
+ assert.equal(decodeChapterOutline({sections:[rows[0],rows[0]]},source),undefined);
 });
