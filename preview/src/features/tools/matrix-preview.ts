@@ -1,4 +1,4 @@
-import { matrixOperation, parseMatrix } from './math-engine';
+import { matrixOperation, parseMatrix } from './math-engine.ts';
 
 export const matrixOperations={
  add:'Add',subtract:'Subtract',multiply:'Multiply',transpose:'Transpose',

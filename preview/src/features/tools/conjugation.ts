@@ -1,4 +1,4 @@
-import { irishForms, irishVerbs, spanishForms } from './verb-engine';
+import { irishForms, irishVerbs, spanishForms } from './verb-engine.ts';
 
 export const irishChoices:readonly string[]=irishVerbs;
 export const spanishExamples=['hablar','comer','vivir','ser','estar','tener','ir','hacer','decir','poder','querer','venir','poner','salir','ver','dar','saber'] as const;

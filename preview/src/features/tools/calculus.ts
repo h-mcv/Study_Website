@@ -1,4 +1,4 @@
-import { polynomial } from './math-engine';
+import { polynomial } from './math-engine.ts';
 
 export type CalculusMode = 'differentiate' | 'integrate';
 type Term = [number, number];
