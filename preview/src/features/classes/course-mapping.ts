@@ -3,7 +3,7 @@ import { readLegacyFlashcardLibrary } from '../flashcards/legacy-library.ts';
 import { readStudyDecks } from '../flashcards/backup-decks.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 import { curriculumCardSignature,type CachedCourseSpec } from './course-progress.ts';
-import { findCourseSpec,type CourseSpec } from './course-catalogue.ts';
+import { findProfileCourseSpec,type CourseSpec } from './course-catalogue.ts';
 
 type Candidate={id:string;text:string;officialOutcome:string;dimension:string};
 type Source={alias:string;deckId:string;cardId:string;key:string;signature:string;topic:string;prompt:string;material:string;candidates:Candidate[]};
@@ -39,7 +39,7 @@ export function validCurriculumMapping(snapshot:LegacyStudySnapshot,row:ReturnTy
 }
 export function prepareCourseMapping(snapshot:LegacyStudySnapshot,subjectId:string,spec:CourseSpec,record:CachedCourseSpec,limit=12):MappingPlan|null{
  const subjects=Array.isArray(snapshot.subjects)?snapshot.subjects.filter(isRecord).filter(s=>s.id===subjectId):[];
- if(subjects.length!==1||typeof subjects[0]?.name!=='string'||findCourseSpec(subjects[0].name)!==spec||!Number.isInteger(limit)||limit<1||limit>16)return null;
+ if(subjects.length!==1||typeof subjects[0]?.name!=='string'||findProfileCourseSpec(subjects[0].name,subjects[0].taxonomyId)!==spec||!Number.isInteger(limit)||limit<1||limit>16)return null;
  const library=readStudyDecks(snapshot);
  if(library.status!=='ready')return null;
  const candidates=record.outcomes.flatMap(parent=>parent.flashcardSuitability==='non_flashcard'?[]:parent.subObjectives.filter(sub=>sub.flashcardSuitability!=='non_flashcard'&&sub.dimension!=='practical').map(sub=>({id:sub.id,text:sub.text.slice(0,350),officialOutcome:parent.officialText.slice(0,350),dimension:sub.dimension})));

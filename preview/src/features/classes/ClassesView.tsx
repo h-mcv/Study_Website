@@ -3,7 +3,7 @@ import { type createStudyAiJson } from '../../data/study-ai-json';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button, ButtonGroup, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
-import { findCourseSpec } from './course-catalogue.ts';
+import { findProfileCourseSpec } from './course-catalogue.ts';
 import { findCurriculumSubject } from '../../data/curriculum-cohorts.ts';
 import { CurriculumSummary } from './CurriculumSummary';
 import { type CourseSpecImporter } from './course-spec-importer.ts';
@@ -20,7 +20,7 @@ import type {PaperResultSave} from '../papers/paper-results.ts';
 import { variant } from '../../site';
 
 function CourseView({subject,snapshot,reader,importer,checkCoverage,onPendingChange}:{subject:ClassRecord;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
- const spec=variant==='lc'?findCourseSpec(subject.name):null;
+ const spec=variant==='lc'?findProfileCourseSpec(subject.name,subject.taxonomyId):null;
  if(!spec){
   const cycle=variant==='jc'?'jc':'lc';
   const official=findCurriculumSubject(cycle,subject.name);
@@ -40,7 +40,7 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   try{const ok=await save(command);if(!ok)setMessage('The change was not confirmed. Review the account status before retrying.');return ok;}
   catch{setMessage('The change could not be saved.');return false;}finally{setBusy(false);}
  }
- return <div className="sl-stack">{save&&<><p className="sl-help">Changes save to the staging account. As on the original site, topic changes invalidate future unlogged study suggestions; completed study items are kept.</p><form className="sl-row" onSubmit={async e=>{e.preventDefault();if(await commit({kind:'add',subjectId:subject.id,label}))setLabel('');}}><div className="sl-grow"><TextInput label="New topic" value={label} maxLength={160} onChange={e=>setLabel(e.target.value)} required disabled={busy}/></div><Button type="submit" disabled={busy||!label.trim()}>Add topic</Button></form></>}
+ return <div className="sl-stack">{save&&<><p className="sl-help">Changes save through your current verified study account. As on the original site, topic changes invalidate future unlogged study suggestions; completed study items are kept.</p><form className="sl-row" onSubmit={async e=>{e.preventDefault();if(await commit({kind:'add',subjectId:subject.id,label}))setLabel('');}}><div className="sl-grow"><TextInput label="New topic" value={label} maxLength={160} onChange={e=>setLabel(e.target.value)} required disabled={busy}/></div><Button type="submit" disabled={busy||!label.trim()}>Add topic</Button></form></>}
  {message&&<p role="status">{message}</p>}
  {([['learning','Currently learning'],['paused','Paused'],['done','Completed']] as const).map(([status,label])=>{
   const topics=subject.topics.filter(t=>t.status===status);

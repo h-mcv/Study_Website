@@ -12,9 +12,9 @@ export function SocialNotifications({owner,session,service,activeRoom,view,block
  const current=useRef({activeRoom,view,blocked,openChat,openGames});current.current={activeRoom,view,blocked,openChat,openGames};
  const notification=useRef<Notification|null>(null);
  useEffect(()=>{
-  if(activeRoom)unread.current.delete(activeRoom);
+  if(view==='chat'&&activeRoom)unread.current.delete(activeRoom);
   setCounts(c=>({...c,rooms:unread.current.size}));
- },[activeRoom]);
+ },[activeRoom,view]);
  useEffect(()=>{
   const controller=new AbortController();let pending=false;
   async function poll(){
@@ -27,7 +27,7 @@ export function SocialNotifications({owner,session,service,activeRoom,view,block
     const change=compareSocialActivity(baseline.current,next,current.current.view==='chat'?current.current.activeRoom:null);
     baseline.current=next;
     const visibleRooms=new Set(next.messages.map(m=>m.roomId));
-    for(const id of unread.current)if(!visibleRooms.has(id)||id===current.current.activeRoom)unread.current.delete(id);
+    for(const id of unread.current)if(!visibleRooms.has(id)||current.current.view==='chat'&&id===current.current.activeRoom)unread.current.delete(id);
     for(const id of change.newRooms)unread.current.add(id);
     setCounts({rooms:unread.current.size,chatInvites:change.chatInvites,gameInvites:change.gameInvites,turns:change.turns});
     if(change.newSocial&&typeof Notification!=='undefined'&&Notification.permission==='granted'&&!document.hidden){
@@ -51,7 +51,7 @@ export function SocialNotifications({owner,session,service,activeRoom,view,block
  if(blocked)return null;
  const chat=counts.rooms+counts.chatInvites,games=counts.gameInvites+counts.turns;
  return <section className="sl-stack" aria-label="Chat and multiplayer notifications">
-  {(chat>0||games>0)&&<div className="study-actions" role="status">{chat>0&&<NativeButton type="button" onClick={()=>{unread.current.clear();setCounts(c=>({...c,rooms:0}));openChat();}}>Chat activity · {counts.rooms} unread rooms · {counts.chatInvites} invitations</NativeButton>}
+  {(chat>0||games>0)&&<div className="study-actions" role="status">{chat>0&&<NativeButton type="button" onClick={openChat}>Chat activity · {counts.rooms} unread rooms · {counts.chatInvites} invitations</NativeButton>}
    {games>0&&<NativeButton type="button" onClick={openGames}>Game activity · {counts.gameInvites} invitations · {counts.turns} your moves</NativeButton>}</div>}
   {showPermission&&<div className="sl-card sl-stack"><h4>Chat and multiplayer alerts</h4><p>Checks membership-filtered activity while the workspace is open. Message text, attachment paths and opponent names are not requested for alerts. Browser notifications are optional.</p>
    <p role="status">{permission==='granted'?'Browser permission granted.':permission==='denied'?'Browser permission blocked.':permission==='unsupported'?'Desktop notifications unavailable.':'Browser permission not granted.'}</p>

@@ -21,3 +21,10 @@ test('subject edits preserve identity, historical records and unknown fields and
  const changes={...profile,name:'Physics HL',level:'H',color:'#223344',active:false};
  const result=applyPlannerCommand(base,{kind:'edit-subject',id,changes},'2027-01-01');assert.equal(result.snapshot.subjects[0].extra,42);assert.equal(result.snapshot.subjects[0].id,'p');assert.equal(result.snapshot.subjects[0].level,'H');assert.equal(result.snapshot.events[0].color,'#223344');assert.equal(result.snapshot.events[0].name,'Physics');assert.deepEqual(result.snapshot.tasks,base.tasks);assert.deepEqual(result.snapshot.flashcardDecks,base.flashcardDecks);assert.equal(base.subjects[0].name,'Physics');assert.ok(applyPlannerCommand(base,{kind:'edit-subject',id,changes:{...changes,target:-1}}).error);
 });
+
+test('subject commands ignore extra fields rather than replacing identity or unknown stored data',()=>{
+ const base={settings:{},subjects:[{id:'p',name:'Physics',extra:42}]};
+ const {id,...profile}=readSubjectProfile(base.subjects[0]);
+ const result=applyPlannerCommand(base,{kind:'edit-subject',id,changes:{...profile,id:'foreign',extra:0}},'2027-01-01');
+ assert.equal(result.snapshot.subjects[0].id,'p');assert.equal(result.snapshot.subjects[0].extra,42);
+});

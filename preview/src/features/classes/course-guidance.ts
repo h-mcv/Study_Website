@@ -1,5 +1,5 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { findCourseSpec } from './course-catalogue.ts';
+import { findProfileCourseSpec } from './course-catalogue.ts';
 import { rawCurriculumCards,validCurriculumMapping } from './course-mapping.ts';
 import { type CourseSpecReader } from './course-spec-reader.ts';
 
@@ -7,10 +7,10 @@ type SourceRef={key:string;deckId:string;cardId:string};
 export type CurriculumGuidance={id:string;text:string;officialOutcome:string;dimension:string;sourceKeys:string[]};
 function mappedSources(snapshot:LegacyStudySnapshot,sources:readonly SourceRef[]){
  const subjects=Array.isArray(snapshot.subjects)?snapshot.subjects.filter(isRecord):[];
- const result: {key:string;deckId:string;cardId:string;spec:NonNullable<ReturnType<typeof findCourseSpec>>;objectiveIds:string[]}[]=[];
+ const result: {key:string;deckId:string;cardId:string;spec:NonNullable<ReturnType<typeof findProfileCourseSpec>>;objectiveIds:string[]}[]=[];
  for(const subject of subjects){
   if(typeof subject.id!=='string'||typeof subject.name!=='string')continue;
-  const spec=findCourseSpec(subject.name);
+  const spec=findProfileCourseSpec(subject.name,subject.taxonomyId);
   if(!spec)continue;
   const rows=rawCurriculumCards(snapshot,subject.id);
   for(const source of sources){

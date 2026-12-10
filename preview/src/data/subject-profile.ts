@@ -435,6 +435,7 @@ export function editSubjectProfile(snapshot:LegacyStudySnapshot,id:string,change
  if(snapshot.subjects.some(s=>s!==old&&isRecord(s)&&typeof s.name==='string'&&subjectNameKey(s.name)===subjectNameKey(changes.name)))return {error:'Another subject already has this name.'};
  if(snapshot.events!==undefined&&!Array.isArray(snapshot.events))return {error:'Saved timetable needs recovery.'};
  const events=Array.isArray(snapshot.events)?snapshot.events:undefined;
- const next={...old,...changes,name:changes.name.trim()};
+ const {category,taxonomyId,level,active,examSubject,target,color}=changes;
+ const next={...old,name:changes.name.trim(),category,taxonomyId,level,active,examSubject,target,color};
  return {snapshot:{...snapshot,subjects:snapshot.subjects.map(s=>s===old?next:s),...(events?{events:events.map(e=>isRecord(e)&&e.type==='class'&&e.subjectId===id&&old.color!==changes.color?{...e,color:changes.color}:e)}:{})}};
 }
