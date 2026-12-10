@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
     const items = buildItemsForDate(state, date);
     return jsonResponse({ date, generatedAt: new Date().toISOString(), items, reminders:watchReminders(state,date) }, 200);
   } catch (err) {
-    return jsonResponse({ error: err instanceof Error ? err.message : "Unknown error" }, 500);
+    return jsonResponse({ error: "Watch service unavailable." }, 500);
   }
 });
 

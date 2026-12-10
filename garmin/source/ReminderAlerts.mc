@@ -22,7 +22,7 @@ module ReminderAlerts {
             for(var j=0;j<seen.size();j+=1){if(id.equals(seen[j])){duplicate=true;}}
             if(duplicate){continue;}
             try{
-                if(Toybox has :Notifications && Notifications has :showNotification){
+                if(Notifications has :showNotification){
                     Notifications.showNotification("Study reminder",r.get("text") as String,{:dismissPrevious=>false});
                     seen.add(id);Storage.setValue("watchReminderSeen",{"date"=>date,"ids"=>seen});
                 }

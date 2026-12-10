@@ -39,6 +39,8 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
         } else {
             var xy = clickEvent.getCoordinates();
             if (xy[1] < 70) {
+                var direction=_view.headerDirection(xy[0],xy[1]);
+                if(direction!=0){_view.changeDay(direction);return true;}
                 var menu = new WatchMenuView(_view);
                 WatchUi.pushView(menu,new WatchMenuDelegate(menu),WatchUi.SLIDE_UP);
             }

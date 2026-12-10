@@ -20,6 +20,8 @@ class SimpleStudyWidgetView extends WatchUi.View {
     private var _visibleItems as Array = [];
     private var _dayOffset = 0;
     private var _dayItems as Array?;
+    private var _dayItemsDate as String?;
+    private var _screenWidth = 390;
     private var _dayPending = false;
     private var _dayRequested as String?;
     private var _dayToken = null;
@@ -46,6 +48,11 @@ class SimpleStudyWidgetView extends WatchUi.View {
         }
     }
 
+    function headerDirection(x as Number, y as Number) as Number {
+        if(y>=30 && y<58 && x<_screenWidth/2-62){return -1;}
+        if(y>=30 && y<58 && x>_screenWidth/2+62){return 1;}
+        return 0;
+    }
     function selectedDate() as String {
         // Anchor at local midday to avoid date drift at DST changes.
         var now = Gregorian.info(Time.now(),Time.FORMAT_SHORT);
@@ -56,7 +63,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     }
     function changeDay(step as Number) as Void {
         _dayOffset += step;
-        _dayItems=null; _scrollOffset=0; _visibleItems=[];
+        _dayItems=null; _dayItemsDate=null; _scrollOffset=0; _visibleItems=[];
         if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();}
         WatchUi.requestUpdate();
     }
@@ -75,12 +82,13 @@ class SimpleStudyWidgetView extends WatchUi.View {
         if(_dayToken==null||!_dayToken.equals(Storage.getValue("watchToken"))){return;}
         if(code==401){WatchCache.clearPairing();_dayItems=null;}
         else if(_dayOffset!=0 && !selectedDate().equals(_dayRequested)){fetchDay();}
-        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayStatus="";}
+        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();_dayStatus="";}
         else{_dayStatus="Offline - tap to retry";}
         WatchUi.requestUpdate();
     }
     function onRefreshTick() as Void {
         ScheduleStore.requestRefresh();
+        if(_dayOffset!=0 && !selectedDate().equals(_dayItemsDate)){fetchDay();}
     }
 
     function scrollBy(direction as Number) as Void {
@@ -95,13 +103,14 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
 
+        _screenWidth=dc.getWidth();
         _visibleItems = [];
         if (!ScheduleStore.hasToken()) {
             drawMessage(dc, ScheduleStore.status.equals("") ? "Not paired\nTap to enter code" : ScheduleStore.status + "\nTap to retry");
             return;
         }
 
-        var items = _dayOffset==0 ? ScheduleStore.cachedItems() : _dayItems;
+        var items = _dayOffset==0 ? ScheduleStore.cachedItems() : selectedDate().equals(_dayItemsDate) ? _dayItems : null;
         drawSubjectsHeader(dc);
         if (items == null) {
             drawMessage(dc, _dayOffset==0 ? "No schedule cached\nTap to sync" : _dayStatus);
@@ -159,7 +168,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.fillRectangle(0, 0, dc.getWidth(), 70);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var w=dc.getWidth();
-        dc.drawText(w/2,36,Graphics.FONT_TINY,_dayOffset==0?"Today":selectedDate(),Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2,36,Graphics.FONT_TINY,_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate(),Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w/2-82,43,Graphics.FONT_TINY,"<",Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w/2+82,43,Graphics.FONT_TINY,">",Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w/2,58,Graphics.FONT_XTINY,"Subjects / Reminders",Graphics.TEXT_JUSTIFY_CENTER);

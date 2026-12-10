@@ -4,12 +4,12 @@ const rows = (x:unknown):Row[] => Array.isArray(x)?x.filter(isRow):[];
 export function taskCanComplete(state:Row, task:Row):boolean {
  const id=task.id;
  return typeof id==="string"&&id.length>0&&id.length<=200&&typeof task.subjectId==="string"&&task.subjectId.length>0
-   &&rows(state.tasks).filter(t=>t.id===id).length===1
+   &&Array.isArray(state.tasks)&&rows(state.tasks).filter(t=>t.id===id).length===1
    &&["homework","project","other"].includes(String(task.type))
    &&!rows(state.examTasks).some(t=>rows(t.milestones).some(m=>m.taskId===id));
 }
 export function completeTask(state:Row, id:string, subjectId:string):{state:Row;changed:boolean}|null {
- if(!Array.isArray(state.tasks)||!Array.isArray(state.subjects)||!rows(state.subjects).some(s=>s.id===subjectId&&s.active!==false))return null;
+ if(!Array.isArray(state.tasks)||!Array.isArray(state.subjects)||rows(state.subjects).filter(s=>s.id===subjectId).length!==1||!rows(state.subjects).some(s=>s.id===subjectId&&s.active!==false))return null;
  const matches=rows(state.tasks).filter(t=>t.id===id);
  const task=matches.length===1?matches[0]:null;
  if(!task||task.subjectId!==subjectId||!taskCanComplete(state,task))return null;

@@ -113,6 +113,20 @@ class SubjectBrowserView extends WatchUi.View {
             var time = next.get("time") as String;
             if (time.length() > 0) { line(time, false); }
         } else { line("None scheduled", false); }
+        line("Pending task details", true);
+        var tasks = data.get("tasks") as Array;
+        for (var i = 0; i < tasks.size(); i += 1) {
+            var task = tasks[i] as Dictionary;
+            line((task.get("important") == true ? "! " : "") + task.get("type"), true);
+            wrapped(task.get("title") as String);
+            var due = task.get("due") as String;
+            line(due.length() > 0 ? "Due " + due : "No due date", false);
+            if (task.get("minutes") != null) { line(task.get("minutes") + " min", false); }
+            var notes = task.get("notes") as String;
+            if (notes.length() > 0) { wrapped(notes); }
+            if (task.get("canComplete") == true) { _rows.add({"text"=>"Mark done >","heading"=>true,"taskId"=>task.get("id")}); }
+        }
+        if ((data.get("pendingCount") as Number) > tasks.size()) { line("More tasks on website", false); }
         var performance = data.get("performance") as Dictionary?;
         if (performance != null) {
             line("Performance", true);
@@ -130,20 +144,6 @@ class SubjectBrowserView extends WatchUi.View {
                 wrapped(h.get("name") as String);
             }
         }
-        line("Pending task details", true);
-        var tasks = data.get("tasks") as Array;
-        for (var i = 0; i < tasks.size(); i += 1) {
-            var task = tasks[i] as Dictionary;
-            line((task.get("important") == true ? "! " : "") + task.get("type"), true);
-            wrapped(task.get("title") as String);
-            var due = task.get("due") as String;
-            line(due.length() > 0 ? "Due " + due : "No due date", false);
-            if (task.get("minutes") != null) { line(task.get("minutes") + " min", false); }
-            var notes = task.get("notes") as String;
-            if (notes.length() > 0) { wrapped(notes); }
-            if (task.get("canComplete") == true) { _rows.add({"text"=>"Mark done >","heading"=>true,"taskId"=>task.get("id")}); }
-        }
-        if ((data.get("pendingCount") as Number) > tasks.size()) { line("More tasks on website", false); }
         line("Topics to revise: " + data.get("weakCount"), true);
         var weak = data.get("weakTopics") as Array;
         for (var i = 0; i < weak.size(); i += 1) { wrapped(weak[i] as String); }
@@ -159,7 +159,7 @@ class SubjectBrowserView extends WatchUi.View {
         if (_rows.size() == 0) { load(); return; }
         if (_saving || y < 72 || y >= _height - 46) { return; }
         var index = _offset + (y-72)/34;
-        if (index >= _rows.size()) { return; }
+        if (index >= _rows.size() || index < 0) { return; }
         var row = _rows[index] as Dictionary;
         var taskId = row.get("taskId") as String?;
         if (_id != null && taskId != null) {

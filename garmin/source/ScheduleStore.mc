@@ -4,7 +4,6 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 import Toybox.Background;
 import Toybox.Time;
-import Toybox.Attention;
 
 module ScheduleStore {
     var pairingCodeInFlight = null;
@@ -53,6 +52,7 @@ module ScheduleStore {
         pairingCodeInFlight = null;
         if (responseCode == 200 && data != null && data.get("token") instanceof String) {
             Storage.deleteValue("scheduleCache");
+            Storage.deleteValue("watchReminderSeen");
             Storage.deleteValue("scheduleItems");
             Storage.deleteValue("scheduleItemsDate");
             Storage.setValue("watchToken", data.get("token"));
@@ -104,22 +104,6 @@ module ScheduleStore {
             status = "Offline - tap to retry";
         }
         WatchUi.requestUpdate();
-    }
-
-    function maybeVibrate(items as Array) as Void {
-        var now = WatchCache.nowMinutes();
-        for (var i = 0; i < items.size(); i += 1) {
-            var item = items[i] as Dictionary;
-            var start = item.get("start") as Number;
-            if (start >= now && start - now <= 5 && start >= 0) {
-                var key = WatchCache.todayString() + ":" + start;
-                if (!key.equals(Storage.getValue("lastReminder"))) {
-                    Storage.setValue("lastReminder", key);
-                    if (Attention has :vibrate) { Attention.vibrate([new Attention.VibeProfile(50, 500)]); }
-                }
-                return;
-            }
-        }
     }
 
     function cachedItems() as Array? { return WatchCache.cachedItems(); }
