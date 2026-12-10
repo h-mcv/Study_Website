@@ -49,3 +49,30 @@ test('component labels prevent aural or differently numbered sections from being
  assert.deepEqual(schemeCandidates(paper,documents).map(d=>d.id),[rows[2].file]);
  assert.equal(schemeMatches(paper,documents)[0].part,'unnumbered');
 });
+
+test('validated explicit archive links resolve ambiguous same-edition candidates but cannot override conflicting metadata',()=>{
+ const one={...base,label:'Marking Scheme - Higher Level, Paper 1',file:'lc/maths/2025/scheme-one.pdf'};
+ const other={...one,file:'lc/maths/2025/scheme-other.pdf'};
+ const two={...one,label:'Marking Scheme - Higher Level, Paper 2',file:'lc/maths/2025/scheme-two.pdf'};
+ for(const field of [{markingSchemeFile:other.file},{markingSchemeUrl:archiveRoot+other.file}]){
+  const {documents}=readPaperCatalogue([{...base,...field},one,other,two],'lc');
+  const paper=documents.find(d=>d.kind==='paper');
+  assert.equal(paper.schemeFile,other.file);
+  assert.equal(suggestedScheme(paper,documents)?.id,other.file);
+  assert.equal(schemeMatches(paper,documents)[0].explicit,true);
+ }
+ for(const field of [{markingSchemeFile:two.file},{markingSchemeUrl:'https://example.test/'+other.file},{markingSchemeFile:'lc/maths/2025/../scheme-other.pdf'},{markingSchemeFile:'jc/maths/2025/scheme-other.pdf'}]){
+  const {documents}=readPaperCatalogue([{...base,...field},one,other,two],'lc');
+  assert.equal(suggestedScheme(documents.find(d=>d.kind==='paper'),documents),null);
+ }
+ const {documents}=readPaperCatalogue([{...base,markingSchemeFile:other.file},one,{...other,language:'irish-version'}],'lc');
+ assert.equal(suggestedScheme(documents.find(d=>d.kind==='paper'),documents)?.id,one.file);
+});
+test('a shared unnumbered scheme remains a manual choice when several same-edition papers exist',()=>{
+ const other={...base,label:'Higher Level, Paper 2',file:'lc/maths/2025/paper-two.pdf'};
+ const scheme={...base,label:'Marking Scheme - Higher Level',file:'lc/maths/2025/scheme.pdf'};
+ const {documents}=readPaperCatalogue([base,other,scheme],'lc');
+ const paper=documents.find(d=>d.id===base.file);
+ assert.equal(schemeCandidates(paper,documents).length,1);
+ assert.equal(suggestedScheme(paper,documents),null);
+});

@@ -1,7 +1,7 @@
 export const archiveRoot='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
 export const manifestUrl=archiveRoot+'manifest.json';
 export type ExamCycle='lc'|'jc';
-export type PaperDocument={id:string;cycle:ExamCycle;subjectId:string;subjectName:string;year:number;label:string;language:string;kind:'paper'|'scheme';level:'higher'|'ordinary'|'foundation'|'common'|'unknown';bytes:number};
+export type PaperDocument={id:string;cycle:ExamCycle;subjectId:string;subjectName:string;year:number;label:string;language:string;kind:'paper'|'scheme';level:'higher'|'ordinary'|'foundation'|'common'|'unknown';bytes:number;schemeFile?:string};
 const record=(value:unknown):value is Record<string,unknown>=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
 const bounded=(value:unknown,max:number):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 const validPath=(file:string)=>/^(lc|jc)\/[a-z0-9-]+\/\d{4}\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.pdf$/i.test(file)&&file.split('/').every(part=>part!=='.'&&part!=='..');
@@ -23,7 +23,9 @@ export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
   const label=item.label.toLowerCase();
   const level=label.includes('higher level')?'higher':label.includes('ordinary level')?'ordinary':label.includes('foundation level')?'foundation':label.includes('common level')?'common':'unknown';
   const kind=/marking.?scheme/i.test(item.label)||/marking.?scheme/i.test(item.file)?'scheme':'paper';
-  papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:item.label,language:item.language,kind,level,bytes:item.bytes});
+  const explicit=typeof item.markingSchemeFile==='string'?item.markingSchemeFile:typeof item.markingSchemeUrl==='string'&&item.markingSchemeUrl.startsWith(archiveRoot)?item.markingSchemeUrl.slice(archiveRoot.length):null;
+  const schemeFile=kind==='paper'&&explicit&&validPath(explicit)&&explicit.startsWith(cycle+'/'+item.subjectId+'/'+item.year+'/')&&explicit!==item.file?explicit:null;
+  papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:item.label,language:item.language,kind,level,bytes:item.bytes,...(schemeFile?{schemeFile}:{})});
  }
  return {documents:papers.sort((a,b)=>a.subjectName.localeCompare(b.subjectName)||b.year-a.year||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)),skipped};
 }
@@ -37,16 +39,16 @@ function component(label:string):string|null {
  if(part)return 'part-'+part;
  const section=/\bsection\s+([a-c1-3](?:\s*&\s*[a-c])?)(?![a-z0-9])/i.exec(value)?.[1];
  if(section)return 'section-'+section.replaceAll(' ','');
- if(/\baural\s+paper\b/.test(value))return 'aural';
+ if(/\baural\b/.test(value))return 'aural';
  const day=/\bpractical\s+test\s+day\s+([123])\b/.exec(value)?.[1];
  if(day)return 'practical-'+day;
  if(/\bsource\s+paper\b/.test(value))return 'source';
- if(/\bmap\s*\//.test(value))return 'map';
- if(/\bcomposing\s*\//.test(value))return 'composing';
+ if(/\bmap\b/.test(value))return 'map';
+ if(/\bcomposing\b/.test(value))return 'composing';
  if(/\bpicture\/illustration\b/.test(value))return 'illustration';
  return null;
 }
-export type SchemeMatch={document:PaperDocument;part:'same-component'|'unnumbered'|'unconfirmed-component';sameLanguage:boolean;specialCode:boolean};
+export type SchemeMatch={document:PaperDocument;part:'same-component'|'unnumbered'|'unconfirmed-component';sameLanguage:boolean;specialCode:boolean;explicit:boolean};
 export function schemeMatches(document:PaperDocument,catalogue:readonly PaperDocument[]):SchemeMatch[]{
  if(document.kind!=='paper'||document.level==='unknown')return [];
  const part=component(document.label);
@@ -55,23 +57,26 @@ export function schemeMatches(document:PaperDocument,catalogue:readonly PaperDoc
   if(item.kind!=='scheme'||item.cycle!==document.cycle||item.subjectId!==document.subjectId||item.year!==document.year||item.level!==document.level)continue;
   const schemePart=component(item.label);
   if(part&&schemePart&&part!==schemePart)continue;
-  matches.push({document:item,part:schemePart?(part?'same-component':'unconfirmed-component'):'unnumbered',sameLanguage:item.language===document.language,specialCode:/\bsec code\s+(?!000\b)\d+\b/i.test(item.label)});
+  matches.push({document:item,part:schemePart?(part?'same-component':'unconfirmed-component'):'unnumbered',sameLanguage:item.language===document.language,explicit:item.id===document.schemeFile,specialCode:/\bsec code\s+(?!000\b)\d+\b/i.test(item.label)});
  }
  // Preserve the original language preference, but allow another edition
  // when the catalogue has no compatible scheme in the paper's language.
  const preferred=matches.some(m=>m.sameLanguage)?matches.filter(m=>m.sameLanguage):matches;
  const rank=(m:SchemeMatch)=>m.part==='same-component'?0:m.part==='unnumbered'?1:2;
- return preferred.sort((a,b)=>rank(a)-rank(b)||Number(a.specialCode)-Number(b.specialCode)||a.document.label.localeCompare(b.document.label)||a.document.id.localeCompare(b.document.id));
+ return preferred.sort((a,b)=>Number(b.explicit)-Number(a.explicit)||rank(a)-rank(b)||Number(a.specialCode)-Number(b.specialCode)||a.document.label.localeCompare(b.document.label)||a.document.id.localeCompare(b.document.id));
 }
 export function schemeCandidates(document:PaperDocument,catalogue:readonly PaperDocument[]){
  return schemeMatches(document,catalogue).map(match=>match.document);
 }
 export function suggestedScheme(document:PaperDocument,catalogue:readonly PaperDocument[]):PaperDocument|null{
  const matches=schemeMatches(document,catalogue);
+ const exact=matches.find(m=>m.explicit&&m.sameLanguage);
+ if(exact)return exact.document;
  const first=matches[0];
  if(!first||!first.sameLanguage||first.specialCode||first.part==='unconfirmed-component')return null;
  // Only suggest a unique best metadata match; duplicate archives and
  // ambiguous SEC codes must remain an explicit student choice.
  if(matches.filter(m=>m.part===first.part).length!==1)return null;
+ if(first.part==='unnumbered'&&catalogue.filter(item=>item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
  return first.document;
 }
