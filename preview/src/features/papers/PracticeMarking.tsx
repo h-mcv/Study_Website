@@ -10,7 +10,7 @@ export function PracticeMarking({request,onPendingChange}:{request?:ReturnType<t
  const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[message,setMessage]=useState('');
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
  useEffect(()=>()=>{pending.current?.abort();generation.current++;},[]);
- const dirty=!!(question||scheme||answer||image||feedback||busy||preparing);
+ const dirty=!!(question||scheme||answer||maximum!=='20'||image||feedback||busy||preparing);
  useEffect(()=>{onPendingChange?.(dirty);return()=>onPendingChange?.(false);},[dirty,onPendingChange]);
  const locked=busy||preparing||feedback!==null;
  const input={question,scheme,answer,max:Number(maximum),...(image?{image}:{})};

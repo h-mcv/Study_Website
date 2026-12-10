@@ -36,7 +36,7 @@ try{
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
   const context=await browser.newContext({serviceWorkers:'block'});
-  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[];
+  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[];
   let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
@@ -46,6 +46,7 @@ try{
     const headers=Object.fromEntries(response.headers);delete headers['content-encoding'];delete headers['content-length'];
     return route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
    }
+   if(url.href==='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json')return route.fulfill({headers:{'access-control-allow-origin':canonical},json:[]});
    if(url.origin===project){
     const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,OPTIONS','content-type':'application/json'};
     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
@@ -80,7 +81,15 @@ try{
      return route.fulfill({headers,json:remoteRevision});
     }
     if(url.pathname==='/functions/v1/ai-chat'&&request.method()==='POST'){
-     assert.equal(variant,'lc');const body=request.postDataJSON();const input=JSON.parse(body.contents[0].parts[0].text);
+     const body=request.postDataJSON();const input=JSON.parse(body.contents[0].parts[0].text);
+     if(input.question==='Explain the fixture concept'){
+      assert.deepEqual(input,{question:'Explain the fixture concept',scheme:'Award two marks for the definition',answer:'A partial definition',max:2});
+      assert.match(body.systemInstruction.parts[0].text,/untrusted/);
+      markingRequests.push(input);
+      const points=[{criterion:'Definition',awarded:1,available:markingRequests.length===1?3:2,feedback:'Add the missing detail.'}];
+      return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({points,workedAnswer:'Complete definition',next:'Revise the definition',mistakeType:'recall'})}]}}]}});
+     }
+     assert.equal(variant,'lc');
      assert.equal(input.query,'zzxyuniqueconcept');assert.ok(input.catalogue.some(entry=>entry.id==='circle-disc'));formulaRequests.push(input.query);
      return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({id:'circle-disc'})}]}}]}});
     }
@@ -202,6 +211,27 @@ try{
    await classes.getByRole('tab',{name:'Topics',exact:true}).click();
    await classes.getByRole('tab',{name:'Past papers',exact:true}).click();
    await paperResults.getByText('Fixture manual result',{exact:true}).waitFor();
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
+   // Real React marking form; all AI requests are intercepted and no grade is saved.
+   await nav.getByRole('link',{name:'Past papers',exact:true}).click();
+   await account.getByRole('button',{name:'AI answer correction',exact:true}).click();
+   const marking=account.getByRole('region',{name:'AI practice marking'});
+   await marking.getByLabel('Question including number').fill('Explain the fixture concept');
+   await marking.getByLabel('Relevant marking scheme excerpt').fill('Award two marks for the definition');
+   await marking.getByLabel('Available marks').fill('2');
+   await marking.getByLabel('Your typed answer').fill('A partial definition');
+   await marking.getByRole('button',{name:'Get estimated feedback'}).click();
+   await marking.getByText('The AI returned an inconsistent mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
+   assert.equal(await marking.getByRole('region',{name:'Estimated marking feedback'}).count(),0);
+   await marking.getByRole('button',{name:'Get estimated feedback'}).click();
+   await marking.getByText('Estimated mark: 1 / 2 (50%)',{exact:true}).waitFor();
+   assert.equal(markingRequests.length,2);assert.equal(writes.length,2);
+   await account.getByRole('button',{name:'Sign out',exact:true}).click();
+   await account.getByText('Clear the open AI marking form before continuing.',{exact:true}).waitFor();
+   page.once('dialog',dialog=>dialog.accept());
+   await marking.getByRole('button',{name:'Clear marking form'}).click();
+   await marking.getByRole('region',{name:'Estimated marking feedback'}).waitFor({state:'detached'});
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    // A real fragment-shaped synthetic legacy callback, with all backend requests
