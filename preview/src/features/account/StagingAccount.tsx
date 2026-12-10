@@ -69,6 +69,7 @@ import { createFeatureRequests, type FeatureRequestClient } from '../../data/fea
 import { Community, CommunityGuest } from '../flashcards/Community';
 import {applyPaperResult} from '../papers/paper-results.ts';
 import {applyExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
+import {applyMockCommand} from '../papers/mock-commands.ts';
 import { PastPapers } from '../papers/PastPapers';
 import { createPaperAnswerService, type PaperAnswerClient } from '../../data/paper-answer-service';
 import { createStudyCommunity, type CommunityClient } from '../../data/study-community';
@@ -107,7 +108,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
-  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false);
+  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -142,10 +143,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending;
+  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(mockPending){setMessage('Wait for the current mock save to finish.');return false;}
     if(markingPending){setMessage('Clear the open AI marking form before continuing.');return false;}
     if(gradePending){setMessage('Save or cancel the open grade result before continuing.');return false;}
     if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
@@ -400,7 +402,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
-      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} markingRequest={mathsRequest} onMarkingPendingChange={setMarkingPending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command)),savePracticeResult:command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command))}:{})}/>}
+      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} markingRequest={mathsRequest} onMarkingPendingChange={setMarkingPending} onMockPendingChange={setMockPending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command)),savePracticeResult:command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command)),saveMock:(command,documents)=>saveStudy(cloud.revision,current=>applyMockCommand(current,command,documents))}:{})}/>}
       {activeOwner && !busy && view!=='papers' && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}

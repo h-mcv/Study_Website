@@ -9,6 +9,7 @@ import {PaperResults} from './PaperResults';
 import {PracticeMarking} from './PracticeMarking';
 import {buildMarkingSource,type MarkingSource} from './marking-source.ts';
 import type {ExamPrepSave} from '../exam-prep/exam-prep-history.ts';
+import type {MockSave,MockCommand} from './mock-commands.ts';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 import type {PaperResultSave} from './paper-results.ts';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
@@ -25,7 +26,7 @@ function PdfPanel({document,title,page}:{document:PaperDocument;title:string;pag
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange,savePracticeResult}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined;savePracticeResult?:ExamPrepSave}={}){
+export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange,savePracticeResult,saveMock,onMockPendingChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined;savePracticeResult?:ExamPrepSave;saveMock?:(command:MockCommand,documents:readonly PaperDocument[])=>Promise<boolean>;onMockPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -91,7 +92,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
    {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
    {workspace==='ai-marking'&&<PracticeMarking key={markingSource?.paper.id+':'+markingSource?.page+':'+markingSource?.preferred} onPendingChange={reportMarking} {...(markingSource?{source:markingSource}:{})} {...(markingRequest?{request:markingRequest}:{})} {...(snapshot?{snapshot}:{})} {...(savePracticeResult?{save:savePracticeResult}:{})}/>}
   {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
-   <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open} onMark={(doc,pageNumber)=>markFrom(doc,pageNumber)} markingDisabled={gradePending||markingPending}/></div>
+   <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open} onMark={(doc,pageNumber)=>markFrom(doc,pageNumber)} markingDisabled={gradePending||markingPending} onMockPendingChange={onMockPendingChange} {...(snapshot?{snapshot}:{})} {...(saveMock?{saveMock:(command:Parameters<MockSave>[0])=>saveMock(command,docs)}:{})}/></div>
    <div hidden={workspace!=='papers'} className="sl-stack">
    {visibleRecents.length>0&&<section className="sl-card sl-stack" aria-label="Recently opened documents"><h2>Continue where you left off</h2>{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <Button key={doc.id} variant="outline" onClick={()=>open(doc)}>{doc.subjectName} · {doc.year} · {doc.label}</Button>;})}<p className="sl-help">Recent documents are stored separately for this preview and cycle.</p></section>}
    <div className="planner-fields">
