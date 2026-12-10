@@ -11,9 +11,9 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
    <div className="app-nav-group">
     <span className="app-nav-caption">Workspace</span>
     <a href="/" onClick={onNavigate} aria-current={!mobile&&!tool&&!workspace?'page':undefined}>Web</a>
-    <a href="/mobile/" aria-current={mobile?'page':undefined}>Mobile</a>
+    <a href="/mobile/" onClick={onNavigate} aria-current={mobile?'page':undefined}>Mobile</a>
     {Object.entries(workspaceRoutes).filter(([,item])=>!('lcOnly' in item)||variant==='lc').map(([id,item])=><a key={id} href={'/'+id} onClick={onNavigate} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
-    {designPreview&&<a href="/design-system/">Design system</a>}
+    {designPreview&&<a href="/design-system/" onClick={onNavigate}>Design system</a>}
    </div>
    <div className="app-nav-group">
     <TextInput label="Find a study tool" type="search" value={query} onChange={event=>setQuery(event.target.value)} onClear={()=>setQuery('')}/>
@@ -21,7 +21,7 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
       const slugs=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLocaleLowerCase().includes(search));
       return slugs.length>0?<div key={group.label} className="app-nav-group">
        <span className="app-nav-caption">{group.label}</span>
-       {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
+       {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} onClick={onNavigate} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
     {search&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}

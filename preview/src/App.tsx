@@ -118,6 +118,7 @@ function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
  if(route?.kind==='backup'||route?.kind==='assistant')return route.view;
  if(route?.kind==='account')return route.view??'recovery';
  if(route?.kind==='papers')return 'papers';
+ if(route?.kind==='games')return 'games';
  return 'planner';
 }
 function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
@@ -148,11 +149,14 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
   const route=workspace?workspaceRoutes[workspace]:null;
   const [showPlanner, setShowPlanner] = useState(false);
   const [plannerVersion, setPlannerVersion] = useState(0);
+  const [accountPending,setAccountPending]=useState(false),[navigationMessage,setNavigationMessage]=useState('');
+  const reportAccountPending=useCallback((pending:boolean)=>{setAccountPending(pending);if(!pending)setNavigationMessage('');},[]);
   const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
   const Calculator = tool ? calculators[tool] : null;
   const applyLocation=useCallback((target:WorkspaceRoute|null)=>{
     // Never leave media playing in a view that is about to be hidden.
     document.querySelectorAll<HTMLMediaElement>('#content audio, #content video').forEach(element=>element.pause());
+    setNavigationMessage('');
     setNavigation(previous=>nextNavigation(previous,target));
     document.title=coreTitle(target,site.brand);
     window.scrollTo(0,0);
@@ -160,14 +164,25 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
   },[]);
   useEffect(()=>{
     if(!clientNavigation)return;
-    const pop=()=>{const location=resolveCoreLocation(window.location.pathname,variant);if(location)applyLocation(location.workspace);};
+    const pop=()=>{
+      const location=resolveCoreLocation(window.location.pathname,variant);
+      if(!location)return;
+      if(accountPending){
+        const current=workspace?'/'+workspace:'/';
+        if(window.location.pathname!==current)window.history.pushState(null,'',current);
+        setNavigationMessage('Save or cancel the open account work before leaving this page.');
+        return;
+      }
+      applyLocation(location.workspace);
+    };
     window.addEventListener('popstate',pop);
     return()=>window.removeEventListener('popstate',pop);
-  },[applyLocation,clientNavigation]);
+  },[applyLocation,clientNavigation,accountPending,workspace]);
   function navigate(event:MouseEvent<HTMLAnchorElement>){
     if(!clientNavigation||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;
     const url=new URL(event.currentTarget.href,window.location.href);
     if(url.origin!==window.location.origin||url.search||url.hash)return;
+    if(accountPending){event.preventDefault();setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
     const target=resolveCoreLocation(url.pathname,variant);
     if(!target)return;
     event.preventDefault();
@@ -178,7 +193,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
@@ -197,11 +212,12 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     <div className={hub?'app-body app-hub':'app-body'}>
       {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
+       {navigationMessage&&<p role="status">{navigationMessage}</p>}
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<ExamPrep/>}
         {route.kind==='papers'&&(staging??<PastPapers/>)}
-        {route.kind==='games'&&<Games/>}
+        {route.kind==='games'&&!staging&&<Games/>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
         {route.kind==='formula'&&FormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
