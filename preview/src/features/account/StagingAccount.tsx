@@ -1,5 +1,5 @@
 import { NativeButton } from '../../ui/native-controls';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
 import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner, runExclusiveRecovery } from './auth-lifecycle';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -76,12 +76,13 @@ import { LocalCopyReviewPanel } from './LocalCopyReviewPanel';
 import { ForeignCachePanel } from './ForeignCachePanel';
 import { FileBackupPanel } from './FileBackupPanel';
 
+const AccountFormulaBook=variant==='lc'?lazy(()=>import('../formula/FormulaBook')):null;
 const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
 type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
-export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games';
+export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula';
 function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
@@ -378,6 +379,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
         ? (production?'This account has no saved study data.':'This staging account has no saved study data.') : 'Saved account data is unavailable.'}</p>}
       {account&&!busy&&!mobile&&(account.cloud.status==='absent'||view==='settings'||view==='recovery')&&<FileBackupPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
+      {view==='formula'&&!busy&&AccountFormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><AccountFormulaBook key={account?.accountId??'guest'} {...(account?{request:mathsRequest}:{})}/></Suspense>}
       {view==='games'&&!busy&&!cloud&&(snapshot.status==='guest'||!!account)&&<Games key={account?.accountId??'guest'}/>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
@@ -646,6 +648,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
         )}
       {!client&&initialView==='papers'&&!opening&&<PastPapers onDirtyChange={setGuestPaperDirty}/>}
       {!client&&initialView==='games'&&<Games/>}
+      {!client&&initialView==='formula'&&AccountFormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><AccountFormulaBook/></Suspense>}
       {!client&&initialView==='closet'&&<ClosetGuest originalUrl={site.origin}/>}
       {!client&&initialView==='requests'&&<FeatureRequestsGuest originalUrl={site.origin}/>}
       {!client&&initialView==='community'&&<CommunityGuest originalUrl={site.origin}/>}

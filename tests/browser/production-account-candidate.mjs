@@ -36,7 +36,7 @@ try{
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
   const context=await browser.newContext({serviceWorkers:'block'});
-  const reads=[],unexpected=[],passwordUpdates=[],writes=[];
+  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[];
   let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
@@ -65,6 +65,11 @@ try{
      assert.equal(writes.length,0);
      remoteSnapshot=structuredClone(body.p_state);remoteRevision='2026-01-01T10:00:01.123456+00:00';writes.push(body);
      return route.fulfill({headers,json:remoteRevision});
+    }
+    if(url.pathname==='/functions/v1/ai-chat'&&request.method()==='POST'){
+     assert.equal(variant,'lc');const body=request.postDataJSON();const input=JSON.parse(body.contents[0].parts[0].text);
+     assert.equal(input.query,'zzxyuniqueconcept');assert.ok(input.catalogue.some(entry=>entry.id==='circle-disc'));formulaRequests.push(input.query);
+     return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({id:'circle-disc'})}]}}]}});
     }
     assert.equal(request.method(),'GET');
     if(url.pathname==='/auth/v1/user'){reads.push('user');return route.fulfill({headers,json:user});}
@@ -145,6 +150,16 @@ try{
    assert.equal(await maths.getByRole('button',{name:'Send question'}).isEnabled(),true);
    assert.deepEqual(unexpected,[]);
    assert.equal(writes.length,1);
+   if(variant==='lc'){
+    await nav.getByRole('link',{name:'Formula book',exact:true}).click();
+    const formula=account.getByRole('region',{name:'Formula book'});
+    await formula.getByLabel('Search formula or table').fill('zzxyuniqueconcept');
+    await formula.getByRole('button',{name:'Search',exact:true}).click();
+    await formula.getByText('No local match.',{exact:true}).waitFor();assert.equal(formulaRequests.length,0);
+    await formula.getByRole('button',{name:'Search with AI',exact:true}).click();
+    await formula.getByText('AI suggested Circle / Disc · page 9. Check the original booklet page.',{exact:true}).waitFor();
+    assert.deepEqual(formulaRequests,['zzxyuniqueconcept']);assert.equal(writes.length,1);
+   }else assert.equal(await nav.getByRole('link',{name:'Formula book',exact:true}).count(),0);
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    await nav.getByRole('link',{name:'Maths Helper',exact:true}).click();

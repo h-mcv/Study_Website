@@ -12,6 +12,9 @@ test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/games','lc'),{workspace:'games'});
  assert.deepEqual(resolveCoreLocation('/games','jc'),{workspace:'games'});
  assert.equal(resolveCoreLocation('/games','hub'),null);
+ assert.deepEqual(resolveCoreLocation('/formula-book','lc'),{workspace:'formula-book'});
+ assert.equal(resolveCoreLocation('/formula-book','jc'),null);
+ assert.equal(resolveCoreLocation('/formula-book','hub'),null);
  assert.deepEqual(resolveCoreLocation('/maths-helper','lc'),{workspace:'maths-helper'});
  assert.deepEqual(resolveCoreLocation('/maths-helper','jc'),{workspace:'maths-helper'});
  assert.equal(resolveCoreLocation('/maths-helper','hub'),null);

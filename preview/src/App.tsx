@@ -119,6 +119,7 @@ function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
  if(route?.kind==='account')return route.view??'recovery';
  if(route?.kind==='papers')return 'papers';
  if(route?.kind==='games')return 'games';
+ if(route?.kind==='formula')return 'formula';
  return 'planner';
 }
 function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
@@ -225,7 +226,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
         {route.kind==='games'&&!staging&&<Games/>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
-        {route.kind==='formula'&&FormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
+        {route.kind==='formula'&&FormulaBook&&!staging&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
         {route.kind==='account'&&route.view==='community'&&!staging&&<CommunityGuest originalUrl={site.origin}/>}
         {route.kind==='account'&&route.view==='closet'&&!staging&&<Suspense fallback={<p role="status">Loading closet…</p>}><ClosetGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view==='requests'&&!staging&&<FeatureRequestsGuest originalUrl={site.origin}/>}
