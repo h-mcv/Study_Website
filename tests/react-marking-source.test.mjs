@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildMarkingSource,readSchemePage} from '../preview/src/features/papers/marking-source.ts';
+const base={cycle:'lc',subjectId:'maths',subjectName:'Maths',year:2025,level:'higher',language:'english',bytes:100};
+const paper={...base,id:'lc/maths/2025/paper.pdf',kind:'paper',label:'Higher Level Paper 1'};
+const scheme={...base,id:'lc/maths/2025/marking-scheme.pdf',kind:'scheme',label:'Higher Level Paper 1 Marking Scheme'};
+const wrong={...scheme,id:'lc/maths/2025/other.pdf',label:'Higher Level Paper 2 Marking Scheme'};
+test('only catalogue-compatible schemes can be selected',()=>{const result=buildMarkingSource(paper,[paper,scheme,wrong],wrong.id,4);assert.deepEqual(result.schemes,[scheme]);assert.equal(result.preferred,undefined);assert.equal(result.page,4);assert.equal(buildMarkingSource(paper,[scheme],scheme.id),null);assert.equal(buildMarkingSource(paper,[paper,scheme],scheme.id).preferred,scheme.id);});
+test('read exact scheme page and clean resources; disclose truncation',async()=>{let destroyed=0,cleaned=0;const open=async()=>({numPages:3,getPage:async n=>({getTextContent:async()=>({items:[{str:'Page '+n},{str:'x'.repeat(3600)}]}),cleanup(){cleaned++;}}),destroy:async()=>{destroyed++;}});const result=await readSchemePage(scheme,2,new AbortController().signal,open);assert.ok(result.text.startsWith('Page 2'));assert.equal(result.text.length,3500);assert.equal(result.truncated,true);assert.equal(cleaned,1);assert.equal(destroyed,1);await assert.rejects(readSchemePage(scheme,4,new AbortController().signal,open));assert.equal(destroyed,2);await assert.rejects(readSchemePage(paper,1,new AbortController().signal,open));});
+test('textless pages and cancelled reads refuse to manufacture an excerpt',async()=>{const open=async()=>({numPages:1,getPage:async()=>({getTextContent:async()=>({items:[]}),cleanup(){}}),destroy:async()=>{}});await assert.rejects(readSchemePage(scheme,1,new AbortController().signal,open),/no readable text/);const abort=new AbortController();abort.abort();await assert.rejects(readSchemePage(scheme,1,abort.signal,open));});

@@ -5,8 +5,8 @@ import { addPracticePage,batchForPage,practiceList,questionKey,searchTerms,type 
 import { scanQuestions,type SearchSummary } from './pdf-question-search';
 import { printPracticeSet } from './practice-print';
 
-type Props={documents:readonly PaperDocument[];initialSection:string;onOpen:(doc:PaperDocument,page?:number)=>void};
-export function QuestionFinder({documents,initialSection,onOpen}:Props){
+type Props={documents:readonly PaperDocument[];initialSection:string;onOpen:(doc:PaperDocument,page?:number)=>void;onMark?:(doc:PaperDocument,page:number)=>void;markingDisabled?:boolean};
+export function QuestionFinder({documents,initialSection,onOpen,onMark,markingDisabled}:Props){
  const params=new URLSearchParams(location.search);
  const subjects=useMemo(()=>[...new Map(documents.filter(doc=>doc.kind==='paper').map(doc=>[doc.subjectId,doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1])),[documents]);
  const [subject,setSubject]=useState(params.get('subject')??''),[query,setQuery]=useState(params.get('topic')??'');
@@ -75,7 +75,7 @@ export function QuestionFinder({documents,initialSection,onOpen}:Props){
    {summary&&<section className="sl-stack" aria-label="Question search results"><h3>{summary.hits.length} matching pages</h3>
     <p>{summary.scanned} fully searched · {summary.partial} partial · {summary.failed} unavailable · {summary.emptyPages} pages without readable text{summary.cancelled?' · Search cancelled':''}.</p>
     {!summary.hits.length&&<p>No keyword matches in the text that was searched. Try another wording or other papers.</p>}
-    {summary.hits.map(hit=>{const doc=documents.find(paper=>paper.id===hit.file);if(!doc)return null;return <article key={questionKey(hit)} className="sl-card sl-stack"><strong>{doc.subjectName} · {doc.year} · {doc.label} · Page {hit.page}</strong><p>{hit.snippet}</p>{hit.difficulty&&<p className="sl-help">Estimated length: {hit.difficulty}</p>}<div className="sl-row"><Button variant="outline" onClick={()=>onOpen(doc,hit.page)}>Open matching page</Button><Button variant="outline" disabled={practice.length>=40||practice.some(row=>questionKey(row)===questionKey(hit))} onClick={()=>add(hit)}>Add to practice set</Button></div></article>;})}
+    {summary.hits.map(hit=>{const doc=documents.find(paper=>paper.id===hit.file);if(!doc)return null;return <article key={questionKey(hit)} className="sl-card sl-stack"><strong>{doc.subjectName} · {doc.year} · {doc.label} · Page {hit.page}</strong><p>{hit.snippet}</p>{hit.difficulty&&<p className="sl-help">Estimated length: {hit.difficulty}</p>}<div className="sl-row"><Button variant="outline" onClick={()=>onOpen(doc,hit.page)}>Open matching page</Button>{onMark&&<Button variant="outline" disabled={markingDisabled} onClick={()=>onMark(doc,hit.page)}>Mark an answer from this page</Button>}<Button variant="outline" disabled={practice.length>=40||practice.some(row=>questionKey(row)===questionKey(hit))} onClick={()=>add(hit)}>Add to practice set</Button></div></article>;})}
    </section>}
   </>:<>
    <p>Assemble up to 40 pages from official papers into a practice list. This does not create a new SEC paper or infer the marks for a question.</p>
