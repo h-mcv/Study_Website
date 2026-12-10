@@ -155,10 +155,8 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   if (backup.status === 'invalid') return <p role="status">This backup has an unreadable flashcard library.</p>;
   if (backup.status !== 'ready') return <p>This backup has no flashcard library.</p>;
 
-  const query = search.trim().toLowerCase();
-  const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
-  const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
-  const desktopLibrary=mobileDeckLibrary(snapshot,matching,{subjectId:'',search:''});
+  const knownDue=dueOnly&&summary.status==='ready'?new Set(summary.decks.filter(d=>d.due>0).map(d=>d.deckId)):undefined;
+  const desktopLibrary=mobileDeckLibrary(snapshot,backup.decks,{subjectId:librarySubject,search,...(knownDue?{dueIds:knownDue}:{})});
   const selected = backup.decks.find(deck => deck.id === selectedId);
   const subjects=new Map<string,string>();
   for(const deck of backup.decks)if(deck.subjectId&&deck.subject)subjects.set(deck.subjectId,deck.subject);
@@ -198,11 +196,14 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
       </section>}
       {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
-      {mobile?<MobileDeckLibrary snapshot={snapshot} decks={backup.decks} search={search} onSearch={setSearch} subjectId={librarySubject} onSubjectChange={setLibrarySubject} onOpen={setSelectedId} dueOnly={dueOnly} summary={summary}/>:<>
-      {backup.decks.length > 0 && <label>Search decks
-        <NativeInput type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} />
-      </label>}
-      {matching.length ? (<>
+      {mobile?<MobileDeckLibrary snapshot={snapshot} decks={backup.decks} search={search} onSearch={setSearch} subjectId={librarySubject} onSubjectChange={setLibrarySubject} onOpen={setSelectedId} dueOnly={dueOnly} summary={summary}/>:<section className="sl-stack" aria-label="Desktop flashcard decks">
+      {backup.decks.length > 0 && <><label>Search decks
+        <NativeInput type="search" autoComplete="off" placeholder="Search decks and cards…" value={search} onChange={event => setSearch(event.currentTarget.value)} />
+      </label>{desktopLibrary.subjects.length>0&&<div className="study-actions" role="group" aria-label="Filter decks by subject">
+        <NativeButton type="button" aria-pressed={!desktopLibrary.subjectId} onClick={()=>{setLibrarySubject('');setMixedSubject('');}}>All subjects</NativeButton>
+        {desktopLibrary.subjects.map(subject=><NativeButton type="button" key={subject.id} aria-pressed={desktopLibrary.subjectId===subject.id} onClick={()=>{setLibrarySubject(subject.id);setMixedSubject(subject.id);}}>{subject.name}</NativeButton>)}
+      </div>}</>}
+      {desktopLibrary.count ? (<>
         {desktopLibrary.folders.filter(folder=>folder.decks.length>0).map(folder=><section className="sl-card sl-stack" key={folder.id} aria-label={'Folder: '+folder.name}><h4>{folder.name}</h4><ul className="flashcard-decks">{folder.decks.map(deck=><li key={deck.id}><NativeButton type="button" onClick={()=>setSelectedId(deck.id)}>{deck.topic}{deck.subject&&' · '+deck.subject}</NativeButton><span>{deck.cards.length} {deck.cards.length===1?'card':'cards'}</span></li>)}</ul></section>)}
         <ul className="flashcard-decks">{desktopLibrary.ungrouped.map(deck => (
           <li key={deck.id}>
@@ -211,7 +212,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
           </li>
         ))}</ul></>
       ) : <p>{backup.decks.length ? 'No matching decks.' : 'This backup has no decks available to study.'}</p>}
-      </>}
+      </section>}
     </>
   );
 }

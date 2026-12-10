@@ -76,6 +76,15 @@ export async function checkFoundationComponents(){
   await quizlet.getByRole('button',{name:'Save selected imported pairs'}).click();
   await quizlet.getByText('Save not confirmed. Your reviewed pairs are retained.',{exact:true}).waitFor();
   assert.deepEqual(JSON.parse(await quizlet.getByTestId('quizlet-save').textContent()),{cards:[{front:'B',back:'edited'}],destination:{subjectId:'bio',topic:'Cells'}});
+  const library=page.getByRole('region',{name:'Desktop library fixture'});
+  await library.getByLabel('Search decks',{exact:true}).fill('activation energy');
+  await library.getByRole('button',{name:'Rates · Chemistry',exact:true}).waitFor();
+  assert.equal(await library.getByRole('button',{name:'Cells · Biology',exact:true}).count(),0);
+  await library.getByRole('group',{name:'Filter decks by subject'}).getByRole('button',{name:'Biology',exact:true}).click();
+  await library.getByText('No matching decks.',{exact:true}).waitFor();
+  await library.getByLabel('Search decks',{exact:true}).fill('nucleus');
+  await library.getByRole('button',{name:'Cells · Biology',exact:true}).waitFor();
+  assert.equal(await library.getByLabel('Practice scope').inputValue(),'bio');
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}
