@@ -64,6 +64,26 @@ try{
  assert.equal(await page.getByText(/^Original decks:/).innerText(),original);
  assert.equal(await page.getByRole('region',{name:'Folder: Exam revision'}).count(),0);
  await page.getByRole('button',{name:'Algebra · Mathematics'}).waitFor();
+ // Generate, edit, exclude and explicitly save a new deck; rejection retains the draft.
+ await page.getByText('AI flashcards from notes, photos or PDF',{exact:true}).click();
+ await page.getByLabel('AI card subject').selectOption('m');
+ await page.getByLabel('New AI deck topic').fill('Generated algebra');
+ await page.getByLabel('Source notes').fill('Variables and expansion.');
+ await page.getByRole('button',{name:'Generate flashcards',exact:true}).click();
+ const generated=page.getByRole('region',{name:'Review generated flashcards'});
+ await generated.getByLabel('Prompt 1',{exact:true}).fill('Reviewed prompt');
+ await generated.getByLabel('Answer 1',{exact:true}).fill('Reviewed answer');
+ await generated.getByRole('checkbox',{name:'Include card 2'}).uncheck();
+ await generated.getByRole('button',{name:'Save selected generated cards'}).click();
+ await page.getByText('Save not confirmed. Retain the reviewed cards and check account status.',{exact:true}).waitFor();
+ assert.equal(await generated.getByLabel('Answer 1',{exact:true}).inputValue(),'Reviewed answer');
+ assert.equal(await page.getByRole('button',{name:'Generated algebra · Mathematics'}).count(),0);
+ await generated.getByRole('button',{name:'Save selected generated cards'}).click();
+ await page.getByText('Selected cards saved. Open your flashcard library to study them.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Generated algebra · Mathematics'}).click();
+ await page.getByText('Reviewed prompt',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Show answer',exact:true}).click();
+ await page.getByText('Reviewed answer',{exact:true}).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Floating assistant preserves owner-scoped conversation, confirms valid study sessions and refuses clashes; folders preserve the underlying decks.');
 }finally{await browser.close();}

@@ -344,7 +344,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               if(!canLeaveAccountWork())return 'Save or discard the open flashcard work first.';
               const batch=await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch.status==='error')return batch.message;
-              if(session.getSnapshot()!==account||!canLeaveMobileEditor())return 'The account or editor state changed. No questions were saved.';
+              if(session.getSnapshot()!==account||!canLeaveAccountWork())return 'The account or editor state changed. No questions were saved.';
               let added=0;
               const saved=await saveStudy(cloud.revision,current=>{
                 if(signal.aborted)return {error:'Generation cancelled.'};
@@ -359,7 +359,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               const existing=bankSelection(cloud.snapshot,{deckIds,mode},Date.now()).length>0;
               const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch?.status==='error')return batch.message;
-              if(signal.aborted||session.getSnapshot()!==account||!canLeaveMobileEditor())return 'The account or editor state changed or generation was cancelled.';
+              if(signal.aborted||session.getSnapshot()!==account||!canLeaveAccountWork())return 'The account or editor state changed or generation was cancelled.';
               const sessionId=crypto.randomUUID();
               const saved=await saveStudy(cloud.revision,current=>{
                 if(signal.aborted)return {error:'Generation cancelled.'};
