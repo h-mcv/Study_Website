@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {ReviewSummary} from '../flashcards/review-summary';
 import {studyActivityCandidates,chooseStudyActivity,type StudyActivity} from '../learning/study-activities';
 import {StudyMaterialsEditor} from '../learning/StudyMaterialsEditor';
@@ -16,7 +17,7 @@ import './study-mode.css';
 const suggestions=['Stand up and stretch or get fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 type Rating='good'|'ok'|'bad'|'';
-export function StudyMode({data,review,visible,save,open}:{data:PlannerData;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
+export function StudyMode({data,review,visible,save,open,request}:{data:PlannerData;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<{title:string;outcome:'finished'|'skipped'}[]>([]);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
@@ -96,7 +97,7 @@ export function StudyMode({data,review,visible,save,open}:{data:PlannerData;revi
  return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
  <h3>Study Mode</h3>
  {!session?<><p>Let the learning engine choose homework, flashcard reviews, new deck creation and practice from material you have covered. Existing custom and manual study plans remain available.</p>
- {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks and saved practice in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/><ClassCoverageEditor data={data} review={review} save={save}/><StudyMaterialsEditor data={data} save={save}/></>}
+ {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks and saved practice in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/><ClassCoverageEditor data={data} review={review} save={save}/><StudyMaterialsEditor data={data} save={save} request={request}/></>}
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
