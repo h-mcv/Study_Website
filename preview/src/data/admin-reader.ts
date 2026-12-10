@@ -36,7 +36,9 @@ export function adminMutationBody(command:AdminMutation,owner?:string,returnOrig
   case 'create-announcement':{
    if(command.kind!=='banner'&&command.kind!=='popup'&&command.kind!=='action'||typeof command.message!=='string'||!command.message.trim()||command.message.length>2000||!Array.isArray(command.targetEmails)||command.targetEmails.length>100)return null;
    if(command.targetEmails.some(email=>typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())))return null;
-   return {action:command.action,kind:command.kind,message:command.message.trim(),targetEmails:[...new Set(command.targetEmails.map(email=>email.trim().toLowerCase()))]};
+   const payload=command.kind==='action'?decodeActionPayload(command.payload):null;
+   if(command.kind==='action'&&!payload)return null;
+   return {action:command.action,kind:command.kind,message:command.message.trim(),targetEmails:[...new Set(command.targetEmails.map(email=>email.trim().toLowerCase()))],...(payload?{payload}:{})};
   }
   case 'set-announcement-active':return numericId(command.id)&&typeof command.active==='boolean'?{action:command.action,id:command.id,active:command.active}:null;
   case 'delete-announcement':return numericId(command.id)?{action:command.action,id:command.id}:null;
