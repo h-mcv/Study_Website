@@ -47,11 +47,12 @@ export function createSpotifyPlaybackApi(connection:Pick<SpotifyConnection,'acce
    const access=await connection.access();
    if(!current())return {status:'superseded'};
    if(access.status!=='ready')return {status:access.status};
+   const accessToken=access.accessToken;
    async function request(path:string,init:RequestInit={}){
     if(!current()||!path.startsWith('/v1/')||path.startsWith('//'))throw Error('Request unavailable.');
     const url=new URL(path,'https://api.spotify.com');
     if(url.origin!=='https://api.spotify.com')throw Error('Request unavailable.');
-    const response=await transport(url,{...init,headers:{authorization:'Bearer '+access.accessToken,...(init.body?{'content-type':'application/json'}:{})},credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+    const response=await transport(url,{...init,headers:{authorization:'Bearer '+accessToken,...(init.body?{'content-type':'application/json'}:{})},credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
     if(!current())throw Error('Account changed.');
     if(response.status===401)throw new Error('reauthorize');
     if(response.status===403||response.status===404)throw new Error('forbidden');
