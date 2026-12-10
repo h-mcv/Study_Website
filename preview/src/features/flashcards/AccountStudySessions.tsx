@@ -146,9 +146,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   );
 }
 
-export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader }: {
+export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader, embedded=false }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;embedded?:boolean;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -168,6 +168,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
       })} close={() => select(null)} />
   );
 
+  if(embedded)return <p role="status">This review is completed or unavailable. Your saved answers remain in your account.</p>;
   return (
     <section>
       {selected && completed.some(row => isRecord(row) && row.id === selected) && <p role="status">Saved test complete.</p>}
