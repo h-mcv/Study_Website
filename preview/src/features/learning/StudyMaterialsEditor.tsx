@@ -3,6 +3,8 @@ import type {createStudyAiJson} from '../../data/study-ai-json';
 import {ArchiveMaterialImport} from './ArchiveMaterialImport';
 import type {ArchiveSelection} from './exam-evidence';
 import {MaterialBatchImport} from './MaterialBatchImport';
+import {QuestionScopeAssistant} from './QuestionScopeAssistant';
+import {scopeOptions} from './material-classification';
 import {MarkLossAssistant} from './MarkLossAssistant';
 import {MaterialImport} from './MaterialImport';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
@@ -73,6 +75,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
      <TextArea label="Original question wording" rows={5} value={prompt} maxLength={6000} required onChange={e=>{setPrompt(e.target.value);setReviewed(false);}}/>
      <TextArea label="Reviewed solution or marking guidance (optional)" rows={4} value={solution} maxLength={6000} onChange={e=>{setSolution(e.target.value);setReviewed(false);}}/>
      <p>Required sections — select every section the question depends on.</p>
+     {request&&scope.length>0&&<QuestionScopeAssistant key={JSON.stringify([material.id,prompt,reference,max,scope.map(c=>[c.id,c.sections.map(s=>[s.id,s.title])])])} prompt={prompt} reference={reference} maxMarks={max.trim()?Number(max):null} options={scopeOptions(data.learningCoverage,material.subjectId)} request={request} onUse={suggestion=>{if(!sections.length||window.confirm('Replace current section selections with the proposed scope?')){setSections(suggestion.sectionIds);setMinutes(String(suggestion.minutes));setReviewed(false);}}}/> }
      {scope.flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title+' ('+s.status+')'} checked={sections.includes(s.id)} onChange={checked=>{setSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>))}
      {!scope.length&&<p className="sl-help">No chapter outline yet. You can save the question, but automatic practice will exclude it.</p>}
      <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={minutes} onChange={e=>setMinutes(e.target.value)}/>
