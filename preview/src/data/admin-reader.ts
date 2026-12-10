@@ -8,7 +8,28 @@ export type AdminRead=typeof reads[number];
 type Failure={status:'locked'|'unavailable'|'cancelled'|'busy'};
 type Unlocked={status:'unlocked';expiresAt:number};
 type Ready={status:'ready';data:Record<string,unknown>};
-/** Read-only adapter for the existing server-authorized admin API. The
+export type AdminMutation=
+ | {action:'create-announcement';kind:'banner'|'popup';message:string;targetEmails:string[]}
+ | {action:'set-announcement-active';id:number;active:boolean}
+ | {action:'delete-announcement';id:number}
+ | {action:'moderate-study-feature-request';id:number|string;status:'published'|'declined'};
+const numericId=(id:unknown):id is number=>typeof id==='number'&&Number.isSafeInteger(id)&&id>0;
+const entityId=(id:unknown):id is string=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id);
+/** Copy only the allowlisted fields, never caller-provided credentials or action overrides. */
+export function adminMutationBody(command:AdminMutation):Record<string,unknown>|null{
+ switch(command.action){
+  case 'create-announcement':{
+   if(command.kind!=='banner'&&command.kind!=='popup'||typeof command.message!=='string'||!command.message.trim()||command.message.length>2000||!Array.isArray(command.targetEmails)||command.targetEmails.length>100)return null;
+   if(command.targetEmails.some(email=>typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())))return null;
+   return {action:command.action,kind:command.kind,message:command.message.trim(),targetEmails:[...new Set(command.targetEmails.map(email=>email.trim().toLowerCase()))]};
+  }
+  case 'set-announcement-active':return numericId(command.id)&&typeof command.active==='boolean'?{action:command.action,id:command.id,active:command.active}:null;
+  case 'delete-announcement':return numericId(command.id)?{action:command.action,id:command.id}:null;
+  case 'moderate-study-feature-request':return (numericId(command.id)||entityId(command.id))&&(command.status==='published'||command.status==='declined')?{action:command.action,id:command.id,status:command.status}:null;
+  default:return null;
+ }
+}
+/** Narrow adapter for the existing server-authorized admin API. The
  * second token is held only in this closure, bound to the verified snapshot.
  * Each request verifies the exact JWT independently. */
 export function createAdminReader(auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>,session:VerifiedStudySession,config:Pick<StudyAccountConfig,'projectUrl'|'publicKey'>,transport:typeof fetch,now=()=>Date.now()){
@@ -66,6 +87,17 @@ export function createAdminReader(auth:Pick<SupabaseClient['auth'],'getSession'|
    if(!reads.includes(action))return {status:'unavailable'};
    if(!active()||!grant){lock();return {status:'locked'};}
    return request<Ready>({action,adminToken:grant.token},data=>active()?{status:'ready',data}:{status:'locked'});
+  },
+  async user(userId:string):Promise<Ready|Failure>{
+   if(!entityId(userId))return {status:'unavailable'};
+   if(!active()||!grant){lock();return {status:'locked'};}
+   return request<Ready>({action:'get-user',userId,adminToken:grant.token},data=>active()&&isRecord(data.authUser)&&data.authUser.id===userId?{status:'ready',data}:{status:'unavailable'});
+  },
+  async mutate(command:AdminMutation):Promise<{status:'saved'}|Failure>{
+   const body=adminMutationBody(command);
+   if(!body)return {status:'unavailable'};
+   if(!active()||!grant){lock();return {status:'locked'};}
+   return request<{status:'saved'}>({...body,adminToken:grant.token},data=>active()&&data.ok===true?{status:'saved'}:{status:'unavailable'});
   }
  };
 }
