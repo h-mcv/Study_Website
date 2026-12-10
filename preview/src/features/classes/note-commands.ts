@@ -1,5 +1,6 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 
+import { applyLegacyBlockChange,type LegacyBlockChange } from './notebook-blocks.ts';
 import { editableNoteHtml } from './rich-note.ts';
 import { appendNoteDrawing,legacyCanvasPending,reviseNoteDrawing,recoverNoteCanvas,type BoardRevision } from './note-board.ts';
 import { type BoardAddition } from '../flashcards/legacy-board.ts';
@@ -16,6 +17,7 @@ export type NoteCommand=NoteIdentity&(
  {kind:'revise-board';id:string;expectedBoard:unknown;actions:BoardRevision[]}|
  {kind:'maths-grid';id:string;gridSize:18|28|40}|
  {kind:'recover-canvas';id:string;expectedBoard:unknown;expectedUpdatedAt:number|null;confirmed:true}|
+ {kind:'edit-legacy-block';id:string;expectedBlocks:unknown;change:LegacyBlockChange}|
  {kind:'organise-note';id:string;sectionId:string;title:string}|
  {kind:'edit-text';id:string;text:string}|
  {kind:'edit-rich';id:string;html:string;expectedHtml:string}|
@@ -80,7 +82,7 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   const entry={id:crypto.randomUUID(),subjectId:command.subjectId,sectionId:command.sectionId,title:command.title.trim(),type:command.noteType,html:'',marginHtml:'',pageStyle:'blank',marginEnabled:false,board:{shapes:[],canvasWidth:2200,canvasHeight:command.noteType==='maths'?1600:1450},blocks:[],ink:[],gridSize:28,canvasVersion:2,createdAt:now,updatedAt:now};
   return {snapshot:{...snapshot,subjectNotes:[...notes,entry]}};
  }
- if(!['append-board','revise-board','maths-grid','recover-canvas','organise-note','edit-text','edit-rich','page-layout','edit-margin'].includes(command.kind))return {error:'Unsupported notebook action.'};
+ if(!['append-board','revise-board','maths-grid','recover-canvas','edit-legacy-block','organise-note','edit-text','edit-rich','page-layout','edit-margin'].includes(command.kind))return {error:'Unsupported notebook action.'};
  const old=unique(notes,command.id);
  if(!old||old.subjectId!==command.subjectId)return {error:'Note unavailable or ambiguous.'};
  let patch:Record<string,unknown>;
@@ -102,6 +104,10 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   const recovered=recoverNoteCanvas(old,plainNoteText);
   if(!recovered)return {error:'The drawing contains ambiguous or unsupported legacy content. Nothing was changed.'};
   patch=recovered;
+ }else if(command.kind==='edit-legacy-block'){
+  const blocks=applyLegacyBlockChange(old,command.expectedBlocks,command.change);
+  if(!blocks)return {error:'The original block changed, has already been imported, or cannot be edited safely.'};
+  patch={blocks};
  }else if(command.kind==='maths-grid'){
   if(old.type!=='maths'||![18,28,40].includes(command.gridSize))return {error:'Choose a valid maths grid.'};
   patch={gridSize:command.gridSize};

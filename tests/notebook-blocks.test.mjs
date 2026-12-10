@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lookupNotebookBlocks,applyLegacyBlockChange,readLegacyCanvasBlocks} from '../preview/src/features/classes/notebook-blocks.ts';
+import {applyNoteCommand} from '../preview/src/features/classes/note-commands.ts';
+const blocks=[{id:'rich',x:10,y:20,w:400,h:200,html:'<p><b>Area</b> <math-field value="x^2"></math-field></p>',future:{keep:true}},{id:'other',html:'<p>Text</p>',x:50,y:60,w:250,h:200}];
+const note={id:'n',subjectId:'m',type:'maths',blocks,board:{shapes:[]},updatedAt:10};
+const snapshot={subjects:[{id:'m',name:'Maths'}],subjectNotes:[note]};
+test('owner-scoped original block read and rich edit preserve source schema and untouched entries',()=>{
+ assert.equal(lookupNotebookBlocks(snapshot,'other','n'),null);
+ assert.equal(lookupNotebookBlocks({...snapshot,subjectNotes:[note,note]},'m','n'),null);
+ const review=lookupNotebookBlocks(snapshot,'m','n');
+ assert.equal(review.blocks[0].editable,true);
+ const command={kind:'edit-legacy-block',subjectId:'m',id:'n',expectedBlocks:blocks,change:{kind:'edit',id:'rich',html:'<p><b>Updated</b> <math-field value="x^3"></math-field></p>'}};
+ const next=applyNoteCommand(snapshot,command,20).snapshot.subjectNotes[0];
+ assert.deepEqual(next.blocks[0],{...blocks[0],html:command.change.html});
+ assert.deepEqual(next.blocks[1],blocks[1]);assert.deepEqual(next.board,note.board);assert.equal(next.updatedAt,20);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[next]},command,30).error);
+ assert.ok(applyNoteCommand(snapshot,{...command,change:{...command.change,html:'<script>alert(1)</script>'}},30).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...note,legacyBlocksImported:true}]},command,30).error);
+});
+test('original block geometry and deletion validate identity, exact baseline and bounds',()=>{
+ const move={kind:'geometry',id:'rich',x:100,y:100,width:600,height:300};
+ assert.deepEqual(applyLegacyBlockChange(note,blocks,move)[0],{...blocks[0],x:100,y:100,w:600,h:300});
+ assert.equal(applyLegacyBlockChange(note,blocks,{...move,x:2000}),null);
+ assert.equal(applyLegacyBlockChange(note,blocks,{...move,width:0}),null);
+ assert.equal(applyLegacyBlockChange(note,[],move),null);
+ assert.equal(applyLegacyBlockChange({...note,blocks:[blocks[0],blocks[0]]},[blocks[0],blocks[0]],move),null);
+ assert.equal(applyLegacyBlockChange(note,blocks,{kind:'remove',id:'rich',confirmed:false}),null);
+ assert.deepEqual(applyLegacyBlockChange(note,blocks,{kind:'remove',id:'rich',confirmed:true}),[blocks[1]]);
+ const unsafe={...note,blocks:[{id:'bad',html:'<img src="https://example.test/a.png">'}]};
+ assert.equal(readLegacyCanvasBlocks(unsafe).blocks[0].editable,false);
+ assert.equal(applyLegacyBlockChange(unsafe,unsafe.blocks,{kind:'edit',id:'bad',html:'<p>replacement</p>'}),null);
+});
