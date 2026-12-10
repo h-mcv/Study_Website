@@ -125,7 +125,7 @@ try{
    await classes.getByRole('tab',{name:'Notes',exact:true}).click();
    await classes.getByRole('button',{name:'Fixture drawing · maths',exact:true}).click();
    await classes.getByRole('button',{name:'Shapes and element editing'}).click();
-   await classes.getByRole('tab',{name:'Topics',exact:true}).waitFor();
+   await classes.locator('[role="tab"]:disabled').filter({hasText:'Topics'}).waitFor();
    assert.equal(await classes.getByRole('tab',{name:'Topics',exact:true}).isDisabled(),true);
    await account.getByRole('button',{name:'Sign out',exact:true}).click();
    await account.getByText('Save or cancel the open notebook or game changes before continuing.',{exact:true}).waitFor();
