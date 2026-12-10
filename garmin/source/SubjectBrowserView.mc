@@ -10,7 +10,6 @@ class SubjectBrowserView extends WatchUi.View {
     private var _token = null;
     private var _active = false;
     private var _pending = false;
-    private var _generation = 0;
     private var _rows as Array = [];
     private var _offset = 0;
     private var _maxOffset = 0;
@@ -24,7 +23,6 @@ class SubjectBrowserView extends WatchUi.View {
     function onShow() as Void { _active = true; load(); }
     function onHide() as Void {
         _active = false;
-        _generation += 1;
         _rows = [];
         _pending = false;
         _token = null;
@@ -62,7 +60,9 @@ class SubjectBrowserView extends WatchUi.View {
                     _rows.add({"text"=>s.get("name"),"id"=>s.get("id"),"heading"=>true});
                 }
             }
-            _message = "No subjects";
+            _message = subjects == null ? "Update server first" : "No subjects";
+        } else if (!(data.get("name") instanceof String) || !(data.get("tasks") instanceof Array)) {
+            _message = "Update server first";
         } else {
             _title = data.get("name") as String;
             buildDetails(data);
@@ -99,6 +99,17 @@ class SubjectBrowserView extends WatchUi.View {
         line("Homework: " + data.get("homeworkCount"), true);
         line("Open tasks: " + data.get("pendingCount"), false);
         line("Overdue: " + data.get("overdueCount"), false);
+        result("Last exam", data.get("latestExam") as Dictionary?);
+        result("Last test", data.get("latestTest") as Dictionary?);
+        line("Next assessment", true);
+        var next = data.get("nextAssessment") as Dictionary?;
+        if (next != null) {
+            wrapped(next.get("name") as String);
+            line(next.get("date") as String, false);
+            var time = next.get("time") as String;
+            if (time.length() > 0) { line(time, false); }
+        } else { line("None scheduled", false); }
+        line("Pending task details", true);
         var tasks = data.get("tasks") as Array;
         for (var i = 0; i < tasks.size(); i += 1) {
             var task = tasks[i] as Dictionary;
@@ -111,16 +122,6 @@ class SubjectBrowserView extends WatchUi.View {
             if (notes.length() > 0) { wrapped(notes); }
         }
         if ((data.get("pendingCount") as Number) > tasks.size()) { line("More tasks on website", false); }
-        result("Last exam", data.get("latestExam") as Dictionary?);
-        result("Last test", data.get("latestTest") as Dictionary?);
-        line("Next assessment", true);
-        var next = data.get("nextAssessment") as Dictionary?;
-        if (next != null) {
-            wrapped(next.get("name") as String);
-            line(next.get("date") as String, false);
-            var time = next.get("time") as String;
-            if (time.length() > 0) { line(time, false); }
-        } else { line("None scheduled", false); }
         line("Topics to revise: " + data.get("weakCount"), true);
         var weak = data.get("weakTopics") as Array;
         for (var i = 0; i < weak.size(); i += 1) { wrapped(weak[i] as String); }

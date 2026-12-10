@@ -11,7 +11,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
 
     private const TILE_HEIGHT = 64;
     private const TILE_GAP = 6;
-    private const SWIPE_STEP = 90;
+    private const SWIPE_STEP = 70;
 
     private var _scrollOffset as Number = 0;
     private var _visibleItems as Array = [];
@@ -86,6 +86,8 @@ class SimpleStudyWidgetView extends WatchUi.View {
         if (maxOffset < 0) {
             maxOffset = 0;
         }
+        // Keep scroll positions aligned to a complete row under the header.
+        maxOffset = ((maxOffset + TILE_HEIGHT + TILE_GAP - 1) / (TILE_HEIGHT + TILE_GAP)) * (TILE_HEIGHT + TILE_GAP);
         if (_scrollOffset > maxOffset) {
             _scrollOffset = maxOffset;
         }
