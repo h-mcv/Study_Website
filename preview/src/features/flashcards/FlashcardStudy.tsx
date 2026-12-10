@@ -16,11 +16,9 @@ import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 import {DeckTutor} from './DeckTutor';
 import {buildDeckTutorContext} from './deck-tutor';
 import type {createStudyAiJson} from '../../data/study-ai-json';
-import { bankSelection,bankMode,type BankMode } from './adaptive-bank.ts';
 
-type GenerateBank=(deckIds:string[],mode:BankMode,signal:AbortSignal)=>Promise<string>;
-type StartSmartReview=(deckIds:string[],mode:BankMode,subjectId:string|undefined,signal:AbortSignal)=>Promise<string>;
-type StartBankReview=(deckIds:string[],mode:BankMode,subjectId?:string)=>void;
+import {AdaptivePracticeControls,type GenerateBank,type StartSmartReview,type StartBankReview} from './AdaptivePracticeControls';
+
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
 
@@ -74,8 +72,8 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
   );
 }
 
-function DeckStudy({ deck, close, startSavedTest, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true }: {
-  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined; tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;
+function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generateBank,startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true }: {
+  deck: StudyDeck;snapshot:LegacyStudySnapshot;startBankReview?:StartBankReview|undefined;generateBank?:GenerateBank|undefined;startSmartReview?:StartSmartReview|undefined; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined; tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;
 }) {
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
@@ -128,6 +126,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, tutorRequest,on
               setShuffles(count => count + 1);
             }}>Shuffle</NativeButton>}
           </div>
+          {startBankReview&&<details className="sl-disclosure"><summary>Adaptive AI practice · whole deck</summary><AdaptivePracticeControls snapshot={snapshot} deckIds={[deck.id]} visible={visible} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview}/><p className="sl-help">AI practice uses the whole deck, as on the original site. The section selector above applies to flip-through and card-type tests.</p></details>}
           {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible} />
             : <p>This section has no readable cards.</p>}
         </>
@@ -142,18 +141,6 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mixedSubject,setMixedSubject]=useState('');
-  const [reviewMode,setReviewMode]=useState<BankMode>('mixed');
-  const [generating,setGenerating]=useState(false),[generationMessage,setGenerationMessage]=useState('');
-  const generation=useRef<AbortController|null>(null);
-  useEffect(()=>()=>generation.current?.abort(),[]);
-  function cancelGeneration(){generation.current?.abort();generation.current=null;setGenerating(false);setGenerationMessage('');}
-  async function runGeneration(work:(signal:AbortSignal)=>Promise<string>){
-    if(generation.current)return;
-    const controller=new AbortController();generation.current=controller;setGenerating(true);setGenerationMessage('');
-    try{const message=await work(controller.signal);if(!controller.signal.aborted){setGenerationMessage(message);setAsOf(Date.now());}}
-    catch{if(!controller.signal.aborted)setGenerationMessage('Question generation could not be completed.');}
-    finally{if(generation.current===controller){generation.current=null;setGenerating(false);}}
-  }
   const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
   const [librarySubject,setLibrarySubject]=useState('');
@@ -178,30 +165,23 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   const testableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(card=>canTestCard(card,!!readRecording)).length,0);
   const storableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(canStoreStudyCard).length,0);
   const scopeDeckIds=scoped.map(deck=>deck.id);
-  const bankCount=startBankReview?bankSelection(snapshot,{deckIds:scopeDeckIds,mode:reviewMode},asOf,80).length:0;
   if(mixedRound)return <>
     <NativeButton type="button" onClick={()=>setMixedRound(null)}>Back to decks</NativeButton>
     <h3>{mixedRound.label} · mixed practice</h3><p>Practice results stay in this tab.</p>
     <FlashcardTest cards={mixedRound.cards} readRecording={readRecording}/>
   </>;
 
-  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}
+  return selected ? <DeckStudy key={selected.id} deck={selected} snapshot={snapshot} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}
     {...(startSavedTest ? { startSavedTest } : {})} {...(tutorRequest?{tutorRequest}:{})} onTutorPendingChange={onTutorPendingChange} /> : (
     <>
       {backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
         <h3>Study across decks</h3>
-        <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>{cancelGeneration();setMixedSubject(event.currentTarget.value);}}>
+        <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>setMixedSubject(event.currentTarget.value)}>
           <option value="">All subjects</option>
           {[...subjects].map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </NativeSelect></label>
         <p>Mix cards across decks and subjects, up to 80 in one round.</p>
-        {startBankReview&&<div className="sl-stack"><h4>Adaptive saved review</h4><p>Practise due and unseen questions from your saved question bank. More questions load as you progress; future scheduled questions are not brought forward.</p><label>Question mode<NativeSelect value={reviewMode} onChange={event=>{const mode=event.currentTarget.value;if(bankMode(mode)){cancelGeneration();setReviewMode(mode);}}}><option value="mixed">Mixed questions</option><option value="mcq">Multiple choice</option><option value="short">Written and structured answers</option></NativeSelect></label><p>{bankCount===80?'80+':bankCount} eligible saved questions (as of the last refresh).</p><NativeButton type="button" disabled={generating||!bankCount} onClick={()=>startBankReview(scopeDeckIds,reviewMode,scopeId)}>Start adaptive saved review</NativeButton>
-          {generateBank&&<><p>Generate new exam-style questions using your selected flashcards as source material. Generated questions may contain mistakes; check the model answer against your cards.</p><div className="study-actions"><NativeButton type="button" disabled={generating} onClick={()=>void runGeneration(signal=>generateBank(scopeDeckIds,reviewMode,signal))}>Generate and save AI questions</NativeButton>
-          {startSmartReview&&<NativeButton type="button" disabled={generating} onClick={()=>void runGeneration(signal=>startSmartReview(scopeDeckIds,reviewMode,scopeId,signal))}>Start continuous AI Smart Test</NativeButton>}
-          {generating&&<p role="status">Preparing AI questions…</p>}
-          {generating&&<NativeButton type="button" onClick={()=>{cancelGeneration();setGenerationMessage('Generation cancelled. A save already submitted may still complete.');}}>Cancel generation</NativeButton>}</div>
-          {generationMessage&&<p role="status">{generationMessage}</p>}</>}
-          </div>}
+        {startBankReview&&<AdaptivePracticeControls key={JSON.stringify(scopeDeckIds)} snapshot={snapshot} deckIds={scopeDeckIds} subjectId={scopeId} visible={visible} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview}/>}
         <div className="study-actions">
           <NativeButton type="button" disabled={!testableCount} onClick={()=>{
             const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));

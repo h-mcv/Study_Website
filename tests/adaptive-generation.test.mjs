@@ -52,3 +52,14 @@ test('diagram generation can target only actual verified shape IDs and preserves
  assert.equal(bankSelection(saved.snapshot,{deckIds:['m1'],mode:'mixed'},Date.now())[0].id,question.id);
  assert.deepEqual(saved.snapshot.flashcardDecks[0].cards[0].data.board,board);
 });
+
+test('focused generation enforces legacy definition, structured and diagram modes',()=>{
+ const snapshot=fixture();
+ const def=prepareAdaptiveGeneration(snapshot,['m1'],'definitions');
+ const body=response();body.questions[0].type='definition';body.questions[0].choices=[];
+ assert.ok(decodeAdaptiveQuestions(body,def));assert.equal(decodeAdaptiveQuestions(response(),def),undefined);
+ const structured=prepareAdaptiveGeneration(snapshot,['m1'],'structured');
+ const list=response();list.questions[0].type='list';list.questions[0].choices=[];list.questions[0].taskData={items:['One','Two'],ordered:false};
+ assert.ok(decodeAdaptiveQuestions(list,structured));assert.equal(decodeAdaptiveQuestions(body,structured),undefined);
+ assert.equal(prepareAdaptiveGeneration(snapshot,['m1'],'diagrams'),null);
+});

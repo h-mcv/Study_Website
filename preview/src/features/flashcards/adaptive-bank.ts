@@ -6,10 +6,23 @@ import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
 
-export type BankMode='mixed'|'mcq'|'short';
+export const bankModes=['mixed','definitions','diagrams','structured','mcq','short'] as const;
+export type BankMode=typeof bankModes[number];
+export const bankModeLabels:Readonly<Record<BankMode,string>>={mixed:'Mixed questions',definitions:'Definitions focus',diagrams:'Diagram focus',structured:'Lists and timelines',mcq:'Multiple choice',short:'Written and structured answers'};
+/** One shared predicate for generation, saved-bank selection and continuous refill.
+ * Match the reachable legacy modes; absent type is a historical short answer. */
+export function bankModeAllows(mode:BankMode,type:unknown):boolean{
+ const t=type==null?'short':type;
+ if(mode==='mixed')return true;
+ if(mode==='mcq')return t==='mcq';
+ if(mode==='definitions')return t==='definition';
+ if(mode==='diagrams')return ['diagram_identify','diagram_describe','diagram_label','diagram_complete','diagram_draw'].includes(String(t));
+ if(mode==='structured')return t==='list'||t==='timeline';
+ return ['short','definition','list','timeline','diagram_identify','diagram_describe','diagram_label'].includes(String(t));
+}
 export type BankScope={deckIds:readonly string[];mode:BankMode};
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
-export function bankMode(value:unknown):value is BankMode{return value==='mixed'||value==='mcq'||value==='short';}
+export function bankMode(value:unknown):value is BankMode{return typeof value==='string'&&bankModes.some(mode=>mode===value);}
 export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[]){
  if(!validTime(now)||!bankMode(scope.mode)||!Array.isArray(scope.deckIds)||!scope.deckIds.length||!Number.isSafeInteger(limit)||limit<1||limit>80)return [];
  const library=readStudyDecks(snapshot);
@@ -22,7 +35,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   if(!question||ignore.has(question.id)||!isWritableQuestion(question))continue;
   const model=studyQuestion(question,snapshot);
   if(reviewRecording(question,library.decks).kind==='unavailable')continue;
-  if(!model||scope.mode==='mcq'&&model.kind!=='choice'||scope.mode==='short'&&model.kind==='choice')continue;
+  if(!model||!bankModeAllows(scope.mode,question.type))continue;
   if(!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!allowed.has(ref.deckId)))continue;
   if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
   if(question.lastReviewed!=null&&!validTime(question.lastReviewed))continue;

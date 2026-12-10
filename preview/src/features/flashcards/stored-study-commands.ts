@@ -87,8 +87,8 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     if(!queue.length)return {error:'No compatible due or unseen saved questions in this scope.'};
     const session={
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:command.deckIds.slice(),
-      scopeKind:command.subjectId!==undefined?'subject':'all',
-      scopeLabel:command.subjectId!==undefined?(selected[0]?.subject||'Subject')+' · adaptive review':'All subjects · adaptive review',
+      scopeKind:command.deckIds.length===1?'deck':command.subjectId!==undefined?'subject':'all',
+      scopeLabel:command.deckIds.length===1?(selected[0]?.topic||'Deck')+' · adaptive review':command.subjectId!==undefined?(selected[0]?.subject||'Subject')+' · adaptive review':'All subjects · adaptive review',
       typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:queue.map(q=>q.id),retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null

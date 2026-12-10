@@ -42,3 +42,18 @@ test('adaptive bank persists cursor, replenishes beyond initial batch, and can f
  assert.equal(state.flashcardLearning.reviewHistory.length,13);
  assert.equal(state.flashcardDecks[0].aiQuiz.questions[0].lastScore,1);
 });
+
+test('all six reachable legacy modes select only eligible question types and keep deck scope on saved sessions',()=>{
+ const snapshot=fixture(),rows=snapshot.flashcardDecks[0].aiQuiz.questions;
+ rows[0].type='definition';rows[1].type='list';rows[1].taskData={items:['One','Two'],ordered:false};rows[2].type='timeline';rows[2].taskData={timelineItems:['First','Second','Third']};
+ rows[3].type='mcq';rows[3].choices=[rows[3].answer,'Wrong'];
+ const scope=mode=>({deckIds:['a'],mode});
+ assert.deepEqual(bankSelection(snapshot,scope('definitions'),now).map(q=>q.id),['a-q0']);
+ assert.deepEqual(bankSelection(snapshot,scope('structured'),now).map(q=>q.id).sort(),['a-q1','a-q2']);
+ assert.deepEqual(bankSelection(snapshot,scope('diagrams'),now),[]);
+ assert.deepEqual(bankSelection(snapshot,scope('mcq'),now).map(q=>q.id),['a-q3']);
+ const started=applyStoredStudyCommand(snapshot,{kind:'start-bank',sessionId,deckIds:['a'],mode:'definitions',aiFeed:true});
+ assert.ok(started.snapshot,started.error);
+ const entry=readLegacyReviewSessions(started.snapshot).entries[0];
+ assert.equal(entry.raw.scopeKind,'deck');assert.equal(entry.raw.scopeLabel,'a · adaptive review');assert.equal(entry.raw.typeMode,'definitions');
+});
