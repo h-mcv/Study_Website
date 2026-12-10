@@ -147,9 +147,11 @@ async function checkVariant(browser,variant){
   },undefined,{timeout:20000});
   assert.equal(await workerKind(page),'legacy');
   await waitKind(control,'waiting','candidate');
+  // Navigate outside the worker scope first, then close; Chromium has occasionally
+  // retained a just-closed client when immediately probing worker identity.
+  await page.goto(local.origin+'/control');
   await page.close();
-  await control.waitForFunction(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');return registration?.active?.state==='activated'&&!registration.waiting&&!registration.installing;},undefined,{timeout:20000});
-  await waitKind(control,'active','candidate');
+  await waitSettledKind(control,'candidate');
   page=await context.newPage();
   await page.goto(local.origin+'/mobile/');
   await page.getByRole('heading',{name:'React fixture'}).waitFor();

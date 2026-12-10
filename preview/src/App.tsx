@@ -150,6 +150,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const [adminOpen,setAdminOpen]=useState(false);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const [accountAppearance,setAccountAppearance]=useState<AccountAppearance|null>(null);
+  const [studyFocus,setStudyFocus]=useState(false);
   const activeTheme=accountAppearance?.theme??theme;
   const themeStyle=accountAppearance?.theme==='color'?accountColourTokens(accountAppearance.accent):{};
   const mobile = surface === 'mobile';
@@ -214,7 +215,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
@@ -224,7 +225,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
   const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
   return (
-   <div className="preview-shell sl-ui app-shell" data-theme={activeTheme} style={{...themeStyle,'--mascot-filter':accountAppearance?.mascotFilter??'none'} as CSSProperties}>
+   <div className="preview-shell sl-ui app-shell" data-theme={activeTheme} data-study-focus={!!accountAppearance&&studyFocus} style={{...themeStyle,'--mascot-filter':accountAppearance?.mascotFilter??'none'} as CSSProperties}>
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="preview-header">
       <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">{liveRelease?'2.0':'2.0 preview'}</span></a>

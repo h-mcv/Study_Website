@@ -245,3 +245,7 @@ select, button, input, textarea { font: inherit; padding: 0.4em; }
  .app-body[data-sidebar-mode=collapsed]:has(.account-sidebar-frame[data-open=true]),.app-body[data-sidebar-mode=hover]:has(.account-sidebar-frame[data-open=true]){grid-template-columns:244px minmax(0,1fr);}
 }
 @media(max-width:800px){.app-shell .account-sidebar-frame{position:static;}}
+
+/* A verified student's focus preference applies only during an active study session. */
+.app-shell[data-study-focus=true] .preview-header,.app-shell[data-study-focus=true] .account-sidebar-frame,.app-shell[data-study-focus=true] .workspace-nav,.app-shell[data-study-focus=true] nav[aria-label='Mobile navigation']{display:none!important;}
+.app-shell[data-study-focus=true] .app-body{display:block;}

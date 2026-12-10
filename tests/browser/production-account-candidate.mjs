@@ -18,7 +18,7 @@ const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'auth
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const revision='2026-01-01T10:00:00.123456+00:00';
 const snapshot=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
-snapshot.settings={...snapshot.settings,theme:'dark',sidebarMode:'expanded'};
+snapshot.settings={...snapshot.settings,theme:'dark',sidebarMode:'expanded',flashcardFocusMode:true,flashcardTtsEnabled:false};
 snapshot.subjectNoteSections=[{id:'fixture-section',subjectId:'fixture-maths',name:'General'}];
 snapshot.subjectNotes=[{id:'fixture-note',subjectId:'fixture-maths',sectionId:'fixture-section',title:'Fixture drawing',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'shape',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4}]},gridSize:28,updatedAt:10}];
 let browser,server;
@@ -165,6 +165,13 @@ try{
    await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   const cardPanel=account.getByRole('group',{name:'Account flashcards'});
+   await cardPanel.getByRole('button',{name:'Fixture Arithmetic · Mathematics',exact:true}).click();
+   await page.locator('.app-shell[data-study-focus="true"]').waitFor();
+   assert.equal(await page.getByRole('navigation',{name:'Preview'}).isVisible(),false);
+   assert.equal(await cardPanel.getByRole('button',{name:'Read term aloud'}).count(),0);
+   await cardPanel.getByRole('button',{name:'Back to decks',exact:true}).click();
+   await page.locator('.app-shell[data-study-focus="false"]').waitFor();
    // Actual core route + account writer. The intercepted RPC is the only
    // expected write; private legacy cache and unrelated records stay unchanged.
    const nav=page.getByRole('navigation',{name:'Preview'});

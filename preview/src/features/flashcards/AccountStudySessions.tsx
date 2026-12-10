@@ -1,5 +1,5 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
-import { useEffect,useMemo,useRef,useState } from 'react';
+import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { startTimeline,readStudyDecks } from './backup-decks.ts';
 import { readLegacyReviewResponse } from './legacy-review-response.ts';
@@ -142,13 +142,15 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   );
 }
 
-export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader }: {
+export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader,onStudyActiveChange }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
   const current = entries.find(entry => entry.id === selected);
+  const studying=!!current;
+  useLayoutEffect(()=>{onStudyActiveChange?.(studying);return ()=>onStudyActiveChange?.(false);},[studying,onStudyActiveChange]);
   const learning = isRecord(snapshot.flashcardLearning) ? snapshot.flashcardLearning : {};
   const history: unknown[] = Array.isArray(learning.reviewHistory) ? learning.reviewHistory : [];
   const sessions: unknown[] = Array.isArray(learning.sessions) ? learning.sessions : [];
