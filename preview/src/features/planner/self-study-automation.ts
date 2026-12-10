@@ -198,7 +198,7 @@ export function previewSelfStudy(snapshot:LegacyStudySnapshot,data:PlannerData,d
  function preferred(length:number,days:string[],fallback=false){
   const candidates=days.flatMap(d=>{
    const future=fallback?futureWeeks.find(w=>w.week===weekOf(d)):undefined;
-   if(fallback&&(!future||future.currentMinutes>=future.coreMinutes||future.currentMinutes+future.addedMinutes>=future.coreMinutes))return [];
+   if(fallback&&(!future||future.currentMinutes>=future.coreMinutes))return [];
    const size=future?Math.min(length,future.stretchMinutes-future.currentMinutes-future.addedMinutes):length;
    if(size<15)return [];
    return freeIntervals(working,d).flatMap(([a,b])=>{
