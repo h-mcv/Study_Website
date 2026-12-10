@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {detectPageFields} from '../study-prep/paper-field-geometry.mjs';
+import {detectPageFields} from '../preview/src/features/papers/paper-field-geometry.ts';
 import {appendDetectedPaperFields,clearUntouchedDetectedFields} from '../preview/src/features/papers/paper-field-detection.ts';
 import {createPaperDraft,changePaperAnswer,movePaperAnswer} from '../preview/src/features/papers/paper-workspace.ts';
 const OPS={constructPath:91,rectangle:19,moveTo:13,lineTo:14,curveTo:15,curveTo2:16,curveTo3:17,closePath:18,stroke:20,closeStroke:21,fill:22,eoFill:23,fillStroke:24,eoFillStroke:25,closeFillStroke:26,closeEOFillStroke:27,endPath:28,clip:29,eoClip:30};

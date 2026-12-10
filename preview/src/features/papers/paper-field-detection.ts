@@ -1,4 +1,4 @@
-import { detectPageFields, type DetectedPaperField } from '../../../../study-prep/paper-field-geometry.mjs';
+import { detectPageFields, type DetectedPaperField } from './paper-field-geometry.ts';
 import { getPdfOperatorCodes, openRenderedPdf } from './pdf-renderer.ts';
 import type { PaperDocument } from './paper-catalogue.ts';
 import type { PaperDraft } from './paper-workspace.ts';
