@@ -1,4 +1,5 @@
 import {useEffect,useState,type ReactNode} from 'react';
+import {activityMeasurement,type ActivityLogRow} from '../learning/activity-history';
 import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,type StudyCheckpoint} from '../learning/study-checkpoint';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {ReviewSummary} from '../flashcards/review-summary';
@@ -21,7 +22,7 @@ export type StudyReviewRenderer=(scope:{deckId:string;subjectId:string;reviewId:
 type Rating='good'|'ok'|'bad'|'';
 export function StudyMode({data,review,visible,save,open,request,renderReview,checkpointKey}:{data:PlannerData;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
- const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<{title:string;outcome:'finished'|'skipped'}[]>([]);
+ const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
  const [reviewId,setReviewId]=useState('');
  const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false),[savingPilot,setSavingPilot]=useState(false),[pilotMessage,setPilotMessage]=useState('');
@@ -92,9 +93,11 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
   if(!session)return;
   const now=performance.now(),next=advanceStudyMode(session,value,now);
   if(session.adaptive){
-   if((value==='finish-task'||value==='skip-task')&&session.phase==='task'&&activity){
+   if((value==='finish-task'||value==='skip-task')&&session.phase==='task'&&next.phase==='deciding'&&activity){
     setHandled(old=>[...new Set([...old,activity.id])]);setPrevious(activity);
-    setActivityLog(old=>[...old,{title:activity.title,outcome:value==='finish-task'?'finished':'skipped'}]);
+    const outcome=value==='finish-task'?'finished':'skipped';
+    const measurement=activityMeasurement(activity,Math.max(0,next.taskMs-session.taskMs),outcome);
+    setActivityLog(old=>[...old,{title:activity.title,outcome,...(measurement?{measurement}:{})}]);
     if(value==='finish-task'&&activity.classTopicId)setTopicIds(old=>[...new Set([...old,activity.classTopicId!])]);
    }
    if(value==='next-task'&&next.phase==='task'&&session.phase!=='task'){
@@ -111,7 +114,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  async function log(){
   if(!session||session.phase!=='review'||!save||saving)return;
   setSaving(true);
-  try{if(sessionDate===plannerClock().date&&await save({kind:'save-study-session',sessionId:session.id,date:sessionDate,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))discardCheckpoint();}
+  try{if(sessionDate===plannerClock().date&&await save({kind:'save-study-session',sessionId:session.id,date:sessionDate,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds,activities:activityLog.flatMap(row=>row.measurement?[row.measurement]:[])}))discardCheckpoint();}
   finally{setSaving(false);}
  }
  const time=session?studyModeTime(session):null;
@@ -131,7 +134,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
- <h4>What did you study?</h4>{activityLog.length>0&&<ul className="planner-list">{activityLog.map((item,i)=><li key={i}>{item.title} · {item.outcome}</li>)}</ul>}<p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
+ <h4>What did you study?</h4>{activityLog.length>0&&<ul className="planner-list">{activityLog.map((item,i)=><li key={i}>{item.title} · {item.outcome}{item.measurement?' · '+Math.round(item.measurement.observedMs/60000)+' min observed':''}</li>)}</ul>}<p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
  {sessionDate!==current.date&&<p role="status">This session belongs to an earlier study day and cannot be saved as today's study log.</p>}{save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
  <h4>Homework or projects completed</h4>
  {data.tasks.filter(task=>!task.done&&task.type!=='test').map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>)}
