@@ -3,21 +3,21 @@ import type {SavedStudyItem} from './saved-study-plans.ts';
 export type StudyPhase='task'|'deciding'|'break'|'review';
 export type StudyModeSession={
  id:string;phase:StudyPhase;startedAt:number;observedAt:number;phaseStartedAt:number;endAt:number|null;
- taskMs:number;breakMs:number;completedTasks:number;plannedItems:SavedStudyItem[];scheduled:boolean;
+ taskMs:number;breakMs:number;completedTasks:number;plannedItems:SavedStudyItem[];scheduled:boolean;adaptive?:boolean;
 };
-export type StudyModeAction='tick'|'finish-task'|'take-break'|'next-task'|'finish';
+export type StudyModeAction='tick'|'finish-task'|'skip-task'|'take-break'|'next-task'|'finish';
 const MAX_SESSION=24*60*60*1000;
 
-export function createStudyMode(id:string,now:number,minutes:number|null,plannedItems:SavedStudyItem[]=[],scheduled=false):StudyModeSession{
+export function createStudyMode(id:string,now:number,minutes:number|null,plannedItems:SavedStudyItem[]=[],scheduled=false,adaptive=false):StudyModeSession{
  if(!id||!Number.isFinite(now)||now<0||minutes!==null&&(!Number.isInteger(minutes)||minutes<1||minutes>240))throw Error('Invalid study session.');
- return {id,phase:'task',startedAt:now,observedAt:now,phaseStartedAt:now,endAt:minutes===null?null:now+minutes*60000,taskMs:0,breakMs:0,completedTasks:0,plannedItems:plannedItems.filter(i=>!i.logged),scheduled};
+ return {id,phase:'task',startedAt:now,observedAt:now,phaseStartedAt:now,endAt:minutes===null?null:now+minutes*60000,taskMs:0,breakMs:0,completedTasks:0,plannedItems:plannedItems.filter(i=>!i.logged),scheduled,...(adaptive?{adaptive:true}:{})};
 }
 function elapsed(session:StudyModeSession,now:number){
  const span=Math.max(0,now-session.phaseStartedAt);
  return {taskMs:session.taskMs+(session.phase==='task'?span:0),breakMs:session.breakMs+(session.phase==='break'?span:0)};
 }
 export function canTakeBreak(session:StudyModeSession){
- return !session.scheduled||!session.plannedItems.length||session.completedTasks<session.plannedItems.length;
+ return session.adaptive===true||!session.scheduled||!session.plannedItems.length||session.completedTasks<session.plannedItems.length;
 }
 export function advanceStudyMode(session:StudyModeSession,action:StudyModeAction,now:number):StudyModeSession{
  if(session.phase==='review'||!Number.isFinite(now))return session;
@@ -26,8 +26,9 @@ export function advanceStudyMode(session:StudyModeSession,action:StudyModeAction
  const current={...session,observedAt:at};
  if(at>=deadline||action==='finish')return {...current,...elapsed(session,at),phase:'review',phaseStartedAt:at};
  if(action==='finish-task'&&session.phase==='task')return {...current,...elapsed(session,at),phase:'deciding',phaseStartedAt:at,completedTasks:session.completedTasks+1};
+ if(action==='skip-task'&&session.adaptive&&session.phase==='task')return {...current,...elapsed(session,at),phase:'deciding',phaseStartedAt:at};
  if(action==='take-break'&&session.phase==='deciding'&&canTakeBreak(session))return {...current,phase:'break',phaseStartedAt:at};
- if(action==='next-task'&&session.phase==='break')return {...current,...elapsed(session,at),phase:'task',phaseStartedAt:at};
+ if(action==='next-task'&&(session.phase==='break'||session.adaptive&&session.phase==='deciding'))return {...current,...elapsed(session,at),phase:'task',phaseStartedAt:at};
  return current;
 }
 export function studyModeTime(session:StudyModeSession){
