@@ -109,7 +109,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
-  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false);
+  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false),[communityPending,setCommunityPending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -144,11 +144,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const otherPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending;
+  const otherPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending;
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(communityPending){setMessage('Finish the current Community operation before continuing.');return false;}
     if(generatedPending){setMessage('Save or discard the generated flashcard draft before continuing.');return false;}
     if(sparkyPending){setMessage('Confirm or discard the open Sparky proposal before continuing.');return false;}
     if(practicePending){setMessage('Save or discard the unfinished practice entry before continuing.');return false;}
@@ -402,7 +403,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='chat'&&!busy&&(account?<ChatWorkspace key={account.accountId} service={chat} owner={account.accountId} onPendingChange={setChatPending}/>:<p>Sign in to open chat rooms.</p>)}
-      {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
+      {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}/>}
       {!mobile&&account&&!busy&&<SparkyDock key={account.accountId} inline={view==='sparky'} blocked={protectedPending||studyBusy||Boolean(studyStatus?.reload)} pending={sparkyPending}><Sparky originalUrl={site.origin} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
       {view==='sparky'&&!account&&!busy&&<Sparky key="guest" originalUrl={site.origin}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}

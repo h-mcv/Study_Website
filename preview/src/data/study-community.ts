@@ -3,7 +3,7 @@ import { readForVerifiedAccount, type VerifiedStudyAccount, type VerifiedStudySe
 import { type AccountStudyWriter, type AccountWrite } from './account-study-writer.ts';
 import { inspectCommunitySnapshot, importCommunityDeck, compareOwnCommunityDeck, restoreOwnCommunityDeck, type OwnDeckDiff, publishableCommunityDecks, publicDeckDraft, setDeckCommunityVisibility, type CommunityInspection, type PublicDeckDraft } from '../features/flashcards/community-model.ts';
 
-type Query=PromiseLike<StudyReadResponse>&{insert(value:Record<string,unknown>):Query;update(value:Record<string,unknown>):Query;delete():Query;select(columns:string):Query;eq(column:string,value:string):Query;order(column:string,options:{ascending:boolean}):Query;limit(count:number):Query;abortSignal(signal:AbortSignal):Query;maybeSingle():PromiseLike<StudyReadResponse>};
+type Query=PromiseLike<StudyReadResponse>&{insert(value:Record<string,unknown>):Query;update(value:Record<string,unknown>):Query;delete():Query;select(columns:string):Query;eq(column:string,value:string):Query;order(column:string,options:{ascending:boolean}):Query;or(filters:string):Query;limit(count:number):Query;abortSignal(signal:AbortSignal):Query;maybeSingle():PromiseLike<StudyReadResponse>};
 export type CommunityClient={from(table:'community_decks'|'community_reports'):Query;rpc?(name:'increment_community_copies',args:{p_id:string}):PromiseLike<StudyReadResponse>};
 export type CommunityEntry={id:string;title:string;subject:string;author:string;count:number;copies:number;updated:string;mine:boolean};
 export type CommunityReview={entry:CommunityEntry;inspection:CommunityInspection;ownDiff?:OwnDeckDiff};
@@ -82,10 +82,11 @@ export function createStudyCommunity(client:CommunityClient,session:VerifiedStud
     return result.status==='published'?{status:'unpublished'}:{status:'partial',message:'Private visibility was saved, but the public copy may still exist. Reload Community and retry removal.'};
    }finally{changing=false;}
   },
-  async list(sort:'recent'|'popular',signal?:AbortSignal){
+  async list(sort:'recent'|'popular',signal?:AbortSignal,search='',ownOnly=false){
    const account=session.getSnapshot();
    if(account.status!=='account')return {status:'unavailable'} as const;
-   return readForVerifiedAccount(session,account,s=>client.from('community_decks').select(columns).order(sort==='popular'?'copies':'updated_at',{ascending:false}).order('id',{ascending:true}).limit(60).abortSignal(s),data=>{
+   const term=search.trim().replace(/[^\p{L}\p{M}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').slice(0,100).trim();
+   return readForVerifiedAccount(session,account,s=>{let q=client.from('community_decks').select(columns);if(term)q=q.or(['topic','subject_name','owner_name'].map(field=>field+'.ilike.%'+term+'%').join(','));if(ownOnly)q=q.eq('owner_id',account.accountId);return q.order(sort==='popular'?'copies':'updated_at',{ascending:false}).order('id',{ascending:true}).limit(60).abortSignal(s);},data=>{
     if(!Array.isArray(data))return {status:'unavailable'} as const;
     const entries=data.slice(0,60).flatMap(row=>{const entry=entryOf(row,account.accountId);return entry?[entry]:[];});
     for(const entry of entries)visible.set(entry,account);

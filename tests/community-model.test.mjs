@@ -101,7 +101,7 @@ test('own deck comparison and restoration preserve identities, structured data a
  const target={deckId:'old',title:'Old',subject:'Maths'};
  const local={...account,flashcardDecks:[{...account.flashcardDecks[0],isPrivate:false,sections:[{id:'ls',name:'Algebra',subs:[{id:'lu',name:'Roots'}],extra:'keep'}],cards:[{id:'existing',front:'What is x?',back:'2',secId:'ls',subId:'lu',learning:{score:1}},{id:'unique',front:'Local only',back:'Keep'}]}]};
  const shared=inspectCommunitySnapshot(source).snapshot;
- assert.deepEqual(compareOwnCommunityDeck(local,target,shared),{missing:1,localOnly:1,title:'Old',canRestore:true});
+ const diff=compareOwnCommunityDeck(local,target,shared);assert.equal(diff.missing,1);assert.equal(diff.localOnly,1);assert.equal(diff.title,'Old');assert.equal(diff.canRestore,true);assert.equal(diff.missingPreview[0].front,'List');
  const next=restoreOwnCommunityDeck(local,target,shared,1000).snapshot;
  assert.deepEqual(next.flashcardDecks[0].cards.slice(0,2),local.flashcardDecks[0].cards);
  assert.equal(next.flashcardDecks[0].cards[2].type,'list');assert.equal(next.flashcardDecks[0].isPrivate,false);
@@ -121,4 +121,12 @@ test('report is scoped to reviewed foreign row and original verified identity, n
  assert.equal((await service.report(review)).status,'submitted');assert.deepEqual(writes,[{reporter_id:owner,deck_row_id:row.id}]);
  assert.equal((await service.report(review)).status,'already-submitted');assert.equal(writes.length,1);
  current={...current,accountId:'44444444-4444-4444-4444-444444444444'};assert.equal((await service.report(review)).status,'unavailable');
+});
+
+test('server search uses a bounded punctuation-safe filter and explicit owner scope',async()=>{
+ const owner='33333333-3333-3333-3333-333333333333',state={status:'account',accountId:owner,cloud:{status:'ready',ownerId:owner,revision:'r1',snapshot:account}};
+ const calls=[];const q={select(){return q;},or(value){calls.push(value);return q;},eq(col,val){calls.push([col,val]);return q;},order(){return q;},limit(n){calls.push(n);return q;},abortSignal(){return q;},then(resolve){return Promise.resolve({data:[],error:null}).then(resolve);}};
+ const service=createStudyCommunity({from:()=>q},{getSnapshot:()=>state,subscribe:()=>()=>{}},{commit(){throw Error('read only');}});
+ await service.list('recent',undefined,'Économie,)(* %',true);
+ assert.deepEqual(calls,['topic.ilike.%Économie%,subject_name.ilike.%Économie%,owner_name.ilike.%Économie%',['owner_id',owner],60]);
 });
