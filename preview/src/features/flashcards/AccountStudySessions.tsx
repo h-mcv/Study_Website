@@ -14,7 +14,7 @@ import { type SaveAccountChange } from './AccountFlashcardEditor.tsx';
 import { adaptiveGradingInput,decodeAdaptiveGrade } from './adaptive-grading.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 
-import { adaptiveRefillScope } from './adaptive-bank.ts';
+import { adaptiveRefillScope,guidedGenerationAllowed } from './adaptive-bank.ts';
 import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
 
 import { readDiagramTask } from './stored-diagram-task.ts';
@@ -162,6 +162,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
       entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
       saveRefill={(plan,questions,signal)=>save(revision,state=>{
         if(signal.aborted)return {error:'Generation cancelled.'};
+        if(current.raw.nativeGuidedFeed===true&&!guidedGenerationAllowed(state,Date.now()))return {error:'Guided review budget changed. Finish the current review or continue with available due questions.'};
         const updated=applyGeneratedQuestions(state,plan,questions);
         if('error' in updated)return updated;
         return applyStoredStudyCommand(updated.snapshot,{kind:'advance',sessionId:current.id,questionId:current.current.id});
