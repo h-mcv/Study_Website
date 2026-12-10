@@ -37,6 +37,7 @@ import { createStudyRecovery } from '../../data/study-recovery.ts';
 import { createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
 import { GuidedAccountSetup } from './GuidedAccountSetup';
 import { AccountProfile } from './AccountProfile';
+import { SchoolChoicePanel } from './SchoolChoicePanel';
 import { AccountPreferencesPanel } from './AccountPreferencesPanel';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
@@ -291,6 +292,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             </div>
           </div>}
           {cloud&&!mobile&&(view==='settings'||view==='recovery')&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&(view==='settings'||!cloud.snapshot.settings.schoolId)&&<SchoolChoicePanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');}}/>}
           {cloud&&!mobile&&view==='settings'&&<AccountPreferencesPanel snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
           {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
