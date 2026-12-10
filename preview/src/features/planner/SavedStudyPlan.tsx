@@ -1,6 +1,6 @@
 import {useState,type FormEvent} from 'react';
 import {Button,TextInput,SelectField} from '../../ui/controls';
-import {dateKey} from '../../../../study-prep/model.js';
+import {dateKey} from '../exam-prep/prep-model.ts';
 import {calendarSegments} from './planner-calendar';
 import {addDays,dayLabel,readDate,timeLabel,type PlannerData} from './planner-model';
 import {type SavedStudyBlock,type SavedStudyItem} from './saved-study-plans';

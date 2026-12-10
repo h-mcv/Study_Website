@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Button,SelectField,TextInput,TextArea} from '../../ui/controls';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {defaultPrepYear,prepSubjects,readExamPrepHistory,readDailyPrepPlan,prepBlockHref,type ExamPrepSave,type ExamPrepCommand} from './exam-prep-history.ts';
-import {mistakeTypes as legacyMistakeTypes} from '../../../../study-prep/model.js';
+import {mistakeTypes as legacyMistakeTypes} from './prep-model.ts';
 import {mistakeTypes} from '../papers/practice-marking.ts';
 import {variant} from '../../site';
 export function ExamPrepHistory({snapshot,save,onPendingChange}:{snapshot:LegacyStudySnapshot;save?:ExamPrepSave;onPendingChange?:((pending:boolean)=>void)|undefined}){

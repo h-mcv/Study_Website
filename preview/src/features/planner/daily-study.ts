@@ -1,5 +1,5 @@
 import type { ReviewSummary } from '../flashcards/review-summary.ts';
-import { daysTo } from '../../../../study-prep/model.js';
+import { daysTo } from '../exam-prep/prep-model.ts';
 import { planStudy, type StudyCandidate } from '../../../design-system/subject-models/study-plan.ts';
 import { freeIntervals } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';

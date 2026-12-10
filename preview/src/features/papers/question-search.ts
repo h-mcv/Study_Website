@@ -1,5 +1,5 @@
 import { documentUrl,schemeCandidates,type PaperDocument } from './paper-catalogue.ts';
-import {topicAliases} from '../../../../study-prep/content.js';
+import {topicAliases} from '../exam-prep/reference-content.ts';
 export type QuestionHit={file:string;page:number;snippet:string;label?:string;difficulty?:'short'|'extended'};
 export type SearchMode='phrase'|'words'|'topic';
 export type Difficulty='all'|'short'|'extended';

@@ -47,3 +47,14 @@ export function projectStages(deadline:string, start = dateKey()) {
     }));
 }
 
+
+export const mistakeTypes = {
+    recall: ['Recall error', 'Recall the definition from memory.'],
+    formula: ['Wrong formula', 'Identify the formula and explain when it applies.'],
+    calculation: ['Calculation error', 'Work through a similar problem and check each step.'],
+    reading: ['Misread question', 'Underline the command verb and restate the task.'],
+    analysis: ['Missing analysis', 'Add evidence and explain how it supports your claim.'],
+    timing: ['Ran out of time', 'Retry under a time limit.'],
+    other: ['Other', 'Retry before checking the feedback.']
+};
+

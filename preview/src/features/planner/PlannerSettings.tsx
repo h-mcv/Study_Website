@@ -1,6 +1,7 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { useState } from 'react';
-import { dateKey, examCalendar } from '../../../../study-prep/model.js';
+import {dateKey} from '../exam-prep/prep-model.ts';
+import {examCalendar} from '../exam-prep/calendar-export.ts';
 import { dayLabel, timeLabel, type Holiday, type PlannerData, type ExamPeriod, type Sitting } from './planner-model.ts';
 import { SubjectPicker } from './PlannerCalendar.tsx';
 import { type SavePlanner } from './PlannerWorkspace.tsx';

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { dateKey } from '../../../../study-prep/model.js';
+import { dateKey } from '../exam-prep/prep-model.ts';
 import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
 import type { ReviewSummary } from '../flashcards/review-summary';
 import { dailyStudyFingerprint,dailyStudyWindows, recommendDailyStudy,type DailyStudyOptions } from './daily-study';

@@ -1,6 +1,6 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { useMemo, useState, type FormEvent } from 'react';
-import { dateKey } from '../../../../study-prep/model.js';
+import { dateKey } from '../exam-prep/prep-model.ts';
 import { calendarSegments, holidayOn, weeklyTimetable } from './planner-calendar.ts';
 import { addDays, dayLabel, eventKinds, readDate, timeLabel, weekday, weekdays, type EventKind,
   type PlannerData, type Segment } from './planner-model.ts';

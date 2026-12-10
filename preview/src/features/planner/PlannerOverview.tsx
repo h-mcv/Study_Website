@@ -2,7 +2,7 @@ import { NativeButton } from '../../ui/native-controls';
 import {SelfStudyAutomation} from './SelfStudyAutomation';
 import {studyStreak,workloadSummary,weekBreakdown} from './planner-summary';
 import type {SavePlanner} from './PlannerWorkspace';
-import { dateKey } from '../../../../study-prep/model.js';
+import { dateKey } from '../exam-prep/prep-model.ts';
 import { nextPersonalExam } from './exam-countdown';
 import { calendarSegments, holidayOn } from './planner-calendar.ts';
 import {TimetableVisual} from './TimetableVisual';

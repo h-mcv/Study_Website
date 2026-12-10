@@ -1,4 +1,4 @@
-import { dateKey, daysTo } from '../../../../study-prep/model.js';
+import { dateKey, daysTo } from '../exam-prep/prep-model.ts';
 import { addDays, readDate, type PlannerData } from './planner-model.ts';
 
 export function countdown(date: string, today: string = dateKey()) {
