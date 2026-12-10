@@ -12,11 +12,23 @@ export type AdminMutation=
  | {action:'create-announcement';kind:'banner'|'popup';message:string;targetEmails:string[]}
  | {action:'set-announcement-active';id:number;active:boolean}
  | {action:'delete-announcement';id:number}
- | {action:'moderate-study-feature-request';id:number|string;status:'published'|'declined'};
+ | {action:'moderate-study-feature-request';id:number|string;status:'published'|'declined'}
+ | {action:'create-user';email:string;password:string}
+ | {action:'set-password';userId:string;newPassword:string}
+ | {action:'send-reset-email';email:string;redirectTo:string}
+ | {action:'ban-user';userId:string;duration:'24h'|'168h'|'876000h'}
+ | {action:'unban-user';userId:string}
+ | {action:'delete-user';userId:string};
+const emailAddress=(value:unknown):value is string=>typeof value==='string'&&value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const strongEnough=(value:unknown):value is string=>typeof value==='string'&&value.length>=8&&value.length<=500;
+const resetReturn=(value:unknown,origin:string|undefined)=>{
+ if(typeof value!=='string'||!origin)return false;
+ try{const url=new URL(value);return url.protocol==='https:'&&url.origin===origin&&url.pathname==='/account-preview'&&url.search==='?auth=recovery'&&!url.hash&&!url.username&&!url.password;}catch{return false;}
+};
 const numericId=(id:unknown):id is number=>typeof id==='number'&&Number.isSafeInteger(id)&&id>0;
 const entityId=(id:unknown):id is string=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(id);
 /** Copy only the allowlisted fields, never caller-provided credentials or action overrides. */
-export function adminMutationBody(command:AdminMutation):Record<string,unknown>|null{
+export function adminMutationBody(command:AdminMutation,owner?:string,returnOrigin?:string):Record<string,unknown>|null{
  switch(command.action){
   case 'create-announcement':{
    if(command.kind!=='banner'&&command.kind!=='popup'||typeof command.message!=='string'||!command.message.trim()||command.message.length>2000||!Array.isArray(command.targetEmails)||command.targetEmails.length>100)return null;
@@ -26,13 +38,18 @@ export function adminMutationBody(command:AdminMutation):Record<string,unknown>|
   case 'set-announcement-active':return numericId(command.id)&&typeof command.active==='boolean'?{action:command.action,id:command.id,active:command.active}:null;
   case 'delete-announcement':return numericId(command.id)?{action:command.action,id:command.id}:null;
   case 'moderate-study-feature-request':return (numericId(command.id)||entityId(command.id))&&(command.status==='published'||command.status==='declined')?{action:command.action,id:command.id,status:command.status}:null;
+  case 'create-user':return emailAddress(command.email)&&strongEnough(command.password)?{action:command.action,email:command.email.trim(),password:command.password}:null;
+  case 'set-password':return entityId(command.userId)&&command.userId!==owner&&strongEnough(command.newPassword)?{action:command.action,userId:command.userId,newPassword:command.newPassword}:null;
+  case 'send-reset-email':return emailAddress(command.email)&&resetReturn(command.redirectTo,returnOrigin)?{action:command.action,email:command.email.trim(),redirectTo:command.redirectTo}:null;
+  case 'ban-user':return entityId(command.userId)&&command.userId!==owner&&['24h','168h','876000h'].includes(command.duration)?{action:command.action,userId:command.userId,duration:command.duration}:null;
+  case 'unban-user':case 'delete-user':return entityId(command.userId)&&command.userId!==owner?{action:command.action,userId:command.userId}:null;
   default:return null;
  }
 }
 /** Narrow adapter for the existing server-authorized admin API. The
  * second token is held only in this closure, bound to the verified snapshot.
  * Each request verifies the exact JWT independently. */
-export function createAdminReader(auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>,session:VerifiedStudySession,config:Pick<StudyAccountConfig,'projectUrl'|'publicKey'>,transport:typeof fetch,now=()=>Date.now()){
+export function createAdminReader(auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>,session:VerifiedStudySession,config:Pick<StudyAccountConfig,'projectUrl'|'publicKey'>,transport:typeof fetch,now=()=>Date.now(),returnOrigin?:string){
  const scope=session.getSnapshot();
  let grant:{token:string;expiresAt:number}|null=null;
  let generation=0,pending:AbortController|null=null;
@@ -94,10 +111,10 @@ export function createAdminReader(auth:Pick<SupabaseClient['auth'],'getSession'|
    return request<Ready>({action:'get-user',userId,adminToken:grant.token},data=>active()&&isRecord(data.authUser)&&data.authUser.id===userId?{status:'ready',data}:{status:'unavailable'});
   },
   async mutate(command:AdminMutation):Promise<{status:'saved'}|Failure>{
-   const body=adminMutationBody(command);
+   const body=adminMutationBody(command,scope.status==='account'?scope.accountId:undefined,returnOrigin);
    if(!body)return {status:'unavailable'};
    if(!active()||!grant){lock();return {status:'locked'};}
-   return request<{status:'saved'}>({...body,adminToken:grant.token},data=>active()&&data.ok===true?{status:'saved'}:{status:'unavailable'});
+   return request<{status:'saved'}>({...body,adminToken:grant.token},data=>active()&&data.ok===true&&(command.action!=='create-user'||entityId(data.userId))?{status:'saved'}:{status:'unavailable'});
   }
  };
 }

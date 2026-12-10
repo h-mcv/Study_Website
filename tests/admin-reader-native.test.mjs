@@ -55,7 +55,8 @@ test('announcement and moderation commands accept only validated fields and requ
  assert.deepEqual(adminMutationBody(command),{action:'create-announcement',kind:'banner',message:'Notice',targetEmails:['test@example.test']});
  assert.equal(adminMutationBody({...command,kind:'action'}),null);
  assert.equal(adminMutationBody({...command,targetEmails:['not an email']}),null);
- assert.equal(adminMutationBody({action:'delete-user',userId:'other'}),null);
+ assert.equal(adminMutationBody({action:'delete-user',userId:'owner'},'owner'),null);
+ assert.equal(adminMutationBody({action:'replace-state',userId:'other',state:{}}),null);
  assert.equal((await reader.mutate(command)).status,'locked');assert.equal(calls.length,0);
  await reader.unlock('pw');
  assert.equal((await reader.mutate(command)).status,'saved');
@@ -64,4 +65,26 @@ test('announcement and moderation commands accept only validated fields and requ
  assert.equal((await reader.user('fixture-user')).status,'ready');
  assert.equal((await reader.mutate({action:'moderate-study-feature-request',id:1,status:'published'})).status,'saved');
  assert.equal((await reader.mutate({action:'moderate-study-feature-request',id:1,status:'unknown'})).status,'unavailable');
+});
+
+test('account management validates explicit targets, secrets, self-lockout and exact reset origin',async()=>{
+ const f=fixture(),calls=[],origin='https://candidate.example.test';
+ const reader=createAdminReader(f.auth,f.session,config,async(_url,init)=>{
+  const body=JSON.parse(init.body);calls.push(body);
+  return new Response(JSON.stringify(body.action==='unlock'?{token:'owner.'+expiry+'.sig',expiresAt:expiry}:body.action==='create-user'?{ok:true,userId:'new-user'}:{ok:true}));
+ },f.now,origin);
+ await reader.unlock('pw');
+ for(const action of ['delete-user','unban-user','ban-user','set-password']){
+  assert.equal((await reader.mutate({action,userId:'owner',duration:'24h',newPassword:'password1'})).status,'unavailable');
+ }
+ assert.equal((await reader.mutate({action:'create-user',email:'bad',password:'password1'})).status,'unavailable');
+ assert.equal((await reader.mutate({action:'set-password',userId:'other',newPassword:'short'})).status,'unavailable');
+ assert.equal((await reader.mutate({action:'send-reset-email',email:'student@example.test',redirectTo:'https://evil.example.test/account-preview?auth=recovery'})).status,'unavailable');
+ assert.equal(calls.length,1);
+ assert.equal((await reader.mutate({action:'create-user',email:' student@example.test ',password:'password1'})).status,'saved');
+ assert.equal((await reader.mutate({action:'send-reset-email',email:'student@example.test',redirectTo:origin+'/account-preview?auth=recovery'})).status,'saved');
+ assert.equal((await reader.mutate({action:'ban-user',userId:'other',duration:'168h'})).status,'saved');
+ assert.equal((await reader.mutate({action:'delete-user',userId:'other'})).status,'saved');
+ assert.equal(calls.length,5);
+ assert.equal(calls[4].userId,'other');
 });
