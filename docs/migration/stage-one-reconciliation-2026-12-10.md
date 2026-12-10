@@ -112,3 +112,5 @@ Formal Stage 1 status remains IN_PROGRESS / PARTIALLY_VERIFIED. Vercel read-only
 ## Master-plan comparison and reachable flashcard parity
 
 See [Stage 1 master comparison](stage-one-master-comparison.md) for all ten EDU-Y.102 contracts, phases 00–04, the 19 feature families, verified and outstanding gates. b6e8bf1 and 468ac8e passed all six checks and were integrated. The e78c462/b1d41cf follow-up consolidates cohort presets and adds focused browser/draft and route-matrix regressions. Final candidate verification is recorded in the comparison. Main and production unchanged.
+
+- Verified final code candidate `b1d41cf`: all six jobs passed ([48660607656](https://github.com/h-mcv/Study_Website/actions/runs/48660607656)), 677 Node tests, all-brand strict native graph and build checks, browser suites and synthetic release packaging. The intermediate e78c462 passed all six as well. Formal Stage 1 remains partially verified: real hosted and installed-device acceptance, residual semantic reconciliation, and release approval remain open.

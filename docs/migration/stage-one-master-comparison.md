@@ -74,4 +74,4 @@ No means not part of the compact installed product. These are source applicabili
 
 ## Status
 
-Candidate full CI: inspect the exact [48660607656 workflow](https://github.com/h-mcv/Study_Website/actions/runs/48660607656). Formal Stage 1 sign-off pending.
+Candidate b1d41cf: all six CI jobs passed ([48660607656](https://github.com/h-mcv/Study_Website/actions/runs/48660607656)), including 677 Node tests, both-brand browser/design checks, all four worker suites, strict TypeScript/lint/native graph gates, three-brand builds and isolated production-account packaging. e78c462 also passed all six ([48660344171](https://github.com/h-mcv/Study_Website/actions/runs/48660344171)). The current integration includes these code checkpoints and this report. Formal Stage 1 sign-off pending.
