@@ -63,7 +63,10 @@ function AdminFixture(){
   if(owner!=='fixture-admin'||body.action==='unlock'&&body.password!=='fixture-password')return new Response('{}',{status:403});
   if(body.action==='unlock'){const expiresAt=Date.now()+60_000;return new Response(JSON.stringify({token:owner+'.'+expiresAt+'.sig',expiresAt}));}
   if(body.action==='list-users'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({users:[{id:'fixture-student',email:'synthetic-student@example.test'}]}));
-  if(body.action==='get-user'&&body.userId==='fixture-student'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({authUser:{id:'fixture-student'},state:{fixtureReport:'Synthetic report'}}));
+  if(body.action==='get-user'&&body.userId==='fixture-student'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({authUser:{id:'fixture-student',email:'synthetic-student@example.test'},state:{fixtureReport:'Synthetic report'}}));
+  if(body.action==='analytics-overview'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({userCount:12,activeLast7:4,activeLast30:8,totalSessions:24,totalMinutes:480,totalEvents:80,topFeatures:[{event:'Fixture study',count:42}],correlations:{sessionsVsResult:{points:[],r:null},minutesVsResult:{points:[],r:null}}}));
+  if(body.action==='create-user'&&body.email==='created@example.test'&&body.password==='fixture-new-password'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true,userId:'created-user'}));
+  if(body.action==='delete-user'&&body.userId==='fixture-student'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
   if(body.action==='list-announcements'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({announcements:[]}));
   if(body.action==='create-announcement'&&body.kind==='banner'&&body.message==='Synthetic admin notice'&&JSON.stringify(body.targetEmails)==='["target@example.test"]'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
   return new Response('{}',{status:400});
