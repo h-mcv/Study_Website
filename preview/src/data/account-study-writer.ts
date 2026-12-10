@@ -2,6 +2,7 @@ import { asLegacyStudySnapshot, type LegacyStudySnapshot } from './legacy-snapsh
 import { type createStudySession } from './study-session.ts';
 import { readLegacyRecoveryStorage, readLegacyStudyStorage } from './legacy-storage.ts';
 import { readReviewableLegacyCopy, type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
+import { planIndependentDeckCopies, selectedDeckCopies } from '../features/flashcards/deck-copy-reconciliation.ts';
 import { sameStudyData } from './study-recovery.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 import { writeStudySnapshot, type StudyStateWriteClient } from './study-state-write.ts';
@@ -15,6 +16,7 @@ export type AccountWrite =
 export type LocalCopyReview = Readonly<{
   kind: 'guest' | 'account'; deckCount: number | null; subjectCount: number | null;
   destination: 'empty' | 'existing'; differentDomains: readonly string[];
+  independentDecks: ReadonlyArray<Readonly<{id:string;topic:string}>>;
 }>;
 type Retention = { status: 'retained' } | { status: 'unavailable' | 'superseded' | 'reload' };
 type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refreshAccount' | 'acceptConfirmedWrite'>;
@@ -53,7 +55,9 @@ export function createAccountStudyWriter(
       const cloud=account.cloud.status==='ready'?account.cloud.snapshot:null;
       const differentDomains=cloud?[...new Set([...Object.keys(copy.snapshot),...Object.keys(cloud)])].sort()
         .filter(key=>!Object.hasOwn(copy.snapshot,key)||!Object.hasOwn(cloud,key)||!sameStudyData(copy.snapshot[key],cloud[key])):Object.keys(copy.snapshot).sort();
-      const review=Object.freeze({kind:copy.kind,destination:cloud?'existing' as const:'empty' as const,
+      const plan=cloud?planIndependentDeckCopies(copy.snapshot,cloud):null;
+      const independentDecks=Object.freeze(plan?.status==='ready'?plan.decks.flatMap(deck=>deck.status==='eligible'?[Object.freeze({id:deck.id,topic:deck.topic})]:[]):[]);
+      const review=Object.freeze({independentDecks,kind:copy.kind,destination:cloud?'existing' as const:'empty' as const,
         deckCount:Array.isArray(copy.snapshot.flashcardDecks)?copy.snapshot.flashcardDecks.length:null,
         subjectCount:Array.isArray(copy.snapshot.subjects)?copy.snapshot.subjects.length:null,
         differentDomains:Object.freeze(differentDomains)});
@@ -76,6 +80,36 @@ export function createAccountStudyWriter(
         if(!approved)return {status:'superseded'};
         reviews.delete(review);
         return {status:'retained'};
+      } finally {dispatching=false;}
+    },
+    /** Explicitly append reviewed independent private decks to an existing account.
+     * This is a recovery mutation, not permission to bypass normal save guards.
+     * Approval of the retained source happens only after a confirmed CAS receipt.
+     */
+    async recoverLocalDecks(review:LocalCopyReview,ids:readonly string[]):Promise<AccountWrite> {
+      const current=reviewedCopy(review);
+      if(!current)return {status:'superseded'};
+      const {account,copy}=current;
+      const cloud=account.cloud;
+      if(cloud.status!=='ready'||cloud.ownerId!==account.accountId||!baseline?.approveRetainedCopy)return {status:'unavailable'};
+      if(dispatching||submitted.has(cloud))return {status:'reload'};
+      if(!Array.isArray(ids)||ids.some(id=>!review.independentDecks.some(deck=>deck.id===id)))
+        return {status:'rejected',message:'Select only the reviewed independent decks.'};
+      const merged=selectedDeckCopies(copy.snapshot,cloud.snapshot,ids);
+      if(merged.status!=='ready')return {status:'rejected',message:'These decks cannot be recovered safely. Review the current copies again.'};
+      const data=structuredClone(merged.snapshot);
+      const isCurrent=()=>session.getSnapshot()===account;
+      if(!isCurrent()||readReviewableLegacyCopy(storage,account.accountId)?.fingerprint!==copy.fingerprint)return {status:'superseded'};
+      submitted.add(cloud);dispatching=true;
+      try {
+        const result=await writeStudySnapshot(client,account.accountId,data,cloud.revision,isCurrent);
+        if(result.status!=='saved')return result;
+        if(!session.acceptConfirmedWrite(account,data,result.revision))return {status:'superseded'};
+        const next=session.getSnapshot();
+        if(next.status==='account'&&next.accountId===account.accountId&&next.cloud.status==='ready'&&next.cloud.revision===result.revision)
+          await baseline.approveRetainedCopy(next.cloud,copy.fingerprint,()=>session.getSnapshot()===next);
+        reviews.delete(review);
+        return {...result,snapshot:data};
       } finally {dispatching=false;}
     },
     async importLocalCopy(review:LocalCopyReview):Promise<AccountWrite> {
