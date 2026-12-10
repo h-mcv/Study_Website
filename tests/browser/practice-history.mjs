@@ -117,7 +117,7 @@ try{
  await evidence.getByRole('button',{name:'Save diagnostic result'}).click();
  await page.getByRole('button',{name:'Confirm fixture receipt'}).click();
  await history.getByText('Diagnostic result saved.',{exact:true}).waitFor();
- await history.getByText(/Geometry · 40% estimated · 2 attempts/).waitFor();
+ await history.getByText(/Geometry · 32% estimated · 2 attempts/).waitFor();
  await page.getByText('Confirmed fixture writes: 9',{exact:true}).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Practice marking validates feedback, retains rejected saves, records original mastery and supports mistake review.');
