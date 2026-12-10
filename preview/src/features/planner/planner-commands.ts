@@ -32,6 +32,7 @@ export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolP
   | {kind:'move-study-occurrence';eventId:string;slotId:string;sourceDate:string;date:string;start:string;end:string}
   | {kind:'restore-study-occurrence';replacementId:string}
   | {kind:'save-event-series';event:EventSeriesDraft;yieldAutomatic?:boolean}
+  | {kind:'import-event-series';events:EventSeriesDraft[]}
   | {kind:'save-event-slot';eventId:string;slot:EventSlotDraft&{id:string};yieldAutomatic?:boolean}
   | {kind:'generate-study-plan';date:string}
   | {kind:'regenerate-study-plan';date:string}
@@ -178,6 +179,17 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
+    case 'import-event-series': {
+      if(!Array.isArray(command.events)||!command.events.length||command.events.length>40||['events','subjects','tasks','holidays','exams'].some(key=>Object.hasOwn(snapshot,key)&&!Array.isArray(snapshot[key])))return {error:'Choose a valid batch of new timetable events.'};
+      let current=snapshot;
+      for(const event of command.events){
+        if(!isRecord(event)||event.id!==undefined||!Array.isArray(event.slots)||event.slots.length!==1||event.slots.some(slot=>!isRecord(slot)||slot.id!==undefined)||event.date&&(!readDate(event.date)||event.date<today||event.date===today&&(readTime(event.slots[0]?.start)??-1)<nowMinute)||event.slots.some(slot=>{const start=readTime(slot.start),end=readTime(slot.end);return start===null||end===null||end<=start||event.date&&slot.days.length>0;})||event.type!=='study'&&event.supervised)return {error:'Only valid new dated or weekly same-day events can be imported.'};
+        const result=applyPlannerCommand(current,{kind:'save-event-series',event},today,nowMinute);
+        if('error' in result)return {error:event.title+': '+result.error};
+        current=result.snapshot;
+      }
+      return {snapshot:current};
+    }
     case 'book-daily-study': return bookDailyStudy(snapshot,command,today,nowMinute);
     case 'save-timetable-appearance': {
       if(!validTimetableStyle(command.style)||!validTimetableColor(command.accent))return {error:'Choose a valid timetable style and accent colour.'};
