@@ -80,6 +80,23 @@ async function waitKind(page,target,expected){
  const states=await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration('/mobile/');return {active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state};});
  throw Error('Expected '+expected+' '+target+' worker, got '+actual+' '+JSON.stringify(states));
 }
+// Observe registration state passively during a handoff. Repeated postMessage
+// probes to the outgoing worker can keep that worker alive while Chromium is
+// trying to terminate it. Probe identity only after activation has settled.
+async function waitSettledKind(control,expected){
+ const deadline=Date.now()+60000;
+ let actual='none',states;
+ while(Date.now()<deadline){
+  states=await control.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration('/mobile/');return {active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state};});
+  if(states.active==='activated'&&!states.waiting&&!states.installing){
+   actual=await workerKind(control,'active');
+   if(actual===expected)return;
+   // If the update has not appeared yet, give Chromium time to start it.
+   await new Promise(resolve=>setTimeout(resolve,1500));
+  }else await new Promise(resolve=>setTimeout(resolve,300));
+ }
+ throw Error('Expected settled '+expected+' active worker, got '+actual+' '+JSON.stringify(states));
+}
 async function register(page,worker){
  await page.evaluate(async worker=>{await navigator.serviceWorker.register(worker,{scope:'/mobile/',updateViaCache:'none'});},worker);
 }
@@ -172,7 +189,7 @@ async function checkVariant(browser,variant){
   await page.close();
   await register(control,'/mobile/sw.js');
   await control.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');await registration.update();});
-  await waitKind(control,'active','legacy');
+  await waitSettledKind(control,'legacy');
   page=await context.newPage();
   await page.goto(local.origin+'/mobile/');
   await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
