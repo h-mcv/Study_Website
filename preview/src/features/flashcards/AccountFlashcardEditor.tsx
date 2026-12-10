@@ -10,7 +10,8 @@ import { type BoardAddition } from './legacy-board.ts';
 import { inspectMp3, type Recording, type UploadRecording } from './music-file.ts';
 
 import type { createMobileDraftGuard } from '../mobile/draft-leave-guard';
-import { captureEditorForm, createEditorDraftStore, editorDeckStamp, emptyEditorValues, type EditorIdentity, type EditorFormValues, type SavedEditorDraft } from './editor-draft-store.ts';
+import { captureEditorForm, createEditorDraftStore, listPriorEditorDrafts, copyPriorEditorDraft, editorDeckStamp, emptyEditorValues, type EditorIdentity, type EditorFormValues, type SavedEditorDraft } from './editor-draft-store.ts';
+import {parsePastedCards} from './paste-cards.ts';
 import { downloadStudyBackup } from '../account/download-study-backup';
 import {FolderManager} from './FolderManager';
 import {GeneratedCards} from './GeneratedCards';
@@ -194,6 +195,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const store=useMemo(()=>{try{return draftOwner&&draftBrand?createEditorDraftStore(window.localStorage,draftOwner,draftBrand):null;}catch{return null;}},[draftOwner,draftBrand]);
   const [savedForms,setSavedForms]=useState<ReturnType<NonNullable<typeof store>['list']>['records']>([]);
   const [draftNotice,setDraftNotice]=useState('');
+  const [olderForms,setOlderForms]=useState<ReturnType<typeof listPriorEditorDrafts>['records']>([]);
+  const [olderReviewed,setOlderReviewed]=useState(false);
   const [restored,setRestored]=useState<EditorFormValues|undefined>(undefined);
   const activeForm=useRef<{draft:SavedEditorDraft;raw:string|null}|null>(null);
   const refreshForms=useCallback(()=>{if(!store)return;const result=store.list();setSavedForms(result.records);if(!result.available)setDraftNotice('Device draft storage is unavailable. Keep this form open.');},[store]);
@@ -206,6 +209,22 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     if(raw)setDraftNotice('Unfinished form saved on this device.');
     else setDraftNotice('Device draft could not be updated (storage full or another tab changed it). Keep the form open or export it.');
   },[store]);
+  function reviewOlderForms(){
+    if(!draftOwner||!draftBrand||offline)return;
+    const result=listPriorEditorDrafts(window.localStorage,draftOwner);setOlderForms(result.records);setOlderReviewed(true);
+    if(!result.available)setDraftNotice('Earlier editor form storage is unavailable.');
+  }
+  function copyOlder(item:ReturnType<typeof listPriorEditorDrafts>['records'][number]){
+    if(!draftOwner||!draftBrand||!store||offline||generatedPending||submission.busy)return;
+    const latest=listPriorEditorDrafts(window.localStorage,draftOwner).records.find(row=>row.draft.id===item.draft.id);
+    if(!latest||latest.raw!==item.raw){reviewOlderForms();setDraftNotice('The earlier draft changed. Review it again.');return;}
+    const target=decks.find(row=>row.raw.id===item.draft.deckId);
+    const draft=copyPriorEditorDraft(item.raw,draftOwner,draftBrand,revision,editorDeckStamp(target?.raw),crypto.randomUUID());
+    if(!draft||!resumable(draft)){setDraftNotice('The earlier form is stale or incompatible. Export the original without overwriting newer records.');return;}
+    if(!window.confirm('Copy this earlier form into the current '+draftBrand.toUpperCase()+' editor? The original device record will be retained.'))return;
+    const raw=store.put(draft,null);if(!raw){setDraftNotice('The recovery copy could not be verified. The original form is unchanged.');return;}
+    resume({draft,raw});setDraftNotice('Earlier form copied into the current editor. The original remains on this device.');
+  }
   function closeEditor(){
     const active=activeForm.current;activeForm.current=null;
     if(active?.raw&&store&&!store.remove(active.draft,active.raw))setDraftNotice('A device draft could not be cleared. Review it before restoring.');
@@ -279,6 +298,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       {editor&&activeForm.current&&<NativeButton type="button" disabled={submission.busy||!!guard?.getSnapshot().saving} onClick={()=>{const form=activeForm.current;if(form)downloadStudyBackup(JSON.stringify(form.draft,null,2),'flashcard-form.json');}}>Export current unfinished form</NativeButton>}
       {!editor && <>
         {savedForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{savedForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
+        {!offline&&draftOwner&&draftBrand&&<details className="sl-card"><summary>Earlier React editor forms</summary><p>Older forms may not identify a site brand. Review only your own device drafts; copying never removes the original.</p><NativeButton type="button" disabled={generatedPending} onClick={reviewOlderForms}>{olderReviewed?'Refresh earlier forms':'Find earlier editor forms'}</NativeButton>{olderReviewed&&!olderForms.length&&<p>No recognised earlier editor forms for this account.</p>}{olderForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.fields.front||item.draft.fields.topic||item.draft.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={generatedPending||item.draft.editor.revision!==revision} onClick={()=>copyOlder(item)}>Copy into current editor</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(item.raw,'earlier-flashcard-form.json')}>Export original form</NativeButton></div>{item.draft.editor.revision!==revision&&<p>Account revision changed; export for manual review rather than overwriting newer records.</p>}</div>)}</details>}
         {!offline&&aiRequest&&<GeneratedCards snapshot={snapshot} revision={revision} save={save} request={aiRequest} onPendingChange={reportGenerated}/>}
         <fieldset className="sl-stack" disabled={generatedPending}>
         {!offline&&<FolderManager snapshot={snapshot} revision={revision} save={save}/>}
@@ -342,14 +362,13 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       )}
       {editor?.kind==='import'&&<form className="planner-form" onSubmit={async event=>{
         event.preventDefault();setImportError('');
-        const rows=importText.split(/\r?\n/).filter(line=>line.trim());
-        const pairs=rows.map(line=>line.split('\t'));
-        if(!rows.length||rows.length>200||pairs.some(pair=>pair.length!==2||!pair[0]?.trim()||!pair[1]?.trim())){setImportError('Use one prompt and answer separated by a tab on each line (up to 200 pairs).');return;}
+        const parsed=parsePastedCards(importText);
+        if(parsed.tooLarge||!parsed.cards.length||parsed.invalid.length){setImportError(parsed.invalid.length?'Check malformed rows: '+parsed.invalid.slice(0,20).join(', ')+'. No cards saved.':'Enter up to 200 complete prompt/answer pairs.');return;}
         const form=new FormData(event.currentTarget),selected=choices[Number(field(form,'section'))];
-        if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards:pairs.map(pair=>({front:pair[0]!,back:pair[1]!})),...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})})))closeEditor();
+        if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards:parsed.cards,...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})})))closeEditor();
       }} onChangeCapture={event=>{guard?.markEdited();persist(captureEditorForm(event.currentTarget));}}>
         <fieldset className="sl-stack" disabled={submission.busy}>
-          <p>Paste tab-separated pairs, for example from Quizlet or a spreadsheet. Exact duplicate pairs are skipped; existing cards stay unchanged.</p>
+          <p>Paste one prompt and answer per line, separated by a tab, spaced dash, comma or colon. Tabs are recommended for notes with punctuation. Exact duplicate pairs are skipped; existing cards stay unchanged.</p>
           <label>Text pairs<NativeTextArea name="pairs" rows={8} maxLength={1000000} value={importText} onChange={event=>{setImportText(event.currentTarget.value);guard?.markEdited();}} required/></label>
           {choices.length>1&&<label>Import into section<NativeSelect name="section" defaultValue={restored?.fields.section??'0'}>{choices.map((option,i)=><option key={i} value={i}>{option.label}</option>)}</NativeSelect></label>}
           <p>{importText.split(/\r?\n/).filter(line=>line.trim()).length} rows</p>

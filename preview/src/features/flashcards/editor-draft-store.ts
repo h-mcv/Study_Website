@@ -66,3 +66,43 @@ export function createEditorDraftStore(storage:StoragePort,owner:string,brand:'l
  };
 }
 export function editorDeckStamp(deck:unknown){return isRecord(deck)&&typeof deck._syncUpdatedAt==='number'&&Number.isFinite(deck._syncUpdatedAt)?deck._syncUpdatedAt:null;}
+
+// Read the earlier main-branch React form format only on explicit owner review.
+// Its keys did not carry a site brand or a deck stamp; never silently migrate,
+// delete, or adopt an unscoped record as the current form.
+export type PriorEditorDraft={id:string;owner:string;deckId:string;editor:Omit<EditorIdentity,'kind'> & {kind:'new'|'rename'|'card'|'section'|'paste'};savedAt:number;fields:Record<string,string>;format:CardFormat;additions:unknown[];recordingPending:boolean};
+const priorNames=new Set(['topic','subject','section','front','back','piece','composer','accepted','marking','start','end','ordered','name','paste']);
+const priorPrefix=(owner:string)=>'studylc-react:card-draft:'+encodeURIComponent(owner)+':';
+export function readPriorEditorDraft(raw:string,owner:string):PriorEditorDraft|null{
+ if(raw.length>3000000)return null;
+ try{
+  const v:unknown=JSON.parse(raw);
+  if(!isRecord(v)||v.owner!==owner||typeof v.id!=='string'||!(/^[a-zA-Z0-9-]{1,80}$/).test(v.id)||!safeId(v.deckId)||!isRecord(v.editor)||
+   !['new','rename','card','section','paste'].includes(String(v.editor.kind))||!safeId(v.editor.revision)||!v.editor.revision||
+   ['cardId','sectionId','parentId'].some(key=>isRecord(v.editor)&&v.editor[key]!==undefined&&!safeId(v.editor[key]))||
+   typeof v.savedAt!=='number'||!Number.isFinite(v.savedAt)||!isRecord(v.fields)||Object.entries(v.fields).some(([k,s])=>!priorNames.has(k)||typeof s!=='string'||s.length>200000)||
+   typeof v.format!=='string'||!Object.hasOwn(cardFormats,v.format)||!Array.isArray(v.additions)||v.additions.length>1000||!v.additions.every(isRecord)||typeof v.recordingPending!=='boolean')return null;
+  return v as unknown as PriorEditorDraft;
+ }catch{return null;}
+}
+export function listPriorEditorDrafts(storage:StoragePort,owner:string){
+ const prefix=priorPrefix(owner),records:{draft:PriorEditorDraft;raw:string}[]=[];
+ try{
+  for(let i=0;i<storage.length;i++){
+   const k=storage.key(i);if(!k?.startsWith(prefix))continue;
+   const raw=storage.getItem(k);if(raw===null)continue;
+   const draft=readPriorEditorDraft(raw,owner);
+   if(draft&&k===prefix+draft.id)records.push({draft,raw});
+  }
+  return {available:true,records:records.sort((a,b)=>b.draft.savedAt-a.draft.savedAt)};
+ }catch{return {available:false,records:[]};}
+}
+export function copyPriorEditorDraft(raw:string,owner:string,brand:'lc'|'jc',revision:string,deckStamp:number|null,newId:string,now=Date.now()):SavedEditorDraft|null{
+ const old=readPriorEditorDraft(raw,owner);
+ if(!old||old.editor.revision!==revision||!old.additions.every(isBoardAddition))return null;
+ const {paste,ordered,...rest}=old.fields;
+ const values:EditorFormValues={fields:{...rest,...(paste!==undefined?{pairs:paste}:{})},format:old.format,ordered:ordered!==undefined,additions:old.additions,requiresAudio:old.recordingPending};
+ const editor:EditorIdentity={...old.editor,kind:old.editor.kind==='paste'?'import':old.editor.kind};
+ const draft:SavedEditorDraft={version:1,id:newId,owner,brand,deckId:old.editor.kind==='new'?'':old.deckId,deckStamp:old.editor.kind==='new'?null:deckStamp,editor,values,savedAt:now};
+ return readEditorDraft(JSON.stringify(draft),owner,brand);
+}
