@@ -1,6 +1,6 @@
-import { type SupabaseClient } from '@supabase/supabase-js';
-import { type StudyAccountConfig } from './account-config.ts';
-import { type VerifiedStudySession } from './verified-study-read.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { StudyAccountConfig } from './account-config.ts';
+import type { VerifiedStudySession } from './verified-study-read.ts';
 import { isRecord } from './legacy-snapshot.ts';
 
 type Provider='watch'|'spotify';
