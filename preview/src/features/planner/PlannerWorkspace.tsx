@@ -1,3 +1,4 @@
+import type {createStudyAiJson} from '../../data/study-ai-json';
 import { NativeButton } from '../../ui/native-controls';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type PlannerCommand } from './planner-commands.ts';
@@ -18,7 +19,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0 }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,request }: { repository: PlannerRepository;request?:ReturnType<typeof createStudyAiJson>|undefined; initialView?: (typeof views)[number];viewRequest?:number }) {
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
@@ -122,7 +123,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         <FocusTimer data={data} visible={view === 'Focus timer'} />
-        <StudyMode data={data} review={read.review} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>
+        <StudyMode data={data} review={read.review} request={request} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>
       </fieldset>
     </>
   );
