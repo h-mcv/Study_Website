@@ -1,0 +1,64 @@
+import type {PlannerData} from '../planner/planner-model.ts';
+import type {ReviewSummary} from '../flashcards/review-summary.ts';
+import {daysTo} from '../exam-prep/prep-model.ts';
+import {coverageAllowsDeck} from './class-coverage.ts';
+
+export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'chapter-review'|'topic-review'|'exam-prep'|'manual';
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string};
+export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
+const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
+export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|undefined,context:ActivityContext):StudyActivity[]{
+ const subjectIds=new Set(data.subjects.map(s=>s.id)),coverage=data.learningCoverage;
+ const candidates:StudyActivity[]=[];
+ const subjectAllowed=(id:string)=>!context.subjectId||context.subjectId===id;
+ const add=(a:StudyActivity)=>{if(subjectAllowed(a.subjectId)&&(!a.subjectId||subjectIds.has(a.subjectId)))candidates.push(a);};
+ for(const task of data.tasks){
+  if(task.done||task.type==='test')continue;
+  const days=task.due?daysTo(task.due,context.date):null;
+  const essential=days!==null&&days<=1;
+  const estimate=task.minutes===null||!Number.isFinite(task.minutes)||task.minutes<=0?25:Math.ceil(task.minutes);
+  add({id:'task:'+task.id,kind:task.type==='project'?'coursework':'homework',subjectId:task.subjectId,title:task.title,minutes:cap(estimate,5,480),minimum:5,priority:essential?100:60+(days===null?0:Math.max(0,20-3*Math.max(0,days)))+(task.important?5:0),essential,reason:days===null?'Outstanding assigned work':days<=0?'Assigned work due or overdue':days===1?'Assigned work due tomorrow':'Assigned work due in '+days+' days',instructions:'Complete the assigned work using the required materials. Confirm it is finished only if you really completed it. A study timer does not complete a task.',taskId:task.id});
+ }
+ const decks=review?.status==='ready'?review.decks:[];
+ const tracked=new Set(coverage?.chapters.map(c=>c.subjectId)??[]);
+ for(const d of decks){
+  const subjectId=d.planning?.subjectId??'';
+  if(!subjectId||!d.due||!coverageAllowsDeck(coverage,subjectId,d.deckId,d.coverageStamp)||!tracked.has(subjectId)&&context.allowUntrackedDecks===false)continue;
+  const effort=Math.max(1,Math.ceil(d.planning?.dueMinutes??d.due*2));
+  add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap(effort,5,20),minimum:5,priority:55+Math.min(20,effort*.5)+(d.planning?.evidenceNeed??0)*15,essential:false,reason:d.due+' known due questions'+(tracked.has(subjectId)?' in confirmed covered sections':' in your existing deck'),instructions:'Use the existing Smart Test for this deck. Answer independently before asking for hints. Finish this review block when the allocated time is up; remaining questions keep their schedule.',deckId:d.deckId});
+ }
+ if(coverage){
+  for(const chapter of coverage.chapters){
+   for(const section of chapter.sections){
+    if(section.status==='unseen')continue;
+    const linked=decks.some(d=>d.planning?.subjectId===chapter.subjectId&&coverage.links.some(l=>l.deckId===d.deckId&&l.chapterId===chapter.id&&l.sectionIds.includes(section.id)&&l.stamp===d.coverageStamp));
+    if(!linked&&review?.status==='ready')add({id:'create:'+section.id,kind:'flashcard-create',subjectId:chapter.subjectId,title:'Build flashcards: '+section.title,minutes:20,minimum:10,priority:section.status==='in-progress'?68:65,essential:false,reason:'No current, confirmed deck linked to this section',instructions:'Use your normal flashcard editor to build a deck from the material actually covered so far. Summarise in your own words, check it against your notes, and confirm the deck scope afterwards. Do not copy or test untaught material.',chapterId:chapter.id,sectionId:section.id});
+    if(section.status==='covered')add({id:'section:'+section.id,kind:'chapter-review',subjectId:chapter.subjectId,title:'Apply: '+section.title,minutes:20,minimum:10,priority:45,essential:false,reason:'Confirmed covered section of '+chapter.title,instructions:'Complete an exercise from this section of your own book or worksheet. Work independently on paper or online. Check the worked solution only afterwards; do not select questions involving untaught sections.',chapterId:chapter.id,sectionId:section.id});
+   }
+  }
+  for(const topic of data.reviewTopics??[]){
+   if(tracked.has(topic.subjectId))continue;
+   add({id:'topic:'+topic.id,kind:'topic-review',subjectId:topic.subjectId,title:'Study: '+topic.label,minutes:25,minimum:10,priority:40,essential:false,reason:'Existing class topic',instructions:'Use the material actually covered in class. Summarise, retrieve or practise a relevant exercise. This is not a claim that the whole topic has been taught.',classTopicId:topic.id});
+  }
+ }
+ const examSubjects=new Set<string>();
+ const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+ for(const exam of upcoming){
+  const subjectId=exam.subjectId!;
+  if(examSubjects.has(subjectId))continue;
+  examSubjects.add(subjectId);
+  add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
+ }
+ return candidates;
+}
+/** Recalculate after each activity. Protect urgent assignments, alternate
+ * resource types and subjects when feasible, and bound short-question blocks.
+ * An excluded ID is only excluded from this session, not from saved work. */
+export function chooseStudyActivity(candidates:readonly StudyActivity[],remaining:number,excluded:ReadonlySet<string>,previous?:StudyActivity){
+ if(!Number.isFinite(remaining)||remaining<5)return null;
+ const eligible=candidates.filter(a=>!excluded.has(a.id)&&a.minimum<=remaining);
+ const essential=eligible.filter(a=>a.essential);
+ const ranked=(essential.length?essential:eligible).map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)})).sort((a,b)=>b.score-a.score||a.a.id.localeCompare(b.a.id));
+ const next=ranked[0]?.a;
+ return next?{...next,minutes:Math.min(Math.floor(remaining),next.minutes)}:null;
+}
