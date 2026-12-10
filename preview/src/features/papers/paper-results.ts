@@ -1,7 +1,7 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readDate} from '../planner/planner-model.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
-import {todayInIreland,validateResult,type ResultInput} from '../assessments/assessment-model.ts';
+import {todayInIreland,prepareRecordedResult,type ResultInput} from '../assessments/assessment-model.ts';
 
 export type PaperResultCommand={subjectId:string;year:number;result:ResultInput|null};
 export type PaperResultSave=(command:PaperResultCommand)=>Promise<boolean>;
@@ -23,10 +23,8 @@ export function applyPaperResult(snapshot:LegacyStudySnapshot,command:PaperResul
  let next:unknown[];
  if(command.result===null){if(!prior)return {error:'No saved result to clear.'};next=records.filter(r=>r!==prior);}
  else{
-  const problem=validateResult(command.result);if(problem)return {error:problem};
-  const old=isRecord(prior)&&isRecord(prior.result)?prior.result:{};
-  const {letter,level,band,jcGrade,...remaining}=old;void letter;void level;void band;void jcGrade;
-  const result={...remaining,...command.result,notes:command.result.notes.trim(),percentUnknown:command.result.percent===null,recordedDate:today};
+  const prepared=prepareRecordedResult(isRecord(prior)?prior.result:undefined,command.result,today);if('error' in prepared)return {error:prepared.error};
+  const result=prepared.result;
   next=isRecord(prior)?records.map(r=>r===prior?{...prior,result}:r):[...records,{id:crypto.randomUUID(),subjectId:command.subjectId,year:command.year,result}];
  }
  const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};

@@ -46,12 +46,25 @@ export function validateResult(input:ResultInput):string|null{
  if(input.markingType==='letter')return ['A','B','C','D','E','F'].includes(input.letter)?null:'Choose a letter grade.';
  if(input.markingType==='lc'){
   if(!['H','O'].includes(input.level)||!Number.isInteger(input.band)||input.band<1||input.band>8)return 'Choose a valid Leaving Certificate grade.';
-  const mins=[90,80,70,60,50,40,30,0],maxs=[100,89,79,69,59,49,39,29];
-  if(p!==null&&(p<mins[input.band-1]!||p>maxs[input.band-1]!))return 'Percentage and grade do not match.';
+  const mins=[90,80,70,60,50,40,30,0];
+  // The upper threshold of each lower band is exclusive, including decimals.
+  if(p!==null&&(p<mins[input.band-1]!||(input.band>1&&p>=mins[input.band-2]!)))return 'Percentage and grade do not match.';
   return null;
  }
- if(input.markingType==='jc'){const grade=jcGrades.find(g=>g[0]===input.jcGrade);if(!grade)return 'Choose a Junior Cycle grade.';if(p!==null&&(p<grade[2]||p>grade[3]))return 'Percentage and grade do not match.';return null;}
+ if(input.markingType==='jc'){const grade=jcGrades.find(g=>g[0]===input.jcGrade);if(!grade)return 'Choose a Junior Cycle grade.';if(p!==null&&(p<grade[2]||(grade[3]<100&&p>=grade[3]+1)))return 'Percentage and grade do not match.';return null;}
  return 'Choose a marking type.';
+}
+/** Shared encoding for school tests, exams and manually recorded paper results.
+ * Preserve unknown legacy metadata while replacing only the chosen grade fields.
+ * Date, subject identity, concurrency and plan invalidation remain writer guards.
+ */
+export function prepareRecordedResult(previous:unknown,input:ResultInput,today:string){
+ const error=validateResult(input);
+ if(error)return {error} as const;
+ if(!readDate(today))return {error:'Choose a valid recording date.'} as const;
+ const old=isRecord(previous)?previous:{};
+ const {letter,level,band,jcGrade,...remaining}=old;void letter;void level;void band;void jcGrade;
+ return {result:{...remaining,...input,notes:input.notes.trim(),percentUnknown:input.percent===null,recordedDate:today}} as const;
 }
 export function applyResultCommand(snapshot:LegacyStudySnapshot,command:ResultCommand,today=todayInIreland()):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(!readDate(today)||!Array.isArray(snapshot.exams)||!command.examId||!command.subjectId)return {error:'Assessment is unavailable.'};
@@ -64,10 +77,8 @@ export function applyResultCommand(snapshot:LegacyStudySnapshot,command:ResultCo
  let next:RecordValue;
  if(command.result===null){const {result:discarded,...remaining}=sitting;void discarded;next=remaining;}
  else{
-  const error=validateResult(command.result);if(error)return {error};
-  const old=isRecord(sitting.result)?sitting.result:{};
-  const {letter,level,band,jcGrade,...remaining}=old;void letter;void level;void band;void jcGrade;
-  next={...sitting,result:{...remaining,...command.result,notes:command.result.notes.trim(),percentUnknown:command.result.percent===null,recordedDate:today}};
+  const prepared=prepareRecordedResult(sitting.result,command.result,today);if('error' in prepared)return {error:prepared.error};
+  next={...sitting,result:prepared.result};
  }
  const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
  const updated={...exam,sittings:exam.sittings.map(s=>s===sitting?next:s)};
