@@ -57,7 +57,8 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
   const groups=groupPlannerTasks(visible,today);
   const pending = data.tasks.filter(task => !task.done && task.type !== 'test' && !booked.includes(task.id));
   const plan: PlanItem[] | null = budget === null ? null : makeStudyPlan(pending.map(task => ({
-    ...task, days: task.due ? Math.max(0, daysTo(task.due, today)) : null,
+    // Task deadlines affect urgency through days, not the numeric due-card count.
+    id: task.id, title: task.title, days: task.due ? Math.max(0, daysTo(task.due, today)) : null,
     kind: task.type === 'project' ? 'Coursework' : task.kind,
     minutes: task.minutes == null ? 25 : Math.max(1, Math.ceil(task.minutes))
   })), budget);
