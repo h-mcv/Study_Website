@@ -4,7 +4,7 @@ import { workspaceRoutes, toolGroups, legacyRoutes, type WorkspaceRoute } from '
 import { previewTools, previewToolPath, toolAvailable, type PreviewTool } from '../tools';
 import { designPreview, site, variant } from '../site';
 
-export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null;onNavigate?:(event:MouseEvent<HTMLAnchorElement>)=>void}){
+export function ApplicationNavigation({mobile,tool,workspace,onNavigate,onOpenAdmin}:{mobile:boolean;tool:PreviewTool|null;workspace:WorkspaceRoute|null;onNavigate?:(event:MouseEvent<HTMLAnchorElement>)=>void;onOpenAdmin?:()=>void}){
  const [query,setQuery]=useState('');
  const search=query.trim().toLocaleLowerCase();
  return <nav className="preview-nav app-sidebar" aria-label="Preview">
@@ -17,6 +17,7 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
    </div>
    <div className="app-nav-group">
     <TextInput label="Find a study tool" type="search" value={query} onChange={event=>setQuery(event.target.value)} onClear={()=>setQuery('')}/>
+    {search==='admin'&&onOpenAdmin&&<Button variant="outline" onClick={()=>{setQuery('');onOpenAdmin();}}>Open admin dashboard</Button>}
     {toolGroups.map(group=>{
       const slugs=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLocaleLowerCase().includes(search));
       return slugs.length>0?<div key={group.label} className="app-nav-group">
@@ -24,7 +25,7 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate}:{mobile
        {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} onClick={onNavigate} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
-    {search&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
+    {search&&!(search==='admin'&&onOpenAdmin)&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
    </div>
    {legacyRoutes.length>0&&<div className="app-nav-group app-legacy-links">
     <span className="app-nav-caption">Still on the original site</span>
