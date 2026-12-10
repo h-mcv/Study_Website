@@ -81,3 +81,16 @@ test('split and frontier progress withdraw obsolete scope and allow reviewed rem
  assert.equal(materialQuestionEligible(remapped,m,readClassCoverage(saved)),true);
  assert.ok(applyPlannerCommand(saved,{kind:'remap-material-question',questionId:q.id,sectionIds:['missing'],reviewed:true},today).error);
 });
+
+test('SEC material provenance requires matching archive prefixes and real page references',()=>{
+ const {s,c}=setup();
+ let state=write(s,{kind:'add-study-material',subjectId:'p',title:'SEC papers',materialKind:'sec-paper',edition:'',authorised:true});
+ const source=readStudyMaterials(state).materials.find(m=>m.kind==='sec-paper');
+ const archive={paperId:'lc/physics/2024/paper.pdf',schemeId:'lc/physics/2024/marking-scheme.pdf',paperPage:4,schemePage:8,subjectKey:'physics',paperYear:2024};
+ const command={...question(source,[c.sections[0].id]),teacherMarks:null,losses:[],archive};
+ assert.ok(applyPlannerCommand(state,{...command,archive:undefined},today).error);
+ assert.ok(applyPlannerCommand(state,{...command,archive:{...archive,schemeId:'lc/maths/2024/marking-scheme.pdf'}},today).error);
+ assert.ok(applyPlannerCommand(state,{...command,archive:{...archive,paperPage:undefined}},today).error);
+ state=write(state,command);
+ assert.deepEqual(readStudyMaterials(state).questions[0].archive,archive);
+});
