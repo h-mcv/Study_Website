@@ -14,5 +14,47 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/practice",
+      "destination": "/tools",
+      "permanent": false
+    },
+    {
+      "source": "/practice/:tool",
+      "destination": "/tools/:tool",
+      "permanent": false
+    },
+    {
+      "source": "/exam-timetable",
+      "destination": "/tests-and-exams?section=exams",
+      "permanent": false
+    },
+    {
+      "source": "/exam-question-finder",
+      "destination": "/past-papers?section=questions",
+      "permanent": false
+    },
+    {
+      "source": "/mock-paper-builder",
+      "destination": "/past-papers?section=mock",
+      "permanent": false
+    },
+    {
+      "source": "/oral-practice",
+      "destination": "/tools/oral-practice",
+      "permanent": false
+    },
+    {
+      "source": "/listening-practice",
+      "destination": "/tools/listening-practice",
+      "permanent": false
+    },
+    {
+      "source": "/marks-needed-calculator",
+      "destination": "/tools/marks-needed-calculator",
+      "permanent": false
+    }
   ]
 }

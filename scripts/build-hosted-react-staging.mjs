@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cp, rm, mkdir, writeFile } from 'node:fs/promises';
+import { cp, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -12,9 +12,8 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const dest=path.join(root,'dist-hosted');
 await rm(dest,{recursive:true,force:true});
 if(variant==='hub'){
- // The hub is not part of the LC/JC React cutover.
- await mkdir(dest,{recursive:true});
- await cp(path.join(root,'hub.html'),path.join(dest,'index.html'));
+ // The preview hub now uses the native React chooser, not legacy hub.html.
+ execFileSync(process.execPath,[path.join(root,'node_modules/vite/bin/vite.js'),'build','--outDir',dest],{cwd:root,env:{...process.env,STUDY_DESIGN_PREVIEW:'0',VITE_STUDY_STAGING_PUBLIC_KEY:''},stdio:'inherit'});
  await writeFile(path.join(dest,'robots.txt'),'User-agent: *\nDisallow: /\n');
 }else{
  execFileSync(process.execPath,[path.join(root,'scripts/build-react-staging.mjs')],{cwd:root,env:{...process.env,VITE_STUDY_STAGING_PUBLIC_KEY:process.env.VITE_STUDY_STAGING_PUBLIC_KEY||''},stdio:'inherit'});
