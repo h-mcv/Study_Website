@@ -13,7 +13,7 @@ import {recallPilotTransition} from '../learning/recall-pilot.ts';
 import {DAY} from '../learning/engine.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
 
-import { bankMode,bankSelection,replanAdaptiveTail,type BankMode } from './adaptive-bank.ts';
+import { bankMode,bankSelection,guidedBankSelection,guidedGenerationAllowed,replanAdaptiveTail,type BankMode } from './adaptive-bank.ts';
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
@@ -26,7 +26,7 @@ export type StoredStudyCommand =
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
   | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
   | (Cursor & {kind:'grade-diagram-ai';answer:{kind:'diagram';board:unknown;description:string};grade:AdaptiveGrade})
-  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean }
+  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean;guidedReview?:boolean }
   | (Cursor & { kind: 'advance' })
   | (Cursor & { kind: 'finish-bank' });
 
@@ -86,13 +86,14 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     if(library.status!=='ready')return {error:'The deck library needs recovery.'};
     const selected=library.decks.filter(deck=>command.deckIds.includes(deck.id));
     if(selected.length!==command.deckIds.length||command.subjectId!==undefined&&selected.some(deck=>deck.subjectId!==command.subjectId))return {error:'Invalid review scope.'};
-    const queue=bankSelection(snapshot,{deckIds:command.deckIds,mode:command.mode},now);
+    const scope={deckIds:command.deckIds,mode:command.mode};
+    const queue=command.guidedReview===true?guidedBankSelection(snapshot,scope,now):bankSelection(snapshot,scope,now);
     if(!queue.length)return {error:'No compatible due or unseen saved questions in this scope.'};
     const session={
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:command.deckIds.slice(),
       scopeKind:command.subjectId!==undefined?'subject':'all',
       scopeLabel:command.subjectId!==undefined?(selected[0]?.subject||'Subject')+' · adaptive review':'All subjects · adaptive review',
-      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),
+      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),...(command.guidedReview===true?{nativeGuidedFeed:true}:{}),
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:queue.map(q=>q.id),retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
@@ -186,8 +187,11 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const end = entry.index + 1 >= entry.queue.length;
     const feed=entry.raw.nativeBankFeed===true;
     if(command.kind==='finish-bank'&&!feed)return {error:'This is not an adaptive review.'};
-    const nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
-    if(command.kind==='advance'&&feed&&entry.raw.nativeAiFeed===true&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
+    const guided=entry.raw.nativeGuidedFeed===true;
+    const scope=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode}:null;
+    const excluded=entry.queue.map(q=>q.id);
+    const nextBank=scope?(guided?guidedBankSelection(snapshot,scope,now,excluded):bankSelection(snapshot,scope,now,12,excluded)):[];
+    if(command.kind==='advance'&&feed&&entry.raw.nativeAiFeed===true&&end&&!entry.retryQueue.length&&!nextBank.length&&(!guided||guidedGenerationAllowed(snapshot,now)))return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
     const replanned=command.kind==='advance'&&!end?replanAdaptiveTail(snapshot,entry,now):null;
     changed = { ...entry.raw, currentResult: null, pendingAnswer: '',
