@@ -80,7 +80,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  };
  const used=new Set(blocks.flatMap(b=>b.items.map(key)));
  const review=mode==='topics'?readReviewSummary(snapshot,Date.now()):undefined;
- const adaptive=mode==='topics'&&(data.learningCoverage===null||!!data.learningCoverage?.chapters.length||review?.status==='ready'&&review.decks.length>0);
+ const adaptive=mode==='topics'&&(data.learningCoverage===null||!!data.learningCoverage?.chapters.length||!!data.savedPractice?.length||review?.status==='ready'&&review.decks.length>0);
  if(adaptive){
   for(const activity of studyActivityCandidates(data,review,{date,allowUntrackedDecks:true})){
    if(!activity.subjectId||!byId.has(activity.subjectId))continue;
@@ -155,6 +155,9 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
    continue;
   }
   if(adaptive){
+   // Reserve five minutes of rest per fifty-minute block. Breaks are not
+   // recorded as subject activities or used to invent progress.
+   available=Math.max(0,available-5*Math.floor(duration/50));
    let previous:StudyActivity|undefined;
    while(available>=5&&remaining.length&&block.items.length<200){
     const pool=remaining.flatMap(c=>c.activity?[c.activity]:[]);
