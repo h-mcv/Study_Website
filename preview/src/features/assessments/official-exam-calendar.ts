@@ -1,7 +1,7 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readDate,readTime} from '../planner/planner-model.ts';
-import {officialExams,courseworkSource,examSources} from '../../../../study-prep/content.js';
-import {examCalendar} from '../../../../study-prep/model.js';
+import {officialExams,courseworkSource,examSources} from '../exam-prep/reference-content';
+import {examCalendar} from '../exam-prep/calendar-export';
 export type Cycle='lc'|'jc';
 export type CalendarExam={id:string;subject:string;title:string;date:string;start:string;end:string;level?:string;custom?:boolean;cycle?:Cycle};
 export type ExamFilter={subjects:string[];level:string};

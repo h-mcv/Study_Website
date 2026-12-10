@@ -1,8 +1,8 @@
 import { useMemo,useState } from 'react';
 import { Button,Checkbox,SelectField } from '../../ui/controls';
 import { variant } from '../../site';
-import { officialExams,examSources,courseworkSource,topicExamples } from '../../../../study-prep/content.js';
-import { examCalendar } from '../../../../study-prep/model.js';
+import { officialExams,examSources,courseworkSource,topicExamples } from './reference-content';
+import { examCalendar } from './calendar-export';
 
 type Exam={id:string;subject:string;title:string;date:string;start:string;end:string;level?:string};
 const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';

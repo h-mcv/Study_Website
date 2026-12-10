@@ -1,10 +1,8 @@
 import {useEffect,useState} from 'react';
 import {Button,SelectField,TextInput,TextArea} from '../../ui/controls';
-import {languages as originalLanguages} from '../../../../study-prep/content.js';
+import {languages} from '../exam-prep/reference-content';
 import {normalise} from './subject-practice-model';
 import {LocalAudio} from './MusicPracticeTools';
-type Lesson=[string,string,string,string,string,string[],string,string];
-const languages=originalLanguages as unknown as Record<string,[string,string,Lesson[]]>;
 const options=Object.entries(languages).map(([id,[label]])=>({id,label}));
 const pictures=['Cad atá ag tarlú sa chéad phictiúr?','Cad a tharlaíonn ina dhiaidh sin? Cén fáth?','Cad a cheapann tú a tharlóidh anois?'];
 function SpeechButton({text,lang}:{text:string;lang:string}){

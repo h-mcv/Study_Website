@@ -1,9 +1,8 @@
-import { officialExams,examSources,courseworkSource,topicExamples } from '../../../../study-prep/content.js';
-import { topicPages } from '../../../../study-prep/pages.js';
+import { officialExams,examSources,courseworkSource,topicExamples } from './reference-content';
+import { topicPages } from './reference-topics';
 import { site,variant } from '../../site';
 
-type Topic=[string,string,string,string,string[]];
-const topics=topicPages as Topic[];
+const topics=topicPages;
 const archive='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
 export function ReferencePage(){
  const path=location.pathname.replace(/\/$/,'');

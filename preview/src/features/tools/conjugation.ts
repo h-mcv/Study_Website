@@ -1,4 +1,4 @@
-import { irishForms, irishVerbs, spanishForms } from '../../../../study-prep/verbs.js';
+import { irishForms, irishVerbs, spanishForms } from './verb-engine';
 
 export const irishChoices:readonly string[]=irishVerbs;
 export const spanishExamples=['hablar','comer','vivir','ser','estar','tener','ir','hacer','decir','poder','querer','venir','poner','salir','ver','dar','saber'] as const;

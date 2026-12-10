@@ -6,8 +6,8 @@ import {todayInIreland} from '../assessments/assessment-model';
 import {dayLabel,addDays} from '../planner/planner-model';
 import {gradeFor,catchUpPlan,lineItems,rankSubjects,compareEligibility,nextSequence} from './organisation-model';
 import {assessmentScenario,type Component} from '../../../design-system/subject-models/assessment';
-import {courseworkDates,courseworkSource,assessmentPreset} from '../../../../study-prep/content.js';
-import {examCalendar} from '../../../../study-prep/model.js';
+import {courseworkDates,courseworkSource,assessmentPreset} from '../exam-prep/reference-content';
+import {examCalendar} from '../exam-prep/calendar-export';
 
 const val=(data:FormData,key:string)=>String(data.get(key)??'');
 const num=(data:FormData,key:string)=>{const s=val(data,key);if(!s.trim())throw Error('Enter all required numerical values.');return Number(s);};
