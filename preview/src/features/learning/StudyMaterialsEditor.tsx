@@ -13,6 +13,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
  const [subject,setSubject]=useState(''),[title,setTitle]=useState(''),[kind,setKind]=useState('worksheet'),[edition,setEdition]=useState(''),[authorised,setAuthorised]=useState(false);
  const [materialId,setMaterialId]=useState(''),[reference,setReference]=useState(''),[prompt,setPrompt]=useState(''),[solution,setSolution]=useState(''),[workings,setWorkings]=useState(''),[sections,setSections]=useState<string[]>([]),[minutes,setMinutes]=useState('15'),[max,setMax]=useState(''),[earned,setEarned]=useState(''),[reviewed,setReviewed]=useState(false);
  const [losses,setLosses]=useState<MarkLoss[]>([]),[category,setCategory]=useState<MistakeCategory>('unknown'),[lost,setLost]=useState('1'),[description,setDescription]=useState('');
+ const [remapId,setRemapId]=useState(''),[remapSections,setRemapSections]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const material=library?.materials.find(m=>m.id===materialId);
  const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
@@ -40,7 +41,8 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
      <p className="sl-help">{q.minutes} min · {materialQuestionEligible(q,m,data.learningCoverage)?'Eligible for automatic practice':'Scope not fully confirmed'}</p>
      {q.teacherMarks!==null&&<p>Recorded teacher marks: {q.teacherMarks}/{q.maxMarks}</p>}
      {q.losses.length>0&&<ul>{q.losses.map((l,i)=><li key={i}>{categories.find(c=>c.id===l.category)?.label}: {l.marks} marks · {l.description}</li>)}</ul>}
-     {save&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Remove this reviewed question?'))void commit({kind:'remove-material-question',questionId:q.id});}}>Remove question</Button>}
+     {save&&<><Button variant="outline" disabled={busy} onClick={()=>{setRemapId(q.id);setRemapSections(q.sectionIds.filter(id=>data.learningCoverage?.chapters.some(c=>c.subjectId===m.subjectId&&c.sections.some(s=>s.id===id))));}}>Review question scope</Button>{remapId===q.id&&<div className="sl-stack"><p>Select every required section again. Unmapped or partly covered questions remain outside automatic practice.</p>{(data.learningCoverage?.chapters??[]).filter(c=>c.subjectId===m.subjectId).flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title} checked={remapSections.includes(s.id)} onChange={checked=>setRemapSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id))}/>))}<Button disabled={busy} onClick={()=>{if(window.confirm('Confirm the complete question scope?'))void commit({kind:'remap-material-question',questionId:q.id,sectionIds:remapSections,reviewed:true}).then(ok=>{if(ok)setRemapId('');});}}>Confirm scope</Button><Button variant="outline" onClick={()=>setRemapId('')}>Cancel</Button></div>}</>}
+     {save&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Remove this reviewed question and its saved estimated practice results?'))void commit({kind:'remove-material-question',questionId:q.id});}}>Remove question</Button>}
     </div>)}
     {save&&!library.questions.some(q=>q.materialId===m.id)&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Remove this empty material record?'))void commit({kind:'remove-study-material',materialId:m.id});}}>Remove source</Button>}
    </details>)}
