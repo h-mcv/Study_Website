@@ -195,8 +195,9 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const store=useMemo(()=>{try{return draftOwner&&draftBrand?createEditorDraftStore(window.localStorage,draftOwner,draftBrand):null;}catch{return null;}},[draftOwner,draftBrand]);
   const [savedForms,setSavedForms]=useState<ReturnType<NonNullable<typeof store>['list']>['records']>([]);
   const [draftNotice,setDraftNotice]=useState('');
-  const [olderForms,setOlderForms]=useState<ReturnType<typeof listPriorEditorDrafts>['records']>([]);
-  const [olderReviewed,setOlderReviewed]=useState(false);
+  const [olderReview,setOlderReview]=useState<{owner:string;brand:'lc'|'jc';records:ReturnType<typeof listPriorEditorDrafts>['records']}|null>(null);
+  const olderReviewed=!!olderReview&&olderReview.owner===draftOwner&&olderReview.brand===draftBrand;
+  const olderForms=olderReviewed?olderReview.records:[];
   const [restored,setRestored]=useState<EditorFormValues|undefined>(undefined);
   const activeForm=useRef<{draft:SavedEditorDraft;raw:string|null}|null>(null);
   const refreshForms=useCallback(()=>{if(!store)return;const result=store.list();setSavedForms(result.records);if(!result.available)setDraftNotice('Device draft storage is unavailable. Keep this form open.');},[store]);
@@ -210,13 +211,14 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     else setDraftNotice('Device draft could not be updated (storage full or another tab changed it). Keep the form open or export it.');
   },[store]);
   function reviewOlderForms(){
-    if(!draftOwner||!draftBrand||offline)return;
-    const result=listPriorEditorDrafts(window.localStorage,draftOwner);setOlderForms(result.records);setOlderReviewed(true);
-    if(!result.available)setDraftNotice('Earlier editor form storage is unavailable.');
+    if(!draftOwner||!draftBrand||offline||!store)return;
+    try{const result=listPriorEditorDrafts(window.localStorage,draftOwner);setOlderReview({owner:draftOwner,brand:draftBrand,records:result.records});
+    if(!result.available)setDraftNotice('Earlier editor form storage is unavailable.');}catch{setDraftNotice('Earlier editor form storage is unavailable.');}
   }
   function copyOlder(item:ReturnType<typeof listPriorEditorDrafts>['records'][number]){
     if(!draftOwner||!draftBrand||!store||offline||generatedPending||submission.busy)return;
-    const latest=listPriorEditorDrafts(window.localStorage,draftOwner).records.find(row=>row.draft.id===item.draft.id);
+    let latest:ReturnType<typeof listPriorEditorDrafts>['records'][number]|undefined;
+    try{latest=listPriorEditorDrafts(window.localStorage,draftOwner).records.find(row=>row.draft.id===item.draft.id);}catch{setDraftNotice('Earlier editor form storage is unavailable.');return;}
     if(!latest||latest.raw!==item.raw){reviewOlderForms();setDraftNotice('The earlier draft changed. Review it again.');return;}
     const target=decks.find(row=>row.raw.id===item.draft.deckId);
     const draft=copyPriorEditorDraft(item.raw,draftOwner,draftBrand,revision,editorDeckStamp(target?.raw),crypto.randomUUID());
@@ -298,7 +300,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       {editor&&activeForm.current&&<NativeButton type="button" disabled={submission.busy||!!guard?.getSnapshot().saving} onClick={()=>{const form=activeForm.current;if(form)downloadStudyBackup(JSON.stringify(form.draft,null,2),'flashcard-form.json');}}>Export current unfinished form</NativeButton>}
       {!editor && <>
         {savedForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{savedForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
-        {!offline&&draftOwner&&draftBrand&&<details className="sl-card"><summary>Earlier React editor forms</summary><p>Older forms may not identify a site brand. Review only your own device drafts; copying never removes the original.</p><NativeButton type="button" disabled={generatedPending} onClick={reviewOlderForms}>{olderReviewed?'Refresh earlier forms':'Find earlier editor forms'}</NativeButton>{olderReviewed&&!olderForms.length&&<p>No recognised earlier editor forms for this account.</p>}{olderForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.fields.front||item.draft.fields.topic||item.draft.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={generatedPending||item.draft.editor.revision!==revision} onClick={()=>copyOlder(item)}>Copy into current editor</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(item.raw,'earlier-flashcard-form.json')}>Export original form</NativeButton></div>{item.draft.editor.revision!==revision&&<p>Account revision changed; export for manual review rather than overwriting newer records.</p>}</div>)}</details>}
+        {!offline&&draftOwner&&draftBrand&&store&&<details className="sl-card"><summary>Earlier React editor forms</summary><p>Older forms may not identify a site brand. Review only your own device drafts; copying never removes the original.</p><NativeButton type="button" disabled={generatedPending} onClick={reviewOlderForms}>{olderReviewed?'Refresh earlier forms':'Find earlier editor forms'}</NativeButton>{olderReviewed&&!olderForms.length&&<p>No recognised earlier editor forms for this account.</p>}{olderForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.fields.front||item.draft.fields.topic||item.draft.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={generatedPending||item.draft.editor.revision!==revision} onClick={()=>copyOlder(item)}>Copy into current editor</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(item.raw,'earlier-flashcard-form.json')}>Export original form</NativeButton></div>{item.draft.editor.revision!==revision&&<p>Account revision changed; export for manual review rather than overwriting newer records.</p>}</div>)}</details>}
         {!offline&&aiRequest&&<GeneratedCards snapshot={snapshot} revision={revision} save={save} request={aiRequest} onPendingChange={reportGenerated}/>}
         <fieldset className="sl-stack" disabled={generatedPending}>
         {!offline&&<FolderManager snapshot={snapshot} revision={revision} save={save}/>}
