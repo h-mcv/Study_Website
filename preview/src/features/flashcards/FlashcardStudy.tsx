@@ -12,6 +12,9 @@ import { ReviewOverview } from './ReviewOverview';
 import { readReviewSummary } from './review-summary';
 import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
+import {DeckTutor} from './DeckTutor';
+import {buildDeckTutorContext} from './deck-tutor';
+import type {createStudyAiJson} from '../../data/study-ai-json';
 import { bankSelection,bankMode,type BankMode } from './adaptive-bank.ts';
 
 type GenerateBank=(deckIds:string[],mode:BankMode,signal:AbortSignal)=>Promise<string>;
@@ -55,8 +58,8 @@ function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[
   );
 }
 
-function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }: {
-  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
+function DeckStudy({ deck, close, startSavedTest, readRecording, tutorRequest,onTutorPendingChange,mobile=false }: {
+  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined; tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;
 }) {
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
@@ -66,6 +69,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   const [orderIds, setOrderIds] = useState(() => shuffleStudyCards(deck.cards).map(card => card.id));
   const [shuffles, setShuffles] = useState(0);
   const [test, setTest] = useState(false);
+  const [tutor,setTutor]=useState(false);
   const scope = scopes.find(entry => entry.key === scopeKey) ?? scopes[0]!;
   const byId = new Map(deck.cards.map(card => [card.id, card]));
   const order = deck.keepOrder ? deck.cards : [...new Set([...orderIds, ...byId.keys()])]
@@ -75,6 +79,8 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   const testable = cards.filter(card=>canTestCard(card,!!readRecording));
   const storable = startSavedTest ? cards.filter(canStoreStudyCard).slice(0, 80) : [];
 
+  const tutorContext=buildDeckTutorContext(deck,cards);
+  if(tutor&&tutorRequest)return <DeckTutor key={JSON.stringify(tutorContext)} context={tutorContext} request={tutorRequest} close={()=>setTutor(false)} onPendingChange={onTutorPendingChange}/>;
   return (
     <>
       <div className="study-actions">
@@ -97,6 +103,7 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
                 {scopes.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
               </NativeSelect>
             </label>}
+            {tutorRequest&&<NativeButton type="button" disabled={!tutorContext.cards.length} onClick={()=>setTutor(true)}>Ask Sparky about this deck</NativeButton>}
             <NativeButton type="button" disabled={!testable.length} onClick={() => setTest(true)}>{mobile?'Test':'Start card-type test'}</NativeButton>
             {startSavedTest && <NativeButton type="button" disabled={!storable.length}
               onClick={() => startSavedTest(deck, storable)}>Start saved test ({storable.length} {storable.length === 1 ? 'card' : 'cards'})</NativeButton>}
@@ -113,8 +120,8 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, mobile=false }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;mobile?:boolean;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -161,7 +168,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   </>;
 
   return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile}
-    {...(startSavedTest ? { startSavedTest } : {})} /> : (
+    {...(startSavedTest ? { startSavedTest } : {})} {...(tutorRequest?{tutorRequest}:{})} onTutorPendingChange={onTutorPendingChange} /> : (
     <>
       {backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
         <h3>Study across decks</h3>

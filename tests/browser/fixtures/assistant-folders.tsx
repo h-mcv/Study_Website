@@ -21,7 +21,7 @@ function Workspace({owner}:{owner:string}){
  const request:ReturnType<typeof createStudyAiJson>=async(input,decode,signal)=>{
   if(signal?.aborted)return {status:'cancelled'};
   const data=JSON.parse(input.text);
-  const value=decode(data.source!==undefined?{note:'Check times',events:[{title:'Weekly mathematics',subject:'Mathematics',kind:'class',date:'',days:[0],start:'10:00',end:'11:00',location:'Room 1',inSchool:true,supervised:false},{title:'Clashing class',subject:'Mathematics',kind:'class',date:'',days:[0],start:'10:30',end:'11:30',location:'Room 2',inSchool:true,supervised:false}]}:data.notes!==undefined?{outline:'Algebra outline',cards:[{format:'term',front:'Generated prompt',back:'Generated answer'},{format:'list',front:'Generated steps',back:'Expand\nSimplify'}]}:{reply:'Fixture study session for '+owner,proposal:data.studyContext?{kind:'schedule-study',title:'Algebra practice',subject:'Mathematics',date,start:'15:00',end:'16:00',notes:'Factorise'}:null});
+  const value=decode(data.source?.cards?{reply:'Deck fixture explanation'}:data.source!==undefined?{note:'Check times',events:[{title:'Weekly mathematics',subject:'Mathematics',kind:'class',date:'',days:[0],start:'10:00',end:'11:00',location:'Room 1',inSchool:true,supervised:false},{title:'Clashing class',subject:'Mathematics',kind:'class',date:'',days:[0],start:'10:30',end:'11:30',location:'Room 2',inSchool:true,supervised:false}]}:data.notes!==undefined?{outline:'Algebra outline',cards:[{format:'term',front:'Generated prompt',back:'Generated answer'},{format:'list',front:'Generated steps',back:'Expand\nSimplify'}]}:{reply:'Fixture study session for '+owner,proposal:data.studyContext?{kind:'schedule-study',title:'Algebra practice',subject:'Mathematics',date,start:'15:00',end:'16:00',notes:'Factorise'}:null});
   return value===undefined?{status:'invalid-response'}:{status:'ready',value};
  };
  function write(expected:string,change:StudyMutation){
@@ -39,7 +39,7 @@ function Workspace({owner}:{owner:string}){
  return <div className="sl-ui"><Button disabled={pending||generatedPending} onClick={()=>setInline(v=>!v)}>Toggle full workspace</Button><p>Fixture revision: {revision}</p><p>Events: {JSON.stringify(snapshot.events)}</p><p>Original decks: {JSON.stringify(snapshot.flashcardDecks)}</p>
  <SparkyDock inline={inline} blocked={false} pending={pending}><Sparky request={request} source={{snapshot,revision,commit}} originalUrl="/" onPendingChange={setPending}/></SparkyDock>
  <GeneratedCards snapshot={snapshot} revision={revision} request={request} onPendingChange={setGeneratedPending} save={async(expected,change)=>{if(rejectGenerated){setRejectGenerated(false);return false;}return write(expected,change);}}/>
- <FolderManager snapshot={snapshot} revision={revision} save={async(expected,change)=>write(expected,change)}/><FlashcardStudy snapshot={snapshot}/></div>;
+ <FolderManager snapshot={snapshot} revision={revision} save={async(expected,change)=>write(expected,change)}/><FlashcardStudy snapshot={snapshot} tutorRequest={request}/></div>;
 }
 function Fixture(){const [owner,setOwner]=useState('first');return <><Button onClick={()=>setOwner(value=>value==='first'?'second':'first')}>Switch fixture owner</Button><Workspace key={owner} owner={owner}/></>;}
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);

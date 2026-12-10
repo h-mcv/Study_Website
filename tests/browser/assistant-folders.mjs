@@ -97,6 +97,18 @@ try{
  await page.getByText('Reviewed prompt',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Show answer',exact:true}).click();
  await page.getByText('Reviewed answer',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Ask Sparky about this deck'}).click();
+ const tutor=page.getByRole('region',{name:'Flashcard deck tutor'});
+ await tutor.getByLabel('Ask about this deck').fill('Can you explain this?');
+ assert.equal(await tutor.getByRole('button',{name:'Send deck question'}).isDisabled(),true);
+ await tutor.getByRole('checkbox',{name:'Share these card excerpts with Sparky'}).check();
+ await tutor.getByRole('button',{name:'Send deck question'}).click();
+ await tutor.getByText('Deck fixture explanation',{exact:true}).waitFor();
+ await tutor.getByRole('button',{name:'Close deck tutor'}).click();
+ await page.getByRole('button',{name:'Back to decks'}).click();
+ await page.getByRole('button',{name:'Algebra · Mathematics'}).click();
+ await page.getByRole('button',{name:'Ask Sparky about this deck'}).click();
+ assert.equal(await tutor.getByText('Deck fixture explanation',{exact:true}).count(),0);
  assert.deepEqual(errors,[]);
  console.log('Floating assistant preserves owner-scoped conversation, confirms valid study sessions and refuses clashes; folders preserve the underlying decks.');
 }finally{await browser.close();}
