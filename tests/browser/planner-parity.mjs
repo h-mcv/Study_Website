@@ -56,7 +56,7 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(state.settings.periodAssignments[0].p1,'m');
  assert.deepEqual(state.events.find(e=>e.id==='class'),{...fixture.events[0],periodBased:true});
  assert.equal(state.events.find(e=>e.id==='school-study').presetKey,'evening-study');
- await panel.getByLabel('Timetable day').selectOption({label:'Monday'});
+ await panel.getByLabel('Timetable day',{exact:true}).selectOption({label:'Monday'});
  const monday=panel.getByRole('region',{name:'Monday',exact:true});
  await monday.getByRole('button',{name:'Edit teacher or notes',exact:true}).first().click();
  await panel.getByLabel('Room or teacher',{exact:true}).fill('Room 12');
@@ -107,7 +107,7 @@ export async function checkPlannerParity(page,origin,variant){
   await panel.getByRole('button',{name:'Save timetable appearance',exact:true}).click();await saved();
   assert.equal((await stored(page,variant)).snapshot.settings.timetableStyle,style);
   await view('Timetable');
-  await panel.getByLabel('Timetable day').selectOption({label:'Monday'});
+  await panel.getByLabel('Timetable day',{exact:true}).selectOption({label:'Monday'});
   const visual=panel.getByRole('region',{name:'Visual timetable',exact:true});
   if(style==='agenda'){assert.equal(await visual.count(),0);continue;}
   await visual.waitFor();

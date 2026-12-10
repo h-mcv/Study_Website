@@ -1,6 +1,7 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { useEffect,useMemo, useRef, useState } from 'react';
 import { useMobileCardSwipe } from '../mobile/card-swipe';
+import { MobileDeckLibrary } from '../mobile/MobileDeckLibrary';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks, shuffleStudyCards, mixedRecallCards, type StudyCard, type StudyDeck, type MixedRecallRef } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
@@ -131,6 +132,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   }
   const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
+  const [librarySubject,setLibrarySubject]=useState('');
   const [dueOnly,setDueOnly]=useState(false);
   const [asOf,setAsOf]=useState(()=>Date.now());
   const summary=useMemo(()=>readReviewSummary(snapshot,asOf),[snapshot,asOf]);
@@ -186,6 +188,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
       </section>}
       {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
+      {mobile?<MobileDeckLibrary snapshot={snapshot} decks={backup.decks} search={search} onSearch={setSearch} subjectId={librarySubject} onSubjectChange={setLibrarySubject} onOpen={setSelectedId} dueOnly={dueOnly} summary={summary}/>:<>
       {backup.decks.length > 0 && <label>Search decks
         <NativeInput type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} />
       </label>}
@@ -197,6 +200,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
           </li>
         ))}</ul>
       ) : <p>{backup.decks.length ? 'No matching decks.' : 'This backup has no decks available to study.'}</p>}
+      </>}
     </>
   );
 }

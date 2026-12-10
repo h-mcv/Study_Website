@@ -114,7 +114,7 @@ export function PlannerCalendar({ data, save, weekly,initialDate }: { data: Plan
     <section>
       <h3>{weekly ? 'Weekly timetable' : 'Dated planner'}</h3>
       {weekly ? (
-        <label>Timetable day<NativeSelect value={day} onChange={event => setDay(event.currentTarget.value)}>
+        <label>Timetable day<NativeSelect aria-label="Timetable day" value={day} onChange={event => setDay(event.currentTarget.value)}>
           <option value="week">Whole week</option>
           {weekdays.map((name, index) => <option value={index} key={name}>{name}</option>)}
         </NativeSelect></label>
