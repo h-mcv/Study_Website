@@ -7,6 +7,8 @@ import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 import { reviewRecording } from './music-review-source.ts';
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 import { interleaveComparable } from '../learning/session-sequence.ts';
+import {readReviewSummary} from './review-summary.ts';
+import {isUnseenQuestion} from '../learning/guided-admission.ts';
 
 export type BankMode='mixed'|'mcq'|'short';
 export type BankScope={deckIds:readonly string[];mode:BankMode};
@@ -28,7 +30,7 @@ function orderWithinDeck(rows:BankRow[]){
 }
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
 export function bankMode(value:unknown):value is BankMode{return value==='mixed'||value==='mcq'||value==='short';}
-export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[],only?:ReadonlySet<string>){
+export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[],only?:ReadonlySet<string>,guided=false){
  if(!validTime(now)||!bankMode(scope.mode)||!Array.isArray(scope.deckIds)||!scope.deckIds.length||!Number.isSafeInteger(limit)||limit<1||limit>80)return [];
  const library=readStudyDecks(snapshot);
  if(library.status!=='ready')return [];
@@ -39,6 +41,8 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const hasNativeEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
  const projection=hasNativeEvidence?readObjectiveEvidence(snapshot,now,index):null;
  const modelPriorities=new Map(projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
+ const summary=guided?readReviewSummary(snapshot,now):null;
+ const allowNew=summary?.status==='ready'&&(summary.admission?.remaining??0)>0;
  const groups=new Map<string,Map<string,BankRow[]>>();
  for(const question of questions.values()){
   if(!question||ignore.has(question.id)||only&&!only.has(question.id)||!isWritableQuestion(question))continue;
@@ -48,6 +52,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   if(!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!allowed.has(ref.deckId)))continue;
   if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
   if(question.lastReviewed!=null&&!validTime(question.lastReviewed))continue;
+  if(guided&&!validTime(question.dueAt)&&(!allowNew||!isUnseenQuestion(question)))continue;
   const source=question.sourceRefs[0];
   const deck=decks.get(source.deckId);
   if(!deck)continue;
@@ -75,10 +80,22 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  return output;
 }
 
+/** A guided feed chooses one question per saved response, so new-content
+ * admission is reevaluated against the latest verified account snapshot. */
+export function guidedBankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,excluded:readonly string[]=[]){
+ return bankSelection(snapshot,scope,now,1,excluded,undefined,true);
+}
+export function guidedGenerationAllowed(snapshot:LegacyStudySnapshot,now:number){
+ const summary=readReviewSummary(snapshot,now);
+ return summary.status==='ready'&&(summary.admission?.remaining??0)>0;
+}
+
 export function adaptiveRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySavedReview,now:number):BankScope|null{
  if(entry.raw.nativeBankFeed!==true||entry.raw.nativeAiFeed!==true||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
  const scope={deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode};
- return bankSelection(snapshot,scope,now,12,entry.queue.map(question=>question.id)).length?null:scope;
+ const excluded=entry.queue.map(question=>question.id);
+ if(entry.raw.nativeGuidedFeed===true)return guidedBankSelection(snapshot,scope,now,excluded).length||!guidedGenerationAllowed(snapshot,now)?null:scope;
+ return bankSelection(snapshot,scope,now,12,excluded).length?null:scope;
 }
 
 /** Re-evaluate the unplayed part of a native AI feed after a saved result.
