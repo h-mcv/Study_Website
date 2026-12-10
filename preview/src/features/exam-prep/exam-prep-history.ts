@@ -1,6 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {topicKey,mastery,makeStudyPlan,dateKey,daysTo} from '../../../../study-prep/model.js';
-import {topics as defaultTopics,officialExams} from '../../../../study-prep/content.js';
+import {topicKey,mastery,makeStudyPlan,dateKey,daysTo} from './prep-model.ts';
+import {topics as defaultTopics,officialExams} from './reference-content.ts';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
 import {saveMistakeFlashcard} from './mistake-flashcard.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
@@ -137,7 +137,7 @@ function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepComm
  if(!['lc','jc'].includes(command.cycle)||!Number.isInteger(command.minutes)||command.minutes<5||command.minutes>480||command.minutes%5!==0)return {error:'Choose 5–480 available minutes in five-minute steps.'};
  const history=readExamPrepHistory(snapshot,command.year);if(!history)return {error:'Practice history needs recovery.'};
  const subjects=prepSubjects(snapshot);
- const dates=[...officialExams(command.cycle,command.year),...(Array.isArray(prep.exams)?prep.exams.filter(isRecord).filter(row=>row.cycle===command.cycle):[])];
+ const dates:Record<string,unknown>[]=[...officialExams(command.cycle,command.year),...(Array.isArray(prep.exams)?prep.exams.filter(isRecord).filter(row=>row.cycle===command.cycle):[])];
  for(const period of Array.isArray(snapshot.exams)?snapshot.exams:[]){if(!isRecord(period)||!Array.isArray(period.sittings))continue;for(const sitting of period.sittings){if(!isRecord(sitting))continue;const subject=subjects.find(row=>row.id===sitting.subjectId);if(subject&&typeof sitting.date==='string')dates.push({subject:subject.key,date:sitting.date});}}
  type Candidate=PrepBlock&{days?:number;score?:number|null;target?:number;due?:number;carry?:boolean};
  const candidates:Candidate[]=history.coverage.map(({subject,topic})=>{
@@ -159,7 +159,7 @@ function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepComm
  const remaining=command.minutes-done.reduce((sum,row)=>sum+row.minutes,0);
  if(remaining<0)return {error:'Available minutes cannot be less than completed work.'};
  const rest=command.minutes>=60&&remaining>=45&&!completed.includes('break')?10:0;
- const upcoming=makeStudyPlan(unique.map(row=>({...row,carry:carry.has(row.id)})),remaining-rest,completed) as Candidate[];
+ const upcoming=makeStudyPlan(unique.map(row=>({...row,carry:carry.has(row.id)})),remaining-rest,completed);
  if(rest&&upcoming.length>1)upcoming.splice(1,0,{id:'break',label:'Rest away from your screen',kind:'Break',minutes:rest,href:'/tools/pomodoro-timer'});
  const next={...existing,year:command.year,minutes:command.minutes,completed,blocks:[...done,...upcoming]};
  return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,plans:{...plans,[today]:next}}}};

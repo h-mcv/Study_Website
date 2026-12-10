@@ -3,7 +3,7 @@ import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls'
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {prepSubjects} from './exam-prep-history';
 import {readPrepProjects,prepProjectUrl,exportPrepProjectDeadlines,type PrepProjectCommand,type PrepProjectSave} from './prep-projects.ts';
-import {courseworkDates,courseworkSource} from '../../../../study-prep/content.js';
+import {courseworkDates,courseworkSource} from './reference-content.ts';
 import {variant} from '../../site';
 type Draft={kind:'create'|'edit'|'note';id:string;subjectId:string;title:string;deadline:string;brief:string;criteria:string;text:string;source:string};
 const blank=(kind:Draft['kind'],id=''):Draft=>({kind,id,subjectId:'',title:'',deadline:'',brief:'',criteria:'',text:'',source:''});

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { format } from '../../../../study-prep/math.js';
+import { format } from './math-engine';
 import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
 import { BarChart, LineChart } from '../../../design-system/react-ui/charts';
 import { continuousProbability, discreteProbability, probabilityBins } from './probability-preview';

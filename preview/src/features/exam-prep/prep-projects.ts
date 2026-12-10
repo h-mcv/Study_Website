@@ -1,5 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {projectStages,dateKey,topicKey,examCalendar} from '../../../../study-prep/model.js';
+import {projectStages,dateKey,topicKey} from './prep-model.ts';
+import {examCalendar} from './calendar-export.ts';
 import {readDate} from '../planner/planner-model.ts';
 import {prepSubjects} from './exam-prep-history.ts';
 

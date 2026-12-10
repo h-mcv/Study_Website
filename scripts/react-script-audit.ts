@@ -11,15 +11,17 @@ export function firstPartyScriptPath(root:string,id:string):string|null{
  return path;
 }
 export function applicationScriptAudit(root:string):Plugin{
- const found=new Set<string>();
+ const found=new Map<string,string>();
  return {name:'study-native-script-audit',apply:'build',
  buildStart(){found.clear();},
- moduleParsed(module){const path=firstPartyScriptPath(root,module.id);if(path)found.add(path);},
+ moduleParsed(module){const path=firstPartyScriptPath(root,module.id);if(path)found.set(path,module.id);},
  generateBundle(){
-  const scripts=[...found].sort();
-  const report={firstPartyJavaScriptDependencies:scripts,complete:scripts.length===0};
+  const scripts=[...found.keys()].sort();
+  const importers=Object.fromEntries(scripts.map(path=>{const info=this.getModuleInfo(found.get(path)!);return [path,[...new Set([...(info?.importers??[]),...(info?.dynamicImporters??[])])].map(id=>id.startsWith(root)?relative(root,id).replaceAll('\\\\','/'):id).sort()];}));
+  const report={firstPartyJavaScriptDependencies:scripts,importers,complete:scripts.length===0};
   this.emitFile({type:'asset',fileName:'react-script-audit.json',source:JSON.stringify(report,null,2)+'\n'});
   console.log('React first-party JavaScript dependencies: '+scripts.length+(scripts.length?' — '+scripts.join(', '):''));
+  if(scripts.length)console.log('React JavaScript importers: '+JSON.stringify(importers));
  }
  };
 }

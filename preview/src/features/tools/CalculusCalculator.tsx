@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { format } from '../../../../study-prep/math.js';
+import { format } from './math-engine';
 import { Button, Checkbox, TextInput } from '../../ui/controls';
 import { calculatePolynomial, type CalculusMode } from './calculus';
 import '../../ui/tokens.css';
