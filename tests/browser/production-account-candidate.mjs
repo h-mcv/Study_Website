@@ -65,9 +65,18 @@ try{
      const body=request.postDataJSON();
      assert.equal(body.p_user_id,user.id);
      assert.equal(body.p_expected_updated_at,remoteRevision);
-     assert.deepEqual(body.p_state,{...remoteSnapshot,gameSettings:{snake:{speed:'fast'}}});
-     assert.equal(writes.length,0);
-     remoteSnapshot=structuredClone(body.p_state);remoteRevision='2026-01-01T10:00:01.123456+00:00';writes.push(body);
+     if(writes.length===0)assert.deepEqual(body.p_state,{...remoteSnapshot,gameSettings:{snake:{speed:'fast'}}});
+     else {
+      assert.equal(writes.length,1);
+      const record=body.p_state.pastPapers.find(row=>row.subjectId==='fixture-maths'&&row.year===2025);
+      assert.ok(record?.id);
+      assert.equal(record.result.markingType,'letter');assert.equal(record.result.letter,'A');assert.equal(record.result.percent,null);
+      assert.equal(record.result.notes,'Fixture manual result');
+      assert.deepEqual(body.p_state.subjects,remoteSnapshot.subjects);
+      assert.deepEqual(body.p_state.flashcards,remoteSnapshot.flashcards);
+      assert.deepEqual(body.p_state.gameSettings,remoteSnapshot.gameSettings);
+     }
+     remoteSnapshot=structuredClone(body.p_state);remoteRevision=writes.length===0?'2026-01-01T10:00:01.123456+00:00':'2026-01-01T10:00:02.123456+00:00';writes.push(body);
      return route.fulfill({headers,json:remoteRevision});
     }
     if(url.pathname==='/functions/v1/ai-chat'&&request.method()==='POST'){
@@ -173,6 +182,28 @@ try{
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   // Grade recording protects the open editor and uses the same verified CAS writer.
+   await nav.getByRole('link',{name:'Classes',exact:true}).click();
+   await classes.getByRole('button',{name:'Mathematics · 0 in progress',exact:true}).click();
+   await classes.getByRole('tab',{name:'Past papers',exact:true}).click();
+   const paperResults=classes.getByRole('region',{name:'Past paper results'});
+   await paperResults.getByLabel('Paper year',{exact:true}).fill('2025');
+   await paperResults.getByRole('button',{name:'Record result',exact:true}).click();
+   await paperResults.getByLabel('Result notes').fill('Fixture manual result');
+   await classes.locator('[role="tab"]:disabled').filter({hasText:'Topics'}).waitFor();
+   await account.getByRole('button',{name:'Sign out',exact:true}).click();
+   await account.getByText('Save or cancel the open grade result before continuing.',{exact:true}).waitFor();
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/classes');
+   assert.equal(writes.length,1);
+   await paperResults.getByRole('button',{name:'Save result',exact:true}).click();
+   await paperResults.getByRole('button',{name:'Edit 2025 result',exact:true}).waitFor();
+   assert.equal(writes.length,2);
+   await classes.getByRole('tab',{name:'Topics',exact:true}).click();
+   await classes.getByRole('tab',{name:'Past papers',exact:true}).click();
+   await paperResults.getByText('Fixture manual result',{exact:true}).waitFor();
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    // A real fragment-shaped synthetic legacy callback, with all backend requests
    // intercepted. Verify the previously opened tab is locked before any study
    // reads can run under the recovery session.

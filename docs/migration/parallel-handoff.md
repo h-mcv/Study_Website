@@ -131,3 +131,5 @@ User cancelled the second parallel round; four proposed branches still at docume
 
 ### Manual past-paper result parity
 Added subject/year result editing, clearing and history in Classes and Past papers marking workspace, with shared grade editor and existing revision-checked account writer. Retains the legacy `pastPapers` data shape and future-plan invalidation rules, preserving logged work. Tests cover original identity and grade validation. Automatic AI marking and separate legacy `studyPrepCapture` event parity are not claimed; verify remaining archive/provider workflow separately. CI pending.
+
+- Verified exact manual paper result checkpoint 73ac931 (48530389771 all six jobs passed), promoted to integration. Follow-up adds open grade-result navigation and sign-out protection in Classes, Assessments and past-paper workspace; separates manual results from archive network success. Expanded intercepted-canonical browser fixture for real grade save and reopened result, with no live backend writes. Fresh CI required. No production changes.

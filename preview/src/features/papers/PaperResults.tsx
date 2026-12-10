@@ -1,15 +1,16 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Button,SelectField,TextInput} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readClassRecords} from '../classes/class-records.ts';
 import {gradeLabel} from '../assessments/assessment-model.ts';
 import {GradeResultEditor} from '../assessments/GradeResultEditor';
 import {readPaperResults,type PaperResultSave} from './paper-results.ts';
-export function PaperResults({snapshot,subjectId,save}:{snapshot:LegacyStudySnapshot;subjectId?:string;save?:PaperResultSave}){
+export function PaperResults({snapshot,subjectId,save,onPendingChange}:{snapshot:LegacyStudySnapshot;subjectId?:string;save?:PaperResultSave;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const subjects=readClassRecords(snapshot);
  const [selected,setSelected]=useState(subjectId??subjects[0]?.id??'');
  const [year,setYear]=useState(String(new Date().getFullYear()-1));
  const [editing,setEditing]=useState<number|null>(null);
+ useEffect(()=>{onPendingChange?.(editing!==null);return()=>onPendingChange?.(false);},[editing,onPendingChange]);
  const subject=subjects.find(s=>s.id===selected);
  const records=subject?readPaperResults(snapshot,subject.id):[];
  const yearNumber=Number(year);
@@ -23,6 +24,6 @@ export function PaperResults({snapshot,subjectId,save}:{snapshot:LegacyStudySnap
  {save&&editing===null&&<div className="sl-row"><TextInput label="Paper year" type="number" min={1900} max={2100} step={1} value={year} onChange={e=>setYear(e.target.value)}/><Button disabled={!Number.isInteger(yearNumber)||yearNumber<1900||yearNumber>2100||records.some(r=>r.year===yearNumber&&!r.editable)} onClick={()=>setEditing(yearNumber)}>Record result</Button></div>}
  {save&&editing!==null&&<GradeResultEditor key={subject.id+':'+editing} title={subject.name+' '+editing+' result'} result={existing?.result??null} save={result=>save({subjectId:subject.id,year:editing,result})} close={()=>setEditing(null)}/>}
  </>}
- {!save&&<p className="sl-help">Read-only saved records.</p>}<a href="/past-papers">Browse exam papers and marking schemes</a>
+ {!save&&<p className="sl-help">Read-only saved records.</p>}{editing===null&&subjectId&&<a href="/past-papers">Browse exam papers and marking schemes</a>}
  </section>;
 }

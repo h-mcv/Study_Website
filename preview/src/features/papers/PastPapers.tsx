@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
 import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
@@ -21,7 +21,7 @@ function PdfPanel({document,title,page}:{document:PaperDocument;title:string;pag
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account,onDirtyChange,snapshot,savePaperResult}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave}={}){
+export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -31,6 +31,8 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult}:{acc
  const [recents,setRecents]=useState<RecentPaper[]>(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(recentKey)??'[]');return Array.isArray(raw)&&raw.length<=100?raw:[];}catch{return [];}});
  const [dirty,updateDirty]=useState(false);
  const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
+ const [gradePending,setGradePending]=useState(false);
+ const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
  const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
  const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='marking'?'marking':new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
  const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
@@ -73,9 +75,9 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult}:{acc
  return <section className="study-panel sl-stack" aria-label="Past papers">
   <p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>
   {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
+   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'}].map(option=>({...option,disabled:gradePending&&option.id!=='marking'}))} value={workspace} onChange={value=>{if(!gradePending)setWorkspace(value);}}/>
+   {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
   {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
-   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'}]} value={workspace} onChange={setWorkspace}/>
-   {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
    <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open}/></div>
    <div hidden={workspace!=='papers'} className="sl-stack">
    {visibleRecents.length>0&&<section className="sl-card sl-stack" aria-label="Recently opened documents"><h2>Continue where you left off</h2>{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <Button key={doc.id} variant="outline" onClick={()=>open(doc)}>{doc.subjectName} · {doc.year} · {doc.label}</Button>;})}<p className="sl-help">Recent documents are stored separately for this preview and cycle.</p></section>}
