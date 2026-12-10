@@ -24,6 +24,29 @@ export const onboardingSchools = [
   { id: 'other', name: 'Other / not listed' }
 ] as const;
 
+/** Choose a school without changing timetable records. The planner owns the
+ * reviewed needsScheduleSync conversion and school-specific preset registry. */
+export function applyAccountSchool(snapshot:LegacyStudySnapshot,schoolId:string,now=new Date()){
+  const school=onboardingSchools.find(value=>value.id===schoolId);
+  if(!school)return {error:'Choose a supported school.'} as const;
+  const previous=snapshot.settings.schoolId;
+  if(previous!==undefined&&typeof previous!=='string')return {error:'Existing school data needs review.'} as const;
+  const assignments=snapshot.settings.periodAssignments;
+  if(assignments!==undefined&&!isRecord(assignments))return {error:'Existing period assignments need recovery.'} as const;
+  if(snapshot.events!==undefined&&!Array.isArray(snapshot.events))return {error:'Existing timetable data needs recovery.'} as const;
+  const changed=previous!==school.id;
+  const managed=(Array.isArray(snapshot.events)?snapshot.events:[]).some(event=>!isRecord(event)||event.periodBased===true||Boolean(event.presetKey));
+  if(changed&&(managed||(assignments&&Object.keys(assignments).length)))
+    return {error:'Review existing school-managed timetable entries and period assignments before changing school.'} as const;
+  const computed=typeof snapshot.settings.yearGroup==='string'?graduationYear(snapshot.settings.yearGroup,now):null;
+  return {snapshot:{...snapshot,settings:{...snapshot.settings,
+    schoolId:school.id,schoolName:school.id==='other'?'':school.name,
+    periodAssignments:assignments??{},
+    ...(changed?{needsScheduleSync:school.id==='st-andrews-college'}:{}),
+    ...(snapshot.settings.graduationYear==null&&computed!==null?{graduationYear:computed}:{})
+  }}};
+}
+
 export type OnboardingDraft = {
   firstName: string; lastName: string; dob: string; yearGroup: string;
   schoolId: string; termStart: string; termEnd: string; subjects: string[];
@@ -64,9 +87,8 @@ export function finishAccountOnboarding(snapshot: LegacyStudySnapshot, draft: On
     if ('error' in subjects) return subjects;
     current = subjects.snapshot;
   }
-  return { snapshot: { ...current, settings: {
-    ...current.settings, schoolId: school.id, schoolName: school.id === 'other' ? '' : school.name,
-    graduationYear: current.settings.graduationYear ?? year,
-    periodAssignments: assignments ?? {}, onboarded: true
-  } } };
+  const schoolResult=applyAccountSchool(current,school.id,now);
+  if('error' in schoolResult)return schoolResult;
+  return {snapshot:{...schoolResult.snapshot,settings:{...schoolResult.snapshot.settings,
+    graduationYear:schoolResult.snapshot.settings.graduationYear??year,onboarded:true}}};
 }
