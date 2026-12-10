@@ -2,6 +2,7 @@ import {useMemo,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {readObjectiveEvidence,type ObjectiveEvidence} from './evidence-projection';
+import {readMemoryPreview} from './memory-preview';
 
 type Group={key:string;label:string;recorded:number;modelled:number;due:number;practise:number;limited:number};
 function groupEvidence(objectives:readonly ObjectiveEvidence[],now:number){
@@ -22,6 +23,7 @@ function groupEvidence(objectives:readonly ObjectiveEvidence[],now:number){
 export function LearningEvidence({snapshot}:{snapshot:LegacyStudySnapshot}){
  const [refresh,setRefresh]=useState(0);
  const model=useMemo(()=>readObjectiveEvidence(snapshot,Date.now()),[snapshot,refresh]);
+ const memory=useMemo(()=>model.status==='ready'?readMemoryPreview(snapshot,model.asOf,model):null,[snapshot,model]);
  if(model.status==='unavailable')return <section className="sl-card sl-stack" aria-label="Learning evidence"><h3>Learning evidence</h3><p role="status">There is no readable learning history for this study workspace. No ability or grade is inferred.</p></section>;
  const totals=model.objectives.reduce((a,o)=>({recorded:a.recorded+o.recorded,modelled:a.modelled+o.observations,due:a.due+Number(o.dueAt!==null&&o.dueAt<=model.asOf),limited:a.limited+Number(o.status==='untested'||o.status==='limited')}),{recorded:0,modelled:0,due:0,limited:0});
  const ranked=model.objectives.filter(o=>o.provisionalPriority!==null).sort((a,b)=>b.provisionalPriority!-a.provisionalPriority!||a.id.localeCompare(b.id));
@@ -39,6 +41,7 @@ export function LearningEvidence({snapshot}:{snapshot:LegacyStudySnapshot}){
   {model.unclassified>0&&<p>{model.unclassified} recorded question/session pairs lack marking provenance. They count as activity but do not update estimated ability.</p>}
   {model.ignored>0&&<p role="status">{model.ignored} records excluded due to invalid values, duplicates, changed questions or missing links.</p>}
   <p className="sl-help">Self-marking and same-session retries do not increase the ability estimate. Repeated questions contribute at most one model update in 24 hours. Generated questions remain provisional. No independent examination-transfer score is inferred.</p>
+  {memory?.status==='ready'&&<section className="sl-card sl-stack" aria-label="Memory scheduler preview"><h4>FSRS memory scheduler preview</h4><p>Experimental comparison for classified free-recall responses only. Saved review dates remain unchanged.</p><div className="sl-grid"><div><strong>{memory.rows.length}</strong><p>Modelled questions</p></div><div><strong>{memory.existingDue}</strong><p>Due under current schedule</p></div><div><strong>{memory.proposedDue}</strong><p>Due under experimental schedule</p></div></div>{memory.brier!==null&&<p className="sl-help">Pre-response prediction error (Brier): {memory.brier.toFixed(3)} across {memory.predictionCount} later graded responses. Lower is better; this is not a validated retention estimate.</p>}{memory.rows.length===0&&<p>More classified recall responses are needed before comparing schedules.</p>}</section>}
   <Button size="sm" variant="outline" onClick={()=>setRefresh(n=>n+1)}>Refresh learning evidence</Button>
  </section>;
 }
