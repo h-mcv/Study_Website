@@ -97,7 +97,8 @@ export function createAccountActivity(auth:Pick<SupabaseClient['auth'],'getSessi
   async social(owner:string,signal:AbortSignal){
    return execute(owner,signal,async request=>{
     const [messages,chatInvites,gameInvites,matches]=await Promise.all([
-     request('chat_messages',{select:'id,room_id,user_id',user_id:'neq.'+owner,order:'id.desc',limit:'50'}),
+     // Cast at the API boundary, before JSON parsing can round bigint IDs.
+     request('chat_messages',{select:'id::text,room_id,user_id',user_id:'neq.'+owner,order:'id.desc',limit:'50'}),
      request('chat_invites',{select:'id,invitee_id,status',invitee_id:'eq.'+owner,status:'eq.pending',limit:'100'}),
      request('game_invites',{select:'id,invitee_id,status',invitee_id:'eq.'+owner,status:'eq.pending',game_type:'eq.ultimate_ttt',limit:'100'}),
      request('game_matches',{select:'id,player_x,player_o,turn,status,updated_at,game_type',or:'(player_x.eq.'+owner+',player_o.eq.'+owner+')',status:'eq.active',game_type:'eq.ultimate_ttt',limit:'100'})
