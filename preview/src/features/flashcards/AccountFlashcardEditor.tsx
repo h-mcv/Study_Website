@@ -55,7 +55,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   const request = useRef(0);
   const submission=useConfirmedEditorSave(guard);
   const music = format === 'music-extract' || format === 'music-set-work';
-  const capture=useCallback(()=>{if(formRef.current&&!submission.busy)persist(captureEditorForm(formRef.current,format,additions,music&&requiresAudio));},[persist,format,additions,music,requiresAudio,submission.busy]);
+  const capture=useCallback(()=>{if(formRef.current&&!submission.busy&&!formRef.current.closest('fieldset:disabled')&&!formRef.current.querySelector(':scope > fieldset:disabled'))persist(captureEditorForm(formRef.current,format,additions,music&&requiresAudio));},[persist,format,additions,music,requiresAudio,submission.busy]);
   useEffect(()=>{capture();},[capture,trimStart,trimEnd]);
   const instructions = format === 'timeline' ? 'One event per line. Put a date before a dash.'
     : format === 'info' || music ? 'Start headings with # and points with -. Indent sub-points two spaces.'
@@ -137,8 +137,10 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
                 if (!duration) setAudioMessage('Choose a playable MP3 up to 25 MB.');
                 else {
                   setPicked({ file, duration });
-                  setTrimStart('0');
-                  setTrimEnd(String(Math.floor(duration * 1000) / 1000));
+                  const start=Number(trimStart),end=Number(trimEnd);
+                  if(!(restored?.requiresAudio&&Number.isFinite(start)&&Number.isFinite(end)&&start>=0&&end>start&&end<=duration)){
+                    setTrimStart('0');setTrimEnd(String(Math.floor(duration * 1000) / 1000));
+                  }
                 }
               } catch { setAudioMessage('The recording could not be read.'); }
               finally { if (version === request.current) setAudioBusy(false); }
@@ -190,10 +192,11 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const refreshForms=useCallback(()=>{if(!store)return;const result=store.list();setSavedForms(result.records);if(!result.available)setDraftNotice('Device draft storage is unavailable. Keep this form open.');},[store]);
   useEffect(()=>{if(!editor)refreshForms();},[editor,refreshForms]);
   const persist=useCallback((values:EditorFormValues)=>{
-    const active=activeForm.current;if(!active||!store)return;
+    const active=activeForm.current;if(!active)return;
     const next={...active.draft,values,savedAt:Date.now()};
-    const raw=store.put(next,active.raw);
-    if(raw){activeForm.current={draft:next,raw};setDraftNotice('Unfinished form saved on this device.');}
+    const raw=store?.put(next,active.raw)??null;
+    activeForm.current={draft:next,raw:raw??active.raw};
+    if(raw)setDraftNotice('Unfinished form saved on this device.');
     else setDraftNotice('Device draft could not be updated (storage full or another tab changed it). Keep the form open or export it.');
   },[store]);
   function closeEditor(){
@@ -205,7 +208,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   function openEditor(next:Editor){
     if(submission.busy||guard?.getSnapshot().saving)return;
     guard?.markEdited();setImportText('');setImportError('');setRestored(undefined);setDraftNotice('');
-    activeForm.current=store&&draftOwner&&draftBrand?{draft:{version:1,id:crypto.randomUUID(),owner:draftOwner,brand:draftBrand,deckId:next.kind==='new'?'':deckId,deckStamp:next.kind==='new'?null:editorDeckStamp(deck?.raw),editor:next,values:emptyEditorValues(),savedAt:Date.now()},raw:null}:null;
+    activeForm.current=draftOwner&&draftBrand?{draft:{version:1,id:crypto.randomUUID(),owner:draftOwner,brand:draftBrand,deckId:next.kind==='new'?'':deckId,deckStamp:next.kind==='new'?null:editorDeckStamp(deck?.raw),editor:next,values:emptyEditorValues(),savedAt:Date.now()},raw:null}:null;
     setEditor(next);
   }
   function cancelEditor(){
@@ -256,6 +259,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     <details className="planner-form" open={offline || !!guard || undefined}>
       <summary>{offline ? 'Edit flashcards offline' : 'Edit private flashcards'}</summary>
       {draftNotice&&<p role="status">{draftNotice}</p>}
+      {editor&&activeForm.current&&<NativeButton type="button" disabled={submission.busy||!!guard?.getSnapshot().saving} onClick={()=>{const form=activeForm.current;if(form)downloadStudyBackup(JSON.stringify(form.draft,null,2),'flashcard-form.json');}}>Export current unfinished form</NativeButton>}
       {!editor && <>
         {savedForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{savedForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
         <NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>

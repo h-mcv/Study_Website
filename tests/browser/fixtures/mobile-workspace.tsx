@@ -64,7 +64,7 @@ function ActualWorkspace({owner}:{owner:string}){
  {waiting&&<><NativeButton type="button" onClick={()=>pending.current?.(false)}>Reject actual save</NativeButton><NativeButton type="button" onClick={()=>pending.current?.(true)}>Confirm actual save</NativeButton></>}
  <p>{outcome}</p>
  <MobileFlashcardWorkspace draftStatus={status} study={<Study/>} recovery={<p>Actual recovery</p>}
-  editor={<AccountFlashcardEditor snapshot={snapshot} revision={revision} save={save} guard={guard} offline/>}/>
+  editor={<AccountFlashcardEditor snapshot={snapshot} revision={revision} save={save} guard={guard} draftOwner={owner} draftBrand="lc" offline/>}/>
  </>;
 }
 const root=document.getElementById('root');

@@ -59,7 +59,7 @@ export function createEditorDraftStore(storage:StoragePort,owner:string,brand:'l
   },
   remove(draft:SavedEditorDraft,expected:string){
    try{
-    if(!readEditorDraft(expected,owner,brand)||storage.getItem(key(draft.id))!==expected)return false;
+    if(readEditorDraft(expected,owner,brand)?.id!==draft.id||storage.getItem(key(draft.id))!==expected)return false;
     storage.removeItem(key(draft.id));return storage.getItem(key(draft.id))===null;
    }catch{return false;}
   }

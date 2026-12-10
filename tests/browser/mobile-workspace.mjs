@@ -75,6 +75,20 @@ try{
  await page.getByRole('button',{name:'Add card',exact:true}).click();
  await page.getByLabel('Card prompt').fill('Actual mobile draft');
  await page.getByLabel('Card answer').fill('Retain until receipt');
+ await page.getByText('Unfinished form saved on this device.',{exact:true}).waitFor();
+ await page.getByText(/You have unsaved edits/).waitFor();
+ // The actual owner workspace is destroyed and recreated; restore from storage,
+ // not from a hidden component or its parent state.
+ await page.getByRole('button',{name:'Change fixture owner'}).click();
+ await page.getByRole('heading',{name:'second actual editor'}).waitFor();
+ await tools.getByRole('button',{name:'Edit decks'}).click();
+ assert.equal(await page.getByRole('button',{name:'Resume saved form'}).count(),0);
+ await page.getByRole('button',{name:'Change fixture owner'}).click();
+ await page.getByRole('heading',{name:'first actual editor'}).waitFor();
+ await tools.getByRole('button',{name:'Edit decks'}).click();
+ await page.getByRole('button',{name:'Resume saved form'}).click();
+ assert.equal(await page.getByLabel('Card prompt').inputValue(),'Actual mobile draft');
+ assert.equal(await page.getByLabel('Card answer').inputValue(),'Retain until receipt');
  await page.getByText(/You have unsaved edits/).waitFor();
  await tools.getByRole('button',{name:'Study'}).click();
  await page.getByRole('button',{name:'Attempt leave actual editor'}).click();
@@ -94,6 +108,8 @@ try{
  await page.getByText('Fixture receipt confirmed',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Edit Actual mobile draft',exact:true}).waitFor();
  await page.getByText(/You have unsaved edits/).waitFor({state:'detached'});
+ assert.equal(await page.getByRole('button',{name:'Resume saved form'}).count(),0);
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('study-react:flashcard-form:v1:lc:first:')).length),0);
  assert.equal(await beforeUnload(),false);
  await page.getByRole('button',{name:'Attempt leave actual editor'}).click();
  await page.getByText('Leave allowed',{exact:true}).waitFor();
