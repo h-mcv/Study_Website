@@ -23,7 +23,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<{title:string;outcome:'finished'|'skipped'}[]>([]);
  const [reviewId,setReviewId]=useState('');
- const [sessionDate,setSessionDate]=useState(''),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
+ const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const phase=session?.phase;
@@ -37,14 +37,14 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  },[phase]);
  useEffect(()=>{
   if(!checkpointKey||!session||!sessionDate)return;
-  try{const wallSavedAt=Date.now();const value:StudyCheckpoint={version:1,date:sessionDate,session,wallSavedAt,scheduledDeadline:session.scheduled&&session.endAt!==null?wallSavedAt+Math.max(0,session.endAt-session.observedAt):null,activityId:activity?.id??null,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog};setCheckpointFailed(!writeCheckpoint(window.sessionStorage,checkpointKey,value));}catch{setCheckpointFailed(true);}
- },[checkpointKey,sessionDate,session,activity,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog]);
+  try{const wallSavedAt=Date.now();const value:StudyCheckpoint={version:1,date:sessionDate,session,wallSavedAt,scheduledDeadline,activityId:activity?.id??null,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog};setCheckpointFailed(!writeCheckpoint(window.sessionStorage,checkpointKey,value));}catch{setCheckpointFailed(true);}
+ },[checkpointKey,sessionDate,scheduledDeadline,session,activity,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog]);
  const current=plannerClock();
  const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
  const scheduled=active.length===1?active[0]:undefined;
  const automatic=data.planningMode!=='custom'&&data.planningMode!=='none';
- function candidates(date:string,planned:StudyModeSession['plannedItems']=[],subjectId=scope){
-  const base=studyActivityCandidates(data,review,{date,...(subjectId?{subjectId}:{}),allowUntrackedDecks:allowUntracked});
+ function candidates(date:string,planned:StudyModeSession['plannedItems']=[],subjectId=scope,untracked=allowUntracked){
+  const base=studyActivityCandidates(data,review,{date,...(subjectId?{subjectId}:{}),allowUntrackedDecks:untracked});
   const plannedIds=new Set(planned.map(i=>i.learningActivityId).filter(Boolean));
   const result=base.map(a=>plannedIds.has(a.id)?{...a,priority:a.priority+8}:a);
   for(const item of planned){if(item.learningActivityId||item.logged||subjectId&&item.subjectId!==subjectId)continue;
@@ -59,10 +59,10 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
   if(!recovery)return;
   const restored=restoreStudyCheckpoint(recovery,plannerClock().date,performance.now(),Date.now());
   if(!restored)return;
-  const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope).filter(a=>restored.allowUntracked||a.kind!=='saved-practice'&&a.kind!=='flashcard-review'||a.kind==='flashcard-review'&&data.learningCoverage?.chapters.some(c=>c.subjectId===a.subjectId));
+  const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope,restored.allowUntracked);
   const active=fresh.find(a=>a.id===restored.activityId)??null;
   const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
-  setSessionDate(restored.date);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
+  setSessionDate(restored.date);setScheduledDeadline(restored.scheduledDeadline);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
   setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setRating(restored.rating);
   setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
   setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
@@ -76,7 +76,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
   const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
   const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
   const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
-  setSessionDate(now.date);setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
+  setSessionDate(now.date);setScheduledDeadline(mode==='scheduled'&&duration!==null?Date.now()+duration*60000:null);setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
   const nextSession=createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled',automatic);
   setReviewId(crypto.randomUUID());setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
   setActivity(automatic?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null);
@@ -125,7 +125,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
  <h4>What did you study?</h4>{activityLog.length>0&&<ul className="planner-list">{activityLog.map((item,i)=><li key={i}>{item.title} · {item.outcome}</li>)}</ul>}<p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
- {save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
+ {sessionDate!==current.date&&<p role="status">This session belongs to an earlier study day and cannot be saved as today's study log.</p>}{save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
  <h4>Homework or projects completed</h4>
  {data.tasks.filter(task=>!task.done&&task.type!=='test').map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>)}
  <h4>Topics actually studied</h4>
