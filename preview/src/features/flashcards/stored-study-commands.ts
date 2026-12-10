@@ -6,6 +6,7 @@ import { deckSyncStamp } from './flashcard-commands.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
 import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { recordFlashcardReview } from './review-outcome.ts';
+import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
 import { passingReviewScore } from './review-scheduling.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
 
@@ -175,6 +176,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   let nextDecks: unknown[] = decks;
   let nextHistory = history;
   let completed = false;
+  let captured=snapshot;
 
   if (command.kind === 'advance'||command.kind==='finish-bank') {
     if (entry.raw.currentResult == null) return { error: 'Save a result before advancing.' };
@@ -218,6 +220,19 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
           ...(score.score < passingReviewScore && entry.raw.nativeAiFeed!==true ? [entry.current.id] : [])])]
       };
       nextHistory = outcome.history;
+      // The legacy adaptive test records the first resolved source deck as exam-preparation evidence.
+      const first=Array.isArray(entry.current.sourceRefs)?entry.current.sourceRefs[0]:undefined;
+      const library=readStudyDecks(snapshot);
+      const source=isRecord(first)&&library.status==='ready'?library.decks.find(deck=>deck.id===first.deckId&&deck.cards.some(card=>card.id===first.cardId)):undefined;
+      const subject=source?prepSubjects(snapshot).find(row=>row.id===source.subjectId):undefined;
+      if(source&&subject){
+        let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
+        if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
+        if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
+        const evidence=recordPrepEvidence(snapshot,{subject:subject.key,topic:source.topic.trim().slice(0,150),year:defaultPrepYear(snapshot),score:outcome.question.lastScore,source:'flashcard',prompt:entry.current.question.trim().slice(0,3000),answer:answer.slice(0,3000),type:entry.current.type==='definition'?'recall':'other',mistake:outcome.question.lastScore<passingReviewScore},now);
+        // A damaged optional history must not destroy an otherwise valid flashcard grade.
+        if('snapshot' in evidence)captured=evidence.snapshot;
+      }
       nextDecks = decks.map((deck: unknown) => {
         if (!isRecord(deck) || !isRecord(deck.aiQuiz) || !Array.isArray(deck.aiQuiz.questions)
           || !deck.aiQuiz.questions.includes(entry.current)) return deck;
@@ -232,7 +247,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const next = { ...changed, status, updatedAt: now, reviewSessionId };
   const summary = { ...next, ...(completed ? { completedAt: now } : {}), lastActivityAt: now };
   const found = sessions.some(row => isRecord(row) && row.id === entry.id);
-  return { snapshot: { ...snapshot, flashcardDecks: nextDecks, flashcardLearning: {
+  return { snapshot: { ...captured, flashcardDecks: nextDecks, flashcardLearning: {
     ...learning, reviewHistory: nextHistory,
     activeSession: active ? completed ? null : next : learning.activeSession ?? null,
     savedSessions: !active && completed ? saved.filter(row => row !== entry.raw)

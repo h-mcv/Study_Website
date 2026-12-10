@@ -1,8 +1,9 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {topicKey,mastery} from '../../../../study-prep/model.js';
+import {topics as defaultTopics} from '../../../../study-prep/content.js';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
 import {saveMistakeFlashcard} from './mistake-flashcard.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number};
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -41,8 +42,8 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
   const topic=text(command.topic).trim();
   if(!subject||!topic||topic.length>150||!topicKey(topic)||!validYear(command.year))return {error:'Choose an active subject, exam year and topic.'};
   if(command.kind==='diagnostic'){
-   if(!Number.isFinite(command.percent)||command.percent<0||command.percent>100||!validTime(now))return {error:'Enter a valid diagnostic result from 0 to 100 percent.'};
-   return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts:[...prep.attempts,{subject:subject.key,topic,score:command.percent/100,source:'diagnostic',at:now,year:command.year}].slice(-1500)}}};
+   if(!Number.isFinite(command.percent)||command.percent<0||command.percent>100||!validTime(now)||(command.target!==undefined&&(!Number.isFinite(command.target)||command.target<0||command.target>100)))return {error:'Enter a valid diagnostic result from 0 to 100 percent.'};
+   return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts:[...prep.attempts,{subject:subject.key,topic,score:command.percent/100,source:'diagnostic',at:now,year:command.year}].slice(-1500),...(command.target===undefined?{}:{targets:{...(isRecord(prep.targets)?prep.targets:{}),[command.year+':'+subject.key]:command.target}})}}};
   }
   const prompt=text(command.prompt).trim(),answer=text(command.answer).trim();
   if(!prompt||prompt.length>1500||answer.length>1500||!types.includes(command.type))return {error:'Enter a valid mistake question and correction.'};
@@ -63,14 +64,14 @@ export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPr
  if(!Number.isFinite(score)||score<0||score>1)return {error:'The estimated mark is invalid.'};
  return recordPrepEvidence(snapshot,{subject:subject.key,topic,score,source:'marking',year:command.year,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType},now);
 }
-export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number]};
+export type PrepEvidence={subject:string;topic:string;score:number;source:'marking'|'paper'|'diagnostic'|'listening'|'flashcard';year:number;prompt:string;answer:string;type:typeof types[number];mistake?:boolean};
 export function recordPrepEvidence(snapshot:LegacyStudySnapshot,evidence:PrepEvidence,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
  const {subject,topic,score,source,year,prompt,answer,type}=evidence;
  if(!subject||subject.length>100||!topic.trim()||topic.length>150||!topicKey(topic)||!Number.isFinite(score)||score<0||score>1||!sources.includes(source)||!validYear(year)||!validTime(now)||!types.includes(type)||!prompt.trim()||prompt.length>3000||answer.length>3000)return {error:'Invalid practice evidence.'};
  const attempts=[...prep.attempts,{subject,topic,score,source,at:now,year}].slice(-1500);
  let mistakes=prep.mistakes;
- if(score<1){
+ if(evidence.mistake??score<1){
   const matches=mistakes.filter(row=>isRecord(row)&&row.subject===subject&&topicKey(row.prompt)===topicKey(prompt));
   if(matches.length>1)return {error:'Multiple matching saved mistakes need review before recording.'};
   const old=matches[0];
@@ -93,5 +94,13 @@ export function readExamPrepHistory(snapshot:LegacyStudySnapshot,year:number){
   if(!isRecord(row)||!text(row.id)||!text(row.subject)||!text(row.topic)||!text(row.prompt)||!validTime(row.at)||!types.includes(row.type as typeof types[number])||typeof row.resolved!=='boolean'||typeof row.count!=='number'||!Number.isSafeInteger(row.count)||row.count<1||prep.mistakes.filter(r=>isRecord(r)&&r.id===row.id).length!==1)return [];
   return [{id:text(row.id),subject:text(row.subject),topic:text(row.topic),prompt:text(row.prompt),answer:text(row.answer),at:row.at,type:text(row.type),count:row.count,resolved:row.resolved}];
  }).sort((a,b)=>b.at-a.at);
- return {attempts:matching.sort((a,b)=>b.at-a.at),estimates,mistakes,ignored:prep.attempts.length-attempts.length+prep.mistakes.length-mistakes.length};
+ const active=prepSubjects(snapshot);
+ const coverage=new Map<string,Map<string,string>>();
+ function add(subject:string,topic:string){const key=topicKey(topic);if(!subject||!key)return;let group=coverage.get(subject);if(!group){group=new Map();coverage.set(subject,group);}group.set(key,topic);}
+ for(const row of active){coverage.set(row.key,coverage.get(row.key)??new Map());if(Object.hasOwn(defaultTopics,row.key))for(const topic of defaultTopics[row.key as keyof typeof defaultTopics])add(row.key,topic);}
+ for(const row of Array.isArray(snapshot.classTopics)?snapshot.classTopics:[]){if(!isRecord(row))continue;const subject=active.find(item=>item.id===row.subjectId);if(subject&&typeof row.label==='string')add(subject.key,row.label);}
+ for(const row of matching)add(row.subject,row.topic);
+ const targets=isRecord(prep.targets)?prep.targets:{};
+ const readiness=[...coverage].map(([subject,group])=>{const value=targets[year+':'+subject];const target=typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100?value:80;const rows=[...group.values()].map(topic=>({topic,...mastery(matching,subject,topic,year)}));const practised=rows.filter(row=>row.score!==null);return {subject,target,total:rows.length,practised:practised.length,secure:practised.filter(row=>row.score!==null&&row.score>=target&&row.confidence!=='Limited').length,written:matching.filter(row=>row.subject===subject&&(row.source==='paper'||row.source==='marking')).length,average:practised.length?Math.round(practised.reduce((sum,row)=>sum+(row.score??0),0)/practised.length):null,nextTopic:rows.slice().sort((a,b)=>(a.score??35)-(b.score??35))[0]?.topic??null};});
+ return {attempts:matching.sort((a,b)=>b.at-a.at),estimates,mistakes,readiness,ignored:prep.attempts.length-attempts.length+prep.mistakes.length-mistakes.length};
 }
