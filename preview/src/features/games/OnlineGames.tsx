@@ -2,9 +2,9 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,TextInput} from '../../ui/controls';
 import {ultimateLegalBoards,ultimateResults} from './association-model';
 import {scoreGames,type ProgressGameId} from './game-progress';
-import {readLeaderboard,readUltimateLobby,readUltimateMatch,readGamePlayers,readOnlineReceipt,prepareUltimateMove,confirmUltimateMove,type GameOnlinePort,type GameLeaderboardData,type OnlineLobby,type OnlineMatch,type OnlinePlayer} from './game-online';
+import {readLeaderboard,readUltimateLobby,readUltimateMatch,readGamePlayers,readOnlineReceipt,prepareUltimateMove,confirmUltimateMove,type LeaderboardOnlinePort,type UltimateOnlinePort,type GameLeaderboardData,type OnlineLobby,type OnlineMatch,type OnlinePlayer} from './game-online';
 
-function useOnlineOperation(port:GameOnlinePort){
+function useOnlineOperation(port:LeaderboardOnlinePort|UltimateOnlinePort){
  const active=useRef<AbortController|null>(null);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const cancel=useCallback(()=>{active.current?.abort();active.current=null;},[]);
@@ -19,7 +19,7 @@ function useOnlineOperation(port:GameOnlinePort){
  },[]);
  return {busy,message,run,cancel};
 }
-export function GameLeaderboard({port,gameId}:{port:GameOnlinePort;gameId:ProgressGameId}){
+export function GameLeaderboard({port,gameId}:{port:LeaderboardOnlinePort;gameId:ProgressGameId}){
  const [data,setData]=useState<GameLeaderboardData|null>(null);
  const {busy,message,run}=useOnlineOperation(port);
  const refresh=useCallback(()=>run(signal=>port.leaderboard(gameId,signal),value=>setData(readLeaderboard(value,port.ownerId,gameId))),[port,gameId,run]);
@@ -45,7 +45,7 @@ export function GameLeaderboard({port,gameId}:{port:GameOnlinePort;gameId:Progre
   {message&&<p role="status">{message}</p>}
  </section>;
 }
-export function OnlineUltimate({port}:{port:GameOnlinePort}){
+export function OnlineUltimate({port}:{port:UltimateOnlinePort}){
  const [lobby,setLobby]=useState<OnlineLobby|null>(null),[match,setMatch]=useState<OnlineMatch|null>(null),[query,setQuery]=useState(''),[players,setPlayers]=useState<OnlinePlayer[]|null>(null),[notice,setNotice]=useState('');
  const {busy,message,run,cancel}=useOnlineOperation(port);
  const refresh=useCallback(()=>run(signal=>port.ultimateLobby(signal),value=>setLobby(readUltimateLobby(value,port.ownerId))),[port,run]);
@@ -58,7 +58,7 @@ export function OnlineUltimate({port}:{port:GameOnlinePort}){
   return()=>window.clearInterval(timer);
  },[matchId,readMatch]);
  async function search(){
-  if(query.trim().length<2||query.trim().length>120)return;
+  if(query.trim().length<3||query.trim().length>120)return;
   await run(signal=>port.searchPlayers(query.trim(),signal),value=>setPlayers(readGamePlayers(value,port.ownerId)));
  }
  async function challenge(id:string){
@@ -84,7 +84,7 @@ export function OnlineUltimate({port}:{port:GameOnlinePort}){
    {lobby&&<><h4>Challenges</h4>{lobby.invites.length===0&&<p>No pending challenges.</p>}{lobby.invites.map(invite=><div key={invite.id} className="sl-row"><span>{invite.direction==='incoming'?invite.name+' challenged you':'Challenge sent · awaiting response'}</span>{invite.direction==='incoming'&&<><Button size="sm" disabled={busy} onClick={()=>void respond(invite.id,true)}>Accept</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>void respond(invite.id,false)}>Decline</Button></>}</div>)}
     <h4>Your matches</h4>{!lobby.matches.length&&<p>No matches yet.</p>}{lobby.matches.map(item=><Button variant="outline" key={item.id} disabled={busy} onClick={()=>void readMatch(item.id)}>vs {item.opponent} · {item.status==='active'?(item.state.turn===item.myMark?'Your move':'Their move'):item.status==='draw'?'Draw':'Finished'}</Button>)}
    </>}
-   <form className="sl-stack" onSubmit={event=>{event.preventDefault();void search();}}><TextInput label="Find a player by name or email" value={query} maxLength={120} disabled={busy} onChange={event=>{setQuery(event.target.value);setPlayers(null);}}/><Button type="submit" disabled={busy||query.trim().length<2}>Find players</Button></form>
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();void search();}}><TextInput label="Find a player by exact name or email" value={query} maxLength={120} disabled={busy} onChange={event=>{setQuery(event.target.value);setPlayers(null);}}/><Button type="submit" disabled={busy||query.trim().length<3}>Find players</Button></form>
    {players?.length===0&&<p>No matching players.</p>}
    {players?.map(player=><div className="sl-row" key={player.id}><span>{player.name}</span><Button size="sm" disabled={busy} onClick={()=>void challenge(player.id)}>Challenge {player.name}</Button></div>)}
   </>}

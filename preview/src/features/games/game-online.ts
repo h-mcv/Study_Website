@@ -5,11 +5,14 @@ import {progressGameId,type ProgressGameId} from './game-progress.ts';
 /** Integration-owned service must verify the live authenticated identity before
  * dispatch and receipt, scope all reads to the owner, and use server CAS/RPC
  * for writes. This UI never sends a client-computed score or board to persist. */
-export interface GameOnlinePort{
+export interface LeaderboardOnlinePort{
  readonly ownerId:string;
  leaderboard(gameId:ProgressGameId,signal:AbortSignal):Promise<unknown>;
  setLeaderboardVisibility(input:{gameId:ProgressGameId;show:boolean;expectedRevision:string},signal:AbortSignal):Promise<unknown>;
  publishSavedScore(input:{gameId:ProgressGameId;expectedRevision:string},signal:AbortSignal):Promise<unknown>;
+}
+export interface UltimateOnlinePort{
+ readonly ownerId:string;
  ultimateLobby(signal:AbortSignal):Promise<unknown>;
  searchPlayers(query:string,signal:AbortSignal):Promise<unknown>;
  sendChallenge(input:{playerId:string},signal:AbortSignal):Promise<unknown>;
@@ -17,6 +20,7 @@ export interface GameOnlinePort{
  ultimateMatch(id:string,signal:AbortSignal):Promise<unknown>;
  moveUltimate(input:UltimateMoveRequest,signal:AbortSignal):Promise<unknown>;
 }
+export type GameOnlinePort=LeaderboardOnlinePort&UltimateOnlinePort;
 const identifier=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,120}$/.test(v);
 const count=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=2147483647;
 const revision=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=120&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
