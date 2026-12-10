@@ -6,18 +6,23 @@ import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,validateMarkInput,type MarkFeedback} from './practice-marking.ts';
 import {readSchemePage,type MarkingSource} from './marking-source.ts';
 import {documentUrl} from './paper-catalogue.ts';
+import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {defaultPrepYear,prepSubjects,type ExamPrepSave} from '../exam-prep/exam-prep-history.ts';
 
-export function PracticeMarking({request,onPendingChange,source}:{request?:ReturnType<typeof createStudyAiJson>;onPendingChange?:((pending:boolean)=>void)|undefined;source?:MarkingSource}){
+export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{request?:ReturnType<typeof createStudyAiJson>;onPendingChange?:((pending:boolean)=>void)|undefined;source?:MarkingSource;snapshot?:LegacyStudySnapshot;save?:ExamPrepSave}){
  const [question,setQuestion]=useState(''),[scheme,setScheme]=useState(''),[answer,setAnswer]=useState(''),[maximum,setMaximum]=useState('20');
  const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[message,setMessage]=useState('');
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
+ const subjects=snapshot?prepSubjects(snapshot):[];
+ const [subjectId,setSubjectId]=useState(subjects.find(row=>row.key===source?.paper.subjectId)?.id??''),[topic,setTopic]=useState(''),[year,setYear]=useState(String(snapshot?defaultPrepYear(snapshot):2027));
+ const [saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[saveMessage,setSaveMessage]=useState('');const savePending=useRef(false);
  const [schemeId,setSchemeId]=useState(source?.preferred??''),[schemePage,setSchemePage]=useState('1'),[reading,setReading]=useState(false),[loadedExcerpt,setLoadedExcerpt]=useState(false),[reviewed,setReviewed]=useState(false);
  const reader=useRef<AbortController|null>(null);
  const chosenScheme=source?.schemes.find(doc=>doc.id===schemeId);
  useEffect(()=>()=>{pending.current?.abort();reader.current?.abort();generation.current++;},[]);
- const dirty=!!(question||scheme||answer||maximum!=='20'||image||feedback||busy||preparing||reading);
+ const dirty=!!(question||scheme||answer||maximum!=='20'||image||feedback||busy||preparing||reading||saving||topic||subjectId&&subjectId!==subjects.find(row=>row.key===source?.paper.subjectId)?.id);
  useEffect(()=>{onPendingChange?.(dirty);return()=>onPendingChange?.(false);},[dirty,onPendingChange]);
- const locked=busy||preparing||reading||feedback!==null;
+ const locked=busy||preparing||reading||saving||feedback!==null;
  const input={question,scheme,answer,max:Number(maximum),...(image?{image}:{})};
  async function choose(file:File){
   const current=++generation.current;setImage(null);setPreparing(true);setMessage('');
@@ -50,7 +55,13 @@ export function PracticeMarking({request,onPendingChange,source}:{request?:Retur
   }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Feedback could not be completed.');}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
- function reset(){pending.current?.abort();pending.current=null;reader.current?.abort();reader.current=null;setReading(false);setLoadedExcerpt(false);setReviewed(false);generation.current++;setBusy(false);setPreparing(false);setQuestion('');setScheme('');setAnswer('');setMaximum('20');setImage(null);setFeedback(null);setMessage('');}
+ async function record(){
+  if(!save||!feedback||saved||savePending.current||!subjects.some(row=>row.id===subjectId)||!topic.trim())return;
+  savePending.current=true;setSaving(true);setSaveMessage('');
+  try{if(await save({kind:'record-mark',subjectId,topic,year:Number(year),question,feedback})){setSaved(true);setSaveMessage('Practice result saved to your history.');}else setSaveMessage('Save not confirmed. Review account status before retrying.');}
+  catch{setSaveMessage('Practice result could not be saved.');}finally{savePending.current=false;setSaving(false);}
+ }
+ function reset(){if(savePending.current)return;setSaved(false);setSaveMessage('');setTopic('');setSubjectId(subjects.find(row=>row.key===source?.paper.subjectId)?.id??'');pending.current?.abort();pending.current=null;reader.current?.abort();reader.current=null;setReading(false);setLoadedExcerpt(false);setReviewed(false);generation.current++;setBusy(false);setPreparing(false);setQuestion('');setScheme('');setAnswer('');setMaximum('20');setImage(null);setFeedback(null);setMessage('');}
  return <section className="sl-card sl-stack" aria-label="AI practice marking">
   <h3>AI answer correction</h3><p>Get an estimated practice mark against the relevant official marking scheme. Results are formative feedback, not official grades, and are not automatically saved.</p>
   {!request?<p>Sign in to a verified account to request AI marking.</p>:<>
@@ -64,13 +75,15 @@ export function PracticeMarking({request,onPendingChange,source}:{request?:Retur
     <label className="sl-field"><span className="sl-label">Choose answer photo (optional)</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void choose(file);}}/></label>
     {image&&<><img src={'data:image/jpeg;base64,'+image.data} alt="Prepared answer photo" style={{maxWidth:'100%',maxHeight:280,objectFit:'contain',alignSelf:'start'}}/><Button variant="outline" disabled={locked} onClick={()=>setImage(null)}>Remove photo</Button></>}
     <p className="sl-help">Your question, excerpt, answer and selected photo are sent to the AI service only when you request feedback. Crop out names and personal details.</p>
-    <div className="sl-row"><Button type="submit" disabled={locked||loadedExcerpt&&!reviewed||!!validateMarkInput(input)}>Get estimated feedback</Button>{busy&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);setMessage('Marking cancelled.');}}>Cancel marking</Button>}<Button variant="outline" disabled={busy||preparing||reading||!dirty} onClick={()=>{if(window.confirm('Discard this question, answer and any feedback?'))reset();}}>Clear marking form</Button></div>
+    <div className="sl-row"><Button type="submit" disabled={locked||loadedExcerpt&&!reviewed||!!validateMarkInput(input)}>Get estimated feedback</Button>{busy&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);setMessage('Marking cancelled.');}}>Cancel marking</Button>}<Button variant="outline" disabled={busy||preparing||reading||saving||!dirty} onClick={()=>{if(window.confirm('Discard this question, answer and any feedback?'))reset();}}>Clear marking form</Button></div>
    </form>
    {busy&&<p role="status">Checking the answer against the marking scheme…</p>}{preparing&&<p role="status">Preparing photo locally…</p>}
    {message&&<p role="status">{message}</p>}
    {feedback&&<section className="sl-stack" aria-label="Estimated marking feedback"><h4>Estimated mark: {feedback.earned} / {feedback.max} ({Math.round(100*feedback.earned/feedback.max)}%)</h4>
     {feedback.points.map(point=><article className="sl-card sl-stack" key={point.criterion}><strong>{point.criterion} · {point.awarded} / {point.available}</strong><p>{point.feedback}</p></article>)}
-    <h4>Worked answer</h4><p style={{whiteSpace:'pre-wrap'}}>{feedback.workedAnswer}</p><h4>What to practise next</h4><p>{feedback.next}</p><p className="sl-help">Check each award against the original scheme. This estimate has not changed your saved grades or mastery.</p><Button variant="outline" onClick={()=>setFeedback(null)}>Edit answer and try again</Button>
+    <h4>Worked answer</h4><p style={{whiteSpace:'pre-wrap'}}>{feedback.workedAnswer}</p><h4>What to practise next</h4><p>{feedback.next}</p><p className="sl-help">Check each award against the original scheme. This estimate is not an official grade.</p>
+    {save&&snapshot&&<section className="sl-card sl-stack" aria-label="Record practice result"><h4>Save reviewed practice result</h4><p>Record the estimated mark in the original practice history. If marks were lost, also add or update the matching mistake in your notebook. Your official grade records will not change.</p><SelectField label="Practice result subject" options={[{id:'',label:'Choose an active subject'},...subjects.map(row=>({id:row.id,label:row.name}))]} value={subjectId} onChange={setSubjectId} disabled={saving||saved}/><TextInput label="Practice topic" value={topic} maxLength={150} onChange={event=>setTopic(event.target.value)} disabled={saving||saved}/><SelectField label="Practice result exam year" options={Array.from({length:10},(_,i)=>({id:String(2026+i),label:String(2026+i)}))} value={year} onChange={setYear} disabled={saving||saved}/><Button disabled={saving||saved||!subjectId||!topic.trim()} onClick={()=>void record()}>{saved?'Practice result saved':'Save practice result'}</Button>{saveMessage&&<p role="status">{saveMessage}</p>}</section>}
+    <Button variant="outline" disabled={saving||saved} onClick={()=>setFeedback(null)}>Edit answer and try again</Button>
    </section>}
   </>}
  </section>;

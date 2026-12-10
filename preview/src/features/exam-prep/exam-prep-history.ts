@@ -1,0 +1,70 @@
+import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {topicKey,mastery} from '../../../../study-prep/model.js';
+import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean};
+export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
+const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
+const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
+const text=(value:unknown)=>typeof value==='string'?value:'';
+const validYear=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=2026&&value<=2035;
+const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=8640000000000000;
+export function defaultPrepYear(snapshot:LegacyStudySnapshot){
+ const saved=isRecord(snapshot.examPrep)?snapshot.examPrep.year:undefined;
+ return validYear(saved)?saved:Math.min(2035,Math.max(2027,Number(new Intl.DateTimeFormat('en-IE',{year:'numeric',timeZone:'Europe/Dublin'}).format(new Date()))));
+}
+export function prepSubjects(snapshot:LegacyStudySnapshot){
+ const rows=Array.isArray(snapshot.subjects)?snapshot.subjects.filter(isRecord):[];
+ return rows.flatMap(row=>{
+  const id=text(row.id),key=text(row.taxonomyId)||id,name=text(row.name);
+  return id&&key.length<=100&&name&&row.active!==false&&rows.filter(r=>r.id===id).length===1?[{id,key,name}]:[];
+ }).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function readPrep(snapshot:LegacyStudySnapshot){
+ if(snapshot.examPrep!==undefined&&!isRecord(snapshot.examPrep))return null;
+ const prep=isRecord(snapshot.examPrep)?snapshot.examPrep:{};
+ for(const key of ['attempts','mistakes','projects','exams'])if(prep[key]!==undefined&&!Array.isArray(prep[key]))return null;
+ for(const key of ['plans','targets'])if(prep[key]!==undefined&&!isRecord(prep[key]))return null;
+ return {...prep,attempts:Array.isArray(prep.attempts)?prep.attempts:[],mistakes:Array.isArray(prep.mistakes)?prep.mistakes:[],projects:prep.projects??[],exams:prep.exams??[],plans:prep.plans??{},targets:prep.targets??{}};
+}
+export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPrepCommand,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
+ if(command.kind==='review-mistake'){
+  if(!command.id||typeof command.resolved!=='boolean')return {error:'Choose a valid mistake.'};
+  const rows=prep.mistakes.filter(row=>isRecord(row)&&row.id===command.id);
+  if(rows.length!==1||!isRecord(rows[0])||typeof rows[0].resolved!=='boolean')return {error:'The saved mistake is unavailable or ambiguous.'};
+  return {snapshot:{...snapshot,examPrep:{...prep,mistakes:prep.mistakes.map(row=>row===rows[0]?{...rows[0],resolved:command.resolved}:row)}}};
+ }
+ const subject=prepSubjects(snapshot).find(s=>s.id===command.subjectId);
+ const topic=text(command.topic).trim(),question=text(command.question).trim();
+ if(!subject||!topic||topic.length>150||!topicKey(topic)||!question||question.length>2200||!validYear(command.year)||!validTime(now))return {error:'Choose an active subject, exam year, topic and question.'};
+ const decoded=decodeMarkResponse(command.feedback,command.feedback.max);
+ if(!decoded||!('feedback' in decoded)||decoded.feedback.earned!==command.feedback.earned)return {error:'The mark breakdown is inconsistent.'};
+ const result=decoded.feedback,score=result.earned/result.max;
+ if(!Number.isFinite(score)||score<0||score>1)return {error:'The estimated mark is invalid.'};
+ const attempts=[...prep.attempts,{subject:subject.key,topic,score,source:'marking',at:now,year:command.year}].slice(-1500);
+ let mistakes=prep.mistakes;
+ if(score<1){
+  const matches=mistakes.filter(row=>isRecord(row)&&row.subject===subject.key&&topicKey(row.prompt)===topicKey(question));
+  if(matches.length>1)return {error:'Multiple matching saved mistakes need review before recording.'};
+  const old=matches[0];
+  if(old!==undefined&&(!isRecord(old)||typeof old.id!=='string'||!old.id||typeof old.count!=='number'||!Number.isSafeInteger(old.count)||old.count<1||old.count>=Number.MAX_SAFE_INTEGER||mistakes.filter(row=>isRecord(row)&&row.id===old.id).length!==1))return {error:'The matching saved mistake needs recovery.'};
+  const row={...(isRecord(old)?old:{}),id:isRecord(old)?old.id:crypto.randomUUID(),subject:subject.key,topic,prompt:question,answer:result.workedAnswer.slice(0,3000),type:result.mistakeType,at:now,count:isRecord(old)&&typeof old.count==='number'?old.count+1:1,resolved:false};
+  mistakes=[row,...mistakes.filter(item=>item!==old)].slice(0,600);
+ }
+ return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts,mistakes}}};
+}
+export function readExamPrepHistory(snapshot:LegacyStudySnapshot,year:number){
+ const prep=readPrep(snapshot);if(!prep)return null;
+ const attempts=prep.attempts.flatMap(row=>{
+  if(!isRecord(row)||!text(row.subject)||!text(row.topic)||typeof row.score!=='number'||!Number.isFinite(row.score)||row.score<0||row.score>1||!sources.includes(row.source as typeof sources[number])||!validTime(row.at)||!validYear(row.year))return [];
+  return [{subject:text(row.subject),topic:text(row.topic),score:row.score,source:row.source as typeof sources[number],at:row.at,year:row.year}];
+ });
+ const matching=attempts.filter(row=>row.year===year);
+ const pairs=new Map(matching.map(row=>[JSON.stringify([row.subject,topicKey(row.topic)]),{subject:row.subject,topic:row.topic}]));
+ const estimates=[...pairs.values()].map(row=>({...row,...mastery(matching,row.subject,row.topic,year)})).sort((a,b)=>a.subject.localeCompare(b.subject)||a.topic.localeCompare(b.topic));
+ const mistakes=prep.mistakes.flatMap(row=>{
+  if(!isRecord(row)||!text(row.id)||!text(row.subject)||!text(row.topic)||!text(row.prompt)||!validTime(row.at)||!types.includes(row.type as typeof types[number])||typeof row.resolved!=='boolean'||typeof row.count!=='number'||!Number.isSafeInteger(row.count)||row.count<1||prep.mistakes.filter(r=>isRecord(r)&&r.id===row.id).length!==1)return [];
+  return [{id:text(row.id),subject:text(row.subject),topic:text(row.topic),prompt:text(row.prompt),answer:text(row.answer),at:row.at,type:text(row.type),count:row.count,resolved:row.resolved}];
+ }).sort((a,b)=>b.at-a.at);
+ return {attempts:matching.sort((a,b)=>b.at-a.at),estimates,mistakes,ignored:prep.attempts.length-attempts.length+prep.mistakes.length-mistakes.length};
+}
