@@ -110,6 +110,8 @@ async function checkVariant(browser,variant){
   await waitActive(control,local.origin,'/mobile/react-preview-sw.js');
   page=await context.newPage();
   await page.goto(local.origin+'/mobile/');
+  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/mobile/react-preview-sw.js'),undefined,{timeout:20000});
+  await page.getByRole('heading',{name:'React fixture'}).waitFor();
   assert.equal(await controllerPath(page),'/mobile/react-preview-sw.js');
   await page.waitForFunction(()=>window.mobileFixtureLoaded===true);
   const complete=await page.evaluate(()=>new Promise(resolve=>{

@@ -63,7 +63,7 @@ try{
  assert.ok(Math.abs(moved.x-200)<=2);assert.ok(Math.abs(moved.y-150)<=2);assert.equal(moved.custom,'keep');
  await notebook.getByRole('button',{name:'Print selected note'}).click();
  assert.equal((await page.evaluate(()=>window.__fixturePrint)).canvasCount,1);
- await notebook.getByText('Prepare a question for Maths Helper',{exact:true}).click();
+ await notebook.getByRole('region',{name:'Selected note: Drawing note',exact:true}).getByText('Prepare a question for Maths Helper',{exact:true}).click();
  await notebook.getByRole('button',{name:'Use saved drawing'}).click();
  await notebook.getByRole('img',{name:'Question image to crop'}).waitFor();
  await notebook.getByRole('button',{name:'Select entire image'}).click();
