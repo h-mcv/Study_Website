@@ -213,3 +213,18 @@ test('recover image-only raster blocks with their original data and never fetch 
  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...note,blocks:[{html:'<p><img src="https://example.test/photo.png"></p>'}]}]},command,1600).error);
  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...note,blocks:[{html:'<p>Formatted text <img src="'+png+'"></p>'}]}]},command,1600).error);
 });
+
+test('native notebook drafts reject changed text, board, layout, grid, titles and section names',()=>{
+ const snapshot={...base,subjectNotes:[{...base.subjectNotes[0],html:'<p>Newer plain text</p>',pageStyle:'lined',marginEnabled:true}]};
+ const command={kind:'edit-text',subjectId:'m',id:'rich',text:'My draft',expectedHtml:'<p>Older plain text</p>'};
+ assert.ok(applyNoteCommand(snapshot,command,1000).error);
+ assert.equal(applyNoteCommand(snapshot,{...command,expectedHtml:snapshot.subjectNotes[0].html},1000).snapshot.subjectNotes[0].html,'<p>My draft</p>');
+ assert.ok(applyNoteCommand(snapshot,{kind:'page-layout',subjectId:'m',id:'rich',pageStyle:'blank',marginEnabled:false,expectedPageStyle:'blank',expectedMarginEnabled:true},1000).error);
+ assert.ok(applyNoteCommand(snapshot,{kind:'organise-note',subjectId:'m',id:'rich',title:'Mine',sectionId:'s',expectedTitle:'Older',expectedSectionId:'s'},1000).error);
+ assert.ok(applyNoteCommand(snapshot,{kind:'rename-section',subjectId:'m',id:'s',name:'Mine',expectedName:'Older'},1000).error);
+ const line={id:'line',t:'line',x1:20,y1:30,x2:100,y2:200,color:'#202235',sw:3};
+ const board={shapes:[line],canvasWidth:1000,canvasHeight:640};
+ const drawing={...snapshot,subjectNotes:[{...snapshot.subjectNotes[0],type:'maths',board,gridSize:40}]};
+ assert.ok(applyNoteCommand(drawing,{kind:'append-board',subjectId:'m',id:'rich',expectedCount:1,expectedBoard:{...board,shapes:[{...line,x1:50}]},additions:[{...line,id:'new'}]},1000).error);
+ assert.ok(applyNoteCommand(drawing,{kind:'maths-grid',subjectId:'m',id:'rich',gridSize:18,expectedGridSize:28},1000).error);
+});
