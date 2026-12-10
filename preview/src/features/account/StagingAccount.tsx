@@ -68,6 +68,7 @@ import { StudyRecoveryPanel } from './StudyRecoveryPanel';
 import { DeviceBackupPanel } from './DeviceBackupPanel';
 import { LocalCopyReviewPanel } from './LocalCopyReviewPanel';
 import { ForeignCachePanel } from './ForeignCachePanel';
+import { FileBackupPanel } from './FileBackupPanel';
 
 const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
 type Session = ReturnType<typeof createStudySession>;
@@ -268,6 +269,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">{production?'Reconnect to view account data.':'Reconnect to view staging account data.'}</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? (production?'This account has no saved study data.':'This staging account has no saved study data.') : 'Saved account data is unavailable.'}</p>}
+      {account&&!busy&&!mobile&&(account.cloud.status==='absent'||view==='settings'||view==='recovery')&&<FileBackupPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
