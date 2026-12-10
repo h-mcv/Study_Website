@@ -1,3 +1,4 @@
+import type {SavedPracticeItem} from '../learning/saved-practice.ts';
 import type {ClassCoverage} from '../learning/class-coverage.ts';
 import type { SavedStudyDay } from './saved-study-plans.ts';
 
@@ -32,6 +33,7 @@ export type ExamPeriod = { id: string; name: string; start: string | null; end: 
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
   learningCoverage?:ClassCoverage|null;
+  savedPractice?:SavedPracticeItem[];
   reminders?: PlannerReminder[];
   timetableStyle?:TimetableStyle;
   timetableAccent?:string;
