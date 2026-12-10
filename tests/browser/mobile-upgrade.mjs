@@ -162,8 +162,15 @@ async function checkVariant(browser,variant){
   // marker. The returned legacy HTML registers its original worker itself.
   await page.goto(local.origin+'/mobile/');
   await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
-  await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');await registration.update();});
-  await waitActive(control,local.origin,'/mobile/sw.js');
+  // Complete rollback on an app close/reopen, avoiding a stale controlled client.
+  // Wait for the actual legacy instance, not merely the reused script URL.
+  await page.close();
+  await register(control,'/mobile/sw.js');
+  await control.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration('/mobile/');await registration.update();});
+  await waitKind(control,'active','legacy');
+  page=await context.newPage();
+  await page.goto(local.origin+'/mobile/');
+  await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
   await waitKind(page,'controller','legacy');
   assert.equal(await controllerPath(page),'/mobile/sw.js');
   const names=await control.evaluate(()=>caches.keys());

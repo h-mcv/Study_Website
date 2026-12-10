@@ -153,7 +153,7 @@ try{
    if(variant==='lc'){
     await nav.getByRole('link',{name:'Formula book',exact:true}).click();
     const formula=account.getByRole('region',{name:'Formula book'});
-    await formula.getByLabel('Search formula or table').fill('zzxyuniqueconcept');
+    await formula.getByRole('textbox',{name:'Search formula or table',exact:true}).fill('zzxyuniqueconcept');
     await formula.getByRole('button',{name:'Search',exact:true}).click();
     await formula.getByText('No local match.',{exact:true}).waitFor();assert.equal(formulaRequests.length,0);
     await formula.getByRole('button',{name:'Search with AI',exact:true}).click();
