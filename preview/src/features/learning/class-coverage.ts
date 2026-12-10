@@ -101,3 +101,11 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
  if(!verified)return {error:'Chapter progress exceeds supported limits.'};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,learningCoverageV1:verified}}};
 }
+
+/** Recheck the latest account snapshot before any embedded review mutation. */
+export function embeddedDeckAllowed(snapshot:LegacyStudySnapshot,deckId:string,subjectId:string){
+ const rows=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===deckId):[];
+ const deck=rows.length===1&&isRecord(rows[0])?rows[0]:null;
+ const stamp=deckCoverageStamp(deck);
+ return !!deck&&deck.subjectId===subjectId&&!!stamp&&coverageAllowsDeck(readClassCoverage(snapshot),subjectId,deckId,stamp);
+}
