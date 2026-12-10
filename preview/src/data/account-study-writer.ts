@@ -3,6 +3,7 @@ import { type createStudySession } from './study-session.ts';
 import { readLegacyRecoveryStorage, readLegacyStudyStorage } from './legacy-storage.ts';
 import { otherCacheOwner, readReviewableLegacyCopy, type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
 import { planIndependentDeckCopies, selectedDeckCopies } from '../features/flashcards/deck-copy-reconciliation.ts';
+import { parseStudyBackupFile } from './study-file-backup.ts';
 import { sameStudyData } from './study-recovery.ts';
 import { hasCompatibleLocalBaseline } from './study-write-baseline.ts';
 import { writeStudySnapshot, type StudyStateWriteClient } from './study-state-write.ts';
@@ -18,6 +19,7 @@ export type LocalCopyReview = Readonly<{
   destination: 'empty' | 'existing'; differentDomains: readonly string[];
   independentDecks: ReadonlyArray<Readonly<{id:string;topic:string}>>;
 }>;
+export type FileBackupReview=Readonly<{destination:'empty'|'existing';full:boolean;deckCount:number|null;subjectCount:number|null;domains:readonly string[];independentDecks:ReadonlyArray<Readonly<{id:string;topic:string}>>}>;
 export type ForeignCacheReview=Readonly<{destination:'empty'|'existing'}>;
 type Retention = { status: 'retained' } | { status: 'unavailable' | 'superseded' | 'reload' };
 type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refreshAccount' | 'acceptConfirmedWrite'>;
@@ -31,6 +33,7 @@ export function createAccountStudyWriter(
   let dispatching = false;
   const reviews = new WeakMap<LocalCopyReview, { account: ReturnType<Session['getSnapshot']>; fingerprint: string }>();
   const foreignReviews=new WeakMap<ForeignCacheReview,{account:ReturnType<Session['getSnapshot']>;other:string}>();
+  const fileReviews=new WeakMap<FileBackupReview,{account:ReturnType<Session['getSnapshot']>;snapshot:LegacyStudySnapshot}>();
   function reviewedCopy(review:LocalCopyReview) {
     const record=reviews.get(review), account=session.getSnapshot();
     if(!record||record.account!==account||account.status!=='account')return null;
@@ -45,7 +48,54 @@ export function createAccountStudyWriter(
       return compatible&&session.getSnapshot()===account;
     } catch { return false; }
   }
-  return {
+  const writer = {
+    reviewFileBackup(raw:string,expected:ReturnType<Session['getSnapshot']>):FileBackupReview|null {
+      const account=session.getSnapshot();
+      if(account!==expected||account.status!=='account'||(account.cloud.status!=='absent'&&(account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)))return null;
+      const parsed=parseStudyBackupFile(raw);
+      if(!parsed||session.getSnapshot()!==account)return null;
+      const {snapshot,full}=parsed;
+      const plan=account.cloud.status==='ready'?planIndependentDeckCopies(snapshot,account.cloud.snapshot):null;
+      const independentDecks=Object.freeze(plan?.status==='ready'?plan.decks.flatMap(deck=>deck.status==='eligible'?[Object.freeze({id:deck.id,topic:deck.topic})]:[]):[]);
+      const review=Object.freeze({destination:account.cloud.status==='absent'?'empty' as const:'existing' as const,
+        full,deckCount:Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.length:null,
+        subjectCount:Array.isArray(snapshot.subjects)?snapshot.subjects.length:null,
+        domains:Object.freeze(Object.keys(snapshot).sort()),independentDecks});
+      fileReviews.set(review,{account,snapshot});
+      return review;
+    },
+    async restoreFileBackup(review:FileBackupReview,ids:readonly string[]=[]):Promise<AccountWrite>{
+      const record=fileReviews.get(review),account=session.getSnapshot();
+      if(!record||account!==record.account||account.status!=='account')return {status:'superseded'};
+      const cloud=account.cloud;
+      if(cloud.status!=='absent'&&(cloud.status!=='ready'||cloud.ownerId!==account.accountId))return {status:'unavailable'};
+      if(dispatching||submitted.has(cloud))return {status:'reload'};
+      if(cloud.status==='ready'){
+        if(!Array.isArray(ids)||!ids.length||ids.some(id=>!review.independentDecks.some(deck=>deck.id===id)))
+          return {status:'rejected',message:'Select only the reviewed independent decks.'};
+        const result=await writer.commit(cloud.revision,current=>{
+          if(session.getSnapshot()!==account)return {error:'The reviewed account changed.'};
+          const next=selectedDeckCopies(record.snapshot,current,ids);
+          return next.status==='ready'?{snapshot:next.snapshot}:{error:'The selected decks can no longer be recovered.'};
+        });
+        if(result.status==='saved')fileReviews.delete(review);
+        return result;
+      }
+      if(!review.full||ids.length)return {status:'rejected',message:'Choose a complete study backup for an empty account.'};
+      if(readLegacyStudyStorage(storage,account.accountId).status!=='absent'||readLegacyRecoveryStorage(storage,account.accountId).status!=='absent')
+        return {status:'rejected',message:'Review existing device work before importing a full file backup.'};
+      const data=structuredClone(record.snapshot);
+      const isCurrent=()=>session.getSnapshot()===account;
+      if(!isCurrent())return {status:'superseded'};
+      dispatching=true;submitted.add(cloud);
+      try{
+        const result=await writeStudySnapshot(client,account.accountId,data,null,isCurrent);
+        if(result.status!=='saved')return result;
+        if(!session.acceptConfirmedWrite(account,data,result.revision))return {status:'superseded'};
+        fileReviews.delete(review);
+        return {...result,snapshot:data};
+      }finally{dispatching=false;}
+    },
     isBusy: () => dispatching,
     reviewForeignCache():ForeignCacheReview|null {
       const account=session.getSnapshot();
@@ -236,6 +286,7 @@ export function createAccountStudyWriter(
       } finally { dispatching = false; }
     }
   };
+  return writer;
 }
 
 export type AccountStudyWriter = ReturnType<typeof createAccountStudyWriter>;
