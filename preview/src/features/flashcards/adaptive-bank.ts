@@ -6,6 +6,7 @@ import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
+import { interleaveComparable } from '../learning/session-sequence.ts';
 
 export type BankMode='mixed'|'mcq'|'short';
 export type BankScope={deckIds:readonly string[];mode:BankMode};
@@ -21,7 +22,7 @@ function orderWithinDeck(rows:BankRow[]){
   while(end<sorted.length&&sorted[end]!.priority===sorted[start]!.priority)end++;
   const tier=sorted.slice(start,end);
   if(tier.every(row=>row.modelPriority!==null))tier.sort((a,b)=>b.modelPriority!-a.modelPriority!||order(a,b));
-  output.push(...tier);start=end;
+  output.push(...interleaveComparable(tier,row=>row.question));start=end;
  }
  return output;
 }
