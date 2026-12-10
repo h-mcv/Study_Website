@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {NativeInput} from '../../ui/native-controls';
 import {Button,TextInput,TextArea} from '../../ui/controls';
 import type {StudyChat,ChatRoom,ChatMessage,ChatInvite,ChatPerson} from '../../data/study-chat';
 
@@ -21,15 +22,38 @@ export function ChatWorkspace({service,owner,onPendingChange}:{service:StudyChat
  const [rooms,setRooms]=useState<ChatRoom[]>([]),[invites,setInvites]=useState<ChatInvite[]>([]),[selected,setSelected]=useState<ChatRoom|null>(null);
  const [messages,setMessages]=useState<ChatMessage[]>([]),[next,setNext]=useState<string|null>(null),[members,setMembers]=useState<ChatPerson[]>([]);
  const [draft,setDraft]=useState(''),[name,setName]=useState(''),[query,setQuery]=useState(''),[people,setPeople]=useState<ChatPerson[]>([]);
+ const [file,setFile]=useState<File|null>(null),fileInput=useRef<HTMLInputElement|null>(null);
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[uncertain,setUncertain]=useState(false);
  const lifetime=useRef<AbortController|null>(null),lock=useRef(false);
- useEffect(()=>{onPendingChange(busy||Boolean(draft.trim()||name.trim()));return()=>onPendingChange(false);},[busy,draft,name,onPendingChange]);
+ useEffect(()=>{onPendingChange(busy||Boolean(draft.trim()||name.trim()||file));return()=>onPendingChange(false);},[busy,draft,name,file,onPendingChange]);
  useEffect(()=>{
   const controller=new AbortController();lifetime.current=controller;
   void refreshLobby(controller.signal);
   return()=>controller.abort();
   // The account workspace is keyed by owner and service.
  },[owner,service]);
+ useEffect(()=>{
+  if(!selected)return;
+  const controller=new AbortController();
+  const refresh=async()=>{
+   if(lock.current||document.hidden||controller.signal.aborted)return;
+   lock.current=true;
+   try{
+    const result=await service.messages(owner,selected.id,null,controller.signal);
+    if(controller.signal.aborted)return;
+    if(result.status!=='ready'){setMessages([]);setMembers([]);setNext(null);return;}
+    const latest=result.value.messages;
+    setMessages(old=>{
+     if(!latest.length)return [];
+     const first=BigInt(latest[0]!.id);
+     return [...old.filter(row=>BigInt(row.id)<first),...latest].slice(-1000);
+    });
+    if(!latest.length)setNext(null);
+   }finally{lock.current=false;}
+  };
+  const timer=window.setInterval(()=>void refresh(),8000);
+  return()=>{window.clearInterval(timer);controller.abort();};
+ },[owner,service,selected]);
  async function refreshLobby(signal:AbortSignal){
   const [r,i]=await Promise.all([service.listRooms(owner,signal),service.listInvites(owner,signal)]);
   if(signal.aborted)return;
@@ -42,7 +66,9 @@ export function ChatWorkspace({service,owner,onPendingChange}:{service:StudyChat
   try{await action(signal);}catch{if(!signal.aborted)setNotice('Chat could not be refreshed.');}
   finally{lock.current=false;if(!signal.aborted)setBusy(false);}
  }
+ function clearFile(){setFile(null);if(fileInput.current)fileInput.current.value='';}
  function clearRoom(){
+  clearFile();
   setSelected(null);setMessages([]);setNext(null);setMembers([]);setPeople([]);setQuery('');setDraft('');setUncertain(false);
  }
  async function loadRoom(room:ChatRoom,signal:AbortSignal,before:string|null=null){
@@ -53,30 +79,30 @@ export function ChatWorkspace({service,owner,onPendingChange}:{service:StudyChat
   setNext(result.value.next);
  }
  function openRoom(room:ChatRoom){
-  if(draft.trim()&&!window.confirm('Discard the unsent message?'))return;
+  if((draft.trim()||file)&&!window.confirm('Discard the unsent message?'))return;
   clearRoom();setSelected(room);
   void run(async signal=>{await loadRoom(room,signal);if(room.kind==='group'||room.kind==='school'){const result=await service.members(owner,room.id,signal);if(!signal.aborted&&result.status==='ready')setMembers(result.value);}});
  }
  function failure(status:string,action:string){setNotice(status==='unconfirmed'?action+' was not confirmed. Refresh and check before retrying.':action+' is unavailable.');}
  function send(){
-  if(!selected||!draft.trim()||uncertain)return;
+  if(!selected||(!draft.trim()&&!file)||uncertain)return;
   void run(async signal=>{
-   const result=await service.send(owner,selected.id,draft,signal);if(signal.aborted)return;
-   if(result.status==='ready'){setDraft('');setMessages(old=>[...old.filter(row=>row.id!==result.value.id),result.value]);setNotice('Message sent.');}
+   const result=file?await service.sendAttachment(owner,selected.id,file,draft,signal):await service.send(owner,selected.id,draft,signal);if(signal.aborted)return;
+   if(result.status==='ready'){setDraft('');clearFile();setMessages(old=>[...old.filter(row=>row.id!==result.value.id),result.value]);setNotice('Message sent.');}
    else{failure(result.status,'Sending');if(result.status==='unconfirmed')setUncertain(true);}
   });
  }
  return <section className="study-panel sl-stack" aria-label="Chat rooms">
   <h2>Chat rooms</h2><p className="sl-help">Keep messages respectful. Do not share private contact details or account information.</p>
   {notice&&<p role="status">{notice}</p>}
-  {selected?<><div className="study-actions"><Button variant="outline" disabled={busy} onClick={()=>{if(!draft.trim()||window.confirm('Discard the unsent message?'))clearRoom();}}>All chats</Button><Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal))}>Refresh messages</Button></div>
+  {selected?<><div className="study-actions"><Button variant="outline" disabled={busy} onClick={()=>{if((!draft.trim()&&!file)||window.confirm('Discard the unsent message?'))clearRoom();}}>All chats</Button><Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal))}>Refresh messages</Button></div>
    <h3>{selected.name}</h3>
    {next&&<Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal,next))}>Load older messages</Button>}
    <div className="sl-stack" aria-label="Messages">{messages.length===0?<p>No messages loaded.</p>:messages.map(row=><article className="flashcard-face sl-stack" key={row.id}><strong>{row.mine?'You':row.author}</strong><small>{new Date(row.sentAt).toLocaleString()}</small>{row.body&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{row.body}</p>}{row.imagePath&&<Attachment service={service} owner={owner} roomId={selected.id} path={row.imagePath}/>}</article>)}</div>
-   <form className="sl-stack" onSubmit={event=>{event.preventDefault();send();}}><TextArea label="Message" value={draft} maxLength={4000} showCount disabled={busy} onChange={event=>setDraft(event.target.value)}/><div className="study-actions"><Button type="submit" disabled={busy||!draft.trim()||uncertain}>Send message</Button><Button variant="outline" disabled={busy||!draft.trim()} onClick={()=>{setDraft('');setUncertain(false);}}>Discard message</Button></div></form>
-   {uncertain&&<p role="alert">Delivery was not confirmed. Refresh to check whether the message arrived. The draft is retained; discard it after checking, or copy it to a new message if necessary.</p>}
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();send();}}><TextArea label="Message" value={draft} maxLength={4000} showCount disabled={busy} onChange={event=>setDraft(event.target.value)}/><label className="sl-stack">Attach a picture (up to 8 MB)<NativeInput ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={busy||uncertain} onChange={event=>{const chosen=event.currentTarget.files?.[0];if(chosen&&chosen.size<=8388608&&['image/png','image/jpeg','image/gif','image/webp'].includes(chosen.type)){setFile(chosen);setNotice('');}else{clearFile();if(chosen)setNotice('Choose a supported image no larger than 8 MB.');}}}/></label>{file&&<p>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}<div className="study-actions"><Button type="submit" disabled={busy||(!draft.trim()&&!file)||uncertain}>Send message</Button><Button variant="outline" disabled={busy||(!draft.trim()&&!file)} onClick={()=>{setDraft('');clearFile();setUncertain(false);}}>Discard message</Button></div></form>
+   {uncertain&&<p role="alert">Delivery was not confirmed. Refresh to check whether the message arrived. The draft is retained. An uploaded attachment may exist even if its message was not confirmed; nothing is retried automatically.</p>}
    {members.length>0&&<details><summary>Members</summary><ul>{members.map(member=><li key={member.id}>{member.name}</li>)}</ul></details>}
-   {selected.canLeave&&<Button variant="outline" disabled={busy||Boolean(draft.trim())} onClick={()=>{if(window.confirm('Leave this chat room?'))void run(async signal=>{const result=await service.leave(owner,selected,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();await refreshLobby(signal);}else failure(result.status,'Leaving the room');});}}>Leave room</Button>}
+   {selected.canLeave&&<Button variant="outline" disabled={busy||Boolean(draft.trim()||file)} onClick={()=>{if(window.confirm('Leave this chat room?'))void run(async signal=>{const result=await service.leave(owner,selected,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();await refreshLobby(signal);}else failure(result.status,'Leaving the room');});}}>Leave room</Button>}
   </>:<>
    <Button variant="outline" disabled={busy} onClick={()=>void run(refreshLobby)}>Refresh chats</Button>
    {invites.length>0&&<div className="sl-stack"><h3>Invitations</h3>{invites.map(invite=><article key={invite.id}><p>{invite.from} invited you to {invite.room}.</p><div className="study-actions">{[true,false].map(accept=><Button key={String(accept)} disabled={busy} variant={accept?'primary':'outline'} onClick={()=>void run(async signal=>{const result=await service.respond(owner,invite,accept,signal);if(signal.aborted)return;if(result.status==='ready')await refreshLobby(signal);else failure(result.status,'Invitation response');})}>{accept?'Accept':'Decline'}</Button>)}</div></article>)}</div>}

@@ -49,3 +49,9 @@ test('challenge decline must be confirmed by an exact owner-scoped invite row',a
  f.handle((url,init)=>init.method==='POST'?new Response(null,{status:204}):json([]));
  await assert.rejects(f.service.respondChallenge({inviteId:matchId,accept:false},signal()));
 });
+
+test('leaderboard publishing sends saved revision but never client score or display name',async()=>{
+ const f=fixture();f.handle((url,init)=>{assert.equal(url.pathname,'/rest/v1/rpc/study_publish_game_score');assert.deepEqual(JSON.parse(init.body),{p_game_id:'snake',p_expected_revision:revision});return json({ownerId:owner,gameId:'snake',visible:true,revision,entries:[],ownRank:null,ownScore:null});});
+ assert.equal((await f.service.publishSavedScore({gameId:'snake',expectedRevision:revision},signal())).gameId,'snake');
+ await assert.rejects(f.service.publishSavedScore({gameId:'unknown',expectedRevision:revision},signal()));assert.equal(f.calls.length,1);
+});

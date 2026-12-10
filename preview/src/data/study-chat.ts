@@ -15,6 +15,13 @@ const roomFields='id,name,is_global,is_dm,auto_key,created_by,dm_user_a,dm_user_
 const messageFields='id,room_id,user_id,author_name,body,created_at,image_path';
 const inviteFields='id,room_id,room_name,inviter_name,invitee_id,status';
 const maxPage=40;
+const imageTypes:Record<string,string>={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp'};
+async function validImageFile(file:File){
+ if(!Object.hasOwn(imageTypes,file.type)||file.size<12||file.size>8388608)return false;
+ const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+ const ascii=(start:number,length:number)=>String.fromCharCode(...bytes.slice(start,start+length));
+ return file.type==='image/png'?bytes[0]===137&&ascii(1,3)==='PNG'&&bytes[4]===13&&bytes[5]===10&&bytes[6]===26&&bytes[7]===10:file.type==='image/jpeg'?bytes[0]===255&&bytes[1]===216&&bytes[2]===255:file.type==='image/gif'?ascii(0,6)==='GIF87a'||ascii(0,6)==='GIF89a':ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP';
+}
 function room(v:unknown,owner:string):ChatRoom{
  if(!isRecord(v)||!uuid(v.id)||typeof v.is_global!=='boolean'||typeof v.is_dm!=='boolean')throw Error('Invalid room');
  if(v.is_dm){
@@ -110,6 +117,15 @@ export function createStudyChat(auth:Pick<SupabaseClient['auth'],'getSession'|'g
    const content=value.trim();if(!uuid(roomId)||!text(content,4000))throw Error('Invalid message');
    const result=message(single(await (await request('/rest/v1/chat_messages',{select:messageFields},body({room_id:roomId,user_id:owner,body:content},'POST',true))).json()),roomId,owner);
    if(!result.mine||result.body!==content||result.imagePath!==null)throw Error('Invalid receipt');return result;
+  }),
+  sendAttachment:(owner:string,roomId:string,file:File,value:string,signal:AbortSignal)=>execute(owner,signal,true,async request=>{
+   const content=value.trim();if(!uuid(roomId)||content.length>4000||!await validImageFile(file))throw Error('Invalid image');
+   const path=roomId+'/'+crypto.randomUUID()+'.'+imageTypes[file.type];
+   const receipt=await (await request('/storage/v1/object/chat-images/'+path,{}, {method:'POST',headers:{'Content-Type':file.type,'x-upsert':'false'},body:file})).json();
+   if(!isRecord(receipt)||receipt.Key!=='chat-images/'+path)throw Error('Upload receipt unavailable');
+   const result=message(single(await (await request('/rest/v1/chat_messages',{select:messageFields},body({room_id:roomId,user_id:owner,body:content||null,image_path:path},'POST',true))).json()),roomId,owner);
+   if(!result.mine||result.body!==content||result.imagePath!==path)throw Error('Message receipt unavailable');
+   return result;
   }),
   createRoom:(owner:string,name:string,signal:AbortSignal)=>execute(owner,signal,true,async request=>{
    const clean=name.trim();if(!text(clean,60))throw Error('Invalid name');

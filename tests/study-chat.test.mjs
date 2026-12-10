@@ -70,3 +70,14 @@ test('attachment fetches reject outside-room paths and non-image responses',asyn
  f.handle(url=>{assert.equal(url.pathname,'/storage/v1/object/authenticated/chat-images/'+roomId+'/file.png');return new Response('bad',{headers:{'content-type':'text/html'}});});
  assert.equal((await f.service.attachment(owner,roomId,roomId+'/file.png',signal())).status,'unavailable');
 });
+
+test('attachment upload is private, validates image signature and requires exact message receipt',async()=>{
+ const f=fixture(),image=new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'picture.png',{type:'image/png'});
+ let path='';f.handle((url,init)=>{
+  if(url.pathname.startsWith('/storage/v1/object/chat-images/')){assert.equal(init.method,'POST');assert.equal(new Headers(init.headers).get('x-upsert'),'false');path=url.pathname.slice('/storage/v1/object/chat-images/'.length);assert.ok(path.startsWith(roomId+'/'));assert.equal(init.body,image);return json({Key:'chat-images/'+path});}
+  assert.deepEqual(JSON.parse(init.body),{room_id:roomId,user_id:owner,body:null,image_path:path});return json([{...row('5',null,owner),image_path:path}]);
+ });
+ assert.equal((await f.service.sendAttachment(owner,roomId,image,'',signal())).status,'ready');assert.equal(f.calls.length,2);
+ const fake=new File(['not a real png'],'fake.png',{type:'image/png'});assert.equal((await f.service.sendAttachment(owner,roomId,fake,'',signal())).status,'unavailable');assert.equal(f.calls.length,2);
+ f.handle(()=>json({Key:'chat-images/foreign'}));assert.equal((await f.service.sendAttachment(owner,roomId,image,'',signal())).status,'unconfirmed');assert.equal(f.calls.length,3);
+});
