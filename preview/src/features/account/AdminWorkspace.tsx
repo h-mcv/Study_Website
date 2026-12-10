@@ -1,3 +1,5 @@
+import {suggestAnnouncementActions} from './announcement-action-generation';
+import type {createStudyAiJson} from '../../data/study-ai-json';
 import {decodeActionPayload,describeAction} from '../../../../supabase/functions/admin-api/announcement-actions.ts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
@@ -27,19 +29,37 @@ const sections:ReadonlyArray<{id:AdminRead;label:string}>=[
  {id:'list-users',label:'Users'},{id:'analytics-overview',label:'Analytics'},
  {id:'list-announcements',label:'Announcements'},{id:'list-study-feature-requests',label:'Feature requests'},{id:'list-chatrooms',label:'Chat rooms'}
 ];
-function AnnouncementComposer({busy,onPublish}:{busy:boolean;onPublish:(command:Extract<AdminMutation,{action:'create-announcement'}>,description:string)=>void}){
+function AnnouncementComposer({busy,onPublish,request}:{busy:boolean;request?:ReturnType<typeof createStudyAiJson>|undefined;onPublish:(command:Extract<AdminMutation,{action:'create-announcement'}>,description:string)=>void}){
  const [kind,setKind]=useState<'banner'|'popup'|'action'>('banner'),[actionJson,setActionJson]=useState('');
  const payload=useMemo(()=>{try{return decodeActionPayload(JSON.parse(actionJson));}catch{return null;}},[actionJson]);
- return <form className="planner-form" onSubmit={event=>{event.preventDefault();if(busy||kind==='action'&&!payload)return;const values=new FormData(event.currentTarget);const message=String(values.get('message')??'');const targetEmails=String(values.get('targets')??'').split(/[,\n]/).map(email=>email.trim()).filter(Boolean);onPublish({action:'create-announcement',kind,message,targetEmails,...(kind==='action'&&payload?{payload}:{})},targetEmails.length?'Publish this announcement to the listed email addresses?':'Publish this announcement to everyone?');}}>
+ const [description,setDescription]=useState(''),[generating,setGenerating]=useState(false),[generationMessage,setGenerationMessage]=useState('');
+ const pending=useRef<AbortController|null>(null);
+ useEffect(()=>()=>{pending.current?.abort();pending.current=null;},[]);
+ function cancel(){pending.current?.abort();pending.current=null;setGenerating(false);}
+ async function generate(){
+  if(!request||pending.current||!description.trim()||kind!=='action')return;
+  if(actionJson.trim()&&!window.confirm('Replace the current unsubmitted button draft with suggestions?'))return;
+  const controller=new AbortController();pending.current=controller;setGenerating(true);setGenerationMessage('');
+  try{
+   const result=await suggestAnnouncementActions(description,request,controller.signal);
+   if(pending.current!==controller||controller.signal.aborted)return;
+   if(result.status==='ready'){setActionJson(JSON.stringify(result.value,null,2));setGenerationMessage('Suggestions ready. Review the exact choices before publishing.');}
+   else setGenerationMessage('No valid suggestions returned. You can still enter the buttons manually.');
+  }catch{if(pending.current===controller&&!controller.signal.aborted)setGenerationMessage('Suggestions unavailable. You can enter the buttons manually.');}
+  finally{if(pending.current===controller){pending.current=null;setGenerating(false);}}
+ }
+
+ return <form className="planner-form" onSubmit={event=>{event.preventDefault();if(busy||generating||kind==='action'&&!payload)return;const values=new FormData(event.currentTarget);const message=String(values.get('message')??'');const targetEmails=String(values.get('targets')??'').split(/[,\n]/).map(email=>email.trim()).filter(Boolean);onPublish({action:'create-announcement',kind,message,targetEmails,...(kind==='action'&&payload?{payload}:{})},targetEmails.length?'Publish this announcement to the listed email addresses?':'Publish this announcement to everyone?');}}>
   <h4>New announcement</h4>
-  <label>Announcement type<NativeSelect name="kind" value={kind} onChange={event=>{const value=event.currentTarget.value;if(value==='banner'||value==='popup'||value==='action')setKind(value);}}><option value="banner">Banner</option><option value="popup">Popup</option><option value="action">Settings action popup</option></NativeSelect></label>
+  <label>Announcement type<NativeSelect name="kind" value={kind} onChange={event=>{const value=event.currentTarget.value;if(value==='banner'||value==='popup'||value==='action'){cancel();setKind(value);}}}><option value="banner">Banner</option><option value="popup">Popup</option><option value="action">Settings action popup</option></NativeSelect></label>
   <label>Announcement message<NativeTextArea name="message" rows={3} required maxLength={2000}/></label>
-  {kind==='action'&&<section className="sl-stack"><p>Enter one to six labelled choices. Students see the exact changes and can choose Not now.</p><label>Action buttons JSON<NativeTextArea rows={6} value={actionJson} onChange={event=>setActionJson(event.currentTarget.value)} maxLength={6000} placeholder={'{"buttons":[{"label":"Dark mode","settings":{"theme":"dark"}}]}'}/></label>{payload?<div aria-label="Reviewed announcement choices">{payload.buttons.map((button,i)=><p key={i}>{button.label} — {describeAction(button.settings)}</p>)}</div>:<p>Enter valid settings buttons before publishing.</p>}</section>}
+  {kind==='action'&&<section className="sl-stack"><p>Enter one to six labelled choices. Students see the exact changes and can choose Not now.</p>{request&&<div className="sl-stack"><label>Describe the settings choices<NativeTextArea value={description} onChange={event=>setDescription(event.currentTarget.value)} rows={2} maxLength={1000} disabled={generating} placeholder="Offer a button for dark mode and one for subject-based planning"/></label><p className="sl-help">AI receives only this description. Do not include names, email addresses or student information.</p><div className="study-actions"><NativeButton type="button" disabled={busy||generating||!description.trim()} onClick={()=>void generate()}>Generate button suggestions</NativeButton>{generating&&<NativeButton type="button" onClick={cancel}>Cancel suggestions</NativeButton>}</div>{generationMessage&&<p role="status">{generationMessage}</p>}</div>}
+  <label>Action buttons JSON<NativeTextArea rows={6} disabled={generating} value={actionJson} onChange={event=>setActionJson(event.currentTarget.value)} maxLength={6000} placeholder={'{"buttons":[{"label":"Dark mode","settings":{"theme":"dark"}}]}'}/></label>{payload?<div aria-label="Reviewed announcement choices">{payload.buttons.map((button,i)=><p key={i}>{button.label} — {describeAction(button.settings)}</p>)}</div>:<p>Enter valid settings buttons before publishing.</p>}</section>}
   <label>Target email addresses (optional)<NativeTextArea name="targets" rows={2} placeholder="Blank means everyone. Separate addresses with commas."/></label>
-  <NativeButton type="submit" disabled={busy||kind==='action'&&!payload}>Publish announcement</NativeButton>
+  <NativeButton type="submit" disabled={busy||generating||kind==='action'&&!payload}>Publish announcement</NativeButton>
  </form>;
 }
-export function AdminWorkspace({auth,session,account,config,transport,onClose}:{auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>;session:VerifiedStudySession;account:VerifiedStudyAccount;config:StudyAccountConfig;transport:typeof fetch;onClose:()=>void}){
+export function AdminWorkspace({auth,session,account,config,transport,onClose,request}:{auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>;session:VerifiedStudySession;account:VerifiedStudyAccount;config:StudyAccountConfig;transport:typeof fetch;onClose:()=>void;request?:ReturnType<typeof createStudyAiJson>|undefined}){
  const reader=useMemo(()=>createAdminReader(auth,session,config,transport,()=>Date.now(),window.location.origin),[auth,session,account,config,transport]);
  const [access,setAccess]=useState<{scope:VerifiedStudyAccount;expiresAt:number}|null>(null);
  const [data,setData]=useState<{scope:VerifiedStudyAccount;section:AdminRead;value:Record<string,unknown>;userId?:string}|null>(null);
@@ -115,7 +135,7 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
     {typeof object(data.value.authUser).email==='string'&&<NativeButton type="button" disabled={busy} onClick={()=>{const email=String(object(data.value.authUser).email);void change({action:'send-reset-email',email,redirectTo:authReturnUrl(window.location.origin,false,'recovery')},'Send a password reset email to '+email+'?');}}>Send password reset email</NativeButton>}
    </div>}
    {data.section==='list-announcements'&&<>
-    <AnnouncementComposer key={account.accountId} busy={busy} onPublish={(command,description)=>void change(command,description)}/>
+    <AnnouncementComposer key={account.accountId} busy={busy} request={request} onPublish={(command,description)=>void change(command,description)}/>
     {records(data.value.announcements).map(row=>typeof row.id==='number'&&typeof row.active==='boolean'&&<div key={row.id} className="study-panel sl-stack"><p>{label(row.kind)} · {row.active?'Active':'Inactive'}</p><p>{label(row.message)}</p><p>{Array.isArray(row.target_emails)?row.target_emails.map(label).join(', '):'Everyone'}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'set-announcement-active',id:Number(row.id),active:!row.active},row.active?'Deactivate this announcement?':'Reactivate this announcement?')}>{row.active?'Deactivate':'Reactivate'}</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'delete-announcement',id:Number(row.id)},'Permanently delete this announcement?')}>Delete announcement</NativeButton></div></div>)}
    </>}
    {data.section==='list-study-feature-requests'&&records(data.value.requests).map(row=>(typeof row.id==='number'||typeof row.id==='string')&&<div key={row.id} className="study-panel sl-stack"><h4>{label(row.title)}</h4><p>{label(row.detail)}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'moderate-study-feature-request',id:row.id as string|number,status:'published'},'Publish this feature request?')}>Publish request</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'moderate-study-feature-request',id:row.id as string|number,status:'declined'},'Decline this feature request?')}>Decline request</NativeButton></div></div>)}

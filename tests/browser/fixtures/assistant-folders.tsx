@@ -73,7 +73,8 @@ function AdminFixture(){
   if(body.action==='create-announcement'&&body.kind==='action'&&body.message==='Choose a theme'&&JSON.stringify(body.payload)==='{"buttons":[{"label":"Dark mode","settings":{"theme":"dark"}}]}'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
   return new Response('{}',{status:400});
  },[owner]);
- return <section aria-label="Admin fixture"><Button onClick={()=>setOpen(true)}>Open fixture admin</Button><Button onClick={()=>setOwner('ordinary-fixture-user')}>Switch admin fixture owner</Button><p>Admin requests: {calls}</p>{open&&<AdminWorkspace key={owner} auth={auth} session={session} account={account} config={config} transport={transport} onClose={()=>setOpen(false)}/>}</section>;
+ const request:ReturnType<typeof createStudyAiJson>=async(input,decode,signal)=>{if(signal?.aborted)return {status:'cancelled'};if(JSON.parse(input.text).description!=='Offer dark mode')return {status:'invalid-request'};const value=decode({buttons:[{label:'Dark mode',settings:{theme:'dark'}}]});return value===undefined?{status:'invalid-response'}:{status:'ready',value};};
+ return <section aria-label="Admin fixture"><Button onClick={()=>setOpen(true)}>Open fixture admin</Button><Button onClick={()=>setOwner('ordinary-fixture-user')}>Switch admin fixture owner</Button><p>Admin requests: {calls}</p>{open&&<AdminWorkspace key={owner} auth={auth} session={session} account={account} config={config} transport={transport} onClose={()=>setOpen(false)} request={request}/>}</section>;
 }
 function Fixture(){const [owner,setOwner]=useState('first');return <><Button onClick={()=>setOwner(value=>value==='first'?'second':'first')}>Switch fixture owner</Button><Workspace key={owner} owner={owner}/><NoticeFixture/><AdminFixture/></>;}
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);

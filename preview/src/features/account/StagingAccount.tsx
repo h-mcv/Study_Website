@@ -411,7 +411,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       )}
       {(snapshot.status === 'restoring' || snapshot.status === 'account-loading') && <p role="status">{production?'Verifying your study session…':'Verifying the staging session…'}</p>}
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">{production?'Reconnect to view account data.':'Reconnect to view staging account data.'}</p>}
-      {adminOpen&&!mobile&&<>{account&&!busy&&onCloseAdmin?<AdminWorkspace key={account.accountId} auth={client.auth} session={session} account={account} config={config} transport={recoveryFetch.fetch} onClose={onCloseAdmin}/>:<p role="status">Sign in with an authorized account to open admin.</p>}</>}
+      {adminOpen&&!mobile&&<>{account&&!busy&&onCloseAdmin?<AdminWorkspace key={account.accountId} auth={client.auth} session={session} account={account} config={config} transport={recoveryFetch.fetch} onClose={onCloseAdmin} request={mathsRequest}/>:<p role="status">Sign in with an authorized account to open admin.</p>}</>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? (production?'This account has no saved study data.':'This staging account has no saved study data.') : 'Saved account data is unavailable.'}</p>}
       {account&&!busy&&!mobile&&(account.cloud.status==='absent'||view==='settings'||view==='recovery')&&<FileBackupPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}

@@ -211,7 +211,12 @@ try{
  await admin.getByLabel('Announcement message').fill('Choose a theme');
  await admin.getByLabel('Action buttons JSON').fill('{"buttons":[{"label":"Bad","settings":{"admin":true}}]}');
  assert.equal(await admin.getByRole('button',{name:'Publish announcement'}).isDisabled(),true);
- await admin.getByLabel('Action buttons JSON').fill('{"buttons":[{"label":"Dark mode","settings":{"theme":"dark"}}]}');
+ await admin.getByLabel('Describe the settings choices').fill('Offer dark mode');
+ const beforeSuggestions=await adminFixture.getByText(/^Admin requests:/).innerText();
+ page.once('dialog',dialog=>dialog.accept());
+ await admin.getByRole('button',{name:'Generate button suggestions'}).click();
+ await admin.getByText('Suggestions ready. Review the exact choices before publishing.',{exact:true}).waitFor();
+ assert.equal(await adminFixture.getByText(/^Admin requests:/).innerText(),beforeSuggestions);
  await admin.getByText('Dark mode — Theme: dark',{exact:true}).waitFor();
  page.once('dialog',dialog=>dialog.accept());
  await admin.getByRole('button',{name:'Publish announcement'}).click();
