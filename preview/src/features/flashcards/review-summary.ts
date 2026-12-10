@@ -3,10 +3,11 @@ import { readStudyDecks } from './backup-decks.ts';
 import { estimatedReviewMinutes, personalReviewMinutes, type DeckWorkload, REVIEW_HORIZON_DAYS } from '../learning/review-workload.ts';
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 import { DAY } from '../learning/engine.ts';
+import {deckCoverageStamp} from '../learning/class-coverage.ts';
 
 export type DeckReviewSummary={
  deckId:string;topic:string;subject:string;cards:number;due:number;scheduledLater:number;noSavedDate:number;
- linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload
+ linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload;coverageStamp?:string|null
 };
 type ReadyReviewSummary={
  status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
@@ -50,6 +51,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
  const questions:{owner:string|null;row:unknown}[]=[];
  let ignoredQuestions=0;
  for(const raw of rawDecks){
+  if(isRecord(raw)&&id(raw.id)&&summaries.has(raw.id))summaries.get(raw.id)!.coverageStamp=deckCoverageStamp(raw);
   if(!isRecord(raw)||!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions))continue;
   if(raw.aiQuiz.questions.length+questions.length>20000)return {status:'unavailable'};
   for(const row of raw.aiQuiz.questions)questions.push({owner:id(raw.id)?raw.id:null,row});
