@@ -65,6 +65,9 @@ test('new rich canvas blocks retain exact HTML in the original array and respect
  assert.deepEqual(result.board,board);
  assert.equal(canEditNotebookDrawing(result),true);
  assert.ok(applyNoteCommand(snapshot,{...command,change:{...change,y:1400}},20).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...native,board:{shapes:[]}}]},command,20).error);
+ const missingBlocks={...native};delete missingBlocks.blocks;
+ assert.deepEqual(applyNoteCommand({...snapshot,subjectNotes:[missingBlocks]},command,20).snapshot.subjectNotes[0].blocks,result.blocks);
  assert.ok(applyNoteCommand(snapshot,{...command,change:{...change,html:'<img src="https://example.test/x">'}},20).error);
  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...native,legacyBlocksImported:true}]},command,20).error);
  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[result]},{...command,expectedBlocks:result.blocks},30).error);

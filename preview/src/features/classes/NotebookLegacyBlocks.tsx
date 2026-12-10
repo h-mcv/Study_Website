@@ -6,13 +6,13 @@ import {type NoteCommand} from './note-commands';
 
 type Save=(command:NoteCommand)=>Promise<boolean>;
 type Draft={kind:'add';id:string;html:string;x:string;y:string;width:string;height:string}|{kind:'edit';id:string;html:string;initial:string}|{kind:'geometry';id:string;x:string;y:string;width:string;height:string}|{kind:'remove';id:string;confirmed:boolean};
-export function NotebookLegacyBlocks({review,subjectId,noteId,noteType,board,save,onPendingChange}:{review:LegacyBlockReview;subjectId:string;noteId:string;noteType:string;board:unknown;save?:Save|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}){
+export function NotebookLegacyBlocks({review,subjectId,noteId,noteType,board,allowAdd,save,onPendingChange}:{review:LegacyBlockReview;subjectId:string;noteId:string;noteType:string;board:unknown;allowAdd:boolean;save?:Save|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const [selected,setSelected]=useState(''),[draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[message,setMessage]=useState('');
  const [baseline,setBaseline]=useState<unknown[]|null>(null);
  const pending=!!draft||busy;
  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
  const block=review.blocks.find(item=>item.id===selected),editable=!!save&&!review.imported&&!review.unsupported;
- const canAdd=editable&&review.raw.length<1000&&review.blocks.every(item=>item.editable);
+ const canAdd=allowAdd&&editable&&review.raw.length<1000&&review.blocks.every(item=>item.editable);
  function start(next:Draft){setBaseline(review.raw);setDraft(next);setMessage('');setUncertain(false);}
  const change:LegacyBlockChange|null=!draft?null:draft.kind==='add'?[draft.x,draft.y,draft.width,draft.height].every(value=>value.trim()&&Number.isFinite(Number(value)))?{kind:'add',id:draft.id,html:draft.html,x:Number(draft.x),y:Number(draft.y),width:Number(draft.width),height:Number(draft.height)}:null:draft.kind==='edit'?{kind:'edit',id:draft.id,html:draft.html}:draft.kind==='geometry'?[draft.x,draft.y,draft.width,draft.height].every(value=>value.trim()&&Number.isFinite(Number(value)))?{kind:'geometry',id:draft.id,x:Number(draft.x),y:Number(draft.y),width:Number(draft.width),height:Number(draft.height)}:null:draft.confirmed?{kind:'remove',id:draft.id,confirmed:true}:null;
  const valid=!!change&&!!baseline&&!!applyLegacyBlockChange({type:noteType,board,blocks:review.raw,legacyBlocksImported:review.imported},baseline,change);

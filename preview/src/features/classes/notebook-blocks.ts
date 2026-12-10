@@ -12,8 +12,8 @@ const coordinate=(value:unknown):value is number=>typeof value==='number'&&Numbe
 const bounded=(value:unknown,fallback:number,min:number,max:number)=>coordinate(value)?Math.max(min,Math.min(max,value)):fallback;
 const validId=(id:unknown):id is string=>typeof id==='string'&&id.length>0&&id.length<=120&&!Array.from(id).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 export function readLegacyCanvasBlocks(note:Readonly<Record<string,unknown>>):LegacyBlockReview|null{
- if(note.type!=='maths'&&note.type!=='whiteboard'||!Array.isArray(note.blocks)||note.blocks.length>1000)return null;
- const raw=note.blocks as unknown[],ids=new Map<string,number>(),blocks:LegacyCanvasBlock[]=[];
+ if(note.type!=='maths'&&note.type!=='whiteboard'||note.blocks!==undefined&&(!Array.isArray(note.blocks)||note.blocks.length>1000))return null;
+ const raw=Array.isArray(note.blocks)?note.blocks as unknown[]:[],ids=new Map<string,number>(),blocks:LegacyCanvasBlock[]=[];
  for(const entry of raw)if(isRecord(entry)&&validId(entry.id))ids.set(entry.id,(ids.get(entry.id)??0)+1);
  for(const entry of raw){
   if(!isRecord(entry)||!validId(entry.id)||ids.get(entry.id)!==1||typeof entry.html!=='string')continue;
@@ -46,7 +46,7 @@ export function applyLegacyBlockChange(note:Readonly<Record<string,unknown>>,exp
   return coordinate(x)&&coordinate(y)&&coordinate(width)&&coordinate(height)&&x>=0&&y>=0&&width>=140&&height>=85&&x+width<=maxWidth&&y+height<=maxHeight;
  };
  if(change.kind==='add'){
-  if(review.raw.length>=1000||review.unsupported||review.blocks.some(block=>!block.editable)||review.raw.some(entry=>isRecord(entry)&&entry.id===change.id)||!/^[A-Za-z0-9_-]{1,120}$/.test(change.id)||!editableNoteHtml(change.html)||!geometry(change.x,change.y,change.width,change.height))return null;
+  if(!isRecord(note.board)||note.board.canvasWidth!==2200||![1450,1600].includes(Number(note.board.canvasHeight))||review.raw.length>=1000||review.unsupported||review.blocks.some(block=>!block.editable)||review.raw.some(entry=>isRecord(entry)&&entry.id===change.id)||!/^[A-Za-z0-9_-]{1,120}$/.test(change.id)||!editableNoteHtml(change.html)||!geometry(change.x,change.y,change.width,change.height))return null;
   return [...review.raw,{id:change.id,html:change.html,x:change.x,y:change.y,w:change.width,h:change.height}];
  }
  const matches=review.raw.flatMap((entry,index)=>isRecord(entry)&&entry.id===change.id?[index]:[]);
