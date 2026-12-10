@@ -1,9 +1,10 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {topicKey,mastery} from '../../../../study-prep/model.js';
-import {topics as defaultTopics} from '../../../../study-prep/content.js';
+import {topicKey,mastery,makeStudyPlan,dateKey,daysTo} from '../../../../study-prep/model.js';
+import {topics as defaultTopics,officialExams} from '../../../../study-prep/content.js';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
 import {saveMistakeFlashcard} from './mistake-flashcard.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number};
+import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number;target?:number}|{kind:'build-prep-plan';year:number;cycle:'lc'|'jc';minutes:number}|{kind:'complete-prep-block';year:number;id:string};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -30,6 +31,7 @@ function readPrep(snapshot:LegacyStudySnapshot){
 }
 export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPrepCommand,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
+ if(command.kind==='build-prep-plan'||command.kind==='complete-prep-block')return applyPrepPlan(snapshot,command,now);
  if(command.kind==='mistake-card'){
   const rows=prep.mistakes.filter(row=>isRecord(row)&&row.id===command.id);
   if(rows.length!==1||!isRecord(rows[0]))return {error:'The saved mistake is unavailable or ambiguous.'};
@@ -102,5 +104,63 @@ export function readExamPrepHistory(snapshot:LegacyStudySnapshot,year:number){
  for(const row of matching)add(row.subject,row.topic);
  const targets=isRecord(prep.targets)?prep.targets:{};
  const readiness=[...coverage].map(([subject,group])=>{const value=targets[year+':'+subject];const target=typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100?value:80;const rows=[...group.values()].map(topic=>({topic,...mastery(matching,subject,topic,year)}));const practised=rows.filter(row=>row.score!==null);return {subject,target,total:rows.length,practised:practised.length,secure:practised.filter(row=>row.score!==null&&row.score>=target&&row.confidence!=='Limited').length,written:matching.filter(row=>row.subject===subject&&(row.source==='paper'||row.source==='marking')).length,average:practised.length?Math.round(practised.reduce((sum,row)=>sum+(row.score??0),0)/practised.length):null,nextTopic:rows.slice().sort((a,b)=>(a.score??35)-(b.score??35))[0]?.topic??null};});
- return {attempts:matching.sort((a,b)=>b.at-a.at),estimates,mistakes,readiness,ignored:prep.attempts.length-attempts.length+prep.mistakes.length-mistakes.length};
+ return {attempts:matching.sort((a,b)=>b.at-a.at),estimates,mistakes,readiness,coverage:[...coverage].flatMap(([subject,group])=>[...group.values()].map(topic=>({subject,topic}))),ignored:prep.attempts.length-attempts.length+prep.mistakes.length-mistakes.length};
+}
+
+type PrepBlock={id:string;label:string;kind:string;minutes:number;href?:string;deck?:string};
+type PrepPlan={year?:number;minutes:number;blocks:PrepBlock[];completed:string[]};
+function planRow(value:unknown):value is PrepPlan{
+ return isRecord(value)&&(value.year===undefined||validYear(value.year))&&typeof value.minutes==='number'&&Number.isInteger(value.minutes)&&value.minutes>=5&&value.minutes<=480&&Array.isArray(value.blocks)&&value.blocks.every(row=>isRecord(row)&&typeof row.id==='string'&&!!row.id&&typeof row.label==='string'&&typeof row.kind==='string'&&typeof row.minutes==='number'&&Number.isInteger(row.minutes)&&row.minutes>=1&&row.minutes<=480)&&new Set(value.blocks.map(row=>row.id)).size===value.blocks.length&&Array.isArray(value.completed)&&value.completed.every(id=>typeof id==='string');
+}
+export function readDailyPrepPlan(snapshot:LegacyStudySnapshot,now=Date.now()):PrepPlan|null{
+ const prep=readPrep(snapshot);const plans=prep&&isRecord(prep.plans)?prep.plans:{};
+ const row=plans[dateKey(new Date(now))];return planRow(row)?row:null;
+}
+export function prepBlockHref(block:PrepBlock):string|null{
+ if(block.kind==='Break')return '/tools/pomodoro-timer';
+ if(block.kind==='Due flashcards')return '/flashcards';
+ if(block.kind==='Coursework')return '/tests-and-exams?section=coursework';
+ if(block.kind==='Topic practice'&&typeof block.href==='string'&&block.href.startsWith('/past-papers?section=questions&'))return block.href;
+ return null;
+}
+function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepCommand,{kind:'build-prep-plan'|'complete-prep-block'}>,now:number):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const prep=readPrep(snapshot);
+ if(!prep||!validYear(command.year)||!validTime(now))return {error:'Saved revision plan needs recovery.'};
+ const today=dateKey(new Date(now));const plans=isRecord(prep.plans)?prep.plans:{};
+ const raw=plans[today];const existing=planRow(raw)?raw:undefined;
+ if(raw!==undefined&&!existing)return {error:'Today’s saved plan needs recovery.'};
+ if(existing?.year!==undefined&&existing.year!==command.year)return {error:'Today’s plan belongs to a different exam year. Select that year before changing it.'};
+ if(command.kind==='complete-prep-block'){
+  if(!existing||!existing.blocks.some(block=>block.id===command.id)||existing.completed.includes(command.id))return {error:'This plan block is unavailable or already complete.'};
+  return {snapshot:{...snapshot,examPrep:{...prep,plans:{...plans,[today]:{...existing,completed:[...existing.completed,command.id]}}}}};
+ }
+ if(!['lc','jc'].includes(command.cycle)||!Number.isInteger(command.minutes)||command.minutes<5||command.minutes>480||command.minutes%5!==0)return {error:'Choose 5–480 available minutes in five-minute steps.'};
+ const history=readExamPrepHistory(snapshot,command.year);if(!history)return {error:'Practice history needs recovery.'};
+ const subjects=prepSubjects(snapshot);
+ const dates=[...officialExams(command.cycle,command.year),...(Array.isArray(prep.exams)?prep.exams.filter(isRecord).filter(row=>row.cycle===command.cycle):[])];
+ for(const period of Array.isArray(snapshot.exams)?snapshot.exams:[]){if(!isRecord(period)||!Array.isArray(period.sittings))continue;for(const sitting of period.sittings){if(!isRecord(sitting))continue;const subject=subjects.find(row=>row.id===sitting.subjectId);if(subject&&typeof sitting.date==='string')dates.push({subject:subject.key,date:sitting.date});}}
+ type Candidate=PrepBlock&{days?:number;score?:number|null;target?:number;due?:number;carry?:boolean};
+ const candidates:Candidate[]=history.coverage.map(({subject,topic})=>{
+  const days=dates.filter(row=>isRecord(row)&&row.subject===subject&&typeof row.date==='string').map(row=>daysTo(String(row.date),today)).filter(n=>Number.isFinite(n)&&n>=0);
+  return {id:subject+'/'+topicKey(topic),label:(subjects.find(row=>row.key===subject)?.name??subject)+' · '+topic,kind:'Topic practice',minutes:25,score:mastery(history.attempts,subject,topic,command.year,now).score,target:history.readiness.find(row=>row.subject===subject)?.target??80,...(days.length?{days:Math.min(...days)}:{}),href:'/past-papers?section=questions&subject='+encodeURIComponent(subject)+'&topic='+encodeURIComponent(topic)};
+ });
+ const counts=new Map<string,number>();
+ const index=buildQuestionIndex(snapshot);
+ for(const question of index.questions.values()){if(!question||typeof question.dueAt!=='number'||question.dueAt<=0||question.dueAt>now||!Array.isArray(question.sourceRefs))continue;for(const id of new Set(question.sourceRefs.flatMap(ref=>isRecord(ref)&&typeof ref.deckId==='string'?[ref.deckId]:[])))counts.set(id,(counts.get(id)??0)+1);}
+ for(const deck of Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks:[]){if(!isRecord(deck)||typeof deck.id!=='string'||!counts.has(deck.id))continue;candidates.push({id:'deck/'+deck.id,deck:deck.id,label:text(deck.name)||text(deck.topic)||'Flashcards',kind:'Due flashcards',due:counts.get(deck.id)!,minutes:15,href:'/flashcards'});}
+ for(const project of Array.isArray(prep.projects)?prep.projects:[]){if(!isRecord(project)||typeof project.id!=='string'||typeof project.deadline!=='string'||typeof project.title!=='string'||!Array.isArray(project.stages)||!(project.deadline.startsWith(String(command.year))||command.year===2027&&project.deadline.startsWith('2026-')))continue;const i=project.stages.findIndex(row=>isRecord(row)&&row.done===false);const stage=project.stages[i];if(i<0||!isRecord(stage)||typeof stage.name!=='string')continue;const day=typeof stage.date==='string'?daysTo(stage.date,today):daysTo(project.deadline,today);candidates.push({id:'project/'+project.id+'/'+i,label:project.title+' · '+stage.name,kind:'Coursework',minutes:25,...(Number.isFinite(day)?{days:Math.max(0,day)}:{}),href:'/tests-and-exams?section=coursework'});}
+ const unresolved=history.mistakes.filter(row=>!row.resolved).length;if(unresolved)candidates.push({id:'mistakes',label:'Retry saved mistakes',kind:'Mistake practice',minutes:15,due:unresolved});
+ const unique=[...new Map(candidates.map(row=>[row.id,row])).values()];
+ const prior=Object.entries(plans).filter(([date,row])=>date<today&&planRow(row)).sort(([a],[b])=>b.localeCompare(a))[0];
+ const carry=new Set<string>();
+ if(prior&&daysTo(today,prior[0])<=7&&planRow(prior[1])&&(prior[1].year===undefined||prior[1].year===command.year))for(const block of prior[1].blocks)if(!prior[1].completed.includes(block.id))carry.add(block.id);
+ const completed=existing?.completed??[];
+ const done=(existing?.blocks??[]).filter(block=>completed.includes(block.id)&&block.id!=='break');
+ const remaining=command.minutes-done.reduce((sum,row)=>sum+row.minutes,0);
+ if(remaining<0)return {error:'Available minutes cannot be less than completed work.'};
+ const rest=command.minutes>=60&&remaining>=45&&!completed.includes('break')?10:0;
+ const upcoming=makeStudyPlan(unique.map(row=>({...row,carry:carry.has(row.id)})),remaining-rest,completed) as Candidate[];
+ if(rest&&upcoming.length>1)upcoming.splice(1,0,{id:'break',label:'Rest away from your screen',kind:'Break',minutes:rest,href:'/tools/pomodoro-timer'});
+ const next={...existing,year:command.year,minutes:command.minutes,completed,blocks:[...done,...upcoming]};
+ return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,plans:{...plans,[today]:next}}}};
 }
