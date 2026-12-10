@@ -129,3 +129,79 @@ export function setDeckCommunityVisibility(account:LegacyStudySnapshot,deckId:st
  const {communitySig:discarded,...fields}=deck;void discarded;
  return {snapshot:{...account,flashcardDecks:account.flashcardDecks.map(d=>d===deck?{...fields,isPrivate,_syncUpdatedAt:deckSyncStamp(deck,now)}:d),...(!isPrivate?{settings:{...account.settings,communityPublishedIds:[...new Set([...(Array.isArray(published)?published:[]),deckId])]}}:{})}};
 }
+
+export type OwnDeckDiff={missing:number;localOnly:number;title:string;canRestore:boolean;reason?:string};
+type RestoreTarget={deckId:string;title:string;subject:string};
+function canonical(value:unknown):unknown{
+ if(Array.isArray(value))return value.map(canonical);
+ if(isRecord(value))return Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])]));
+ return value;
+}
+function contentKey(card:Row){return JSON.stringify([norm(String(card.front??'')),norm(String(card.back??'')),card.type??'term',canonical(card.data??null)]);}
+function recoveryTarget(account:LegacyStudySnapshot,target:RestoreTarget,source:CommunityDeckSnapshot){
+ if(!safeId(target.deckId)||!text(target.title,120)||!Array.isArray(account.flashcardDecks)||account.flashcardDeckTombstones!==undefined&&!isRecord(account.flashcardDeckTombstones))return {error:'Saved library needs review.'} as const;
+ if(isRecord(account.flashcardDeckTombstones)&&Object.hasOwn(account.flashcardDeckTombstones,target.deckId))return {error:'This deck was deleted. Its original identity will not be restored automatically.'} as const;
+ const matches=account.flashcardDecks.filter(row=>isRecord(row)&&row.id===target.deckId);
+ if(matches.length>1)return {error:'Duplicate deck identities need recovery.'} as const;
+ const local=matches.length&&isRecord(matches[0])?matches[0]:null;
+ const verified=inspectCommunitySnapshot(source)?.snapshot;
+ if(!verified)return {error:'The shared deck contains unsupported cards.'} as const;
+ const subjects=Array.isArray(account.subjects)?account.subjects.filter(isRecord):[];
+ const matching=subjects.filter(row=>typeof row.name==='string'&&norm(row.name)===norm(target.subject)&&row.active!==false&&safeId(row.id));
+ const subjectId=local?local.subjectId:matching.length===1?matching[0]?.id:target.subject==='General'?'':undefined;
+ if(typeof subjectId!=='string')return {error:'An unambiguous original subject is required.'} as const;
+ if(!local&&account.flashcardDecks.some(row=>isRecord(row)&&row.subjectId===subjectId&&typeof row.topic==='string'&&norm(row.topic)===norm(target.title)))return {error:'A similarly named deck exists. Restore its contents manually to avoid merging the wrong identity.'} as const;
+ if(local&&(!Array.isArray(local.cards)||local.cards.some(row=>!isRecord(row)||!safeId(row.id))||new Set(local.cards.map(row=>row.id)).size!==local.cards.length))return {error:'The local card records need recovery before merging.'} as const;
+ // Sanitise for comparison only, not for writing back existing cards.
+ const sections=sectionsOf(local?.sections);
+ if(!sections)return {error:'Saved section identities need recovery.'} as const;
+ const localCards=local&&Array.isArray(local.cards)?local.cards as Row[]:[];
+ const localKeys=new Set(localCards.flatMap(card=>{const parsed=cardOf(card,sections);return parsed?[contentKey(parsed)]:[];}));
+ const sharedKeys=new Set(verified.cards.map(contentKey));
+ const missing=verified.cards.filter(card=>!localKeys.has(contentKey(card)));
+ const localOnly=localCards.filter(card=>{const parsed=cardOf(card,sections);return !parsed||!sharedKeys.has(contentKey(parsed));}).length;
+ return {local,subjectId,verified,sections,localCards,missing,localOnly} as const;
+}
+export function compareOwnCommunityDeck(account:LegacyStudySnapshot,target:RestoreTarget,source:CommunityDeckSnapshot):OwnDeckDiff{
+ const result=recoveryTarget(account,target,source);
+ if('error' in result)return {missing:0,localOnly:0,title:target.title,canRestore:false,reason:result.error};
+ return {missing:result.missing.length,localOnly:result.localOnly,title:String(result.local?.topic??target.title),canRestore:result.missing.length>0};
+}
+/** Add missing cards only. Preserve original IDs, card order, local-only material,
+ * history and visibility. Do not write to the public directory in this action. */
+export function restoreOwnCommunityDeck(account:LegacyStudySnapshot,target:RestoreTarget,source:CommunityDeckSnapshot,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
+ const r=recoveryTarget(account,target,source);
+ if('error' in r)return {error:r.error};
+ if(!r.missing.length)return {error:'No missing cards need restoring.'};
+ const sections:Row[]=Array.isArray(r.local?.sections)?r.local.sections.slice():[];
+ const sectionIds=new Map<string,string>(),subIds=new Map<string,string>();
+ for(const incoming of r.verified.sections){
+  if(!r.missing.some(card=>card.secId===incoming.id))continue;
+  const matches=sections.filter(row=>typeof row.name==='string'&&norm(row.name)===norm(incoming.name));
+  if(matches.length>1)return {error:'Ambiguous local section names need review.'};
+  const prior=matches[0],id=typeof prior?.id==='string'?prior.id:crypto.randomUUID();
+  const subs:Row[]=Array.isArray(prior?.subs)?prior.subs.slice():[];
+  for(const sub of incoming.subs){
+   if(!r.missing.some(card=>card.secId===incoming.id&&card.subId===sub.id))continue;
+   const matches=subs.filter(row=>typeof row.name==='string'&&norm(row.name)===norm(sub.name));
+   if(matches.length>1)return {error:'Ambiguous local subsection names need review.'};
+   const existing=matches[0],sid=typeof existing?.id==='string'?existing.id:crypto.randomUUID();
+   if(!existing)subs.push({id:sid,name:sub.name});subIds.set(incoming.id+'|'+sub.id,sid);
+  }
+  const next={...prior,id,name:prior?.name??incoming.name,subs};
+  if(prior)sections[sections.indexOf(prior)]=next;else sections.push(next);
+  sectionIds.set(incoming.id,id);
+ }
+ const seen=new Set<string>(),additions:Row[]=[];
+ for(const raw of r.missing){
+  const key=contentKey(raw);if(seen.has(key))continue;seen.add(key);
+  const {secId,subId,...card}=raw;
+  additions.push({...card,id:crypto.randomUUID(),...(typeof secId==='string'?{secId:sectionIds.get(secId)}:{}),...(typeof secId==='string'&&typeof subId==='string'?{subId:subIds.get(secId+'|'+subId)}:{})});
+ }
+ const previous=r.local??{id:target.deckId,subjectId:r.subjectId,topic:target.title,isPrivate:true,keepOrder:true,createdAt:now};
+ // An explicit restoration from Community cannot certify that an incomplete
+ // local recording was fully recovered; leave that flag if it was present.
+ const next={...previous,sections,cards:[...r.localCards,...additions],_syncUpdatedAt:deckSyncStamp(previous,now)};
+ const decks=account.flashcardDecks as unknown[];
+ return {snapshot:{...account,flashcardDecks:r.local?decks.map(row=>row===r.local?next:row):[...decks,next]}};
+}

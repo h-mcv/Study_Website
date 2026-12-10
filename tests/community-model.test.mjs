@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectCommunitySnapshot,importCommunityDeck,publicDeckDraft,setDeckCommunityVisibility} from '../preview/src/features/flashcards/community-model.ts';
+import {inspectCommunitySnapshot,importCommunityDeck,publicDeckDraft,setDeckCommunityVisibility,compareOwnCommunityDeck,restoreOwnCommunityDeck} from '../preview/src/features/flashcards/community-model.ts';
 import {createStudyCommunity} from '../preview/src/data/study-community.ts';
 
 const source={sections:[{id:'s',name:'Algebra',subs:[{id:'sub',name:'Roots'}]}],cards:[{id:'external-card',front:'What is x?',back:'2',secId:'s',subId:'sub',owner_id:'foreign',learning:{score:1}},{front:'List',back:'One, two',type:'list',data:{items:['One','Two'],ordered:true}}]};
@@ -95,4 +95,30 @@ test('copy popularity is updated only after a confirmed foreign-deck copy, witho
  fail=false;assert.equal((await service.copy(reviewed.review,'Copy','maths')).status,'saved');assert.deepEqual(counts,[['increment_community_copies',{p_id:id}]]);
  assert.equal((await service.copy(reviewed.review,'Again','maths')).status,'unavailable');assert.equal(counts.length,1);
  row.owner_id=owner;const mine=await service.list('recent');const own=await service.inspect(mine.entries[0]);assert.equal((await service.copy(own.review,'Own copy','maths')).status,'saved');assert.equal(counts.length,1);
+});
+
+test('own deck comparison and restoration preserve identities, structured data and local-only cards',()=>{
+ const target={deckId:'old',title:'Old',subject:'Maths'};
+ const local={...account,flashcardDecks:[{...account.flashcardDecks[0],isPrivate:false,sections:[{id:'ls',name:'Algebra',subs:[{id:'lu',name:'Roots'}],extra:'keep'}],cards:[{id:'existing',front:'What is x?',back:'2',secId:'ls',subId:'lu',learning:{score:1}},{id:'unique',front:'Local only',back:'Keep'}]}]};
+ const shared=inspectCommunitySnapshot(source).snapshot;
+ assert.deepEqual(compareOwnCommunityDeck(local,target,shared),{missing:1,localOnly:1,title:'Old',canRestore:true});
+ const next=restoreOwnCommunityDeck(local,target,shared,1000).snapshot;
+ assert.deepEqual(next.flashcardDecks[0].cards.slice(0,2),local.flashcardDecks[0].cards);
+ assert.equal(next.flashcardDecks[0].cards[2].type,'list');assert.equal(next.flashcardDecks[0].isPrivate,false);
+ assert.equal(next.flashcardDecks[0].sections[0].extra,'keep');assert.deepEqual(next.settings,local.settings);
+ assert.equal(compareOwnCommunityDeck(next,target,shared).canRestore,false);
+ assert.ok(restoreOwnCommunityDeck({...local,flashcardDeckTombstones:{old:1}},target,shared).error);
+});
+test('report is scoped to reviewed foreign row and original verified identity, never retried automatically',async()=>{
+ const owner='33333333-3333-3333-3333-333333333333';
+ const row={id:'11111111-1111-1111-1111-111111111111',owner_id:'22222222-2222-2222-2222-222222222222',owner_name:'Author',subject_name:'Maths',topic:'Shared',card_count:2,copies:4,updated_at:'2026-01-01T00:00:00Z',snapshot:source};
+ const writes=[];let current={status:'account',accountId:owner,cloud:{status:'ready',ownerId:owner,revision:'r1',snapshot:account}};
+ const session={getSnapshot:()=>current,subscribe:()=>()=>{}};
+ const client={from(table){if(table==='community_reports')return {insert(payload){writes.push(payload);return Promise.resolve({data:null,error:null});}};const q={select(){return q;},order(){return q;},limit(){return q;},eq(){return q;},abortSignal(){return q;},maybeSingle(){return Promise.resolve({data:row,error:null});},then(resolve){return Promise.resolve({data:[row],error:null}).then(resolve);}};return q;}};
+ const service=createStudyCommunity(client,session,{commit(){throw Error('No account mutation for reporting');}});
+ const list=await service.list('recent');const review=(await service.inspect(list.entries[0])).review;
+ assert.equal((await service.report({...review})).status,'unavailable');
+ assert.equal((await service.report(review)).status,'submitted');assert.deepEqual(writes,[{reporter_id:owner,deck_row_id:row.id}]);
+ assert.equal((await service.report(review)).status,'already-submitted');assert.equal(writes.length,1);
+ current={...current,accountId:'44444444-4444-4444-4444-444444444444'};assert.equal((await service.report(review)).status,'unavailable');
 });
