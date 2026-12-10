@@ -17,7 +17,7 @@ export function AdminStateEditor({state,revision,target,busy,onSave}:{state:unkn
  }
  return <section className="study-panel sl-stack" aria-label="Verified study state editor">
   <h4>Edit one saved study field</h4><p>Changes apply only to the reviewed revision. A history backup is created automatically in the same transaction. Other fields are retained.</p>
-  <label>Study field<NativeSelect value={key} onChange={event=>choose(event.target.value)} disabled={busy}><option value="">Choose an existing field</option>{keys.map(name=><option key={name} value={name}>{name}</option>)}</NativeSelect></label>
+  <label>Study field<NativeSelect aria-label="Study field" value={key} onChange={event=>choose(event.target.value)} disabled={busy}><option value="">Choose an existing field</option>{keys.map(name=><option key={name} value={name}>{name}</option>)}</NativeSelect></label>
   {key&&<><label>Proposed field JSON<NativeTextArea rows={8} value={text} onChange={event=>{setText(event.target.value);setReview(null);setConfirmation('');setError('');}} disabled={busy} maxLength={1_000_000}/></label>
   <NativeButton type="button" disabled={busy} onClick={prepare}>Review field edit</NativeButton></>}
   {error&&<p role="status">{error}</p>}
