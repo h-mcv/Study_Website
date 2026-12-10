@@ -1,5 +1,6 @@
 import {useState,type FormEvent} from 'react';
 import type {createStudyAiJson} from '../../data/study-ai-json';
+import {BookOutlineLibrary} from './BookOutlineLibrary';
 import {ChapterOutlineAssistant} from './ChapterOutlineAssistant';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type PlannerData} from '../planner/planner-model';
@@ -36,6 +37,7 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
     {c.sections.map(s=><div key={s.id} className="sl-row"><span>{s.title}</span><SelectField label={'Class progress for '+s.title} options={statuses} value={s.status} disabled={!save||busy} onChange={v=>{if(statuses.some(option=>option.id===v))void commit({kind:'set-learning-section',chapterId:c.id,sectionId:s.id,status:v as CoverageStatus});}}/>{save&&<Button variant="outline" size="sm" disabled={busy} onClick={()=>{setSplit({chapterId:c.id,sectionId:s.id});setParts('');}}>Split section</Button>}</div>)}
     {split?.chapterId===c.id&&<div className="sl-card sl-stack"><p>Break a partly covered section into smaller headings. New headings start as unseen; existing deck confirmations and question mappings for the replaced section need review.</p><TextArea label="Smaller sections, one per line" rows={4} value={parts} onChange={e=>setParts(e.target.value)}/><div className="sl-row"><Button disabled={busy||parts.split('\n').filter(p=>p.trim()).length<2} onClick={()=>{if(window.confirm('Replace this section and withdraw its existing scope confirmations?'))void commit({kind:'split-learning-section',chapterId:split.chapterId,sectionId:split.sectionId,sections:parts.split('\n').map(p=>p.trim()).filter(Boolean)}).then(ok=>{if(ok)setSplit(null);});}}>Split and review coverage</Button><Button variant="outline" onClick={()=>setSplit(null)}>Cancel</Button></div></div>}
    </details>)}
+   {save&&<BookOutlineLibrary data={data} save={save} onChooseBook={(name,version)=>{if((book||edition||title||sections)&&!window.confirm('Set the book identity for the chapter editor? Existing chapter headings will be kept.'))return;setBook(name);setEdition(version);}}/>}
    {save&&<details className="sl-disclosure"><summary>Add chapter or textbook section outline</summary><form onSubmit={add} className="sl-stack">
     <SelectField label="Subject" value={subject} options={[{id:'',label:'Choose a subject'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} onChange={setSubject}/>
     <TextInput label="Book or source name" maxLength={200} required value={book} onChange={e=>setBook(e.target.value)}/>
