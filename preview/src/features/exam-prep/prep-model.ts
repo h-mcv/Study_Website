@@ -21,7 +21,7 @@ export function mastery(attempts:readonly EvidenceAttempt[], subject:string, top
         date: hits.length ? Math.max(...hits.map(hit => hit.at)) : null};
 }
 
-type PlanCandidate={id:string;days?:number;target?:number;score?:number|null;due?:number;kind:string;carry?:boolean;minutes?:number};
+type PlanCandidate={id:string;days?:number|null;target?:number;score?:number|null;due?:number;kind?:string|undefined;carry?:boolean;minutes?:number};
 export function makeStudyPlan<T extends PlanCandidate>(candidates:readonly T[], minutes:number, completed:readonly string[] = []) {
     const done = new Set(completed);
     const prioritized = candidates.filter(item => !done.has(item.id)).map(item => {
