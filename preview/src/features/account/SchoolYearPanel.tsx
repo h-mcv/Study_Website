@@ -21,7 +21,7 @@ export function SchoolYearPanel({snapshot,revision,writer,disabled=false,onSaved
  if(!review)return null;
  function open(){
   if(!review)return;
-  setEdit({revision,yearGroup:review.choices.length===1?review.choices[0]:'',termStart:'',termEnd:'',carry:false});
+  setEdit({revision,yearGroup:review.choices.length===1?(review.choices[0]??''):'',termStart:'',termEnd:'',carry:false});
   setMessage('');
  }
  async function submit(event:FormEvent<HTMLFormElement>){
