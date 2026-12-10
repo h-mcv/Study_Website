@@ -11,14 +11,15 @@ class ScheduleServiceDelegate extends System.ServiceDelegate {
         _token = Storage.getValue("watchToken");
         if (_token == null) { Background.exit(null); return; }
         try {
-            ApiClient.fetchSchedule(_token as String, WatchCache.todayString(), method(:onBackgroundResponse));
+            ApiClient.fetchBackground(_token as String, WatchCache.todayString(), WatchCache.nowMinutes(), method(:onBackgroundResponse));
         } catch (e) { Background.exit(null); }
     }
     function onBackgroundResponse(responseCode as Number, data as Dictionary?) as Void {
         if (_token != null && _token.equals(Storage.getValue("watchToken"))) {
             if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
-                Storage.setValue("scheduleCache", data);
-                ReminderAlerts.deliver(data);
+                try {
+                    if(data.get("compact") == true){WatchCache.saveGlance(data); ReminderAlerts.deliver(data);}
+                } catch(e) { /* keep previous cache and always exit */ }
             } else if (responseCode == 401) {
                 WatchCache.clearPairing();
             }

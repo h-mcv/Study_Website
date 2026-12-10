@@ -19,7 +19,7 @@ class SimpleStudyGlanceView extends WatchUi.GlanceView {
         if (Storage.getValue("watchToken") == null) {
             label = "Not paired – tap to set up";
         } else {
-            var items = WatchCache.cachedItems();
+            var items = WatchCache.glanceItems();
             if (items == null) {
                 label = "Open to sync";
             } else {

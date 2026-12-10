@@ -10,11 +10,11 @@
     -->
     <iq:application
         id="9d3b2e6a-5b7a-4d8a-9b8b-000000000001"
-        type="widget"
+        type="watch-app"
         name="@Strings.AppName"
         entry="SimpleStudyApp"
         launcherIcon="@Drawables.LauncherIcon"
-        minSdkVersion="5.1.0">
+        minApiLevel="5.1.0">
         <iq:products>
             <iq:product id="venu3s"/>
         </iq:products>

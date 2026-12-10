@@ -32,13 +32,13 @@ class SimpleStudyWidgetView extends WatchUi.View {
         View.initialize();
     }
 
-    // While the widget is actually on screen we poll on a short interval --
+    // While the widget is actually on screen we poll at most every two minutes --
     // this is the "live" part; off-screen freshness is the background
     // service's job (ScheduleServiceDelegate, floored at 5 min by the OS).
     function onShow() as Void {
         ScheduleStore.requestRefresh();
         _refreshTimer = new Timer.Timer();
-        _refreshTimer.start(method(:onRefreshTick), 45000, true);
+        _refreshTimer.start(method(:onRefreshTick), 120000, true);
     }
 
     function onHide() as Void {

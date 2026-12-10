@@ -18,10 +18,31 @@ module WatchCache {
         if (!(cache instanceof Dictionary) || !todayString().equals(cache.get("date"))) { return null; }
         return cache.get("items") as Array?;
     }
+    function glanceItems() as Array? {
+        var cache=Storage.getValue("glanceCache");
+        if(!(cache instanceof Dictionary)||!todayString().equals(cache.get("date"))){return null;}
+        return cache.get("items") as Array?;
+    }
+    function saveGlance(data as Dictionary) as Void {
+        if(!todayString().equals(data.get("date"))||!(data.get("items") instanceof Array)){return;}
+        var source=data.get("items") as Array;
+        var items=[];
+        var now=nowMinutes();
+        for(var i=0;i<source.size()&&items.size()<6;i+=1){
+            var row=source[i] as Dictionary;
+            if((row.get("end") as Number)>now){
+                var name=row.get("name") as String;
+                if(name.length()>48){name=name.substring(0,48);}
+                items.add({"name"=>name,"end"=>row.get("end")});
+            }
+        }
+        Storage.setValue("glanceCache",{"date"=>data.get("date"),"items"=>items});
+    }
     function clearPairing() as Void {
         Storage.deleteValue("watchToken");
         Storage.deleteValue("watchReminderSeen");
         Storage.deleteValue("scheduleCache");
+        Storage.deleteValue("glanceCache");
         Storage.deleteValue("scheduleItems");
         Storage.deleteValue("scheduleItemsDate");
     }

@@ -21,6 +21,10 @@ module ApiClient {
         Communications.makeWebRequest(API_BASE + "/watch-exchange", { "code" => code }, options, callback);
     }
 
+    function fetchBackground(token as String, dateStr as String, minute as Number, callback as Method) as Void {
+        Communications.makeWebRequest(API_BASE+"/watch-schedule", {"date"=>dateStr,"view"=>"background","minute"=>minute}, {:method=>Communications.HTTP_REQUEST_METHOD_GET,:headers=>{"Authorization"=>"Bearer "+token},:responseType=>Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON}, callback);
+    }
+
     function fetchSchedule(token as String, dateStr as String, callback as Method) as Void {
         var options = {
             :method => Communications.HTTP_REQUEST_METHOD_GET,

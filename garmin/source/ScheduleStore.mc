@@ -52,6 +52,7 @@ module ScheduleStore {
         pairingCodeInFlight = null;
         if (responseCode == 200 && data != null && data.get("token") instanceof String) {
             Storage.deleteValue("scheduleCache");
+            Storage.deleteValue("glanceCache");
             Storage.deleteValue("watchReminderSeen");
             Storage.deleteValue("scheduleItems");
             Storage.deleteValue("scheduleItemsDate");
@@ -94,8 +95,12 @@ module ScheduleStore {
         requestToken = null;
         if (token == null || !token.equals(Storage.getValue("watchToken"))) { return; }
         if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
-            Storage.setValue("scheduleCache", data);
-            status = "";
+            try {
+                // Foreground schedule only; reminder payload is not persisted.
+                Storage.setValue("scheduleCache", {"date"=>data.get("date"),"items"=>data.get("items")});
+                WatchCache.saveGlance(data);
+                status = data.get("truncated")==true ? "More events on website" : "";
+            } catch(e) { status="Schedule too large"; }
             ReminderAlerts.deliver(data);
         } else if (responseCode == 401) {
             WatchCache.clearPairing();

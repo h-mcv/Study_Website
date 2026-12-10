@@ -84,7 +84,17 @@ Deno.serve(async (req) => {
       return subject ? jsonResponse(subject, 200) : jsonResponse({ error: "Subject unavailable." }, 404);
     }
     const items = buildItemsForDate(state, date);
-    return jsonResponse({ date, generatedAt: new Date().toISOString(), items, reminders:watchReminders(state,date) }, 200);
+    const reminders=watchReminders(state,date);
+    if(view==="background"){
+      const minute=Number(url.searchParams.get("minute"));
+      if(!Number.isInteger(minute)||minute<0||minute>1439)return jsonResponse({error:"Invalid minute."},400);
+      // Strict small response for the 64 KiB process. Do not send task/grade data.
+      return jsonResponse({date,compact:true,items:items.filter(i=>i.end>minute).slice(0,6).map(i=>({name:String(i.name).slice(0,48),end:i.end})),reminders:reminders.filter(r=>r.minute<=minute&&minute-r.minute<=20).slice(0,6)},200);
+    }
+    // Bound serialized storage size conservatively below Garmin's 32 KiB/value.
+    const compactItems=items.slice(0,100).map(i=>({...i,name:String(i.name).slice(0,80),subjectId:i.subjectId.slice(0,200),color:/^#[0-9a-f]{6}$/i.test(i.color)?i.color:"#5B5BD6"}));
+    while(new TextEncoder().encode(JSON.stringify({date,items:compactItems})).length>12000){compactItems.pop();}
+    return jsonResponse({date,generatedAt:new Date().toISOString(),items:compactItems,truncated:compactItems.length<items.length,reminders},200);
   } catch (err) {
     return jsonResponse({ error: "Watch service unavailable." }, 500);
   }

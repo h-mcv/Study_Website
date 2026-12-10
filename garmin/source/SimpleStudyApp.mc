@@ -14,14 +14,15 @@ class SimpleStudyApp extends Application.AppBase {
     }
 
     function onStart(state as Dictionary?) as Void {
-        ScheduleStore.exchangePairingCodeIfNeeded();
-        registerBackgroundRefreshIfPossible();
+        // Foreground initialization belongs in getInitialView; onStart may run in constrained contexts.
     }
 
     function onStop(state as Dictionary?) as Void {
     }
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
+        ScheduleStore.exchangePairingCodeIfNeeded();
+        registerBackgroundRefreshIfPossible();
         var view = new SimpleStudyWidgetView();
         return [ view, new SimpleStudyWidgetDelegate(view) ];
     }
