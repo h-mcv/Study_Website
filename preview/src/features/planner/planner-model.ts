@@ -1,3 +1,4 @@
+import type {StudyMaterials} from '../learning/study-materials.ts';
 import type {SavedPracticeItem} from '../learning/saved-practice.ts';
 import type {ClassCoverage} from '../learning/class-coverage.ts';
 import type { SavedStudyDay } from './saved-study-plans.ts';
@@ -34,6 +35,7 @@ export type PlannerReminder = {id:string;eventId:string;date:string;text:string;
 export type PlannerData = {
   learningCoverage?:ClassCoverage|null;
   savedPractice?:SavedPracticeItem[];
+  studyMaterials?:StudyMaterials|null;
   reminders?: PlannerReminder[];
   timetableStyle?:TimetableStyle;
   timetableAccent?:string;
