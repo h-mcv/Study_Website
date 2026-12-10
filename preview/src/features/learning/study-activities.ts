@@ -3,7 +3,7 @@ import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck} from './class-coverage.ts';
 
-export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'chapter-review'|'topic-review'|'exam-prep'|'manual';
+export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'topic-review'|'exam-prep'|'manual';
 export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string};
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
@@ -23,7 +23,9 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
  const tracked=new Set(coverage?.chapters.map(c=>c.subjectId)??[]);
  for(const d of decks){
   const subjectId=d.planning?.subjectId??'';
-  if(!subjectId||!d.due||!coverageAllowsDeck(coverage,subjectId,d.deckId,d.coverageStamp)||!tracked.has(subjectId)&&context.allowUntrackedDecks===false)continue;
+  if(!subjectId||!coverageAllowsDeck(coverage,subjectId,d.deckId,d.coverageStamp)||!tracked.has(subjectId)&&context.allowUntrackedDecks===false)continue;
+  if(d.repairPoints?.length)add({id:'audit:'+d.deckId,kind:'flashcard-audit',subjectId,title:'Check flashcards: '+d.topic,minutes:10,minimum:5,priority:72,essential:false,reason:'Repeated omissions suggest the existing cards or retrieval practice may need improvement',instructions:'Review your existing cards against these recurring missed requirements: '+d.repairPoints.join('; ')+'. If a card is incomplete, ambiguous or inaccurate, edit it in the normal editor. If the requirement is already covered, leave the card unchanged and practise retrieving it. This is a learning activity, not an independent test.',deckId:d.deckId});
+  if(!d.due)continue;
   const effort=Math.max(1,Math.ceil(d.planning?.dueMinutes??d.due*2));
   add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap(effort,5,20),minimum:5,priority:55+Math.min(20,effort*.5)+(d.planning?.evidenceNeed??0)*15,essential:false,reason:d.due+' known due questions'+(tracked.has(subjectId)?' in confirmed covered sections':' in your existing deck'),instructions:'Use the existing Smart Test for this deck. Answer independently before asking for hints. Finish this review block when the allocated time is up; remaining questions keep their schedule.',deckId:d.deckId});
  }
@@ -32,7 +34,9 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
    for(const section of chapter.sections){
     if(section.status==='unseen')continue;
     const linked=decks.some(d=>d.planning?.subjectId===chapter.subjectId&&coverage.links.some(l=>l.deckId===d.deckId&&l.chapterId===chapter.id&&l.sectionIds.includes(section.id)&&l.stamp===d.coverageStamp));
-    if(!linked&&review?.status==='ready')add({id:'create:'+section.id,kind:'flashcard-create',subjectId:chapter.subjectId,title:'Build flashcards: '+section.title,minutes:20,minimum:10,priority:section.status==='in-progress'?68:65,essential:false,reason:'No current, confirmed deck linked to this section',instructions:'Use your normal flashcard editor to build a deck from the material actually covered so far. Summarise in your own words, check it against your notes, and confirm the deck scope afterwards. Do not copy or test untaught material.',chapterId:chapter.id,sectionId:section.id});
+    const stale=decks.find(d=>coverage.links.some(l=>l.deckId===d.deckId&&l.chapterId===chapter.id&&l.sectionIds.includes(section.id)&&l.stamp!==d.coverageStamp));
+    if(stale)add({id:'scope-audit:'+stale.deckId,kind:'flashcard-audit',subjectId:chapter.subjectId,title:'Review deck scope: '+stale.topic,minutes:10,minimum:5,priority:70,essential:false,reason:'Previously linked deck changed; its covered-content scope needs review',instructions:'Check the existing deck, correct any incomplete cards and confirm which sections it covers. Do not start automatic testing until the scope is confirmed. Do not create a duplicate deck just because it has changed.',deckId:stale.deckId,chapterId:chapter.id,sectionId:section.id});
+    if(!linked&&!stale&&review?.status==='ready')add({id:'create:'+section.id,kind:'flashcard-create',subjectId:chapter.subjectId,title:'Build flashcards: '+section.title,minutes:20,minimum:10,priority:section.status==='in-progress'?68:65,essential:false,reason:'No current, confirmed deck linked to this section',instructions:'Use your normal flashcard editor to build a deck from the material actually covered so far. Summarise in your own words, check it against your notes, and confirm the deck scope afterwards. Do not copy or test untaught material.',chapterId:chapter.id,sectionId:section.id});
     if(section.status==='covered')add({id:'section:'+section.id,kind:'chapter-review',subjectId:chapter.subjectId,title:'Apply: '+section.title,minutes:20,minimum:10,priority:45,essential:false,reason:'Confirmed covered section of '+chapter.title,instructions:'Complete an exercise from this section of your own book or worksheet. Work independently on paper or online. Check the worked solution only afterwards; do not select questions involving untaught sections.',chapterId:chapter.id,sectionId:section.id});
    }
   }
@@ -49,7 +53,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   examSubjects.add(subjectId);
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
- return candidates;
+ return [...new Map(candidates.map(a=>[a.id,a])).values()];
 }
 /** Recalculate after each activity. Protect urgent assignments, alternate
  * resource types and subjects when feasible, and bound short-question blocks.
