@@ -5,6 +5,7 @@ import type {VerifiedStudySession,VerifiedStudyAccount} from '../../data/verifie
 import {createAdminReader,type AdminRead,type AdminMutation} from '../../data/admin-reader';
 import {adminUsersCsv,adminMetric} from '../../data/admin-report';
 import {authReturnUrl} from './auth-lifecycle';
+import {AdminStateEditor} from './AdminStateEditor';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
 
 const records=(value:unknown):Record<string,unknown>[]=>Array.isArray(value)?value.filter((row):row is Record<string,unknown>=>row!==null&&typeof row==='object'&&!Array.isArray(row)):[];
@@ -73,7 +74,7 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
   <h2>Admin dashboard</h2>
   <div className="study-actions"><NativeButton type="button" onClick={()=>{lock();onClose();}}>Close admin</NativeButton>{unlocked&&<NativeButton type="button" onClick={lock}>Lock admin</NativeButton>}</div>
   {!unlocked?<form className="sl-stack" onSubmit={event=>{event.preventDefault();void unlock();}}><label>Admin password <NativeInput key={account.accountId} ref={password} type="password" autoComplete="off" required maxLength={1024}/></label><NativeButton type="submit" disabled={busy}>Unlock admin</NativeButton></form>:<>
-   <p>Admin migration preview. Account, announcement and feature request changes require explicit confirmation. Study data replacement is not enabled.</p>
+   <p>Admin migration preview. Account, announcement and feature request changes require explicit confirmation. Study edits require a reviewed revision and atomic backup; full replacement is not enabled.</p>
    <div className="study-actions">{sections.map(section=><NativeButton key={section.id} type="button" disabled={busy} onClick={()=>void load(section.id)}>{section.label}</NativeButton>)}</div>
    {data?.scope===account&&<section aria-label={sections.find(section=>section.id===data.section)?.label??'Admin results'} className="sl-stack"><h3>{sections.find(section=>section.id===data.section)?.label}</h3>
    {data.section==='analytics-overview'&&<AdminAnalytics value={data.value}/>}
@@ -97,6 +98,7 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
      <label>Type the email or ID to confirm deletion<NativeInput name="deleteConfirmation" autoComplete="off"/></label>
      <NativeButton type="submit" disabled={busy}>Review account action</NativeButton>
     </form>}
+    {data.userId!==account.accountId&&<AdminStateEditor key={data.userId+':'+label(data.value.stateUpdatedAt)} state={data.value.state} revision={data.value.stateUpdatedAt} target={label(object(data.value.authUser).email)||data.userId} busy={busy} onSave={review=>void change({action:'patch-state-verified',userId:data.userId!,expectedRevision:review.revision,patch:review.patch},'Save the reviewed '+review.key+' field for '+(label(object(data.value.authUser).email)||data.userId)+' and create a backup?')}/>}
     {typeof object(data.value.authUser).email==='string'&&<NativeButton type="button" disabled={busy} onClick={()=>{const email=String(object(data.value.authUser).email);void change({action:'send-reset-email',email,redirectTo:authReturnUrl(window.location.origin,false,'recovery')},'Send a password reset email to '+email+'?');}}>Send password reset email</NativeButton>}
    </div>}
    {data.section==='list-announcements'&&<>

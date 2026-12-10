@@ -2,6 +2,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudyAccountConfig} from './account-config.ts';
 import type {VerifiedStudySession} from './verified-study-read.ts';
 import {isRecord} from './legacy-snapshot.ts';
+import {validAdminPatch,validAdminRevision} from './admin-state-patch.ts';
 
 const reads=['list-users','analytics-overview','list-announcements','list-study-feature-requests','list-chatrooms'] as const;
 export type AdminRead=typeof reads[number];
@@ -18,7 +19,8 @@ export type AdminMutation=
  | {action:'send-reset-email';email:string;redirectTo:string}
  | {action:'ban-user';userId:string;duration:'24h'|'168h'|'876000h'}
  | {action:'unban-user';userId:string}
- | {action:'delete-user';userId:string};
+ | {action:'delete-user';userId:string}
+ | {action:'patch-state-verified';userId:string;expectedRevision:string;patch:Record<string,unknown>};
 const emailAddress=(value:unknown):value is string=>typeof value==='string'&&value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 const strongEnough=(value:unknown):value is string=>typeof value==='string'&&value.length>=8&&value.length<=500;
 const resetReturn=(value:unknown,origin:string|undefined)=>{
@@ -43,6 +45,7 @@ export function adminMutationBody(command:AdminMutation,owner?:string,returnOrig
   case 'send-reset-email':return emailAddress(command.email)&&resetReturn(command.redirectTo,returnOrigin)?{action:command.action,email:command.email.trim(),redirectTo:command.redirectTo}:null;
   case 'ban-user':return entityId(command.userId)&&command.userId!==owner&&['24h','168h','876000h'].includes(command.duration)?{action:command.action,userId:command.userId,duration:command.duration}:null;
   case 'unban-user':case 'delete-user':return entityId(command.userId)&&command.userId!==owner?{action:command.action,userId:command.userId}:null;
+  case 'patch-state-verified':return entityId(command.userId)&&command.userId!==owner&&validAdminRevision(command.expectedRevision)&&validAdminPatch(command.patch)?{action:command.action,userId:command.userId,expectedRevision:command.expectedRevision,patch:command.patch}:null;
   default:return null;
  }
 }
@@ -114,7 +117,7 @@ export function createAdminReader(auth:Pick<SupabaseClient['auth'],'getSession'|
    const body=adminMutationBody(command,scope.status==='account'?scope.accountId:undefined,returnOrigin);
    if(!body)return {status:'unavailable'};
    if(!active()||!grant){lock();return {status:'locked'};}
-   return request<{status:'saved'}>({...body,adminToken:grant.token},data=>active()&&data.ok===true&&(command.action!=='create-user'||entityId(data.userId))?{status:'saved'}:{status:'unavailable'});
+   return request<{status:'saved'}>({...body,adminToken:grant.token},data=>active()&&data.ok===true&&(command.action!=='create-user'||entityId(data.userId))&&(command.action!=='patch-state-verified'||validAdminRevision(data.revision)&&data.revision!==command.expectedRevision)?{status:'saved'}:{status:'unavailable'});
   }
  };
 }
