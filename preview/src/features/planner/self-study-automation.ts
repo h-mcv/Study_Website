@@ -130,7 +130,7 @@ function target(snapshot:LegacyStudySnapshot,data:PlannerData,subjects:Subject[]
  const stretchMinutes=Math.max(120,quarter(minutes));
  return {stretchMinutes,coreMinutes:Math.max(90,quarter(stretchMinutes*0.7)),notes};
 }
-function needShares(snapshot:LegacyStudySnapshot,data:PlannerData,subjects:Subject[],date:string,week:string){
+export function needShares(snapshot:LegacyStudySnapshot,data:PlannerData,subjects:Subject[],date:string,week:string){
  const result=subjects.filter(s=>s.examSubject!==false).map(subject=>{
   const exam=examUrgency(snapshot,subject.id,date),examNorm=Math.min(1,exam.score/exam.ramp);
   const topics=rows(snapshot.classTopics).filter(t=>t.subjectId===subject.id&&t.status!=='paused');
