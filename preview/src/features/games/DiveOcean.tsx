@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react';
-import {Seascape} from '../../../../openkrillion/seascape.js';
+import {Seascape} from './krillion-seascape';
 import {TIERS} from './krillion-rules';
-import {DROP_MS,easeInOut} from '../../../../openkrillion/presentation.js';
+import {DROP_MS,easeInOut} from './krillion-motion';
 
 type Tier=keyof typeof TIERS;
 type SceneState={depth:number;tier:string|null;lowPower:boolean;phase:string};

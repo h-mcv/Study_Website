@@ -2,7 +2,7 @@ import { useCallback,useEffect,useRef } from 'react';
 import { DiveOcean } from './DiveOcean';
 import { TIERS,BANDS } from './krillion-rules';
 import { Button } from '../../ui/controls';
-import { Sound } from '../../../../openkrillion/sound.js';
+import { Sound } from './krillion-sound';
 import { diveDepthZone,type DiveBuddy,type DivePresentationSettings } from './krillion-model';
 import './krillion-presentation.css';
 
@@ -14,7 +14,7 @@ const images={
  deepcut:new URL('../../../../openkrillion/assets/deepcut.svg',import.meta.url).href,
  evil:new URL('../../../../openkrillion/assets/evil.svg',import.meta.url).href
 };
-// Reuse one legacy audio engine. Its visibility listener is installed once, rather
+// Reuse one typed audio engine. Its visibility listener is installed once, rather
 // than every time the game is mounted. A generation prevents late initialization
 // from playing a cue after the component is closed or sound is disabled.
 let engine:Sound|undefined;
