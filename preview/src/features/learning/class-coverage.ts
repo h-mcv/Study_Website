@@ -1,9 +1,10 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {curriculumCardSignature} from '../classes/course-progress.ts';
 
 export type CoverageStatus='unseen'|'in-progress'|'covered';
 export type ChapterSection={id:string;title:string;status:CoverageStatus};
 export type ClassChapter={id:string;subjectId:string;book:string;edition:string;title:string;sections:ChapterSection[]};
-export type CoverageDeckLink={deckId:string;chapterId:string;sectionIds:string[]};
+export type CoverageDeckLink={deckId:string;chapterId:string;sectionIds:string[];stamp:string};
 export type ClassCoverage={version:1;chapters:ClassChapter[];links:CoverageDeckLink[]};
 export type ClassCoverageCommand=
  | {kind:'add-learning-chapter';subjectId:string;book:string;edition:string;title:string;sections:string[]}
@@ -31,22 +32,30 @@ function decode(value:unknown):ClassCoverage|null{
  }
  const byId=new Map(chapters.map(c=>[c.id,c])),seen=new Set<string>(),links:CoverageDeckLink[]=[];
  for(const l of value.links){
-  if(!isRecord(l)||!id(l.deckId)||seen.has(l.deckId)||!id(l.chapterId)||!Array.isArray(l.sectionIds)||!l.sectionIds.length||!l.sectionIds.every(id)||new Set(l.sectionIds).size!==l.sectionIds.length)return null;
+  if(!isRecord(l)||!id(l.deckId)||seen.has(l.deckId)||!id(l.chapterId)||typeof l.stamp!=='string'||!/^dc1-[0-9a-f]{16}$/.test(l.stamp)||!Array.isArray(l.sectionIds)||!l.sectionIds.length||!l.sectionIds.every(id)||new Set(l.sectionIds).size!==l.sectionIds.length)return null;
   const c=byId.get(l.chapterId);
   if(!c||l.sectionIds.some(s=>!c.sections.some(section=>section.id===s)))return null;
-  seen.add(l.deckId);links.push({deckId:l.deckId,chapterId:l.chapterId,sectionIds:[...l.sectionIds]});
+  seen.add(l.deckId);links.push({deckId:l.deckId,chapterId:l.chapterId,sectionIds:[...l.sectionIds],stamp:l.stamp});
  }
  return {version:1,chapters,links};
 }
 export function readClassCoverage(snapshot:LegacyStudySnapshot):ClassCoverage|null{
  return decode(snapshot.settings.learningCoverageV1);
 }
-export function coverageAllowsDeck(coverage:ClassCoverage|null|undefined,subjectId:string|null,deckId:string){
+export function coverageAllowsDeck(coverage:ClassCoverage|null|undefined,subjectId:string|null,deckId:string,stamp?:string|null){
  if(coverage===null)return false;
  if(!coverage||!subjectId||!coverage.chapters.some(c=>c.subjectId===subjectId))return true;
  const link=coverage.links.find(l=>l.deckId===deckId);
  const chapter=link&&coverage.chapters.find(c=>c.id===link.chapterId&&c.subjectId===subjectId);
- return !!chapter&&!!link&&link.sectionIds.every(id=>chapter.sections.some(s=>s.id===id&&s.status==='covered'));
+ return !!chapter&&!!link&&!!stamp&&stamp===link.stamp&&link.sectionIds.every(id=>chapter.sections.some(s=>s.id===id&&s.status==='covered'));
+}
+export function deckCoverageStamp(deck:unknown):string|null{
+ if(!isRecord(deck)||!id(deck.id)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||!deck.cards.length||deck.cards.length>3000)return null;
+ const ids=new Set<string>(),parts:string[]=[];
+ for(const c of deck.cards){if(!isRecord(c)||!id(c.id)||ids.has(c.id))return null;ids.add(c.id);parts.push(JSON.stringify([c.id,curriculumCardSignature(deck,c)]));}
+ let hash=0xcbf29ce484222325n;const input=JSON.stringify([deck.id,deck.subjectId,parts.sort()]);
+ for(let i=0;i<input.length;i++)hash=BigInt.asUintN(64,(hash^BigInt(input.charCodeAt(i)))*0x100000001b3n);
+ return 'dc1-'+hash.toString(16).padStart(16,'0');
 }
 /** Persist only student-entered metadata and explicit progress. Never infer that
  * finishing a page, opening a book or selecting a chapter teaches every section. */
@@ -67,7 +76,9 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
   const c=coverage.chapters.find(c=>c.id===command.chapterId);
   const decks=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===command.deckId):[];
   if(!c||!active(c.subjectId)||decks.length!==1||!isRecord(decks[0])||decks[0].subjectId!==c.subjectId||!Array.isArray(command.sectionIds)||!command.sectionIds.length||new Set(command.sectionIds).size!==command.sectionIds.length||command.sectionIds.some(id=>!c.sections.some(s=>s.id===id)))return {error:'Choose a deck in this subject and the exact sections its contents cover.'};
-  next={...coverage,links:[...coverage.links.filter(l=>l.deckId!==command.deckId),{deckId:command.deckId,chapterId:c.id,sectionIds:[...command.sectionIds]}]};
+  const stamp=deckCoverageStamp(decks[0]);
+  if(!stamp)return {error:'Deck content is unavailable or needs recovery.'};
+  next={...coverage,links:[...coverage.links.filter(l=>l.deckId!==command.deckId),{deckId:command.deckId,chapterId:c.id,sectionIds:[...command.sectionIds],stamp}]};
  }else if(command.kind==='unlink-learning-deck'){
   if(!coverage.links.some(l=>l.deckId===command.deckId))return {error:'This deck link is unavailable.'};
   next={...coverage,links:coverage.links.filter(l=>l.deckId!==command.deckId)};
