@@ -52,3 +52,20 @@ test('native full-size boards can edit drawing shapes alongside exact original r
  const revised=applyNoteCommand({...snapshot,subjectNotes:[result]},revise,30).snapshot.subjectNotes[0];
  assert.deepEqual(revised.blocks,blocks);assert.equal(revised.board.shapes[0].x1,30);
 });
+
+test('new rich canvas blocks retain exact HTML in the original array and respect board bounds',()=>{
+ const board={shapes:[],canvasWidth:2200,canvasHeight:1450};
+ const native={...note,type:'whiteboard',board,blocks:[],ink:[]};
+ const html='<p><b>New</b> <math-field value="x^2"></math-field></p>';
+ const change={kind:'add',id:'new-block',html,x:100,y:90,width:620,height:200};
+ const snapshot={subjects:[{id:'m'}],subjectNotes:[native]};
+ const command={kind:'edit-legacy-block',subjectId:'m',id:'n',expectedBlocks:[],change};
+ const result=applyNoteCommand(snapshot,command,20).snapshot.subjectNotes[0];
+ assert.deepEqual(result.blocks,[{id:'new-block',html,x:100,y:90,w:620,h:200}]);
+ assert.deepEqual(result.board,board);
+ assert.equal(canEditNotebookDrawing(result),true);
+ assert.ok(applyNoteCommand(snapshot,{...command,change:{...change,y:1400}},20).error);
+ assert.ok(applyNoteCommand(snapshot,{...command,change:{...change,html:'<img src="https://example.test/x">'}},20).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...native,legacyBlocksImported:true}]},command,20).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[result]},{...command,expectedBlocks:result.blocks},30).error);
+});

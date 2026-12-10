@@ -4,6 +4,7 @@ import {editableNoteHtml} from './rich-note.ts';
 export type LegacyCanvasBlock={id:string;html:string;x:number;y:number;width:number;height:number;editable:boolean};
 export type LegacyBlockReview={raw:unknown[];blocks:LegacyCanvasBlock[];unsupported:number;imported:boolean};
 export type LegacyBlockChange=
+ |{kind:'add';id:string;html:string;x:number;y:number;width:number;height:number}
  |{kind:'edit';id:string;html:string}
  |{kind:'geometry';id:string;x:number;y:number;width:number;height:number}
  |{kind:'remove';id:string;confirmed:true};
@@ -38,6 +39,16 @@ export function lookupNotebookBlocks(snapshot:LegacyStudySnapshot|undefined,subj
 export function applyLegacyBlockChange(note:Readonly<Record<string,unknown>>,expected:unknown,change:LegacyBlockChange){
  const review=readLegacyCanvasBlocks(note);
  if(!review||review.imported||JSON.stringify(review.raw)!==JSON.stringify(expected)||!isRecord(change)||!validId(change.id))return null;
+ const geometry=(x:unknown,y:unknown,width:unknown,height:unknown)=>{
+  const rawBoard=isRecord(note.board)?note.board:null;
+  const maxWidth=typeof rawBoard?.canvasWidth==='number'&&Number.isFinite(rawBoard.canvasWidth)?Math.min(2200,rawBoard.canvasWidth):2200;
+  const maxHeight=typeof rawBoard?.canvasHeight==='number'&&Number.isFinite(rawBoard.canvasHeight)?Math.min(1600,rawBoard.canvasHeight):note.type==='maths'?1600:1450;
+  return coordinate(x)&&coordinate(y)&&coordinate(width)&&coordinate(height)&&x>=0&&y>=0&&width>=140&&height>=85&&x+width<=maxWidth&&y+height<=maxHeight;
+ };
+ if(change.kind==='add'){
+  if(review.raw.length>=1000||review.unsupported||review.blocks.some(block=>!block.editable)||review.raw.some(entry=>isRecord(entry)&&entry.id===change.id)||!/^[A-Za-z0-9_-]{1,120}$/.test(change.id)||!editableNoteHtml(change.html)||!geometry(change.x,change.y,change.width,change.height))return null;
+  return [...review.raw,{id:change.id,html:change.html,x:change.x,y:change.y,w:change.width,h:change.height}];
+ }
  const matches=review.raw.flatMap((entry,index)=>isRecord(entry)&&entry.id===change.id?[index]:[]);
  if(matches.length!==1)return null;
  const index=matches[0]!,old=review.raw[index];
@@ -48,7 +59,7 @@ export function applyLegacyBlockChange(note:Readonly<Record<string,unknown>>,exp
   next[index]={...old,html:change.html};
  }else if(change.kind==='geometry'){
   const {x,y,width,height}=change;
-  if(![x,y,width,height].every(coordinate)||x<0||y<0||x>2200||y>1600||width<140||width>2200||height<85||height>1600||x+width>2200||y+height>(note.type==='maths'?1600:1450))return null;
+  if(!geometry(x,y,width,height))return null;
   next[index]={...old,x,y,w:width,h:height};
  }else if(change.kind==='remove'&&change.confirmed===true)next.splice(index,1);
  else return null;
