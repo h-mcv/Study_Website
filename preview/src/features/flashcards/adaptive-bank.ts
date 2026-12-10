@@ -28,7 +28,7 @@ function orderWithinDeck(rows:BankRow[]){
 }
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
 export function bankMode(value:unknown):value is BankMode{return value==='mixed'||value==='mcq'||value==='short';}
-export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[]){
+export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:number,limit=12,excluded:readonly string[]=[],only?:ReadonlySet<string>){
  if(!validTime(now)||!bankMode(scope.mode)||!Array.isArray(scope.deckIds)||!scope.deckIds.length||!Number.isSafeInteger(limit)||limit<1||limit>80)return [];
  const library=readStudyDecks(snapshot);
  if(library.status!=='ready')return [];
@@ -41,7 +41,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const modelPriorities=new Map(projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
  const groups=new Map<string,Map<string,BankRow[]>>();
  for(const question of questions.values()){
-  if(!question||ignore.has(question.id)||!isWritableQuestion(question))continue;
+  if(!question||ignore.has(question.id)||only&&!only.has(question.id)||!isWritableQuestion(question))continue;
   const model=studyQuestion(question,snapshot);
   if(reviewRecording(question,library.decks).kind==='unavailable')continue;
   if(!model||scope.mode==='mcq'&&model.kind!=='choice'||scope.mode==='short'&&model.kind==='choice')continue;
@@ -79,4 +79,17 @@ export function adaptiveRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySave
  if(entry.raw.nativeBankFeed!==true||entry.raw.nativeAiFeed!==true||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
  const scope={deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode};
  return bankSelection(snapshot,scope,now,12,entry.queue.map(question=>question.id)).length?null:scope;
+}
+
+/** Re-evaluate the unplayed part of a native AI feed after a saved result.
+ * Preserve the answered prefix, every queued question, and the saved cursor.
+ * If eligibility changed, retain the original tail rather than silently dropping
+ * work or altering recovery behaviour. Fixed and corrective sessions stay fixed. */
+export function replanAdaptiveTail(snapshot:LegacyStudySnapshot,entry:ReadySavedReview,now:number):string[]|null{
+ if(entry.raw.nativeBankFeed!==true||entry.raw.nativeAiFeed!==true||entry.raw.stage!=='first-pass'||entry.raw.currentResult==null||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
+ const prefix=entry.queue.slice(0,entry.index+1),tail=entry.queue.slice(entry.index+1);
+ if(tail.length<2||tail.length>80||new Set(entry.queue.map(q=>q.id)).size!==entry.queue.length)return null;
+ const ranked=bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode},now,tail.length,[],new Set(tail.map(q=>q.id)));
+ if(ranked.length!==tail.length)return null;
+ return [...prefix,...ranked].map(q=>q.id);
 }
