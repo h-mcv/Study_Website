@@ -6,6 +6,8 @@ import { QuestionFinder } from './QuestionFinder';
 import { PaperAnswers } from './PaperAnswers';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
 import {PaperResults} from './PaperResults';
+import {PracticeMarking} from './PracticeMarking';
+import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 import type {PaperResultSave} from './paper-results.ts';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import { site, variant } from '../../site';
@@ -21,7 +23,7 @@ function PdfPanel({document,title,page}:{document:PaperDocument;title:string;pag
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined}={}){
+export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -33,8 +35,10 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
  const [gradePending,setGradePending]=useState(false);
  const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
+ const [markingPending,setMarkingPending]=useState(false);
+ const reportMarking=useCallback((pending:boolean)=>{setMarkingPending(pending);onMarkingPendingChange?.(pending);},[onMarkingPendingChange]);
  const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
- const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='marking'?'marking':new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
+ const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='ai-marking'?'ai-marking':new URLSearchParams(location.search).get('section')==='marking'?'marking':new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
  const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
  useEffect(()=>{
   let active=true;const abort=new AbortController();
@@ -74,9 +78,10 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const section=new URLSearchParams(location.search).get('section');
  return <section className="study-panel sl-stack" aria-label="Past papers">
   <p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>
-  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
-   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'}].map(option=>({...option,disabled:gradePending&&option.id!=='marking'}))} value={workspace} onChange={value=>{if(!gradePending)setWorkspace(value);}}/>
+  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&section!=='ai-marking'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
+   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'},{id:'ai-marking',label:'AI answer correction'}].map(option=>({...option,disabled:(gradePending&&option.id!=='marking')||(markingPending&&option.id!=='ai-marking')}))} value={workspace} onChange={value=>{if(!gradePending&&!markingPending)setWorkspace(value);}}/>
    {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
+   {workspace==='ai-marking'&&<PracticeMarking onPendingChange={reportMarking} {...(markingRequest?{request:markingRequest}:{})}/>}
   {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
    <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open}/></div>
    <div hidden={workspace!=='papers'} className="sl-stack">

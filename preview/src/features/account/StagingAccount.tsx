@@ -106,7 +106,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
-  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false);
+  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -141,10 +141,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending;
+  const protectedPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(markingPending){setMessage('Clear the open AI marking form before continuing.');return false;}
     if(gradePending){setMessage('Save or cancel the open grade result before continuing.');return false;}
     if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
     if(gamePending||notebookPending){setMessage('Save or cancel the open notebook or game changes before continuing.');return false;}
@@ -398,7 +399,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
-      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command))}:{})}/>}
+      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} markingRequest={mathsRequest} onMarkingPendingChange={setMarkingPending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command))}:{})}/>}
       {activeOwner && !busy && view!=='papers' && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}

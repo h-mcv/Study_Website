@@ -24,7 +24,7 @@ export function ExamPrep(){
   <section className="sl-card sl-stack" aria-label="Exam preparation resources">
    <h2>Prepare for your exams</h2>
    <div className="app-tool-grid">
-    {[['/study','Plan your study'],['/flashcards','Practise flashcards'],['/past-papers?section=questions','Find past questions'],['/past-papers?section=mock','Build a practice paper'],['/tests-and-exams?section=exams','Manage personal exams'],['/tools/exam-time-allocation','Exam time allocation'],['/tools/oral-practice','Oral practice'],['/tools/listening-practice','Listening practice']].map(([href,label])=><a key={href} className="app-tool-tile" href={href}><strong>{label}</strong></a>)}
+    {[['/study','Plan your study'],['/flashcards','Practise flashcards'],['/past-papers?section=questions','Find past questions'],['/past-papers?section=mock','Build a practice paper'],['/past-papers?section=ai-marking','AI answer correction'],['/tests-and-exams?section=exams','Manage personal exams'],['/tools/exam-time-allocation','Exam time allocation'],['/tools/oral-practice','Oral practice'],['/tools/listening-practice','Listening practice']].map(([href,label])=><a key={href} className="app-tool-tile" href={href}><strong>{label}</strong></a>)}
    </div>
   </section>
   <section className="sl-card sl-stack" aria-label="Exam timetable reference">
