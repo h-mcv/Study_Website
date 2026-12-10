@@ -12,6 +12,7 @@ export type StudyMaterials={version:1;materials:Material[];questions:SourceQuest
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
  | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
+ | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
  | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;attemptId:string;sessionId:string;mode:'paper'|'online';feedback:MarkFeedback}
  | {kind:'remove-material-question';questionId:string}
  | {kind:'remove-study-material';materialId:string};
@@ -84,6 +85,12 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   if(!material||!active(material.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!sections.some(s=>s.id===id)))return {error:'Review the original question and choose only sections in the source subject.'};
   const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
   next={...prior,questions:[...prior.questions,q]};
+ }else if(command.kind==='remap-material-question'){
+  const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
+  const available=readClassCoverage(snapshot)?.chapters.filter(c=>c.subjectId===m?.subjectId).flatMap(c=>c.sections)??[];
+  if(!q||!m||!active(m.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!available.some(s=>s.id===id)))return {error:'Review every required section for this question.'};
+  // This changes only the scope binding, not the original question version or prior marks.
+  next={...prior,questions:prior.questions.map(row=>row.id===q.id?{...row,sectionIds:[...command.sectionIds]}:row)};
  }else if(command.kind==='record-material-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   if(!q||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode))return {error:'This question or attempt is unavailable or changed.'};
