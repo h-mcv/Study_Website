@@ -113,7 +113,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
       {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
-        {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} />}
+        {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}

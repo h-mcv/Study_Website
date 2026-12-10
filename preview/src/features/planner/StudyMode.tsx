@@ -5,6 +5,7 @@ import {plannerClock} from './self-study-automation';
 import {timeLabel,type PlannerData} from './planner-model';
 import {advanceStudyMode,canTakeBreak,createStudyMode,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
 import type {SavePlanner} from './PlannerWorkspace';
+import './study-mode.css';
 
 const suggestions=['Stand up and stretch or get fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
@@ -12,7 +13,10 @@ type Rating='good'|'ok'|'bad'|'';
 export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
+ const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const phase=session?.phase;
+ const compact=!!session&&(!visible||minimized);
+ useEffect(()=>{setAwaySince(compact?performance.now():null);},[compact]);
  useEffect(()=>{
   if(!phase||phase==='review')return;
   const tick=()=>{const now=performance.now();setSession(previous=>previous?advanceStudyMode(previous,'tick',now):previous);};
@@ -30,7 +34,7 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
   const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
   const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
   const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
-  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);
+  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
   setSession(createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled'));
  }
  function action(value:StudyModeAction){
@@ -46,8 +50,13 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
   try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))setSession(null);}
   finally{setSaving(false);}
  }
- if(!visible)return session?<section className="sl-card sl-row" aria-label="Active guided study"><span>{phase==='review'?'Study session awaiting review':'Guided study session in progress'}</span><Button variant="outline" onClick={open}>Return to guided study</Button></section>:null;
  const time=session?studyModeTime(session):null;
+ if(compact&&session&&time)return <section className="sl-ui sl-card sl-stack sl-guided-study-compact" aria-label="Active guided study">
+ <strong>{phase==='review'?'Study session awaiting review':phase==='task'?'Task '+(session.completedTasks+1):phase==='break'?'Break':'Choosing next step'}</strong>
+ {phase!=='review'&&<output role="timer" aria-label="Overall guided study clock">{clock(time.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</output>}
+ {phase!=='review'&&awaySince!==null&&session.observedAt-awaySince>=180000&&<p className="sl-help">Ready to return to your study session?</p>}
+ <Button variant="outline" onClick={()=>{setMinimized(false);open();}}>Return to guided study</Button></section>;
+ if(!visible)return null;
  const planned=session?.plannedItems[session.completedTasks];
  return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
  <h3>Guided study mode</h3>
@@ -65,7 +74,7 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
  <Button disabled={saving||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
  <Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))setSession(null);}}>Discard session</Button>
  </>:<>
- <div className="sl-row"><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
+ <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
  {session.phase==='task'?<>
  <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4><output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
@@ -79,7 +88,9 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
  <h4>Break</h4><p>{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
  <Button onClick={()=>action('next-task')}>Start Task {session.completedTasks+1}</Button>
  </>}
- <p>{session.completedTasks} tasks finished. Switch planner views to minimise this session; it continues until you return or the timer ends.</p>
+ <p aria-live="polite">{session.completedTasks} tasks finished.</p>
+ {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}
+ <p className="sl-help">Minimise or switch planner views while the timer continues. Leaving the planner or reloading the page can discard this unsaved session.</p>
  </>}
  </section>;
 }

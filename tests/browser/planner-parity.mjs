@@ -120,7 +120,12 @@ export async function checkPlannerParity(page,origin,variant){
  await view('Focus timer');
  const guided=panel.getByRole('region',{name:'Guided study mode'});
  await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+ await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+ const compact=panel.getByRole('region',{name:'Active guided study',exact:true});
+ await compact.getByRole('timer',{name:'Overall guided study clock',exact:true}).waitFor();
  await page.clock.fastForward(60000);
+ await view('Calendar');
+ await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
  await guided.getByLabel('How did the session go?',{exact:true}).selectOption('good');

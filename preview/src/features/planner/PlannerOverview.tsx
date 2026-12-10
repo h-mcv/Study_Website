@@ -8,7 +8,7 @@ import { calendarSegments, holidayOn } from './planner-calendar.ts';
 import {TimetableVisual} from './TimetableVisual';
 import { addDays,weekday,dayLabel, timeLabel, type PlannerData } from './planner-model.ts';
 
-type Destination = 'Recommended study' | 'Calendar' | 'Tasks and study plan' | 'Exams';
+type Destination = 'Recommended study' | 'Calendar' | 'Tasks and study plan' | 'Exams' | 'Focus timer';
 
 export function PlannerOverview({ data, open,save,refreshProposal,openCalendar }: { data: PlannerData; open: (view: Destination) => void;save?:SavePlanner;refreshProposal?:()=>Promise<boolean>;openCalendar?:(date:string)=>void }) {
   const today = dateKey();
@@ -27,7 +27,7 @@ export function PlannerOverview({ data, open,save,refreshProposal,openCalendar }
   return (
     <section>
       <h3>Study overview</h3>
-      <NativeButton type="button" onClick={()=>open('Recommended study')}>What should I study today?</NativeButton>
+      <div className="study-actions"><NativeButton type="button" onClick={()=>open('Recommended study')}>What should I study today?</NativeButton><NativeButton type="button" onClick={()=>open('Focus timer')}>Open guided study</NativeButton></div>
       <p>{dayLabel(today, 'full')}</p>
       <div className="timetable-days">
         <section className="sl-card sl-stack" aria-label="Study streak"><h4>Study streak</h4>{streak?<><strong>{streak.current} day{streak.current===1?'':'s'}</strong><p>Best: {streak.best} day{streak.best===1?'':'s'}</p></>:<p>Saved study history needs review.</p>}</section>
