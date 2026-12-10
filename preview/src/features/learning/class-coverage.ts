@@ -1,5 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {curriculumCardSignature} from '../classes/course-progress.ts';
+import {decodeOutlineTemplate,outlineIdentity,type OutlineTemplate} from './book-catalogue.ts';
 
 export type CoverageStatus='unseen'|'in-progress'|'covered';
 export type ChapterSection={id:string;title:string;status:CoverageStatus};
@@ -7,6 +8,7 @@ export type ClassChapter={id:string;subjectId:string;book:string;edition:string;
 export type CoverageDeckLink={deckId:string;chapterId:string;sectionIds:string[];stamp:string};
 export type ClassCoverage={version:1;chapters:ClassChapter[];links:CoverageDeckLink[]};
 export type ClassCoverageCommand=
+ | {kind:'import-learning-outline';subjectId:string;template:OutlineTemplate;reviewed:boolean}
  | {kind:'add-learning-chapter';subjectId:string;book:string;edition:string;title:string;sections:string[]}
  | {kind:'set-learning-section';chapterId:string;sectionId:string;status:CoverageStatus}
  | {kind:'set-learning-frontier';chapterId:string;sectionId:string;complete:boolean}
@@ -66,7 +68,15 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
  if(!coverage)return {error:'Saved chapter progress needs recovery.'};
  const active=(subjectId:string)=>Array.isArray(snapshot.subjects)&&snapshot.subjects.filter(s=>isRecord(s)&&s.id===subjectId).length===1&&snapshot.subjects.some(s=>isRecord(s)&&s.id===subjectId&&s.active!==false);
  let next=coverage;
- if(command.kind==='add-learning-chapter'){
+ if(command.kind==='import-learning-outline'){
+  const template=decodeOutlineTemplate(command.template);
+  if(!active(command.subjectId)||!template||command.reviewed!==true)return {error:'Choose an active subject and review the edition and outline before importing.'};
+  const known=new Set(coverage.chapters.map(c=>outlineIdentity(c.subjectId,c.book,c.edition,c.title)));
+  const additions:ClassChapter[]=template.chapters.filter(c=>!known.has(outlineIdentity(command.subjectId,template.book,template.edition,c.title))).map(c=>({id:crypto.randomUUID(),subjectId:command.subjectId,book:template.book,edition:template.edition,title:c.title,sections:c.sections.map(title=>({id:crypto.randomUUID(),title,status:'unseen'}))}));
+  if(!additions.length)return {error:'Every chapter in this edition is already recorded.'};
+  // Existing chapters, progress, IDs and question/deck bindings stay intact.
+  next={...coverage,chapters:[...coverage.chapters,...additions]};
+ }else if(command.kind==='add-learning-chapter'){
   if(!active(command.subjectId)||!label(command.book)||typeof command.edition!=='string'||command.edition.length>100||!label(command.title)||!Array.isArray(command.sections)||!command.sections.length||command.sections.length>80||!command.sections.every(s=>label(s))||new Set(command.sections.map(s=>s.trim().toLowerCase())).size!==command.sections.length)return {error:'Choose a subject and enter a book, chapter and distinct section headings.'};
   const chapter={id:crypto.randomUUID(),subjectId:command.subjectId,book:command.book.trim(),edition:command.edition.trim(),title:command.title.trim(),sections:command.sections.map(title=>({id:crypto.randomUUID(),title:title.trim(),status:'unseen' as const}))};
   next={...coverage,chapters:[...coverage.chapters,chapter]};
