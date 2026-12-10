@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-    if (!token) return jsonResponse({ error: "Missing watch token." }, 401);
+    if (!/^[a-f0-9]{64}$/.test(token)) return jsonResponse({ error: "Missing watch token." }, 401);
 
     const url = new URL(req.url);
     const date = url.searchParams.get("date") ?? "";
@@ -44,16 +44,18 @@ Deno.serve(async (req) => {
     );
 
     const tokenHash = await sha256Hex(token);
-    const { data: tokenRow } = await db.from("watch_tokens").select("user_id").eq("token_hash", tokenHash)
+    const { data: tokenRow, error: tokenError } = await db.from("watch_tokens").select("user_id").eq("token_hash", tokenHash)
       .maybeSingle();
+    if (tokenError) return jsonResponse({ error: "Schedule temporarily unavailable." }, 503);
     if (!tokenRow) return jsonResponse({ error: "Not paired. Re-pair from the Simple Study website." }, 401);
     // Best-effort -- a failure here shouldn't fail the actual schedule request.
     db.from("watch_tokens").update({ last_used_at: new Date().toISOString() }).eq("token_hash", tokenHash).then(
       () => {},
     );
 
-    const { data: stateRow } = await db.from("study_state").select("state").eq("user_id", tokenRow.user_id)
+    const { data: stateRow, error: stateError } = await db.from("study_state").select("state").eq("user_id", tokenRow.user_id)
       .maybeSingle();
+    if (stateError) return jsonResponse({ error: "Schedule temporarily unavailable." }, 503);
     const state = stateRow?.state ?? {};
 
     const items = buildItemsForDate(state, date);
@@ -182,6 +184,6 @@ async function sha256Hex(input: string): Promise<string> {
 function jsonResponse(body: unknown, status: number) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }

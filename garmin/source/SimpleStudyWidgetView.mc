@@ -59,7 +59,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
 
         var items = ScheduleStore.cachedItems();
         if (items == null) {
-            drawMessage(dc, "Loading schedule...");
+            drawMessage(dc, "No schedule cached\n" + ScheduleStore.status + "\nTap to sync");
             return;
         }
         if (items.size() == 0) {
@@ -68,6 +68,13 @@ class SimpleStudyWidgetView extends WatchUi.View {
         }
 
         var nowMin = ScheduleStore.nowMinutes();
+        var upcoming = [];
+        for (var n = 0; n < items.size(); n += 1) {
+            var candidate = items[n] as Dictionary;
+            if ((candidate.get("end") as Number) > nowMin || (candidate.get("start") as Number) < 0) { upcoming.add(candidate); }
+        }
+        items = upcoming;
+        if (items.size() == 0) { drawMessage(dc, "All done for today"); return; }
         var width = dc.getWidth();
         var height = dc.getHeight();
         // Clamp scroll so it can't run past the last tile.
@@ -108,7 +115,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         var timeLabel = start < 0 ? "Time TBC" : (formatTime(start) + " - " + formatTime(end));
         dc.drawText(16, y + 8, Graphics.FONT_XTINY, timeLabel, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(16, y + 27, Graphics.FONT_TINY, item.get("icon") + "  " + item.get("name"), Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(16, y + 27, Graphics.FONT_TINY, item.get("name"), Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function drawMessage(dc as Graphics.Dc, text as String) as Void {
@@ -122,6 +129,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     private function formatTime(mins as Number) as String {
         var h = (mins / 60) % 24;
         var m = mins % 60;
+        if (mins == 1440) { return "24:00"; }
         return h.format("%02d") + ":" + m.format("%02d");
     }
 

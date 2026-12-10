@@ -23,7 +23,22 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
     }
 
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
-        ScheduleStore.requestRefresh();
+        if (!ScheduleStore.hasToken()) {
+            if (WatchUi has :TextPicker) {
+                WatchUi.pushView(new WatchUi.TextPicker(""), new PairCodeDelegate(), WatchUi.SLIDE_UP);
+            } else {
+                ScheduleStore.exchangePairingCodeIfNeeded();
+            }
+        } else { ScheduleStore.requestRefresh(); }
         return true;
     }
+}
+
+class PairCodeDelegate extends WatchUi.TextPickerDelegate {
+    function initialize() { TextPickerDelegate.initialize(); }
+    function onTextEntered(text as String, changed as Boolean) as Boolean {
+        ScheduleStore.pair(text);
+        return true;
+    }
+    function onCancel() as Boolean { return true; }
 }

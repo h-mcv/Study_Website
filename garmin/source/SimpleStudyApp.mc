@@ -6,6 +6,7 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.WatchUi;
 
+(:background, :glance)
 class SimpleStudyApp extends Application.AppBase {
 
     function initialize() {
@@ -20,12 +21,12 @@ class SimpleStudyApp extends Application.AppBase {
     function onStop(state as Dictionary?) as Void {
     }
 
-    function getInitialView() as Array<Views or InputDelegates>? {
+    function getInitialView() as Array<WatchUi.Views or WatchUi.InputDelegates>? {
         var view = new SimpleStudyWidgetView();
         return [ view, new SimpleStudyWidgetDelegate(view) ];
     }
 
-    function getGlanceView() as Array<GlanceView or GlanceViewDelegate>? {
+    function getGlanceView() as Array<WatchUi.GlanceView or WatchUi.GlanceViewDelegate>? {
         return [ new SimpleStudyGlanceView() ];
     }
 
@@ -42,16 +43,8 @@ class SimpleStudyApp extends Application.AppBase {
         return [ new ScheduleServiceDelegate() ];
     }
 
-    // Delivers data a completed background refresh fetched (see
-    // ScheduleServiceDelegate.onBackgroundResponse's Background.exit(...))
-    // into the same Storage keys the foreground view/glance read from, so
-    // whichever one is on screen next just shows what the background
-    // service already fetched instead of waiting on its own request.
-    function onBackgroundData(data as Dictionary?) as Void {
-        if (data != null && data.get("items") != null) {
-            Storage.setValue("scheduleItems", data.get("items"));
-            Storage.setValue("scheduleItemsDate", data.get("date"));
-        }
+    // Background writes directly to shared storage; never deliver an older payload.
+    function onStorageChanged() as Void {
         WatchUi.requestUpdate();
     }
 

@@ -1,93 +1,127 @@
-import Toybox.Application;
 import Toybox.Application.Properties;
 import Toybox.Application.Storage;
 import Toybox.Lang;
-import Toybox.System;
 import Toybox.WatchUi;
+import Toybox.Background;
 import Toybox.Time;
-import Toybox.Time.Gregorian;
+import Toybox.Attention;
 
-// All persistent watch-side state lives here: the pairing code -> token
-// exchange, the cached schedule, and the small clock helpers everything
-// else (foreground view, glance, background service) needs. Kept
-// deliberately un-annotated (no (:background)/(:glance) tags) so the same
-// code is compiled into every build variant -- see garmin/README.md's note
-// on Monkey C memory-context annotations if a build ever complains a
-// symbol here isn't available from the background service.
 module ScheduleStore {
-
-    const STORAGE_TOKEN = "watchToken";
-    const STORAGE_LAST_CODE = "lastExchangedCode";
-    const STORAGE_ITEMS = "scheduleItems";
-    const STORAGE_ITEMS_DATE = "scheduleItemsDate";
+    var pairingCodeInFlight = null;
+    var requestToken = null;
+    var status = "";
 
     function hasToken() as Boolean {
-        return Storage.getValue(STORAGE_TOKEN) != null;
+        return Storage.getValue("watchToken") != null;
     }
 
-    // Called on app start and whenever a setting changes. A pairing code is
-    // single-use server-side, so this only fires the exchange when the code
-    // actually differs from the last one we successfully exchanged --
-    // otherwise every onSettingsChanged() (which can fire for unrelated
-    // reasons) would burn through re-pairing for no reason.
     function exchangePairingCodeIfNeeded() as Void {
         var code = Properties.getValue("pairingCode");
-        if (code == null || code.equals("")) {
+        if (code instanceof String && !code.equals(Storage.getValue("lastExchangedCode"))) {
+            if (code.length() == 8) { pair(code); }
+        }
+    }
+
+    function pair(code as String) as Void {
+        if (pairingCodeInFlight != null) { return; }
+        if (code.length() != 8) {
+            status = "Enter all 8 digits";
+            WatchUi.requestUpdate();
             return;
         }
-        var last = Storage.getValue(STORAGE_LAST_CODE);
-        if (last != null && last.equals(code)) {
-            return;
+        for (var i = 0; i < code.length(); i += 1) {
+            if ("0123456789".find(code.substring(i, i + 1)) == null) {
+                status = "Use digits only";
+                WatchUi.requestUpdate();
+                return;
+            }
         }
-        ApiClient.exchangeCode(code, method(:onExchangeResponse));
+        pairingCodeInFlight = code;
+        status = "Pairing...";
+        WatchUi.requestUpdate();
+        try {
+            ApiClient.exchangeCode(code, method(:onExchangeResponse));
+        } catch (e) {
+            pairingCodeInFlight = null;
+            status = "Connection failed";
+            WatchUi.requestUpdate();
+        }
     }
 
     function onExchangeResponse(responseCode as Number, data as Dictionary?) as Void {
-        if (responseCode == 200 && data != null && data.get("token") != null) {
-            Storage.setValue(STORAGE_TOKEN, data.get("token"));
-            Storage.setValue(STORAGE_LAST_CODE, Properties.getValue("pairingCode"));
+        var code = pairingCodeInFlight;
+        pairingCodeInFlight = null;
+        if (responseCode == 200 && data != null && data.get("token") instanceof String) {
+            Storage.deleteValue("scheduleCache");
+            Storage.deleteValue("scheduleItems");
+            Storage.deleteValue("scheduleItemsDate");
+            Storage.setValue("watchToken", data.get("token"));
+            Storage.setValue("lastExchangedCode", code);
+            if (Background has :registerForTemporalEvent) {
+                Background.registerForTemporalEvent(new Time.Duration(15 * 60));
+            }
+            status = "Paired";
             requestRefresh();
         } else {
-            System.println("Simple Study: pairing failed, HTTP " + responseCode);
+            if (responseCode == 401) {
+                Storage.setValue("lastExchangedCode", code);
+                status = "Code expired or used";
+            } else if (responseCode == 429) {
+                status = "Try again later";
+            } else {
+                status = "Pairing failed (" + responseCode + ")";
+            }
         }
         WatchUi.requestUpdate();
     }
 
     function requestRefresh() as Void {
-        var token = Storage.getValue(STORAGE_TOKEN);
-        if (token == null) {
-            return;
+        var token = Storage.getValue("watchToken");
+        if (token == null || requestToken != null || pairingCodeInFlight != null) { return; }
+        requestToken = token;
+        status = "Syncing...";
+        try {
+            ApiClient.fetchSchedule(token as String, WatchCache.todayString(), method(:onScheduleResponse));
+        } catch (e) {
+            requestToken = null;
+            status = "Offline - tap to retry";
+            WatchUi.requestUpdate();
         }
-        ApiClient.fetchSchedule(token, todayString(), method(:onScheduleResponse));
     }
 
     function onScheduleResponse(responseCode as Number, data as Dictionary?) as Void {
-        if (responseCode == 200 && data != null) {
-            Storage.setValue(STORAGE_ITEMS, data.get("items"));
-            Storage.setValue(STORAGE_ITEMS_DATE, data.get("date"));
+        var token = requestToken;
+        requestToken = null;
+        if (token == null || !token.equals(Storage.getValue("watchToken"))) { return; }
+        if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
+            Storage.setValue("scheduleCache", data);
+            status = "";
+            maybeVibrate(data.get("items") as Array);
         } else if (responseCode == 401) {
-            // Token invalid/expired server-side (e.g. watch was unpaired
-            // from the website) -- drop it so the UI falls back to the
-            // "not paired" prompt instead of showing stale data forever.
-            Storage.deleteValue(STORAGE_TOKEN);
-            Storage.deleteValue(STORAGE_LAST_CODE);
+            WatchCache.clearPairing();
+            status = "Pair again";
         } else {
-            System.println("Simple Study: schedule fetch failed, HTTP " + responseCode);
+            status = "Offline - tap to retry";
         }
         WatchUi.requestUpdate();
     }
 
-    function cachedItems() as Array? {
-        return Storage.getValue(STORAGE_ITEMS) as Array?;
+    function maybeVibrate(items as Array) as Void {
+        var now = WatchCache.nowMinutes();
+        for (var i = 0; i < items.size(); i += 1) {
+            var item = items[i] as Dictionary;
+            var start = item.get("start") as Number;
+            if (start >= now && start - now <= 5 && start >= 0) {
+                var key = WatchCache.todayString() + ":" + start;
+                if (!key.equals(Storage.getValue("lastReminder"))) {
+                    Storage.setValue("lastReminder", key);
+                    if (Attention has :vibrate) { Attention.vibrate([new Attention.VibeProfile(50, 500)]); }
+                }
+                return;
+            }
+        }
     }
 
-    function todayString() as String {
-        var now = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        return now.year.format("%04d") + "-" + now.month.format("%02d") + "-" + now.day.format("%02d");
-    }
-
-    function nowMinutes() as Number {
-        var now = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        return (now.hour * 60) + now.min;
-    }
+    function cachedItems() as Array? { return WatchCache.cachedItems(); }
+    function nowMinutes() as Number { return WatchCache.nowMinutes(); }
 }

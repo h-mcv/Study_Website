@@ -7,6 +7,7 @@ import Toybox.Lang;
 // durable token, watch-schedule takes that token as a plain Bearer header
 // and returns the day's schedule. No Supabase anon/publishable key is
 // needed for either call.
+(:background)
 module ApiClient {
 
     const API_BASE = "https://rlwfxvnwekkyfslxltus.supabase.co/functions/v1";

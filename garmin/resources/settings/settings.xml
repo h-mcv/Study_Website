@@ -1,5 +1,5 @@
 <settings>
     <setting propertyKey="@Properties.pairingCode" title="@Strings.PairingCodeTitle">
-        <settingConfig type="alphaNumeric" maxLength="6"/>
+        <settingConfig type="alphaNumeric" maxLength="8"/>
     </setting>
 </settings>

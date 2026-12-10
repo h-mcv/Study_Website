@@ -1,11 +1,13 @@
 import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Application.Storage;
 
 // The always-visible swipe-glance row (Venu 3S "Widget Glances"): shows
 // just the current or next event so it's readable without opening the full
 // list. Reads from the same cached items the full widget/background
 // service write to -- it never fetches on its own.
+(:glance)
 class SimpleStudyGlanceView extends WatchUi.GlanceView {
 
     function initialize() {
@@ -13,16 +15,16 @@ class SimpleStudyGlanceView extends WatchUi.GlanceView {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        var label = "Simple Study";
-        if (!ScheduleStore.hasToken()) {
+        var label = "StudyLC / JC";
+        if (Storage.getValue("watchToken") == null) {
             label = "Not paired – tap to set up";
         } else {
-            var items = ScheduleStore.cachedItems();
+            var items = WatchCache.cachedItems();
             if (items == null) {
-                label = "Loading schedule...";
+                label = "Open to sync";
             } else {
-                var next = findCurrentOrNext(items, ScheduleStore.nowMinutes());
-                label = next != null ? (next.get("icon") + "  " + next.get("name")) : "Nothing scheduled today";
+                var next = findCurrentOrNext(items, WatchCache.nowMinutes());
+                label = next != null ? next.get("name") : "Nothing scheduled today";
             }
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
