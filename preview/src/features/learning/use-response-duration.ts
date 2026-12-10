@@ -22,7 +22,8 @@ export function useResponseDuration(enabled:boolean){
  return ()=>{
   if(!enabled)return {};
   const c=clock.current;
-  if(!c.frozen){
+  if(c.frozen)return {};
+  {
    c.frozen=true;
    const duration=Math.round(c.elapsed+(c.start===null?0:Math.max(0,performance.now()-c.start)));
    c.value=validResponseMs(duration)?duration:null;c.start=null;
