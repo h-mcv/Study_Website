@@ -11,7 +11,7 @@ import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam
 import { passingReviewScore } from './review-scheduling.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
 
-import { bankMode,bankSelection,type BankMode } from './adaptive-bank.ts';
+import { bankMode,bankSelection,replanAdaptiveTail,type BankMode } from './adaptive-bank.ts';
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
@@ -187,13 +187,14 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
     if(command.kind==='advance'&&feed&&entry.raw.nativeAiFeed===true&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
+    const replanned=command.kind==='advance'&&!end?replanAdaptiveTail(snapshot,entry,now):null;
     changed = { ...entry.raw, currentResult: null, pendingAnswer: '',
       timelineOrder: [], timelineQuestionId: null, diagramLabelAnswers: [], diagramDescription: '',
       diagramAnswerBoard: null, diagramAnswerBoardQuestionId: null,
       ...(end||completed ? {
         queueIds: completed?[]:nextBank.length?nextBank.map(question=>question.id):entry.retryQueue.map(question => question.id), index: 0, retryQueueIds: [],
         stage: nextBank.length?'first-pass':'retry', round: typeof entry.raw.round === 'number' ? entry.raw.round + 1 : 2
-      } : { index: entry.index + 1 })
+      } : { index: entry.index + 1,...(replanned?{queueIds:replanned}:{}) })
     };
   } else {
     if (entry.raw.currentResult != null) return { error: 'This question already has a saved result.' };
