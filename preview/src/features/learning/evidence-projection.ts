@@ -13,7 +13,8 @@ export type ObjectiveEvidence={
  memory:MemoryState;transfer:TransferState[];lastExposureAt:number|null;lastModelledAt:number|null;
  provisionalPriority:number|null;status:'untested'|'limited'|'practise'|'positive';
 };
-export type EvidenceProjection={status:'ready';asOf:number;historyStatus:'ready'|'missing';objectives:ObjectiveEvidence[];ignored:number;unclassified:number}|{status:'unavailable'};
+export type ModelledObservation={id:string;questionId:string;reviewSessionId:string;at:number;score:number;weight:number;format:QuestionFormat;level:TransferLevel;curriculum:unknown};
+export type EvidenceProjection={status:'ready';observations:ModelledObservation[];asOf:number;historyStatus:'ready'|'missing';objectives:ObjectiveEvidence[];ignored:number;unclassified:number}|{status:'unavailable'};
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
 const validId=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
 const validScore=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=1;
@@ -90,6 +91,7 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
  }
  rows.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
  const seenPairs=new Set<string>();
+ const observations:ModelledObservation[]=[];
  const versions=new Map<string,string|null>();
  for(const event of rows){
   const q=questions.get(event.questionId)!,model=models.get(event.questionId)!;
@@ -114,6 +116,7 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   model.mastery=masteryUpdate(model.mastery,event.score,w,c.format);
   model.effectiveN+=w;model.observations++;model.lastModelledAt=event.at;
   model.transfer[c.level]=transferUpdate(model.transfer[c.level]!,event.score,w);
+  observations.push({id:event.id,questionId:q.id,reviewSessionId:evidence.reviewSessionId,at:event.at,score:event.score,weight:w,format:c.format,level:c.level,curriculum:event.row.learningCurriculum});
   if(c.memory!==null){
    const outcome=event.score>=.85?'success':event.score>=.65?'minor':event.score>=.5?'partial':'failure';
    model.memory=reviewMemory(model.memory,{at:event.at,outcome,independent:true,kind:'recall',type:c.memory,target:desiredRetention(c.memory==='definition'?'definition':'fact'),reliability:.5});
@@ -123,5 +126,5 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   model.status=model.recorded===0?'untested':model.observations<2||model.effectiveN<.15?'limited':model.mastery<.65?'practise':'positive';
   model.provisionalPriority=scorePriority(model,now);
  }
- return {status:'ready',asOf:now,historyStatus,objectives:[...models.values()],ignored,unclassified};
+ return {status:'ready',asOf:now,historyStatus,objectives:[...models.values()],observations,ignored,unclassified};
 }
