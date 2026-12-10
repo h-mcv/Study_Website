@@ -1,6 +1,6 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks } from './backup-decks.ts';
-import { estimatedReviewMinutes, type DeckWorkload, REVIEW_HORIZON_DAYS } from '../learning/review-workload.ts';
+import { estimatedReviewMinutes, personalReviewMinutes, type DeckWorkload, REVIEW_HORIZON_DAYS } from '../learning/review-workload.ts';
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 import { DAY } from '../learning/engine.ts';
 
@@ -35,6 +35,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
  const hasEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
  const evidence=hasEvidence?readObjectiveEvidence(snapshot,now):null;
  const models=new Map(evidence?.status==='ready'?evidence.objectives.map(row=>[row.id,row] as const):[]);
+ const durations=personalReviewMinutes(evidence);
  const summaries=new Map<string,DeckReviewSummary>(library.decks.map(deck=>[deck.id,{
   deckId:deck.id,topic:deck.topic,subject:deck.subject,cards:deck.cards.length,due:0,scheduledLater:0,noSavedDate:0,
   linkedCards:0,dueCards:0,recordedPairs:0,reviewedCards:0,lastReview:null,planning:{dueMinutes:0,next14Minutes:0,classifiedDue:0,evidenceNeed:0,subjectId:deck.subjectId??null}
@@ -63,10 +64,11 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
   if(!summary||!refs){ignoredQuestions++;continue;}
   byQuestion.set(row.id,{deckId:owner,cards:refs});include(linked,owner,refs);
   if(timestamp(row.dueAt)){
-   const minutes=estimatedReviewMinutes(row.type,row.dimension);
+   const model=models.get(row.id);
+   const minutes=estimatedReviewMinutes(row.type,row.dimension)*(model?durations.get(model.format)??1:1);
    if(row.dueAt<=now){
     summary.due++;include(due,owner,refs);
-    const planning=summary.planning!,model=models.get(row.id);
+    const planning=summary.planning!;
     planning.dueMinutes+=minutes;
     if(model&&model.observations>=2&&model.effectiveN>=.15){planning.classifiedDue++;planning.evidenceNeed+=Math.max(0,.9-model.mastery);}
    }else{summary.scheduledLater++;if(row.dueAt<=now+REVIEW_HORIZON_DAYS*DAY)summary.planning!.next14Minutes+=minutes;}
