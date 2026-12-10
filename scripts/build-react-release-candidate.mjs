@@ -7,6 +7,7 @@ import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,
 
 const variant=process.env.SITE_VARIANT;
 const catalogue=releaseCatalogue(variant);
+if(process.env.STUDY_REACT_RELEASE_BUILD==='1'&&process.env.STUDY_REACT_PACKAGE_INTERNAL!=='1')throw Error('Use the separate gated production packaging command.');
 if(process.env.VITE_STUDY_STAGING_PUBLIC_KEY)throw Error('A release candidate cannot use staging credentials.');
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.join(root,'dist-release-candidate',variant);

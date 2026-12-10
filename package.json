@@ -14,7 +14,8 @@
     "test:drafts": "node tests/browser/draft-reader.mjs",
     "test:design": "sh contributions/react-ui/check-ui.sh && node tests/browser/design-system.mjs",
     "build:staging": "node scripts/build-react-staging.mjs",
-    "build:release-candidate": "node scripts/build-react-release-candidate.mjs"
+    "build:release-candidate": "node scripts/build-react-release-candidate.mjs",
+    "build:react-production-package": "node scripts/build-react-production-package.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
