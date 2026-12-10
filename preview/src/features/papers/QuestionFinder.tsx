@@ -5,7 +5,7 @@ import { addPracticePage,batchForPage,practiceList,questionKey,searchTerms,type 
 import { scanQuestions,type SearchSummary } from './pdf-question-search';
 import { printPracticeSet } from './practice-print';
 import {MockTimer} from './MockTimer';
-import {buildMockItem,readSavedMock,type MockSave,type MockCommand} from './mock-commands.ts';
+import {buildMockItem,readSavedMock,type MockSave} from './mock-commands.ts';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 
 type Props={documents:readonly PaperDocument[];initialSection:string;onOpen:(doc:PaperDocument,page?:number)=>void;onMark?:(doc:PaperDocument,page:number)=>void;markingDisabled?:boolean;snapshot?:LegacyStudySnapshot;saveMock?:MockSave;onMockPendingChange?:((pending:boolean)=>void)|undefined};
