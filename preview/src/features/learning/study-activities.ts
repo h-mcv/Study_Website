@@ -76,7 +76,11 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   examSubjects.add(subjectId);
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
- return [...new Map(candidates.map(a=>[a.id,a])).values()];
+ const timings=new Map((data.activityTiming??[]).map(t=>[t.kind,t]));
+ return [...new Map(candidates.map(a=>[a.id,a])).values()].map(a=>{
+  const timing=timings.get(a.kind);
+  return timing?{...a,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:a.reason+' · duration adjusted from previous study timers'}:a;
+ });
 }
 /** Recalculate after each activity. Protect urgent assignments, alternate
  * resource types and subjects when feasible, and bound short-question blocks.
