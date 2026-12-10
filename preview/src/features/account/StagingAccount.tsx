@@ -72,6 +72,7 @@ import {applyPaperResult} from '../papers/paper-results.ts';
 import type {PracticeSection} from '../../workspace-navigation';
 import {OfficialExamCalendar} from '../assessments/OfficialExamCalendar';
 import {applyCalendarCommand} from '../assessments/official-exam-calendar';
+import {readLegacyPaperDevice} from '../../data/legacy-paper-device';
 import {applyPrepProjectCommand} from '../exam-prep/prep-projects';
 import {applyExamPrepCommand} from '../exam-prep/exam-prep-history.ts';
 import {applyMockCommand} from '../papers/mock-commands.ts';
@@ -417,7 +418,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
       {view==='assessments'&&snapshot.status==='guest'&&<OfficialExamCalendar/>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
-      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} markingRequest={mathsRequest} onMarkingPendingChange={setMarkingPending} onMockPendingChange={setMockPending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command)),savePracticeResult:command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command)),saveMock:(command,documents)=>saveStudy(cloud.revision,current=>applyMockCommand(current,command,documents))}:{})}/>}
+      {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} {...(production?{legacyDeviceRead:document=>session.getSnapshot()===account?readLegacyPaperDevice(storage,document,account.accountId):{status:'changed' as const}}:{})} onDirtyChange={setPaperDirty} onGradePendingChange={setGradePending} markingRequest={mathsRequest} onMarkingPendingChange={setMarkingPending} onMockPendingChange={setMockPending} {...(cloud?{snapshot:cloud.snapshot,savePaperResult:command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command)),savePracticeResult:command=>saveStudy(cloud.revision,current=>applyExamPrepCommand(current,command)),saveMock:(command,documents)=>saveStudy(cloud.revision,current=>applyMockCommand(current,command,documents))}:{})}/>}
       {activeOwner && !busy && view!=='papers' && (
         <div key={activeOwner}>
           {cloud && remoteChange === cloud && <p role="status">New account data is available. Refresh to review it.</p>}
