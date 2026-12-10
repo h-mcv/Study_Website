@@ -255,6 +255,8 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'remove-study-material': return applyMaterialCommand(snapshot,command);
     case 'add-learning-chapter':
     case 'set-learning-section':
+    case 'set-learning-frontier':
+    case 'split-learning-section':
     case 'link-learning-deck':
     case 'unlink-learning-deck': return applyClassCoverage(snapshot,command);
     case 'save-study-session': return saveStudySession(snapshot,command,today,(state,id)=>applyPlannerCommand(state,{kind:'complete-task',id,done:true},today,nowMinute));
