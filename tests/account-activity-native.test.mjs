@@ -17,7 +17,7 @@ test('only allowlisted feature labels are recorded; no input or metadata is acce
  assert.equal(await f.service.record(owner,'save-task'),true);f.verified(other);assert.equal(await f.service.record(owner,'save-task'),false);assert.equal(f.calls.length,1);
 });
 test('social poll selects metadata only and suppresses a changed-account response',async()=>{
- const f=fixture();f.handle(url=>{assert.ok(!/body|author_name|image_path|player_x_name|player_o_name/.test(url.searchParams.get('select')));return new Response(JSON.stringify(url.pathname.endsWith('/chat_messages')?[{id:'9007199254740993',room_id:room,user_id:other}]:[]));});
+ const f=fixture();f.handle(url=>{assert.ok(!/body|author_name|image_path|player_x_name|player_o_name/.test(url.searchParams.get('select')));if(url.pathname.endsWith('/chat_messages')){assert.equal(url.searchParams.get('select'),'id::text,room_id,user_id');assert.equal(url.searchParams.get('order'),'id.desc');assert.equal(url.searchParams.get('user_id'),'neq.'+owner);}return new Response(JSON.stringify(url.pathname.endsWith('/chat_messages')?[{id:'9007199254740993',room_id:room,user_id:other}]:[]));});
  const result=await f.service.social(owner,new AbortController().signal);assert.deepEqual(result.messages,[{roomId:room,id:'9007199254740993'}]);
  let releases=[];f.handle(()=>new Promise(resolve=>releases.push(resolve)));const pending=f.service.social(owner,new AbortController().signal);
  for(let i=0;i<30&&releases.length<4;i++)await Promise.resolve();
