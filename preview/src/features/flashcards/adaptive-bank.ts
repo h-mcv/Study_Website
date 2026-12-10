@@ -91,5 +91,13 @@ export function replanAdaptiveTail(snapshot:LegacyStudySnapshot,entry:ReadySaved
  if(tail.length<2||tail.length>80||new Set(entry.queue.map(q=>q.id)).size!==entry.queue.length)return null;
  const ranked=bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode},now,tail.length,[],new Set(tail.map(q=>q.id)));
  if(ranked.length!==tail.length)return null;
- return [...prefix,...ranked].map(q=>q.id);
+ // Keep the original subject/deck rotation across the answered boundary.
+ // Re-rank only the slots belonging to each source deck; otherwise restarting
+ // round-robin after every answer can repeatedly favour the first subject.
+ const owner=(q:StoredQuestion)=>Array.isArray(q.sourceRefs)&&isRecord(q.sourceRefs[0])&&typeof q.sourceRefs[0].deckId==='string'?q.sourceRefs[0].deckId:null;
+ const byOwner=new Map<string,StoredQuestion[]>();
+ for(const q of ranked){const id=owner(q);if(!id)return null;const rows=byOwner.get(id)??[];rows.push(q);byOwner.set(id,rows);}
+ const next:string[]=[];
+ for(const q of tail){const id=owner(q);const candidate=id?byOwner.get(id)?.shift():undefined;if(!candidate)return null;next.push(candidate.id);}
+ return [...prefix.map(q=>q.id),...next];
 }
