@@ -55,6 +55,8 @@ function decode(value:unknown):StudyMaterials|null{
   if(!q||a.at<q.reviewedAt||q.maxMarks===null||q.maxMarks>400)return null;
   const result=decodeMarkResponse(a.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||!isRecord(a.feedback)||a.feedback.earned!==result.feedback.earned)return null;
+  characters+=JSON.stringify(result.feedback).length;
+  if(characters>480000)return null;
   const sessionKey=JSON.stringify([a.questionId,a.sessionId]);
   if(a.firstInSession&&sessions.has(sessionKey))return null;
   sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,feedback:result.feedback});
