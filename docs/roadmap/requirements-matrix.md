@@ -312,7 +312,7 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-20.68 | [Make reasonable engineering decisions independently](master-spec.md#L6246) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
 | UI-I.15 | [Work in carefully controlled phases](master-spec.md#L6271) | 05–08, 16 | By use | NOT_STARTED | NOT_STARTED | — |
 | EDU-Y.101 | [Work in a safe sequence](master-spec.md#L6333) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
-| EDU-Y.102 | [Stage 1 — Foundations](master-spec.md#L6347) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.102 | [Stage 1 — Foundations](master-spec.md#L6347) | 00–17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Foundation checkpoint and acceptance gaps](../migration/stage-one-reconciliation-2026-12-10.md#final-foundation-checkpoint-for-this-recovery-session); code 498c4e4, six CI jobs passed (48638735649), hosted/device and semantic parity gates remain |
 | EDU-Y.103 | [Stage 2 — High-value public and integrated tools](master-spec.md#L6360) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-Y.104 | [Stage 3 — Examination practice infrastructure](master-spec.md#L6375) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-Y.105 | [Stage 4 — Intelligent personalised learning](master-spec.md#L6389) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
