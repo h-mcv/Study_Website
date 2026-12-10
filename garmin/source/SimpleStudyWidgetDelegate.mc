@@ -32,11 +32,8 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
         if (!ScheduleStore.hasToken()) {
             if (clickEvent.getCoordinates()[1]>=260) {StudyTools.open();return true;}
-            if (WatchUi has :TextPicker) {
-                WatchUi.pushView(new WatchUi.TextPicker(""), new PairCodeDelegate(), WatchUi.SLIDE_UP);
-            } else {
-                ScheduleStore.exchangePairingCodeIfNeeded();
-            }
+            var keypad = new PairCodeView();
+            WatchUi.pushView(keypad, new PairCodeDelegate(keypad), WatchUi.SLIDE_UP);
         } else {
             var xy = clickEvent.getCoordinates();
             if (xy[1] < 70) {
@@ -55,11 +52,3 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
     }
 }
 
-class PairCodeDelegate extends WatchUi.TextPickerDelegate {
-    function initialize() { TextPickerDelegate.initialize(); }
-    function onTextEntered(text as String, changed as Boolean) as Boolean {
-        ScheduleStore.pair(text);
-        return true;
-    }
-    function onCancel() as Boolean { return true; }
-}
