@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyGeneratedCards,decodeGeneratedCards,generateCards,readNotesPdf} from '../preview/src/features/flashcards/generated-cards.ts';
+import {applyGeneratedCards,decodeGeneratedCards,generateCards,readNotesPdf,decodeCardVerification,generateReviewedSources} from '../preview/src/features/flashcards/generated-cards.ts';
 const base={settings:{},subjects:[{id:'m',name:'Maths'}],flashcardDecks:[]};
 const term={format:'term',front:'What is x?',back:'A variable'};
 const list={format:'list',front:'Steps',back:'Expand\nSimplify'};
@@ -18,4 +18,20 @@ test('restored maximum suggestion count is enforced on response and prompt',asyn
  assert.equal((await generateCards(input,request,signal)).status,'invalid-response');
  assert.equal((await generateCards({...input,maxCards:41},request,signal)).status,'invalid-request');
  assert.equal(calls,1);
+});
+
+test('AI source checking accepts every exact index once and preserves keep verdicts',()=>{
+ assert.deepEqual(decodeCardVerification({results:[{index:1,verdict:'drop'},{index:0,verdict:'keep'}]},[term,list],'mixed'),[term]);
+ assert.equal(decodeCardVerification({results:[{index:0,verdict:'keep'},{index:0,verdict:'drop'}]},[term,list],'mixed'),undefined);
+ assert.equal(decodeCardVerification({results:[{index:0,verdict:'fix',card:list}]},[term],'mixed'),undefined);
+ assert.deepEqual(decodeCardVerification({results:[{index:0,verdict:'drop'}]},[term],'term'),[]);
+});
+test('multi-image generation uses bounded separate requests, exact verification, deduplication and disclosed failure',async()=>{
+ const images=[{mimeType:'image/jpeg',data:'/9j/Aw=='},{mimeType:'image/jpeg',data:'/9j/BA=='}],calls=[];
+ const request=async(body,decode)=>{calls.push(body);const verification=body.system.startsWith('Proofread');if(verification&&body.image===images[1])return {status:'unavailable'};
+ const value=decode(verification?{results:[{index:0,verdict:'keep'}]}:{outline:'source',cards:[term]});return value===undefined?{status:'invalid-response'}:{status:'ready',value};};
+ const result=await generateReviewedSources({subject:'Maths',topic:'Algebra',notes:'Notes',format:'term',maxCards:5},images,request,new AbortController().signal);
+ assert.equal(result.status,'ready');assert.deepEqual(result.value.cards,[term]);assert.equal(calls.length,4);assert.match(result.value.notices[0],/Image 2: AI checking unavailable/);
+ assert.equal(JSON.parse(calls[0].text).notes,'Notes');assert.equal(JSON.parse(calls[2].text).notes,'');assert.equal(calls[0].image,images[0]);assert.equal(calls[2].image,images[1]);
+ const signal=AbortSignal.abort();assert.equal((await generateReviewedSources({subject:'Maths',topic:'Algebra',notes:'Notes',format:'term'},images,request,signal)).status,'cancelled');
 });
