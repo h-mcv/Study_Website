@@ -3,6 +3,7 @@ import {DAY} from './engine.ts';
 import {FSRS_VERSION,fsrsReview,fsrsProposedDue,scoreToFsrsRating,type FsrsMemory,type FsrsRating} from './fsrs-memory.ts';
 import {questionVersion,sourceRefsKey,type MarkingOrigin} from './evidence-contract.ts';
 import {curriculumCardSignature} from '../classes/course-progress.ts';
+import {readStudyDecks} from '../flashcards/backup-decks.ts';
 
 export type RecallPilot={version:1;enabled:boolean;epoch:string};
 export type PilotState={version:1;epoch:string;questionVersion:string;sourceVersion:string;memory:FsrsMemory;previousDue:number|null;dueAt:number};
@@ -30,6 +31,9 @@ function sourceVersion(snapshot:LegacyStudySnapshot,q:Record<string,unknown>){
  if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards))return null;
  const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
  if(cards.length!==1||!isRecord(card))return null;
+ const library=readStudyDecks(snapshot);
+ const source=library.status==='ready'?library.decks.find(d=>d.id===ref.deckId)?.cards.find(c=>c.id===ref.cardId):undefined;
+ if(!source||source.answer.kind!=='list'||source.front!==q.question||!isRecord(q.taskData)||JSON.stringify(q.taskData.items)!==JSON.stringify(source.answer.items)||q.taskData.ordered!==source.answer.ordered||q.answer!==source.answer.items.join('\n'))return null;
  return JSON.stringify([ref.deckId,ref.cardId,curriculumCardSignature(deck,card)]);
 }
 function readMemory(raw:unknown):FsrsMemory|null{
