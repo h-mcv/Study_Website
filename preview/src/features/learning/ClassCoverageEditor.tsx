@@ -1,5 +1,5 @@
 import {useState,type FormEvent} from 'react';
-import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
+import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type PlannerData} from '../planner/planner-model';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {type ReviewSummary} from '../flashcards/review-summary';
@@ -36,7 +36,7 @@ export function ClassCoverageEditor({data,review,save}:{data:PlannerData;review:
     <TextInput label="Book or source name" maxLength={200} required value={book} onChange={e=>setBook(e.target.value)}/>
     <TextInput label="Edition / year / ISBN (optional)" maxLength={100} value={edition} onChange={e=>setEdition(e.target.value)}/>
     <TextInput label="Chapter title or number" maxLength={200} required value={title} onChange={e=>setTitle(e.target.value)}/>
-    <label>Section headings, one per line<textarea rows={5} value={sections} onChange={e=>setSections(e.target.value)} placeholder={'4.1 Definitions\n4.2 Worked examples\n4.3 Applications'} maxLength={16000} required/></label>
+    <TextArea label="Section headings, one per line" rows={5} value={sections} onChange={e=>setSections(e.target.value)} placeholder={'4.1 Definitions\n4.2 Worked examples\n4.3 Applications'} maxLength={16000} required/>
     <Button type="submit" disabled={busy||!subject||!book.trim()||!title.trim()||!sections.trim()}>Add chapter outline</Button>
    </form></details>}
    {save&&chapters.length>0&&review?.status==='ready'&&<details className="sl-disclosure"><summary>Confirm which sections a flashcard deck covers</summary>
