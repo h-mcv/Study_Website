@@ -1,5 +1,6 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { useEffect,useMemo, useRef, useState } from 'react';
+import { useMobileCardSwipe } from '../mobile/card-swipe';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks, shuffleStudyCards, mixedRecallCards, type StudyCard, type StudyDeck, type MixedRecallRef } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
@@ -21,7 +22,7 @@ function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[index];
-  const touch=useRef<{x:number;y:number}|null>(null);
+  const swipe=useMobileCardSwipe(mobile,direction=>move(Math.max(0,Math.min(cards.length,index+(direction==='next'?1:-1)))));
 
   function move(to: number) {
     setIndex(to);
@@ -36,7 +37,7 @@ function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[
   );
   return (
     <>
-      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} onTouchStart={e=>{if(mobile&&e.touches[0])touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!mobile||!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(Math.max(0,Math.min(cards.length,index+(dx<0?1:-1))));}} onTouchCancel={()=>{touch.current=null;}}>
+      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}>{touch.current=null;}}>
         <p>Card {index + 1} of {cards.length} · {flipped ? 'Answer' : 'Prompt'}</p>
         {flipped ? <StudyCardAnswer key={card.id} card={card} /> : <p className="card-text">{card.front}</p>}
         {card.answer.kind === 'music' && (card.answer.extract || flipped)

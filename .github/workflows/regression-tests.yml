@@ -99,3 +99,20 @@ jobs:
             dist-preview/jc/
           if-no-files-found: error
           retention-days: 7
+
+  worker-browser:
+    name: Worker browser (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser/${{ matrix.suite }}.mjs
