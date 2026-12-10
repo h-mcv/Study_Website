@@ -63,6 +63,9 @@ function AdminFixture(){
   if(owner!=='fixture-admin'||body.action==='unlock'&&body.password!=='fixture-password')return new Response('{}',{status:403});
   if(body.action==='unlock'){const expiresAt=Date.now()+60_000;return new Response(JSON.stringify({token:owner+'.'+expiresAt+'.sig',expiresAt}));}
   if(body.action==='list-users'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({users:[{id:'fixture-student',email:'synthetic-student@example.test'}]}));
+  if(body.action==='get-user'&&body.userId==='fixture-student'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({authUser:{id:'fixture-student'},state:{fixtureReport:'Synthetic report'}}));
+  if(body.action==='list-announcements'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({announcements:[]}));
+  if(body.action==='create-announcement'&&body.kind==='banner'&&body.message==='Synthetic admin notice'&&JSON.stringify(body.targetEmails)==='["target@example.test"]'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
   return new Response('{}',{status:400});
  },[owner]);
  return <section aria-label="Admin fixture"><Button onClick={()=>setOpen(true)}>Open fixture admin</Button><Button onClick={()=>setOwner('ordinary-fixture-user')}>Switch admin fixture owner</Button><p>Admin requests: {calls}</p>{open&&<AdminWorkspace key={owner} auth={auth} session={session} account={account} config={config} transport={transport} onClose={()=>setOpen(false)}/>}</section>;
