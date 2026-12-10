@@ -1,7 +1,7 @@
 import {isRecord} from './legacy-snapshot.ts';
 
-export const adminCsvColumns=['id','email','createdAt','lastSignInAt','sessionCount','sessionCountLast30','totalMinutes','minutesLast30','resultCount','avgResultPct','subjectCount','taskCount','examCount','eventTotal'] as const;
-/** Same columns as the legacy admin export. Export exactly the reviewed rows,
+export const adminCsvColumns=['id','email','createdAt','lastSignInAt','sessionCount','sessionCountLast30','totalMinutes','minutesLast30','subjectCount','taskCount','examCount','eventTotal'] as const;
+/** Same non-result columns as the legacy student-privacy-filtered admin export. Export exactly the reviewed rows,
  * not another background fetch. Neutralize formula injection in text cells. */
 function csvCell(value:unknown){
  let text=typeof value==='string'?value:typeof value==='number'&&Number.isFinite(value)?String(value):'';

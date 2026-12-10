@@ -8,6 +8,7 @@ import type {VerifiedStudySession,VerifiedStudyAccount} from '../../data/verifie
 import {createAdminReader,type AdminRead,type AdminMutation} from '../../data/admin-reader';
 import {adminUsersCsv,adminMetric} from '../../data/admin-report';
 import {authReturnUrl} from './auth-lifecycle';
+import {AdminUserReport,AdminUserDirectory} from './AdminUserReport';
 import {AdminStateEditor} from './AdminStateEditor';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
 
@@ -119,11 +120,12 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose,re
      <NativeButton type="submit" disabled={busy}>Create confirmed account</NativeButton>
     </form>
     <NativeButton type="button" disabled={busy||!Array.isArray(data.value.users)} onClick={()=>{if(window.confirm('Export the reviewed account list and study metrics as a local CSV? Keep the file private.'))downloadUsers(data.value.users);}}>Export users CSV</NativeButton>
-    <div className="sl-stack">{records(data.value.users).map(row=>typeof row.id==='string'&&<div key={row.id} className="study-actions"><span>{label(row.email)||row.id}</span><NativeButton type="button" disabled={busy} onClick={()=>void load('list-users',String(row.id))}>View account report</NativeButton></div>)}</div>
+    <AdminUserDirectory value={data.value.users} busy={busy} open={id=>void load('list-users',id)}/>
    </>}
    {data.section==='list-users'&&data.userId&&<div className="sl-stack">
     <NativeButton type="button" disabled={busy} onClick={()=>void load('list-users')}>Back to users</NativeButton>
     <h4>Account report</h4><dl>{(['id','email','provider','createdAt','lastSignInAt','emailConfirmedAt','bannedUntil'] as const).map(key=><div key={key}><dt>{key}</dt><dd>{label(object(data.value.authUser)[key])||'—'}</dd></div>)}</dl>
+    <AdminUserReport key={data.userId} state={data.value.state} events={data.value.recentEvents}/>
     {data.userId!==account.accountId&&<form key={data.userId} className="planner-form" onSubmit={event=>{event.preventDefault();const form=event.currentTarget,values=new FormData(form),userId=data.userId!,target=label(object(data.value.authUser).email)||userId;const action=values.get('action');if(action==='set-password'){const newPassword=String(values.get('newPassword')??'');if(newPassword!==String(values.get('confirmPassword')??'')||newPassword.length<8){setMessage({scope:account,text:'Enter matching passwords of at least eight characters.'});return;}form.reset();void change({action,userId,newPassword},'Set a new password for '+target+'?');}else if(action==='ban-user'){const duration=values.get('duration');if(duration==='24h'||duration==='168h'||duration==='876000h')void change({action,userId,duration},'Ban '+target+' for '+duration+'?');}else if(action==='unban-user')void change({action,userId},'Unban '+target+'?');else if(action==='delete-user'){if(values.get('deleteConfirmation')!==target){setMessage({scope:account,text:'Type the account email or ID exactly to confirm deletion.'});return;}void change({action,userId},'Permanently delete '+target+'? This cannot be undone.');}}}>
      <h4>Account management</h4><label>Action<NativeSelect name="action" aria-label="Account action"><option value="set-password">Set password</option><option value="ban-user">Ban account</option><option value="unban-user">Unban account</option><option value="delete-user">Permanently delete account</option></NativeSelect></label>
      <label>New password (password change only)<NativeInput type="password" name="newPassword" autoComplete="new-password" maxLength={500}/></label><label>Confirm new password<NativeInput type="password" name="confirmPassword" autoComplete="new-password" maxLength={500}/></label>
@@ -139,7 +141,7 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose,re
     {records(data.value.announcements).map(row=>typeof row.id==='number'&&typeof row.active==='boolean'&&<div key={row.id} className="study-panel sl-stack"><p>{label(row.kind)} · {row.active?'Active':'Inactive'}</p><p>{label(row.message)}</p><p>{Array.isArray(row.target_emails)?row.target_emails.map(label).join(', '):'Everyone'}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'set-announcement-active',id:Number(row.id),active:!row.active},row.active?'Deactivate this announcement?':'Reactivate this announcement?')}>{row.active?'Deactivate':'Reactivate'}</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'delete-announcement',id:Number(row.id)},'Permanently delete this announcement?')}>Delete announcement</NativeButton></div></div>)}
    </>}
    {data.section==='list-study-feature-requests'&&records(data.value.requests).map(row=>(typeof row.id==='number'||typeof row.id==='string')&&<div key={row.id} className="study-panel sl-stack"><h4>{label(row.title)}</h4><p>{label(row.detail)}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'moderate-study-feature-request',id:row.id as string|number,status:'published'},'Publish this feature request?')}>Publish request</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'moderate-study-feature-request',id:row.id as string|number,status:'declined'},'Decline this feature request?')}>Decline request</NativeButton></div></div>)}
-   <details open={data.userId!==undefined||data.section==='list-chatrooms'}><summary>Raw report details</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'32rem',overflow:'auto'}}>{JSON.stringify(data.value,null,2)}</pre></details></section>}
+   {data.section==='list-chatrooms'&&<details><summary>Raw room metadata</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'32rem',overflow:'auto'}}>{JSON.stringify(data.value,null,2)}</pre></details>}</section>}
   </>}
   {busy&&<p role="status">Verifying admin access…</p>}{message?.scope===account&&<p role="status">{message.text}</p>}
  </section>;
