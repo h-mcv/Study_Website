@@ -13,7 +13,8 @@ type Access={status:'ready';accessToken:string};
 const validSecret=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=8192&&/^[\x21-\x7e]+$/.test(v);
 const validRevision=(v:unknown):v is string=>typeof v==='string'&&v.length<=80&&Number.isFinite(Date.parse(v));
 class SpotifyFailure extends Error{
- constructor(readonly status:Unavailable['status']){super('Spotify operation could not be confirmed.');}
+ readonly status:Unavailable['status'];
+ constructor(status:Unavailable['status']){super('Spotify operation could not be confirmed.');this.status=status;}
 }
 /** Owner-bound Spotify adapter. Credentials never enter the study snapshot,
  * UI state, logs or legacy unowned localStorage. Only the original owner row
@@ -146,6 +147,8 @@ export function createSpotifyConnection(
   loadSaved:()=>run<Ready>(async identity=>{cached=null;await refresh(identity);return {status:'ready'};}),
   access:()=>run<Access>(async identity=>{
    if(!cached||cached.owner!==identity.owner)throw new SpotifyFailure('disconnected');
+   const latest=await read(identity);
+   if(!latest||latest.revision!==cached.revision||latest.refresh!==cached.tokens.refreshToken){cached=null;throw new SpotifyFailure('conflict');}
    const tokens=cached.tokens.expiresAt>now()+60000?cached.tokens:await refresh(identity);
    return {status:'ready',accessToken:tokens.accessToken};
   }),

@@ -1,3 +1,4 @@
+import type {SpotifyReturn} from './data/spotify-auth';
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent } from 'react';
 import {useRetireLegacyRootWorker} from './mobile-install';
 import { MobileInstallPanel } from './features/mobile/MobileInstallPanel';
@@ -143,7 +144,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
   backupOpened:previous.backupOpened||!!practiceSection||!route||route.kind==='backup'};
 }
-export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
+export function App({ surface, tool, workspace:initialWorkspace=null,spotifyReturn=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null;spotifyReturn?:SpotifyReturn|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const mobile = surface === 'mobile';
   useRetireLegacyRootWorker(mobile);
@@ -206,7 +207,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onNotebookMaths={openNotebookMaths}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onNotebookMaths={openNotebookMaths}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>

@@ -2,8 +2,8 @@ import { useState, useRef } from 'react';
 import { NativeButton } from '../../ui/native-controls';
 import { type AccountConnections } from '../../data/account-connections.ts';
 
-export function AccountConnectionsPanel({connections,disabled=false}:{
- connections:AccountConnections;disabled?:boolean;
+export function AccountConnectionsPanel({connections,disabled=false,spotifyManaged=false}:{
+ connections:AccountConnections;disabled?:boolean;spotifyManaged?:boolean;
 }){
  const [status,setStatus]=useState<{watches:number;spotify:boolean}|null>(null);
  const [pairing,setPairing]=useState<{code:string;expiresAt:string}|null>(null);
@@ -53,8 +53,8 @@ export function AccountConnectionsPanel({connections,disabled=false}:{
     <NativeButton type="button" onClick={()=>setPairing(null)}>Hide pairing code</NativeButton>
    </div>}
    <h4>Spotify</h4>
-   <p>{status.spotify?'A Spotify connection is saved in this account.':'No saved Spotify connection.'} Spotify sign-in and playback still need integration.</p>
-   {status.spotify&&<NativeButton type="button" disabled={disabled||busy} onClick={()=>void perform(()=>remove('spotify'))}>Remove saved Spotify connection</NativeButton>}
+   <p>{status.spotify?'A Spotify connection is saved in this account.':'No saved Spotify connection.'} {spotifyManaged?'Use the study music panel to connect or disconnect.':'Spotify playback is not enabled for this release.'}</p>
+   {status.spotify&&!spotifyManaged&&<NativeButton type="button" disabled={disabled||busy} onClick={()=>void perform(()=>remove('spotify'))}>Remove saved Spotify connection</NativeButton>}
   </>}
   {message&&<p role="status">{message}</p>}
  </section>;

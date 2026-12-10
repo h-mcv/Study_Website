@@ -1,3 +1,5 @@
+import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
+import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
 import { NativeButton } from '../../ui/native-controls';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
@@ -95,7 +97,7 @@ type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
 export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula'|'chat';
-function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, practiceSection,recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;mobile?:boolean }) {
+function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, practiceSection,recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, spotifyReturn=null, mobile=false }: { spotifyReturn?:SpotifyReturn|null;client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
   const baseline=useMemo(()=>production?createLegacyCacheBaseline(storage):undefined,[production,storage]);
@@ -130,6 +132,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [selection, setSelection] = useState<{ owner: string; id: string | null } | null>(null);
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
+  const spotifyEnabled=spotifyReleaseEnabled({approved:import.meta.env.VITE_STUDY_SPOTIFY_APPROVED==='1',production,origin:window.location.origin});
   const mathsRequest = useMemo(() => createStudyAiJson(client.functions, session), [client, session]);
   const courseSpecReader=useMemo(()=>createCourseSpecReader(client.functions,session),[client,session]);
   const courseSpecImporter=useMemo(()=>createCourseSpecImporter(client,session,courseSpecReader,mathsRequest),[client,session,courseSpecReader,mathsRequest]);
@@ -408,6 +411,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='formula'&&!busy&&AccountFormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><AccountFormulaBook key={account?.accountId??'guest'} {...(account?{request:mathsRequest}:{})}/></Suspense>}
       {view==='games'&&!busy&&!cloud&&(snapshot.status==='guest'||!!account)&&<Games key={account?.accountId??'guest'}/>}
+      {account&&!mobile&&spotifyEnabled&&<SpotifyConnectionPanel key={account.accountId} owner={account.accountId} auth={client.auth} session={session} config={config} transport={recoveryFetch.fetch} returned={spotifyReturn} disabled={busy||studyBusy||protectedPending}/>}
+      {spotifyReturn&&!spotifyEnabled&&!mobile&&<p role="status">Spotify authorization is unavailable in this build. No connection was changed.</p>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='chat'&&!busy&&(account?<ChatWorkspace key={account.accountId} service={chat} owner={account.accountId} onPendingChange={setChatPending}/>:<p>Sign in to open chat rooms.</p>)}
@@ -440,7 +445,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&(view==='settings'||view==='recovery')&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&<SchoolYearPanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
           {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&(view==='settings'||!cloud.snapshot.settings.schoolId)&&<SchoolChoicePanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');}}/>}
-          {cloud&&!mobile&&view==='settings'&&<AccountConnectionsPanel key={cloud.ownerId} connections={connections} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&view==='settings'&&<AccountConnectionsPanel key={cloud.ownerId} connections={connections} spotifyManaged={spotifyEnabled} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&view==='settings'&&<AccountPreferencesPanel snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
           {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
@@ -491,7 +496,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   );
 }
 
-export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, practiceSection,onPendingChange, onNotebookMaths, mobile=false }: { config:StudyAccountConfig; initialView?:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;mobile?:boolean }) {
+export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, practiceSection,onPendingChange, onNotebookMaths, spotifyReturn=null, mobile=false }: { spotifyReturn?:SpotifyReturn|null;config:StudyAccountConfig; initialView?:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;mobile?:boolean }) {
   const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string;recoveryMarker?:string}|null>(null);
   const [sessionState,setSessionState]=useState<{client:SupabaseClient;marker:string|null;session:Session}|null>(null);
   const activeSession=useRef<{marker:string|null;session:Session}|null>(null);
@@ -672,7 +677,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       <h2 id="staging-account" >{production?'Your study account':'Staging account'}</h2>
       <p>{production?'This release candidate opens the existing study account. Unsynced browser copies are protected from overwrite.':'Use a disposable staging account to open and edit supported study data. This does not connect to your production account.'}</p>
       {openError&&<p role="alert">{openError}</p>}
-      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&connection.recoveryMarker===marker&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} practiceSection={practiceSection} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} onPendingChange={onPendingChange} onNotebookMaths={onNotebookMaths} {...(plannerView?{plannerView}:{})}/>
+      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace spotifyReturn={spotifyReturn} client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&connection.recoveryMarker===marker&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} practiceSection={practiceSection} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} onPendingChange={onPendingChange} onNotebookMaths={onNotebookMaths} {...(plannerView?{plannerView}:{})}/>
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
