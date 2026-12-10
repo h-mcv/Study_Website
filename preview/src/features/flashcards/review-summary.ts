@@ -4,10 +4,12 @@ import { estimatedReviewMinutes, personalReviewMinutes, type DeckWorkload, REVIE
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 import { DAY } from '../learning/engine.ts';
 import {deckCoverageStamp} from '../learning/class-coverage.ts';
+import {readRubricRepairs} from '../learning/rubric-repair.ts';
+import {buildQuestionIndex} from './legacy-review-sessions.ts';
 
 export type DeckReviewSummary={
  deckId:string;topic:string;subject:string;cards:number;due:number;scheduledLater:number;noSavedDate:number;
- linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload;coverageStamp?:string|null
+ linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload;coverageStamp?:string|null;repairPoints?:string[]
 };
 type ReadyReviewSummary={
  status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
@@ -75,6 +77,15 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
     if(model&&model.observations>=2&&model.effectiveN>=.15){planning.classifiedDue++;planning.evidenceNeed+=Math.max(0,.9-model.mastery);}
    }else{summary.scheduledLater++;if(row.dueAt<=now+REVIEW_HORIZON_DAYS*DAY)summary.planning!.next14Minutes+=minutes;}
   }else summary.noSavedDate++;
+ }
+ if(evidence?.status==='ready'){
+  const index=buildQuestionIndex(snapshot);
+  for(const repair of readRubricRepairs(snapshot,now,index,evidence)){
+   const link=byQuestion.get(repair.questionId),summary=link&&summaries.get(link.deckId);
+   if(!summary)continue;
+   const points=summary.repairPoints??=[];
+   if(points.length<3&&!points.includes(repair.criterion))points.push(repair.criterion);
+  }
  }
  let historyStatus:ReadyReviewSummary['historyStatus']='missing',ignoredHistory=0;
  if(learning!==undefined&&!isRecord(learning))historyStatus='unavailable';
