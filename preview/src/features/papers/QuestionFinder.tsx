@@ -1,7 +1,7 @@
 import { useEffect,useMemo,useRef,useState } from 'react';
 import { Button,Checkbox,SelectField,TextInput,Segmented } from '../../ui/controls';
 import { documentUrl,type PaperDocument } from './paper-catalogue';
-import { addPracticePage,practiceList,questionKey,searchTerms,type QuestionHit,type SearchMode } from './question-search';
+import { addPracticePage,batchForPage,practiceList,questionKey,searchTerms,type QuestionHit,type SearchMode,type Difficulty } from './question-search';
 import { scanQuestions,type SearchSummary } from './pdf-question-search';
 import { printPracticeSet } from './practice-print';
 
@@ -10,7 +10,7 @@ export function QuestionFinder({documents,initialSection,onOpen}:Props){
  const params=new URLSearchParams(location.search);
  const subjects=useMemo(()=>[...new Map(documents.filter(doc=>doc.kind==='paper').map(doc=>[doc.subjectId,doc.subjectName]))].sort((a,b)=>a[1].localeCompare(b[1])),[documents]);
  const [subject,setSubject]=useState(params.get('subject')??''),[query,setQuery]=useState(params.get('topic')??'');
- const [mode,setMode]=useState<SearchMode>('phrase'),[level,setLevel]=useState(''),[selected,setSelected]=useState<string[]>([]),[page,setPage]=useState(0);
+ const [mode,setMode]=useState<SearchMode>('phrase'),[difficulty,setDifficulty]=useState<Difficulty>('all'),[level,setLevel]=useState(''),[selected,setSelected]=useState<string[]>([]),[page,setPage]=useState(0);
  const [summary,setSummary]=useState<SearchSummary|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [practice,setPractice]=useState<QuestionHit[]>([]);
  const [printing,setPrinting]=useState(false),[printMessage,setPrintMessage]=useState('');
@@ -30,13 +30,19 @@ export function QuestionFinder({documents,initialSection,onOpen}:Props){
  const papers=useMemo(()=>documents.filter(doc=>doc.kind==='paper'&&(!subject||doc.subjectId===subject)&&(!level||doc.level===level)).sort((a,b)=>b.year-a.year||a.label.localeCompare(b.label)),[documents,subject,level]);
  const selectedDocs=papers.filter(doc=>selected.includes(doc.id)),bytes=selectedDocs.reduce((sum,doc)=>sum+doc.bytes,0);
  function filters(nextSubject:string,nextLevel:string){setSubject(nextSubject);setLevel(nextLevel);setPage(0);setSelected([]);setSummary(null);setManualFile('');}
- function toggle(id:string,on:boolean){setSelected(previous=>on?[...previous,id].slice(0,8):previous.filter(value=>value!==id));}
- async function run(){
-  if(control.current||!searchTerms(query,mode)||!selectedDocs.length||bytes>64*1024*1024)return;
+ function toggle(id:string,on:boolean){setSummary(null);setSelected(previous=>on?[...previous,id].slice(0,8):previous.filter(value=>value!==id));}
+ async function run(batch:readonly PaperDocument[]=selectedDocs){
+  if(control.current||!searchTerms(query,mode)||!batch.length||batch.reduce((sum,doc)=>sum+doc.bytes,0)>64*1024*1024)return;
   const request=new AbortController();control.current=request;setBusy(true);setSummary(null);setMessage('');
-  try{const result=await scanQuestions(selectedDocs,query,mode,request.signal,setMessage);if(control.current===request)setSummary(result);}
+  try{const result=await scanQuestions(batch,query,mode,request.signal,setMessage,undefined,difficulty);if(control.current===request)setSummary(result);}
   catch(error){setMessage(error instanceof Error?error.message:'Question search could not be completed.');}
   finally{if(control.current===request){control.current=null;setBusy(false);}}
+ }
+ function searchBatch(target:number){
+  const batch=batchForPage(papers,target);
+  setPage(target);setSelected(batch.selected.map(doc=>doc.id));setSummary(null);
+  if(!batch.selected.length){setMessage('No searchable PDFs in this batch within the size limits. Choose another batch.');return;}
+  void run(batch.selected);
  }
  function add(hit:QuestionHit){setPractice(previous=>addPracticePage(previous,hit,documents));}
  function exportPractice(){
@@ -53,20 +59,23 @@ export function QuestionFinder({documents,initialSection,onOpen}:Props){
   </div>
   {tab==='questions'?<>
    <p>Search the actual PDF text of selected papers. This is a keyword search, not an AI classification; it returns matching pages, not guaranteed question boundaries. Scanned pages without readable text may be missed.</p>
-   <TextInput label="Search topic" value={query} maxLength={160} onChange={event=>setQuery(event.target.value)} disabled={busy}/>
-   <Segmented label="Match type" options={[{id:'phrase',label:'Exact phrase'},{id:'words',label:'All words'}]} value={mode} onChange={value=>{if(!busy)setMode(value==='words'?'words':'phrase');}}/>
+   <TextInput label="Search topic" value={query} maxLength={160} onChange={event=>{setQuery(event.target.value);setSummary(null);}} disabled={busy}/>
+   <Segmented label="Match type" options={[{id:'phrase',label:'Exact phrase'},{id:'words',label:'All words'},{id:'topic',label:'Topic and related words'}]} value={mode} onChange={value=>{if(!busy){setMode(value==='topic'?'topic':value==='words'?'words':'phrase');setSummary(null);}}}/>
+   <SelectField label="Estimated question length" options={[{id:'all',label:'Any length'},{id:'short',label:'Short'},{id:'extended',label:'Extended'}]} value={difficulty} onChange={value=>{setDifficulty(value==='short'||value==='extended'?value:'all');setSummary(null);}} disabled={busy}/>
+   <p className="sl-help">Related words use the original topic alias catalogue and skip the cover page. Length is estimated from printed mark mentions and subpart counts, not a verified difficulty rating.</p>
    <p>{selectedDocs.length} of 8 papers selected · {(bytes/1048576).toFixed(1)} MB of 64 MB</p>
-   <div className="sl-row"><Button variant="outline" disabled={busy} onClick={()=>setSelected(papers.slice(page*8,(page+1)*8).map(doc=>doc.id))}>Select these papers</Button><Button variant="outline" disabled={busy} onClick={()=>setSelected([])}>Clear selection</Button></div>
+   <div className="sl-row"><Button variant="outline" disabled={busy} onClick={()=>{setSelected(batchForPage(papers,page).selected.map(doc=>doc.id));setSummary(null);}}>Select these papers</Button><Button variant="outline" disabled={busy} onClick={()=>{setSelected([]);setSummary(null);}}>Clear selection</Button></div>
    {papers.slice(page*8,(page+1)*8).map(doc=><Checkbox key={doc.id} label={doc.subjectName+' · '+doc.year+' · '+doc.label+' · '+doc.language} checked={selected.includes(doc.id)} disabled={busy||selected.length>=8&&!selected.includes(doc.id)} onChange={value=>toggle(doc.id,value)}/>)}
    {!papers.length&&<p>No papers match these filters.</p>}
    {papers.length>8&&<div className="sl-row"><Button variant="outline" disabled={busy||page===0} onClick={()=>setPage(value=>value-1)}>Previous search papers</Button><span>Page {page+1} of {Math.ceil(papers.length/8)}</span><Button variant="outline" disabled={busy||(page+1)*8>=papers.length} onClick={()=>setPage(value=>value+1)}>Next search papers</Button></div>}
-   <div className="sl-row"><Button disabled={busy||!selectedDocs.length||!searchTerms(query,mode)||bytes>64*1024*1024} onClick={()=>void run()}>Search selected PDFs</Button>{busy&&<Button variant="outline" onClick={()=>control.current?.abort()}>Cancel search</Button>}</div>
+   <div className="sl-row"><Button variant="outline" disabled={busy||!searchTerms(query,mode)||!batchForPage(papers,page).selected.length} onClick={()=>searchBatch(page)}>Search this batch automatically</Button><Button variant="outline" disabled={busy||!searchTerms(query,mode)||(page+1)*8>=papers.length} onClick={()=>searchBatch(page+1)}>Search next batch</Button><Button disabled={busy||!selectedDocs.length||!searchTerms(query,mode)||bytes>64*1024*1024} onClick={()=>void run()}>Search selected PDFs</Button>{busy&&<Button variant="outline" onClick={()=>control.current?.abort()}>Cancel search</Button>}</div>
+   {batchForPage(papers,page).omitted>0&&<p className="sl-help">{batchForPage(papers,page).omitted} PDFs in this batch exceed the automatic size limits; select them separately if supported or open the original files.</p>}
    {busy&&<p role="status">{message}</p>}
    {!busy&&!summary&&message&&<p role="status">{message}</p>}
    {summary&&<section className="sl-stack" aria-label="Question search results"><h3>{summary.hits.length} matching pages</h3>
     <p>{summary.scanned} fully searched · {summary.partial} partial · {summary.failed} unavailable · {summary.emptyPages} pages without readable text{summary.cancelled?' · Search cancelled':''}.</p>
     {!summary.hits.length&&<p>No keyword matches in the text that was searched. Try another wording or other papers.</p>}
-    {summary.hits.map(hit=>{const doc=documents.find(paper=>paper.id===hit.file);if(!doc)return null;return <article key={questionKey(hit)} className="sl-card sl-stack"><strong>{doc.subjectName} · {doc.year} · {doc.label} · Page {hit.page}</strong><p>{hit.snippet}</p><div className="sl-row"><Button variant="outline" onClick={()=>onOpen(doc,hit.page)}>Open matching page</Button><Button variant="outline" disabled={practice.length>=40||practice.some(row=>questionKey(row)===questionKey(hit))} onClick={()=>add(hit)}>Add to practice set</Button></div></article>;})}
+    {summary.hits.map(hit=>{const doc=documents.find(paper=>paper.id===hit.file);if(!doc)return null;return <article key={questionKey(hit)} className="sl-card sl-stack"><strong>{doc.subjectName} · {doc.year} · {doc.label} · Page {hit.page}</strong><p>{hit.snippet}</p>{hit.difficulty&&<p className="sl-help">Estimated length: {hit.difficulty}</p>}<div className="sl-row"><Button variant="outline" onClick={()=>onOpen(doc,hit.page)}>Open matching page</Button><Button variant="outline" disabled={practice.length>=40||practice.some(row=>questionKey(row)===questionKey(hit))} onClick={()=>add(hit)}>Add to practice set</Button></div></article>;})}
    </section>}
   </>:<>
    <p>Assemble up to 40 pages from official papers into a practice list. This does not create a new SEC paper or infer the marks for a question.</p>

@@ -1,10 +1,10 @@
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer.ts';
-import { pageMatch,pageExcerpt,searchTerms,type SearchMode,type QuestionHit } from './question-search.ts';
+import { pageMatch,pageExcerpt,searchTerms,pageDifficulty,type SearchMode,type Difficulty,type QuestionHit } from './question-search.ts';
 import type { PaperDocument } from './paper-catalogue.ts';
 export type SearchSummary={hits:QuestionHit[];scanned:number;failed:number;partial:number;emptyPages:number;cancelled:boolean};
 const maxPapers=8,maxBytes=64*1024*1024,maxPages=100,maxPageText=20_000;
-export async function scanQuestions(documents:readonly PaperDocument[],query:string,mode:SearchMode,signal:AbortSignal,onProgress:(value:string)=>void,open:(paper:PaperDocument,signal:AbortSignal)=>Promise<RenderedPdf>=openRenderedPdf):Promise<SearchSummary>{
+export async function scanQuestions(documents:readonly PaperDocument[],query:string,mode:SearchMode,signal:AbortSignal,onProgress:(value:string)=>void,open:(paper:PaperDocument,signal:AbortSignal)=>Promise<RenderedPdf>=openRenderedPdf,difficulty:Difficulty='all'):Promise<SearchSummary>{
  if(!searchTerms(query,mode)||documents.length<1||documents.length>maxPapers||new Set(documents.map(doc=>doc.id)).size!==documents.length||documents.some(doc=>doc.kind!=='paper'||!Number.isSafeInteger(doc.bytes)||doc.bytes<=0)||documents.reduce((sum,doc)=>sum+doc.bytes,0)>maxBytes)throw Error('Select one to eight exam papers (up to 64 MB total) and a topic.');
  const result:SearchSummary={hits:[],scanned:0,failed:0,partial:0,emptyPages:0,cancelled:false};
  for(let index=0;index<documents.length;index++){
@@ -32,7 +32,13 @@ export async function scanQuestions(documents:readonly PaperDocument[],query:str
       }
       const text=parts.join(' ');
       if(!text.trim())result.emptyPages++;
-      else if(pageMatch(text,query,mode))result.hits.push({file:paper.id,page,snippet:pageExcerpt(text,query)});
+      else if((mode!=='topic'||page>1)&&pageMatch(text,query,mode)){
+       const classification=pageDifficulty(text);
+       if(difficulty==='all'||classification===difficulty){
+        const matched=mode==='topic'?searchTerms(query,mode)?.find(term=>pageMatch(text,term,'phrase'))??query:query;
+        result.hits.push({file:paper.id,page,snippet:pageExcerpt(text,matched),difficulty:classification});
+       }
+      }
      }finally{item.cleanup();}
     }
    }finally{signal.removeEventListener('abort',abort);}
