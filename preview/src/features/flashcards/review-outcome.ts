@@ -33,11 +33,11 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
   question: Q,
   session: S,
   history: readonly unknown[],
-  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding }
+  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding; responseMs?:number }
 ) {
   const reviewSessionId = session.reviewSessionId || session.id;
   const firstAttempt = question.lastSessionId !== reviewSessionId || (!question.failedThisSession && !question.correctThisSession);
-  const evidence = attempt.markingOrigin ? createReviewEvidence(question, attempt.markingOrigin, firstAttempt, reviewSessionId) : null;
+  const evidence = attempt.markingOrigin ? createReviewEvidence(question, attempt.markingOrigin, firstAttempt, reviewSessionId, attempt.responseMs) : null;
   const updatedQuestion = scheduleFlashcardReview(question, {
     ...attempt, reviewSessionId
   });
