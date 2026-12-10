@@ -5,6 +5,9 @@ import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { QuestionFinder } from './QuestionFinder';
 import { PaperAnswers } from './PaperAnswers';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
+import {PaperResults} from './PaperResults';
+import type {PaperResultSave} from './paper-results.ts';
+import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import { site, variant } from '../../site';
 
 type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
@@ -18,7 +21,7 @@ function PdfPanel({document,title,page}:{document:PaperDocument;title:string;pag
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void}={}){
+export function PastPapers({account,onDirtyChange,snapshot,savePaperResult}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -29,7 +32,7 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
  const [dirty,updateDirty]=useState(false);
  const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
  const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
- const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
+ const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='marking'?'marking':new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
  const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
  useEffect(()=>{
   let active=true;const abort=new AbortController();
@@ -69,9 +72,10 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
  const section=new URLSearchParams(location.search).get('section');
  return <section className="study-panel sl-stack" aria-label="Past papers">
   <p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>
-  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
+  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
   {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
-   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'}]} value={workspace} onChange={setWorkspace}/>
+   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'}]} value={workspace} onChange={setWorkspace}/>
+   {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
    <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open}/></div>
    <div hidden={workspace!=='papers'} className="sl-stack">
    {visibleRecents.length>0&&<section className="sl-card sl-stack" aria-label="Recently opened documents"><h2>Continue where you left off</h2>{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <Button key={doc.id} variant="outline" onClick={()=>open(doc)}>{doc.subjectName} · {doc.year} · {doc.label}</Button>;})}<p className="sl-help">Recent documents are stored separately for this preview and cycle.</p></section>}
@@ -98,6 +102,6 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
     {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})}/>}
    </section>}
   </>}
-  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Automatic marking remains on the original site.':'Account-synchronised answers and automatic marking remain on the original site. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Use the official marking scheme to calculate and record your grade.':'Sign in to synchronise answers and record manually marked results. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }
