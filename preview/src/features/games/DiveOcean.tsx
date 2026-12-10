@@ -24,8 +24,9 @@ export function DiveOcean({depth,tier,lowPower,phase}:SceneState){
  const canvas=useRef<HTMLCanvasElement>(null),latest=useRef<SceneState>({depth,tier,lowPower,phase});
  useEffect(()=>{latest.current={depth,tier,lowPower,phase};},[depth,tier,lowPower,phase]);
  useEffect(()=>{
-  const node=canvas.current,ctx=node?.getContext('2d',{alpha:false});
-  if(!node||!ctx)return;
+  const element=canvas.current,context=element?.getContext('2d',{alpha:false});
+  if(!element||!context)return;
+  const node=element,ctx=context;
   let scenery:Seascape|null=null;
   try{scenery=new Seascape();}catch{/* The plain ocean still works without the cached landscape. */}
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
