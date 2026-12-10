@@ -2,7 +2,7 @@ import {useMemo,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {AdminWorkspace} from '../../../preview/src/features/account/AdminWorkspace';
 import {Announcements} from '../../../preview/src/features/account/Announcements';
-import {dismissAnnouncement,type AnnouncementReader} from '../../../preview/src/data/announcements';
+import {dismissAnnouncement,applyAnnouncementAction,type AnnouncementReader} from '../../../preview/src/data/announcements';
 import type {StudySessionState} from '../../../preview/src/data/study-session';
 import {createRoot} from 'react-dom/client';
 import {Button} from '../../../preview/src/ui/controls';
@@ -49,8 +49,8 @@ function Workspace({owner}:{owner:string}){
 function NoticeFixture(){
  const [owner,setOwner]=useState('notice-owner'),[settings,setSettings]=useState<Record<string,unknown>>({dismissedAnnouncementIds:[3]}),[enabled,setEnabled]=useState(false),[writes,setWrites]=useState(0);
  const session=useMemo<StudySessionState>(()=>({status:'account',accountId:owner,local:{status:'absent'},cloud:{status:'absent'},guestReview:null}),[owner]);
- const reader=useMemo<AnnouncementReader>(()=>async signal=>signal.aborted?{status:'cancelled'}:{status:'ready',announcements:owner==='notice-owner'?[{id:1,kind:'banner',message:'Only the first fixture owner sees this banner',createdAt:'2026-12-10T12:00Z'},{id:2,kind:'popup',message:'Read this fixture popup',createdAt:'2026-12-10T12:00Z'},{id:3,kind:'banner',message:'Previously dismissed fixture notice',createdAt:'2026-12-10T12:00Z'}]:[]},[owner]);
- return <section aria-label="Announcement fixture"><Button onClick={()=>setEnabled(v=>!v)}>Enable notice fixture</Button><Button onClick={()=>setOwner('second-notice-owner')}>Switch notice owner</Button><p>Notice saves: {writes}</p>{enabled&&<Announcements key={owner} session={session} reader={reader} settings={settings} canPopup onDismiss={async id=>{const next=dismissAnnouncement({settings},id);if('error' in next)return false;setSettings(next.snapshot.settings);setWrites(n=>n+1);return true;}}/>}</section>;
+ const reader=useMemo<AnnouncementReader>(()=>async signal=>signal.aborted?{status:'cancelled'}:{status:'ready',announcements:owner==='notice-owner'?[{id:1,kind:'banner',message:'Only the first fixture owner sees this banner',createdAt:'2026-12-10T12:00Z'},{id:2,kind:'popup',message:'Read this fixture popup',createdAt:'2026-12-10T12:00Z'},{id:3,kind:'banner',message:'Previously dismissed fixture notice',createdAt:'2026-12-10T12:00Z'},{id:4,kind:'action',message:'Try the theme preference',createdAt:'2026-12-09T12:00Z',payload:{buttons:[{label:'Switch to dark',settings:{theme:'dark'}}]}}]:[]},[owner]);
+ return <section aria-label="Announcement fixture"><Button onClick={()=>setEnabled(v=>!v)}>Enable notice fixture</Button><Button onClick={()=>setOwner('second-notice-owner')}>Switch notice owner</Button><p>Notice saves: {writes}</p><p>Notice theme: {String(settings.theme??'light')}</p>{enabled&&<Announcements key={owner} session={session} reader={reader} settings={settings} canPopup onDismiss={async id=>{const next=dismissAnnouncement({settings},id);if('error' in next)return false;setSettings(next.snapshot.settings);setWrites(n=>n+1);return true;}} onApply={async(item,index)=>{const next=applyAnnouncementAction({settings},item,index);if('error' in next)return false;setSettings(next.snapshot.settings);setWrites(n=>n+1);return true;}}/>}</section>;
 }
 function AdminFixture(){
  const [owner,setOwner]=useState('fixture-admin'),[open,setOpen]=useState(false),[calls,setCalls]=useState(0);
@@ -70,6 +70,7 @@ function AdminFixture(){
   if(body.action==='delete-user'&&body.userId==='fixture-student'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
   if(body.action==='list-announcements'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({announcements:[]}));
   if(body.action==='create-announcement'&&body.kind==='banner'&&body.message==='Synthetic admin notice'&&JSON.stringify(body.targetEmails)==='["target@example.test"]'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
+  if(body.action==='create-announcement'&&body.kind==='action'&&body.message==='Choose a theme'&&JSON.stringify(body.payload)==='{"buttons":[{"label":"Dark mode","settings":{"theme":"dark"}}]}'&&String(body.adminToken).startsWith(owner+'.'))return new Response(JSON.stringify({ok:true}));
   return new Response('{}',{status:400});
  },[owner]);
  return <section aria-label="Admin fixture"><Button onClick={()=>setOpen(true)}>Open fixture admin</Button><Button onClick={()=>setOwner('ordinary-fixture-user')}>Switch admin fixture owner</Button><p>Admin requests: {calls}</p>{open&&<AdminWorkspace key={owner} auth={auth} session={session} account={account} config={config} transport={transport} onClose={()=>setOpen(false)}/>}</section>;

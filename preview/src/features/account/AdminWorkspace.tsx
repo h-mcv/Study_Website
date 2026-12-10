@@ -27,24 +27,34 @@ const sections:ReadonlyArray<{id:AdminRead;label:string}>=[
  {id:'list-users',label:'Users'},{id:'analytics-overview',label:'Analytics'},
  {id:'list-announcements',label:'Announcements'},{id:'list-study-feature-requests',label:'Feature requests'},{id:'list-chatrooms',label:'Chat rooms'}
 ];
+function AnnouncementComposer({busy,onPublish}:{busy:boolean;onPublish:(command:Extract<AdminMutation,{action:'create-announcement'}>,description:string)=>void}){
+ const [kind,setKind]=useState<'banner'|'popup'|'action'>('banner'),[actionJson,setActionJson]=useState('');
+ const payload=useMemo(()=>{try{return decodeActionPayload(JSON.parse(actionJson));}catch{return null;}},[actionJson]);
+ return <form className="planner-form" onSubmit={event=>{event.preventDefault();if(busy||kind==='action'&&!payload)return;const values=new FormData(event.currentTarget);const message=String(values.get('message')??'');const targetEmails=String(values.get('targets')??'').split(/[,\n]/).map(email=>email.trim()).filter(Boolean);onPublish({action:'create-announcement',kind,message,targetEmails,...(kind==='action'&&payload?{payload}:{})},targetEmails.length?'Publish this announcement to the listed email addresses?':'Publish this announcement to everyone?');}}>
+  <h4>New announcement</h4>
+  <label>Announcement type<NativeSelect name="kind" value={kind} onChange={event=>{const value=event.currentTarget.value;if(value==='banner'||value==='popup'||value==='action')setKind(value);}}><option value="banner">Banner</option><option value="popup">Popup</option><option value="action">Settings action popup</option></NativeSelect></label>
+  <label>Announcement message<NativeTextArea name="message" rows={3} required maxLength={2000}/></label>
+  {kind==='action'&&<section className="sl-stack"><p>Enter one to six labelled choices. Students see the exact changes and can choose Not now.</p><label>Action buttons JSON<NativeTextArea rows={6} value={actionJson} onChange={event=>setActionJson(event.currentTarget.value)} maxLength={6000} placeholder={'{"buttons":[{"label":"Dark mode","settings":{"theme":"dark"}}]}'}/></label>{payload?<div aria-label="Reviewed announcement choices">{payload.buttons.map((button,i)=><p key={i}>{button.label} — {describeAction(button.settings)}</p>)}</div>:<p>Enter valid settings buttons before publishing.</p>}</section>}
+  <label>Target email addresses (optional)<NativeTextArea name="targets" rows={2} placeholder="Blank means everyone. Separate addresses with commas."/></label>
+  <NativeButton type="submit" disabled={busy||kind==='action'&&!payload}>Publish announcement</NativeButton>
+ </form>;
+}
 export function AdminWorkspace({auth,session,account,config,transport,onClose}:{auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>;session:VerifiedStudySession;account:VerifiedStudyAccount;config:StudyAccountConfig;transport:typeof fetch;onClose:()=>void}){
  const reader=useMemo(()=>createAdminReader(auth,session,config,transport,()=>Date.now(),window.location.origin),[auth,session,account,config,transport]);
  const [access,setAccess]=useState<{scope:VerifiedStudyAccount;expiresAt:number}|null>(null);
  const [data,setData]=useState<{scope:VerifiedStudyAccount;section:AdminRead;value:Record<string,unknown>;userId?:string}|null>(null);
  const [pending,setPending]=useState<VerifiedStudyAccount|null>(null);
  const [message,setMessage]=useState<{scope:VerifiedStudyAccount;text:string}|null>(null);
- const [noticeKind,setNoticeKind]=useState<'banner'|'popup'|'action'>('banner'),[actionJson,setActionJson]=useState('');
- const actionPayload=useMemo(()=>{try{return decodeActionPayload(JSON.parse(actionJson));}catch{return null;}},[actionJson]);
  const password=useRef<HTMLInputElement>(null),generation=useRef(0);
  const busy=pending===account;
  const unlocked=access?.scope===account&&access.expiresAt>Date.now();
  useEffect(()=>()=>{generation.current++;reader.lock();},[reader]);
  useEffect(()=>{
   if(!access||access.scope!==account)return;
-  const timer=window.setTimeout(()=>{generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setNoticeKind('banner');setActionJson('');setMessage({scope:account,text:'Admin session expired.'});},Math.max(0,access.expiresAt-Date.now()));
+  const timer=window.setTimeout(()=>{generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setMessage({scope:account,text:'Admin session expired.'});},Math.max(0,access.expiresAt-Date.now()));
   return()=>window.clearTimeout(timer);
  },[access,account,reader]);
- function lock(){generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setMessage(null);setNoticeKind('banner');setActionJson('');if(password.current)password.current.value='';}
+ function lock(){generation.current++;reader.lock();setAccess(null);setData(null);setPending(null);setMessage(null);if(password.current)password.current.value='';}
  async function unlock(){
   if(!password.current||busy)return;
   const pw=password.current.value;password.current.value='';
@@ -105,13 +115,7 @@ export function AdminWorkspace({auth,session,account,config,transport,onClose}:{
     {typeof object(data.value.authUser).email==='string'&&<NativeButton type="button" disabled={busy} onClick={()=>{const email=String(object(data.value.authUser).email);void change({action:'send-reset-email',email,redirectTo:authReturnUrl(window.location.origin,false,'recovery')},'Send a password reset email to '+email+'?');}}>Send password reset email</NativeButton>}
    </div>}
    {data.section==='list-announcements'&&<>
-    <form className="planner-form" onSubmit={event=>{event.preventDefault();const values=new FormData(event.currentTarget);const kind=noticeKind;if(kind==='action'&&!actionPayload){setMessage({scope:account,text:'Review valid announcement buttons first.'});return;}const message=String(values.get('message')??'');const targetEmails=String(values.get('targets')??'').split(/[,\n]/).map(email=>email.trim()).filter(Boolean);void change({action:'create-announcement',kind,message,targetEmails,...(kind==='action'&&actionPayload?{payload:actionPayload}:{})},targetEmails.length?'Publish this announcement to the listed email addresses?':'Publish this announcement to everyone?');}}>
-     <h4>New announcement</h4>
-     <label>Announcement type<NativeSelect name="kind" value={noticeKind} onChange={event=>{const value=event.currentTarget.value;if(value==='banner'||value==='popup'||value==='action')setNoticeKind(value);}}><option value="banner">Banner</option><option value="popup">Popup</option><option value="action">Settings action popup</option></NativeSelect></label>
-     <label>Announcement message<NativeTextArea name="message" rows={3} required maxLength={2000}/></label>
-     <label>Target email addresses (optional)<NativeTextArea name="targets" rows={2} placeholder="Blank means everyone. Separate addresses with commas."/></label>
-     <NativeButton type="submit" disabled={busy||noticeKind==='action'&&!actionPayload}>Publish announcement</NativeButton>
-    </form>
+    <AnnouncementComposer key={account.accountId} busy={busy} onPublish={(command,description)=>void change(command,description)}/>
     {records(data.value.announcements).map(row=>typeof row.id==='number'&&typeof row.active==='boolean'&&<div key={row.id} className="study-panel sl-stack"><p>{label(row.kind)} · {row.active?'Active':'Inactive'}</p><p>{label(row.message)}</p><p>{Array.isArray(row.target_emails)?row.target_emails.map(label).join(', '):'Everyone'}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'set-announcement-active',id:Number(row.id),active:!row.active},row.active?'Deactivate this announcement?':'Reactivate this announcement?')}>{row.active?'Deactivate':'Reactivate'}</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'delete-announcement',id:Number(row.id)},'Permanently delete this announcement?')}>Delete announcement</NativeButton></div></div>)}
    </>}
    {data.section==='list-study-feature-requests'&&records(data.value.requests).map(row=>(typeof row.id==='number'||typeof row.id==='string')&&<div key={row.id} className="study-panel sl-stack"><h4>{label(row.title)}</h4><p>{label(row.detail)}</p><div className="study-actions"><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'moderate-study-feature-request',id:row.id as string|number,status:'published'},'Publish this feature request?')}>Publish request</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>void change({action:'moderate-study-feature-request',id:row.id as string|number,status:'declined'},'Decline this feature request?')}>Decline request</NativeButton></div></div>)}
