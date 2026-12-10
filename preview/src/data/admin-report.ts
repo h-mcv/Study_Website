@@ -5,7 +5,8 @@ export const adminCsvColumns=['id','email','createdAt','lastSignInAt','sessionCo
  * not another background fetch. Neutralize formula injection in text cells. */
 function csvCell(value:unknown){
  let text=typeof value==='string'?value:typeof value==='number'&&Number.isFinite(value)?String(value):'';
- if(typeof value==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(text))text="'"+text;
+ let first=0;while(first<text.length&&(text.charCodeAt(first)<=31||/\s/.test(text.charAt(first))))first++;
+ if(typeof value==='string'&&'=-+@'.includes(text.charAt(first))&&first<text.length)text="'"+text;
  if(typeof value==='string'&&/^[\t\r\n]/.test(text)&&!text.startsWith("'"))text="'"+text;
  return '"'+text.replace(/"/g,'""')+'"';
 }
