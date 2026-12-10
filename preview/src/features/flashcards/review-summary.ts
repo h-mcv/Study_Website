@@ -9,6 +9,7 @@ import {buildQuestionIndex} from './legacy-review-sessions.ts';
 import {isWritableQuestion} from './review-checkpoint.ts';
 import {studyQuestion} from './stored-study-question.ts';
 import {reviewRecording} from './music-review-source.ts';
+import {guidedAdmission,readGuidedReviewBudget,recentIntroductions,isUnseenQuestion,type GuidedAdmission} from '../learning/guided-admission.ts';
 
 export type DeckReviewSummary={
  deckId:string;topic:string;subject:string;cards:number;due:number;scheduledLater:number;noSavedDate:number;
@@ -16,7 +17,7 @@ export type DeckReviewSummary={
 };
 type ReadyReviewSummary={
  status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
- historyStatus:'ready'|'missing'|'unavailable'
+ historyStatus:'ready'|'missing'|'unavailable';admission?:GuidedAdmission
 };
 export type ReviewSummary=ReadyReviewSummary|{status:'missing'|'unavailable'};
 type QuestionLink={deckId:string;cards:string[]};
@@ -85,7 +86,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
    // Missing or malformed schedule data is not automatically unseen. Only
    // usable, never-reviewed questions with no due date enter this estimate.
    const question=index.questions.get(row.id);
-   if(row.dueAt==null&&row.lastReviewed==null&&(row.attempts==null||row.attempts===0)){
+   if(isUnseenQuestion(row)){
     if(question&&isWritableQuestion(question)&&studyQuestion(question,snapshot)&&reviewRecording(question,library.decks).kind!=='unavailable')summary.readyUnseen=(summary.readyUnseen??0)+1;
    }
   }
@@ -125,5 +126,6 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
   summary.linkedCards=linked.get(summary.deckId)?.size??0;summary.dueCards=due.get(summary.deckId)?.size??0;
   summary.recordedPairs=pairs.get(summary.deckId)?.size??0;summary.reviewedCards=reviewed.get(summary.deckId)?.size??0;
  }
- return {status:'ready',decks:[...summaries.values()],asOf:now,ignoredQuestions,ignoredHistory,historyStatus};
+ const result:ReadyReviewSummary={status:'ready',decks:[...summaries.values()],asOf:now,ignoredQuestions,ignoredHistory,historyStatus};
+ return {...result,admission:guidedAdmission(result,readGuidedReviewBudget(snapshot.settings),recentIntroductions(snapshot,now))};
 }
