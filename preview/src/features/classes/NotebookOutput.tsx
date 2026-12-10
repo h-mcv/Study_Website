@@ -45,6 +45,7 @@ async function captureScreen(onStream:(stream:MediaStream|null)=>void){
  onStream(stream);
  const video=document.createElement('video');video.muted=true;video.srcObject=stream;video.playsInline=true;
  try{
+  if(!stream.active)throw Error('Screen capture was cancelled.');
   await video.play();
   if(!video.videoWidth||!video.videoHeight||video.videoWidth*video.videoHeight>32000000)throw Error('Choose a smaller screen or window.');
   const canvas=document.createElement('canvas'),scale=Math.min(1,2400/Math.max(video.videoWidth,video.videoHeight));
@@ -65,7 +66,7 @@ async function fileImage(file:File){
   ctx.drawImage(img,0,0,canvas.width,canvas.height);return asImage(canvas);
  }finally{URL.revokeObjectURL(url);}
 }
-export function NotebookQuestionCrop({source,subjectId,noteId,handoff}:{source:RefObject<HTMLDivElement|null>;subjectId:string;noteId:string;handoff?:NotebookMathsHandoff|undefined}){
+export function NotebookQuestionCrop({source,hasDrawing,subjectId,noteId,handoff}:{source:RefObject<HTMLDivElement|null>;hasDrawing:boolean;subjectId:string;noteId:string;handoff?:NotebookMathsHandoff|undefined}){
  const [image,setImage]=useState(''),[crop,setCrop]=useState<NoteCrop|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const imageRef=useRef<HTMLImageElement>(null),drag=useRef<{pointer:number;x:number;y:number}|null>(null),generation=useRef(0),stream=useRef<MediaStream|null>(null);
  const [dimensions,setDimensions]=useState({width:0,height:0});
@@ -104,7 +105,7 @@ export function NotebookQuestionCrop({source,subjectId,noteId,handoff}:{source:R
  }
  return <details className="sl-card"><summary>Prepare a question for Maths Helper</summary><div className="sl-stack">
   <p className="sl-help">Choose a saved drawing, screenshot or image, then select only the question. Captures stay on this device until you explicitly send or download the selected crop.</p>
-  <div className="sl-row"><Button size="sm" variant="outline" disabled={busy||!source.current?.querySelector('canvas')} onClick={()=>void prepare(savedDrawing)}>Use saved drawing</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>void prepare(()=>{const id=generation.current;return captureScreen(value=>{if(id!==generation.current){value?.getTracks().forEach(track=>track.stop());return;}stream.current=value;});})}>Capture screen or window</Button></div>
+  <div className="sl-row"><Button size="sm" variant="outline" disabled={busy||!hasDrawing} onClick={()=>void prepare(savedDrawing)}>Use saved drawing</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>void prepare(()=>{const id=generation.current;return captureScreen(value=>{if(id!==generation.current){value?.getTracks().forEach(track=>track.stop());return;}stream.current=value;});})}>Capture screen or window</Button></div>
   <TextInput label="Choose question image" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void prepare(()=>fileImage(file));}}/>
   {image&&<><div className="sl-note-crop-stage" onPointerDown={event=>pointer(event,true)} onPointerMove={event=>pointer(event)} onPointerUp={event=>{pointer(event);drag.current=null;}} onPointerCancel={()=>{drag.current=null;setCrop(null);}}>
    <img ref={imageRef} src={image} alt="Question image to crop" draggable={false} onLoad={event=>{const img=event.currentTarget;setDimensions({width:img.naturalWidth,height:img.naturalHeight});}}/>
