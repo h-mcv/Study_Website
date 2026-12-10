@@ -40,6 +40,8 @@ test('native full-size boards can edit drawing shapes alongside exact original r
  assert.equal(canEditNotebookDrawing(native),true);
  assert.equal(canEditNotebookDrawing({...native,ink:[{points:[[1,2]]}]}),false);
  assert.equal(canEditNotebookDrawing({...native,blocks:[{...blocks[0],x:2100}]}),false);
+ assert.equal(canEditNotebookDrawing({...native,blocks:[{...blocks[0],x:-5}]}),false);
+ assert.equal(canEditNotebookDrawing({...native,blocks:[{...blocks[0],w:'invalid'}]}),false);
  assert.equal(canEditNotebookDrawing({...native,board:{shapes:[]}}),false);
  const snapshot={subjects:[{id:'m'}],subjectNotes:[native]};
  const append={kind:'append-board',subjectId:'m',id:'n',expectedCount:0,expectedBoard:board,expectedBlocks:blocks,additions:[line]};

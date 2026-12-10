@@ -24,7 +24,7 @@ export function canEditNotebookDrawing(note:Readonly<Record<string,unknown>>){
  if(note.ink!==undefined&&(!Array.isArray(note.ink)||note.ink.length>0&&note.legacyInkImported!==true))return false;
  const review=readLegacyCanvasBlocks(note);
  if(!review||review.imported||review.unsupported||size.width!==2200||![1450,1600].includes(size.height))return false;
- return review.blocks.every(block=>block.editable&&block.x>=0&&block.y>=0&&block.x+block.width<=size.width&&block.y+block.height<=size.height);
+ return review.blocks.every(block=>block.editable&&block.x>=0&&block.y>=0&&block.x+block.width<=size.width&&block.y+block.height<=size.height)&&review.raw.every(item=>isRecord(item)&&[['x',0,2200],['y',0,1600],['w',140,2200],['h',85,1600]].every(([key,min,max])=>{const value=item[String(key)];return value===undefined||typeof value==='number'&&Number.isFinite(value)&&value>=Number(min)&&value<=Number(max);}));
 }
 export function appendNoteDrawing(board:unknown,additions:unknown,expectedCount:number){
  if(!isRecord(board)||!Array.isArray(board.shapes)||!noteBoardSize(board)||board.shapes.length!==expectedCount||

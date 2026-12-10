@@ -19,7 +19,7 @@ export type NoteCommand=NoteIdentity&(
  {kind:'maths-grid';id:string;gridSize:18|28|40;expectedGridSize?:number}|
  {kind:'recover-canvas';id:string;expectedBoard:unknown;expectedUpdatedAt:number|null;confirmed:true}|
  {kind:'edit-legacy-block';id:string;expectedBlocks:unknown;change:LegacyBlockChange}|
- {kind:'change-type';id:string;target:NotebookType;expectedType:NotebookType;expectedUpdatedAt:number;confirmed:true}|
+ {kind:'change-type';id:string;target:NotebookType;expectedType:NotebookType;expectedUpdatedAt:number;expectedNote?:unknown;confirmed:true}|
  {kind:'organise-note';id:string;sectionId:string;title:string;expectedTitle?:string;expectedSectionId?:string}|
  {kind:'edit-text';id:string;text:string;expectedHtml?:string}|
  {kind:'edit-rich';id:string;html:string;expectedHtml:string}|
@@ -112,7 +112,7 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   if(!blocks)return {error:'The original block changed, has already been imported, or cannot be edited safely.'};
   patch={blocks};
  }else if(command.kind==='change-type'){
-  const changed=command.confirmed===true?changeNotebookType(old,command.target,command.expectedType,command.expectedUpdatedAt,crypto.randomUUID()):null;
+  const changed=command.confirmed===true&&(command.expectedNote===undefined||JSON.stringify(old)===JSON.stringify(command.expectedNote))?changeNotebookType(old,command.target,command.expectedType,command.expectedUpdatedAt,crypto.randomUUID()):null;
   if(!changed)return {error:'The note changed or its existing content cannot be converted without loss.'};
   patch=changed;
  }else if(command.kind==='maths-grid'){
