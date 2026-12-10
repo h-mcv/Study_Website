@@ -1,3 +1,4 @@
+import {changeRecallPilot} from '../learning/recall-pilot.ts';
 import {applyMaterialCommand,type MaterialCommand} from '../learning/study-materials.ts';
 import {applyClassCoverage,type ClassCoverageCommand} from '../learning/class-coverage.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -42,6 +43,7 @@ export type PlannerCommand = MaterialCommand | ClassCoverageCommand | StudyPlanC
   | {kind:'update-custom-template';action:'fill-empty'|'clear'}
   | {kind:'save-custom-template';key:string;entries:TemplateEntry[]}
   | {kind:'set-planning-mode';mode:PlanningMode}
+  | {kind:'set-recall-pilot';enabled:boolean}
   | { kind: 'save-event'; event: EventDraft; yieldAutomatic?:boolean }
   | { kind: 'skip-event'; id: string; date: string; skipped: boolean }
   | { kind: 'delete-event'; id:string; slotId?:string }
@@ -268,6 +270,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'generate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today);
     case 'regenerate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today,true);
     case 'apply-self-study-preview': return applySelfStudyPreview(snapshot,readPlannerData(snapshot),command,today,nowMinute);
+    case 'set-recall-pilot': return changeRecallPilot(snapshot,command.enabled);
     case 'set-planning-mode': {
       if(!['topics','subject','custom','none'].includes(command.mode)||!readPlanningMode(snapshot.settings))return {error:'Choose a valid planning mode.'};
       return {snapshot:{...snapshot,settings:{...snapshot.settings,studyPlanningMode:command.mode,studyEngineDisabled:command.mode==='none'}}};
