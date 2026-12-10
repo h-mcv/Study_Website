@@ -109,7 +109,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
-  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false);
+  const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
@@ -144,11 +144,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const otherPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending;
+  const otherPending=mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending;
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
+    if(generatedPending){setMessage('Save or discard the generated flashcard draft before continuing.');return false;}
     if(sparkyPending){setMessage('Confirm or discard the open Sparky proposal before continuing.');return false;}
     if(practicePending){setMessage('Save or discard the unfinished practice entry before continuing.');return false;}
     if(mockPending){setMessage('Wait for the current mock save to finish.');return false;}
@@ -302,7 +303,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
     recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
     editor:<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
-              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} guard={mobile?mobileDraft:undefined} draftOwner={activeOwner} {...(variant==='lc'||variant==='jc'?{draftBrand:variant}:{})} uploadRecording={cloud ? async (file, duration) => {
+              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} {...(cloud?{aiRequest:mathsRequest}:{})} onGeneratedPendingChange={setGeneratedPending} guard={mobile?mobileDraft:undefined} draftOwner={activeOwner} {...(variant==='lc'||variant==='jc'?{draftBrand:variant}:{})} uploadRecording={cloud ? async (file, duration) => {
                 if (session.getSnapshot() !== account) return null;
                 const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
                 const { data, error } = await client.storage.from('music-audio').upload(path, file, {
@@ -316,7 +317,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
             }, startSavedTest: async (deck, cards) => {
-              if(!canLeaveMobileEditor())return;
+              if(!canLeaveAccountWork())return;
               const sessionId = crypto.randomUUID();
               if (await saveStudy(cloud.revision, current => applyStoredStudyCommand(current, {
                 kind: 'start', sessionId, deckId: deck.id, cardIds: cards.map(card => card.id)
@@ -325,7 +326,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 setView('review');
               }
             }, startMixedSavedTest: async (refs,subjectId) => {
-              if(!canLeaveMobileEditor())return;
+              if(!canLeaveAccountWork())return;
               const sessionId=crypto.randomUUID();
               if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
                 kind:'start-mixed',sessionId,refs,...(subjectId?{subjectId}:{})
@@ -334,13 +335,13 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 setView('review');
               }
             }, startBankReview: async (deckIds,mode,subjectId) => {
-              if(!canLeaveMobileEditor())return;
+              if(!canLeaveAccountWork())return;
               const sessionId=crypto.randomUUID();
               if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
                 kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
               }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
             }, generateBank:async(deckIds,mode,signal)=>{
-              if(!canLeaveMobileEditor())return 'Save or cancel the open flashcard form first.';
+              if(!canLeaveAccountWork())return 'Save or discard the open flashcard work first.';
               const batch=await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch.status==='error')return batch.message;
               if(session.getSnapshot()!==account||!canLeaveMobileEditor())return 'The account or editor state changed. No questions were saved.';
@@ -354,7 +355,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               });
               return saved?'Saved '+added+' new AI questions to your question bank.':'Questions were not confirmed saved. Review the account status.';
             }, startSmartReview:async(deckIds,mode,subjectId,signal)=>{
-              if(!canLeaveMobileEditor())return 'Save or cancel the open flashcard form first.';
+              if(!canLeaveAccountWork())return 'Save or discard the open flashcard work first.';
               const existing=bankSelection(cloud.snapshot,{deckIds,mode},Date.now()).length>0;
               const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
               if(batch?.status==='error')return batch.message;
