@@ -11,7 +11,10 @@ export type FlashcardCommand =
   | { kind: 'rename-deck'; deckId: string; topic: string }
   | ({ kind: 'save-card'; deckId: string; cardId?: string; placement?: Placement } & CardInput)
   | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
-  | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 };
+  | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 }
+  | { kind: 'delete-card'; deckId: string; cardId: string }
+  | { kind: 'delete-deck'; deckId: string }
+  | ({ kind: 'import-terms'; deckId: string; cards: readonly {front:string;back:string}[]; placement?:Placement });
 
 export function editableFlashcardDecks(snapshot: LegacyStudySnapshot) {
   const library = readLegacyFlashcardLibrary(snapshot);
@@ -55,6 +58,46 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     if (!target) return { error: 'Choose an available private deck.' };
     const updated = { ...target.raw, ...changes, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
     return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
+  }
+  if (command.kind === 'delete-deck' && target) {
+    // Deletion uses the original deck tombstone and folder membership format.
+    // Never delete a shared/published, incomplete or ambiguous deck.
+    if(target.cards.some(card=>card.status!=='identified')||target.raw.communitySig||
+       Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id))
+      return {error:'Review the original or published deck before deleting it.'};
+    const folders=snapshot.flashcardFolders;
+    if(folders!==undefined&&(!Array.isArray(folders)||folders.some(folder=>!isRecord(folder)||!Array.isArray(folder.deckIds))))
+      return {error:'Review the existing flashcard folders before deleting a deck.'};
+    const tombstones=isRecord(snapshot.flashcardDeckTombstones)?snapshot.flashcardDeckTombstones:{};
+    return {snapshot:{...snapshot,flashcardDecks:decks.filter(deck=>deck!==target.raw),
+      flashcardDeckTombstones:{...tombstones,[target.raw.id]:deckSyncStamp(target.raw,now)},
+      ...(Array.isArray(folders)?{flashcardFolders:folders.map(folder=>isRecord(folder)&&Array.isArray(folder.deckIds)&&folder.deckIds.includes(target.raw.id)?{...folder,deckIds:folder.deckIds.filter(id=>id!==target.raw.id)}:folder)}:{})}};
+  }
+  if(command.kind==='delete-card'&&target){
+    const card=target.cards.find(entry=>entry.status==='identified'&&entry.raw.id===command.cardId);
+    if(!card||card.status!=='identified'||target.raw.communitySig||
+       Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id))
+      return {error:'Choose an identified card in an unpublished private deck.'};
+    const cards=Array.isArray(target.raw.cards)?target.raw.cards:[];
+    return updateDeck({cards:cards.filter(row=>row!==card.raw)});
+  }
+  if(command.kind==='import-terms'&&target){
+    if(!Array.isArray(command.cards)||command.cards.length<1||command.cards.length>200||
+      command.cards.some(card=>!isRecord(card)||!text(card.front,2000)||!text(card.back,20000)))
+      return {error:'Import between 1 and 200 complete prompt/answer pairs.'};
+    const placement=command.placement;
+    const sections=Array.isArray(target.raw.sections)?target.raw.sections:[];
+    const section=placement?.sectionId?findSection(sections,placement.sectionId):null;
+    if(placement&&(placement.sectionId&&!section||placement.subId&&(!Array.isArray(section?.subs)||!findSection(section.subs,placement.subId))))return {error:'Choose an available section.'};
+    const cards=Array.isArray(target.raw.cards)?target.raw.cards:[];
+    const seen=new Set(cards.flatMap(card=>isRecord(card)&&typeof card.front==='string'&&typeof card.back==='string'?[JSON.stringify([card.front.trim(),card.back.trim()])]:[]));
+    const additions:Record<string,unknown>[]=[];
+    for(const card of command.cards){
+      const front=card.front.trim(),back=card.back.trim(),key=JSON.stringify([front,back]);
+      if(seen.has(key))continue;
+      seen.add(key);additions.push({id:crypto.randomUUID(),front,back,...(placement?.sectionId?{secId:placement.sectionId}:{}),...(placement?.subId?{subId:placement.subId}:{})});
+    }
+    return additions.length?updateDeck({cards:[...cards,...additions]}):{error:'All of these pairs already exist in this deck.'};
   }
   if (command.kind === 'save-section' && target) {
     if (!text(command.name, 100) || (Object.hasOwn(target.raw, 'sections') && !Array.isArray(target.raw.sections))) {

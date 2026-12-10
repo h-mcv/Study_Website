@@ -32,7 +32,7 @@ function useConfirmedEditorSave(guard?:DraftGuard){
 }
 
 export type SaveAccountChange = (revision: string, change: StudyMutation) => Promise<boolean>;
-type Editor = { kind: 'new' | 'rename' | 'card' | 'section'; revision: string; cardId?: string; sectionId?: string; parentId?: string };
+type Editor = { kind: 'new' | 'rename' | 'card' | 'section' | 'import'; revision: string; cardId?: string; sectionId?: string; parentId?: string };
 type SectionOption = { label: string; sectionId: string; subId: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
@@ -171,7 +171,9 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const [deckId, setDeckId] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
   const submission=useConfirmedEditorSave(guard);
-  function openEditor(next:Editor){if(submission.busy||guard?.getSnapshot().saving)return;guard?.markEdited();setEditor(next);}
+  const [importText,setImportText]=useState('');
+  const [importError,setImportError]=useState('');
+  function openEditor(next:Editor){if(submission.busy||guard?.getSnapshot().saving)return;guard?.markEdited();setImportText('');setImportError('');setEditor(next);}
   function cancelEditor(){
     if(guard&&!guard.canLeave(()=>window.confirm('Discard this unsaved flashcard form?')))return;
     if(guard&&!guard.discard())return;
@@ -192,6 +194,15 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const placement = Math.max(0, choices.findIndex(entry =>
     entry.sectionId === card?.raw.secId && entry.subId === (card.raw.subId ?? '')));
   const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => applyFlashcardCommand(current, command));
+  const unpublished=!!deck&&!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId));
+  async function removeDeck(){
+    if(!deck||offline||!unpublished||!window.confirm('Delete this private deck and all its cards? Its existing study history will be retained.'))return;
+    if(await submission.run(()=>submit(revision,{kind:'delete-deck',deckId})))setDeckId('');
+  }
+  async function removeCard(cardId:string){
+    if(!unpublished||offline||!window.confirm('Delete this card? Its previous study history will be retained.'))return;
+    await submission.run(()=>submit(revision,{kind:'delete-card',deckId,cardId}));
+  }
 
   return (
     <details className="planner-form" open={offline || !!guard || undefined}>
@@ -207,6 +218,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <NativeButton type="button" onClick={() => openEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
+            <NativeButton type="button" onClick={() => openEditor({kind:'import',revision})}>Import text pairs</NativeButton>
+            {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeDeck()}>Delete private deck</NativeButton>}
           </div>
           {sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>
             <strong>{section.name}</strong>
@@ -222,6 +235,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <div className="study-actions">
               {item.fields ? <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision, cardId: item.raw.id })}>Edit {item.fields.front}</NativeButton>
                 : <span>{String(item.raw.front ?? 'Unreadable card')} · Original editor</span>}
+              {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeCard(item.raw.id)} aria-label={'Delete '+String(item.raw.front??'card')}>Delete card</NativeButton>}
               {([-1, 1] as const).map(step => (
                 <NativeButton key={step} type="button" disabled={deck.cards[item.index + step]?.status !== 'identified'}
                   aria-label={`Move ${String(item.raw.front ?? 'card')} ${step === -1 ? 'up' : 'down'}`}
@@ -246,7 +260,24 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
           </fieldset>
         </form>
       )}
-      {editor && editor.kind !== 'section' && (
+      {editor?.kind==='import'&&<form className="planner-form" onSubmit={async event=>{
+        event.preventDefault();setImportError('');
+        const rows=importText.split(/\r?\n/).filter(line=>line.trim());
+        const pairs=rows.map(line=>line.split('\t'));
+        if(!rows.length||rows.length>200||pairs.some(pair=>pair.length!==2||!pair[0]?.trim()||!pair[1]?.trim())){setImportError('Use one prompt and answer separated by a tab on each line (up to 200 pairs).');return;}
+        const form=new FormData(event.currentTarget),selected=choices[Number(field(form,'section'))];
+        if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards:pairs.map(pair=>({front:pair[0]!,back:pair[1]!})),...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})})))setEditor(null);
+      }}>
+        <fieldset className="sl-stack" disabled={submission.busy}>
+          <p>Paste tab-separated pairs, for example from Quizlet or a spreadsheet. Exact duplicate pairs are skipped; existing cards stay unchanged.</p>
+          <label>Text pairs<NativeTextArea rows={8} maxLength={1000000} value={importText} onChange={event=>{setImportText(event.currentTarget.value);guard?.markEdited();}} required/></label>
+          {choices.length>1&&<label>Import into section<NativeSelect name="section">{choices.map((option,i)=><option key={i} value={i}>{option.label}</option>)}</NativeSelect></label>}
+          <p>{importText.split(/\r?\n/).filter(line=>line.trim()).length} rows</p>
+          {importError&&<p role="status">{importError}</p>}{submission.failure&&<p role="status">{submission.failure}</p>}
+          <div className="study-actions"><NativeButton type="submit">Import cards</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton></div>
+        </fieldset>
+      </form>}
+      {editor && editor.kind !== 'section' && editor.kind!=='import' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
           placement={placement} uploadRecording={uploadRecording} guard={guard} close={() => setEditor(null)} cancel={cancelEditor} save={(form, fields) => {
