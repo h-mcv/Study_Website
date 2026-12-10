@@ -9,6 +9,7 @@ import {readPlannerData} from '../planner/backup-planner';
 import {eventKinds,weekdays} from '../planner/planner-model';
 import {plannerClock} from '../planner/self-study-automation';
 import {compressMathsPhoto} from './maths-photo';
+import {downloadStudyBackup} from '../account/download-study-backup';
 import {importKinds,prepareTimetableImport,requestTimetableImport,type TimetableRow} from './timetable-import.ts';
 type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>};
 type Draft=TimetableRow&{include:boolean};
@@ -42,7 +43,7 @@ export function TimetableImport({source,request,onPendingChange,disabled=false}:
    else setMessage(result.status==='rejected'?result.message:'Save not confirmed. Review your account before retrying.');}
   catch{setMessage('The import could not be confirmed.');}finally{savePending.current=false;setSaving(false);}
  }
- return <details className="sl-card sl-stack" open={dirty||undefined}><summary>Import a timetable from text or photo</summary>
+ return <details className="sl-card sl-stack" open={dirty||!!message||undefined}><summary>Import a timetable from text or photo</summary>
  <p>Extract only explicitly supplied clock times and review each row. This adds new events; it does not replace your existing timetable. Exam sittings and overnight events must be managed separately.</p>
  <TextArea label="Timetable source text" value={text} maxLength={10000} rows={5} disabled={locked} onChange={event=>setText(event.target.value)}/>
  <label className="sl-field"><span className="sl-label">Timetable photo</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void pick(file);}}/></label>
@@ -59,6 +60,7 @@ export function TimetableImport({source,request,onPendingChange,disabled=false}:
  <div className="planner-fields"><TextInput label={'Start time '+(index+1)} type="time" value={row.start} onChange={event=>patch(index,{start:event.target.value})} disabled={saving}/><TextInput label={'End time '+(index+1)} type="time" value={row.end} onChange={event=>patch(index,{end:event.target.value})} disabled={saving}/></div>
  <TextInput label={'Location '+(index+1)} value={row.location} maxLength={160} onChange={event=>patch(index,{location:event.target.value})} disabled={saving}/><Checkbox label={'In school event '+(index+1)} checked={row.inSchool} onChange={value=>patch(index,{inSchool:value})} disabled={saving}/>{row.kind==='study'&&<Checkbox label={'Supervised study event '+(index+1)} checked={row.supervised} onChange={value=>patch(index,{supervised:value})} disabled={saving}/>}</article>)}
  {!source||source.revision!==baseline?<p role="alert">Account revision changed. Review or export these rows before discarding and preparing a fresh import.</p>:preview&&'error' in preview?<p role="alert">{preview.error}</p>:<p>Selected rows pass the current local conflict checks. The account writer will validate again before saving.</p>}
+ <Button variant="outline" disabled={saving} onClick={()=>downloadStudyBackup(JSON.stringify({note,rows},null,2),'reviewed-timetable.json')}>Export reviewed timetable rows</Button>
  <Button disabled={!source||source.revision!==baseline||!preview||'error' in preview||saving||disabled} onClick={()=>void confirm()}>Confirm timetable import</Button></section>}
  {message&&<p role="status">{message}</p>}</details>;
 }

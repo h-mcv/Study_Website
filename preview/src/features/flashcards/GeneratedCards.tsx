@@ -54,7 +54,7 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange}:
   }catch{setMessage('Save could not be completed.');}finally{savePending.current=false;setSaving(false);}
  }
  function clear(){if(savePending.current)return;pending.current?.abort();pending.current=null;imageEpoch.current++;setBusy(false);setPreparing(false);setCards([]);setOutline('');setNotes('');setImage(null);setFile(null);setTopic('');setDeckId('');setMessage('');}
- return <details className="sl-card sl-stack" open={dirty||undefined}><summary>AI flashcards from notes, photos or PDF</summary><p>Generate a reviewed batch in a new private deck or append to an existing one. Nothing is saved automatically.</p>
+ return <details className="sl-card sl-stack" open={dirty||!!message||undefined}><summary>AI flashcards from notes, photos or PDF</summary><p>Generate a reviewed batch in a new private deck or append to an existing one. Nothing is saved automatically.</p>
  <SelectField label="AI card subject" options={[{id:'',label:'Choose a subject'},...subjects.map(row=>({id:row.id,label:row.name}))]} value={subject} disabled={locked} onChange={value=>{setSubject(value);setDeckId('');}}/>
  <SelectField label="AI card destination" options={[{id:'',label:'New private deck'},...eligible.map(deck=>({id:deck.raw.id,label:String(deck.raw.topic??'Untitled deck')}))]} value={deckId} disabled={locked} onChange={setDeckId}/>
  {!selectedDeck&&<TextInput label="New AI deck topic" value={topic} maxLength={120} disabled={locked} onChange={event=>setTopic(event.target.value)}/>}
