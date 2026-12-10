@@ -21,12 +21,12 @@ class SimpleStudyApp extends Application.AppBase {
     function onStop(state as Dictionary?) as Void {
     }
 
-    function getInitialView() as Array<WatchUi.Views or WatchUi.InputDelegates>? {
+    function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         var view = new SimpleStudyWidgetView();
         return [ view, new SimpleStudyWidgetDelegate(view) ];
     }
 
-    function getGlanceView() as Array<WatchUi.GlanceView or WatchUi.GlanceViewDelegate>? {
+    function getGlanceView() as [WatchUi.GlanceView] or [WatchUi.GlanceView, WatchUi.GlanceViewDelegate] or Null {
         return [ new SimpleStudyGlanceView() ];
     }
 
@@ -39,7 +39,7 @@ class SimpleStudyApp extends Application.AppBase {
         WatchUi.requestUpdate();
     }
 
-    function getServiceDelegate() as Array<System.ServiceDelegate> {
+    function getServiceDelegate() as [System.ServiceDelegate] {
         return [ new ScheduleServiceDelegate() ];
     }
 
