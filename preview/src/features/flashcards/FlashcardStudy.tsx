@@ -37,7 +37,7 @@ function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[
   );
   return (
     <>
-      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}>{touch.current=null;}}>
+      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}>
         <p>Card {index + 1} of {cards.length} · {flipped ? 'Answer' : 'Prompt'}</p>
         {flipped ? <StudyCardAnswer key={card.id} card={card} /> : <p className="card-text">{card.front}</p>}
         {card.answer.kind === 'music' && (card.answer.extract || flipped)
