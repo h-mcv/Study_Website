@@ -39,7 +39,7 @@ export function GameLeaderboard({port,gameId}:{port:LeaderboardOnlinePort;gameId
    {data.entries.length?<ol>{data.entries.map(entry=><li key={entry.id}>{entry.name}{entry.mine?' (you)':''} · {entry.score.toLocaleString()}</li>)}</ol>:<p>No scores published yet.</p>}
    {data.visible&&data.ownRank!==null&&!data.entries.some(entry=>entry.mine)&&<p>Your rank: {data.ownRank} · {data.ownScore??0}</p>}
    {data.visible&&<Button variant="outline" disabled={busy} onClick={()=>void publish()}>Publish saved {metric.toLowerCase()}</Button>}
-   <p className="sl-help">Only confirmed account records can be published. Hiding your profile removes your published scores.</p>
+   <p className="sl-help">Publish your saved account records. Local game scores are self-reported, not verified competitive results. Hiding your profile removes your published scores.</p>
   </>:<p>{busy?'Loading leaderboard…':'Leaderboard unavailable.'}</p>}
   <Button size="sm" variant="outline" disabled={busy} onClick={()=>void refresh()}>Refresh leaderboard</Button>
   {message&&<p role="status">{message}</p>}

@@ -2,7 +2,9 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {StudyAccountConfig} from './account-config.ts';
 import type {VerifiedStudySession} from './verified-study-read.ts';
 import {isRecord} from './legacy-snapshot.ts';
-import type {UltimateOnlinePort} from '../features/games/game-online.ts';
+import type {GameOnlinePort} from '../features/games/game-online.ts';
+import type {AccountStudyWriter} from './account-study-writer.ts';
+import {progressGameId} from '../features/games/game-progress.ts';
 
 const id=(value:unknown):value is string=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 const matchFields='id,game_type,player_x,player_o,player_x_name,player_o_name,board,turn,status,updated_at';
@@ -15,7 +17,7 @@ function single(value:unknown){
 /** Authenticated multiplayer with pinned identity and server-side move checks.
  * No client-supplied board, win status or score is accepted by the move RPC. */
 export function createStudyUltimateOnline(auth:Pick<SupabaseClient['auth'],'getSession'|'getUser'>,session:VerifiedStudySession,
- config:Pick<StudyAccountConfig,'projectUrl'|'publicKey'>,transport:typeof fetch,ownerId:string):UltimateOnlinePort{
+ config:Pick<StudyAccountConfig,'projectUrl'|'publicKey'>,transport:typeof fetch,ownerId:string,writer?:Pick<AccountStudyWriter,'commit'>):GameOnlinePort{
  let writing=false;
  type Request=(table:string,params?:Record<string,string>,payload?:object)=>Promise<unknown>;
  async function execute<T>(signal:AbortSignal,write:boolean,action:(request:Request)=>Promise<T>):Promise<T>{
@@ -47,6 +49,26 @@ export function createStudyUltimateOnline(auth:Pick<SupabaseClient['auth'],'getS
  const rpc=(name:string)=>'rpc/'+name;
  return {
   ownerId,
+  leaderboard:(gameId,signal)=>execute(signal,false,request=>{
+   if(!progressGameId(gameId))throw Error('Unknown game.');
+   return request(rpc('study_game_leaderboard'),{},{p_game_id:gameId});
+  }),
+  publishSavedScore:({gameId,expectedRevision},signal)=>execute(signal,true,request=>{
+   if(!progressGameId(gameId)||!Number.isFinite(Date.parse(expectedRevision)))throw Error('Refresh saved records.');
+   return request(rpc('study_publish_game_score'),{},{p_game_id:gameId,p_expected_revision:expectedRevision});
+  }),
+  async setLeaderboardVisibility({gameId,show,expectedRevision},signal){
+   if(!writer||!progressGameId(gameId)||typeof show!=='boolean'||signal.aborted||writing)throw Error('Visibility cannot be saved.');
+   const account=session.getSnapshot();
+   if(account.status!=='account'||account.accountId!==ownerId||account.cloud.status!=='ready'||account.cloud.revision!==expectedRevision)throw Error('Account changed. Refresh first.');
+   writing=true;
+   try{
+    const result=await writer.commit(expectedRevision,snapshot=>({snapshot:{...snapshot,settings:{...snapshot.settings,gameLbHidden:!show}}}));
+    const next=session.getSnapshot();
+    if(signal.aborted||result.status!=='saved'||next.status!=='account'||next.accountId!==ownerId||next.cloud.status!=='ready'||next.cloud.revision!==result.revision)throw Error('Visibility not confirmed. Refresh account data before retrying.');
+   }finally{writing=false;}
+   return execute(signal,false,request=>request(rpc('study_game_leaderboard'),{},{p_game_id:gameId}));
+  },
   ultimateLobby:signal=>execute(signal,false,async request=>{
    const [invites,matches]=await Promise.all([request('game_invites',{select:inviteFields,game_type:'eq.ultimate_ttt',status:'eq.pending',order:'created_at.desc',limit:'100'}),
     request('game_matches',{select:matchFields,game_type:'eq.ultimate_ttt',order:'updated_at.desc',limit:'100'})]);

@@ -57,6 +57,10 @@ try{
      return route.fulfill({headers,json:user});
     }
     if(url.pathname==='/auth/v1/logout'&&request.method()==='POST')return route.fulfill({status:204,headers});
+    if(url.pathname==='/rest/v1/rpc/study_game_leaderboard'&&request.method()==='POST'){
+     const body=request.postDataJSON();assert.equal(body.p_game_id,'snake');
+     return route.fulfill({json:{ownerId:user.id,gameId:'snake',visible:true,revision:remoteRevision,entries:[],ownRank:null,ownScore:null}});
+    }
     if(url.pathname==='/rest/v1/rpc/save_study_state'&&request.method()==='POST'){
      const body=request.postDataJSON();
      assert.equal(body.p_user_id,user.id);
