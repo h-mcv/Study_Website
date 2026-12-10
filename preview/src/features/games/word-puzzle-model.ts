@@ -42,6 +42,43 @@ export function wordSuggestions(candidates:readonly string[],guesses:readonly st
  }).sort((a,b)=>b.bits-a.bits||Number(current.has(b.word))-Number(current.has(a.word))||a.word.localeCompare(b.word)).slice(0,limit);
 }
 export const allWordAnswers=WORDLE_ANSWERS;
+export type WordGuessRating='Correct!'|'Forced'|'Best'|'Great'|'Good'|'OK'|'Weak';
+export function wordGuessRating(bits:number,bestBits:number,correct:boolean):WordGuessRating{
+ if(correct)return 'Correct!';
+ if(bestBits<=0.0001)return 'Forced';
+ const ratio=bits/bestBits;
+ return ratio>=.97?'Best':ratio>=.8?'Great':ratio>=.55?'Good':ratio>=.3?'OK':'Weak';
+}
+export function wordEntropy(guess:string,candidates:readonly string[]){
+ if(!candidates.length)return 0;
+ const counts=new Int32Array(243);
+ for(const answer of candidates){const pattern=code(evaluateWord(guess,answer));counts[pattern]=counts[pattern]!+1;}
+ let bits=0;for(const count of counts)if(count){const p=count/candidates.length;bits-=p*Math.log2(p);}
+ return bits;
+}
+type Suggestion={word:string;bits:number};
+type Review={word:string;bits:number;bestBits:number;rating:WordGuessRating;before:number;after:number};
+type BotAnalysis={candidates:string[];suggestions:Suggestion[];reviews:Review[]};
+let openingSuggestions:Suggestion[]|null=null;
+/** Review guesses against candidates BEFORE each attempt, never the answer
+ * revealed afterward. The original opening ranking is reused across games. */
+export function wordleBotAnalysis(guesses:readonly WordGuess[],answers:readonly string[]=allWordAnswers,guessPool:readonly string[]=allWordAnswers):BotAnalysis{
+ let candidates=[...answers];
+ const reviews:Review[]=[];
+ function suggestionsFor(words:string[]){
+  if(answers===allWordAnswers&&guessPool===allWordAnswers&&words.length===allWordAnswers.length){
+   openingSuggestions??=wordSuggestions(words,guessPool);
+   return openingSuggestions;
+  }
+  return wordSuggestions(words,guessPool);
+ }
+ for(const guess of guesses){
+  const before=candidates.length,bestBits=suggestionsFor(candidates)[0]?.bits??0,bits=wordEntropy(guess.word,candidates),target=code(guess.result);
+  candidates=candidates.filter(answer=>code(evaluateWord(guess.word,answer))===target);
+  reviews.push({word:guess.word,bits,bestBits,before,after:candidates.length,rating:wordGuessRating(bits,bestBits,guess.result.every(result=>result==='correct'))});
+ }
+ return {candidates,suggestions:suggestionsFor(candidates),reviews};
+}
 export type ConnectionsGame={puzzle:number;tiles:string[];solved:number[];mistakes:number;status:'playing'|'won'|'lost'};
 export function startConnections(random:Random=Math.random):ConnectionsGame{
  const puzzle=Math.floor(random()*CONNECTIONS_PUZZLES.length);

@@ -2,14 +2,14 @@ import {useReportWin} from './GameProgress';
 import { useMemo, useRef, useState } from 'react';
 import { Button, TextInput } from '../../ui/controls';
 import { NativeInput } from '../../ui/native-controls';
-import { allWordAnswers,candidateWords,cellKey,connectionGroups,crossCells,generateCrossword,startConnections,startWordGame,submitConnections,submitWord,wordSuggestions,type CrossWord,type LetterResult } from './word-puzzle-model';
+import { wordleBotAnalysis,cellKey,connectionGroups,crossCells,generateCrossword,startConnections,startWordGame,submitConnections,submitWord,type CrossWord,type LetterResult } from './word-puzzle-model';
 
 const letterColors:Record<LetterResult,string>={correct:'#237d53',present:'#987119',absent:'#616975'};
 export function Wordle(){
  const [game,setGame]=useState(startWordGame),[guess,setGuess]=useState(''),[error,setError]=useState(''),[bot,setBot]=useState(false);
  useReportWin(game.status==='won');
- const candidates=useMemo(()=>bot?candidateWords(game.guesses):[],[bot,game.guesses]);
- const suggestions=useMemo(()=>bot&&game.status==='playing'?wordSuggestions(candidates,allWordAnswers):[],[bot,candidates,game.status]);
+ const analysis=useMemo(()=>bot?wordleBotAnalysis(game.guesses):null,[bot,game.guesses]);
+ const suggestions=game.status==='playing'?analysis?.suggestions??[]:[];
  const keyboard=new Map<string,LetterResult>();
  const weight={absent:0,present:1,correct:2};
  game.guesses.forEach(g=>g.result.forEach((v,i)=>{const l=g.word[i]!,old=keyboard.get(l);if(!old||weight[v]>weight[old])keyboard.set(l,v);}));
@@ -22,7 +22,7 @@ export function Wordle(){
   <form className="sl-stack" onSubmit={e=>{e.preventDefault();submit();}}><TextInput label="Five-letter guess" value={guess} maxLength={5} autoComplete="off" disabled={game.status!=='playing'} onChange={e=>{setGuess(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5));setError('');}} error={error||undefined}/><Button type="submit" disabled={game.status!=='playing'||guess.length!==5}>Submit guess</Button></form>
   <div className="sl-stack" role="group" aria-label="Wordle keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div key={row} style={{display:'grid',gridTemplateColumns:'repeat('+row.length+',minmax(0,1fr))',gap:4}}>{Array.from(row,l=><Button key={l} variant="outline" size="sm" disabled={game.status!=='playing'||guess.length>=5} style={{minWidth:0,padding:'6px 0',background:keyboard.has(l)?letterColors[keyboard.get(l)!]:undefined,color:keyboard.has(l)?'white':undefined}} aria-label={l+(keyboard.has(l)?', '+keyboard.get(l):'')} onClick={()=>{setGuess(v=>(v+l).slice(0,5));setError('');}}>{l}</Button>)}</div>)}</div>
   <div className="sl-row"><Button variant="outline" disabled={!guess||game.status!=='playing'} onClick={()=>setGuess(v=>v.slice(0,-1))}>Backspace</Button><Button variant="outline" onClick={()=>setBot(v=>!v)}>{bot?'Hide':'Show'} Wordle Bot</Button><Button variant="outline" onClick={restart}>New word</Button></div>
-  {bot&&<section className="sl-stack" aria-label="Wordle Bot"><h3>Information-based suggestions</h3><p>{candidates.length} possible answers remain.</p>{suggestions.length>0&&<ol>{suggestions.map(v=><li key={v.word}>{v.word} · {v.bits.toFixed(2)} bits</li>)}</ol>}<p className="sl-help">Ranks guesses by expected information gained from the remaining possible answers.</p></section>}
+  {bot&&analysis&&<section className="sl-stack" aria-label="Wordle Bot"><h3>Information-based suggestions</h3><p>{analysis.candidates.length} possible answers remain.</p>{suggestions.length>0&&<ol>{suggestions.map(v=><li key={v.word}><Button size="sm" variant="outline" disabled={game.status!=='playing'} onClick={()=>{setGuess(v.word);setError('');}}>{v.word}</Button> · {v.bits.toFixed(2)} bits</li>)}</ol>}{analysis.reviews.length>0&&<><h4>Guess review</h4><div className="sl-table-scroll"><table className="sl-data-table"><thead><tr><th scope="col">Guess</th><th scope="col">Rating</th><th scope="col">Information</th><th scope="col">Candidates</th></tr></thead><tbody>{[...analysis.reviews].reverse().map((review,i)=><tr key={i}><th scope="row">{review.word}</th><td>{review.rating}</td><td>{review.bits.toFixed(2)} / {review.bestBits.toFixed(2)} bits</td><td>{review.before} → {review.after}</td></tr>)}</tbody></table></div></>}<p className="sl-help">Ranks guesses by expected information from remaining possible answers. Each previous guess is rated using only the candidates that were known before that attempt.</p></section>}
  </div>;
 }
 const groupColors=['#c39b30','#509357','#467eaf','#8963a6'];
