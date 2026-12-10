@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect,useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
 import { SelectField,Segmented } from '../../ui/controls';
 import { LineChart } from '../../../design-system/react-ui/charts';
@@ -6,6 +6,7 @@ import { ScatterChart } from '../../../design-system/react-ui/scatter';
 import { readLegacyInsights } from './legacy-insights';
 import { variant } from '../../site';
 import {ExamPrepHistory} from '../exam-prep/ExamPrepHistory';
+import type {PracticeSection} from '../../workspace-navigation';
 import type {ExamPrepSave} from '../exam-prep/exam-prep-history.ts';
 
 import { findCourseSpec } from '../classes/course-catalogue';
@@ -14,9 +15,10 @@ import { CourseSpecView,type CheckCoverage } from '../classes/CourseSpecView';
 import { type CourseSpecReader } from '../classes/course-spec-reader';
 import { type CourseSpecImporter } from '../classes/course-spec-importer';
 
-export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,checkCoverage,saveExamPrep,onPracticePendingChange}:{snapshot:LegacyStudySnapshot;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;saveExamPrep?:ExamPrepSave;onPracticePendingChange?:((pending:boolean)=>void)|undefined}){
- const [tab,setTab]=useState('results'),[curriculumSubject,setCurriculumSubject]=useState('');
+export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,checkCoverage,saveExamPrep,onPracticePendingChange,practiceSection,viewRequest=0}:{snapshot:LegacyStudySnapshot;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;saveExamPrep?:ExamPrepSave;onPracticePendingChange?:((pending:boolean)=>void)|undefined;practiceSection?:PracticeSection|null|undefined;viewRequest?:number}){
+ const [tab,setTab]=useState(practiceSection?'practice':'results'),[curriculumSubject,setCurriculumSubject]=useState('');
  const [practicePending,setPracticePending]=useState(false);
+ useEffect(()=>{setTab(practiceSection?'practice':'results');},[practiceSection,viewRequest]);
  const reportPending=useCallback((pending:boolean)=>{setPracticePending(pending);onPracticePendingChange?.(pending);},[onPracticePendingChange]);
  const specs=useMemo(()=>readClassRecords(snapshot).flatMap(subject=>{const spec=findCourseSpec(subject.name);return spec?[{subject,spec}]:[];}),[snapshot]);
  const current=specs.find(item=>item.subject.id===curriculumSubject)??specs[0];

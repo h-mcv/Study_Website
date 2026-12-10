@@ -5,7 +5,7 @@ import { ExamPrep } from './features/exam-prep/ExamPrep';
 import { PastPapers } from './features/papers/PastPapers';
 import { ApplicationNavigation, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
-import { coreWorkspace, coreTitle, resolveCoreLocation } from './workspace-navigation';
+import { coreWorkspace, coreTitle, resolveCoreLocation, practiceSectionFor,type PracticeSection } from './workspace-navigation';
 import type { PlannerView } from './features/planner/PlannerWorkspace';
 import type { BackupView } from './features/StudyBackup';
 import { workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
@@ -107,6 +107,7 @@ const calculators = {
 
 type NavigationState={
  workspace:WorkspaceRoute|null;
+ practiceSection:PracticeSection|null;
  planner:{view:PlannerView|undefined;request:number};
  backup:{view:BackupView;request:number};
  account:{view:AccountView;request:number};
@@ -124,19 +125,21 @@ function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
 }
 function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
  const route=workspace?workspaceRoutes[workspace]:null;
- return {workspace,planner:{view:route?.kind==='planner'?route.view:undefined,request:0},
-  backup:{view:route?.kind==='backup'?route.view:'flashcards',request:0},
-  account:{view:accountViewFor(workspace),request:0},
-  plannerOpened:route?.kind==='planner',backupOpened:!route||route.kind==='backup'};
+ const practiceSection=practiceSectionFor(workspace,window.location.search);
+ return {workspace,practiceSection,planner:{view:route?.kind==='planner'?route.view:undefined,request:0},
+  backup:{view:practiceSection?'insights':route?.kind==='backup'?route.view:'flashcards',request:0},
+  account:{view:practiceSection?'insights':accountViewFor(workspace),request:0},
+  plannerOpened:route?.kind==='planner'&&!practiceSection,backupOpened:!!practiceSection||!route||route.kind==='backup'};
 }
 function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):NavigationState{
  const route=workspace?workspaceRoutes[workspace]:null;
- return {...previous,workspace,
+ const practiceSection=practiceSectionFor(workspace,window.location.search);
+ return {...previous,workspace,practiceSection,
   planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:previous.planner,
-  backup:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
-  account:{view:accountViewFor(workspace),request:previous.account.request+1},
+  backup:practiceSection?{view:'insights',request:previous.backup.request+1}:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
+  account:{view:practiceSection?'insights':accountViewFor(workspace),request:previous.account.request+1},
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
-  backupOpened:previous.backupOpened||!route||route.kind==='backup'};
+  backupOpened:previous.backupOpened||!!practiceSection||!route||route.kind==='backup'};
 }
 export function App({ surface, tool, workspace:initialWorkspace=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null }) {
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
@@ -169,8 +172,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
       const location=resolveCoreLocation(window.location.pathname,variant);
       if(!location)return;
       if(accountPending){
-        const current=workspace?'/'+workspace:'/';
-        if(window.location.pathname!==current)window.history.pushState(null,'',current);
+        const current=(workspace?'/'+workspace:'/')+(navigation.practiceSection?'?section='+navigation.practiceSection:'');
+        if(window.location.pathname+window.location.search!==current)window.history.pushState(null,'',current);
         setNavigationMessage('Save or cancel the open account work before leaving this page.');
         return;
       }
@@ -178,7 +181,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     };
     window.addEventListener('popstate',pop);
     return()=>window.removeEventListener('popstate',pop);
-  },[applyLocation,clientNavigation,accountPending,workspace]);
+  },[applyLocation,clientNavigation,accountPending,workspace,navigation.practiceSection]);
   useEffect(()=>{if(!accountPending)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[accountPending]);
   function navigate(event:MouseEvent<HTMLAnchorElement>){
     if(!clientNavigation||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;
@@ -200,15 +203,15 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onNotebookMaths={openNotebookMaths}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onNotebookMaths={openNotebookMaths}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
     {navigation.plannerOpened?<PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
-  const showLocal=!mobile&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
-  const showBackup=!route||route.kind==='backup';
+  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
+  const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
   return (
    <div className="preview-shell sl-ui app-shell" data-theme={theme}>
     <a className="skip-link" href="#content">Skip to content</a>
@@ -220,7 +223,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
       {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
-       {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{route.label}</h1></div>
+       {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<ExamPrep/>}
         {route.kind==='papers'&&(staging??<PastPapers/>)}

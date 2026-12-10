@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveCoreLocation,coreWorkspace,coreTitle} from '../preview/src/workspace-navigation.ts';
+import {resolveCoreLocation,coreWorkspace,coreTitle,practiceSectionFor,paperSectionFor} from '../preview/src/workspace-navigation.ts';
 test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/','lc'),{workspace:null});
  assert.deepEqual(resolveCoreLocation('/classes','jc'),{workspace:'classes'});
@@ -34,3 +34,5 @@ test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/sparky-closet','jc'),{workspace:'sparky-closet'});
  assert.equal(coreTitle('classes','StudyJC'),'Classes | StudyJC Preview');
 });
+
+test('legacy query deep links resolve the restored native practice and marking workspaces',()=>{assert.equal(practiceSectionFor('study','?section=today'),'today');assert.equal(practiceSectionFor('study','?section=mistakes'),'mistakes');assert.equal(practiceSectionFor('classes','?section=syllabus'),'syllabus');assert.equal(practiceSectionFor('insights','?section=readiness'),'readiness');assert.equal(practiceSectionFor('classes','?section=today'),null);assert.equal(practiceSectionFor('study','?section=unknown'),null);assert.equal(paperSectionFor('?section=marking'),'ai-marking');assert.equal(paperSectionFor('?section=results'),'marking');assert.equal(paperSectionFor('?section=mock'),'questions');});
