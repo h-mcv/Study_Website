@@ -17,6 +17,19 @@ export function sourceRefsKey(value:unknown):string|null{
  return JSON.stringify(keys.sort());
 }
 
+/** JSONB and equivalent JSON objects may reorder keys. Canonicalize bounded JSON
+ * without making key order part of the question's content identity.
+ */
+function canonical(value:unknown,depth:number,budget:{nodes:number;characters:number}):unknown{
+ if(depth>32||++budget.nodes>50_000)throw new RangeError('Question metadata too complex');
+ if(value===null||typeof value==='boolean')return value;
+ if(typeof value==='number'){if(!Number.isFinite(value))throw new RangeError('Non-finite metadata');return value;}
+ if(typeof value==='string'){budget.characters+=value.length;if(budget.characters>200_000)throw new RangeError('Question metadata too large');return value;}
+ if(Array.isArray(value))return value.map(item=>canonical(item??null,depth+1,budget));
+ if(isRecord(value))return Object.fromEntries(Object.keys(value).sort().filter(key=>value[key]!==undefined).map(key=>[key,canonical(value[key],depth+1,budget)]));
+ throw new TypeError('Question metadata must be JSON');
+}
+
 /** Non-security content version tag: invalidate evidence if a stored question changes.
  * This is not a signature, a proof of answer correctness, or an account boundary.
  */
@@ -25,9 +38,9 @@ export function questionVersion(value:unknown):string|null{
  const refs=sourceRefsKey(value.sourceRefs);
  if(!refs)return null;
  try{
-  const serialized=JSON.stringify([value.id,value.question,value.answer??null,value.type??null,
+  const serialized=JSON.stringify(canonical([value.id,value.question,value.answer??null,value.type??null,
    value.dimension??null,value.difficulty??null,value.choices??null,value.rubric??null,
-   value.acceptedAnswers??null,value.taskData??null,value.curriculumRefs??null,refs]);
+   value.acceptedAnswers??null,value.taskData??null,value.curriculumRefs??null,refs],0,{nodes:0,characters:0}));
   if(serialized.length>200_000)return null;
   let hash=0xcbf29ce484222325n;
   for(let i=0;i<serialized.length;i++)hash=BigInt.asUintN(64,(hash^BigInt(serialized.charCodeAt(i)))*0x100000001b3n);
