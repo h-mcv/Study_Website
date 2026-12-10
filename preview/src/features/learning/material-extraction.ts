@@ -35,6 +35,41 @@ export async function readMaterialPage(file:File,pageNumber:number,signal:AbortS
   }finally{page.cleanup();}
  }finally{await pdf.destroy().catch(()=>{});}
 }
+export type BatchExtractedQuestion={page:number;row:ExtractedQuestion};
+export function materialPageRange(first:number,last:number):number[]|null{
+ if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>1000||last<first||last-first>=6)return null;
+ return Array.from({length:last-first+1},(_,i)=>first+i);
+}
+/** Bounded, sequential, cancellable batch. Completed pages remain available
+ * when a later request fails or the user cancels. No automatic account writes. */
+export async function extractMaterialPageBatch(input:{file:File;kind:string;first:number;last:number},request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal,onPage:(page:number,rows:BatchExtractedQuestion[])=>void){
+ const pages=materialPageRange(input.first,input.last);
+ if(!pages||input.file.type!=='application/pdf'||input.file.size<=0||input.file.size>32*1024*1024)return {status:'invalid-request' as const,completed:0};
+ let completed=0;
+ const bytes=new Uint8Array(await input.file.arrayBuffer());
+ if(signal.aborted)return {status:'cancelled' as const,completed};
+ if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))return {status:'invalid-request' as const,completed};
+ const pdf=await openPdfData(bytes,signal);
+ try{
+  if(input.last>pdf.numPages)return {status:'invalid-request' as const,completed};
+  for(const n of pages){
+   if(signal.aborted)return {status:'cancelled' as const,completed};
+   const page=await pdf.getPage(n);let content:string;
+   try{
+    const data=await page.getTextContent();
+    content=data.items.flatMap(x=>isRecord(x)&&typeof x.str==='string'?[x.str+(x.hasEOL===true?'\n':' ')]:[]).join('');
+   }finally{page.cleanup();}
+   if(signal.aborted)return {status:'cancelled' as const,completed};
+   if(!content.trim()||content.length>14000)return {status:'unreadable-page' as const,completed,page:n};
+   const result=await extractMaterialQuestions({kind:input.kind,page:{page:n,text:content}},request,signal);
+   if(signal.aborted)return {status:'cancelled' as const,completed};
+   if(result.status!=='ready')return {status:result.status,completed,page:n};
+   onPage(n,result.value.map(row=>({page:n,row})));
+   completed++;
+  }
+  return {status:'ready' as const,completed};
+ }finally{await pdf.destroy().catch(()=>{});}
+}
 export async function extractMaterialQuestions(input:{kind:string;page?:{page:number;text:string};image?:StudyAiImage},request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal){
  if((!!input.page===!!input.image)||input.page&&(!input.page.text.trim()||input.page.text.length>14000))return {status:'invalid-request' as const};
  return request({
