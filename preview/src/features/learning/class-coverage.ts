@@ -9,6 +9,8 @@ export type ClassCoverage={version:1;chapters:ClassChapter[];links:CoverageDeckL
 export type ClassCoverageCommand=
  | {kind:'add-learning-chapter';subjectId:string;book:string;edition:string;title:string;sections:string[]}
  | {kind:'set-learning-section';chapterId:string;sectionId:string;status:CoverageStatus}
+ | {kind:'set-learning-frontier';chapterId:string;sectionId:string;complete:boolean}
+ | {kind:'split-learning-section';chapterId:string;sectionId:string;sections:string[]}
  | {kind:'link-learning-deck';deckId:string;chapterId:string;sectionIds:string[]}
  | {kind:'unlink-learning-deck';deckId:string};
 
@@ -72,6 +74,18 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
   const c=coverage.chapters.find(c=>c.id===command.chapterId);
   if(!c||!active(c.subjectId)||!status(command.status)||!c.sections.some(s=>s.id===command.sectionId))return {error:'Choose an existing section and its actual class progress.'};
   next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.map(s=>s.id===command.sectionId?{...s,status:command.status}:s)}:chapter)};
+ }else if(command.kind==='set-learning-frontier'){
+  const c=coverage.chapters.find(c=>c.id===command.chapterId);
+  const position=c?.sections.findIndex(s=>s.id===command.sectionId)??-1;
+  if(!c||!active(c.subjectId)||position<0||typeof command.complete!=='boolean')return {error:'Choose the last completed or current section.'};
+  next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.map((s,i)=>({...s,status:i<position||i===position&&command.complete?'covered':i===position?'in-progress':'unseen'}))}:chapter)};
+ }else if(command.kind==='split-learning-section'){
+  const c=coverage.chapters.find(c=>c.id===command.chapterId);
+  if(!c||!active(c.subjectId)||!c.sections.some(s=>s.id===command.sectionId)||!Array.isArray(command.sections)||command.sections.length<2||command.sections.length>30||!command.sections.every(s=>label(s))||new Set(command.sections.map(s=>s.trim().toLowerCase())).size!==command.sections.length)return {error:'Enter at least two distinct smaller section headings.'};
+  const sections=command.sections.map(title=>({id:crypto.randomUUID(),title:title.trim(),status:'unseen' as const}));
+  // Do not assume a finer-grained section has been taught. Prior reviewed
+  // question references become ineligible; deck confirmations are withdrawn.
+  next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.flatMap(s=>s.id===command.sectionId?sections:[s])}:chapter),links:coverage.links.filter(l=>!l.sectionIds.includes(command.sectionId))};
  }else if(command.kind==='link-learning-deck'){
   const c=coverage.chapters.find(c=>c.id===command.chapterId);
   const decks=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===command.deckId):[];
