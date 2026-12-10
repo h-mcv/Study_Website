@@ -39,7 +39,7 @@ module ScheduleStore {
         status = "Pairing...";
         WatchUi.requestUpdate();
         try {
-            ApiClient.exchangeCode(code, method(:onExchangeResponse));
+            ApiClient.exchangeCode(code, new Lang.Method(ScheduleStore, :onExchangeResponse));
         } catch (e) {
             pairingCodeInFlight = null;
             status = "Connection failed";
@@ -82,7 +82,7 @@ module ScheduleStore {
         requestToken = token;
         status = "Syncing...";
         try {
-            ApiClient.fetchSchedule(token as String, WatchCache.todayString(), method(:onScheduleResponse));
+            ApiClient.fetchSchedule(token as String, WatchCache.todayString(), new Lang.Method(ScheduleStore, :onScheduleResponse));
         } catch (e) {
             requestToken = null;
             status = "Offline - tap to retry";
