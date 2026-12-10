@@ -638,6 +638,12 @@ async function checkCourseInsights(browser){
   await tracker.getByText('A source batch could not be verified. No partial cache was saved.',{exact:true}).waitFor();
   assert.equal(cacheWrites,0);
   await importButton.click();
+  const review=tracker.getByRole('region',{name:'Review specification analysis'});
+  await review.getByRole('heading',{name:'Review extracted outcomes'}).waitFor();
+  assert.equal(cacheWrites,0);
+  await review.getByText('Fixed assets · Page 1',{exact:true}).click();
+  await review.getByText(official,{exact:true}).waitFor();
+  await review.getByRole('button',{name:'Save reviewed analysis'}).click();
   await tracker.getByText('Specification saved.',{exact:true}).waitFor();
   assert.equal(cacheWrites,1);
   assert.equal(cache.page_count,2);assert.equal(cache.analysed_pages,1);

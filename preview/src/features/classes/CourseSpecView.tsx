@@ -4,15 +4,19 @@ import { Button,SelectField } from '../../ui/controls';
 import { type CourseSpec,courseSpecUrl } from './course-catalogue.ts';
 import { courseCoverage,type CachedCourseSpec } from './course-progress.ts';
 import { type CourseSpecReader } from './course-spec-reader.ts';
-import { type CourseSpecImporter } from './course-spec-importer.ts';
+import { type CourseSpecImporter,type CourseSpecReview } from './course-spec-importer.ts';
 export type CheckCoverage=(subjectId:string,spec:CourseSpec,record:CachedCourseSpec,signal:AbortSignal,progress:(message:string)=>void)=>Promise<string>;
 
 const statusLabels={practical:'Practical or performance assessment',missing:'Missing from checked cards',unchecked:'Not yet checked',review:'Needs review',secure:'Secure',learning:'Learning',untested:'Covered · not practised'};
-export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage}){
+export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage,onPendingChange}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const [record,setRecord]=useState<CachedCourseSpec|null>(null),[status,setStatus]=useState('idle'),[refresh,setRefresh]=useState(0),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
- const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[draft,setDraft]=useState<CourseSpecReview|null>(null),[draftPage,setDraftPage]=useState(0);
+ const draftRef=useRef<CourseSpecReview|null>(null);
  const action=useRef<AbortController|null>(null);
- useEffect(()=>()=>action.current?.abort(),[]);
+ useEffect(()=>()=>{action.current?.abort();if(draftRef.current)importer?.discard(draftRef.current);},[importer]);
+ useEffect(()=>{onPendingChange?.(busy||!!draft);},[busy,draft,onPendingChange]);
+ useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
+ function clearDraft(){if(draftRef.current)importer?.discard(draftRef.current);draftRef.current=null;setDraft(null);setDraftPage(0);}
  async function run(work:(signal:AbortSignal)=>Promise<void>){
   if(action.current)return;
   const control=new AbortController();action.current=control;setBusy(true);setMessage('');
@@ -36,8 +40,14 @@ export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCov
   <p>Archived specification. Check that the source applies to your exam year, especially for revised subjects.</p>
   <a href={url} target="_blank" rel="noreferrer">Open archived specification PDF</a>
   {!reader?<p>Sign in to load your previously analysed course specification.</p>:status==='loading'?<p role="status">Loading your saved specification…</p>:status==='missing'?<p role="status">No analysed specification for this source version was found in your account.</p>:status!=='ready'?<p role="status">The cached specification could not be verified or loaded.</p>:null}
-  {reader&&status!=='loading'&&<Button variant="outline" disabled={busy} onClick={()=>setRefresh(n=>n+1)}>Reload saved specification</Button>}
-  {status==='missing'&&importer&&<Button disabled={busy} onClick={()=>void run(async signal=>{const result=await importer(spec,signal,value=>{if(!signal.aborted)setMessage(value);});if(signal.aborted)return;if(result.status==='ready'){setRecord(result.record);setStatus('ready');setMessage('Specification saved.');}else setMessage(result.message);})}>Import and analyse specification</Button>}
+  {reader&&status!=='loading'&&<Button variant="outline" disabled={busy||!!draft} onClick={()=>setRefresh(n=>n+1)}>Reload saved specification</Button>}
+  {status==='missing'&&importer&&!draft&&<><p className="sl-help">Analysis sends public archived source text in bounded batches. Nothing is cached until you review the result.</p><Button disabled={busy} onClick={()=>void run(async signal=>{const result=await importer.prepare(spec,signal,value=>{if(!signal.aborted)setMessage(value);});if(signal.aborted){if(result.status==='review')importer.discard(result.review);return;}if(result.status==='ready'){setRecord(result.record);setStatus('ready');setMessage('A saved analysis already exists.');}else if(result.status==='review'){draftRef.current=result.review;setDraft(result.review);setDraftPage(0);setMessage('Review the extracted wording and AI sub-objectives before saving.');}else setMessage(result.message);})}>Import and analyse specification</Button></>}
+  {draft&&importer&&<section className="sl-card sl-stack" aria-label="Review specification analysis"><h5>Review extracted outcomes</h5><p>{draft.record.outcomes.length} extracted outcomes · {draft.record.analysedPages}/{draft.record.pageCount} source pages with readable text. Extraction may omit requirements; the PDF remains authoritative.</p>
+   {draft.record.outcomes.slice(draftPage*12,draftPage*12+12).map(outcome=><details key={outcome.id}><summary>{outcome.section||outcome.strand||'Learning outcome'} · Page {outcome.page??'unknown'}</summary><p>{outcome.officialText}</p>{outcome.page&&<a href={url+'#page='+outcome.page} target="_blank" rel="noreferrer">Check source page {outcome.page}</a>}<ul>{outcome.subObjectives.map(sub=><li key={sub.id}>{sub.text} (AI-generated)</li>)}</ul></details>)}
+   {draft.record.outcomes.length>12&&<div className="sl-row"><Button variant="outline" disabled={draftPage===0} onClick={()=>setDraftPage(n=>n-1)}>Previous review outcomes</Button><span>Page {draftPage+1} of {Math.ceil(draft.record.outcomes.length/12)}</span><Button variant="outline" disabled={(draftPage+1)*12>=draft.record.outcomes.length} onClick={()=>setDraftPage(n=>n+1)}>Next review outcomes</Button></div>}
+   <Button disabled={busy} onClick={()=>void run(async signal=>{const result=await importer.save(draft,signal,value=>{if(!signal.aborted)setMessage(value);});if(signal.aborted)return;if(result.status==='ready'){clearDraft();setRecord(result.record);setStatus('ready');setMessage('Specification saved.');}else setMessage(result.message);})}>Save reviewed analysis</Button>
+   <Button variant="outline" disabled={busy} onClick={()=>{clearDraft();setMessage('Analysis discarded. No cache was saved by this action.');}}>Discard analysis</Button>
+  </section>}
   {busy&&<Button variant="outline" onClick={()=>{action.current?.abort();action.current=null;setBusy(false);setMessage('Cancelled. A submitted save may still complete; reload to verify.');}}>Cancel operation</Button>}
   {message&&<p role="status">{message}</p>}
   {record&&coverage&&<>

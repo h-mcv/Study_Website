@@ -39,9 +39,17 @@ test('import saves only for the verified original owner and returns validated ca
  const client={auth:{async getSession(){return {data:{session:{user:{id:owner},access_token:'fixture-token'}},error:null};}},functions:{async invoke(name,options){writes++;assert.equal(name,'course-spec-cache');assert.equal(options.headers.Authorization,'Bearer fixture-token');assert.equal(options.body.record.sourceSha,spec.sha);return {data:{record:row},error:null};}}};
  const reader=async()=>{reads++;return {status:'missing'};};
  const importer=createCourseSpecImporter(client,session,reader,async()=>{},async()=>record);
- assert.equal((await importer(spec,new AbortController().signal,()=>{})).status,'ready');assert.equal(writes,1);assert.equal(reads,2);
+ const reviewed=await importer.prepare(spec,new AbortController().signal,()=>{});
+ assert.equal(reviewed.status,'review');assert.equal(writes,0);assert.equal(reads,1);
+ assert.equal((await importer.save(reviewed.review,new AbortController().signal,()=>{})).status,'ready');assert.equal(writes,1);assert.equal(reads,2);
+ assert.equal((await importer.save(reviewed.review,new AbortController().signal,()=>{})).status,'error');assert.equal(writes,1);
+ const discarded=await importer.prepare(spec,new AbortController().signal,()=>{});assert.equal(discarded.status,'review');importer.discard(discarded.review);
+ assert.equal((await importer.save(discarded.review,new AbortController().signal,()=>{})).status,'error');assert.equal(writes,1);
+ const stale=await importer.prepare(spec,new AbortController().signal,()=>{});assert.equal(stale.status,'review');
+ state={status:'guest'};for(const listener of listeners)listener();state={status:'account',accountId:owner};for(const listener of listeners)listener();
+ assert.equal((await importer.save(stale.review,new AbortController().signal,()=>{})).status,'error');assert.equal(writes,1);
  const switched=createCourseSpecImporter(client,session,reader,async()=>{},async()=>{state={status:'account',accountId:'other'};for(const listener of listeners)listener();return record;});
- assert.equal((await switched(spec,new AbortController().signal,()=>{})).status,'error');assert.equal(writes,1);
+ assert.equal((await switched.prepare(spec,new AbortController().signal,()=>{})).status,'error');assert.equal(writes,1);
 });
 function fixture(){return {settings:{},subjects:[{id:subjectId,name:'Accounting'}],flashcardDecks:[{id:'d',subjectId,topic:'Fixed assets',cards:[{id:'c',front:'Calculate depreciation',back:'Cost less residual value divided by useful life'}]}],flashcardLearning:{reviewHistory:[{id:'old'}],curriculumCardMap:{'other:card':{unrelated:true}}}};}
 test('coverage mapping rejects invented IDs, stale source cards and incomplete batches',()=>{
