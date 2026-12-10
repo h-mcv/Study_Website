@@ -12,7 +12,7 @@ type Request=ReturnType<typeof createStudyAiJson>;
 type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>};
 const requestErrors:Record<string,string>={blocked:'Sign in to a verified study account first.',cancelled:'Request cancelled.',unavailable:'The AI service is unavailable. Try again later.','rate-limited':'Sparky is busy. Try again later.','invalid-request':'This request is too large or invalid.','invalid-response':'Sparky did not return a valid response. Try again.'};
 
-export default function Sparky({request,source,originalUrl,onPendingChange}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined}){
+export default function Sparky({request,source,originalUrl,onPendingChange,onUsed}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;onUsed?:(()=>void)|undefined}){
  const fallback=browserLegacyPreviewLink(originalUrl);
  const [question,setQuestion]=useState(''),[history,setHistory]=useState<SparkyExchange[]>([]),[share,setShare]=useState(false);
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
@@ -36,6 +36,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
    if(pending.current!==controller||controller.signal.aborted)return;
    if(result.status!=='ready'){setError(requestErrors[result.status]??requestErrors.unavailable!);return;}
    const answer=result.value;
+   try{onUsed?.();}catch{/* Activity cannot block the reply. */}
    setHistory(old=>[...old,{question:text,answer,sharedContext}].slice(-30));setQuestion('');
    const action=answer.proposal;
    if(action&&revision!==undefined){

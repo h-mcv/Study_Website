@@ -60,7 +60,7 @@ export function createSnapshotPlannerRepository(snapshot: LegacyStudySnapshot): 
   };
 }
 
-export function createAccountPlannerRepository(session: VerifiedStudySession, writer?: AccountStudyWriter): PlannerRepository {
+export function createAccountPlannerRepository(session: VerifiedStudySession, writer?: AccountStudyWriter, onSaved?: (kind:PlannerCommand['kind'])=>void): PlannerRepository {
   return {
     writable: !!writer,
     account: true,
@@ -92,6 +92,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
           || confirmed.cloud.snapshot !== result.snapshot || confirmed.cloud.revision !== result.revision) {
           return { status: 'unavailable' };
         }
+        try{onSaved?.(command.kind);}catch{/* Activity cannot block a confirmed save. */}
         return { status: 'saved', revision: result.revision, data: workspaceData(result.snapshot), review: reviewForPlanner(result.snapshot), source: confirmed };
       }
       if (result.status === 'rejected') return result;

@@ -18,8 +18,9 @@ function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;
  return url?<img src={url} alt="Shared chat attachment" style={{maxWidth:'100%',maxHeight:420,objectFit:'contain'}}/>:<><Button variant="outline" disabled={status==='Loading attachment…'} onClick={()=>void load()}>View attachment</Button>{status&&<p role="status">{status}</p>}</>;
 }
 
-export function ChatWorkspace({service,owner,onPendingChange}:{service:StudyChat;owner:string;onPendingChange:(pending:boolean)=>void}){
+export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{service:StudyChat;owner:string;onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
  const [rooms,setRooms]=useState<ChatRoom[]>([]),[invites,setInvites]=useState<ChatInvite[]>([]),[selected,setSelected]=useState<ChatRoom|null>(null);
+ useEffect(()=>{onRoomChange?.(selected?.id??null);return()=>onRoomChange?.(null);},[selected?.id,onRoomChange]);
  const [messages,setMessages]=useState<ChatMessage[]>([]),[next,setNext]=useState<string|null>(null),[members,setMembers]=useState<ChatPerson[]>([]);
  const [draft,setDraft]=useState(''),[name,setName]=useState(''),[query,setQuery]=useState(''),[people,setPeople]=useState<ChatPerson[]>([]);
  const [file,setFile]=useState<File|null>(null),fileInput=useRef<HTMLInputElement|null>(null);

@@ -49,7 +49,7 @@ try{
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
   const context=await browser.newContext({serviceWorkers:'block'});
-  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[],publicNotices=[];
+  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[],publicNotices=[],activityEvents=[];
   let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
@@ -74,6 +74,9 @@ try{
      return route.fulfill({headers,json:request.headers().authorization?[{id:1,kind:'banner',message:'Verified fixture announcement',active:true,created_at:'2026-01-01T10:00:00Z'}]:[]});
     }
     assert.equal(request.headers().authorization,'Bearer '+token);
+    if(url.pathname==='/rest/v1/feature_events'&&request.method()==='POST'){
+     const event=request.postDataJSON();assert.deepEqual(Object.keys(event).sort(),['event','meta','user_id']);assert.equal(event.user_id,user.id);assert.equal(event.meta,null);assert.match(event.event,/^(view:|tools-open:|start-study-mode|save-task|toggle-task)/);activityEvents.push(event.event);return route.fulfill({status:201,headers,body:''});
+    }
     if(url.pathname==='/auth/v1/user'&&request.method()==='PUT'){
      const body=request.postDataJSON();
      assert.equal(body.password,'Synthetic-new-password-123');
@@ -160,6 +163,9 @@ try{
    const account=page.getByRole('region',{name:'Your study account'});
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    assert.ok(reads.includes('user')&&reads.includes('state'));
+   await page.waitForFunction(()=>document.querySelector('.app-shell')!==null);
+   for(let i=0;i<40&&!activityEvents.includes('view:flashcards');i++)await new Promise(resolve=>setTimeout(resolve,50));
+   assert.ok(activityEvents.includes('view:flashcards'));
    await page.locator('.app-shell[data-theme="dark"]').waitFor();
    assert.equal(await page.getByLabel('Account appearance').textContent(),'Account appearance: Dark · change in account settings');
    await account.getByRole('region',{name:'Study announcement'}).getByText('Verified fixture announcement').waitFor();

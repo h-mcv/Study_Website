@@ -13,7 +13,7 @@ export type PreferenceKey = keyof typeof accountPreferenceChoices | typeof accou
 export const preferenceDefaults = {
   theme:'light', sidebarMode:'hover', timetableStyle:'boxes',
   themeAccentColor:'#E93D82', timetableAccentColor:'#E93D82',
-  notificationsEnabled:false, chatNotificationsEnabled:true, dyslexiaMode:false,
+  notificationsEnabled:false, chatNotificationsEnabled:false, dyslexiaMode:false,
   flashcardTtsEnabled:true, flashcardFocusMode:false
 } as const;
 

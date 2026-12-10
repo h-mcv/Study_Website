@@ -7,7 +7,7 @@ import { accountPreferenceChoices, accountPreferenceFlags, accountPreferenceColo
 const choiceLabels={theme:'Appearance',sidebarMode:'Sidebar',timetableStyle:'Timetable style'};
 const optionLabels:Record<string,string>={light:'Light',dark:'Dark',color:'Custom colour',hover:'Expand on hover',expanded:'Always expanded',collapsed:'Always collapsed',boxes:'Boxes',outline:'Outline',monochrome:'Monochrome',table:'Table',periods:'Periods',agenda:'Agenda',day:'Day view',subject:'By subject',gantt:'Timeline',clock:'Clock'};
 const flagLabels={
- notificationsEnabled:'Study notifications',chatNotificationsEnabled:'Chat notifications',dyslexiaMode:'Slower guided tours',
+ notificationsEnabled:'Study notifications',chatNotificationsEnabled:'Chat and multiplayer notifications',dyslexiaMode:'Slower guided tours',
  flashcardTtsEnabled:'Speak flashcard terms aloud',flashcardFocusMode:'Hide navigation during flashcard sessions'
 };
 const colorLabels={themeAccentColor:'Site colour',timetableAccentColor:'Timetable colour'};
@@ -51,7 +51,7 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
  }
  return <section className="planner-form" aria-label="Saved appearance and accessibility preferences">
   <h3>Appearance and accessibility preferences</h3>
-  <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Study reminders and replayable walkthroughs are available. Chat and multiplayer notification parity still requires verification.</p>
+  <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Study reminders and replayable walkthroughs are available. Chat and multiplayer alerts require an enabled preference. Signed-in activity reports use a limited set of generic feature names, not your study content or messages.</p>
   {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>Edit appearance and accessibility</NativeButton>:<form onSubmit={save}>
    <fieldset disabled={disabled||busy||edit.revision!==revision}>
     {(Object.keys(accountPreferenceChoices) as (keyof typeof accountPreferenceChoices)[]).map(key=><label key={key}>{choiceLabels[key]}<NativeSelect value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value as AccountPreferences[typeof key])}>

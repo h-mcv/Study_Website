@@ -1,3 +1,5 @@
+import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
+import {SocialNotifications} from './SocialNotifications';
 import {StudyNotifications} from './StudyNotifications';
 import {WorkspaceTour} from './WorkspaceTour';
 import {readAccountAppearance,type AccountAppearance} from './account-appearance';
@@ -7,7 +9,7 @@ import {AdminWorkspace} from './AdminWorkspace';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
 import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
 import { NativeButton } from '../../ui/native-controls';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
 import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner, runExclusiveRecovery } from './auth-lifecycle';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -109,7 +111,13 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const baseline=useMemo(()=>production?createLegacyCacheBaseline(storage):undefined,[production,storage]);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
     storage,baseline), [client, session,storage,baseline]);
-  const planner = useMemo(() => createAccountPlannerRepository(session, writer), [session, writer]);
+  const activity=useMemo(()=>createAccountActivity(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
+  const adminActive=useRef(adminOpen);adminActive.current=adminOpen;
+  const record=useCallback((event:string|undefined)=>{
+    const current=session.getSnapshot();
+    if(event&&!adminActive.current&&current.status==='account'&&current.cloud.status==='ready')void activity.record(current.accountId,event);
+  },[activity,session]);
+  const planner = useMemo(() => createAccountPlannerRepository(session, writer,kind=>record(plannerSaveEvent(kind))), [session, writer,record]);
   // The recovery ports validate PostgREST rows and use exact string cursors, including bigint IDs.
   const history = useMemo(() => createStudyHistory(client as unknown as StudyHistoryClient, session), [client, session]);
   const recovery = useMemo(() => createStudyRecovery(session, storage), [session,storage]);
@@ -128,6 +136,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
+  const [activeChatRoom,setActiveChatRoom]=useState<string|null>(null);
   const [mobileTool,setMobileTool]=useState<'study'|'edit'|'recover'>('study');
   const [setupTimetable,setSetupTimetable] = useState(false);
   useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);},[initialView,viewRequest,mobile]);
@@ -146,6 +155,14 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const courseSpecImporter=useMemo(()=>createCourseSpecImporter(client,session,courseSpecReader,mathsRequest),[client,session,courseSpecReader,mathsRequest]);
   const gameOnline=useMemo(()=>account?createStudyUltimateOnline(client.auth,session,config,recoveryFetch.fetch,account.accountId,writer):undefined,[account?.accountId,client,session,config,recoveryFetch,writer]);
   const cloud = account?.cloud.status === 'ready' && account.cloud.ownerId === account.accountId ? account.cloud : null;
+  const lastActivity=useRef<{owner:string;event:string}|null>(null);
+  const recordView=useCallback((event:string|undefined)=>{
+    const current=session.getSnapshot();if(!event||adminActive.current||current.status!=='account'||current.cloud.status!=='ready')return;
+    if(lastActivity.current?.owner===current.accountId&&lastActivity.current.event===event)return;
+    lastActivity.current={owner:current.accountId,event};record(event);
+  },[record,session]);
+  const recordPlannerView=useCallback((view:PlannerView)=>recordView(plannerViewEvent(view)),[recordView]);
+  useEffect(()=>{if(!cloud){lastActivity.current=null;return;}if(view!=='planner'&&!adminOpen)recordView(accountViewEvent(view));},[view,cloud?.ownerId,adminOpen,recordView]);
   useLayoutEffect(()=>{
     onAppearanceChange?.(cloud?readAccountAppearance(cloud.snapshot):null);
     return ()=>onAppearanceChange?.(null);
@@ -405,6 +422,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {message && <p role="status">{message}</p>}
       {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={account?.accountId??'guest'} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined} onApply={cloud?(item,index)=>saveStudy(cloud.revision,current=>applyAnnouncementAction(current,item,index)):undefined}/>}
       {account&&cloud&&!mobile&&<StudyNotifications key={account.accountId} account={account} session={session} blocked={busy||studyBusy||protectedPending||adminOpen} showPermission={view==='settings'} onOpen={()=>chooseView('assessments')}/>}
+      {account&&cloud&&!mobile&&cloud.snapshot.settings.chatNotificationsEnabled===true&&<SocialNotifications key={account.accountId} owner={account.accountId} session={session} service={activity} activeRoom={view==='chat'?activeChatRoom:null} view={view} blocked={busy||studyBusy||protectedPending||adminOpen} showPermission={view==='settings'} openChat={()=>chooseView('chat')} openGames={()=>chooseView('games')}/>}
       {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (
@@ -433,9 +451,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {spotifyReturn&&!spotifyEnabled&&!mobile&&<p role="status">Spotify authorization is unavailable in this build. No connection was changed.</p>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
-      {view==='chat'&&!busy&&(account?<ChatWorkspace key={account.accountId} service={chat} owner={account.accountId} onPendingChange={setChatPending}/>:<p>Sign in to open chat rooms.</p>)}
+      {view==='chat'&&!busy&&(account?<ChatWorkspace key={account.accountId} service={chat} owner={account.accountId} onPendingChange={setChatPending} onRoomChange={setActiveChatRoom}/>:<p>Sign in to open chat rooms.</p>)}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}/>}
-      {!mobile&&account&&!busy&&<SparkyDock key={account.accountId} inline={view==='sparky'} blocked={protectedPending||studyBusy||Boolean(studyStatus?.reload)} pending={sparkyPending}><Sparky originalUrl={site.origin} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
+      {!mobile&&account&&!busy&&<SparkyDock key={account.accountId} inline={view==='sparky'} blocked={protectedPending||studyBusy||Boolean(studyStatus?.reload)} pending={sparkyPending}><Sparky originalUrl={site.origin} onUsed={()=>record('ai_study_assistant_chat')} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
       {view==='sparky'&&!account&&!busy&&<Sparky key="guest" originalUrl={site.origin}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
@@ -481,7 +499,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>chooseView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>chooseView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => chooseView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
