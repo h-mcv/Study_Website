@@ -1,0 +1,17 @@
+.sl-note-print-copy{display:none}
+.sl-note-print-copy table{border-collapse:collapse;max-width:100%}
+.sl-note-print-copy td,.sl-note-print-copy th{border:1px solid #bbb;padding:4px 8px}
+.sl-note-print-copy img,.sl-note-print-copy canvas{max-width:100%;height:auto}
+.sl-note-print-copy{color:#111;background:#fff;overflow-wrap:anywhere;font-size:12pt}
+.sl-note-print-copy h2{margin:0 0 12px}
+.sl-note-crop-stage{position:relative;touch-action:none;user-select:none;max-width:100%;width:fit-content;overflow:hidden}
+.sl-note-crop-stage img{display:block;max-width:100%;height:auto;max-height:65vh;object-fit:contain}
+.sl-note-crop-selection{position:absolute;pointer-events:none;border:2px solid #1877e9;background:#1877e922;box-sizing:border-box}
+@media print{
+ body.sl-note-printing>*:not(.sl-note-print-copy){display:none!important}
+ body.sl-note-printing{display:block!important;position:static!important;height:auto!important;overflow:visible!important;margin:0!important;background:white!important}
+ body.sl-note-printing>.sl-note-print-copy{display:block!important;position:static!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;color:#111!important;background:white!important}
+ .sl-note-print-copy .sl-note-paper{color:#111;background:white;overflow:visible}
+ .sl-note-print-copy figure{margin:0;break-inside:avoid}
+ .sl-note-print-copy tr,.sl-note-print-copy img{break-inside:avoid}
+}

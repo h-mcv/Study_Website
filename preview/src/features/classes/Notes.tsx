@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef,useState } from 'react';
+import { NotebookQuestionCrop,useNotebookPrint,type NotebookMathsHandoff } from './NotebookOutput';
 import { Button, TextInput, TextArea, SelectField, Checkbox } from '../../ui/controls';
 import { type ClassRecord } from './class-records.ts';
 import { plainNoteText, type NoteCommand } from './note-commands.ts';
@@ -14,13 +15,15 @@ import { site } from '../../site';
 
 export type NoteSave=(command:NoteCommand)=>Promise<boolean>;
 type Draft={kind:'recover-canvas';id:string;expectedBoard:unknown;expectedUpdatedAt:number|null;confirmed:boolean}|{kind:'remove-section';id:string;expectedName:string;targetId:string;confirmed:boolean}|{kind:'remove-note';id:string;expectedTitle:string;expectedSectionId:string;expectedUpdatedAt:number|null;confirmed:boolean}|{kind:'section';id:string;name:string}|{kind:'new';sectionId:string;title:string;text:string}|{kind:'new-board';sectionId:string;title:string;noteType:'whiteboard'|'maths'}|{kind:'drawing';id:string;expectedCount:number;additions:BoardAddition[]}|{kind:'revise-board';id:string;expectedBoard:unknown;actions:BoardRevision[]}|{kind:'maths-grid';id:string;gridSize:18|28|40}|{kind:'organise';id:string;sectionId:string;title:string}|{kind:'text';id:string;text:string}|{kind:'rich';id:string;html:string;expectedHtml:string}|{kind:'margin';id:string;html:string;expectedHtml:string}|{kind:'layout';id:string;pageStyle:'blank'|'lined';marginEnabled:boolean};
-export function Notes({subject,save}:{subject:ClassRecord;save?:NoteSave}){
+export function Notes({subject,save,mathsHandoff}:{subject:ClassRecord;save?:NoteSave;mathsHandoff?:NotebookMathsHandoff}){
+ const printSource=useRef<HTMLDivElement>(null),printNote=useNotebookPrint();
  const [section,setSection]=useState('');const [selected,setSelected]=useState('');const [query,setQuery]=useState('');const [draft,setDraft]=useState<Draft|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  const options=subject.sections.map(s=>({id:s.id,label:s.name}));
  const notes=subject.notes.filter(n=>(!section||n.sectionId===section)&&n.title.toLowerCase().includes(query.trim().toLowerCase()));
  const note=notes.find(n=>n.id===selected);
  const plain=note?.type==='document'?plainNoteText(note.html):null;
  const drawing=note&&(note.type==='maths'||note.type==='whiteboard')?noteBoardSize(note.board):null;
+ const printable=!!note&&(!!drawing&&!note.canvasPending||note.type==='document'&&editableNoteHtml(note.html)&&(!note.marginEnabled||editableNoteHtml(note.marginHtml)));
  const boardCount=note&&isRecord(note.board)&&Array.isArray(note.board.shapes)?note.board.shapes.length:0;
  async function commit(){
   if(!save||!draft||busy)return;
@@ -48,7 +51,11 @@ export function Notes({subject,save}:{subject:ClassRecord;save?:NoteSave}){
   {notes.map(n=><Button variant="outline" aria-pressed={selected===n.id} disabled={!!draft||busy} key={n.id} onClick={()=>setSelected(n.id)}>{n.title} · {n.type||'note'}</Button>)}
   {!notes.length&&<p>No saved notes in this section.</p>}
   {note&&<section className="sl-card sl-stack"><h4>{note.title}</h4>
+    <div ref={printSource}>
     {drawing?<><LegacyBoardPreview board={note.board} size={drawing} grid={note.type==='maths'?note.gridSize:0}/>{note.canvasPending&&<p>Some legacy ink or text blocks require recovery before editing. Compatible content can be recovered without deleting its original source.</p>}</>:note.type==='document'&&editableNoteHtml(note.html)?<div style={{display:'grid',gridTemplateColumns:note.marginEnabled?'minmax(75px, 1fr) minmax(0, 4fr)':'minmax(0,1fr)',gap:12,backgroundImage:note.pageStyle==='lined'?'repeating-linear-gradient(transparent, transparent 27px, var(--sl-border) 28px)':'none'}}>{note.marginEnabled&&<aside style={{borderRight:'1px solid #c44',paddingRight:8}}>{editableNoteHtml(note.marginHtml)?<RichNoteView html={note.marginHtml}/>:<p>Open original margin.</p>}</aside>}{plain!==null?<div className="sl-note-paper" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{plain||'Empty document'}</div>:<RichNoteView html={note.html}/>}</div>:<><p>Saved {note.type||'note'} record. Rich formatting, maths fields and drawing layers remain in the original editor.</p>{note.type==='document'&&note.html&&<details className="sl-disclosure"><summary>View saved document source</summary><pre className="sl-code">{note.html}</pre></details>}</>}
+    </div>
+    {!draft&&printable&&<div className="sl-row"><Button size="sm" variant="outline" onClick={()=>{try{if(printSource.current)printNote(printSource.current,note.title);}catch{setMessage('Could not print the selected note.');}}}>Print selected note</Button></div>}
+    {!draft&&<NotebookQuestionCrop key={subject.id+':'+note.id} source={printSource} subjectId={subject.id} noteId={note.id} handoff={mathsHandoff}/>}
     {save&&!draft&&<div className="sl-row">{note.canvasPending&&(note.type==='maths'||note.type==='whiteboard')&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'recover-canvas',id:note.id,expectedBoard:note.board,expectedUpdatedAt:note.updatedAt,confirmed:false})}>Recover legacy drawing</Button>}{drawing&&!note.canvasPending&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'drawing',id:note.id,expectedCount:boardCount,additions:[]})}>Edit drawing</Button>}{drawing&&!note.canvasPending&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'revise-board',id:note.id,expectedBoard:note.board,actions:[]})}>Shapes and element editing</Button>}{drawing&&note.type==='maths'&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'maths-grid',id:note.id,gridSize:note.gridSize===18?18:note.gridSize===40?40:28})}>Grid size</Button>}<Button size="sm" variant="outline" disabled={!options.length} onClick={()=>setDraft({kind:'organise',id:note.id,title:note.title,sectionId:note.sectionId})}>Rename or move</Button>{note.updatedAt!==null&&<Button size="sm" variant="danger" onClick={()=>setDraft({kind:'remove-note',id:note.id,expectedTitle:note.title,expectedSectionId:note.sectionId,expectedUpdatedAt:note.updatedAt,confirmed:false})}>Delete note</Button>}{plain!==null&&<Button size="sm" onClick={()=>setDraft({kind:'text',id:note.id,text:plain})}>Edit text</Button>}{note.type==='document'&&editableNoteHtml(note.html)&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'rich',id:note.id,html:note.html,expectedHtml:note.html})}>Format document</Button>}{note.type==='document'&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'layout',id:note.id,pageStyle:note.pageStyle,marginEnabled:note.marginEnabled})}>Page layout</Button>}{note.type==='document'&&note.marginEnabled&&editableNoteHtml(note.marginHtml)&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'margin',id:note.id,html:note.marginHtml,expectedHtml:note.marginHtml})}>Edit margin</Button>}</div>}
     <a href={site.origin+'/classes'}>Open original notebook</a>
   </section>}
