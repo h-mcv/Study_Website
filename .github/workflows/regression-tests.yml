@@ -58,6 +58,8 @@ jobs:
         run: node tests/browser/assistant-folders.mjs
       - name: Community restore and report browser fixture
         run: node tests/browser/community-recovery.mjs
+      - name: Canonical guest and isolated-preview fallback fixture
+        run: node tests/browser/guest-fallbacks.mjs
       - name: Browser draft recovery and account isolation
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
