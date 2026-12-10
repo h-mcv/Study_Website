@@ -8,14 +8,8 @@ import {applyStoredStudyCommand} from '../flashcards/stored-study-commands.ts';
 import {readLegacyReviewSessions} from '../flashcards/legacy-review-sessions.ts';
 import {type CourseSpecReader} from '../classes/course-spec-reader.ts';
 import {type ReadRecording} from '../flashcards/MusicRecording';
-import {coverageAllowsDeck,deckCoverageStamp,readClassCoverage} from './class-coverage.ts';
+import {embeddedDeckAllowed} from './class-coverage.ts';
 
-export function embeddedDeckAllowed(snapshot:LegacyStudySnapshot,deckId:string,subjectId:string){
- const rows=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===deckId):[];
- const deck=rows.length===1&&isRecord(rows[0])?rows[0]:null;
- const stamp=deckCoverageStamp(deck);
- return !!deck&&deck.subjectId===subjectId&&!!stamp&&coverageAllowsDeck(readClassCoverage(snapshot),subjectId,deckId,stamp);
-}
 export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId,save,request,courseReader,readRecording}:{snapshot:LegacyStudySnapshot;revision:string;deckId:string;subjectId:string;reviewId:string;save:SaveAccountChange;request?:ReturnType<typeof createStudyAiJson>|undefined;courseReader?:CourseSpecReader|undefined;readRecording?:ReadRecording|undefined}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[open,setOpen]=useState(true);
  const read=useMemo(()=>readLegacyReviewSessions(snapshot),[snapshot]);
