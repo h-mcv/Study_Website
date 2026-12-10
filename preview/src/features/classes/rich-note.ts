@@ -25,6 +25,18 @@ export function noteLinkHtml(url:string,label:string){
  return '<a href="'+escapeNoteAttribute(url)+'" target="_blank" rel="noopener noreferrer">'+escapeNoteAttribute(label)+'</a>';
 }
 
+const commonColours=new Set(['black','white','red','green','blue','yellow','orange','purple','grey','gray','navy','teal','maroon','silver','transparent']);
+function safeColour(value:string){
+ if(color.test(value)||/^#[0-9a-f]{3}$/i.test(value)||commonColours.has(value.toLowerCase()))return true;
+ const rgb=/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(0(?:\.\d+)?|1(?:\.0+)?|\.\d+))?\s*\)$/.exec(value);
+ return !!rgb&&rgb.slice(1,4).every(n=>Number(n)<=255)&&(!rgb[4]||Number(rgb[4])<=1);
+}
+function cssLength(value:string,max:number,percent=false){
+ if(value==='0')return true;
+ const match=/^(\d{1,4}(?:\.\d{1,2})?)(px|%)$/.exec(value);
+ return !!match&&Number(match[1])<=(match[2]==='%'?100:max)&&(match[2]==='px'||percent);
+}
+function spacing(value:string){const parts=value.split(/\s+/);return parts.length<=4&&parts.every(v=>cssLength(v,160));}
 function safeStyle(value:string){
  const seen=new Set<string>();
  for(const declaration of value.split(';')){
@@ -35,14 +47,17 @@ function safeStyle(value:string){
   if(seen.has(property))return false;
   seen.add(property);
   if(property==='text-align'&&align.test(v))continue;
-  if((property==='color'||property==='background-color')&&(color.test(v)||/^rgb\(\s*(?:\d{1,3}\s*,\s*){2}\d{1,3}\s*\)$/.test(v)&&v.match(/\d+/g)!.every(n=>Number(n)<=255)))continue;
-  if(property==='font-family'&&fonts.has(v.replace(/^["']|["']$/g,'').toLowerCase()))continue;
-  if(property==='font-size'&&/^(?:[89]|[1-5]\d|6[0-4])px$/.test(v))continue;
-  if(property==='max-width'&&v==='100%')continue;
-  if(property==='height'&&v==='auto')continue;
+  if((property==='color'||property==='background-color'||property==='border-color')&&safeColour(v))continue;
+  if(property==='font-family'&&decodeNoteAttribute(v).split(',').every(part=>fonts.has(part.trim().replace(/^["']|["']$/g,'').toLowerCase())||['serif','sans-serif','monospace','system-ui'].includes(part.trim().toLowerCase())))continue;
+  if(property==='font-size'&&(/^(?:[89]|[1-5]\d|6[0-4])px$/.test(v)||['xx-small','x-small','small','medium','large','x-large','xx-large'].includes(v)))continue;
+  if(['width','height','max-width'].includes(property)&&(v==='auto'||cssLength(v,3000,true)))continue;
+  if((property==='padding'||property==='margin')&&spacing(v))continue;
+  if(property==='border-width'&&cssLength(v,12))continue;
+  if(property==='border-style'&&['none','solid','dotted','dashed','double'].includes(v))continue;
+  if(property==='border'&&(()=>{const parts=v.split(/\s+/,3);return parts.length>=2&&cssLength(parts[0]!,12)&&['solid','dotted','dashed','double','none'].includes(parts[1]!)&&(parts.length===2||safeColour(v.slice(parts[0]!.length+parts[1]!.length+2).trim()));})())continue;
   if(property==='font-weight'&&/^(normal|bold|[1-9]00)$/.test(v))continue;
   if(property==='font-style'&&/^(normal|italic)$/.test(v))continue;
-  if(property==='text-decoration'&&/^(none|underline|line-through)$/.test(v))continue;
+  if(property==='text-decoration'&&/^(none|underline|line-through|underline line-through|line-through underline)$/.test(v))continue;
   return false;
  }
  return seen.size>0;
@@ -59,7 +74,7 @@ function attributes(tag:string,source:string){
   const key=m[1]!,value=m[2]!;
   if(seen.has(key)||Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127))return false;
   seen.add(key);
-  if(tag==='math-field'&&((key==='virtual-keyboard-mode'&&value==='manual')||(key==='value'&&validNoteEquation(decodeNoteAttribute(value)))||(key==='style'&&safeEquationStyle(value)))){}
+  if(tag==='math-field'&&((key==='virtual-keyboard-mode'&&value==='manual')||(key==='value'&&validNoteEquation(decodeNoteAttribute(value)))||(key==='style'&&(safeEquationStyle(value)||safeStyle(value))))){}
   else if(tag==='math-field')return false;
   else if(tag==='a'&&((key==='href'&&safeNoteLink(decodeNoteAttribute(value)))||(key==='target'&&value==='_blank')||(key==='rel'&&value==='noopener noreferrer'))){}
   else if(key==='style'&&safeStyle(value)){}
@@ -102,4 +117,24 @@ export function editableNoteHtml(value:unknown):value is string{
   }
  }
  return stack.length===0;
+}
+
+/** A legacy block may contain only one or more validated inline raster images
+ * with no formatting/text to flatten. Read the original bytes without DOM or
+ * network access. The caller retains the original HTML and block geometry. */
+export function readLegacyImageBlock(value:unknown){
+ if(!editableNoteHtml(value))return null;
+ const matches=[...value.matchAll(/<img(?:\s+[a-z][a-z-]*="[^"<>]*")+\s*\/?>/g)];
+ if(!matches.length||matches.length>20)return null;
+ const remainder=value.replace(/<img(?:\s+[a-z][a-z-]*="[^"<>]*")+\s*\/?>/g,'').replace(/<\/?(?:p|div|span)>|<br\s*\/?>|&nbsp;|\s/g,'');
+ if(remainder)return null;
+ const images:{src:string;width:number;height:number;alt:string}[]=[];
+ for(const match of matches){
+  const attributes=Object.fromEntries([...match[0].matchAll(/\s+([a-z][a-z-]*)="([^"<>]*)"/g)].map(attr=>[attr[1]!,decodeNoteAttribute(attr[2]!) ]));
+  const src=legacyRasterUrl(attributes.src);
+  if(!src)return null;
+  const dimension=(value:string|undefined,fallback:number,min:number,max:number)=>value&&/^\d+$/.test(value)?Math.max(min,Math.min(max,Number(value))):fallback;
+  images.push({src,width:dimension(attributes.width,420,80,620),height:dimension(attributes.height,280,60,480),alt:(attributes.alt??'').slice(0,250)});
+ }
+ return images;
 }

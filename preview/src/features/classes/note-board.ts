@@ -1,3 +1,4 @@
+import { readLegacyImageBlock } from './rich-note.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { boardSize, readLegacyBoard, type BoardAddition } from '../flashcards/legacy-board.ts';
 
@@ -244,15 +245,21 @@ export function recoverNoteCanvas(note:Readonly<Record<string,unknown>>,readPlai
  if(note.blocks!==undefined&&!Array.isArray(note.blocks))return null;
  if(Array.isArray(note.blocks)&&note.blocks.length&&note.legacyBlocksImported!==true){
   if(note.blocks.length>1000)return null;
+  let imageBytes=0;
   for(const [index,block] of note.blocks.entries()){
    if(!isRecord(block))return null;
    const content=readPlain(block.html??'');
-   if(content===null||content.length>1000)return null;
-   if(!content.trim())continue;
+   const images=content===null?readLegacyImageBlock(block.html):null;
+   if(content===null&&!images||content!==null&&content.length>1000)return null;
+   if(content!==null&&!content.trim())continue;
    const x=block.x??100,y=block.y??100;
    if(typeof x!=='number'||typeof y!=='number'||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>100000||Math.abs(y)>100000)return null;
-   const shape={id:allocate('legacy-block',index),t:'text',x:Math.max(20,x),y:Math.max(30,y),text:content,color:'#202235',fs:26};
-   if(!editableNoteShape(shape))return null;shapes.push(shape);
+   if(images){for(const [i,image] of images.entries()){
+    imageBytes+=image.src.length;if(imageBytes>2500000)return null;
+    const shape={id:allocate('legacy-block-image-'+index,i),t:'image',src:image.src,x:Math.max(20,x),y:Math.max(30,y)+i*24,w:image.width,h:image.height,color:'#ffffff',fill:0};
+    if(!editableNoteShape(shape))return null;shapes.push(shape);
+   }}else{const shape={id:allocate('legacy-block',index),t:'text',x:Math.max(20,x),y:Math.max(30,y),text:content,color:'#202235',fs:26};
+   if(!editableNoteShape(shape))return null;shapes.push(shape);}
   }
   patch.legacyBlocksImported=true;
  }

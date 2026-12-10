@@ -192,3 +192,24 @@ test('legacy canvas recovery is explicit, atomic and retains the original ink, b
  assert.ok(applyNoteCommand({...snapshot,subjectNotes:[damaged]},command,1501).error);
  assert.deepEqual(snapshot.subjectNotes[0],note);
 });
+
+test('legacy formatting supports bounded border, padding, colour and font variants without arbitrary CSS',()=>{
+ const html='<p style="font-family:Arial, sans-serif;color:rgb(10, 20, 30);margin:0 12px;text-decoration:underline line-through">Text</p><table style="width:100%;border:1px solid #aaa"><tbody><tr><td style="padding:4px 8px;background-color:rgba(10, 20, 30, 0.4)">Cell</td></tr></tbody></table>';
+ const command={kind:'edit-rich',subjectId:'m',id:'rich',expectedHtml:base.subjectNotes[0].html,html};
+ assert.equal(applyNoteCommand(base,command,1600).snapshot.subjectNotes[0].html,html);
+ for(const bad of ['width:20000px','padding:1000px','background-color:rgba(999,0,0,1)','border:1px solid url(https://example.test)','margin:-200px','font-family:custom','width:calc(100%)']){
+  assert.ok(applyNoteCommand(base,{...command,html:'<p style="'+bad+'">Bad</p>'},1601).error,bad);
+ }
+});
+test('recover image-only raster blocks with their original data and never fetch remote images',()=>{
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=';
+ const board={shapes:[],canvasWidth:2200,canvasHeight:1600};
+ const blocks=[{id:'image',x:50,y:80,html:'<p><img src="'+png+'" width="200" height="100" loading="lazy" style="max-width:100%;height:auto"></p>',future:true}];
+ const note={...base.subjectNotes[0],type:'maths',board,blocks,updatedAt:10};
+ const snapshot={...base,subjectNotes:[note]},command={kind:'recover-canvas',subjectId:'m',id:'rich',expectedBoard:board,expectedUpdatedAt:10,confirmed:true};
+ const saved=applyNoteCommand(snapshot,command,1600).snapshot.subjectNotes[0];
+ assert.deepEqual(saved.blocks,blocks);
+ assert.deepEqual(saved.board.shapes,[{id:'legacy-block-image-0-0',t:'image',src:png,x:50,y:80,w:200,h:100,color:'#ffffff',fill:0}]);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...note,blocks:[{html:'<p><img src="https://example.test/photo.png"></p>'}]}]},command,1600).error);
+ assert.ok(applyNoteCommand({...snapshot,subjectNotes:[{...note,blocks:[{html:'<p>Formatted text <img src="'+png+'"></p>'}]}]},command,1600).error);
+});

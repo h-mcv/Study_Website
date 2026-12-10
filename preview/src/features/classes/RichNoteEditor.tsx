@@ -8,8 +8,8 @@ import { equationKeys } from '../assistant/maths-helper-model';
 
 const tools=[
  ['Bold','bold',''],['Italic','italic',''],['Underline','underline',''],['Strikethrough','strikeThrough',''],
- ['Paragraph','formatBlock','p'],['Heading 1','formatBlock','h1'],['Heading 2','formatBlock','h2'],
- ['Bullets','insertUnorderedList',''],['Numbered list','insertOrderedList',''],['Subscript','subscript',''],['Superscript','superscript',''],
+ ['Paragraph','formatBlock','p'],['Heading 1','formatBlock','h1'],['Heading 2','formatBlock','h2'],['Heading 3','formatBlock','h3'],['Quote','formatBlock','blockquote'],['Code block','formatBlock','pre'],
+ ['Bullets','insertUnorderedList',''],['Numbered list','insertOrderedList',''],['Decrease indent','outdent',''],['Increase indent','indent',''],['Subscript','subscript',''],['Superscript','superscript',''],
  ['Align left','justifyLeft',''],['Centre','justifyCenter',''],['Align right','justifyRight',''],['Justify','justifyFull',''],
  ['Horizontal line','insertHorizontalRule',''],['Clear formatting','removeFormat',''],['Undo','undo',''],['Redo','redo','']
 ] as const;
