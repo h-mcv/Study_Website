@@ -250,6 +250,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     }
     case 'add-study-material':
     case 'add-material-question':
+    case 'remap-material-question':
     case 'record-material-attempt':
     case 'remove-material-question':
     case 'remove-study-material': return applyMaterialCommand(snapshot,command);
