@@ -1,3 +1,5 @@
+import {createAnnouncements,dismissAnnouncement} from '../../data/announcements';
+import {Announcements} from './Announcements';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
 import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
 import { NativeButton } from '../../ui/native-controls';
@@ -113,6 +115,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
   const connections=useMemo(()=>createAccountConnections(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
+  const announcementReader=useMemo(()=>createAnnouncements(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
@@ -389,6 +392,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   return (
     <>
       {message && <p role="status">{message}</p>}
+      {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={account?.accountId??'guest'} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined}/>}
       {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (
