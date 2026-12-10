@@ -1,7 +1,8 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {topicKey,mastery} from '../../../../study-prep/model.js';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
-export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean};
+import {saveMistakeFlashcard} from './mistake-flashcard.ts';
+export type ExamPrepCommand={kind:'record-mark';subjectId:string;topic:string;year:number;question:string;feedback:MarkFeedback}|{kind:'review-mistake';id:string;resolved:boolean}|{kind:'mistake-card';id:string}|{kind:'add-mistake';subjectId:string;topic:string;prompt:string;answer:string;type:typeof types[number];year:number}|{kind:'diagnostic';subjectId:string;topic:string;percent:number;year:number};
 export type ExamPrepSave=(command:ExamPrepCommand)=>Promise<boolean>;
 const sources=['flashcard','diagnostic','paper','marking','listening'] as const;
 const types=['recall','formula','calculation','reading','analysis','timing','other'] as const;
@@ -28,6 +29,25 @@ function readPrep(snapshot:LegacyStudySnapshot){
 }
 export function applyExamPrepCommand(snapshot:LegacyStudySnapshot,command:ExamPrepCommand,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prep=readPrep(snapshot);if(!prep)return {error:'Saved exam preparation records need recovery.'};
+ if(command.kind==='mistake-card'){
+  const rows=prep.mistakes.filter(row=>isRecord(row)&&row.id===command.id);
+  if(rows.length!==1||!isRecord(rows[0]))return {error:'The saved mistake is unavailable or ambiguous.'};
+  const row=rows[0],subjects=prepSubjects(snapshot).filter(subject=>subject.key===row.subject);
+  if(subjects.length!==1)return {error:'Choose an unambiguous active subject before saving the correction.'};
+  return saveMistakeFlashcard(snapshot,command.id,subjects[0]!.id,text(row.prompt),text(row.answer),now);
+ }
+ if(command.kind==='add-mistake'||command.kind==='diagnostic'){
+  const subject=prepSubjects(snapshot).find(row=>row.id===command.subjectId);
+  const topic=text(command.topic).trim();
+  if(!subject||!topic||topic.length>150||!topicKey(topic)||!validYear(command.year))return {error:'Choose an active subject, exam year and topic.'};
+  if(command.kind==='diagnostic'){
+   if(!Number.isFinite(command.percent)||command.percent<0||command.percent>100||!validTime(now))return {error:'Enter a valid diagnostic result from 0 to 100 percent.'};
+   return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,attempts:[...prep.attempts,{subject:subject.key,topic,score:command.percent/100,source:'diagnostic',at:now,year:command.year}].slice(-1500)}}};
+  }
+  const prompt=text(command.prompt).trim(),answer=text(command.answer).trim();
+  if(!prompt||prompt.length>1500||answer.length>1500||!types.includes(command.type))return {error:'Enter a valid mistake question and correction.'};
+  return recordPrepEvidence(snapshot,{subject:subject.key,topic,score:0,source:'paper',year:command.year,prompt,answer,type:command.type},now);
+ }
  if(command.kind==='review-mistake'){
   if(!command.id||typeof command.resolved!=='boolean')return {error:'Choose a valid mistake.'};
   const rows=prep.mistakes.filter(row=>isRecord(row)&&row.id===command.id);
