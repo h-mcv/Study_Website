@@ -255,6 +255,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'record-material-attempt':
     case 'remove-material-question':
     case 'remove-study-material': return applyMaterialCommand(snapshot,command);
+    case 'import-learning-outline':
     case 'add-learning-chapter':
     case 'set-learning-section':
     case 'set-learning-frontier':
