@@ -1,0 +1,29 @@
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {Button} from '../../ui/controls';
+/** The conversation stays mounted for this verified owner, even when the dock is closed.
+ * The owner-keyed caller must unmount this component on account loss or change.
+ */
+export function SparkyDock({inline,blocked,pending,children}:{inline:boolean;blocked:boolean;pending:boolean;children:ReactNode}){
+ const [open,setOpen]=useState(false),[visited,setVisited]=useState(inline);
+ const opener=useRef<HTMLDivElement>(null),panel=useRef<HTMLElement>(null);
+ const visible=inline||open;
+ useEffect(()=>{if(inline){setVisited(true);setOpen(false);}},[inline]);
+ useEffect(()=>{if(open&&!inline)panel.current?.focus();},[open,inline]);
+ function close(){
+  if(pending)return;
+  setOpen(false);opener.current?.querySelector('button')?.focus();
+ }
+ useEffect(()=>{
+  if(!open||inline)return;
+  const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!pending){event.preventDefault();setOpen(false);opener.current?.querySelector('button')?.focus();}};
+  window.addEventListener('keydown',onKey);
+  return()=>window.removeEventListener('keydown',onKey);
+ },[open,inline,pending]);
+ return <>
+  {!inline&&!open&&<div ref={opener} className="sparky-dock-launch"><Button disabled={blocked} onClick={()=>{setVisited(true);setOpen(true);}}>Ask Sparky</Button></div>}
+  {(visited||visible)&&<section ref={panel} tabIndex={-1} aria-label={inline?'Sparky workspace':'Floating study assistant'} className={inline?'sl-stack':'sparky-dock-panel sl-stack'} hidden={!visible}>
+   {!inline&&<div className="sl-row sparky-dock-bar"><strong>Study assistant</strong><Button variant="outline" disabled={pending} onClick={close}>Close Sparky</Button></div>}
+   {children}
+  </section>}
+ </>;
+}

@@ -62,6 +62,7 @@ import { bankSelection } from '../flashcards/adaptive-bank';
 import { createStudyAiJson } from '../../data/study-ai-json';
 import MathsHelper from '../assistant/MathsHelper';
 import Sparky from '../assistant/Sparky';
+import {SparkyDock} from '../assistant/SparkyDock';
 import { Closet, ClosetGuest } from '../rewards/Closet';
 import { applyClosetCommand } from '../rewards/closet-model';
 import { FeatureRequests, FeatureRequestsGuest } from '../feedback/FeatureRequests';
@@ -400,7 +401,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='chat'&&!busy&&(account?<ChatWorkspace key={account.accountId} service={chat} owner={account.accountId} onPendingChange={setChatPending}/>:<p>Sign in to open chat rooms.</p>)}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
-      {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} onPendingChange={setSparkyPending} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
+      {!mobile&&account&&!busy&&<SparkyDock key={account.accountId} inline={view==='sparky'} blocked={protectedPending||studyBusy||Boolean(studyStatus?.reload)} pending={sparkyPending}><Sparky originalUrl={site.origin} onPendingChange={setSparkyPending} {...(!protectedPending||sparkyPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&(!protectedPending||sparkyPending)?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
+      {view==='sparky'&&!account&&!busy&&<Sparky key="guest" originalUrl={site.origin}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
       {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}

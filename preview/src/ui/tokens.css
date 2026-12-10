@@ -207,3 +207,9 @@
 .sl-ui .sl-native-file{max-width:100%;min-height:44px;font:inherit;}
 .sl-ui .sl-native-file::file-selector-button{font:inherit;min-height:40px;padding:8px 12px;border:1px solid var(--sl-border-strong);border-radius:var(--sl-radius);background:var(--sl-surface);color:var(--sl-text);cursor:pointer;margin-inline-end:8px;}
 .sl-ui .workspace-nav .sl-button[aria-pressed=true]{background:var(--sl-selected);border-color:var(--sl-border-strong);color:var(--sl-text);}
+
+/* Account-scoped floating assistant; hidden conversation stays mounted without occupying layout. */
+.sl-ui .sparky-dock-launch{position:fixed;inset-inline-end:clamp(12px,3vw,28px);bottom:max(18px,env(safe-area-inset-bottom));z-index:70;}
+.sl-ui .sparky-dock-panel{position:fixed;inset-inline-end:clamp(8px,2vw,24px);bottom:max(8px,env(safe-area-inset-bottom));width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain;background:var(--sl-bg);color:var(--sl-text);border:1px solid var(--sl-border-strong);border-radius:var(--sl-radius-lg);padding:var(--sl-space-3);box-shadow:0 12px 40px #0003;z-index:80;}
+.sl-ui .sparky-dock-panel[hidden]{display:none;}
+.sl-ui .sparky-dock-bar{justify-content:space-between;align-items:center;}

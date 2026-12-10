@@ -15,8 +15,9 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [proposal,setProposal]=useState<{revision:string;task:SparkyProposal}|null>(null);
  const pending=useRef<AbortController|null>(null),writePending=useRef(false),alive=useRef(true);
+ const sourceRef=useRef(source);sourceRef.current=source;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;pending.current?.abort();pending.current=null;};},[]);
- useEffect(()=>{onPendingChange?.(saving||!!proposal);return()=>onPendingChange?.(false);},[saving,proposal,onPendingChange]);
+ useEffect(()=>{onPendingChange?.(busy||saving||!!proposal);return()=>onPendingChange?.(false);},[busy,saving,proposal,onPendingChange]);
  function cancel(){pending.current?.abort();pending.current=null;setBusy(false);}
  function clear(){cancel();setHistory([]);setQuestion('');setProposal(null);setError('');setMessage('');}
  async function send(){
@@ -43,7 +44,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
  }
  const command=proposal&&source&&source.revision===proposal.revision?(proposal.task.kind==='schedule-study'?sparkyStudyCommand(proposal.task,source.snapshot):proposal.task.kind==='create-task'?sparkyTaskCommand(proposal.task,source.snapshot):proposal.task.kind==='reschedule-task'?sparkyRescheduleCommand(proposal.task,source.snapshot):sparkyCompletionCommand(proposal.task,source.snapshot)):null;
  async function confirm(){
-  if(!proposal||!source||source.revision!==proposal.revision||!command||writePending.current||pending.current)return;
+  if(!proposal||!source||sourceRef.current!==source||source.revision!==proposal.revision||!command||writePending.current||pending.current)return;
   writePending.current=true;setSaving(true);setProposal(null);setError('');setMessage('');
   try{
    const result=await source.commit(proposal.revision,command);
@@ -59,7 +60,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
   <h2>Sparky</h2>
   <p>Your study assistant. Ask about revision, organisation, your study plan or a subject you are learning.</p>
   {!request&&<p className="sl-help">AI requests require a verified staging account. <a href={originalUrl}>Open the original website</a> for the existing assistant.</p>}
-  {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the staging AI service when you choose Send. Do not enter private information. This chat is not stored. Turning off study-data sharing excludes earlier context-grounded exchanges from future requests. No account change is made unless you explicitly confirm it below.</p>}
+  {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the staging AI service when you choose Send. Do not enter private information. This chat is kept in memory for your current verified workspace and is not saved to your account or device. Turning off study-data sharing excludes earlier context-grounded exchanges from future requests. No account change is made unless you explicitly confirm it below.</p>}
   {source&&<Checkbox label="Include a limited summary of my study data" description="Shares subject names, up to 20 unfinished tasks, 15 upcoming exam sittings and three days of timetable events. Does not send account IDs, raw notes, flashcards or profile settings." checked={share} onChange={setShare} disabled={busy||saving}/>}
   {request&&!source&&<p className="sl-help">Verified planner data is unavailable, so Sparky can answer general questions but cannot make account changes.</p>}
   <div className="sl-stack" aria-label="Sparky conversation">
