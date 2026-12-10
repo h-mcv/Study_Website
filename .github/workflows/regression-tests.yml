@@ -8,12 +8,15 @@ permissions:
 jobs:
   legacy:
     name: Node and legacy builds
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+      - name: Install locked dependencies for React server-render tests
+        run: npm ci
       - name: Node regressions
         run: npm test
       - name: Build StudyLC, StudyJC and hub
@@ -23,7 +26,7 @@ jobs:
           done
   preview:
     name: React preview and design system
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +42,12 @@ jobs:
       - name: Subject models, design TypeScript and catalogue
         run: sh contributions/react-ui/check-ui.sh
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
+          done
+          exit 1
       - name: Build and verify StudyLC, StudyJC and hub previews
         run: npm run test:preview
       - name: Verify isolated production account candidate (synthetic only)
@@ -110,7 +118,7 @@ jobs:
 
   worker-browser:
     name: Worker browser (${{ matrix.suite }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -122,5 +130,10 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
+          done
+          exit 1
       - run: node tests/browser/${{ matrix.suite }}.mjs
