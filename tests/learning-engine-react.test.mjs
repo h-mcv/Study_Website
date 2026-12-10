@@ -99,6 +99,7 @@ test('recognition evidence remains separate from free recall and exam transfer',
 test('native grading records self-marking and deterministic answer matching through the existing writer',()=>{
  let state=fixture(),a=state.flashcardDecks[0].aiQuiz.questions[0],b=state.flashcardDecks[0].aiQuiz.questions[1];
  a.type='mcq';a.choices=[a.answer,'wrong'];b.type='short';
+ a.dueAt=Date.now()-day;b.dueAt=Date.now()-1000;
  const sessionId='11111111-1111-4111-8111-111111111111';
  state.flashcardLearning.savedSessions=[];
  const apply=command=>{const out=applyStoredStudyCommand(state,command);assert.ok(out.snapshot,out.error);state=out.snapshot;};
