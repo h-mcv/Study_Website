@@ -41,7 +41,7 @@ function legacy(state){
 const clone=value=>JSON.parse(JSON.stringify(value));
 function fixture(i){
  const subjects=['Maths','Physics','Spanish','English','Music','Economics'].map((name,index)=>({id:'s'+index,name,active:true,examSubject:true,target:120+index*15,taxonomyId:index===0?'maths':name.toLowerCase(),lastReview:'2026-12-01'}));
- const sleep={id:'sleep',name:'Sleep',type:'sleep',date:'',slots:[{id:'night',days:[0,1,2,3,4,5,6],start:i%2?'00:30':'23:00',end:'07:00'}]};
+ const sleep={id:'sleep',name:'Sleep',type:'sleep',date:'',slots:[{id:'night',days:[0,1,2,3,4,5,6],start:i%2?'23:30':'23:00',end:i%2?'06:00':'07:00'}]};
  const study=(id,start,end,extra={})=>({id,name:'Study '+id,type:'study',studyKind:'supervised',date:today,slots:[{id:id+'-slot',days:[],start,end}],...extra});
  return {
   settings:{yearGroup:'5th',studyPlanningMode:i%2?'subject':'topics',studyPreferences:{intensity:['light','moderate','intense'][i%3],sessionLength:i%2?'long':'short',pointsTarget:'600+'},...(i===3?{termStart:'2026-12-07',termEnd:'2027-01-31'}:{})},
@@ -83,4 +83,15 @@ test('legacy differential: topic interval fuzz and exam tightening are stable fo
   const topic={id:'topic-'+elapsed,rating,lastStudied:addDays(today,-elapsed)};
   assert.equal(due(topic,today,boost),old.isClassTopicDue(topic,today,Math.min(4,Math.round(boost/3))));
  }
+});
+
+test('native planner deliberately counts sleep entirely within a calendar day despite legacy newline-after-return bug',()=>{
+ const state=fixture(1);
+ state.events[0].slots[0].start='00:30';
+ state.events[0].slots[0].end='07:00';
+ const old=legacy(clone(state)).computeWeeklySelfStudyTarget(today);
+ const proposal=previewSelfStudy(state,readPlannerData(state),today,480);
+ assert.equal(old.sleepNote,null);
+ assert.ok(proposal.notes.some(n=>n.includes('below seven hours')));
+ assert.ok(proposal.stretchMinutes<old.stretchMinutes);
 });
