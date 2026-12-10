@@ -1,4 +1,7 @@
 import {useEffect,useState} from 'react';
+import type {ReviewSummary} from '../flashcards/review-summary';
+import {studyActivityCandidates,chooseStudyActivity,type StudyActivity} from '../learning/study-activities';
+import {ClassCoverageEditor} from '../learning/ClassCoverageEditor';
 import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
 import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
@@ -10,8 +13,9 @@ import './study-mode.css';
 const suggestions=['Stand up and stretch or get fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 type Rating='good'|'ok'|'bad'|'';
-export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
+export function StudyMode({data,review,visible,save,open}:{data:PlannerData;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
+ const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<{title:string;outcome:'finished'|'skipped'}[]>([]);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const phase=session?.phase;
@@ -26,6 +30,18 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
  const current=plannerClock();
  const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
  const scheduled=active.length===1?active[0]:undefined;
+ const automatic=data.planningMode!=='custom'&&data.planningMode!=='none';
+ function candidates(date:string,planned:StudyModeSession['plannedItems']=[],subjectId=scope){
+  const base=studyActivityCandidates(data,review,{date,...(subjectId?{subjectId}:{}),allowUntrackedDecks:allowUntracked});
+  const plannedIds=new Set(planned.map(i=>i.learningActivityId).filter(Boolean));
+  const result=base.map(a=>plannedIds.has(a.id)?{...a,priority:a.priority+8}:a);
+  for(const item of planned){if(item.learningActivityId||item.logged||subjectId&&item.subjectId!==subjectId)continue;
+   const matching=result.find(a=>a.subjectId===item.subjectId&&(a.title===item.label||'Homework: '+a.title===item.label||'Project: '+a.title===item.label));
+   if(matching){matching.priority+=8;continue;}
+   result.push({id:'manual:'+item.id,kind:'manual',subjectId:item.subjectId,title:item.label,minutes:item.minutes,minimum:5,priority:70,essential:false,reason:'Existing saved study activity',instructions:'Follow this saved activity using material you have covered. Do not treat the timer as evidence of mastery.',plannedItemId:item.id});
+  }
+  return result;
+ }
  function begin(mode:'open'|'timed'|'scheduled'){
   if(session)return;
   const now=plannerClock(),value=Number(minutes);
@@ -35,11 +51,27 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
   const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
   const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
   setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
-  setSession(createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled'));
+  const nextSession=createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled',automatic);
+  setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
+  setActivity(automatic?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null);
+  setSession(nextSession);
  }
  function action(value:StudyModeAction){
-  const now=performance.now();
-  setSession(previous=>previous?advanceStudyMode(previous,value,now):previous);
+  if(!session)return;
+  const now=performance.now(),next=advanceStudyMode(session,value,now);
+  if(session.adaptive){
+   if((value==='finish-task'||value==='skip-task')&&session.phase==='task'&&activity){
+    setHandled(old=>[...new Set([...old,activity.id])]);setPrevious(activity);
+    setActivityLog(old=>[...old,{title:activity.title,outcome:value==='finish-task'?'finished':'skipped'}]);
+    if(value==='finish-task'&&activity.classTopicId)setTopicIds(old=>[...new Set([...old,activity.classTopicId!])]);
+   }
+   if(value==='next-task'&&next.phase==='task'&&session.phase!=='task'){
+    const remaining=next.endAt===null?240:Math.floor((next.endAt-next.observedAt)/60000);
+    if(session.phase==='break')setSinceBreak(next.taskMs);
+    setActivity(chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(handled),previous));
+   }
+  }
+  setSession(next);
  }
  function toggle(id:string,checked:boolean,set:(update:(old:string[])=>string[])=>void){
   set(old=>checked?[...new Set([...old,id])]:old.filter(value=>value!==id));
@@ -59,12 +91,13 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
  if(!visible)return null;
  const planned=session?.plannedItems[session.completedTasks];
  return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
- <h3>Guided study mode</h3>
- {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
+ <h3>Study Mode</h3>
+ {!session?<><p>Let the learning engine choose homework, flashcard reviews, new deck creation and practice from material you have covered. Existing custom and manual study plans remain available.</p>
+ {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/><ClassCoverageEditor data={data} review={review} save={save}/></>}
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
- <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
+ <h4>What did you study?</h4>{activityLog.length>0&&<ul className="planner-list">{activityLog.map((item,i)=><li key={i}>{item.title} · {item.outcome}</li>)}</ul>}<p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
  {save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
  <h4>Homework or projects completed</h4>
  {data.tasks.filter(task=>!task.done&&task.type!=='test').map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>)}
@@ -77,16 +110,16 @@ export function StudyMode({data,visible,save,open}:{data:PlannerData;visible:boo
  <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
  {session.phase==='task'?<>
- <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4><output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
- {time!.taskElapsed>=3600000&&<p>You've been working for an hour. Consider a break soon.</p>}
- <Button onClick={()=>action('finish-task')}>Finish task</Button>
+ <h4>{session.adaptive?(activity?.title??'Choose covered material or finish for now'):planned?planned.label:'Task '+(session.completedTasks+1)}</h4>{session.adaptive&&activity&&<div className="sl-card sl-stack"><p>{data.subjects.find(s=>s.id===activity.subjectId)?.name??'Assigned work'} · {activity.minutes} min suggested</p><p>{activity.reason}</p><p>{activity.instructions}</p>{activity.taskId&&<Checkbox label="I have actually completed this assignment" checked={taskIds.includes(activity.taskId)} onChange={checked=>toggle(activity.taskId!,checked,setTaskIds)}/>} {(activity.kind==='flashcard-review'||activity.kind==='flashcard-create')&&<a href="/flashcards" target="_blank" rel="noreferrer">Open flashcards in a new tab</a>}{activity.kind==='exam-prep'&&<a href="/past-papers" target="_blank" rel="noreferrer">Open past papers in a new tab</a>}<p className="sl-help">This activity guides your study; it does not mark a response or change a review date.</p></div>}<output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
+ {session.taskMs+time!.taskElapsed-sinceBreak>=2700000&&<p>You've reached 45 minutes of focused work. Take a break at a suitable stopping point.</p>}
+ <div className="sl-row"><Button onClick={()=>action('finish-task')}>Finish task</Button>{session.adaptive&&<Button variant="outline" onClick={()=>action('skip-task')}>Skip activity</Button>}</div>
  </>:session.phase==='deciding'?<>
  <h4>{canTakeBreak(session)?'Next task, or finish for now?':'Planned activities complete'}</h4>
- {canTakeBreak(session)&&<Button onClick={()=>action('take-break')}>Take a break, then next task</Button>}
+ {canTakeBreak(session)&&<Button onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}{session.adaptive&&<Button variant="outline" onClick={()=>action('next-task')}>Choose next activity</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:<>
  <h4>Break</h4><p>{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
- <Button onClick={()=>action('next-task')}>Start Task {session.completedTasks+1}</Button>
+ <Button onClick={()=>action('next-task')}>{session.adaptive?'Choose next activity':'Start Task '+(session.completedTasks+1)}</Button>
  </>}
  <p aria-live="polite">{session.completedTasks} tasks finished.</p>
  {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}
