@@ -13,11 +13,15 @@ export type StudyMaterials={version:1;materials:Material[];questions:SourceQuest
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
  | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
+ | {kind:'add-material-batch';questions:ReviewedQuestionInput[]}
  | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
  | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;attemptId:string;sessionId:string;mode:'paper'|'online';feedback:MarkFeedback}
  | {kind:'remove-material-question';questionId:string}
  | {kind:'remove-study-material';materialId:string};
 
+export type ReviewedQuestionInput=Omit<Extract<MaterialCommand,{kind:'add-material-question'}>,'kind'>;
+const normalized=(value:string)=>value.trim().replace(/\s+/g,' ').toLowerCase();
+const questionKey=(q:{materialId:string;reference:string;prompt:string;archive?:ArchiveSelection})=>JSON.stringify([q.archive?.paperId??q.materialId,normalized(q.reference),normalized(q.prompt)]);
 const id=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
 const txt=(v:unknown,max:number,empty=false):v is string=>typeof v==='string'&&v.length<=max&&(empty||!!v.trim());
 const int=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -81,12 +85,23 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
  if(command.kind==='add-study-material'){
   if(!active(command.subjectId)||!txt(command.title,200)||!txt(command.edition,100,true)||!kinds.includes(command.materialKind)||command.authorised!==true)return {error:'Choose a subject, title, source type and confirm private authorised use.'};
   next={...prior,materials:[...prior.materials,{id:crypto.randomUUID(),subjectId:command.subjectId,title:command.title.trim(),kind:command.materialKind,edition:command.edition.trim(),permission:'private-authorised',createdAt:now}]};
+ }else if(command.kind==='add-material-batch'){
+  if(!Array.isArray(command.questions)||!command.questions.length||command.questions.length>24)return {error:'Review between one and 24 questions per batch.'};
+  let staged=snapshot;
+  for(const row of command.questions){
+   if(!isRecord(row))return {error:'Invalid reviewed question.'};
+   const result=applyMaterialCommand(staged,{...row,kind:'add-material-question'},now);
+   if('error' in result)return result;
+   staged=result.snapshot;
+  }
+  return {snapshot:staged};
  }else if(command.kind==='add-material-question'){
   const material=prior.materials.find(m=>m.id===command.materialId);
   const coverage=readClassCoverage(snapshot);
   const sections=coverage?.chapters.filter(c=>c.subjectId===material?.subjectId).flatMap(c=>c.sections)??[];
   if(!material||!active(material.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!sections.some(s=>s.id===id)))return {error:'Review the original question and choose only sections in the source subject.'};
   const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),...(command.archive?{archive:command.archive}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
+  if(typeof q.reference!=='string'||typeof q.prompt!=='string'||prior.questions.some(old=>questionKey(old)===questionKey(q)))return {error:'This question is already in your reviewed library, or its wording/reference is invalid.'};
   next={...prior,questions:[...prior.questions,q]};
  }else if(command.kind==='remap-material-question'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
