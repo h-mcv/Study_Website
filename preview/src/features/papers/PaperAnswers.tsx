@@ -4,6 +4,7 @@ import { NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, resizePaperAnswerHeight, paperAnswerLayout, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
+import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 import { PaperFieldDetection } from './PaperFieldDetection';
@@ -96,7 +97,7 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
  </section>;
 }
 
-export function PaperAnswers({document,dirty,onDirty,account,requestedPage}:{document:PaperDocument;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;requestedPage?:number}){
+export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legacyDeviceRead}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;requestedPage?:number}){
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
@@ -172,6 +173,14 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage}:{doc
    setDraft(parsed);setPage('');onDirty(true);setMessage('Imported into this tab. The original file is unchanged.');
   }catch(error){if(request.current===version)setMessage(error instanceof Error?error.message:'Unable to import the answer file.');}
  }
+ function openLegacyDevice(){
+  if(!legacyDeviceRead||accountPending.current)return;
+  if(!window.confirm('Legacy paper drafts on this browser are not individually account-labelled. Open this one only if you know it is your own work. Continue?'))return;
+  const result=legacyDeviceRead(document);
+  if(result.status!=='ready'){setMessage(result.status==='absent'?'No original device answers were found for this exact paper.':result.status==='foreign-cache'?'This browser has a different account marker. The paper draft was not read.':'The original device answers could not be verified. No data was changed.');return;}
+  if(latest.current&&!window.confirm('Replace the open tab draft with the original device copy? Export the open draft first if you need it.'))return;
+  request.current++;setDraft(result.draft);setPage('');onDirty(true);setMessage('Original device answers opened as an unsaved draft. The original browser copy is unchanged. Review account answers before saving.');
+ }
  function download(){
   if(!draft)return;
   try{
@@ -187,6 +196,7 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage}:{doc
   <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
   {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
   {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4><Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
+  {legacyDeviceRead&&<section className="sl-card sl-stack" aria-label="Original browser answers"><p>Recover a draft saved by the original paper viewer on this device. These old keys do not identify their author. Nothing is imported or synced automatically.</p><Button variant="outline" disabled={accountBusy} onClick={openLegacyDevice}>Open my original device answers</Button></section>}
   {!draft&&<>
    <label>Import answer JSON <NativeInput type="file" accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
