@@ -80,6 +80,8 @@ try{
  await blocks.getByLabel('Original canvas block').selectOption('rich-block');
  await blocks.getByRole('button',{name:'Edit rich block'}).click();
  await page.waitForFunction(async filename=>(await import('/'+filename)).read().notebookPending===true,entry.fileName);
+ assert.equal(await notebook.getByRole('button',{name:'Equation note · document'}).isDisabled(),true);
+ assert.equal(await notebook.getByRole('button',{name:'Shapes and element editing'}).count(),0);
  await blocks.getByText('Equations and links',{exact:true}).click();
  await blocks.getByLabel('Existing equation').selectOption('0');
  await blocks.getByLabel('Equation (LaTeX)').fill('x^4');
