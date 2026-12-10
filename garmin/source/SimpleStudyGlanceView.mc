@@ -29,8 +29,13 @@ class SimpleStudyGlanceView extends WatchUi.GlanceView {
             }
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var available=dc.getWidth()-8;
+        if(dc.getTextWidthInPixels(label,Graphics.FONT_GLANCE)>available){
+            while(label.length()>0 && dc.getTextWidthInPixels(label+"...",Graphics.FONT_GLANCE)>available){label=label.substring(0,label.length()-1);}
+            label+="...";
+        }
         dc.drawText(
-            0, dc.getHeight() / 2, Graphics.FONT_GLANCE, label,
+            4, dc.getHeight() / 2, Graphics.FONT_GLANCE, label,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
     }

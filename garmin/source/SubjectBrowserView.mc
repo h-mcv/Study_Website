@@ -10,6 +10,8 @@ class SubjectBrowserView extends WatchUi.View {
     private var _active = false;
     private var _pending = false;
     private var _rows as Array = [];
+    private var _displayRows as Array = [];
+    private var _layoutWidth = 0;
     private var _offset = 0;
     private var _maxOffset = 0;
     private var _title = "Subjects";
@@ -28,6 +30,7 @@ class SubjectBrowserView extends WatchUi.View {
     function onHide() as Void {
         _active = false;
         _rows = [];
+        _layoutWidth = 0;
         _pending = false;
         _token = null;
         _confirmId = null;
@@ -39,6 +42,7 @@ class SubjectBrowserView extends WatchUi.View {
         if (_token == null) { _message = "Pair again"; WatchUi.requestUpdate(); return; }
         _pending = true;
         _rows = [];
+        _layoutWidth = 0;
         _offset = 0;
         _message = "Loading...";
         if (WatchCache.isDemo()) {
@@ -48,6 +52,7 @@ class SubjectBrowserView extends WatchUi.View {
             } catch (e) {
                 _pending = false;
                 _rows = [];
+        _layoutWidth = 0;
                 _message = "Demo data error - tap to retry";
                 WatchUi.requestUpdate();
             }
@@ -64,6 +69,7 @@ class SubjectBrowserView extends WatchUi.View {
     function onResponse(code as Number, data as Dictionary?) as Void {
         if (!_active || !_pending || _token == null || !_token.equals(WatchCache.activeToken())) { return; }
         _pending = false;
+        _layoutWidth = 0;
         if (code == 401) {
             WatchCache.clearPairing();
             _message = "Pair again";
@@ -92,19 +98,8 @@ class SubjectBrowserView extends WatchUi.View {
         _rows.add({"text"=>text,"heading"=>heading});
     }
     private function wrapped(text as String) as Void {
-        // Preserve the words of longer tasks over multiple scrollable rows.
-        var start = 0;
-        while (start < text.length()) {
-            var end = start + 24;
-            if (end > text.length()) { end = text.length(); }
-            if (end < text.length()) {
-                var j = end;
-                while (j > start + 10 && !text.substring(j-1,j).equals(" ")) { j -= 1; }
-                if (j > start + 10) { end = j; }
-            }
-            line(text.substring(start,end), false);
-            start = end;
-        }
+        // Keep original text intact; visual rows are measured at render time.
+        line(text,false);
     }
     private function result(label as String, data as Dictionary?) as Void {
         line(label, true);
@@ -164,7 +159,7 @@ class SubjectBrowserView extends WatchUi.View {
     }
     function scroll(direction as Number) as Void {
         _confirmId = null;
-        _offset += direction * 3;
+        _offset += direction * 2;
         if (_offset < 0) { _offset = 0; }
         if (_offset > _maxOffset) { _offset = _maxOffset; }
         WatchUi.requestUpdate();
@@ -173,8 +168,8 @@ class SubjectBrowserView extends WatchUi.View {
         if (_rows.size() == 0) { load(); return; }
         if (_saving || y < _rowTop || y >= _rowTop+_visibleCount*_rowHeight) { return; }
         var index = _offset + (y-_rowTop)/_rowHeight;
-        if (index >= _rows.size() || index < 0) { return; }
-        var row = _rows[index] as Dictionary;
+        if (index >= _displayRows.size() || index < 0) { return; }
+        var row = _displayRows[index] as Dictionary;
         var taskId = row.get("taskId") as String?;
         if (_id != null && taskId != null) {
             if (_confirmId != null && _confirmId.equals(taskId)) { submitTask(taskId); }
@@ -212,14 +207,25 @@ class SubjectBrowserView extends WatchUi.View {
         if (!_active || !_saving || _token == null || !_token.equals(WatchCache.activeToken())) { return; }
         _saving=false;
         if(code==200 && data!=null && data.get("completed")==true){ load(); return; }
-        if(code==401){WatchCache.clearPairing();_rows=[];_message="Pair again";}
+        if(code==401){WatchCache.clearPairing();_rows=[];_layoutWidth=0;_message="Pair again";}
         else if(code==409){load();return;}
         else {_message="Not saved - retry";}
         WatchUi.requestUpdate();
     }
-    private function fitted(dc as Graphics.Dc, text as String, font as Graphics.FontType, width as Number) as String {
-        while (text.length() > 1 && dc.getTextWidthInPixels(text,font)>width) { text=text.substring(0,text.length()-1); }
-        return text;
+    private function layoutRows(dc as Graphics.Dc, width as Number) as Void {
+        if(_layoutWidth==width){return;}
+        _layoutWidth=width;
+        _displayRows=[];
+        for(var i=0;i<_rows.size();i+=1){
+            var source=_rows[i] as Dictionary;
+            var text=source.get("text") as String;
+            var font=Graphics.FONT_TINY;
+            if(dc.getTextWidthInPixels(text,font)>width){font=Graphics.FONT_XTINY;}
+            var lines=RoundText.lines(dc,text,font,width);
+            for(var j=0;j<lines.size();j+=1){
+                _displayRows.add({"text"=>lines[j],"font"=>font,"heading"=>source.get("heading"),"id"=>source.get("id"),"taskId"=>source.get("taskId")});
+            }
+        }
     }
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
@@ -227,34 +233,45 @@ class SubjectBrowserView extends WatchUi.View {
         var w=dc.getWidth();
         _height=dc.getHeight();
         var center=Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        var titleY=_height*13/100;
-        _rowHeight=dc.getFontHeight(Graphics.FONT_TINY)+12;
-        _rowTop=titleY+dc.getFontHeight(Graphics.FONT_TINY)/2+14;
-        dc.drawText(w/2,titleY,Graphics.FONT_TINY,fitted(dc,_title,Graphics.FONT_TINY,w*65/100),center);
-        var count=(_height-60-_rowTop)/_rowHeight;
+        var titleY=_height*16/100;
+        var titleHeight=dc.getFontHeight(Graphics.FONT_XTINY)*2+6;
+        _rowHeight=dc.getFontHeight(Graphics.FONT_TINY)+10;
+        _rowTop=titleY+titleHeight/2+8;
+        var bottom=_height*84/100;
+        RoundText.draw(dc,_title,w/2,titleY,w*74/100,titleHeight,Graphics.FONT_TINY);
+        var count=(bottom-_rowTop)/_rowHeight;
+        var rowWidth=w*72/100;
+        var firstWidth=RoundText.safeWidth(dc,_rowTop+_rowHeight/2,_rowHeight);
+        var lastWidth=RoundText.safeWidth(dc,_rowTop+count*_rowHeight-_rowHeight/2,_rowHeight);
+        if(firstWidth-18<rowWidth){rowWidth=firstWidth-18;}
+        if(lastWidth-18<rowWidth){rowWidth=lastWidth-18;}
+        if(rowWidth<30){rowWidth=30;}
+        layoutRows(dc,rowWidth);
         if (count < 1) { count=1; }
         _visibleCount=count;
-        _maxOffset=_rows.size()-count;
+        _maxOffset=_displayRows.size()-count;
         if (_maxOffset<0) { _maxOffset=0; }
         if (_offset>_maxOffset) { _offset=_maxOffset; }
         if (_rows.size()==0) {
-            dc.drawText(w/2,_height/2,Graphics.FONT_TINY,fitted(dc,_message,Graphics.FONT_TINY,w-35),Graphics.TEXT_JUSTIFY_CENTER);
+            RoundText.draw(dc,_message,w/2,_height/2,w*86/100,90,Graphics.FONT_TINY);
             return;
         }
-        for(var i=0;i<count && i+_offset<_rows.size();i+=1){
-            var row=_rows[i+_offset] as Dictionary;
+        for(var i=0;i<count && i+_offset<_displayRows.size();i+=1){
+            var row=_displayRows[i+_offset] as Dictionary;
             var text=row.get("text") as String;
             if (_confirmId != null && _confirmId.equals(row.get("taskId"))) { text="Tap again to confirm"; }
             dc.setColor(row.get("heading")==true ? 0x9CC8FF : Graphics.COLOR_WHITE,Graphics.COLOR_TRANSPARENT);
             var y=_rowTop+i*_rowHeight;
             if(row.get("id")!=null || row.get("taskId")!=null){
-                dc.setColor(0x273342,Graphics.COLOR_TRANSPARENT);dc.fillRoundedRectangle(w*16/100,y+2,w*68/100,_rowHeight-4,9);
+                dc.setColor(0x273342,Graphics.COLOR_TRANSPARENT);dc.fillRoundedRectangle((w-rowWidth-12)/2,y+2,rowWidth+12,_rowHeight-4,9);
                 dc.setColor(0xB4D4FF,Graphics.COLOR_TRANSPARENT);
             }
-            dc.drawText(w/2,y+_rowHeight/2,Graphics.FONT_TINY,fitted(dc,text,Graphics.FONT_TINY,w*64/100),center);
+            var font=row.get("font") as Graphics.FontType;
+            if(_confirmId != null && _confirmId.equals(row.get("taskId"))){font=Graphics.FONT_XTINY;}
+            dc.drawText(w/2,y+_rowHeight/2,font,text,center);
         }
         dc.setColor(Graphics.COLOR_LT_GRAY,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w/2,_height-39,Graphics.FONT_XTINY,(_saving ? "Saving..." : _message.equals("Not saved - retry") || _message.equals("Save failed - retry") ? _message : (_offset+1)+" / "+_rows.size()),Graphics.TEXT_JUSTIFY_CENTER);
+        RoundText.draw(dc,(_saving ? "Saving..." : _message.equals("Not saved - retry") || _message.equals("Save failed - retry") ? _message : (_offset+1)+" / "+_displayRows.size()),w/2,_height*90/100,w*55/100,dc.getFontHeight(Graphics.FONT_XTINY)+4,Graphics.FONT_XTINY);
     }
 }
 class SubjectBrowserDelegate extends WatchUi.BehaviorDelegate {

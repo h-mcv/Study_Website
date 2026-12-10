@@ -7,14 +7,14 @@ import Toybox.Communications;
 module WatchMenu {
     function open(parent as SimpleStudyWidgetView) as Void {
         var menu=new WatchUi.Menu2({:title=>"Menu"});
-        menu.addItem(new WatchUi.MenuItem("Subjects","Homework and results",:subjects,null));
+        menu.addItem(new WatchUi.MenuItem("Subjects","Tasks / grades",:subjects,null));
         menu.addItem(new WatchUi.MenuItem("Previous day",null,:previous,null));
         menu.addItem(new WatchUi.MenuItem("Next day",null,:next,null));
         menu.addItem(new WatchUi.MenuItem("Today",null,:today,null));
         menu.addItem(new WatchUi.MenuItem("Reminders",null,:reminders,null));
         menu.addItem(new WatchUi.MenuItem("Tools","CAO calculator",:tools,null));
-        menu.addItem(new WatchUi.MenuItem("Enter pairing code",null,:pair,null));
-        menu.addItem(new WatchUi.MenuItem(WatchCache.isDemo()?"Exit demo":"Demo account","Local sample data",:demo,null));
+        menu.addItem(new WatchUi.MenuItem("Pair account",null,:pair,null));
+        menu.addItem(new WatchUi.MenuItem(WatchCache.isDemo()?"Exit demo":"Demo account","Sample data",:demo,null));
         WatchUi.pushView(menu,new WatchMenuDelegate(parent),WatchUi.SLIDE_UP);
     }
 }
@@ -52,18 +52,17 @@ class ReminderView extends WatchUi.View {
         else{_status="Unavailable";}
         WatchUi.requestUpdate();
     }
-    function scroll(step as Number) as Void {_offset+=step;if(_offset<0){_offset=0;}if(_offset>=_rows.size()){_offset=_rows.size()>0?_rows.size()-1:0;}WatchUi.requestUpdate();}
+    function scroll(step as Number) as Void {_offset+=step;if(_offset<0){_offset=0;}var max=_rows.size()-1;if(max<0){max=0;}if(_offset>max){_offset=max;}WatchUi.requestUpdate();}
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);dc.clear();var w=dc.getWidth();
-        dc.drawText(w/2,48,Graphics.FONT_TINY,"Reminders",Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        if(_rows.size()==0){dc.drawText(w/2,150,Graphics.FONT_TINY,_status,Graphics.TEXT_JUSTIFY_CENTER);return;}
-        for(var i=0;i<3&&i+_offset<_rows.size();i+=1){
-            var r=_rows[i+_offset] as Dictionary;
-            dc.drawText(w/2,99+i*76,Graphics.FONT_XTINY,r.get("time") as String,Graphics.TEXT_JUSTIFY_CENTER);
-            var text=r.get("text") as String;
-            while(text.length()>1&&dc.getTextWidthInPixels(text,Graphics.FONT_TINY)>w*65/100){text=text.substring(0,text.length()-1);}
-            dc.drawText(w/2,128+i*76,Graphics.FONT_TINY,text,Graphics.TEXT_JUSTIFY_CENTER);
-        }
+        var h=dc.getHeight();
+        RoundText.draw(dc,"Reminders",w/2,h*15/100,w*65/100,42,Graphics.FONT_TINY);
+        if(_rows.size()==0){RoundText.draw(dc,_status,w/2,h/2,w*82/100,90,Graphics.FONT_TINY);return;}
+        // One large reminder per screen leaves room for several wrapped lines.
+        var r=_rows[_offset] as Dictionary;
+        RoundText.draw(dc,r.get("time") as String,w/2,h*30/100,w*65/100,34,Graphics.FONT_XTINY);
+        RoundText.draw(dc,r.get("text") as String,w/2,h*53/100,w*82/100,h*32/100,Graphics.FONT_TINY);
+        RoundText.draw(dc,(_offset+1)+" / "+_rows.size(),w/2,h*83/100,w*55/100,30,Graphics.FONT_XTINY);
     }
 }
 class ReminderDelegate extends WatchUi.BehaviorDelegate {

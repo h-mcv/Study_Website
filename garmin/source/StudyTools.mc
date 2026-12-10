@@ -5,7 +5,7 @@ import Toybox.Lang;
 module StudyTools {
     function open() as Void {
         var menu=new WatchUi.Menu2({:title=>"Tools"});
-        menu.addItem(new WatchUi.MenuItem("CAO points","Offline calculator",:cao,null));
+        menu.addItem(new WatchUi.MenuItem("CAO points","Offline",:cao,null));
         WatchUi.pushView(menu,new StudyToolsDelegate(),WatchUi.SLIDE_UP);
     }
 }
@@ -24,18 +24,18 @@ class CaoCalculatorMenu extends WatchUi.Menu2 {
         Menu2.initialize({:title=>"CAO points"});
         addItem(new WatchUi.MenuItem("0 / 625","Best six results",:total,null));
         for(var i=0;i<9;i+=1){addItem(makeRow(i,false));}
-        addItem(new WatchUi.MenuItem("Reset grades","Clear this calculation",:reset,null));
+        addItem(new WatchUi.MenuItem("Reset grades","Clear all",:reset,null));
         refresh();
     }
     function slotName(slot as Number) as String {
         if(slot==0){return "Mathematics";}
-        if(slot==8){return "LCVP (optional)";}
+        if(slot==8){return "LCVP";}
         return "Subject "+slot;
     }
     private function makeRow(slot as Number, selected as Boolean) as WatchUi.MenuItem {
         var grade=_grades[slot];
         var detail=CaoPoints.label(grade);
-        if(grade!=0){detail+=" - "+CaoPoints.points(slot,grade)+" pts";detail+=selected?" *":" (excluded)";}
+        if(grade!=0){detail+=": "+CaoPoints.points(slot,grade);detail+=selected?" *":"";}
         return new WatchUi.MenuItem(slotName(slot),detail,slot,null);
     }
     function refresh() as Void {
@@ -43,7 +43,7 @@ class CaoCalculatorMenu extends WatchUi.Menu2 {
         var entered=0;
         for(var i=0;i<9;i+=1){if(_grades[i]!=0){entered+=1;}}
         var used=entered<6?entered:6;
-        updateItem(new WatchUi.MenuItem(CaoPoints.total(_grades)+" / 625",used+"/6 counted; * = counted",:total,null),0);
+        updateItem(new WatchUi.MenuItem(CaoPoints.total(_grades)+" / 625",used+"/6 counted",:total,null),0);
         for(var j=0;j<9;j+=1){updateItem(makeRow(j,selected[j]),j+1);}
     }
     function setGrade(slot as Number,code as Number) as Void {
@@ -72,7 +72,7 @@ class CaoCalculatorDelegate extends WatchUi.Menu2InputDelegate {
         var id=item.getId();
         if(id instanceof Number && id>=0 && id<=8){_menu.chooseGrade(id);}
         else if(id==:reset){
-            var confirm=new WatchUi.Menu2({:title=>"Clear all grades?"});
+            var confirm=new WatchUi.Menu2({:title=>"Reset grades?"});
             confirm.addItem(new WatchUi.MenuItem("Cancel",null,:cancel,null));
             confirm.addItem(new WatchUi.MenuItem("Reset",null,:confirm,null));
             WatchUi.pushView(confirm,new CaoResetDelegate(_menu),WatchUi.SLIDE_UP);

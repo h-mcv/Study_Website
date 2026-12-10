@@ -12,9 +12,9 @@ import Toybox.Application.Storage;
 // up/down to scroll (SimpleStudyWidgetDelegate); tap to force a refresh.
 class SimpleStudyWidgetView extends WatchUi.View {
 
-    private const TILE_HEIGHT = 78;
+    private const TILE_HEIGHT = 94;
     private const TILE_GAP = 6;
-    private const SWIPE_STEP = 84;
+    private const SWIPE_STEP = 100;
 
     private var _scrollOffset as Number = 0;
     private var _visibleItems as Array = [];
@@ -187,7 +187,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var w=dc.getWidth();
         var center=Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         var label=_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate();
-        dc.drawText(w/2,_dateY,Graphics.FONT_TINY,label,center);
+        RoundText.draw(dc,label,w/2,_dateY,w*39/100,dc.getFontHeight(Graphics.FONT_TINY)+4,Graphics.FONT_TINY);
         dc.drawText(w/2-94,_dateY,Graphics.FONT_TINY,"<",center);
         dc.drawText(w/2+94,_dateY,Graphics.FONT_TINY,">",center);
         dc.setColor(0x9CC8FF,Graphics.COLOR_TRANSPARENT);
@@ -201,7 +201,9 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var isCurrent = _dayOffset==0 && start >= 0 && start <= nowMin && nowMin < end;
 
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        var inset=width*18/100;
+        var tileWidth=RoundText.safeWidth(dc,y+TILE_HEIGHT/2,TILE_HEIGHT);
+        if(tileWidth>width*78/100){tileWidth=width*78/100;}
+        var inset=(width-tileWidth)/2;
         dc.fillRoundedRectangle(inset, y, width - 2*inset, TILE_HEIGHT, 10);
 
         if (isCurrent) {
@@ -214,20 +216,14 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var textColor = contrastColor(color);
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         var timeLabel = start < 0 ? "Time TBC" : (formatTime(start) + " - " + formatTime(end));
-        dc.drawText(width/2, y + 18, Graphics.FONT_XTINY, timeLabel, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        var name = item.get("name") as String;
-        while (name.length() > 1 && dc.getTextWidthInPixels(name, Graphics.FONT_TINY) > width - 2*inset - 16) {
-            name = name.substring(0, name.length() - 1);
-        }
-        dc.drawText(width / 2, y + 52, Graphics.FONT_TINY, name, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        RoundText.draw(dc,timeLabel,width/2,y+18,tileWidth-12,dc.getFontHeight(Graphics.FONT_XTINY)+4,Graphics.FONT_XTINY);
+        var name=item.get("name") as String;
+        RoundText.draw(dc,name,width/2,y+60,tileWidth-16,56,Graphics.FONT_TINY);
     }
 
     private function drawMessage(dc as Graphics.Dc, text as String) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_SMALL, text,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
+        RoundText.draw(dc,text,dc.getWidth()/2,dc.getHeight()/2,dc.getWidth()*82/100,96,Graphics.FONT_TINY);
     }
 
     private function formatTime(mins as Number) as String {
