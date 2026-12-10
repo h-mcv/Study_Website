@@ -18,7 +18,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onOpenAssessments }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onOpenAssessments?:(()=>void)|undefined }) {
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
@@ -120,7 +120,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
-        {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}
+        {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} onOpenAssessments={onOpenAssessments} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         <FocusTimer data={data} visible={view === 'Focus timer'} />
         <StudyMode data={data} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>

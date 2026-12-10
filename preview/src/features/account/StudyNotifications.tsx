@@ -11,6 +11,7 @@ export function StudyNotifications({account,session,showPermission,blocked,onOpe
  const [dismissed,setDismissed]=useState('');
  const [status,setStatus]=useState('');
  const shown=useRef<Notification|null>(null);
+ const openLatest=useRef(onOpen);openLatest.current=onOpen;
  const notices=useMemo(()=>cloud?studyNotices(cloud.snapshot,today,variant==='lc'):[],[cloud,today]);
  const opted=cloud?.snapshot.settings.notificationsEnabled===true;
  useEffect(()=>{
@@ -24,15 +25,16 @@ export function StudyNotifications({account,session,showPermission,blocked,onOpe
   // Do not create a surprise revision while another editor is open. Keep the
   // daily dedup marker in owner/brand scoped device storage, not study state.
   const send=()=>{
-   if(session.getSnapshot()!==account||document.hidden||!claimNoticeDay(localStorage,'study-react:notification-day:'+variant+':'+account.accountId,today,cloud.snapshot.lastNotificationCheck))return;
-   try{shown.current?.close();const n=new Notification(site.brand,{body:'You have an upcoming assessment or application deadline. Open your study workspace to review.',tag:'study-deadline-'+variant});
-    shown.current=n;n.onclick=()=>{if(session.getSnapshot()===account){window.focus();onOpen();}n.close();};
+   if(session.getSnapshot()!==account||document.hidden)return;
+   try{if(!claimNoticeDay(localStorage,'study-react:notification-day:'+variant+':'+account.accountId,today,cloud.snapshot.lastNotificationCheck))return;
+   shown.current?.close();const n=new Notification(site.brand,{body:'You have an upcoming assessment or application deadline. Open your study workspace to review.',tag:'study-deadline-'+variant});
+    shown.current=n;n.onclick=()=>{if(session.getSnapshot()===account){window.focus();openLatest.current();}n.close();};
    }catch{/* Desktop notifications are optional. In-app notices remain available. */}
   };
   if(navigator.locks)void navigator.locks.request('study-notice:'+variant+':'+account.accountId,{ifAvailable:true},lock=>{if(lock)send();}).catch(()=>{});
   else send();
   return()=>{shown.current?.close();shown.current=null;};
- },[account,session,cloud,blocked,notices,today,permission,opted,onOpen]);
+ },[account,session,cloud,blocked,notices,today,permission,opted]);
  async function allow(){
   if(!opted||blocked||session.getSnapshot()!==account||typeof Notification==='undefined')return;
   try{const p=await Notification.requestPermission();if(session.getSnapshot()===account)setPermission(p);}

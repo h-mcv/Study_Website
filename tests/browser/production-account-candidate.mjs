@@ -190,6 +190,29 @@ try{
    // Actual core route + account writer. The intercepted RPC is the only
    // expected write; private legacy cache and unrelated records stay unchanged.
    const nav=page.getByRole('navigation',{name:'Preview'});
+   await nav.getByRole('link',{name:'Study planner',exact:true}).click();
+   await account.getByRole('navigation',{name:'Planner views'}).getByRole('button',{name:'Exams',exact:true}).click();
+   await account.getByRole('button',{name:'Manage exam periods and tests'}).click();
+   const examSetup=account.getByRole('region',{name:'Set up examinations'});
+   await examSetup.getByRole('button',{name:'New exam schedule'}).click();
+   await account.getByRole('button',{name:'Sign out',exact:true}).click();
+   await account.getByText('Save or cancel the open assessment draft before continuing.',{exact:true}).waitFor();
+   await nav.getByRole('link',{name:'Games',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/study-planner');
+   await examSetup.getByRole('button',{name:'Cancel exam setup'}).click();
+   const manageTests=account.getByRole('region',{name:'Manage tests'});
+   await manageTests.getByRole('button',{name:'Add test',exact:true}).click();
+   await manageTests.getByLabel('Test name').fill('Unsaved synthetic test');
+   await account.getByRole('button',{name:'Refresh account data'}).click();
+   assert.equal(await manageTests.getByLabel('Test name').inputValue(),'Unsaved synthetic test');
+   await manageTests.getByRole('button',{name:'Cancel',exact:true}).click();
+   const coursework=account.getByRole('region',{name:'Exam tasks and coursework'});
+   await coursework.getByRole('button',{name:'Add coursework'}).click();
+   await coursework.getByLabel('Coursework title').fill('Unsaved synthetic project');
+   await nav.getByRole('link',{name:'Games',exact:true}).click();
+   assert.equal(new URL(page.url()).pathname,'/study-planner');
+   await coursework.getByRole('button',{name:'Cancel',exact:true}).click();
+   assert.equal(writes.length,0);
    await nav.getByRole('link',{name:'Games',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/games');
    const game=account.getByRole('region',{name:'Games workspace'});

@@ -77,7 +77,7 @@ export function PlannerSettings({ data, save }: { data: PlannerData; save: SaveP
 }
 
 type ExamEditor={period?:ExamPeriod;sitting?:Sitting};
-export function PlannerExams({ data, save, editPeriods=false }: { data: PlannerData; save: SavePlanner | undefined; editPeriods?: boolean }) {
+export function PlannerExams({ data, save, editPeriods=false,onOpenAssessments }: { data: PlannerData; save: SavePlanner | undefined; editPeriods?: boolean;onOpenAssessments?:(()=>void)|undefined }) {
   const [form, showForm] = useState<ExamEditor|null>(null);
   const [periodForm,setPeriodForm]=useState<ExamPeriod|'new'|null>(null);
   const sittings = data.exams.flatMap(exam => exam.sittings.map(sitting => ({ ...sitting, exam })))
@@ -100,7 +100,8 @@ export function PlannerExams({ data, save, editPeriods=false }: { data: PlannerD
     <section>
       <h3>Exam calendar</h3>
       <div className="study-actions">
-        {save && data.subjects.length > 0 && !form && !periodForm && <NativeButton type="button" onClick={() => showForm({})}>Add exam sitting</NativeButton>}
+        {onOpenAssessments&&<NativeButton type="button" onClick={onOpenAssessments}>Manage exam periods and tests</NativeButton>}
+        {!onOpenAssessments&&save && data.subjects.length > 0 && !form && !periodForm && <NativeButton type="button" onClick={() => showForm({})}>Add exam sitting</NativeButton>}
         {sittings.length > 0 && <NativeButton type="button" onClick={download}>Download exam calendar</NativeButton>}
         {save && editPeriods && !form && !periodForm && <NativeButton type="button" onClick={()=>setPeriodForm('new')}>Add exam period</NativeButton>}
       </div>

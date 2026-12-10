@@ -23,7 +23,7 @@ const plannerSaves:Readonly<Record<string,string>>={
  'save-holiday':'save-holiday','delete-holiday':'delete-holiday','save-exam':'examwizard-finish',
  'save-exam-period':'examwizard-finish','generate-study-plan':'generate-study-plan',
  'regenerate-study-plan':'generate-study-plan','apply-self-study-preview':'generate-study-plan',
- 'log-study':'submit-log','save-study-session':'sm-save-log'
+ 'log-study-item':'submit-log','save-study-session':'sm-save-log'
 };
 export const accountViewEvent=(view:string)=>Object.hasOwn(views,view)?views[view]:undefined;
 export const plannerViewEvent=(view:string)=>Object.hasOwn(plannerViews,view)?plannerViews[view]:undefined;

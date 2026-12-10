@@ -39,8 +39,10 @@ try {
     if (url.origin === config.origin && ['/rest/v1/study_state_history', '/rest/v1/shared_flashcard_sets',
       '/rest/v1/community_decks', '/rest/v1/announcements'].includes(url.pathname) && ['GET', 'OPTIONS'].includes(request.method())) return route.continue();
     // Analytics are intentionally intercepted in the hosted smoke; never add persistent activity rows during a read-only smoke.
-    if(url.origin===config.origin&&url.pathname==='/rest/v1/feature_events'&&request.method()==='POST'){
-      const body=request.postDataJSON();assert.deepEqual(Object.keys(body).sort(),['event','meta','user_id']);assert.equal(body.meta,null);return route.fulfill({status:201,body:''});
+    if(url.origin===config.origin&&url.pathname==='/rest/v1/feature_events'&&['POST','OPTIONS'].includes(request.method())){
+      const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'POST,OPTIONS','access-control-allow-headers':'*'};
+      if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      const body=request.postDataJSON();assert.deepEqual(Object.keys(body).sort(),['event','meta','user_id']);assert.equal(body.meta,null);return route.fulfill({status:201,headers,body:''});
     }
     if (writes && url.origin === config.origin && url.pathname === '/rest/v1/rpc/save_study_state'
       && ['POST', 'OPTIONS'].includes(request.method())) return route.continue();
