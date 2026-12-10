@@ -1,18 +1,21 @@
 import {useState,type FormEvent} from 'react';
 import type {createStudyAiJson} from '../../data/study-ai-json';
+import {ArchiveMaterialImport} from './ArchiveMaterialImport';
+import type {ArchiveSelection} from './exam-evidence';
 import {MaterialImport} from './MaterialImport';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type PlannerData} from '../planner/planner-model';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {type MaterialCommand,type MaterialKind,type MarkLoss,materialQuestionEligible} from './study-materials';
 import {type MistakeCategory} from './saved-practice';
-const kinds=[{id:'textbook',label:'Textbook'},{id:'solutions',label:'Worked solutions'},{id:'worksheet',label:'Worksheet'},{id:'school-exam',label:'Previous school examination'},{id:'notes',label:'Class notes'},{id:'licensed',label:'Other permitted source'}];
+const kinds=[{id:'textbook',label:'Textbook'},{id:'solutions',label:'Worked solutions'},{id:'worksheet',label:'Worksheet'},{id:'school-exam',label:'Previous school examination'},{id:'notes',label:'Class notes'},{id:'licensed',label:'Other permitted source'},{id:'sec-paper',label:'SEC past examination paper'}];
 const categories=[{id:'not-attempted',label:'Not attempted'},{id:'incorrect',label:'Incorrect knowledge / method'},{id:'forgotten',label:'Forgotten requirement'},{id:'slip',label:'Execution slip'},{id:'unknown',label:'Unknown'}];
 export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:SavePlanner|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined}){
  const library=data.studyMaterials;
  const [subject,setSubject]=useState(''),[title,setTitle]=useState(''),[kind,setKind]=useState('worksheet'),[edition,setEdition]=useState(''),[authorised,setAuthorised]=useState(false);
  const [materialId,setMaterialId]=useState(''),[reference,setReference]=useState(''),[prompt,setPrompt]=useState(''),[solution,setSolution]=useState(''),[workings,setWorkings]=useState(''),[sections,setSections]=useState<string[]>([]),[minutes,setMinutes]=useState('15'),[max,setMax]=useState(''),[earned,setEarned]=useState(''),[reviewed,setReviewed]=useState(false);
  const [losses,setLosses]=useState<MarkLoss[]>([]),[category,setCategory]=useState<MistakeCategory>('unknown'),[lost,setLost]=useState('1'),[description,setDescription]=useState('');
+ const [archive,setArchive]=useState<ArchiveSelection|null>(null);
  const [remapId,setRemapId]=useState(''),[remapSections,setRemapSections]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const material=library?.materials.find(m=>m.id===materialId);
@@ -27,10 +30,10 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
   e.preventDefault();
   if(await commit({kind:'add-study-material',subjectId:subject,title,materialKind:kind as MaterialKind,edition,authorised})){setTitle('');setAuthorised(false);}
  }
- function resetQuestion(){setReference('');setPrompt('');setSolution('');setWorkings('');setSections([]);setMax('');setEarned('');setLosses([]);setReviewed(false);}
+ function resetQuestion(){setArchive(null);setReference('');setPrompt('');setSolution('');setWorkings('');setSections([]);setMax('');setEarned('');setLosses([]);setReviewed(false);}
  async function addQuestion(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
-  if(await commit({kind:'add-material-question',materialId,reference,prompt,solution,...(workings.trim()?{originalWorkings:workings}:{}),sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
+  if(await commit({kind:'add-material-question',materialId,reference,prompt,solution,...(workings.trim()?{originalWorkings:workings}:{}),...(archive?{archive}:{}),sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
  }
  return <section className="sl-card sl-stack" aria-label="Private study materials"><h4>Study materials</h4>
   <p>Save reviewed questions from your own permitted resources. Only questions mapped to fully covered sections enter automatic Study Mode. You may extract a selected PDF page or photo for review. Original files are not retained or shared.</p>
@@ -39,6 +42,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
     <p>{data.subjects.find(s=>s.id===m.subjectId)?.name??'Previous subject'} · {kinds.find(k=>k.id===m.kind)?.label}{m.edition?' · '+m.edition:''}</p>
     {library.questions.filter(q=>q.materialId===m.id).map(q=><div key={q.id} className="sl-card sl-stack"><strong>{q.reference}</strong><p>{q.prompt}</p>
      <p className="sl-help">{q.minutes} min · {materialQuestionEligible(q,m,data.learningCoverage)?'Eligible for automatic practice':'Scope not fully confirmed'}</p>
+     {q.archive&&<p className="sl-help">Archive context: {q.archive.paperYear} · {q.archive.subjectKey} · PDF page {q.archive.paperPage} / scheme page {q.archive.schemePage}</p>}
      {q.teacherMarks!==null&&<p>Recorded teacher marks: {q.teacherMarks}/{q.maxMarks}</p>}
      {q.losses.length>0&&<ul>{q.losses.map((l,i)=><li key={i}>{categories.find(c=>c.id===l.category)?.label}: {l.marks} marks · {l.description}</li>)}</ul>}
      {save&&<><Button variant="outline" disabled={busy} onClick={()=>{setRemapId(q.id);setRemapSections(q.sectionIds.filter(id=>data.learningCoverage?.chapters.some(c=>c.subjectId===m.subjectId&&c.sections.some(s=>s.id===id))));}}>Review question scope</Button>{remapId===q.id&&<div className="sl-stack"><p>Select every required section again. Unmapped or partly covered questions remain outside automatic practice.</p>{(data.learningCoverage?.chapters??[]).filter(c=>c.subjectId===m.subjectId).flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title} checked={remapSections.includes(s.id)} onChange={checked=>setRemapSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id))}/>))}<Button disabled={busy} onClick={()=>{if(window.confirm('Confirm the complete question scope?'))void commit({kind:'remap-material-question',questionId:q.id,sectionIds:remapSections,reviewed:true}).then(ok=>{if(ok)setRemapId('');});}}>Confirm scope</Button><Button variant="outline" onClick={()=>setRemapId('')}>Cancel</Button></div>}</>}
@@ -57,7 +61,9 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
    {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
     <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
     {material&&<>
-     {request&&<MaterialImport key={material.id} kind={material.kind} request={request} onUse={row=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setReference(row.reference);setPrompt(row.prompt);setSolution(row.solution);setWorkings(row.workings);setMax(row.maxMarks===null?'':String(row.maxMarks));setEarned(material.kind==='school-exam'&&row.teacherMarks!==null?String(row.teacherMarks):'');}}/>}
+     {request&&material.kind==='sec-paper'&&<ArchiveMaterialImport key={material.id} request={request} onUse={draft=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setArchive(draft.archive);setReference(draft.row.reference);setPrompt(draft.row.prompt);setMax(draft.row.maxMarks===null?'':String(draft.row.maxMarks));}}/>}
+     {archive&&<p className="sl-help">Archive: {archive.paperYear} · {archive.subjectKey} · paper page {archive.paperPage}, scheme page {archive.schemePage}. Copy only the relevant marking guidance from the selected scheme and review against the original.</p>}
+     {request&&material.kind!=='sec-paper'&&<MaterialImport key={material.id} kind={material.kind} request={request} onUse={row=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setReference(row.reference);setPrompt(row.prompt);setSolution(row.solution);setWorkings(row.workings);setMax(row.maxMarks===null?'':String(row.maxMarks));setEarned(material.kind==='school-exam'&&row.teacherMarks!==null?String(row.teacherMarks):'');}}/>}
      <TextInput label="Page, question and subpart reference" value={reference} maxLength={200} required onChange={e=>setReference(e.target.value)}/>
      <TextArea label="Original question wording" rows={5} value={prompt} maxLength={6000} required onChange={e=>{setPrompt(e.target.value);setReviewed(false);}}/>
      <TextArea label="Reviewed solution or marking guidance (optional)" rows={4} value={solution} maxLength={6000} onChange={e=>{setSolution(e.target.value);setReviewed(false);}}/>
