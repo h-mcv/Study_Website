@@ -6,27 +6,47 @@ export function blackjackValue(hand:readonly Card[]){
  return total;
 }
 export type TwentyOne={deck:Card[];player:Card[];dealer:Card[];status:'playing'|'won'|'lost'|'push'};
-export function startTwentyOne(random:Random=Math.random):TwentyOne{
- const deck=shuffle(freshDeck(),random);
- const player=[deck.pop()!,deck.pop()!],dealer=[deck.pop()!,deck.pop()!];
+function drawTwentyOne(deck:Card[],random:Random){
+ // The original shoe is reused between hands and replenished below four cards.
+ if(deck.length<4)deck.splice(0,deck.length,...shuffle(freshDeck(),random));
+ return deck.pop()!;
+}
+export function dealTwentyOne(previous:readonly Card[],random:Random=Math.random):TwentyOne{
+ const deck=[...previous],player=[drawTwentyOne(deck,random),drawTwentyOne(deck,random)],dealer=[drawTwentyOne(deck,random),drawTwentyOne(deck,random)];
  const state:TwentyOne={deck,player,dealer,status:'playing'};
- return blackjackValue(player)===21?standTwentyOne(state):state;
+ return blackjackValue(player)===21?standTwentyOne(state,random):state;
 }
-export function hitTwentyOne(state:TwentyOne):TwentyOne{
- if(state.status!=='playing'||!state.deck.length)return state;
- const deck=[...state.deck],player=[...state.player,deck.pop()!];
- const value=blackjackValue(player);
- const next:TwentyOne={...state,deck,player,status:value>21?'lost':'playing'};
- return value===21?standTwentyOne(next):next;
+export function startTwentyOne(random:Random=Math.random):TwentyOne{
+ return dealTwentyOne(shuffle(freshDeck(),random),random);
 }
-export function standTwentyOne(state:TwentyOne):TwentyOne{
+export function hitTwentyOne(state:TwentyOne,random:Random=Math.random):TwentyOne{
+ if(state.status!=='playing')return state;
+ const deck=[...state.deck],player=[...state.player,drawTwentyOne(deck,random)];
+ // Hitting exactly 21 does not end a hand: the player still chooses Stand.
+ return {...state,deck,player,status:blackjackValue(player)>21?'lost':'playing'};
+}
+export function standTwentyOne(state:TwentyOne,random:Random=Math.random):TwentyOne{
  if(state.status!=='playing')return state;
  const deck=[...state.deck],dealer=[...state.dealer];
- while(blackjackValue(dealer)<17&&deck.length)dealer.push(deck.pop()!);
+ while(blackjackValue(dealer)<17)dealer.push(drawTwentyOne(deck,random));
  const p=blackjackValue(state.player),d=blackjackValue(dealer);
  return {...state,deck,dealer,status:p>21?'lost':d>21||p>d?'won':p===d?'push':'lost'};
 }
 
+export type TwentyOneVisit={game:TwentyOne;hand:number;wins:number;losses:number;pushes:number};
+function countTwentyOne(visit:TwentyOneVisit,game:TwentyOne,newHand=false):TwentyOneVisit{
+ const settled=game.status!=='playing'&&(newHand||visit.game.status==='playing');
+ return {game,hand:visit.hand+Number(newHand),wins:visit.wins+Number(settled&&game.status==='won'),losses:visit.losses+Number(settled&&game.status==='lost'),pushes:visit.pushes+Number(settled&&game.status==='push')};
+}
+export function startTwentyOneVisit(random:Random=Math.random):TwentyOneVisit{
+ const game=startTwentyOne(random);
+ return {game,hand:0,wins:Number(game.status==='won'),losses:Number(game.status==='lost'),pushes:Number(game.status==='push')};
+}
+export function playTwentyOneVisit(visit:TwentyOneVisit,action:'hit'|'stand'|'deal',random:Random=Math.random):TwentyOneVisit{
+ if(action==='deal')return visit.game.status==='playing'?visit:countTwentyOne(visit,dealTwentyOne(visit.game.deck,random),true);
+ if(visit.game.status!=='playing')return visit;
+ return countTwentyOne(visit,action==='hit'?hitTwentyOne(visit.game,random):standTwentyOne(visit.game,random));
+}
 export type TableauCard=Card&{up:boolean};
 export type Solitaire={tableau:TableauCard[][];stock:Card[];waste:Card[];foundations:Record<Card['suit'],Card[]>};
 export type SolitaireSource={kind:'waste'}|{kind:'tableau';column:number;index:number};

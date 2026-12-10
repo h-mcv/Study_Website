@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {freshDeck} from '../preview/src/features/games/game-model.ts';
-import {blackjackValue,startTwentyOne,hitTwentyOne,standTwentyOne,startSolitaire,drawSolitaire,moveSolitaire,solitaireSelection} from '../preview/src/features/games/card-games-model.ts';
+import {blackjackValue,startTwentyOne,hitTwentyOne,standTwentyOne,dealTwentyOne,startTwentyOneVisit,playTwentyOneVisit,startSolitaire,drawSolitaire,moveSolitaire,solitaireSelection} from '../preview/src/features/games/card-games-model.ts';
 const card=(rank,suit='♠')=>freshDeck().find(c=>c.rank===rank&&c.suit===suit);
 test('twenty-one treats aces flexibly and dealer stops at 17',()=>{
  assert.equal(blackjackValue([card('A'),card('A','♥'),card('9')]),21);
- const state={player:[card('10'),card('8')],dealer:[card('10','♥'),card('6')],deck:[card('A','♦')],status:'playing'};
+ const state={player:[card('10'),card('8')],dealer:[card('10','♥'),card('6')],deck:[card('2','♦'),card('3','♦'),card('4','♦'),card('A','♦')],status:'playing'};
  assert.equal(standTwentyOne(state).status,'won');
- assert.equal(state.deck.length,1);
- assert.equal(hitTwentyOne({...state,deck:[card('K')]}).status,'lost');
+ assert.equal(state.deck.length,4);
+ assert.equal(hitTwentyOne({...state,deck:[card('2'),card('3'),card('4'),card('K')]}).status,'lost');
  const deal=startTwentyOne(()=>.2);assert.equal(deal.player.length,2);
 });
 test('solitaire starts with 52 unique cards and reverses the waste to recycle',()=>{
@@ -30,4 +30,22 @@ test('solitaire moves legal sequences, flips exposed cards and guards foundation
  assert.equal(moved.tableau[1].length,3);assert.equal(moved.tableau[0][0].up,true);assert.equal(s.tableau[0][0].up,false);
  const founded=moveSolitaire(moved,{kind:'waste'},{kind:'foundation',suit:'♦'});
  assert.equal(founded.foundations['♦'].length,1);assert.equal(founded.waste.length,0);
+});
+
+test('twenty-one keeps the original shoe, refills when low and counts each completed hand once',()=>{
+ const deck=[card('2'),card('3'),card('4'),card('5'),card('6'),card('7'),card('8'),card('9'),card('10'),card('J')];
+ const game=dealTwentyOne(deck,()=>.2);
+ assert.deepEqual(game.player,[card('J'),card('10')]);
+ // Natural 20 stays active and the shoe is retained after dealing.
+ assert.equal(game.status,'playing');assert.equal(game.deck.length,6);
+ assert.equal(deck.length,10);
+ const hit={deck:[card('2','♥'),card('3','♥'),card('4','♥'),card('A','♥')],player:[card('10'),card('10','♦')],dealer:[card('10','♥'),card('7')],status:'playing'};
+ const twentyOne=hitTwentyOne(hit,()=>.2);
+ assert.equal(blackjackValue(twentyOne.player),21);assert.equal(twentyOne.status,'playing');
+ const visit={game:twentyOne,hand:0,wins:0,losses:0,pushes:0};
+ assert.equal(playTwentyOneVisit(visit,'deal'),visit);
+ const finished=playTwentyOneVisit(visit,'stand',()=>.2);
+ assert.equal(finished.wins,1);assert.equal(playTwentyOneVisit(finished,'stand'),finished);
+ const dealt=playTwentyOneVisit(finished,'deal',()=>.2);assert.equal(dealt.hand,1);assert.ok(dealt.game.deck.length>0);
+ const start=startTwentyOneVisit(()=>.2);assert.equal(start.hand,0);
 });
