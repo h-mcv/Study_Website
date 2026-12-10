@@ -25,7 +25,7 @@ export function guidedAdmission(summary:ReviewSummary|undefined,budget:number,re
  if(!Number.isInteger(budget)||budget<5||budget>120||!Number.isSafeInteger(recent)||recent<0||summary?.status!=='ready')return base;
  const workload=workloadEstimate(summary.decks,budget);
  const known={...base,dueMinutes:workload.dueMinutes,upcomingMinutes:workload.upcomingMinutes};
- if(summary.historyStatus==='unavailable'||summary.ignoredQuestions>0||summary.ignoredHistory>0||summary.decks.some(d=>!d.planning||d.noSavedDate>(d.readyUnseen??0)))return known;
+ if(summary.historyStatus==='unavailable'||summary.decks.some(d=>!d.planning||d.noSavedDate>(d.readyUnseen??0)))return known;
  if(workload.ratio>=1.25)return {...known,reason:'backlog'};
  const maximum=workload.ratio>=.75?2:6;
  const available=Math.max(0,maximum-recent);
