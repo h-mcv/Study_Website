@@ -1,6 +1,6 @@
 import { useEffect,useRef,useState } from 'react';
 import { Button,TextInput } from '../../ui/controls';
-import { api } from '../../../../openkrillion/backend.js';
+import { createLocalGameApi } from '../../../../openkrillion/backend.js';
 import { ROUND_MS,TIERS,bandFor,shareText,etDate } from '../../../../openkrillion/rules.js';
 
 import { DivePresentation,DiveResultChart,type DiveSound } from './DivePresentation';
@@ -10,6 +10,8 @@ type Round={round:number;rawAnswer:string|null;answer:string|null;tier:string|nu
 type Run={runId:string;date:string;dayNumber:number;round:number;roundStart:number|null;pausedAt:number|null;completed:boolean;results:Round[];score:number;prompts:{id:string;text:string}[];mode:'daily'|'practice'};
 type Reply={state?:Run;rejected?:boolean;message?:string;correction?:string;alreadyScored?:boolean};
 type Review={prompts:{text:string;answers:{answer:string;tier:string;score:number}[]}[]};
+// The original storage keys are preserved on existing installed apps. Fail closed if saved runs cannot be read or writes cannot be verified.
+const api=createLocalGameApi({getItem:(key:string)=>localStorage.getItem(key),setItem:(key:string,value:string)=>localStorage.setItem(key,value)},'ok:',true);
 const storage=(key:string)=>{try{return localStorage.getItem(key);}catch{return null;}};
 const save=(key:string,value:string)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
 const jsonStorage=(key:string):unknown=>{try{return JSON.parse(storage(key)??'null');}catch{return null;}};
