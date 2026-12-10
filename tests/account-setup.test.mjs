@@ -20,7 +20,7 @@ test('initial setup creates independent subjects and preserves existing study re
 
 test('setup accepts separate lines on Windows and mobile browsers',()=>{assert.deepEqual(parseSetupSubjects(' Maths \r\n\nEnglish\n Physics '),['Maths','English','Physics']);});
 
-import { applyAccountProfile, graduationYear } from '../preview/src/features/account/account-profile.ts';
+import { applyAccountProfile, graduationYear, reviewSchoolYear, advanceSchoolYear } from '../preview/src/features/account/account-profile.ts';
 
 test('legacy profile preserves unknown data and uses the July academic year boundary', () => {
   const snapshot = { settings: { firstName: 'Old', yearGroup: '5th', graduationYear: 2028,
@@ -144,4 +144,27 @@ test('school selection rejects managed or malformed records rather than losing s
  assert.equal(selected.settings.needsScheduleSync,false);
  assert.equal(selected.settings.graduationYear,2028);
  assert.ok(applyAccountSchool(source,'unknown',academicDate).error);
+});
+
+const endedYear={settings:{onboarded:true,yearGroup:'3rd',termStart:'2025-09-01',termEnd:'2026-06-01',graduationYear:2029,periodAssignments:{0:{p1:'maths'}}},
+ exams:[{id:'exam',end:'2026-06-15',sittings:[{id:'sitting',date:'2026-06-17'}]}],
+ events:[{id:'weekly',periodBased:true}],topics:[{id:'topic'}],studyPlans:{old:{complete:true}},subjects:[{id:'maths'}],unknown:42};
+test('school year review waits for the exam tail and offers transition-year choices',()=>{
+ assert.equal(reviewSchoolYear(endedYear,'2026-06-17'),null);
+ assert.deepEqual(reviewSchoolYear(endedYear,'2026-06-18').choices,['4th','5th']);
+ assert.equal(reviewSchoolYear(endedYear,'2026-06-18').effectiveEnd,'2026-06-17');
+ assert.equal(reviewSchoolYear({...endedYear,exams:[{sittings:[{date:'bad'}]}]},'2026-07-01'),null);
+ assert.equal(reviewSchoolYear({...endedYear,settings:{...endedYear.settings,termStart:''}},'2026-07-01'),null);
+});
+test('reviewed year advancement preserves all records and uses the next term academic year',()=>{
+ const draft={yearGroup:'5th',termStart:'2026-09-01',termEnd:'2027-06-01'};
+ const result=advanceSchoolYear(endedYear,draft,'2026-06-18');
+ assert.deepEqual(result.snapshot,{...endedYear,settings:{...endedYear.settings,...draft,graduationYear:2028}});
+ assert.equal(endedYear.settings.yearGroup,'3rd');
+ assert.equal(reviewSchoolYear(result.snapshot,'2026-09-02'),null);
+ const ty=advanceSchoolYear(endedYear,{...draft,yearGroup:'4th'},'2026-06-18');
+ assert.equal(ty.snapshot.settings.graduationYear,2029);
+ for(const patch of [{yearGroup:'6th'},{termStart:'2026-06-17'},{termEnd:'2026-08-01'},{termEnd:'2027-02-30'}])
+  assert.ok(advanceSchoolYear(endedYear,{...draft,...patch},'2026-06-18').error);
+ assert.ok(advanceSchoolYear(endedYear,draft,'2026-06-17').error);
 });
