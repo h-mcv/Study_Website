@@ -14,6 +14,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     private const SWIPE_STEP = 90;
 
     private var _scrollOffset as Number = 0;
+    private var _visibleItems as Array = [];
     private var _refreshTimer as Timer.Timer?;
 
     function initialize() {
@@ -52,12 +53,14 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
 
+        _visibleItems = [];
         if (!ScheduleStore.hasToken()) {
             drawMessage(dc, ScheduleStore.status.equals("") ? "Not paired\nTap to enter code" : ScheduleStore.status + "\nTap to retry");
             return;
         }
 
         var items = ScheduleStore.cachedItems();
+        drawSubjectsHeader(dc);
         if (items == null) {
             drawMessage(dc, "No schedule cached\n" + ScheduleStore.status + "\nTap to sync");
             return;
@@ -74,11 +77,12 @@ class SimpleStudyWidgetView extends WatchUi.View {
             if ((candidate.get("end") as Number) > nowMin || (candidate.get("start") as Number) < 0) { upcoming.add(candidate); }
         }
         items = upcoming;
+        _visibleItems = upcoming;
         if (items.size() == 0) { drawMessage(dc, "All done for today"); return; }
         var width = dc.getWidth();
         var height = dc.getHeight();
         // Clamp scroll so it can't run past the last tile.
-        var maxOffset = ((items.size()) * (TILE_HEIGHT + TILE_GAP)) - height + TILE_GAP;
+        var maxOffset = ((items.size()) * (TILE_HEIGHT + TILE_GAP)) - height + TILE_GAP + 70;
         if (maxOffset < 0) {
             maxOffset = 0;
         }
@@ -86,13 +90,31 @@ class SimpleStudyWidgetView extends WatchUi.View {
             _scrollOffset = maxOffset;
         }
 
-        var y = -_scrollOffset;
+        var y = 70 - _scrollOffset;
         for (var i = 0; i < items.size(); i += 1) {
-            if (y + TILE_HEIGHT >= 0 && y <= height) {
+            if (y >= 70 && y <= height) {
                 drawTile(dc, items[i] as Dictionary, y, width, nowMin);
             }
             y += TILE_HEIGHT + TILE_GAP;
         }
+        drawSubjectsHeader(dc);
+    }
+
+    function tappedSubject(y as Number) as String? {
+        if (y < 70) { return null; }
+        var row = y - 70 + _scrollOffset;
+        var i = row / (TILE_HEIGHT + TILE_GAP);
+        if (i < 0 || i >= _visibleItems.size() || row % (TILE_HEIGHT + TILE_GAP) >= TILE_HEIGHT) { return null; }
+        var item = _visibleItems[i] as Dictionary;
+        var id = item.get("subjectId");
+        return id instanceof String && id.length() > 0 ? id : null;
+    }
+
+    private function drawSubjectsHeader(dc as Graphics.Dc) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.fillRectangle(0, 0, dc.getWidth(), 70);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(dc.getWidth()/2, 48, Graphics.FONT_TINY, "Subjects >", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawTile(dc as Graphics.Dc, item as Dictionary, y as Number, width as Number, nowMin as Number) as Void {

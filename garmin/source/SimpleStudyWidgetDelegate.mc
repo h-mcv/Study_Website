@@ -22,6 +22,11 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
         return false;
     }
 
+    private function openSubject(id as String?) as Void {
+        var view = new SubjectBrowserView(id);
+        WatchUi.pushView(view, new SubjectBrowserDelegate(view), WatchUi.SLIDE_UP);
+    }
+
     function onTap(clickEvent as WatchUi.ClickEvent) as Boolean {
         if (!ScheduleStore.hasToken()) {
             if (WatchUi has :TextPicker) {
@@ -29,7 +34,15 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
             } else {
                 ScheduleStore.exchangePairingCodeIfNeeded();
             }
-        } else { ScheduleStore.requestRefresh(); }
+        } else {
+            var xy = clickEvent.getCoordinates();
+            if (xy[1] < 70) { openSubject(null); }
+            else {
+                var id = _view.tappedSubject(xy[1]);
+                if (id != null) { openSubject(id); }
+                else { ScheduleStore.requestRefresh(); }
+            }
+        }
         return true;
     }
 }

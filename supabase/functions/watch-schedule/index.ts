@@ -12,6 +12,7 @@
 // blob the website itself renders from, not a separate source of truth).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { subjectDirectory, subjectDetail } from "./subjects.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -58,6 +59,12 @@ Deno.serve(async (req) => {
     if (stateError) return jsonResponse({ error: "Schedule temporarily unavailable." }, 503);
     const state = stateRow?.state ?? {};
 
+    const view = url.searchParams.get("view");
+    if (view === "subjects") return jsonResponse({ subjects: subjectDirectory(state) }, 200);
+    if (view === "subject") {
+      const subject = subjectDetail(state, url.searchParams.get("subjectId") ?? "", date);
+      return subject ? jsonResponse(subject, 200) : jsonResponse({ error: "Subject unavailable." }, 404);
+    }
     const items = buildItemsForDate(state, date);
     return jsonResponse({ date, generatedAt: new Date().toISOString(), items }, 200);
   } catch (err) {
@@ -151,6 +158,7 @@ function buildItemsForDate(state: any, date: string) {
     start: seg.start,
     end: seg.end,
     name: seg.event.name || "Untitled",
+    subjectId: typeof seg.event.subjectId === "string" ? seg.event.subjectId : "",
     type: seg.event.type,
     icon: TYPE_ICON[seg.event.type] || "◫",
     color: seg.event.color || "#5B5BD6",
@@ -164,6 +172,7 @@ function buildItemsForDate(state: any, date: string) {
       items.push({
         start,
         end: start < 0 ? -1 : start + DEFAULT_EXAM_DURATION_MIN,
+        subjectId: typeof sitting.subjectId === "string" ? sitting.subjectId : "",
         name: subject?.name ? `${subject.name} exam` : (exam.name || "Exam"),
         type: "examSitting",
         icon: TYPE_ICON.examSitting,
