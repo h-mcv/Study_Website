@@ -46,6 +46,8 @@ jobs:
         run: node tests/browser/production-account-candidate.mjs
       - name: Practice marking and history browser fixture
         run: node tests/browser/practice-history.mjs
+      - name: Assistant and deck organisation browser fixture
+        run: node tests/browser/assistant-folders.mjs
       - name: Browser draft recovery and account isolation
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
