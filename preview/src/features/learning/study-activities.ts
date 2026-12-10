@@ -56,7 +56,13 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const m=data.studyMaterials?.materials.find(m=>m.id===q.materialId);
   if(!m||!materialQuestionEligible(q,m,coverage))continue;
   const lost=q.teacherMarks!==null&&q.maxMarks!==null?q.maxMarks-q.teacherMarks:0;
-  const priority=62+Math.min(18,lost);
+  const last=data.studyMaterials?.attempts.filter(a=>a.questionId===q.id).sort((a,b)=>b.at-a.at)[0];
+  const today=Date.parse(context.date+'T00:00:00Z');
+  const elapsed=last?Math.max(0,Math.floor((today-last.at)/86400000)+1):Infinity;
+  const priorScore=last?last.feedback.earned/last.feedback.max:null;
+  // An estimated repeat score is practice evidence, not mastery or a transfer proof.
+  if(last&&elapsed<(priorScore!==null&&priorScore>=.85?7:1))continue;
+  const priority=62+Math.min(18,lost)+(priorScore!==null&&priorScore<.85?8:0);
   add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id});
  }
  const examSubjects=new Set<string>();
