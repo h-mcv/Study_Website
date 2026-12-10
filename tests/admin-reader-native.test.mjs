@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAdminReader} from '../preview/src/data/admin-reader.ts';
+import {createAdminReader,adminMutationBody} from '../preview/src/data/admin-reader.ts';
 const config={projectUrl:'https://fixture.example.test',publicKey:'fixture-public'};
 const time=1_800_000_000_000,expiry=time+60_000;
 function fixture(){
@@ -43,4 +43,25 @@ test('an in-flight admin read cannot expose a previous account response',async()
  assert.equal((await reader.unlock('pw')).status,'unlocked');
  assert.equal((await reader.read('list-users')).status,'cancelled');
  assert.equal((await reader.read('list-users')).status,'locked');
+});
+
+test('announcement and moderation commands accept only validated fields and require explicit server confirmation',async()=>{
+ const f=fixture(),calls=[];
+ const reader=createAdminReader(f.auth,f.session,config,async(_url,init)=>{
+  const body=JSON.parse(init.body);calls.push(body);
+  return new Response(JSON.stringify(body.action==='unlock'?{token:'owner.'+expiry+'.sig',expiresAt:expiry}:body.action==='get-user'?{authUser:{id:body.userId}}:{ok:body.action!=='delete-announcement'}));
+ },f.now);
+ const command={action:'create-announcement',kind:'banner',message:' Notice ',targetEmails:[' TEST@example.test ','test@example.test'],adminToken:'forged'};
+ assert.deepEqual(adminMutationBody(command),{action:'create-announcement',kind:'banner',message:'Notice',targetEmails:['test@example.test']});
+ assert.equal(adminMutationBody({...command,kind:'action'}),null);
+ assert.equal(adminMutationBody({...command,targetEmails:['not an email']}),null);
+ assert.equal(adminMutationBody({action:'delete-user',userId:'other'}),null);
+ assert.equal((await reader.mutate(command)).status,'locked');assert.equal(calls.length,0);
+ await reader.unlock('pw');
+ assert.equal((await reader.mutate(command)).status,'saved');
+ assert.deepEqual(calls[1],{action:'create-announcement',kind:'banner',message:'Notice',targetEmails:['test@example.test'],adminToken:'owner.'+expiry+'.sig'});
+ assert.equal((await reader.mutate({action:'delete-announcement',id:1})).status,'unavailable');
+ assert.equal((await reader.user('fixture-user')).status,'ready');
+ assert.equal((await reader.mutate({action:'moderate-study-feature-request',id:1,status:'published'})).status,'saved');
+ assert.equal((await reader.mutate({action:'moderate-study-feature-request',id:1,status:'unknown'})).status,'unavailable');
 });
