@@ -1,3 +1,4 @@
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, TextArea } from '../../ui/controls';
 import { type createStudyAiJson } from '../../data/study-ai-json';
@@ -9,9 +10,10 @@ import { buildSparkyRequest, decodeSparkyAnswer, localStudyDate, sparkyContext, 
 
 type Request=ReturnType<typeof createStudyAiJson>;
 type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>};
-const requestErrors:Record<string,string>={blocked:'Sign in to a verified staging account first.',cancelled:'Request cancelled.',unavailable:'The staging AI service is unavailable. Try again later.','rate-limited':'Sparky is busy. Try again later.','invalid-request':'This request is too large or invalid.','invalid-response':'Sparky did not return a valid response. Try again.'};
+const requestErrors:Record<string,string>={blocked:'Sign in to a verified study account first.',cancelled:'Request cancelled.',unavailable:'The AI service is unavailable. Try again later.','rate-limited':'Sparky is busy. Try again later.','invalid-request':'This request is too large or invalid.','invalid-response':'Sparky did not return a valid response. Try again.'};
 
 export default function Sparky({request,source,originalUrl,onPendingChange}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined}){
+ const fallback=browserLegacyPreviewLink(originalUrl);
  const [question,setQuestion]=useState(''),[history,setHistory]=useState<SparkyExchange[]>([]),[share,setShare]=useState(false);
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [importPending,setImportPending]=useState(false);
@@ -40,7 +42,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
     if(action.kind==='schedule-study'){if(context)setProposal({revision,task:action});else setMessage('Select study context before requesting a scheduled session.');}
     else if(action.kind==='create-task'||context?.tasks.some(task=>task.title.trim()===action.title&&task.subject.trim()===action.subject&&task.due===action.due&&(task.category==='homework'||task.category==='project')))setProposal({revision,task:action});
     else setMessage((action.kind==='reschedule-task'?'Deadline changes':'Completion')+' require'+(action.kind==='reschedule-task'?'':'s')+' an exact unfinished homework or project from the shared planner summary.');
-   }else if(action)setMessage('No account changes are available in this preview.');
+   }else if(action)setMessage('No account changes are available without verified planner data.');
   }catch{if(pending.current===controller&&!controller.signal.aborted)setError(requestErrors.unavailable!);}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
@@ -51,18 +53,18 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
   try{
    const result=await source.commit(proposal.revision,command);
    if(!alive.current)return;
-   if(result.status==='saved')setMessage(command.kind==='save-event'?'Study session saved. Open Timetable to review it.':command.kind==='complete-task'?'Task marked complete in your staging account. Open Tasks to review it.':command.kind==='reschedule-task'?'Task deadline updated in your staging account. Open Tasks to review it.':'Task saved to your staging account. Open Tasks to review it.');
+   if(result.status==='saved')setMessage(command.kind==='save-event'?'Study session saved. Open Timetable to review it.':command.kind==='complete-task'?'Task marked complete in your study account. Open Tasks to review it.':command.kind==='reschedule-task'?'Task deadline updated in your study account. Open Tasks to review it.':'Task saved to your study account. Open Tasks to review it.');
    else if(result.status==='rejected')setError(result.message);
    else if(result.status==='conflict'||result.status==='unconfirmed')setError('The account changed or the save could not be confirmed. Refresh and check your tasks before trying again.');
-   else setError('The task was not confirmed as saved. Check your staging session.');
+   else setError('The task was not confirmed as saved. Check your study session.');
   }catch{if(alive.current)setError('The task was not confirmed as saved. Check your tasks before retrying.');}
   finally{writePending.current=false;if(alive.current)setSaving(false);}
  }
  return <section className="sl-card sl-stack" aria-label="Sparky assistant">
   <h2>Sparky</h2>
   <p>Your study assistant. Ask about revision, organisation, your study plan or a subject you are learning.</p>
-  {!request&&<p className="sl-help">AI requests require a verified staging account. <a href={originalUrl}>Open the original website</a> for the existing assistant.</p>}
-  {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the staging AI service when you choose Send. Do not enter private information. This chat is kept in memory for your current verified workspace and is not saved to your account or device. Turning off study-data sharing excludes earlier context-grounded exchanges from future requests. No account change is made unless you explicitly confirm it below.</p>}
+  {!request&&<p className="sl-help">AI requests require a verified study account.{fallback&&<> <a href={fallback}>Open the original website</a> for the existing assistant.</>}</p>}
+  {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the AI service when you choose Send. Do not enter private information. This chat is kept in memory for your current verified workspace and is not saved to your account or device. Turning off study-data sharing excludes earlier context-grounded exchanges from future requests. No account change is made unless you explicitly confirm it below.</p>}
   {source&&<Checkbox label="Include a limited summary of my study data" description="Shares subject names, up to 20 unfinished tasks, 15 upcoming exam sittings and three days of timetable events. Does not send account IDs, raw notes, flashcards or profile settings." checked={share} onChange={setShare} disabled={busy||saving||importPending}/>}
   {request&&!source&&<p className="sl-help">Verified planner data is unavailable, so Sparky can answer general questions but cannot make account changes.</p>}
   <div className="sl-stack" aria-label="Sparky conversation">
@@ -81,6 +83,6 @@ export default function Sparky({request,source,originalUrl,onPendingChange}:{req
    <div className="sl-row"><Button type="submit" disabled={!request||busy||saving||importPending||!question.trim()}>{busy?'Thinking…':'Send'}</Button>{busy&&<Button variant="outline" onClick={cancel}>Cancel request</Button>}<Button variant="outline" disabled={saving} onClick={()=>{if(!history.length||window.confirm('Clear this conversation?'))clear();}}>Clear conversation</Button></div>
   </form>
   {busy&&<p role="status">Sparky is thinking…</p>}{saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
-  <p className="sl-help">This preview supports general chat, optional limited planner context and confirmed creation, completion or deadline changes for one homework/project task. Existing-task actions require selected study context. With shared context, Sparky can also propose one dated self-study session without moving existing events. You can also review and import new dated or weekly timetable events from a photo or text. Editing existing timetable events, deletion, wardrobe and tours remain separate.</p>
+  <p className="sl-help">Sparky supports general chat, optional limited planner context and confirmed creation, completion or deadline changes for one homework/project task. Existing-task actions require selected study context. With shared context, Sparky can also propose one dated self-study session without moving existing events. You can also review and import new dated or weekly timetable events from a photo or text. Editing existing timetable events, deletion, wardrobe and tours remain separate.</p>
  </section>;
 }

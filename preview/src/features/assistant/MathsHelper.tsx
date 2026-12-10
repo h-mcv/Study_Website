@@ -1,3 +1,4 @@
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { useEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -27,16 +28,17 @@ function Prose({value}:{value:string}){
  return <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{pieces.map((part,index)=>/^(\\\(|\\\[|\$\$)/.test(part)?<Equation key={index} value={part}/>:part)}</p>;
 }
 const errorMessages:Record<string,string>={
- blocked:'Sign in to a verified staging account before sending.',
+ blocked:'Sign in to a verified study account before sending.',
  'rate-limited':'The AI service is busy. Try again later.',
  'invalid-request':'This question is too large or could not be sent.',
  'invalid-response':'The AI did not return valid structured mathematics. Try asking again.',
  cancelled:'Request cancelled.',
- unavailable:'The staging AI service is unavailable. Try again later or use the original site.'
+ unavailable:'The AI service is unavailable. Try again later.'
 };
 const levels=[{id:'higher',label:'Higher Level'},{id:'ordinary',label:'Ordinary Level'},{id:'foundation',label:'Foundation Level'}];
 const keypadGroups=[{id:'structures',label:'Structures',from:0,to:30},{id:'functions',label:'Functions',from:30,to:41},{id:'constants',label:'Constants',from:41,to:equationKeys.length}];
 export default function MathsHelper({initialCourse,request,originalUrl,initialDraft}:{initialCourse:MathsCourse;request?:Request;originalUrl:string;initialDraft?:NotebookMathsDraft}){
+ const fallback=browserLegacyPreviewLink(originalUrl);
  const [course,setCourse]=useState<MathsCourse>(initialCourse),[level,setLevel]=useState<MathsLevel>(initialCourse==='jc'?'common':'higher'),[mode,setMode]=useState<MathsMode>('help');
  const [question,setQuestion]=useState(()=>initialDraft?.question.slice(0,6000)??''),[history,setHistory]=useState<DisplayExchange[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [equationOpen,setEquationOpen]=useState(false),[equation,setEquation]=useState(''),[keypad,setKeypad]=useState('structures');
@@ -89,8 +91,8 @@ export default function MathsHelper({initialCourse,request,originalUrl,initialDr
   <h2>Maths Helper</h2>
   <p>An exam-focused Mathematics tutor. Choose your course and how much working you want to see.</p>
   {initialDraft&&<p className="sl-help">Question prepared from your notebook. Review the text and selected image before sending.</p>}
-  {!request&&<p className="sl-help">AI requests require a verified staging account. You can try the equation editor here, or <a href={originalUrl}>open the original Maths Helper</a>.</p>}
-  {request&&<p className="sl-help">Sending shares the question, an attached photo if selected, and text from up to two recent exchanges with the staging AI service. Photos are processed locally before sending and are not resent automatically. Do not include private information. Conversations are kept only in this view.</p>}
+  {!request&&<p className="sl-help">AI requests require a verified study account. You can try the equation editor here.{fallback&&<> Alternatively, <a href={fallback}>open the original Maths Helper</a>.</>}</p>}
+  {request&&<p className="sl-help">Sending shares the question, an attached photo if selected, and text from up to two recent exchanges with the AI service. Photos are processed locally before sending and are not resent automatically. Do not include private information. Conversations are kept only in this view.</p>}
   <div className="planner-fields">
    <SelectField label="Course" options={[{id:'lc',label:'Leaving Certificate'},{id:'jc',label:'Junior Cycle'}]} value={course} disabled={busy} onChange={v=>{if(v==='lc'||v==='jc')changeCourse(v,v==='jc'?'common':'higher');}}/>
    <SelectField label="Exam level" options={course==='jc'?[{id:'common',label:'Common Level'}]:levels} value={level} disabled={busy} onChange={v=>changeCourse(course,v as MathsLevel)}/>

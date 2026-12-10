@@ -1,3 +1,4 @@
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import {useState} from 'react';
 import {Button} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
@@ -5,7 +6,8 @@ import {closetExpressions,closetColors} from './closet-catalog';
 import {closetArt} from './closet-art';
 import {readCloset,type ClosetCommand} from './closet-model';
 export function ClosetGuest({originalUrl}:{originalUrl:string}){
- return <section className="study-panel sl-stack"><h2>Sparky’s Closet</h2><p>Sign in to a verified staging account to view and spend its saved study coins. This preview does not spend production coins.</p><img src={closetArt.idle} alt="Sparky" width={140}/><a href={originalUrl+'/sparky-closet'}>Open original closet</a></section>;
+ const fallback=browserLegacyPreviewLink(originalUrl+'/sparky-closet');
+ return <section className="study-panel sl-stack"><h2>Sparky’s Closet</h2><p>{fallback?'Sign in to a verified staging account to view and spend its saved study coins. This preview does not spend production coins.':'Sign in to your study account to view and spend your saved study coins. Earn coins by logging study time.'}</p><img src={closetArt.idle} alt="Sparky" width={140}/>{fallback&&<a href={fallback}>Open original closet</a>}</section>;
 }
 export function Closet({snapshot,save}:{snapshot:LegacyStudySnapshot;save:(command:ClosetCommand)=>Promise<boolean>}){
  const state=readCloset(snapshot),[busy,setBusy]=useState(false),[message,setMessage]=useState('');

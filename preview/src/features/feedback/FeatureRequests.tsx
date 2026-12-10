@@ -1,9 +1,11 @@
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {Button,TextInput,TextArea} from '../../ui/controls';
 import {type VerifiedStudySession} from '../../data/verified-study-read';
 import {type createFeatureRequests,type FeatureIdea,featureRequestText} from '../../data/feature-requests';
 export function FeatureRequestsGuest({originalUrl}:{originalUrl:string}){
- return <section className="study-panel sl-stack"><h2>Help shape the website</h2><p>The feature-request board needs a connected staging account service in this preview. On the original website, you can browse approved ideas and sign in to suggest or vote on features.</p><a href={originalUrl+'/feature-requests'}>Open original feature requests</a></section>;
+ const fallback=browserLegacyPreviewLink(originalUrl+'/feature-requests');
+ return <section className="study-panel sl-stack"><h2>Help shape the website</h2><p>{fallback?'The feature-request board needs a connected staging account service in this preview. On the original website, you can browse approved ideas and sign in to suggest or vote on features.':'Connect to the study account service to browse approved ideas and sign in to suggest or vote on features.'}</p>{fallback&&<a href={fallback}>Open original feature requests</a>}</section>;
 }
 export function FeatureRequests({service,session}:{service:ReturnType<typeof createFeatureRequests>;session:VerifiedStudySession}){
  const snapshot=useSyncExternalStore(session.subscribe,session.getSnapshot);

@@ -1,3 +1,4 @@
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button, Checkbox, Segmented, SelectField, TextInput } from '../../ui/controls';
 import { type VerifiedStudySession } from '../../data/verified-study-read';
@@ -6,7 +7,8 @@ import { isRecord } from '../../data/legacy-snapshot';
 
 type Service=ReturnType<typeof createStudyCommunity>;
 export function CommunityGuest({originalUrl}:{originalUrl:string}){
- return <section className="study-panel sl-stack" aria-label="Community flashcards"><h2>Community flashcards</h2><p>Sign in to a verified staging account to browse shared decks and make independent private copies. Production accounts are not connected in this preview.</p><a href={originalUrl+'/flashcards'}>Open original flashcards</a></section>;
+ const fallback=browserLegacyPreviewLink(originalUrl+'/flashcards');
+ return <section className="study-panel sl-stack" aria-label="Community flashcards"><h2>Community flashcards</h2><p>{fallback?'Sign in to a verified staging account to browse shared decks and make independent private copies. Production accounts are not connected in this preview.':'Sign in to your study account to browse shared decks and make independent private copies.'}</p>{fallback&&<a href={fallback}>Open original flashcards</a>}</section>;
 }
 export function Community({service,session,originalUrl,onPendingChange}:{service:Service;session:VerifiedStudySession;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const account=useSyncExternalStore(session.subscribe,session.getSnapshot);
@@ -25,7 +27,7 @@ function Directory({service,account,originalUrl,onPendingChange}:{service:Servic
  function start(){pending.current?.abort();const next=new AbortController();pending.current=next;setBusy(true);setMessage('');return next;}
  async function list(order=sort){const request=start();setSelected(null);const result=await service.list(order,request.signal,query,mine);if(request.signal.aborted)return;setBusy(false);if(result.status==='ready'){setEntries(result.entries);setLoadedQuery(query);setLoadedMine(mine);}else setMessage('Community unavailable. Reload to try again.');}
  async function inspect(entry:CommunityEntry){const request=start();const result=await service.inspect(entry,request.signal);if(request.signal.aborted)return;setBusy(false);if(result.status==='ready'){setSelected(result.review);setTitle((entry.title+' (copy)').slice(0,120));setSubject(subjects.find(s=>s.label.toLowerCase()===entry.subject.toLowerCase())?.id??'');}else setMessage('This deck changed or is unavailable. Reload the directory.');}
- async function copy(){if(!selected||busy||!selected.inspection.snapshot||!title.trim())return;const request=start();const result=await service.copy(selected,title,subject);if(request.signal.aborted)return;setBusy(false);if(result.status==='saved'){setSelected(null);setEntries(null);}setMessage(result.status==='saved'?'Private copy saved to your staging account.':result.status==='rejected'?result.message:'Copy not confirmed. Refresh account data before trying again.');}
+ async function copy(){if(!selected||busy||!selected.inspection.snapshot||!title.trim())return;const request=start();const result=await service.copy(selected,title,subject);if(request.signal.aborted)return;setBusy(false);if(result.status==='saved'){setSelected(null);setEntries(null);}setMessage(result.status==='saved'?'Private copy saved to your study account.':result.status==='rejected'?result.message:'Copy not confirmed. Refresh account data before trying again.');}
  const candidates=service.publishable();
  async function preparePublication(){if(busy||!publishId||!author.trim())return;const request=start();setConsent(false);const result=await service.preparePublish(publishId,author,request.signal);if(request.signal.aborted)return;setBusy(false);if(result.status==='ready')setPublication(result.review);else setMessage('This deck cannot be prepared safely. Refresh account data and try again.');}
  async function publish(){if(!publication||!consent||busy)return;const request=start();const result=await service.publish(publication);if(request.signal.aborted)return;setBusy(false);setPublication(null);setPublishing(false);setEntries(null);setConsent(false);setMessage(result.status==='published'?'Public copy published.':result.message??'Publication not confirmed. Review the saved visibility and Community directory before trying again.');}
@@ -51,6 +53,6 @@ function Directory({service,account,originalUrl,onPendingChange}:{service:Servic
    <Button disabled={busy} onClick={()=>void list()}>{entries?'Search or reload Community':'Browse Community'}</Button>
    {filtered&&<><p>{filtered.length} matching decks {loadedQuery?'for “'+loadedQuery+'” ':''}{loadedMine?'(yours only) ':''}(up to 60).</p>{(query!==loadedQuery||mine!==loadedMine)&&<p role="status">Search filters changed. Select Search or reload Community to update results.</p>}<div className="app-tool-grid">{filtered.map(entry=><article className="sl-card sl-stack" key={entry.id}><h3>{entry.title}</h3><p>{entry.subject} · {entry.count} cards · {entry.author}{entry.mine?' · Yours':''}</p><p>{entry.copies} copies</p><Button variant="outline" disabled={busy} onClick={()=>void inspect(entry)}>Preview {entry.title}</Button></article>)}</div></>}
   </>}
-  <p className="sl-help">Reporting uses the existing moderation table. Restoring missing cards does not replace existing cards or automatically synchronise the public copy. Publication and removal use separate guarded writes, so review any partial result before retrying.</p><a href={originalUrl+'/flashcards'}>Open original flashcards</a>
+  <p className="sl-help">Reporting uses the existing moderation table. Restoring missing cards does not replace existing cards or automatically synchronise the public copy. Publication and removal use separate guarded writes, so review any partial result before retrying.</p>{browserLegacyPreviewLink(originalUrl+'/flashcards')&&<a href={originalUrl+'/flashcards'}>Open original flashcards</a>}
  </section>;
 }
