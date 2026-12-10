@@ -5,7 +5,7 @@
 export type MobileDraftState=Readonly<{dirty:boolean;saving:boolean}>;
 export type DraftSaveToken=Readonly<{generation:number;attempt:number}>;
 
-export function createMobileDraftGuard(){
+export function createMobileDraftGuard(owner?:string){
  let generation=0,attempt=0;
  let active:DraftSaveToken|null=null;
  let state:MobileDraftState={dirty:false,saving:false};
@@ -17,6 +17,7 @@ export function createMobileDraftGuard(){
   for(const listener of listeners)listener();
  }
  return {
+  owner,
   getSnapshot:()=>state,
   subscribe(listener:()=>void){
    if(closed)return ()=>{};

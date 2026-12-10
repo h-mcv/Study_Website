@@ -9,15 +9,37 @@ import { readDeckSections } from './backup-decks.ts';
 import { type BoardAddition } from './legacy-board.ts';
 import { inspectMp3, type Recording, type UploadRecording } from './music-file.ts';
 
+import type { createMobileDraftGuard } from '../mobile/draft-leave-guard';
+
+type DraftGuard=ReturnType<typeof createMobileDraftGuard>;
+/** A save receipt, not a file upload or a dispatched request, clears the form.
+ * An edit made after dispatch keeps the form open even if that write succeeds. */
+function useConfirmedEditorSave(guard?:DraftGuard){
+ const inflight=useRef(false);
+ const [busy,setBusy]=useState(false),[failure,setFailure]=useState('');
+ async function run(action:()=>Promise<boolean>){
+  if(inflight.current)return false;
+  const token=guard?.beginSave();
+  if(guard&&!token)return false;
+  inflight.current=true;setBusy(true);setFailure('');
+  let saved=false;
+  try{saved=await action();}
+  catch{setFailure('The save was not confirmed. Your open form has been retained.');}
+  finally{if(guard&&token)guard.finishSave(token,saved);inflight.current=false;setBusy(false);}
+  return saved&&(!guard||!guard.getSnapshot().dirty);
+ }
+ return {run,busy,failure};
+}
+
 export type SaveAccountChange = (revision: string, change: StudyMutation) => Promise<boolean>;
 type Editor = { kind: 'new' | 'rename' | 'card' | 'section'; revision: string; cardId?: string; sectionId?: string; parentId?: string };
 type SectionOption = { label: string; sectionId: string; subId: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
-function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, uploadRecording }: {
+function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard }: {
   editor: Editor; initial: CardFields; board: unknown; topic: string; subjects: unknown[];
-  sections: SectionOption[]; placement: number; save: (form: FormData, values: CardFields) => Promise<boolean>; close: () => void;
-  uploadRecording?: UploadRecording | undefined;
+  sections: SectionOption[]; placement: number; save: (form: FormData, values: CardFields) => Promise<boolean>; close: () => void; cancel: () => void;
+  uploadRecording?: UploadRecording | undefined; guard?:DraftGuard|undefined;
 }) {
   const [format, setFormat] = useState(initial.format);
   const [additions, setAdditions] = useState<BoardAddition[]>([]);
@@ -27,6 +49,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   const [audioBusy, setAudioBusy] = useState(false);
   const [audioMessage, setAudioMessage] = useState('');
   const request = useRef(0);
+  const submission=useConfirmedEditorSave(guard);
   const music = format === 'music-extract' || format === 'music-set-work';
   const instructions = format === 'timeline' ? 'One event per line. Put a date before a dash.'
     : format === 'info' || music ? 'Start headings with # and points with -. Indent sub-points two spaces.'
@@ -36,7 +59,9 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(audioBusy||submission.busy)return;
     const form = new FormData(event.currentTarget);
+    const confirmed=await submission.run(async()=>{
     let values: CardFields = {
       format, front: field(form, 'front'), back: field(form, 'back'), additions, ordered: form.has('ordered'),
       piece: field(form, 'piece'), composer: field(form, 'composer'), accepted: field(form, 'accepted'),
@@ -47,7 +72,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
         audioPath: '00000000-0000-0000-0000-000000000000/preview.mp3', audioName: picked.file.name.slice(0, 200),
         durationSeconds: picked.duration
       } });
-      if ('error' in sample) { setAudioMessage(sample.error); return; }
+      if ('error' in sample) { setAudioMessage(sample.error); return false; }
       let recording = picked.uploaded;
       if (!recording) {
         setAudioBusy(true);
@@ -56,16 +81,19 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
           recording = await uploadRecording(picked.file, picked.duration) ?? undefined;
         } catch { recording = undefined; }
         finally { setAudioBusy(false); }
-        if (!recording) { setAudioMessage('The recording could not be uploaded.'); return; }
+        if (!recording) { setAudioMessage('The recording could not be uploaded.'); return false; }
         setPicked({ ...picked, uploaded: recording });
       }
       values = { ...values, recording };
     }
-    if (await save(form, values)) close();
+    return save(form, values);
+    });
+    if(confirmed)close();
   }
 
   return (
-    <form className="planner-form" onSubmit={submit}>
+    <form className="planner-form" onSubmit={submit} onChangeCapture={()=>guard?.markEdited()}>
+      <fieldset className="sl-stack" disabled={submission.busy}>
       {editor.kind !== 'card' && <label>Deck name<NativeInput name="topic" required maxLength={120} defaultValue={topic} /></label>}
       {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject">
         <option value="">General</option>
@@ -110,7 +138,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
           {picked && <p>{picked.file.name}</p>}
         </>}
         {format === 'list' && <label className="planner-check"><NativeInput name="ordered" type="checkbox" defaultChecked={initial.ordered} /> Keep answer order</label>}
-        {format === 'graph' && <CardBoardEditor board={board} additions={additions} change={setAdditions} />}
+        {format === 'graph' && <CardBoardEditor board={board} additions={additions} change={change=>{guard?.markEdited();setAdditions(change);}} />}
         {instructions && <p>{instructions}</p>}
         <label>{label}<NativeTextArea name="back" rows={4} defaultValue={initial.back} required={format !== 'graph'} maxLength={20000} /></label>
         {format === 'music-extract' && <>
@@ -125,21 +153,30 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
         </>}
       </>}
       {audioMessage && <p role="status">{audioMessage}</p>}
+      {submission.failure&&<p role="status">{submission.failure}</p>}
       <div className="study-actions">
         <NativeButton type="submit" disabled={audioBusy}>{editor.kind === 'new' ? 'Save private deck' : editor.kind === 'rename' ? 'Save deck name' : 'Save card'}</NativeButton>
-        <NativeButton type="button" onClick={close} disabled={audioBusy}>Cancel</NativeButton>
+        <NativeButton type="button" onClick={cancel} disabled={audioBusy||submission.busy}>Cancel</NativeButton>
       </div>
+      </fieldset>
     </form>
   );
 }
 
-export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording }: {
+export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard }: {
   snapshot: LegacyStudySnapshot; revision: string; save: SaveAccountChange; offline?: boolean;
-  uploadRecording?: UploadRecording | undefined;
+  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;
 }) {
   const decks = editableFlashcardDecks(snapshot);
   const [deckId, setDeckId] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null);
+  const submission=useConfirmedEditorSave(guard);
+  function openEditor(next:Editor){if(submission.busy||guard?.getSnapshot().saving)return;guard?.markEdited();setEditor(next);}
+  function cancelEditor(){
+    if(guard&&!guard.canLeave(()=>window.confirm('Discard this unsaved flashcard form?')))return;
+    if(guard&&!guard.discard())return;
+    setEditor(null);
+  }
   const deck = decks.find(item => item.raw.id === deckId);
   const sections = readDeckSections(deck?.raw.sections);
   const choices = [{ label: 'No section', sectionId: '', subId: '' }, ...sections.flatMap(section => [
@@ -157,38 +194,38 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => applyFlashcardCommand(current, command));
 
   return (
-    <details className="planner-form" open={offline || undefined}>
+    <details className="planner-form" open={offline || !!guard || undefined}>
       <summary>{offline ? 'Edit flashcards offline' : 'Edit private flashcards'}</summary>
       {!editor && <>
-        <NativeButton type="button" onClick={() => setEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
+        <NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
         {decks.length > 0 && <label>Private deck<NativeSelect value={deckId} onChange={event => setDeckId(event.currentTarget.value)}>
           <option value="">Choose a deck</option>
           {decks.map(item => <option key={item.raw.id} value={item.raw.id}>{String(item.raw.topic ?? 'Untitled deck')}</option>)}
         </NativeSelect></label>}
         {deck && <>
           <div className="study-actions">
-            <NativeButton type="button" onClick={() => setEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
-            <NativeButton type="button" onClick={() => setEditor({ kind: 'card', revision })}>Add card</NativeButton>
-            <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision })}>Add section</NativeButton>
+            <NativeButton type="button" onClick={() => openEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
+            <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
+            <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
           </div>
           {sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>
             <strong>{section.name}</strong>
             <div className="study-actions">
-              <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision, sectionId: section.id })}>Rename {section.name}</NativeButton>
-              <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision, parentId: section.id })}>Add subsection to {section.name}</NativeButton>
+              <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, sectionId: section.id })}>Rename {section.name}</NativeButton>
+              <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, parentId: section.id })}>Add subsection to {section.name}</NativeButton>
             </div>
             {section.subs.length > 0 && <ul>{section.subs.map(sub => <li key={sub.id}>
-              <NativeButton type="button" onClick={() => setEditor({ kind: 'section', revision, parentId: section.id, sectionId: sub.id })}>Rename {sub.name}</NativeButton>
+              <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, parentId: section.id, sectionId: sub.id })}>Rename {sub.name}</NativeButton>
             </li>)}</ul>}
           </li>)}</ul>}
           <ul className="planner-list">{cards.map(item => <li key={item.raw.id}>
             <div className="study-actions">
-              {item.fields ? <NativeButton type="button" onClick={() => setEditor({ kind: 'card', revision, cardId: item.raw.id })}>Edit {item.fields.front}</NativeButton>
+              {item.fields ? <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision, cardId: item.raw.id })}>Edit {item.fields.front}</NativeButton>
                 : <span>{String(item.raw.front ?? 'Unreadable card')} · Original editor</span>}
               {([-1, 1] as const).map(step => (
                 <NativeButton key={step} type="button" disabled={deck.cards[item.index + step]?.status !== 'identified'}
                   aria-label={`Move ${String(item.raw.front ?? 'card')} ${step === -1 ? 'up' : 'down'}`}
-                  onClick={() => void submit(revision, { kind: 'move-card', deckId, cardId: item.raw.id, step })}>{step === -1 ? '↑' : '↓'}</NativeButton>
+                  onClick={() => void submission.run(()=>submit(revision, { kind: 'move-card', deckId, cardId: item.raw.id, step }))}>{step === -1 ? '↑' : '↓'}</NativeButton>
               ))}
             </div>
           </li>)}</ul>
@@ -198,18 +235,21 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
         <form className="planner-form" onSubmit={async event => {
           event.preventDefault();
           const fields = new FormData(event.currentTarget);
-          if (await submit(editor.revision, { kind: 'save-section', deckId, name: field(fields, 'name'),
+          if (await submission.run(()=>submit(editor.revision, { kind: 'save-section', deckId, name: field(fields, 'name'),
             ...(editor.sectionId ? { id: editor.sectionId } : {}), ...(editor.parentId ? { parentId: editor.parentId } : {})
-          })) setEditor(null);
-        }}>
+          }))) setEditor(null);
+        }} onChangeCapture={()=>guard?.markEdited()}>
+          <fieldset className="sl-stack" disabled={submission.busy}>
           <label>Section name<NativeInput name="name" required maxLength={100} defaultValue={currentSection?.name ?? ''} /></label>
-          <div className="study-actions"><NativeButton type="submit">Save section</NativeButton><NativeButton type="button" onClick={() => setEditor(null)}>Cancel</NativeButton></div>
+          <div className="study-actions"><NativeButton type="submit">Save section</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton></div>
+          {submission.failure&&<p role="status">{submission.failure}</p>}
+          </fieldset>
         </form>
       )}
       {editor && editor.kind !== 'section' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
-          placement={placement} uploadRecording={uploadRecording} close={() => setEditor(null)} save={(form, fields) => {
+          placement={placement} uploadRecording={uploadRecording} guard={guard} close={() => setEditor(null)} cancel={cancelEditor} save={(form, fields) => {
             const topic = field(form, 'topic');
             const selected = choices[Number(field(form, 'section'))];
             const chosen = (selected && Number(field(form, 'section')) !== placement) ? selected : undefined;

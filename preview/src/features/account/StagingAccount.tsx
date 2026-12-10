@@ -31,6 +31,8 @@ import { PlannerWorkspace, type PlannerView } from '../planner/PlannerWorkspace.
 import { FlashcardStudy } from '../flashcards/FlashcardStudy.tsx';
 import { AccountDraftRecovery } from '../flashcards/AccountDraftRecovery';
 import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx';
+import { MobileFlashcardWorkspace } from '../mobile/MobileFlashcardWorkspace';
+import { useMobileDraftGuard } from '../mobile/use-mobile-draft-guard';
 import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
 import { createStudyRecovery } from '../../data/study-recovery.ts';
@@ -115,6 +117,14 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const activeOwner = cloud?.ownerId ?? drafts.offline?.ownerId;
   const displayedDecks = cloud?.snapshot ?? drafts.offlineData;
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
+  const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
+  const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
+  function canLeaveMobileEditor(){
+    const status=mobileDraft.getSnapshot();
+    if(!mobile||(!status.dirty&&!status.saving))return true;
+    setMessage(status.saving?'Keep the flashcard workspace open until the save finishes.':'Save or cancel the open flashcard form before continuing.');
+    return false;
+  }
 
   useEffect(() => {
     if (!cloud) return;
@@ -145,7 +155,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }, [account, client, cloud, session]);
 
   function refresh() {
-    if(!canLeavePaper())return;
+    if(!canLeaveMobileEditor()||!canLeavePaper())return;
     setPaperDirty(false);
     if (!writer.refresh()) {
       if (account) setStudyStatus({ owner: account.accountId, message: 'Wait for the current save to finish.' });
@@ -156,7 +166,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   async function saveStudy(revision: string, change: StudyMutation) {
-    if (!account || saving.current) return false;
+    if (!account || session.getSnapshot()!==account || saving.current) return false;
     saving.current = true;
     setStudyBusy(true);
     setStudyStatus(null);
@@ -228,7 +238,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 
   async function signOut() {
     if(studyBusy||writer.isBusy()){setMessage('Wait for the current study save to finish before signing out.');return;}
-    if(!canLeavePaper())return;
+    if(!canLeaveMobileEditor()||!canLeavePaper())return;
     if(drafts.pending&&!window.confirm('Offline flashcard edits are still on this device. Sign out and keep the device copy for your next session?'))return;
     setPaperDirty(false);
     setBusy(true);
@@ -245,6 +255,77 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     } finally { setBusy(false); }
   }
 
+  const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
+    recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
+    editor:<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
+              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} guard={mobile?mobileDraft:undefined} uploadRecording={cloud ? async (file, duration) => {
+                if (session.getSnapshot() !== account) return null;
+                const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
+                const { data, error } = await client.storage.from('music-audio').upload(path, file, {
+                  contentType: 'audio/mpeg', cacheControl: '0', upsert: false
+                });
+                return !error && data.path === path && session.getSnapshot() === account
+                  ? { audioPath: path, audioName: file.name.slice(0, 200), durationSeconds: duration } : null;
+              } : undefined} />,
+    study:<FlashcardStudy mobile={mobile} snapshot={displayedDecks} {...(cloud ? { readRecording: async (path, signal) => {
+              if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
+              const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
+              return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
+            }, startSavedTest: async (deck, cards) => {
+              if(!canLeaveMobileEditor())return;
+              const sessionId = crypto.randomUUID();
+              if (await saveStudy(cloud.revision, current => applyStoredStudyCommand(current, {
+                kind: 'start', sessionId, deckId: deck.id, cardIds: cards.map(card => card.id)
+              }))) {
+                setSelection({ owner: activeOwner, id: sessionId });
+                setView('review');
+              }
+            }, startMixedSavedTest: async (refs,subjectId) => {
+              if(!canLeaveMobileEditor())return;
+              const sessionId=crypto.randomUUID();
+              if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
+                kind:'start-mixed',sessionId,refs,...(subjectId?{subjectId}:{})
+              }))){
+                setSelection({owner:activeOwner,id:sessionId});
+                setView('review');
+              }
+            }, startBankReview: async (deckIds,mode,subjectId) => {
+              if(!canLeaveMobileEditor())return;
+              const sessionId=crypto.randomUUID();
+              if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
+                kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
+              }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
+            }, generateBank:async(deckIds,mode,signal)=>{
+              if(!canLeaveMobileEditor())return 'Save or cancel the open flashcard form first.';
+              const batch=await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
+              if(batch.status==='error')return batch.message;
+              if(session.getSnapshot()!==account||!canLeaveMobileEditor())return 'The account or editor state changed. No questions were saved.';
+              let added=0;
+              const saved=await saveStudy(cloud.revision,current=>{
+                if(signal.aborted)return {error:'Generation cancelled.'};
+                const updated=applyGeneratedQuestions(current,batch.plan,batch.questions);
+                if('error' in updated)return updated;
+                added=updated.added;
+                return {snapshot:updated.snapshot};
+              });
+              return saved?'Saved '+added+' new AI questions to your question bank.':'Questions were not confirmed saved. Review the account status.';
+            }, startSmartReview:async(deckIds,mode,subjectId,signal)=>{
+              if(!canLeaveMobileEditor())return 'Save or cancel the open flashcard form first.';
+              const existing=bankSelection(cloud.snapshot,{deckIds,mode},Date.now()).length>0;
+              const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
+              if(batch?.status==='error')return batch.message;
+              if(signal.aborted||session.getSnapshot()!==account||!canLeaveMobileEditor())return 'The account or editor state changed or generation was cancelled.';
+              const sessionId=crypto.randomUUID();
+              const saved=await saveStudy(cloud.revision,current=>{
+                if(signal.aborted)return {error:'Generation cancelled.'};
+                const next=batch?.status==='ready'?applyGeneratedQuestions(current,batch.plan,batch.questions):{snapshot:current};
+                if('error' in next)return next;
+                return applyStoredStudyCommand(next.snapshot,{kind:'start-bank',sessionId,deckIds,mode,aiFeed:true,...(subjectId?{subjectId}:{})});
+              });
+              if(saved){setSelection({owner:activeOwner,id:sessionId});setView('review');return 'Smart Test started.';}
+              return 'The Smart Test could not be confirmed saved. Review the account status.';
+            } } : {})} />
+  }:null;
   const signedIn = snapshot.status === 'account' || snapshot.status === 'account-offline'
     || snapshot.status === 'account-loading' || snapshot.status === 'password-recovery';
   return (
@@ -289,10 +370,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <h3>Offline flashcard edits</h3>
             <ul>{drafts.pending.edits.map(edit => <li key={edit.next.id}>{String(edit.next.topic ?? 'Private deck')}</li>)}</ul>
             <div className="study-actions">
-              {cloud && <NativeButton type="button" disabled={drafts.working || studyBusy || studyStatus?.reload}
+              {cloud && <NativeButton type="button" disabled={drafts.working || studyBusy || studyStatus?.reload || mobileDraftPending}
                 onClick={() => void drafts.sync(saveStudy)}>Sync offline edits</NativeButton>}
               <NativeButton type="button" onClick={() => downloadStudyBackup(JSON.stringify(drafts.pending), 'studylc-offline-edits.json')}>Download device copy</NativeButton>
-              <NativeButton type="button" disabled={drafts.working} onClick={() => {
+              <NativeButton type="button" disabled={drafts.working||mobileDraftPending} onClick={() => {
                 if (window.confirm('Discard the offline flashcard edits saved on this device?')) void drafts.discard();
               }}>Discard device copy</NativeButton>
             </div>
@@ -310,7 +391,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!account} aria-pressed={view==='maths'} onClick={()=>setView('maths')}>Maths Helper</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'planner'} onClick={() => setView('planner')}>Planner</NativeButton></>}
             <NativeButton type="button" aria-pressed={view === 'flashcards'} onClick={() => setView('flashcards')}>Flashcards</NativeButton>
-            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'review'} onClick={() => setView('review')}>Saved study sessions</NativeButton>
+            <NativeButton type="button" disabled={!cloud||mobileDraftPending} aria-pressed={view === 'review'} onClick={() => {if(canLeaveMobileEditor())setView('review');}}>Saved study sessions</NativeButton>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='assessments'} onClick={()=>setView('assessments')}>Tests and exams</NativeButton>
             {variant==='lc'&&<NativeButton type="button" disabled={!cloud} aria-pressed={view === 'cao'} onClick={()=>setView('cao')}>CAO planner</NativeButton>}
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'classes'} onClick={()=>setView('classes')}>Classes</NativeButton>
@@ -318,73 +399,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>setView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
           {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
-          {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
+          {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
-            {cloud&&<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>}
-            {!mobile&&<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
-              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} uploadRecording={cloud ? async (file, duration) => {
-                if (session.getSnapshot() !== account) return null;
-                const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
-                const { data, error } = await client.storage.from('music-audio').upload(path, file, {
-                  contentType: 'audio/mpeg', cacheControl: '0', upsert: false
-                });
-                return !error && data.path === path && session.getSnapshot() === account
-                  ? { audioPath: path, audioName: file.name.slice(0, 200), durationSeconds: duration } : null;
-              } : undefined} />}
-            <FlashcardStudy mobile={mobile} snapshot={displayedDecks} {...(cloud ? { readRecording: async (path, signal) => {
-              if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
-              const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
-              return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
-            }, startSavedTest: async (deck, cards) => {
-              const sessionId = crypto.randomUUID();
-              if (await saveStudy(cloud.revision, current => applyStoredStudyCommand(current, {
-                kind: 'start', sessionId, deckId: deck.id, cardIds: cards.map(card => card.id)
-              }))) {
-                setSelection({ owner: activeOwner, id: sessionId });
-                setView('review');
-              }
-            }, startMixedSavedTest: async (refs,subjectId) => {
-              const sessionId=crypto.randomUUID();
-              if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
-                kind:'start-mixed',sessionId,refs,...(subjectId?{subjectId}:{})
-              }))){
-                setSelection({owner:activeOwner,id:sessionId});
-                setView('review');
-              }
-            }, startBankReview: async (deckIds,mode,subjectId) => {
-              const sessionId=crypto.randomUUID();
-              if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
-                kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
-              }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
-            }, generateBank:async(deckIds,mode,signal)=>{
-              const batch=await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
-              if(batch.status==='error')return batch.message;
-              if(session.getSnapshot()!==account)return 'The account changed. No questions were saved.';
-              let added=0;
-              const saved=await saveStudy(cloud.revision,current=>{
-                if(signal.aborted)return {error:'Generation cancelled.'};
-                const updated=applyGeneratedQuestions(current,batch.plan,batch.questions);
-                if('error' in updated)return updated;
-                added=updated.added;
-                return {snapshot:updated.snapshot};
-              });
-              return saved?'Saved '+added+' new AI questions to your question bank.':'Questions were not confirmed saved. Review the account status.';
-            }, startSmartReview:async(deckIds,mode,subjectId,signal)=>{
-              const existing=bankSelection(cloud.snapshot,{deckIds,mode},Date.now()).length>0;
-              const batch=existing?null:await requestAdaptiveBatch(cloud.snapshot,deckIds,mode,mathsRequest,signal,variant==='lc'?courseSpecReader:undefined);
-              if(batch?.status==='error')return batch.message;
-              if(signal.aborted||session.getSnapshot()!==account)return 'The account changed or generation was cancelled.';
-              const sessionId=crypto.randomUUID();
-              const saved=await saveStudy(cloud.revision,current=>{
-                if(signal.aborted)return {error:'Generation cancelled.'};
-                const next=batch?.status==='ready'?applyGeneratedQuestions(current,batch.plan,batch.questions):{snapshot:current};
-                if('error' in next)return next;
-                return applyStoredStudyCommand(next.snapshot,{kind:'start-bank',sessionId,deckIds,mode,aiFeed:true,...(subjectId?{subjectId}:{})});
-              });
-              if(saved){setSelection({owner:activeOwner,id:sessionId});setView('review');return 'Smart Test started.';}
-              return 'The Smart Test could not be confirmed saved. Review the account status.';
-            } } : {})} />
+            {mobile?<MobileFlashcardWorkspace key={activeOwner} draftStatus={mobileDraftStatus} study={flashcardPanels.study} editor={flashcardPanels.editor} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
