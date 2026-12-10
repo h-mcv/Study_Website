@@ -42,7 +42,7 @@ export default defineConfig(({ command }) => {
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react(),applicationScriptAudit(fromRoot('./')),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
+    }, react(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),

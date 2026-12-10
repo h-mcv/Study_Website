@@ -39,6 +39,13 @@ jobs:
         run: npm run typecheck
       - name: Lint application and playground
         run: npm run lint
+      - name: Enforce native TypeScript module graph for all three brands
+        env:
+          STUDY_REQUIRE_NATIVE_SCRIPTS: '1'
+        run: |
+          for variant in lc jc hub; do
+            SITE_VARIANT="$variant" npm run build:preview || exit 1
+          done
       - name: Subject models, design TypeScript and catalogue
         run: sh contributions/react-ui/check-ui.sh
       - name: Install Chromium

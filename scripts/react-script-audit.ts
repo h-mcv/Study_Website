@@ -10,7 +10,7 @@ export function firstPartyScriptPath(root:string,id:string):string|null{
  if(path.startsWith('../')||path==='..'||isAbsolute(path)||!(/\.(?:[cm]?js|jsx)$/i).test(path))return null;
  return path;
 }
-export function applicationScriptAudit(root:string):Plugin{
+export function applicationScriptAudit(root:string,requireNative=false):Plugin{
  const found=new Map<string,string>();
  return {name:'study-native-script-audit',apply:'build',
  buildStart(){found.clear();},
@@ -22,6 +22,7 @@ export function applicationScriptAudit(root:string):Plugin{
   this.emitFile({type:'asset',fileName:'react-script-audit.json',source:JSON.stringify(report,null,2)+'\n'});
   console.log('React first-party JavaScript dependencies: '+scripts.length+(scripts.length?' — '+scripts.join(', '):''));
   if(scripts.length)console.log('React JavaScript importers: '+JSON.stringify(importers));
+  if(requireNative&&scripts.length)throw Error('React release must not include first-party JavaScript modules: '+scripts.join(', '));
  }
  };
 }
