@@ -24,7 +24,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<{title:string;outcome:'finished'|'skipped'}[]>([]);
  const [reviewId,setReviewId]=useState('');
  const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
- const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
+ const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false),[savingPilot,setSavingPilot]=useState(false),[pilotMessage,setPilotMessage]=useState('');
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const phase=session?.phase;
  const compact=!!session&&(!visible||minimized);
@@ -53,6 +53,12 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
    result.push({id:'manual:'+item.id,kind:'manual',subjectId:item.subjectId,title:item.label,minutes:item.minutes,minimum:5,priority:70,essential:false,reason:'Existing saved study activity',instructions:'Follow this saved activity using material you have covered. Do not treat the timer as evidence of mastery.',plannedItemId:item.id});
   }
   return result;
+ }
+ async function changePilot(enabled:boolean){
+  if(!save||savingPilot)return;
+  if(enabled&&!window.confirm('Enable the experimental scheduler for future deterministically marked list-recall reviews? Other questions keep their current scheduling.'))return;
+  setSavingPilot(true);setPilotMessage('');
+  try{const ok=await save({kind:'set-recall-pilot',enabled});setPilotMessage(ok?'Scheduling preference saved. Existing due dates remain unchanged.':'Preference was not confirmed saved.');}catch{setPilotMessage('Preference was not confirmed saved.');}finally{setSavingPilot(false);}
  }
  function discardCheckpoint(){if(checkpointKey){try{clearCheckpoint(window.sessionStorage,checkpointKey);}catch{/* Storage unavailable. */}}setRecovery(null);setSession(null);}
  function resumeCheckpoint(){
@@ -121,6 +127,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  {checkpointFailed&&<p role="status">Browser checkpoint storage is unavailable. Save before leaving Study Mode.</p>}
  {!session&&recovery?<div className="sl-card sl-stack"><h4>Recover your study session</h4><p>Last checkpoint: {recovery.date}. Time away from this page is not counted as study. Saved test answers remain in your account.</p>{restoreStudyCheckpoint(recovery,current.date,performance.now(),Date.now())?<Button onClick={resumeCheckpoint}>Resume session</Button>:<p>This checkpoint is expired or from another study day. It cannot be resumed as today's study.</p>}<Button variant="outline" onClick={()=>{if(window.confirm('Discard this unsaved timer checkpoint? Saved test answers remain in your account.'))discardCheckpoint();}}>Discard checkpoint</Button></div>:!session?<><p>Let the learning engine choose homework, flashcard reviews, new deck creation and practice from material you have covered. Existing custom and manual study plans remain available.</p>
  {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks and saved practice in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/><ClassCoverageEditor data={data} review={review} save={save} request={request}/><StudyMaterialsEditor data={data} save={save} request={request}/></>}
+ {save&&review?.status==='ready'&&<details className="sl-disclosure"><summary>Experimental recall scheduling</summary><p>Optional pilot for native list-recall questions with exact, deterministic scoring. It starts from future independent reviews and does not migrate existing due dates. Self-marked, AI-marked and other question types retain ordinary scheduling. Turning it off restores ordinary scheduling for subsequent reviews, not historical dates.</p><Checkbox label="Use experimental FSRS scheduling for eligible list recall" checked={data.recallPilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled)}/>{pilotMessage&&<p role="status">{pilotMessage}</p>}</details>}
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
@@ -145,7 +152,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,ch
  {canTakeBreak(session)&&<Button onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}{session.adaptive&&<Button variant="outline" onClick={()=>action('next-task')}>Choose next activity</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:<>
- <h4>Break</h4><p>{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
+ <h4>Break</h4><p>{suggestions[Math.max(0,session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
  <Button onClick={()=>action('next-task')}>{session.adaptive?'Choose next activity':'Start Task '+(session.completedTasks+1)}</Button>
  </>}
  <p aria-live="polite">{session.completedTasks} tasks finished.</p>
