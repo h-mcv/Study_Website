@@ -72,8 +72,13 @@ async function workerKind(page,target='controller'){
  },target);
 }
 async function waitKind(page,target,expected){
- for(let attempt=0;attempt<30;attempt++){if(await workerKind(page,target)===expected)return;await new Promise(resolve=>setTimeout(resolve,300));}
- throw Error('Expected '+expected+' '+target+' worker, got '+await workerKind(page,target));
+ // Chromium can retain a just-closed controlled client while terminating the
+ // previous worker. Allow the lifecycle to finish without force activation.
+ const deadline=Date.now()+60000;
+ let actual='none';
+ while(Date.now()<deadline){actual=await workerKind(page,target);if(actual===expected)return;await new Promise(resolve=>setTimeout(resolve,300));}
+ const states=await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration('/mobile/');return {active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state};});
+ throw Error('Expected '+expected+' '+target+' worker, got '+actual+' '+JSON.stringify(states));
 }
 async function register(page,worker){
  await page.evaluate(async worker=>{await navigator.serviceWorker.register(worker,{scope:'/mobile/',updateViaCache:'none'});},worker);

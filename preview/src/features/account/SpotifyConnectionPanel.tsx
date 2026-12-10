@@ -22,7 +22,7 @@ export function SpotifyConnectionPanel({owner,auth,session,config,transport,retu
  const [service,setService]=useState<SpotifyConnection|null>(null),[connected,setConnected]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const handled=useRef<SpotifyReturn|null>(null),active=useRef<SpotifyConnection|null>(null),pending=useRef(false);
  useEffect(()=>{
-  const next=createSpotifyConnection(auth,session,config,{approved:true,origin:window.location.origin,storage:window.sessionStorage,transport});
+  const next=createSpotifyConnection(auth,session,config,{approved:true,origin:window.location.origin,storage:{getItem:key=>window.sessionStorage.getItem(key),setItem:(key,value)=>window.sessionStorage.setItem(key,value),removeItem:key=>window.sessionStorage.removeItem(key)},transport});
   active.current=next;setService(next);setConnected(false);setMessage('');
   return()=>{next.close();if(active.current===next)active.current=null;};
  },[owner,auth,session,config,transport]);
