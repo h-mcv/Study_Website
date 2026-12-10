@@ -11,7 +11,8 @@ import type {LegacyStudySnapshot} from '../../../preview/src/data/legacy-snapsho
 
 let snapshot:LegacyStudySnapshot={settings:{},subjects:[{id:'m',name:'Maths'}],subjectNoteSections:[{id:'s',subjectId:'m',name:'General'}],subjectNotes:[
  {id:'equation',subjectId:'m',sectionId:'s',title:'Equation note',type:'document',html:'<p>Formula <math-field virtual-keyboard-mode="manual" value="x^2"></math-field></p>',updatedAt:10},
- {id:'drawing',subjectId:'m',sectionId:'s',title:'Drawing note',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'rectangle',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4,custom:'keep'}]},gridSize:28,updatedAt:10}
+ {id:'drawing',subjectId:'m',sectionId:'s',title:'Drawing note',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'rectangle',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4,custom:'keep'}]},gridSize:28,updatedAt:10},
+ {id:'legacy',subjectId:'m',sectionId:'s',title:'Legacy rich block',type:'maths',board:{canvasWidth:2200,canvasHeight:1600,shapes:[]},blocks:[{id:'rich-block',x:100,y:100,w:400,h:200,html:'<p><b>Original</b> <math-field value="x^2"></math-field></p>',future:'keep'}],updatedAt:10}
 ]};
 const ownerId='fixture-owner',other='fixture-peer';
 let visible=true,visibilityRevision=1,score=0,matchRevision=1,game=startUltimate();
@@ -42,6 +43,6 @@ export function read(){return {snapshot,requests,visible,score,game,notebookPend
 function Fixture(){
  const [current,setCurrent]=useState(snapshot);
  async function save(command:NoteCommand){const result=applyNoteCommand(snapshot,command);if('error' in result)return false;snapshot=result.snapshot;setCurrent(snapshot);return true;}
- return <main className="sl-ui"><section aria-label="Notebook fixture"><Notes subject={readClassRecords(current)[0]!} save={save} mathsHandoff={mathsHandoff} onPendingChange={pendingChanged}/></section><GameLeaderboard port={port} gameId="snake"/><OnlineUltimate port={port}/></main>;
+ return <main className="sl-ui"><section aria-label="Notebook fixture"><Notes subject={readClassRecords(current)[0]!} snapshot={current} save={save} mathsHandoff={mathsHandoff} onPendingChange={pendingChanged}/></section><GameLeaderboard port={port} gameId="snake"/><OnlineUltimate port={port}/></main>;
 }
 createRoot(document.getElementById('app')!).render(<Fixture/>);
