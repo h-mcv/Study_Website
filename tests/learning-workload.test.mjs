@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {estimatedReviewMinutes,workloadEstimate} from '../preview/src/features/learning/review-workload.ts';
+import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
+import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {recommendDailyStudy,dailyStudyFingerprint} from '../preview/src/features/planner/daily-study.ts';
+import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
+import {DAY} from '../preview/src/features/learning/engine.ts';
+const now=1_800_000_000_000,date='2027-01-04';
+const q=(id,type,dimension,dueAt)=>({id,question:'Question '+id,answer:'Answer '+id,objective:'Objective '+id,type,dimension,dueAt,sourceRefs:[{deckId:'d',cardId:'c'}]});
+const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Concept',back:'Answer'}],aiQuiz:{questions:[
+ q('a','mcq','recall',now-1),q('b','definition','recall',now),q('c','short','application',now+DAY),q('d','diagram_draw','application',now+13*DAY),q('e','definition','recall',now+15*DAY),q('f','short','recall',null)
+]}}],flashcardLearning:{reviewHistory:[]}});
+test('review workload estimates question formats and scheduled first occurrences without modifying state',()=>{
+ const state=fixture(),before=structuredClone(state),r=readReviewSummary(state,now);
+ assert.equal(r.status,'ready');
+ const deck=r.decks[0];
+ assert.equal(deck.due,2);assert.equal(deck.noSavedDate,1);
+ assert.equal(deck.planning.dueMinutes,1.5);assert.equal(deck.planning.next14Minutes,7);
+ assert.equal(deck.planning.evidenceNeed,0);assert.equal(deck.planning.subjectId,'p');
+ const workload=workloadEstimate(r.decks,15);
+ assert.equal(workload.dueMinutes,2);assert.equal(workload.upcomingMinutes,7);
+ assert.equal(workload.unknownDates,1);assert.equal(workload.forecastComplete,false);
+ assert.deepEqual(state,before);
+ assert.equal(estimatedReviewMinutes('diagram_draw','application'),4);
+ assert.throws(()=>workloadEstimate(r.decks,0));
+});
+test('missing history never establishes a learning gap; classified delayed misses can prioritise existing review',()=>{
+ const state=fixture(),question=state.flashcardDecks[0].aiQuiz.questions[1];
+ state.flashcardLearning.reviewHistory=Array.from({length:5},(_,i)=>({id:'m'+i,questionId:question.id,sessionId:'m'+i,at:now-(24-i*4)*DAY,score:0,type:question.type,dimension:question.dimension,sourceRefs:question.sourceRefs,learningEvidence:createReviewEvidence(question,'matching',true,'m'+i)}));
+ const r=readReviewSummary(state,now);
+ assert.equal(r.decks[0].planning.classifiedDue,1);
+ assert.ok(r.decks[0].planning.evidenceNeed>.6);
+ for(const row of state.flashcardLearning.reviewHistory)row.learningEvidence.marking='self';
+ assert.equal(readReviewSummary(state,now).decks[0].planning.classifiedDue,0);
+});
+test('daily planner accounts for full due effort and does not erase the excess when a session is short',()=>{
+ const state=fixture(),deck=state.flashcardDecks[0];
+ deck.aiQuiz.questions=Array.from({length:70},(_,i)=>q('q'+i,'short','application',now-1));
+ const review=readReviewSummary(state,now),data=readPlannerData(state);
+ const options={date,nowMinute:480,start:480,end:510,minutes:30,blockMinutes:15,breakMinutes:5,prioritySubject:'',includeExamRevision:false,includeDueReview:true};
+ const plan=recommendDailyStudy(data,options,review);
+ assert.equal(plan.reviewWorkload.dueMinutes,210);
+ assert.equal(plan.reviewWorkload.status,'recovery');
+ assert.equal(plan.reviewMinutes,25);
+ assert.equal(plan.unfinished[0].minutes,185);
+ assert.equal(plan.studyMinutes+plan.breakMinutes+plan.unusedMinutes,30);
+ assert.equal(dailyStudyFingerprint(plan),dailyStudyFingerprint(recommendDailyStudy(data,options,review)));
+ assert.equal(recommendDailyStudy(data,{...options,includeDueReview:false},review).blocks.length,0);
+});
+test('budget guidance uses the documented workload thresholds',()=>{
+ const deck={deckId:'d',due:30,noSavedDate:0,planning:{dueMinutes:30,next14Minutes:60,classifiedDue:0,evidenceNeed:0,subjectId:null}};
+ assert.equal(workloadEstimate([deck],60).status,'normal');
+ assert.equal(workloadEstimate([deck],30).status,'balance');
+ assert.equal(workloadEstimate([deck],20).status,'reduce-new');
+ assert.equal(workloadEstimate([deck],10).status,'priority-review');
+ assert.equal(workloadEstimate([deck],5).status,'recovery');
+ assert.equal(workloadEstimate([{deckId:'d',due:10,noSavedDate:0}],15).scenarioNew,null);
+});
