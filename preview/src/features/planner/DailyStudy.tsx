@@ -3,6 +3,7 @@ import { dateKey } from '../exam-prep/prep-model.ts';
 import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
 import type { ReviewSummary } from '../flashcards/review-summary';
 import { workloadEstimate } from '../learning/review-workload';
+import { WeeklyAllocation } from '../learning/WeeklyAllocation';
 import { dailyStudyFingerprint,dailyStudyWindows, recommendDailyStudy,type DailyStudyOptions } from './daily-study';
 import { dayLabel, readTime, timeLabel, type PlannerData } from './planner-model';
 import '../../ui/tokens.css';
@@ -40,6 +41,7 @@ export function DailyStudy({data,review,open,save}:{data:PlannerData;review:Revi
  return <section className="sl-ui sl-tool sl-stack" aria-label="Daily study recommendations">
   <h3>What should I study today?</h3>
   <p>{dayLabel(date,'full')} · Ireland time</p>
+  <WeeklyAllocation data={data} review={review} date={date} nowMinute={nowMinute}/>
   <p>Use your actual planner tasks and upcoming exams to suggest a realistic session. When a saved review schedule is available in this same planner snapshot, optional flashcard revision can be included. Recorded learning evidence can prioritise existing due revision; missing evidence is not treated as weakness. Exam marks are not used to predict mastery here.</p>
   {!selected?<p role="status">No free study window remains in today's planner. Keep your commitments and rest, or review the timetable.</p>:<form className="planner-form sl-stack" onSubmit={build} onChange={clear}>
    <SelectField label="Available study window" options={windows.map(w=>({id:String(w.end),label:timeLabel(w.start)+'–'+timeLabel(w.end)}))} value={String(selected.end)} onChange={value=>{setWindowKey(value);clear();}}/>
