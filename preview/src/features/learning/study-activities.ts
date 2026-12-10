@@ -3,8 +3,8 @@ import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck} from './class-coverage.ts';
 
-export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string};
+export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'topic-review'|'exam-prep'|'manual';
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string};
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|undefined,context:ActivityContext):StudyActivity[]{
@@ -44,6 +44,12 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
    if(tracked.has(topic.subjectId))continue;
    add({id:'topic:'+topic.id,kind:'topic-review',subjectId:topic.subjectId,title:'Study: '+topic.label,minutes:25,minimum:10,priority:40,essential:false,reason:'Existing class topic',instructions:'Use the material actually covered in class. Summarise, retrieve or practise a relevant exercise. This is not a claim that the whole topic has been taught.',classTopicId:topic.id});
   }
+ }
+ for(const item of data.savedPractice??[]){
+  // Without an explicit reviewed question-to-section binding, never auto-select
+  // an old question for a chapter-tracked subject.
+  if(coverage===null||tracked.has(item.subjectId)||context.allowUntrackedDecks===false)continue;
+  add({id:'practice:'+item.id,kind:'saved-practice',subjectId:item.subjectId,title:'Reattempt a saved question',minutes:15,minimum:10,priority:66+Math.min(10,item.priorCount),essential:false,reason:'Selected from your saved practice history',instructions:'Try independently before revealing the previous correction. Skip if it contains material you have not covered.',practiceId:item.id});
  }
  const examSubjects=new Set<string>();
  const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
