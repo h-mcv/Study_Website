@@ -1271,15 +1271,16 @@ async function checkVariant(variant, site) {
       await daily.getByRole('button',{name:'Next daily prompt'}).waitFor();
       await games.getByRole('group',{name:'Dive mode'}).getByRole('button',{name:'Practice',exact:true}).click();
       await games.getByRole('group',{name:'Dive mode'}).getByRole('button',{name:'Daily dive',exact:true}).click();
-      await daily.getByRole('button',{name:'Start or resume daily dive'}).click();
+      // Reopening the daily game restores the existing run without a second start.
       await daily.getByRole('button',{name:'Next daily prompt'}).waitFor();
-      const savedGame=await page.evaluate(()=>{
-        const raw=JSON.parse(localStorage.getItem('ok:local-runs')||'{}');
+      const savedGame=await page.evaluate(variant=>{
+        const prefix='studylc-react-preview:'+variant+':ok:';
+        const raw=JSON.parse(localStorage.getItem(prefix+'local-runs')||'{}');
         const keys=Object.keys(localStorage);
         const runIds=Object.keys(raw);
-        const allowed=keys.filter(key=>key==='ok:local-runs'||runIds.some(id=>key.startsWith('ok:draft:'+id+':')));
+        const allowed=keys.filter(key=>key===prefix+'local-runs'||runIds.some(id=>key.startsWith(prefix+'draft:'+id+':')));
         return {runs:Object.values(raw),keys,allowed};
-      });
+      },variant);
       assert.equal(savedGame.runs.filter(run=>run.mode==='daily').length,1);
       assert.equal(savedGame.runs.find(run=>run.mode==='daily').answers.length,1);
       assert.equal(savedGame.runs.filter(run=>run.mode==='practice').length,1);
