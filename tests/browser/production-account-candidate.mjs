@@ -36,7 +36,7 @@ try{
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
   const context=await browser.newContext({serviceWorkers:'block'});
-  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[];
+  const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[],publicNotices=[];
   let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
@@ -53,6 +53,11 @@ try{
     if(url.pathname==='/rest/v1/announcements'&&request.method()==='GET'){
      assert.equal(url.searchParams.get('select'),'id,kind,message,active,created_at');
      assert.ok(!request.headers().authorization||request.headers().authorization==='Bearer '+token);
+     if(url.searchParams.get('target_emails')==='is.null'){
+      assert.equal(request.headers().authorization,undefined);
+      publicNotices.push(true);
+      return route.fulfill({headers,json:[{id:2,kind:'banner',message:'Public fixture announcement',active:true,created_at:'2026-01-01T10:00:00Z'}]});
+     }
      return route.fulfill({headers,json:request.headers().authorization?[{id:1,kind:'banner',message:'Verified fixture announcement',active:true,created_at:'2026-01-01T10:00:00Z'}]:[]});
     }
     assert.equal(request.headers().authorization,'Bearer '+token);
@@ -118,6 +123,18 @@ try{
    localStorage.setItem('simple-study-v1:dirty','0');
   },{canonical,storageKey,stored,snapshot,revision});
   try{
+   const publicPage=await context.newPage();
+   await publicPage.goto(canonical+'/scientific-calculator');
+   const publicNotice=publicPage.getByRole('region',{name:'Study announcement'});
+   await publicNotice.getByText('Public fixture announcement',{exact:true}).waitFor();
+   assert.equal(await publicPage.getByText('Verified fixture announcement',{exact:true}).count(),0);
+   assert.equal(reads.length,0);assert.equal(writes.length,0);assert.ok(publicNotices.length>=1);
+   await publicNotice.getByRole('button',{name:'Dismiss announcement'}).click();
+   await publicNotice.waitFor({state:'detached'});
+   await publicPage.goto(canonical+'/'+(variant==='lc'?'leaving-cert':'junior-cycle')+'/exam-timetable/2026');
+   await publicPage.getByRole('region',{name:'Study announcement'}).getByText('Public fixture announcement',{exact:true}).waitFor();
+   assert.equal(reads.length,0);assert.equal(writes.length,0);
+   await publicPage.close();
    const page=await context.newPage();
    await page.goto(canonical+'/flashcards');
    const account=page.getByRole('region',{name:'Your study account'});

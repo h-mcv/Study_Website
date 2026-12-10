@@ -49,9 +49,10 @@ const Sparky=lazy(()=>import('./features/assistant/Sparky'));
 const MathsHelper=lazy(()=>import('./features/assistant/MathsHelper'));
 const FormulaBook=variant==='lc'?lazy(()=>import('./features/formula/FormulaBook')):null;
 import { resolveAccountConfig } from './data/account-config';
+import {PublicAnnouncements} from './features/account/PublicAnnouncements';
 declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
 declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
-const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__});
+export const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__});
 // Keep the entire account bundle out of keyless builds, not merely hidden at runtime.
 const StagingAccount = (__STUDY_PRODUCTION_CANDIDATE__ || import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY) && accountConfig
   ? lazy(() => import('./features/account/StagingAccount')) : null;
@@ -229,6 +230,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       {!hub&&!mobile&&<ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
+       {!core&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
        {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<ExamPrep/>}

@@ -63,3 +63,23 @@ export function createAnnouncements(auth:Pick<SupabaseClient['auth'],'getSession
  };
 }
 export type AnnouncementReader=ReturnType<typeof createAnnouncements>;
+
+/** Public standalone routes are intentionally anonymous, even if a browser has
+ * a cached account session. Only untargeted broadcasts can be selected. */
+export function createPublicAnnouncements(config:Pick<StudyAccountConfig,'projectUrl'|'publicKey'>,transport:typeof fetch):AnnouncementReader{
+ return async signal=>{
+  if(signal.aborted)return {status:'cancelled'};
+  try{
+   const url=new URL('/rest/v1/announcements',config.projectUrl);
+   url.searchParams.set('select','id,kind,message,active,created_at');
+   url.searchParams.set('active','eq.true');url.searchParams.set('target_emails','is.null');
+   url.searchParams.set('order','created_at.desc,id.desc');url.searchParams.set('limit','100');
+   const response=await transport(url,{method:'GET',headers:new Headers({apikey:config.publicKey,accept:'application/json'}),signal,credentials:'omit',cache:'no-store',redirect:'error'});
+   if(signal.aborted)return {status:'cancelled'};
+   if(!response.ok)return {status:'unavailable'};
+   const rows=decodeAnnouncements(await response.json());
+   if(signal.aborted)return {status:'cancelled'};
+   return rows?{status:'ready',announcements:rows}:{status:'unavailable'};
+  }catch{return {status:signal.aborted?'cancelled':'unavailable'};}
+ };
+}

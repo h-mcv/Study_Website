@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { App,accountConfig } from './App';
 import { StandaloneOpenKrillion } from './features/games/StandaloneOpenKrillion';
 import { ReferencePage } from './features/exam-prep/ReferencePage';
 import {readSpotifyReturn,clearSpotifyReturn} from './data/spotify-auth';
@@ -25,6 +25,6 @@ if(spotifyReturn){try{window.history.replaceState(null,'',clearSpotifyReturn(win
 
 createRoot(mount).render(
   <StrictMode>
-    <ErrorBoundary>{document.documentElement.dataset.game==='openkrillion'&&variant!=='hub'?<StandaloneOpenKrillion/>:document.documentElement.dataset.reference==='true'&&variant!=='hub'?<ReferencePage/>:<App surface={surface} tool={tool} workspace={workspace} spotifyReturn={spotifyReturn}/>}</ErrorBoundary>
+    <ErrorBoundary>{document.documentElement.dataset.game==='openkrillion'&&variant!=='hub'?<StandaloneOpenKrillion noticeConfig={accountConfig}/>:document.documentElement.dataset.reference==='true'&&variant!=='hub'?<ReferencePage noticeConfig={accountConfig}/>:<App surface={surface} tool={tool} workspace={workspace} spotifyReturn={spotifyReturn}/>}</ErrorBoundary>
   </StrictMode>
 );

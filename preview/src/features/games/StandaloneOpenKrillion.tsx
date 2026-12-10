@@ -2,10 +2,14 @@ import { OpenKrillion } from './OpenKrillion';
 import { krillionGuide } from './krillion-guide';
 import { site } from '../../site';
 
-export function StandaloneOpenKrillion(){
+import {PublicAnnouncements} from '../account/PublicAnnouncements';
+import type {StudyAccountConfig} from '../../data/account-config';
+
+export function StandaloneOpenKrillion({noticeConfig=null}:{noticeConfig?:StudyAccountConfig|null}={}){
  return <div className="preview-shell sl-ui app-shell" data-theme="system">
   <header className="preview-header"><a className="brand" href="/"> {site.brand}</a><nav className="sl-row" aria-label="Game navigation"><a href="/games">All games</a><a href="/tools">Study tools</a></nav></header>
   <main className="preview-content sl-stack" id="content">
+   {noticeConfig&&<PublicAnnouncements config={noticeConfig} canPopup={false}/> }
    <h1>OpenKrillion</h1><p>Seven prompts · 25 seconds each · rarer answers sink deeper.</p>
    <section className="sl-card sl-stack" aria-label="OpenKrillion game"><OpenKrillion initialMode="daily"/></section>
    <details className="sl-card" id="guide"><summary>How to play and original guide</summary>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAnnouncements,decodeAnnouncements,dismissAnnouncement,announcementSeen} from '../preview/src/data/announcements.ts';
+import {createAnnouncements,createPublicAnnouncements,decodeAnnouncements,dismissAnnouncement,announcementSeen} from '../preview/src/data/announcements.ts';
 const now='2026-12-10T12:00:00Z';
 const row={id:1,kind:'banner',message:'Study notice',active:true,created_at:now,target_emails:['private@example.test']};
 const config={projectUrl:'https://fixture.example.test',publicKey:'sb_publishable_fixture'};
@@ -43,4 +43,23 @@ test('changing verified identity rejects an old notice response and prevents mis
  assert.equal((await read(new AbortController().signal)).status,'cancelled');assert.equal(calls,1);
  f.set({status:'account',accountId:'other'});
  assert.equal((await read(new AbortController().signal)).status,'unavailable');assert.equal(calls,1);
+});
+
+test('direct public notices cannot send account JWTs or read targeted rows',async()=>{
+ let calls=0;
+ const read=createPublicAnnouncements(config,async(url,init)=>{
+  calls++;assert.equal(url.searchParams.get('target_emails'),'is.null');
+  assert.equal(url.searchParams.get('select'),'id,kind,message,active,created_at');
+  assert.equal(init.headers.get('authorization'),null);
+  assert.equal(init.credentials,'omit');assert.equal(init.redirect,'error');
+  return new Response(JSON.stringify([{id:2,kind:'banner',message:'Public notice',active:true,created_at:now}]));
+ });
+ assert.deepEqual(await read(new AbortController().signal),{status:'ready',announcements:[{id:2,kind:'banner',message:'Public notice',createdAt:now}]});
+ const abort=new AbortController();abort.abort();
+ assert.equal((await read(abort.signal)).status,'cancelled');assert.equal(calls,1);
+});
+test('late public notice responses cannot appear after leaving the route',async()=>{
+ const abort=new AbortController();
+ const read=createPublicAnnouncements(config,async()=>{abort.abort();return new Response(JSON.stringify([row]));});
+ assert.equal((await read(abort.signal)).status,'cancelled');
 });
