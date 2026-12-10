@@ -56,6 +56,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     at: attempt.now,
     score,
     correct,
+    ...(attempt.markingOrigin?{learningNewQuestion:question.dueAt==null&&question.lastReviewed==null&&(question.attempts==null||question.attempts===0)}:{}),
     type: question.type || 'short',
     dimension: questionDimension(question),
     sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
