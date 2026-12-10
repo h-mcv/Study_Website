@@ -159,7 +159,7 @@ function applyPrepPlan(snapshot:LegacyStudySnapshot,command:Extract<ExamPrepComm
  const remaining=command.minutes-done.reduce((sum,row)=>sum+row.minutes,0);
  if(remaining<0)return {error:'Available minutes cannot be less than completed work.'};
  const rest=command.minutes>=60&&remaining>=45&&!completed.includes('break')?10:0;
- const upcoming=makeStudyPlan(unique.map(row=>({...row,carry:carry.has(row.id)})),remaining-rest,completed);
+ const upcoming:Candidate[]=makeStudyPlan(unique.map(row=>({...row,carry:carry.has(row.id)})),remaining-rest,completed);
  if(rest&&upcoming.length>1)upcoming.splice(1,0,{id:'break',label:'Rest away from your screen',kind:'Break',minutes:rest,href:'/tools/pomodoro-timer'});
  const next={...existing,year:command.year,minutes:command.minutes,completed,blocks:[...done,...upcoming]};
  return {snapshot:{...snapshot,examPrep:{...prep,year:command.year,plans:{...plans,[today]:next}}}};
