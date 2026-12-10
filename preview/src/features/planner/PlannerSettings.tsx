@@ -39,7 +39,7 @@ export function PlannerSettings({ data, save }: { data: PlannerData; save: SaveP
   return (
     <section>
       <h3>Planner settings</h3>
-      <form className="planner-form" onSubmit={event=>{event.preventDefault();const fields=new FormData(event.currentTarget),style=valueOf(fields,'style');if(validTimetableStyle(style))void save({kind:'save-timetable-appearance',style,accent:valueOf(fields,'accent')});}}><h4>Timetable appearance</h4><label>Timetable style<NativeSelect name="style" defaultValue={data.timetableStyle??'boxes'}>{timetableStyles.map(style=><option key={style.id} value={style.id}>{style.label}</option>)}</NativeSelect></label><label>Monochrome accent colour<NativeInput type="color" name="accent" defaultValue={data.timetableAccent??'#E93D82'}/></label><NativeButton type="submit">Save timetable appearance</NativeButton></form>
+      <form className="planner-form" onSubmit={event=>{event.preventDefault();const fields=new FormData(event.currentTarget),style=valueOf(fields,'style');if(validTimetableStyle(style))void save({kind:'save-timetable-appearance',style,accent:valueOf(fields,'accent')});}}><h4>Timetable appearance</h4><label>Timetable style<NativeSelect aria-label="Timetable style" name="style" defaultValue={data.timetableStyle??'boxes'}>{timetableStyles.map(style=><option key={style.id} value={style.id}>{style.label}</option>)}</NativeSelect></label><label>Monochrome accent colour<NativeInput type="color" name="accent" defaultValue={data.timetableAccent??'#E93D82'}/></label><NativeButton type="submit">Save timetable appearance</NativeButton></form>
       <form className="planner-form" onSubmit={event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
