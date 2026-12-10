@@ -33,6 +33,9 @@ module ApiClient {
 
 // Foreground-only subject requests; never part of periodic background sync.
 module SubjectApi {
+    function complete(token as String, subjectId as String, taskId as String, callback as Method) as Void {
+        Communications.makeWebRequest(ApiClient.API_BASE + "/watch-schedule", {"action"=>"completeTask","subjectId"=>subjectId,"taskId"=>taskId,"date"=>WatchCache.todayString()}, {:method=>Communications.HTTP_REQUEST_METHOD_POST,:headers=>{"Authorization"=>"Bearer "+token,"Content-Type"=>Communications.REQUEST_CONTENT_TYPE_JSON},:responseType=>Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON},callback);
+    }
     function fetch(token as String, subjectId as String?, callback as Method) as Void {
         var params = { "date" => WatchCache.todayString(), "view" => "subjects" };
         if (subjectId != null) {

@@ -18,6 +18,7 @@ class ScheduleServiceDelegate extends System.ServiceDelegate {
         if (_token != null && _token.equals(Storage.getValue("watchToken"))) {
             if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
                 Storage.setValue("scheduleCache", data);
+                ReminderAlerts.deliver(data);
             } else if (responseCode == 401) {
                 WatchCache.clearPairing();
             }

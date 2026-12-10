@@ -14,13 +14,14 @@
         name="@Strings.AppName"
         entry="SimpleStudyApp"
         launcherIcon="@Drawables.LauncherIcon"
-        minSdkVersion="4.2.0">
+        minSdkVersion="5.1.0">
         <iq:products>
             <iq:product id="venu3s"/>
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="Communications"/>
             <iq:uses-permission id="Background"/>
+            <iq:uses-permission id="Notifications"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

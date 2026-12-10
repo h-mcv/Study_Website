@@ -96,7 +96,7 @@ module ScheduleStore {
         if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
             Storage.setValue("scheduleCache", data);
             status = "";
-            maybeVibrate(data.get("items") as Array);
+            ReminderAlerts.deliver(data);
         } else if (responseCode == 401) {
             WatchCache.clearPairing();
             status = "Pair again";

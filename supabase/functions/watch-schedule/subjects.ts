@@ -1,4 +1,5 @@
 // Compact, read-only projection of the synced planner and assessment records.
+import { taskCanComplete } from "./watch-actions.ts";
 type Row = Record<string, unknown>;
 const isRow = (x: unknown): x is Row => !!x && typeof x === "object" && !Array.isArray(x);
 const rows = (x: unknown): Row[] => Array.isArray(x) ? x.filter(isRow) : [];
@@ -20,26 +21,29 @@ export function subjectDetail(state: Row, id: string, today: string) {
   const subject = subjectDirectory(state).find(s => s.id === id);
   if (!subject) return null;
   const tasks = rows(state.tasks).filter(t => t.subjectId === id && t.done !== true && str(t.title)).map(t => ({
-    title: str(t.title, 100), due: date(t.due), type: t.type === "homework" ? "Homework" : t.type === "project" ? "Project" : t.type === "test" ? "Test" : "Task",
+    id: taskCanComplete(state,t)?t.id as string:"", canComplete:taskCanComplete(state,t), title: str(t.title, 100), due: date(t.due), type: t.type === "homework" ? "Homework" : t.type === "project" ? "Project" : t.type === "test" ? "Test" : "Task",
     minutes: typeof t.minutes === "number" && Number.isFinite(t.minutes) && t.minutes > 0 ? Math.min(999, Math.round(t.minutes)) : null,
     important: t.important === true, notes: str(t.details, 180)
   }));
   const coursework = rows(state.examTasks).filter(t => t.subjectId === id && t.done !== true && str(t.title)).map(t => ({
-    title: str(t.title,100), due: date(t.dueDate), type:"Coursework",minutes:null,important:false,notes:""
+    id:"", canComplete:false, title: str(t.title,100), due: date(t.dueDate), type:"Coursework",minutes:null,important:false,notes:""
   }));
   const pending = [...tasks,...coursework].sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999") || Number(b.important)-Number(a.important));
   const assessments = rows(state.exams).flatMap(e => rows(e.sittings).filter(s=>s.subjectId===id).map(s=>({
     name: str(e.name,65) || (e.assessmentType==="test"?"Test":"Exam"), type:e.assessmentType==="test"?"Test":"Exam",
     date:date(s.date)||date(e.start)||date(e.end), time:str(s.time,5), result:isRow(s.result)?grade(s.result):"",
-    recorded:isRow(s.result)?date(s.result.recordedDate):""
+    recorded:isRow(s.result)?date(s.result.recordedDate):"",
+    percent:isRow(s.result)&&typeof s.result.percent==="number"&&Number.isFinite(s.result.percent)&&s.result.percent>=0&&s.result.percent<=100&&s.result.percentUnknown!==true?s.result.percent:null
   })));
   const results = assessments.filter(a=>a.result && (a.date||a.recorded) && (a.date||a.recorded)<=today)
     .sort((a,b)=>(b.date||b.recorded).localeCompare(a.date||a.recorded)||b.recorded.localeCompare(a.recorded));
   const next=assessments.filter(a=>a.date>=today&&!a.result).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time))[0]??null;
   const latest = (a: typeof results[number] | undefined) => a ? {name:a.name,date:a.date||a.recorded,grade:a.result} : null;
+  const percentages=results.filter(a=>a.percent!==null).map(a=>a.percent as number);
+  const performance={count:results.length,percentCount:percentages.length,average:percentages.length?Math.round(percentages.reduce((a,b)=>a+b,0)/percentages.length*10)/10:null,best:percentages.length?Math.max(...percentages):null,change:percentages.length>=2?Math.round((percentages[0]-percentages[1])*10)/10:null,recent:results.slice(0,5).map(a=>({name:a.name,date:a.date||a.recorded,grade:a.result,percent:a.percent}))};
   const weak=rows(state.classTopics).filter(t=>t.subjectId===id&&t.status!=="paused"&&t.rating==="bad"&&str(t.label));
   return { ...subject, pendingCount:pending.length, overdueCount:pending.filter(t=>t.due&&t.due<today).length,
     homeworkCount:tasks.filter(t=>t.type==="Homework").length, tasks:pending.slice(0,12), latestExam:latest(results.find(a=>a.type==="Exam")),
     latestTest:latest(results.find(a=>a.type==="Test")), nextAssessment:next?{name:next.name,date:next.date,time:next.time}:null,
-    weakCount:weak.length, weakTopics:weak.slice(0,5).map(t=>str(t.label,75)) };
+    performance, weakCount:weak.length, weakTopics:weak.slice(0,5).map(t=>str(t.label,75)) };
 }

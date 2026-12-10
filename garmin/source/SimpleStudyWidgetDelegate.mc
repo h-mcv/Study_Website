@@ -19,6 +19,8 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
             _view.scrollBy(-1);
             return true;
         }
+        if(dir==WatchUi.SWIPE_LEFT){_view.changeDay(1);return true;}
+        if(dir==WatchUi.SWIPE_RIGHT){_view.changeDay(-1);return true;}
         return false;
     }
 
@@ -36,11 +38,14 @@ class SimpleStudyWidgetDelegate extends WatchUi.InputDelegate {
             }
         } else {
             var xy = clickEvent.getCoordinates();
-            if (xy[1] < 70) { openSubject(null); }
+            if (xy[1] < 70) {
+                var menu = new WatchMenuView(_view);
+                WatchUi.pushView(menu,new WatchMenuDelegate(menu),WatchUi.SLIDE_UP);
+            }
             else {
                 var id = _view.tappedSubject(xy[1]);
                 if (id != null) { openSubject(id); }
-                else { ScheduleStore.requestRefresh(); }
+                else { _view.refreshSelected(); }
             }
         }
         return true;

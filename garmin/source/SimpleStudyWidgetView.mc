@@ -2,6 +2,9 @@ import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Timer;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
+import Toybox.Application.Storage;
 
 // Full-screen scrollable list: today's current event plus everything still
 // to come, styled to echo the website's timetable tiles (a colored block
@@ -15,6 +18,12 @@ class SimpleStudyWidgetView extends WatchUi.View {
 
     private var _scrollOffset as Number = 0;
     private var _visibleItems as Array = [];
+    private var _dayOffset = 0;
+    private var _dayItems as Array?;
+    private var _dayPending = false;
+    private var _dayRequested as String?;
+    private var _dayToken = null;
+    private var _dayStatus = "";
     private var _refreshTimer as Timer.Timer?;
 
     function initialize() {
@@ -37,6 +46,39 @@ class SimpleStudyWidgetView extends WatchUi.View {
         }
     }
 
+    function selectedDate() as String {
+        // Anchor at local midday to avoid date drift at DST changes.
+        var now = Gregorian.info(Time.now(),Time.FORMAT_SHORT);
+        var noon = Gregorian.moment({:year=>now.year,:month=>now.month,:day=>now.day,:hour=>12});
+        var target = noon.add(new Time.Duration(_dayOffset * 86400));
+        var d = Gregorian.info(target,Time.FORMAT_SHORT);
+        return d.year.format("%04d")+"-"+d.month.format("%02d")+"-"+d.day.format("%02d");
+    }
+    function changeDay(step as Number) as Void {
+        _dayOffset += step;
+        _dayItems=null; _scrollOffset=0; _visibleItems=[];
+        if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();}
+        WatchUi.requestUpdate();
+    }
+    function resetDay() as Void { changeDay(-_dayOffset); }
+    function refreshSelected() as Void { if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();} }
+    function fetchDay() as Void {
+        if(_dayPending||_dayOffset==0){return;}
+        _dayToken=Storage.getValue("watchToken");
+        if(_dayToken==null){return;}
+        _dayRequested=selectedDate(); _dayPending=true; _dayStatus="Loading...";
+        try{ApiClient.fetchSchedule(_dayToken as String,_dayRequested as String,method(:onDayResponse));}
+        catch(e){_dayPending=false;_dayStatus="Offline - tap to retry";}
+    }
+    function onDayResponse(code as Number,data as Dictionary?) as Void {
+        _dayPending=false;
+        if(_dayToken==null||!_dayToken.equals(Storage.getValue("watchToken"))){return;}
+        if(code==401){WatchCache.clearPairing();_dayItems=null;}
+        else if(_dayOffset!=0 && !selectedDate().equals(_dayRequested)){fetchDay();}
+        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayStatus="";}
+        else{_dayStatus="Offline - tap to retry";}
+        WatchUi.requestUpdate();
+    }
     function onRefreshTick() as Void {
         ScheduleStore.requestRefresh();
     }
@@ -59,14 +101,14 @@ class SimpleStudyWidgetView extends WatchUi.View {
             return;
         }
 
-        var items = ScheduleStore.cachedItems();
+        var items = _dayOffset==0 ? ScheduleStore.cachedItems() : _dayItems;
         drawSubjectsHeader(dc);
         if (items == null) {
-            drawMessage(dc, "No schedule cached\n" + ScheduleStore.status + "\nTap to sync");
+            drawMessage(dc, _dayOffset==0 ? "No schedule cached\nTap to sync" : _dayStatus);
             return;
         }
         if (items.size() == 0) {
-            drawMessage(dc, "Nothing scheduled\nfor today.");
+            drawMessage(dc, "Nothing scheduled");
             return;
         }
 
@@ -74,7 +116,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var upcoming = [];
         for (var n = 0; n < items.size(); n += 1) {
             var candidate = items[n] as Dictionary;
-            if ((candidate.get("end") as Number) > nowMin || (candidate.get("start") as Number) < 0) { upcoming.add(candidate); }
+            if (_dayOffset!=0 || (candidate.get("end") as Number) > nowMin || (candidate.get("start") as Number) < 0) { upcoming.add(candidate); }
         }
         items = upcoming;
         _visibleItems = upcoming;
@@ -116,14 +158,18 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.fillRectangle(0, 0, dc.getWidth(), 70);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(dc.getWidth()/2, 48, Graphics.FONT_TINY, "Subjects >", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var w=dc.getWidth();
+        dc.drawText(w/2,36,Graphics.FONT_TINY,_dayOffset==0?"Today":selectedDate(),Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2-82,43,Graphics.FONT_TINY,"<",Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2+82,43,Graphics.FONT_TINY,">",Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2,58,Graphics.FONT_XTINY,"Subjects / Reminders",Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawTile(dc as Graphics.Dc, item as Dictionary, y as Number, width as Number, nowMin as Number) as Void {
         var color = parseColor(item.get("color") as String?);
         var start = item.get("start") as Number;
         var end = item.get("end") as Number;
-        var isCurrent = start >= 0 && start <= nowMin && nowMin < end;
+        var isCurrent = _dayOffset==0 && start >= 0 && start <= nowMin && nowMin < end;
 
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(4, y, width - 8, TILE_HEIGHT, 10);

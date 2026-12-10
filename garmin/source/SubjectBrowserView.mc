@@ -3,7 +3,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Application.Storage;
 
-// Read-only foreground screen. Grades and homework remain in RAM, not the
+// Foreground screen; only an explicitly confirmed task completion writes. Grades and homework remain in RAM, not the
 // persistent schedule cache. Leaving the view discards the loaded details.
 class SubjectBrowserView extends WatchUi.View {
     private var _id as String?;
@@ -16,6 +16,8 @@ class SubjectBrowserView extends WatchUi.View {
     private var _title = "Subjects";
     private var _message = "Loading...";
     private var _height = 0;
+    private var _confirmId as String?;
+    private var _saving = false;
     function initialize(id as String?) {
         View.initialize();
         _id = id;
@@ -26,6 +28,8 @@ class SubjectBrowserView extends WatchUi.View {
         _rows = [];
         _pending = false;
         _token = null;
+        _confirmId = null;
+        _saving = false;
     }
     function load() as Void {
         if (_pending || !_active) { return; }
@@ -109,6 +113,23 @@ class SubjectBrowserView extends WatchUi.View {
             var time = next.get("time") as String;
             if (time.length() > 0) { line(time, false); }
         } else { line("None scheduled", false); }
+        var performance = data.get("performance") as Dictionary?;
+        if (performance != null) {
+            line("Performance", true);
+            line("Results: " + performance.get("count"), false);
+            if (performance.get("average") != null) {
+                line("Average " + performance.get("average") + "%", false);
+                line("Best " + performance.get("best") + "%", false);
+                line("Marked: " + performance.get("percentCount"), false);
+            } else { line("No numeric marks", false); }
+            if (performance.get("change") != null) { line("Change: " + performance.get("change") + " pp", false); }
+            var history = performance.get("recent") as Array;
+            for (var k = 0; k < history.size(); k += 1) {
+                var h = history[k] as Dictionary;
+                wrapped(h.get("date") + " " + h.get("grade"));
+                wrapped(h.get("name") as String);
+            }
+        }
         line("Pending task details", true);
         var tasks = data.get("tasks") as Array;
         for (var i = 0; i < tasks.size(); i += 1) {
@@ -120,6 +141,7 @@ class SubjectBrowserView extends WatchUi.View {
             if (task.get("minutes") != null) { line(task.get("minutes") + " min", false); }
             var notes = task.get("notes") as String;
             if (notes.length() > 0) { wrapped(notes); }
+            if (task.get("canComplete") == true) { _rows.add({"text"=>"Mark done >","heading"=>true,"taskId"=>task.get("id")}); }
         }
         if ((data.get("pendingCount") as Number) > tasks.size()) { line("More tasks on website", false); }
         line("Topics to revise: " + data.get("weakCount"), true);
@@ -127,6 +149,7 @@ class SubjectBrowserView extends WatchUi.View {
         for (var i = 0; i < weak.size(); i += 1) { wrapped(weak[i] as String); }
     }
     function scroll(direction as Number) as Void {
+        _confirmId = null;
         _offset += direction * 3;
         if (_offset < 0) { _offset = 0; }
         if (_offset > _maxOffset) { _offset = _maxOffset; }
@@ -134,15 +157,40 @@ class SubjectBrowserView extends WatchUi.View {
     }
     function tap(y as Number) as Void {
         if (_rows.size() == 0) { load(); return; }
-        if (_id != null || y < 72 || y >= _height - 46) { return; }
+        if (_saving || y < 72 || y >= _height - 46) { return; }
         var index = _offset + (y-72)/34;
         if (index >= _rows.size()) { return; }
         var row = _rows[index] as Dictionary;
+        var taskId = row.get("taskId") as String?;
+        if (_id != null && taskId != null) {
+            if (_confirmId != null && _confirmId.equals(taskId)) { submitTask(taskId); }
+            else { _confirmId = taskId; WatchUi.requestUpdate(); }
+            return;
+        }
+        _confirmId = null;
         var id = row.get("id") as String?;
         if (id != null) {
             var view = new SubjectBrowserView(id);
             WatchUi.pushView(view,new SubjectBrowserDelegate(view),WatchUi.SLIDE_UP);
         }
+    }
+    private function submitTask(taskId as String) as Void {
+        if (_saving || _id == null || _token == null || !_token.equals(Storage.getValue("watchToken"))) { return; }
+        _saving = true;
+        _confirmId = null;
+        _message = "Saving...";
+        try { SubjectApi.complete(_token as String,_id as String,taskId,method(:onTaskSaved)); }
+        catch(e) { _saving=false; _message="Save failed - retry"; }
+        WatchUi.requestUpdate();
+    }
+    function onTaskSaved(code as Number, data as Dictionary?) as Void {
+        if (!_active || !_saving || _token == null || !_token.equals(Storage.getValue("watchToken"))) { return; }
+        _saving=false;
+        if(code==200 && data!=null && data.get("completed")==true){ load(); return; }
+        if(code==401){WatchCache.clearPairing();_rows=[];_message="Pair again";}
+        else if(code==409){load();return;}
+        else {_message="Not saved - retry";}
+        WatchUi.requestUpdate();
     }
     private function fitted(dc as Graphics.Dc, text as String, font as Graphics.FontType, width as Number) as String {
         while (text.length() > 1 && dc.getTextWidthInPixels(text,font)>width) { text=text.substring(0,text.length()-1); }
@@ -166,11 +214,12 @@ class SubjectBrowserView extends WatchUi.View {
         for(var i=0;i<count && i+_offset<_rows.size();i+=1){
             var row=_rows[i+_offset] as Dictionary;
             var text=row.get("text") as String;
+            if (_confirmId != null && _confirmId.equals(row.get("taskId"))) { text="Tap again to confirm"; }
             dc.setColor(row.get("heading")==true ? 0x9CC8FF : Graphics.COLOR_WHITE,Graphics.COLOR_TRANSPARENT);
             dc.drawText(w/2,72+i*34,Graphics.FONT_TINY,fitted(dc,text,Graphics.FONT_TINY,w-76),Graphics.TEXT_JUSTIFY_CENTER);
         }
         dc.setColor(Graphics.COLOR_LT_GRAY,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w/2,_height-42,Graphics.FONT_XTINY,(_offset+1)+" / "+_rows.size(),Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w/2,_height-42,Graphics.FONT_XTINY,(_saving ? "Saving..." : _message.equals("Not saved - retry") || _message.equals("Save failed - retry") ? _message : (_offset+1)+" / "+_rows.size()),Graphics.TEXT_JUSTIFY_CENTER);
     }
 }
 class SubjectBrowserDelegate extends WatchUi.BehaviorDelegate {

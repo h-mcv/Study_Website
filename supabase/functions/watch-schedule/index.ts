@@ -13,11 +13,12 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { subjectDirectory, subjectDetail } from "./subjects.ts";
+import { completeTask, watchReminders } from "./watch-actions.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
 const TYPE_ICON: Record<string, string> = {
@@ -28,7 +29,7 @@ const DEFAULT_EXAM_DURATION_MIN = 120; // sitting duration isn't tracked in the 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
-  if (req.method !== "GET") return jsonResponse({ error: "Method not allowed." }, 405);
+  if (req.method !== "GET" && req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
 
   try {
     const authHeader = req.headers.get("Authorization") ?? "";
@@ -36,8 +37,10 @@ Deno.serve(async (req) => {
     if (!/^[a-f0-9]{64}$/.test(token)) return jsonResponse({ error: "Missing watch token." }, 401);
 
     const url = new URL(req.url);
-    const date = url.searchParams.get("date") ?? "";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return jsonResponse({ error: "Missing or invalid ?date=YYYY-MM-DD." }, 400);
+    const body = req.method === "POST" ? await req.json().catch(()=>null) : null;
+    if(req.method==="POST" && (!body || body.action!=="completeTask" || typeof body.taskId!=="string" || body.taskId.length>200 || typeof body.subjectId!=="string" || body.subjectId.length>200)) return jsonResponse({error:"Invalid action."},400);
+    const date = req.method==="POST" ? body.date : url.searchParams.get("date") ?? "";
+    if (typeof date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date) return jsonResponse({ error: "Missing or invalid ?date=YYYY-MM-DD." }, 400);
 
     const db = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -54,19 +57,34 @@ Deno.serve(async (req) => {
       () => {},
     );
 
-    const { data: stateRow, error: stateError } = await db.from("study_state").select("state").eq("user_id", tokenRow.user_id)
+    const { data: stateRow, error: stateError } = await db.from("study_state").select("state,updated_at").eq("user_id", tokenRow.user_id)
       .maybeSingle();
     if (stateError) return jsonResponse({ error: "Schedule temporarily unavailable." }, 503);
     const state = stateRow?.state ?? {};
 
+    if(req.method==="POST") {
+      const {data:allowed,error:budgetError}=await db.rpc("consume_edge_budget",{p_key:"watch-complete:"+tokenRow.user_id,p_limit:30,p_seconds:60});
+      if(budgetError||!allowed)return jsonResponse({error:"Try again later."},budgetError?503:429);
+      if(!stateRow?.updated_at)return jsonResponse({error:"Task unavailable."},404);
+      const change=completeTask(state,body.taskId,body.subjectId);
+      if(!change)return jsonResponse({error:"Task unavailable or managed by website."},404);
+      if(change.changed){
+        // Revision compare-and-swap: never overwrite a concurrent browser save.
+        const {data:saved,error}=await db.from("study_state").update({state:change.state}).eq("user_id",tokenRow.user_id).eq("updated_at",stateRow.updated_at).select("updated_at").maybeSingle();
+        if(error)return jsonResponse({error:"Save unavailable."},503);
+        if(!saved || saved.updated_at===stateRow.updated_at)return jsonResponse({error:"Refresh and retry."},409);
+      }
+      return jsonResponse({completed:true},200);
+    }
     const view = url.searchParams.get("view");
+    if(view==="reminders")return jsonResponse({date,reminders:watchReminders(state,date)},200);
     if (view === "subjects") return jsonResponse({ subjects: subjectDirectory(state) }, 200);
     if (view === "subject") {
       const subject = subjectDetail(state, url.searchParams.get("subjectId") ?? "", date);
       return subject ? jsonResponse(subject, 200) : jsonResponse({ error: "Subject unavailable." }, 404);
     }
     const items = buildItemsForDate(state, date);
-    return jsonResponse({ date, generatedAt: new Date().toISOString(), items }, 200);
+    return jsonResponse({ date, generatedAt: new Date().toISOString(), items, reminders:watchReminders(state,date) }, 200);
   } catch (err) {
     return jsonResponse({ error: err instanceof Error ? err.message : "Unknown error" }, 500);
   }
@@ -171,7 +189,7 @@ function buildItemsForDate(state: any, date: string) {
       const start = sitting.time ? mins(sitting.time) : -1; // -1 = time not set, sorts first, watch shows "time TBC"
       items.push({
         start,
-        end: start < 0 ? -1 : start + DEFAULT_EXAM_DURATION_MIN,
+        end: start < 0 ? -1 : Math.min(1440,typeof sitting.end==="string" && /^\d{1,2}:\d{2}$/.test(sitting.end) && mins(sitting.end)>start ? mins(sitting.end):start + DEFAULT_EXAM_DURATION_MIN),
         subjectId: typeof sitting.subjectId === "string" ? sitting.subjectId : "",
         name: subject?.name ? `${subject.name} exam` : (exam.name || "Exam"),
         type: "examSitting",

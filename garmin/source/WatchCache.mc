@@ -20,6 +20,7 @@ module WatchCache {
     }
     function clearPairing() as Void {
         Storage.deleteValue("watchToken");
+        Storage.deleteValue("watchReminderSeen");
         Storage.deleteValue("scheduleCache");
         Storage.deleteValue("scheduleItems");
         Storage.deleteValue("scheduleItemsDate");
