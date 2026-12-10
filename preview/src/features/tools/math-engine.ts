@@ -137,7 +137,7 @@ export function distribution(type:'binomial'|'poisson',n:number,p:number,k:numbe
 
 const elementSymbols = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' '));
 function molecule(formula:string) {
-    const entries = formula.match(/[A-Z][a-z]?|[()\[\]]|\d+/g) || [];
+    const entries = formula.match(/[A-Z][a-z]?|[()[\]]|\d+/g) || [];
     if (!entries.length || entries.join('') !== formula) throw new Error('Use element symbols and neutral molecular formulas, such as Ca(OH)2.');
     const groups:{open:string;counts:Map<string,bigint>}[] = [{open:'',counts:new Map()}];
     for (let i=0;i<entries.length;i++) {
