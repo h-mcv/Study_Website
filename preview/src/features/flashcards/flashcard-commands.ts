@@ -1,6 +1,7 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
+import {mergeDeckDiagram,type DeckDiagram} from './deck-diagram.ts';
 import { buildStructuredCard, readCardFields, type CardFields } from './structured-card-editor.ts';
 
 type Placement = { sectionId: string; subId: string };
@@ -9,6 +10,7 @@ type CardInput = { front: string; back: string; fields?: CardFields };
 export type FlashcardCommand =
   | ({ kind: 'create-deck'; topic: string; subjectId: string } & CardInput)
   | { kind: 'rename-deck'; deckId: string; topic: string }
+  | { kind:'save-diagram';deckId:string;diagram:DeckDiagram }
   | ({ kind: 'save-card'; deckId: string; cardId?: string; placement?: Placement; beforeCardId?:string } & CardInput)
   | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
   | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 }
@@ -61,6 +63,11 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     if (!target) return { error: 'Choose an available private deck.' };
     const updated = { ...target.raw, ...changes, _syncUpdatedAt: deckSyncStamp(target.raw, now) };
     return { snapshot: { ...snapshot, flashcardDecks: decks.map(deck => deck === target.raw ? updated : deck) } };
+  }
+  if(command.kind==='save-diagram'&&target){
+    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
+    const diagram=mergeDeckDiagram(target.raw.diagram,command.diagram);
+    return diagram?updateDeck({diagram}):{error:'The diagram or its existing saved points need recovery.'};
   }
   if (command.kind === 'delete-deck' && target) {
     // Deletion uses the original deck tombstone and folder membership format.

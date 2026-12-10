@@ -1,4 +1,5 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import {readDeckDiagram,type DeckDiagram} from './deck-diagram.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
 import { readInfoSections, type InfoSection } from './structured-card-editor.ts';
 
@@ -18,7 +19,7 @@ export type StudyCard = {
 };
 export type StudyDeck = {
   id: string; topic: string; subject: string; subjectId?:string; cards: StudyCard[];
-  sections: Section[]; keepOrder: boolean; skipped: number;
+  sections: Section[]; keepOrder: boolean; skipped: number; diagram?:DeckDiagram;
 };
 
 function text(value: unknown): value is string {
@@ -119,13 +120,14 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
       cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,
         sectionId: section?.id ?? null, subId: sub?.id ?? null });
     }
-    if (!cards.length) continue;
+    const diagram=readDeckDiagram(deck.raw.diagram);
+    if (!cards.length&&!diagram?.imageDataUrl) continue;
     const { id, topic, subjectId, keepOrder } = deck.raw;
     decks.push({
       id, topic: text(topic) ? topic : 'Untitled deck',
       subject: typeof subjectId === 'string' ? subjects.get(subjectId) ?? '' : '',
       ...(typeof subjectId==='string'?{subjectId}:{}),
-      cards, sections, keepOrder: !!keepOrder, skipped: deck.cards.length - cards.length
+      cards, sections, keepOrder: !!keepOrder, skipped: deck.cards.length - cards.length,...(diagram?.imageDataUrl?{diagram}:{})
     });
   }
   return { status: 'ready', decks, skipped: library.decks.length - decks.length } as const;

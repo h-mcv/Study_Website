@@ -1,5 +1,6 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
+import {DeckDiagramStudy} from './DeckDiagramStudy';
 import {speakLocalTerm} from './card-speech';
 import { useMobileCardSwipe } from '../mobile/card-swipe';
 import { MobileDeckLibrary } from '../mobile/MobileDeckLibrary';
@@ -83,6 +84,7 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
   const [orderIds, setOrderIds] = useState(() => shuffleStudyCards(deck.cards).map(card => card.id));
   const [shuffles, setShuffles] = useState(0);
   const [test, setTest] = useState(false);
+  const [diagramPractice,setDiagramPractice]=useState(false);
   const [tutor,setTutor]=useState(false);
   const scope = scopes.find(entry => entry.key === scopeKey) ?? scopes[0]!;
   const byId = new Map(deck.cards.map(card => [card.id, card]));
@@ -98,10 +100,10 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
   return (
     <>
       <div className="study-actions">
-        <NativeButton type="button" onClick={test ? () => setTest(false) : close}>{test ? 'Back to deck' : 'Back to decks'}</NativeButton>
+        <NativeButton type="button" onClick={diagramPractice?()=>setDiagramPractice(false):test ? () => setTest(false) : close}>{test||diagramPractice ? 'Back to deck' : 'Back to decks'}</NativeButton>
       </div>
       <h3>{deck.topic}</h3>
-      {test ? (
+      {diagramPractice&&deck.diagram?<DeckDiagramStudy diagram={deck.diagram}/>:test ? (
         <>
           <h4>Card-type test · {scope.label}</h4>
           <p>Practice results stay in this tab.</p>
@@ -117,6 +119,7 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
                 {scopes.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
               </NativeSelect>
             </label>}
+            {!mobile&&!!deck.diagram?.points.length&&<NativeButton type="button" onClick={()=>setDiagramPractice(true)}>Study diagram labels</NativeButton>}
             {tutorRequest&&<NativeButton type="button" disabled={!tutorContext.cards.length} onClick={()=>setTutor(true)}>Ask Sparky about this deck</NativeButton>}
             <NativeButton type="button" disabled={!testable.length} onClick={() => setTest(true)}>{mobile?'Test':'Start card-type test'}</NativeButton>
             {startSavedTest && <NativeButton type="button" disabled={!storable.length}
