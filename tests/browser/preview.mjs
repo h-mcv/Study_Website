@@ -309,6 +309,17 @@ async function checkLocalPlanner(page, origin) {
   } finally {
     await peer.close();
   }
+  await panel.getByRole('button',{name:'Edit subject French',exact:true}).click();
+  const form=panel.getByRole('heading',{name:'Edit French',exact:true}).locator('..');
+  assert.equal(await form.getByLabel('Curriculum subject').inputValue(),'french');
+  await form.getByLabel('Exam level').selectOption('H');
+  await form.getByLabel('Weekly target (minutes)').fill('180');
+  await form.getByRole('button',{name:'Save subject details'}).click();
+  await form.waitFor({state:'detached'});
+  await panel.getByRole('button',{name:'Edit subject French',exact:true}).click();
+  assert.equal(await form.getByLabel('Exam level').inputValue(),'H');
+  assert.equal(await form.getByLabel('Weekly target (minutes)').inputValue(),'180');
+  await form.getByRole('button',{name:'Cancel',exact:true}).click();
   await page.reload();
   await panel.getByRole('button', { name: 'Open local planner' }).click();
   await nav.getByRole('button', { name: 'Tasks and study plan' }).click();

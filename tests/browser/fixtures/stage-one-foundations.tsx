@@ -1,0 +1,23 @@
+import {useMemo,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {SocialNotifications} from '../../../preview/src/features/account/SocialNotifications';
+import {CurriculumSummary} from '../../../preview/src/features/classes/CurriculumSummary';
+import type {SocialActivity,AccountActivity} from '../../../preview/src/data/account-activity';
+import type {StudySessionState} from '../../../preview/src/data/study-session';
+import {NativeButton} from '../../../preview/src/ui/native-controls';
+function Fixture(){
+ const [owner,setOwner]=useState('first'),[room,setRoom]=useState<string|null>(null),[view,setView]=useState('dashboard');
+ const [polls,setPolls]=useState(0),[opens,setOpens]=useState(0);
+ const activity=useRef<SocialActivity>({messages:[{roomId:'a',id:'9007199254740992'},{roomId:'b',id:'9007199254740993'}],chatInvites:['invite'],gameInvites:[],turns:[]});
+ const account=useMemo<StudySessionState>(()=>({status:'account',accountId:owner,local:{status:'absent'},cloud:{status:'absent'},guestReview:null}),[owner]);
+ const session=useMemo(()=>({getSnapshot:()=>account,subscribe:()=>()=>{}}),[account]);
+ const service=useMemo<AccountActivity>(()=>({record:async()=>true,social:async(_owner,signal)=>{if(signal.aborted)return null;setPolls(n=>n+1);return _owner==='first'?activity.current:{messages:[],chatInvites:[],gameInvites:[],turns:[]};}}),[]);
+ return <><section aria-label="Social fixture"><p>Polls: {polls}</p><p>Navigation attempts: {opens}</p>
+ <NativeButton type="button" onClick={()=>{activity.current={...activity.current,messages:[{roomId:'a',id:'9007199254740993'},{roomId:'b',id:'9007199254740994'}]};window.dispatchEvent(new Event('focus'));}}>Receive activity</NativeButton>
+ <NativeButton type="button" onClick={()=>{setView('chat');setRoom('a');}}>Open room A</NativeButton>
+ <NativeButton type="button" onClick={()=>{setView('chat');setRoom('b');}}>Open room B</NativeButton>
+ <NativeButton type="button" onClick={()=>{setOwner('second');setRoom(null);setView('dashboard');}}>Switch social owner</NativeButton>
+ <SocialNotifications key={owner} owner={owner} session={session} service={service} activeRoom={room} view={view} blocked={false} showPermission={false} openChat={()=>setOpens(n=>n+1)} openGames={()=>setOpens(n=>n+1)}/>
+ </section><div aria-label="Physics cohort"><CurriculumSummary cycle="lc" subjectId="lc-physics" examYear={2027} level="H"/></div><div aria-label="Maths cohort"><CurriculumSummary cycle="lc" subjectId="lc-mathematics" examYear={2029} level="H"/></div><div aria-label="Junior cycle"><CurriculumSummary cycle="jc" subjectId="jc-mathematics" examYear={2027}/></div></>;
+}
+const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);

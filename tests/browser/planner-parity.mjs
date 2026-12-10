@@ -1,3 +1,4 @@
+import {checkFoundationComponents} from './stage-one-foundations.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -197,4 +198,4 @@ async function main(){
   }
  }finally{await browser?.close();await fs.rm(temporary,{recursive:true,force:true});}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){await main();await checkFoundationComponents();}
