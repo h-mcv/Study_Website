@@ -144,3 +144,31 @@ The previous checkpoint `e02c094` is fully green. Corrected lookahead `aa64cb7` 
 - Lead: run the independent browser suite and fix actual integration differences; wire it into shared CI, including booking flow coverage. Account/lead: verify disposable staging live CAS, original school registry/settings/onboarding, and account-source transitions. Exam-linked account period edits remain restricted pending real verification.
 - Shared shell/lead and games worker: persist the compact timer across non-planner navigation, integrate Spotify and break games, review Sparky commands and linked assessment/coursework actions. No independent storage or automatic background writes introduced. Reload persistence for guided study remains an enhancement beyond original in-memory behavior; unsaved session UI warns about this.
 - Preserve all planner IDs, unknown fields and source/revision boundaries during integration. No integration/main merge, production deployment, or live production records modified by this worker.
+
+
+## Continuation checkpoint 5 (2026-12-10)
+
+Implementation/test head: `e772d889c426985e21dacae4ea70c1d788f8e067`.
+
+- `56914fd9cd49963ed7ab7488344ecc05bfb161c1`: restored the legacy choice to print the regular weekly timetable or actual dated weekly schedule. Native preview from Timetable and Calendar, existing print-isolation contract, school closures/holidays and skipped dates honored in dated mode, actual exam sittings, linked saved study activity labels/durations and completed state. Unreadable/stale saved activity blocks are explicitly identified rather than guessed. Printing performs no mutation; unlike the legacy print action, it does not regenerate or delete existing activities. Tests: `tests/planner-schedule-print.test.mjs`.
+- `e772d889c426985e21dacae4ea70c1d788f8e067`: dedicated browser scenarios now cover both print modes and exact read-only behavior, and reviewed daily booking with preserved task records. The browser runner remains an independent entry point requiring shared CI wiring by the lead.
+
+### Verification observed
+
+| SHA | GitHub Actions | Status |
+| --- | --- | --- |
+| `e772d889c426985e21dacae4ea70c1d788f8e067` | [48511901233](https://github.com/h-mcv/Study_Website/actions/runs/48511901233) | in_progress / pending |
+| `56914fd9cd49963ed7ab7488344ecc05bfb161c1` | [48511702113](https://github.com/h-mcv/Study_Website/actions/runs/48511702113) | in_progress / pending |
+| `c1fde08acb74f2070c0cc47a276e9e24074dee01` | [48484938953](https://github.com/h-mcv/Study_Website/actions/runs/48484938953) | completed / success |
+| `59a3a3544d44ddbdbe83a0351be5ec9918cb4194` | [48484810886](https://github.com/h-mcv/Study_Website/actions/runs/48484810886) | completed / success |
+| `ac037bd26f6c32646730be5e35c79391b8d4cb01` | [48484542995](https://github.com/h-mcv/Study_Website/actions/runs/48484542995) | completed / success |
+
+Both previous booking and source-validation commits and the previous report head passed both complete regression jobs. Current printing and browser-scenario commits have passed Node regressions, legacy builds, TypeScript and lint at last detailed observation. The final preview/package jobs were still running. No claim of executing the standalone browser scenario.
+
+### Handoff for integration and release
+
+- Planner-owned implementation now covers the regular/dated calendar, multi-time editing, reviewed occurrence moves, school period and preset management, safe legacy adoption, dates away, reminders, task editing/groups/deadline cushions, automatic/manual/custom study plans, legacy heuristic comparisons, reviewed two-week self-study and daily recommendations, guided session review and compact timer, all ten timetable appearances, actual-schedule printing, suggested printable timetables and personal exam calendar.
+- Do not interpret existing CI as exhaustive parity. Outstanding dedicated browser execution, real disposable staging verification, integrated account-school registry, linked assessment/coursework actions, Sparky commands, app-wide guided-study shell/Spotify/break games, and cross-source persistence are release gates owned by lead/accounts/games. Preserve the worker's safety deviations and identity/revision boundaries. Official exam timetable service and new roadmap tools are separate from parity with the original planner.
+- Lead should run `node tests/browser/planner-parity.mjs` after installing Chromium, then integrate the branch only after its dedicated scenarios and combined regressions pass. Record actual test evidence and remaining differences in the central ledger. Review application-wide readiness before any main merge or production rollout.
+
+No changes to other worker branches, integration/main, production deployments or production records.
