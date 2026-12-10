@@ -21,13 +21,16 @@ export function readLegacyCanvasBlocks(note:Readonly<Record<string,unknown>>):Le
  }
  return {raw,blocks,unsupported:raw.length-blocks.length,imported:note.legacyBlocksImported===true};
 }
-export function lookupNotebookBlocks(snapshot:LegacyStudySnapshot|undefined,subjectId:string,noteId:string){
+export function lookupNotebookNote(snapshot:LegacyStudySnapshot|undefined,subjectId:string,noteId:string){
  if(!snapshot||!Array.isArray(snapshot.subjectNotes)||!Array.isArray(snapshot.subjects))return null;
  const subjects=snapshot.subjects.filter(s=>isRecord(s)&&s.id===subjectId);
  if(subjects.length!==1||subjects[0]?.active===false)return null;
  const notes=snapshot.subjectNotes.filter(n=>isRecord(n)&&n.id===noteId);
  if(notes.length!==1||!isRecord(notes[0])||notes[0].subjectId!==subjectId)return null;
- return readLegacyCanvasBlocks(notes[0]);
+ return notes[0];
+}
+export function lookupNotebookBlocks(snapshot:LegacyStudySnapshot|undefined,subjectId:string,noteId:string){
+ const note=lookupNotebookNote(snapshot,subjectId,noteId);return note?readLegacyCanvasBlocks(note):null;
 }
 /** Edit the original, not-yet-imported block array without flattening rich
  * content. Imported blocks are retained as historical originals, not duplicated

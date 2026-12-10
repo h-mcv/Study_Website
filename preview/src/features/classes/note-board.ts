@@ -1,3 +1,4 @@
+import { readLegacyCanvasBlocks } from './notebook-blocks.ts';
 import { readLegacyImageBlock } from './rich-note.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { boardSize, readLegacyBoard, type BoardAddition } from '../flashcards/legacy-board.ts';
@@ -12,6 +13,18 @@ export function noteBoardSize(board:unknown):typeof boardSize|null{
 export function legacyCanvasPending(note:Readonly<Record<string,unknown>>){
  return (note.blocks!==undefined&&(!Array.isArray(note.blocks)||(note.blocks.length>0&&note.legacyBlocksImported!==true)))||
   (note.ink!==undefined&&(!Array.isArray(note.ink)||(note.ink.length>0&&note.legacyInkImported!==true)));
+}
+/** Unimported rich blocks can remain a separate native layer on an already
+ * compatible full-size board. Never permit edits on ambiguous geometry or
+ * ink that still requires coordinate migration. */
+export function canEditNotebookDrawing(note:Readonly<Record<string,unknown>>){
+ if(note.type!=='maths'&&note.type!=='whiteboard')return false;
+ const size=noteBoardSize(note.board);if(!size)return false;
+ if(!legacyCanvasPending(note))return true;
+ if(note.ink!==undefined&&(!Array.isArray(note.ink)||note.ink.length>0&&note.legacyInkImported!==true))return false;
+ const review=readLegacyCanvasBlocks(note);
+ if(!review||review.imported||review.unsupported||size.width!==2200||![1450,1600].includes(size.height))return false;
+ return review.blocks.every(block=>block.editable&&block.x>=0&&block.y>=0&&block.x+block.width<=size.width&&block.y+block.height<=size.height);
 }
 export function appendNoteDrawing(board:unknown,additions:unknown,expectedCount:number){
  if(!isRecord(board)||!Array.isArray(board.shapes)||!noteBoardSize(board)||board.shapes.length!==expectedCount||

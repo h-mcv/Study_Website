@@ -20,3 +20,11 @@
 .sl-note-paper img{max-width:100%;height:auto}
 .sl-note-paper blockquote{border-inline-start:3px solid var(--sl-border,#aaa);margin-inline:0;padding-inline-start:12px}
 .sl-note-paper pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.sl-notebook-layered-board{position:relative;max-width:100%;width:100%}
+.sl-notebook-layered-board>figure{margin:0}
+.sl-notebook-layered-board>figure>canvas{display:block;width:100%;height:auto}
+.sl-notebook-rich-layer{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none}
+.sl-notebook-rich-block{position:absolute;box-sizing:border-box;overflow:hidden;padding:8px;color:#172131;background:#ffffffed;border:1px solid #8794a2;border-radius:4px;font-size:26px;line-height:1.3}
+.sl-notebook-rich-block .sl-note-paper{color:inherit;background:transparent;overflow:hidden}
+@media print{.sl-notebook-rich-layer{display:block!important}}

@@ -3,7 +3,7 @@ import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.t
 import { applyLegacyBlockChange,type LegacyBlockChange } from './notebook-blocks.ts';
 import { changeNotebookType,type NotebookType } from './notebook-type.ts';
 import { editableNoteHtml } from './rich-note.ts';
-import { appendNoteDrawing,legacyCanvasPending,reviseNoteDrawing,recoverNoteCanvas,type BoardRevision } from './note-board.ts';
+import { appendNoteDrawing,legacyCanvasPending,canEditNotebookDrawing,reviseNoteDrawing,recoverNoteCanvas,type BoardRevision } from './note-board.ts';
 import { type BoardAddition } from '../flashcards/legacy-board.ts';
 
 type NoteIdentity={subjectId:string};
@@ -14,8 +14,8 @@ export type NoteCommand=NoteIdentity&(
  {kind:'remove-note';id:string;expectedTitle:string;expectedSectionId:string;expectedUpdatedAt:number|null;confirmed:true}|
  {kind:'add-note';sectionId:string;title:string;text:string}|
  {kind:'add-board';sectionId:string;title:string;noteType:'whiteboard'|'maths'}|
- {kind:'append-board';id:string;expectedCount:number;expectedBoard?:unknown;additions:BoardAddition[]}|
- {kind:'revise-board';id:string;expectedBoard:unknown;actions:BoardRevision[]}|
+ {kind:'append-board';id:string;expectedCount:number;expectedBoard?:unknown;expectedBlocks?:unknown;additions:BoardAddition[]}|
+ {kind:'revise-board';id:string;expectedBoard:unknown;expectedBlocks?:unknown;actions:BoardRevision[]}|
  {kind:'maths-grid';id:string;gridSize:18|28|40;expectedGridSize?:number}|
  {kind:'recover-canvas';id:string;expectedBoard:unknown;expectedUpdatedAt:number|null;confirmed:true}|
  {kind:'edit-legacy-block';id:string;expectedBlocks:unknown;change:LegacyBlockChange}|
@@ -92,13 +92,13 @@ export function applyNoteCommand(snapshot:LegacyStudySnapshot,command:NoteComman
   if(!label(command.title,120)||!ownSection(command.sectionId)||command.expectedTitle!==undefined&&(typeof old.title==='string'&&old.title||'Untitled note')!==command.expectedTitle||command.expectedSectionId!==undefined&&(old.sectionId??'')!==command.expectedSectionId)return {error:'The title or section changed, or the destination is unavailable.'};
   patch={title:command.title.trim(),sectionId:command.sectionId};
  }else if(command.kind==='append-board'){
-  if((old.type!=='maths'&&old.type!=='whiteboard')||legacyCanvasPending(old))return {error:'This drawing requires its original editor before new elements can be added.'};
+  if(!canEditNotebookDrawing(old)||legacyCanvasPending(old)&&(!Object.hasOwn(command,'expectedBlocks')||JSON.stringify(old.blocks)!==JSON.stringify(command.expectedBlocks)))return {error:'The drawing or its original rich layer changed or needs recovery.'};
   if(command.expectedBoard!==undefined&&JSON.stringify(old.board)!==JSON.stringify(command.expectedBoard))return {error:'The drawing changed. Review it before adding elements.'};
   const next=appendNoteDrawing(old.board,command.additions,command.expectedCount);
   if(!next)return {error:'The drawing changed or an addition is invalid.'};
   patch={board:next};
  }else if(command.kind==='revise-board'){
-  if((old.type!=='maths'&&old.type!=='whiteboard')||legacyCanvasPending(old)||JSON.stringify(old.board)!==JSON.stringify(command.expectedBoard))return {error:'The drawing changed or needs recovery before editing.'};
+  if(!canEditNotebookDrawing(old)||legacyCanvasPending(old)&&(!Object.hasOwn(command,'expectedBlocks')||JSON.stringify(old.blocks)!==JSON.stringify(command.expectedBlocks))||JSON.stringify(old.board)!==JSON.stringify(command.expectedBoard))return {error:'The drawing changed or needs recovery before editing.'};
   const next=reviseNoteDrawing(old.board,command.actions);
   if(!next)return {error:'The selected drawing element changed or the edit is invalid.'};
   patch={board:next};

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lookupNotebookBlocks,applyLegacyBlockChange,readLegacyCanvasBlocks} from '../preview/src/features/classes/notebook-blocks.ts';
+import {canEditNotebookDrawing} from '../preview/src/features/classes/note-board.ts';
 import {applyNoteCommand} from '../preview/src/features/classes/note-commands.ts';
 const blocks=[{id:'rich',x:10,y:20,w:400,h:200,html:'<p><b>Area</b> <math-field value="x^2"></math-field></p>',future:{keep:true}},{id:'other',html:'<p>Text</p>',x:50,y:60,w:250,h:200}];
 const note={id:'n',subjectId:'m',type:'maths',blocks,board:{shapes:[]},updatedAt:10};
@@ -30,4 +31,22 @@ test('original block geometry and deletion validate identity, exact baseline and
  const unsafe={...note,blocks:[{id:'bad',html:'<img src="https://example.test/a.png">'}]};
  assert.equal(readLegacyCanvasBlocks(unsafe).blocks[0].editable,false);
  assert.equal(applyLegacyBlockChange(unsafe,unsafe.blocks,{kind:'edit',id:'bad',html:'<p>replacement</p>'}),null);
+});
+
+test('native full-size boards can edit drawing shapes alongside exact original rich blocks',()=>{
+ const board={shapes:[],canvasWidth:2200,canvasHeight:1600};
+ const native={...note,board,blocks,ink:[]};
+ const line={id:'line',t:'line',x1:20,y1:30,x2:100,y2:200,color:'#202235',sw:3};
+ assert.equal(canEditNotebookDrawing(native),true);
+ assert.equal(canEditNotebookDrawing({...native,ink:[{points:[[1,2]]}]}),false);
+ assert.equal(canEditNotebookDrawing({...native,blocks:[{...blocks[0],x:2100}]}),false);
+ assert.equal(canEditNotebookDrawing({...native,board:{shapes:[]}}),false);
+ const snapshot={subjects:[{id:'m'}],subjectNotes:[native]};
+ const append={kind:'append-board',subjectId:'m',id:'n',expectedCount:0,expectedBoard:board,expectedBlocks:blocks,additions:[line]};
+ const result=applyNoteCommand(snapshot,append,20).snapshot.subjectNotes[0];
+ assert.deepEqual(result.blocks,blocks);assert.deepEqual(result.board.shapes,[line]);
+ assert.ok(applyNoteCommand(snapshot,{...append,expectedBlocks:[]},20).error);
+ const revise={kind:'revise-board',subjectId:'m',id:'n',expectedBoard:result.board,expectedBlocks:blocks,actions:[{kind:'move',id:'line',dx:10,dy:10}]};
+ const revised=applyNoteCommand({...snapshot,subjectNotes:[result]},revise,30).snapshot.subjectNotes[0];
+ assert.deepEqual(revised.blocks,blocks);assert.equal(revised.board.shapes[0].x1,30);
 });

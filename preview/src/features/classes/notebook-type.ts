@@ -17,6 +17,7 @@ export function changeNotebookType(note:Readonly<Record<string,unknown>>,target:
   return patch;
  }
  if(note.board===undefined)patch.board={shapes:[],canvasWidth:2200,canvasHeight:target==='maths'?1600:1450};
+ else if(expectedType==='document'&&isRecord(note.board)&&Array.isArray(note.board.shapes)&&!note.board.shapes.length&&note.board.canvasWidth===undefined&&note.board.canvasHeight===undefined){patch.board={...note.board,canvasWidth:2200,canvasHeight:target==='maths'?1600:1450};patch.canvasVersion=2;}
  if(expectedType==='document'){
   const html=note.html??'';
   if(!editableNoteHtml(html))return null;
