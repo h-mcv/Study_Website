@@ -14,6 +14,7 @@ import { captureEditorForm, createEditorDraftStore, listPriorEditorDrafts, copyP
 import {parsePastedCards} from './paste-cards.ts';
 import { downloadStudyBackup } from '../account/download-study-backup';
 import {FolderManager} from './FolderManager';
+import {QuizletImport} from './QuizletImport';
 import {DeckDiagramEditor} from './DeckDiagramEditor';
 import {readDeckDiagram} from './deck-diagram.ts';
 import {GeneratedCards} from './GeneratedCards';
@@ -266,6 +267,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     if(draft.editor.kind==='new')return true;
     const target=decks.find(item=>item.raw.id===draft.deckId);
     if(!target||editorDeckStamp(target.raw)!==draft.deckStamp)return false;
+    if(draft.editor.kind==='quizlet'&&(offline||guard||target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))return false;
     if(draft.editor.kind==='diagram'&&(guard||offline||!readDeckDiagram(target.raw.diagram)))return false;
     if(draft.editor.beforeCardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.beforeCardId))return false;
     if(draft.editor.cardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.cardId&&!!readCardFields(card.raw)))return false;
@@ -318,6 +320,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({kind:'import',revision})}>Import text pairs</NativeButton>
+            {unpublished&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'quizlet',revision})}>Import from Quizlet</NativeButton>}
             {unpublished&&!offline&&!guard&&<NativeButton type="button" disabled={!readDeckDiagram(deck.raw.diagram)} onClick={()=>openEditor({kind:'diagram',revision})}>{readDeckDiagram(deck.raw.diagram)?.imageDataUrl?'Edit deck diagram':'Add deck diagram'}</NativeButton>}
             {unpublished&&!offline&&<><label>Keep card order<NativeInput type="checkbox" checked={deck.raw.keepOrder===true} disabled={submission.busy} onChange={event=>void submission.run(()=>submit(revision,{kind:'set-deck-order',deckId,keepOrder:event.target.checked}))}/></label><NativeButton type="button" disabled={submission.busy} onClick={()=>void removeDeck()}>Delete private deck</NativeButton></>}
           </div>
@@ -383,8 +386,9 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
           <div className="study-actions"><NativeButton type="submit">Import cards</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton></div>
         </fieldset>
       </form>}
+      {editor?.kind==='quizlet'&&deck&&<QuizletImport key={deckId} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices} busy={submission.busy} save={async(cards,index)=>{const selected=choices[index];if(!selected)return false;if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards,placement:{sectionId:selected.sectionId,subId:selected.subId}}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='diagram'&&deck&&<DeckDiagramEditor key={deckId} original={deck.raw.diagram} restored={restored?.fields} persist={(diagram,fields)=>persist({...emptyEditorValues(),fields:{...fields,diagram:JSON.stringify(diagram)}})} busy={submission.busy} save={async diagram=>{if(await submission.run(()=>submit(editor.revision,{kind:'save-diagram',deckId,diagram})))closeEditor();else return false;return true;}} cancel={cancelEditor}/>}
-      {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='diagram' && (
+      {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='diagram' && editor.kind!=='quizlet' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
           placement={placement} uploadRecording={uploadRecording} guard={guard} restored={restored} persist={persist} close={closeEditor} cancel={cancelEditor} save={(form, fields) => {

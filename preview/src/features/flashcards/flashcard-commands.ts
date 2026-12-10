@@ -116,6 +116,7 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
     return updateDeck({cards:cards.filter(row=>row!==card.raw)});
   }
   if(command.kind==='import-terms'&&target){
+    if(target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)||target.cards.some(card=>card.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
     if(!Array.isArray(command.cards)||command.cards.length<1||command.cards.length>200||
       command.cards.some(card=>!isRecord(card)||!text(card.front,2000)||!text(card.back,20000)))
       return {error:'Import between 1 and 200 complete prompt/answer pairs.'};

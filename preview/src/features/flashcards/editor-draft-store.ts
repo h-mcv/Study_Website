@@ -1,12 +1,13 @@
 import {isRecord} from '../../data/legacy-snapshot.ts';
+import {readReviewedPairs} from './quizlet-import.ts';
 import {readDiagramDraft} from './deck-diagram.ts';
 import {cardFormats,isBoardAddition,type CardFormat} from './structured-card-editor.ts';
 import type {BoardAddition} from './legacy-board.ts';
 
-export type EditorIdentity={kind:'new'|'rename'|'card'|'section'|'import'|'diagram';revision:string;cardId?:string;sectionId?:string;parentId?:string;beforeCardId?:string};
+export type EditorIdentity={kind:'new'|'rename'|'card'|'section'|'import'|'diagram'|'quizlet';revision:string;cardId?:string;sectionId?:string;parentId?:string;beforeCardId?:string};
 export type EditorFormValues={fields:Record<string,string>;format:CardFormat;ordered:boolean;additions:BoardAddition[];requiresAudio:boolean};
 export type SavedEditorDraft={version:1;id:string;owner:string;brand:'lc'|'jc';deckId:string;deckStamp:number|null;editor:EditorIdentity;values:EditorFormValues;savedAt:number};
-const fields:Record<string,number>={topic:120,subject:300,section:8,front:2000,back:20000,piece:200,composer:200,accepted:3000,marking:3000,start:60,end:60,name:100,pairs:1000000,diagram:3700000,diagramX:60,diagramY:60,diagramLabel:500,diagramSelected:300};
+const fields:Record<string,number>={topic:120,subject:300,section:8,front:2000,back:20000,piece:200,composer:200,accepted:3000,marking:3000,start:60,end:60,name:100,pairs:1000000,diagram:3700000,diagramX:60,diagramY:60,diagramLabel:500,diagramSelected:300,quizletOptions:1000,quizletReview:1030000};
 const safeId=(value:unknown):value is string=>typeof value==='string'&&value.length<=300&&!Array.from(value).some(character=>character.charCodeAt(0)<32);
 export const emptyEditorValues=():EditorFormValues=>({fields:{},format:'term',ordered:false,additions:[],requiresAudio:false});
 export function captureEditorForm(form:HTMLFormElement,format:CardFormat='term',additions:BoardAddition[]=[],requiresAudio=false):EditorFormValues{
@@ -24,11 +25,12 @@ export function readEditorDraft(raw:string,owner:string,brand:'lc'|'jc'):SavedEd
    !safeId(v.deckId)||!(v.deckStamp===null||typeof v.deckStamp==='number'&&Number.isFinite(v.deckStamp))||
    typeof v.savedAt!=='number'||!Number.isFinite(v.savedAt)||!isRecord(v.editor)||!isRecord(v.values))return null;
   const e=v.editor,p=v.values;
-  if(!['new','rename','card','section','import','diagram'].includes(String(e.kind))||!safeId(e.revision)||!e.revision||
+  if(!['new','rename','card','section','import','diagram','quizlet'].includes(String(e.kind))||!safeId(e.revision)||!e.revision||
    ['cardId','sectionId','parentId','beforeCardId'].some(key=>e[key]!==undefined&&!safeId(e[key]))||
    (e.kind==='new'?v.deckId!=='':!v.deckId)||!isRecord(p.fields)||
    Object.entries(p.fields).some(([k,value])=>!Object.hasOwn(fields,k)||typeof value!=='string'||value.length>fields[k]!)||
    (e.kind==='diagram'&&typeof p.fields.diagram==='string'&&!readDiagramDraft(p.fields.diagram))||
+   (e.kind==='quizlet'&&typeof p.fields.quizletReview==='string'&&!readReviewedPairs(p.fields.quizletReview))||
    typeof p.format!=='string'||!Object.hasOwn(cardFormats,p.format)||typeof p.ordered!=='boolean'||typeof p.requiresAudio!=='boolean'||
    !Array.isArray(p.additions)||p.additions.length>1000||!p.additions.every(isBoardAddition))return null;
   return v as unknown as SavedEditorDraft;
