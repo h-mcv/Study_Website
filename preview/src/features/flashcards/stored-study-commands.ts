@@ -17,7 +17,7 @@ import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './a
 
 import { validStudentBoard,readDiagramTask } from './stored-diagram-task.ts';
 
-type Cursor = { sessionId: string; questionId: string };
+type Cursor = { sessionId: string; questionId: string; responseMs?:number };
 export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
@@ -217,7 +217,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         ...entry.raw, id: entry.id, reviewSessionId, scopeLabel: entry.label,
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
-      }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin, ...(binding?{curriculumBinding:binding}:{}) });
+      }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin, ...(command.responseMs!==undefined?{responseMs:command.responseMs}:{}), ...(binding?{curriculumBinding:binding}:{}) });
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
