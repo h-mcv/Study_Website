@@ -3,7 +3,7 @@ import {isRecord} from '../../data/legacy-snapshot.ts';
 /** The origin of the mark, not a claim that the question or its answer is verified. */
 export type MarkingOrigin='matching'|'ai'|'self';
 export type ReviewEvidenceV1={
- version:1; marking:MarkingOrigin; firstAttempt:boolean; reviewSessionId:string; questionVersion:string;
+ version:1; marking:MarkingOrigin; firstAttempt:boolean; reviewSessionId:string; questionVersion:string; responseMs?:number;
 };
 const id=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=500;
 export function sourceRefsKey(value:unknown):string|null{
@@ -48,11 +48,12 @@ export function questionVersion(value:unknown):string|null{
  }catch{return null;}
 }
 const markingOrigin=(value:unknown):value is MarkingOrigin=>value==='matching'||value==='ai'||value==='self';
-export function createReviewEvidence(question:unknown,marking:MarkingOrigin,firstAttempt:boolean,reviewSessionId:string):ReviewEvidenceV1|null{
+export const validResponseMs=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=250&&v<=1_800_000;
+export function createReviewEvidence(question:unknown,marking:MarkingOrigin,firstAttempt:boolean,reviewSessionId:string,responseMs?:number):ReviewEvidenceV1|null{
  const version=questionVersion(question);
- return version&&id(reviewSessionId)&&markingOrigin(marking)?{version:1,marking,firstAttempt,reviewSessionId,questionVersion:version}:null;
+ return version&&id(reviewSessionId)&&markingOrigin(marking)?{version:1,marking,firstAttempt,reviewSessionId,questionVersion:version,...(validResponseMs(responseMs)?{responseMs}:{})}:null;
 }
 export function readReviewEvidence(value:unknown):ReviewEvidenceV1|null{
  if(!isRecord(value)||value.version!==1||!markingOrigin(value.marking)||typeof value.firstAttempt!=='boolean'||!id(value.reviewSessionId)||typeof value.questionVersion!=='string'||!/^qv1-[0-9a-f]{16}$/.test(value.questionVersion))return null;
- return {version:1,marking:value.marking,firstAttempt:value.firstAttempt,reviewSessionId:value.reviewSessionId,questionVersion:value.questionVersion};
+ return {version:1,marking:value.marking,firstAttempt:value.firstAttempt,reviewSessionId:value.reviewSessionId,questionVersion:value.questionVersion,...(validResponseMs(value.responseMs)?{responseMs:value.responseMs}:{})};
 }
