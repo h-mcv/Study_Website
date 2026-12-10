@@ -3,6 +3,7 @@ import type {createStudyAiJson} from '../../data/study-ai-json';
 import {ArchiveMaterialImport} from './ArchiveMaterialImport';
 import type {ArchiveSelection} from './exam-evidence';
 import {MaterialBatchImport} from './MaterialBatchImport';
+import {MarkLossAssistant} from './MarkLossAssistant';
 import {MaterialImport} from './MaterialImport';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type PlannerData} from '../planner/planner-model';
@@ -75,6 +76,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
      <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={minutes} onChange={e=>setMinutes(e.target.value)}/>
      <TextInput label="Maximum marks (optional)" type="number" min={1} max={1000} value={max} onChange={e=>{setMax(e.target.value);setReviewed(false);}}/>
      {material.kind==='school-exam'&&<><TextArea label="Original student workings (optional)" value={workings} maxLength={6000} rows={4} onChange={e=>{setWorkings(e.target.value);setReviewed(false);}}/><TextInput label="Teacher-awarded marks (optional)" type="number" min={0} max={1000} value={earned} onChange={e=>{setEarned(e.target.value);setReviewed(false);}}/>
+      {request&&max.trim()&&earned.trim()&&<MarkLossAssistant key={JSON.stringify([prompt,workings,solution,max,earned])} prompt={prompt} workings={workings} solution={solution} maxMarks={Number(max)} teacherMarks={Number(earned)} request={request} onUse={rows=>{if(!losses.length||window.confirm('Replace current marking-point classifications with these suggestions?')){setLosses(rows);setReviewed(false);}}}/>}
       <p>Classify lost marking points only when supported by the corrected work. Use unknown if unclear.</p>
       {losses.map((l,i)=><div className="sl-row" key={i}><span>{l.marks} marks · {categories.find(c=>c.id===l.category)?.label} · {l.description}</span><Button variant="outline" onClick={()=>{setLosses(old=>old.filter((_,index)=>index!==i));setReviewed(false);}}>Remove loss</Button></div>)}
       <SelectField label="Mistake category" options={categories} value={category} onChange={v=>setCategory(v as MistakeCategory)}/>
