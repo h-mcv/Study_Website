@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseSetupSubjects,setupSubjects,finishAccountOnboarding} from '../preview/src/features/account/account-setup.ts';
+import {parseSetupSubjects,setupSubjects,finishAccountOnboarding,applyAccountSchool} from '../preview/src/features/account/account-setup.ts';
 
 test('initial setup creates independent subjects and preserves existing study records',()=>{
  const source={settings:{theme:'dark'},subjects:[],tasks:[{id:'old'}],extra:{preserve:true}};
@@ -66,6 +66,7 @@ test('guided onboarding writes original school and term fields and optional subj
   assert.equal(result.snapshot.settings.onboarded,true);
   assert.equal(result.snapshot.settings.schoolId,'st-andrews-college');
   assert.equal(result.snapshot.settings.schoolName,"St Andrew's College");
+  assert.equal(result.snapshot.settings.needsScheduleSync,true);
   assert.equal(result.snapshot.settings.graduationYear,2028);
   assert.equal(result.snapshot.settings.termStart,onboarding.termStart);
   assert.equal(result.snapshot.settings.termEnd,onboarding.termEnd);
@@ -109,4 +110,38 @@ test('guided onboarding rejects invalid input and cannot discard orphaned or mal
   assert.equal(other.snapshot.settings.schoolName,'');
   assert.equal(other.snapshot.settings.onboarded,true);
   assert.deepEqual(other.snapshot.subjects,[]);
+});
+
+test('school choice queues planner review without changing the timetable or historical graduation year',()=>{
+ const source={settings:{onboarded:true,yearGroup:'5th',graduationYear:2030,other:'keep'},
+   events:[{id:'freeform',type:'class',slots:[{days:[0],start:'09:00',end:'09:40'}]}],exams:[{id:'past'}],subjects:[{id:'maths'}],unknown:42};
+ const result=applyAccountSchool(source,'st-andrews-college',academicDate).snapshot;
+ assert.equal(result.settings.schoolName,"St Andrew's College");
+ assert.equal(result.settings.needsScheduleSync,true);
+ assert.equal(result.settings.graduationYear,2030);
+ assert.deepEqual(result.settings.periodAssignments,{});
+ assert.deepEqual(result.events,source.events);
+ assert.deepEqual(result.exams,source.exams);
+ assert.deepEqual(result.subjects,source.subjects);
+ assert.equal(result.unknown,42);
+ assert.equal(source.settings.schoolId,undefined);
+ const completed={...result,settings:{...result.settings,needsScheduleSync:false,periodAssignments:{0:{p1:'maths'}}}};
+ assert.deepEqual(applyAccountSchool(completed,'st-andrews-college',academicDate).snapshot,completed);
+ assert.ok(applyAccountSchool(completed,'other',academicDate).error);
+});
+test('school selection rejects managed or malformed records rather than losing school links',()=>{
+ for(const patch of [
+  {events:[{id:'managed',periodBased:true}]},
+  {events:[{id:'preset',presetKey:'study'}]},
+  {events:[null]},
+  {events:'broken'},
+  {settings:{periodAssignments:42}},
+  {settings:{periodAssignments:{0:{p1:'maths'}}}},
+  {settings:{schoolId:123}}
+ ])assert.ok(applyAccountSchool({settings:{},...patch},'st-andrews-college',academicDate).error);
+ const source={settings:{yearGroup:'5th'},events:[]};
+ const selected=applyAccountSchool(source,'other',academicDate).snapshot;
+ assert.equal(selected.settings.needsScheduleSync,false);
+ assert.equal(selected.settings.graduationYear,2028);
+ assert.ok(applyAccountSchool(source,'unknown',academicDate).error);
 });
