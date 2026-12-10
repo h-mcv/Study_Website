@@ -5,17 +5,17 @@ import {Button} from '../../ui/controls';
  */
 export function SparkyDock({inline,blocked,pending,children}:{inline:boolean;blocked:boolean;pending:boolean;children:ReactNode}){
  const [open,setOpen]=useState(false),[visited,setVisited]=useState(inline);
- const opener=useRef<HTMLDivElement>(null),panel=useRef<HTMLElement>(null);
+ const opener=useRef<HTMLDivElement>(null),panel=useRef<HTMLElement>(null),restoreFocus=useRef(false);
  const visible=inline||open;
  useEffect(()=>{if(inline){setVisited(true);setOpen(false);}},[inline]);
- useEffect(()=>{if(open&&!inline)panel.current?.focus();},[open,inline]);
+ useEffect(()=>{if(open&&!inline)panel.current?.focus();else if(restoreFocus.current&&!inline){restoreFocus.current=false;opener.current?.querySelector('button')?.focus();}},[open,inline]);
  function close(){
   if(pending)return;
-  setOpen(false);opener.current?.querySelector('button')?.focus();
+  restoreFocus.current=true;setOpen(false);
  }
  useEffect(()=>{
   if(!open||inline)return;
-  const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!pending){event.preventDefault();setOpen(false);opener.current?.querySelector('button')?.focus();}};
+  const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!pending){event.preventDefault();restoreFocus.current=true;setOpen(false);}};
   window.addEventListener('keydown',onKey);
   return()=>window.removeEventListener('keydown',onKey);
  },[open,inline,pending]);

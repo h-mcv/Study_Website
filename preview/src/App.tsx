@@ -179,11 +179,12 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     window.addEventListener('popstate',pop);
     return()=>window.removeEventListener('popstate',pop);
   },[applyLocation,clientNavigation,accountPending,workspace]);
+  useEffect(()=>{if(!accountPending)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[accountPending]);
   function navigate(event:MouseEvent<HTMLAnchorElement>){
     if(!clientNavigation||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.currentTarget.target||event.currentTarget.hasAttribute('download'))return;
     const url=new URL(event.currentTarget.href,window.location.href);
-    if(url.origin!==window.location.origin||url.search||url.hash)return;
     if(accountPending){event.preventDefault();setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
+    if(url.origin!==window.location.origin||url.search||url.hash)return;
     const target=resolveCoreLocation(url.pathname,variant);
     if(!target)return;
     event.preventDefault();

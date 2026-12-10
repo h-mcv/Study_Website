@@ -2,6 +2,7 @@ import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-control
 import { useEffect,useMemo, useRef, useState } from 'react';
 import { useMobileCardSwipe } from '../mobile/card-swipe';
 import { MobileDeckLibrary } from '../mobile/MobileDeckLibrary';
+import { mobileDeckLibrary } from '../mobile/mobile-library-model.ts';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks, shuffleStudyCards, mixedRecallCards, type StudyCard, type StudyDeck, type MixedRecallRef } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
@@ -142,6 +143,7 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   const query = search.trim().toLowerCase();
   const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
   const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
+  const desktopLibrary=mobileDeckLibrary(snapshot,matching,{subjectId:'',search:''});
   const selected = backup.decks.find(deck => deck.id === selectedId);
   const subjects=new Map<string,string>();
   for(const deck of backup.decks)if(deck.subjectId&&deck.subject)subjects.set(deck.subjectId,deck.subject);
@@ -192,13 +194,14 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
       {backup.decks.length > 0 && <label>Search decks
         <NativeInput type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} />
       </label>}
-      {matching.length ? (
-        <ul className="flashcard-decks">{matching.map(deck => (
+      {matching.length ? (<>
+        {desktopLibrary.folders.filter(folder=>folder.decks.length>0).map(folder=><section className="sl-card sl-stack" key={folder.id} aria-label={'Folder: '+folder.name}><h4>{folder.name}</h4><ul className="flashcard-decks">{folder.decks.map(deck=><li key={deck.id}><NativeButton type="button" onClick={()=>setSelectedId(deck.id)}>{deck.topic}{deck.subject&&' · '+deck.subject}</NativeButton><span>{deck.cards.length} {deck.cards.length===1?'card':'cards'}</span></li>)}</ul></section>)}
+        <ul className="flashcard-decks">{desktopLibrary.ungrouped.map(deck => (
           <li key={deck.id}>
             <NativeButton type="button" onClick={() => setSelectedId(deck.id)}>{deck.topic}{deck.subject && ' · ' + deck.subject}</NativeButton>
             <span>{deck.cards.length} {deck.cards.length === 1 ? 'card' : 'cards'}</span>
           </li>
-        ))}</ul>
+        ))}</ul></>
       ) : <p>{backup.decks.length ? 'No matching decks.' : 'This backup has no decks available to study.'}</p>}
       </>}
     </>

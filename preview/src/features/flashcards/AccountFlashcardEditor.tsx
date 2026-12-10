@@ -12,6 +12,7 @@ import { inspectMp3, type Recording, type UploadRecording } from './music-file.t
 import type { createMobileDraftGuard } from '../mobile/draft-leave-guard';
 import { captureEditorForm, createEditorDraftStore, editorDeckStamp, emptyEditorValues, type EditorIdentity, type EditorFormValues, type SavedEditorDraft } from './editor-draft-store.ts';
 import { downloadStudyBackup } from '../account/download-study-backup';
+import {FolderManager} from './FolderManager';
 
 type DraftGuard=ReturnType<typeof createMobileDraftGuard>;
 /** A save receipt, not a file upload or a dispatched request, clears the form.
@@ -262,6 +263,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       {editor&&activeForm.current&&<NativeButton type="button" disabled={submission.busy||!!guard?.getSnapshot().saving} onClick={()=>{const form=activeForm.current;if(form)downloadStudyBackup(JSON.stringify(form.draft,null,2),'flashcard-form.json');}}>Export current unfinished form</NativeButton>}
       {!editor && <>
         {savedForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{savedForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
+        {!offline&&<FolderManager snapshot={snapshot} revision={revision} save={save}/>}
         <NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
         {decks.length > 0 && <label>Private deck<NativeSelect value={deckId} onChange={event => setDeckId(event.currentTarget.value)}>
           <option value="">Choose a deck</option>
