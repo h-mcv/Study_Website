@@ -159,7 +159,7 @@ async function checkVariant(browser,variant){
   local.switchTo('legacy');
   // A normal installed-app navigation now discovers the explicit rollback
   // marker. The returned legacy HTML registers its original worker itself.
-  await page.reload();
+  await page.goto(local.origin+'/mobile/');
   await page.getByRole('heading',{name:'Legacy fixture'}).waitFor();
   await waitActive(control,local.origin,'/mobile/sw.js');
   await waitKind(page,'controller','legacy-or-unresponsive');
