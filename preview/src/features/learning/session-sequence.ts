@@ -1,24 +1,25 @@
 import {isRecord} from '../../data/legacy-snapshot.ts';
 
 type SequencedQuestion={id:string;sourceRefs?:unknown;type?:unknown;dimension?:unknown};
-const sourceKeys=(q:SequencedQuestion)=>Array.isArray(q.sourceRefs)?q.sourceRefs.flatMap(r=>isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'?[JSON.stringify([r.deckId,r.cardId])]:[]):[];
-const overlaps=(a:SequencedQuestion,b:SequencedQuestion)=>{const keys=new Set(sourceKeys(a));return sourceKeys(b).some(key=>keys.has(key));};
-/** One bounded interleaving pass, only inside an existing comparable priority
- * tier. Never omit questions, change eligibility or jump a different tier.
- * After two consecutive related questions, prefer an available unrelated one.
- * This is deterministic and falls back when the whole deck tests one source. */
+const sourceKeys=(q:SequencedQuestion)=>new Set(Array.isArray(q.sourceRefs)?q.sourceRefs.flatMap(r=>isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'?[JSON.stringify([r.deckId,r.cardId])]:[]):[]);
+const overlaps=(a:ReadonlySet<string>,b:ReadonlySet<string>)=>[...a].some(key=>b.has(key));
+/** A bounded lookahead interleaving pass, only inside an existing comparable
+ * priority tier. Never omit questions, change eligibility or jump a tier.
+ * Preserve the order of deferred items and look at at most 24 alternatives.
+ */
 export function interleaveComparable<T>(items:readonly T[],question:(item:T)=>SequencedQuestion){
- const remaining=[...items],output:T[]=[];
- while(remaining.length){
-  let index=0;
-  if(output.length>=2){
-   const last=question(output[output.length-1]!),previous=question(output[output.length-2]!);
-   if(overlaps(last,previous)&&overlaps(last,question(remaining[0]!))){
-    const alternate=remaining.findIndex(item=>!overlaps(last,question(item))&&!overlaps(previous,question(item)));
-    if(alternate>=0)index=alternate;
+ const output:T[]=[],keys=items.map(item=>sourceKeys(question(item))),used=new Set<number>();
+ let cursor=0,last:number|undefined,previous:number|undefined;
+ while(cursor<items.length){
+  let index=cursor;
+  if(last!==undefined&&previous!==undefined&&overlaps(keys[last]!,keys[previous]!)&&overlaps(keys[last]!,keys[cursor]!)){
+   for(let candidate=cursor+1;candidate<Math.min(items.length,cursor+25);candidate++){
+    if(!used.has(candidate)&&!overlaps(keys[last]!,keys[candidate]!)&&!overlaps(keys[previous]!,keys[candidate]!)){index=candidate;break;}
    }
   }
-  output.push(remaining.splice(index,1)[0]!);
+  output.push(items[index]!);used.add(index);
+  previous=last;last=index;
+  while(used.has(cursor))cursor++;
  }
  return output;
 }
