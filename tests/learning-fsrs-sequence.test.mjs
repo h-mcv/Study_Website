@@ -3,6 +3,8 @@ import test from 'node:test';
 import {fsrsInterval,fsrsRetrievability,fsrsReview,fsrsProposedDue,scoreToFsrsRating,FSRS_VERSION} from '../preview/src/features/learning/fsrs-memory.ts';
 import {readMemoryPreview} from '../preview/src/features/learning/memory-preview.ts';
 import {interleaveComparable} from '../preview/src/features/learning/session-sequence.ts';
+import {readRubricRepairs} from '../preview/src/features/learning/rubric-repair.ts';
+import {generationFocus} from '../preview/src/features/learning/generation-policy.ts';
 import {bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
 import {DAY,MINUTE} from '../preview/src/features/learning/engine.ts';
@@ -66,4 +68,19 @@ test('bank interleaving preserves due eligibility, weak priority and mode',()=>{
 test('interleaving handles a large homogeneous queue without losing or duplicating items',()=>{
  const rows=Array.from({length:3000},(_,i)=>question('q'+i,'same'));
  assert.deepEqual(interleaveComparable(rows,x=>x).map(x=>x.id),rows.map(x=>x.id));
+});
+
+test('only repeated exact rubric omissions become repair targets; complete later responses reduce their strength',()=>{
+ const s=fixture(),q=s.flashcardDecks[0].aiQuiz.questions[0];
+ q.rubric=['Include units','State the equation'];
+ const events=Array.from({length:5},(_,i)=>({id:'m'+i,questionId:q.id,sessionId:'m'+i,at:now-(24-i*4)*DAY,score:.3,type:q.type,dimension:q.dimension,sourceRefs:q.sourceRefs,missing:['Include units','Unmatched AI feedback'],learningEvidence:createReviewEvidence(q,'ai',true,'m'+i)}));
+ s.flashcardLearning.reviewHistory=events;
+ const repairs=readRubricRepairs(s,now);
+ assert.equal(repairs.length,1);assert.equal(repairs[0].criterion,'Include units');assert.equal(repairs[0].misses,5);
+ const goal=generationFocus(s,['d'],'short',now).get(JSON.stringify(['d','c']));
+ assert.deepEqual(goal.repairPoints,['Include units']);
+ const prior=repairs[0].strength;
+ s.flashcardLearning.reviewHistory.push({...events[0],id:'correct',sessionId:'correct',at:now-DAY,score:1,missing:[],learningEvidence:createReviewEvidence(q,'ai',true,'correct')});
+ const later=readRubricRepairs(s,now);
+ assert.ok(later.length===0||later[0].strength<prior);
 });
