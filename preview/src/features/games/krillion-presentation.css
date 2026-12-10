@@ -20,3 +20,13 @@
 @keyframes ok-react-float{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-58%)}}
 @keyframes ok-react-bubbles{from{transform:translateY(12px)}to{transform:translateY(-18px)}}
 @media(prefers-reduced-motion:reduce){.ok-react-buddy,.ok-react-bubbles{animation:none}.ok-react-rail span{transition:none}}
+
+.ok-react-buddy{padding:0!important;min-height:0!important;min-width:0!important;border:none!important;background:transparent!important}
+.ok-react-buddy:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ok-react-buddy:active img{transform:scale(.88)}
+.ok-react-result{margin:0;max-width:640px}
+.ok-react-result svg{display:block;width:100%;height:auto}
+.ok-react-band-track{position:relative;display:flex;height:12px;border-radius:4px;box-shadow:0 0 0 1px var(--sl-border)}
+.ok-react-band-track>div:first-child{border-radius:4px 0 0 4px}
+.ok-react-band-track>div:nth-last-child(2){border-radius:0 4px 4px 0}
+.ok-react-band-track>span{position:absolute;top:-3px;bottom:-3px;width:3px;background:currentColor;border:1px solid #fff;transform:translateX(-50%);border-radius:2px}

@@ -1,4 +1,7 @@
 import { useCallback,useEffect,useRef } from 'react';
+import { DiveOcean } from './DiveOcean';
+import { TIERS,BANDS } from '../../../../openkrillion/rules.js';
+import { Button } from '../../ui/controls';
 import { Sound } from '../../../../openkrillion/sound.js';
 import { diveDepthZone,type DiveBuddy,type DivePresentationSettings } from './krillion-model';
 import './krillion-presentation.css';
@@ -32,21 +35,30 @@ export function useDiveSound(muted:boolean):DiveSound{
   }else if(engine){engine.event(cue);}
  },[muted]);
 }
-const bubbles=Array.from({length:14},(_,i)=>({x:((i*73+19)%560)+20,y:((i*47+11)%154)+12,r:2+i%4}));
-export function DivePresentation({score,round,completed,buddy,gold,settings,phase,remaining}:{score:number;round:number;completed:boolean;buddy:DiveBuddy;gold:boolean;settings:DivePresentationSettings;phase:string;remaining:number}){
+export function DivePresentation({score,round,completed,buddy,gold,settings,phase,remaining,tier,sound}:{score:number;round:number;completed:boolean;buddy:DiveBuddy;gold:boolean;settings:DivePresentationSettings;phase:string;remaining:number;tier:string|null;sound?:DiveSound|undefined}){
  const {depth,zone}=diveDepthZone(score),progress=completed?7:Math.max(0,Math.min(7,round)),gradient=depth<200?'#1e6b95':depth<1000?'#17415d':depth<3000?'#12243c':depth<6000?'#0c182b':'#080f20';
  return <figure className={'ok-react-ocean'+(settings.lowPower?' ok-react-still':'')+(settings.colorblind?' ok-react-contrast':'')} aria-label={'Dive depth '+depth+' metres, '+zone}>
   <div className="ok-react-scene" style={{background:'linear-gradient(180deg,'+gradient+',#050e20)'}}>
-   <svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="ok-react-water">
-    <g fill="#e1f8ff" opacity=".12"><path d="M58 0h15L4 180H0z"/><path d="M236 0h12L143 180h-26z"/><path d="M470 0h10L560 180h-24z"/></g>
-    <g className="ok-react-bubbles" fill="none" stroke="#bceafa" opacity=".55">{bubbles.slice(0,settings.lowPower?5:14).map((b,i)=><circle key={i} cx={b.x} cy={b.y} r={b.r} strokeWidth="1.2"/>)}</g>
-    <path d="M0 166l33-24 40 14 29-8 20 14 52-10 42 21 41-13 30 20H0zm600-4-48-28-30 20-40-8-27 21-43-13-34 26h222z" fill="#030b18" opacity=".9"/>
-   </svg>
-   <div className="ok-react-buddy"><img src={images[buddy==='krill'&&gold?'gold':buddy]} alt={buddy==='krill'&&gold?'Golden Krill':buddy+' dive buddy'}/></div>
+   <DiveOcean depth={depth} tier={tier} lowPower={settings.lowPower} phase={phase}/>
+   <Button variant="ghost" size="sm" className="ok-react-buddy" aria-label="Say hello to your dive buddy" onClick={()=>sound?.('blub',true)}><img src={images[buddy==='krill'&&gold?'gold':buddy]} alt={buddy==='krill'&&gold?'Golden Krill':buddy+' dive buddy'}/></Button>
    <div className="ok-react-depth"><strong>{depth.toLocaleString('en-IE')} m</strong><span>{zone}</span></div>
    <div className="ok-react-rail" aria-hidden="true"><span style={{top:Math.min(100,depth/70)+'%'}}/></div>
   </div>
   <figcaption className="ok-react-caption"><span>{progress}/7 prompts completed</span><span>{completed?'Dive complete':phase==='answer'?remaining+'s':phase==='paused'?'Paused':phase==='preview'?'Descending…':'Ready'}</span></figcaption>
   <div className="ok-react-rounds" aria-hidden="true">{Array.from({length:7},(_,i)=><span key={i} data-complete={i<progress} data-current={i===progress&&!completed}>{i<progress?'✓':i+1}</span>)}</div>
  </figure>;
+}
+
+type Result={round:number;tier:string|null;answer:string|null;score:number};
+export function DiveResultChart({results,score,contrast}:{results:readonly Result[];score:number;contrast:boolean}){
+ const colour=(tier:string|null)=>tier&&Object.hasOwn(TIERS,tier)?TIERS[tier as keyof typeof TIERS].color:'#8fa3c4';
+ const label=(tier:string|null)=>tier&&Object.hasOwn(TIERS,tier)?TIERS[tier as keyof typeof TIERS].name:'Miss';
+ const total=Math.max(0,Math.min(700,score));
+ return <div className="sl-stack">
+  <figure className="ok-react-result"><figcaption>Round scores · deeper is rarer</figcaption><svg viewBox="0 0 360 168" role="img" aria-label={results.map(r=>'Round '+(r.round+1)+': '+r.score+' points').join('; ')}>
+   {[0,25,50,75,100].map(value=><g key={value}><path d={'M32 '+(16+value*1.25)+' H350'} stroke="currentColor" opacity=".18"/><text x="27" y={20+value*1.25} fontSize="10" textAnchor="end" fill="currentColor">{value}</text></g>)}
+   {results.map((r,i)=>{const x=55+i*45,y=16+Math.max(0,Math.min(100,r.score))*1.25;return <g key={r.round}><title>{(r.answer??'No answer')+' · '+label(r.tier)+' · '+r.score}</title><path d={'M'+x+' 16 V'+y} stroke={contrast?'currentColor':colour(r.tier)} strokeWidth="2" opacity=".8"/><circle cx={x} cy={y} r={5} fill={colour(r.tier)} stroke={contrast?'currentColor':'none'}/><text x={x} y={Math.min(155,y+12)} textAnchor="middle" fill="currentColor" fontSize="10">{r.score}</text><text x={x} y="165" textAnchor="middle" fill="currentColor" fontSize="10">{i+1}</text></g>;})}
+  </svg></figure>
+  <div className="sl-stack"><strong>The bearing</strong><div className="ok-react-band-track" aria-label={'Total score '+total+' of 700'}>{BANDS.map(b=><div key={b.tier} style={{flex:b.max-b.min+1,background:colour(b.tier)}} title={b.name+' '+b.min+'–'+b.max}/>) }<span style={{left:total/7+'%'}}/></div><div className="sl-row" style={{fontSize:12,justifyContent:'space-between'}}><span>0 points</span><strong>{total} points</strong><span>700 points</span></div>{BANDS.map(b=><div key={b.tier} className="sl-row" style={{fontSize:12}}><span style={{width:10,height:10,borderRadius:2,background:colour(b.tier),flexShrink:0}}/><strong>{b.name}</strong><span>{b.min}–{b.max}</span></div>)}</div>
+ </div>;
 }
