@@ -5,6 +5,7 @@ import { Button, Segmented, SelectField, Slider, TextArea } from '../../ui/contr
 import { type createStudyAiJson, type StudyAiImage } from '../../data/study-ai-json';
 import { NativeInput } from '../../ui/native-controls';
 import { compressMathsPhoto } from './maths-photo';
+import type {NotebookMathsDraft} from '../classes/NotebookOutput';
 import { buildMathsRequest, buildMathsStepQuestion, decodeMathsAnswer, equationKeys, mathsModeDescriptions, mathsModeLabels, mathsModes, mathsLevelAvailable, type MathsCourse, type MathsLevel, type MathsMode, type MathsExchange } from './maths-helper-model';
 
 type Request=ReturnType<typeof createStudyAiJson>;
@@ -35,14 +36,23 @@ const errorMessages:Record<string,string>={
 };
 const levels=[{id:'higher',label:'Higher Level'},{id:'ordinary',label:'Ordinary Level'},{id:'foundation',label:'Foundation Level'}];
 const keypadGroups=[{id:'structures',label:'Structures',from:0,to:30},{id:'functions',label:'Functions',from:30,to:41},{id:'constants',label:'Constants',from:41,to:equationKeys.length}];
-export default function MathsHelper({initialCourse,request,originalUrl}:{initialCourse:MathsCourse;request?:Request;originalUrl:string}){
+export default function MathsHelper({initialCourse,request,originalUrl,initialDraft}:{initialCourse:MathsCourse;request?:Request;originalUrl:string;initialDraft?:NotebookMathsDraft}){
  const [course,setCourse]=useState<MathsCourse>(initialCourse),[level,setLevel]=useState<MathsLevel>(initialCourse==='jc'?'common':'higher'),[mode,setMode]=useState<MathsMode>('help');
- const [question,setQuestion]=useState(''),[history,setHistory]=useState<DisplayExchange[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [question,setQuestion]=useState(()=>initialDraft?.question.slice(0,6000)??''),[history,setHistory]=useState<DisplayExchange[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [equationOpen,setEquationOpen]=useState(false),[equation,setEquation]=useState(''),[keypad,setKeypad]=useState('structures');
  const pending=useRef<AbortController|null>(null);
  const [photo,setPhoto]=useState<StudyAiImage|null>(null),[imageBusy,setImageBusy]=useState(false),[imageError,setImageError]=useState('');
  const imageGeneration=useRef(0);
  useEffect(()=>()=>{pending.current?.abort();pending.current=null;imageGeneration.current++;},[]);
+ // A notebook handoff prepares a local attachment only. Sending still requires
+ // the explicit form submission and the verified AI request port.
+ useEffect(()=>{
+  const file=initialDraft?.image;if(!file)return;
+  const generation=++imageGeneration.current;
+  setImageBusy(true);setImageError('');
+  void compressMathsPhoto(file).then(image=>{if(imageGeneration.current===generation)setPhoto(image);},error=>{if(imageGeneration.current===generation)setImageError(error instanceof Error?error.message:'Could not prepare the notebook crop.');}).finally(()=>{if(imageGeneration.current===generation)setImageBusy(false);});
+  return()=>{if(imageGeneration.current===generation)imageGeneration.current++;};
+ },[initialDraft]);
  function removePhoto(){imageGeneration.current++;setPhoto(null);setImageBusy(false);setImageError('');}
  async function choosePhoto(file:File){
   removePhoto();const generation=imageGeneration.current;setImageBusy(true);
@@ -78,6 +88,7 @@ export default function MathsHelper({initialCourse,request,originalUrl}:{initial
  return <section className="sl-card sl-stack" aria-label="Maths Helper workspace">
   <h2>Maths Helper</h2>
   <p>An exam-focused Mathematics tutor. Choose your course and how much working you want to see.</p>
+  {initialDraft&&<p className="sl-help">Question prepared from your notebook. Review the text and selected image before sending.</p>}
   {!request&&<p className="sl-help">AI requests require a verified staging account. You can try the equation editor here, or <a href={originalUrl}>open the original Maths Helper</a>.</p>}
   {request&&<p className="sl-help">Sending shares the question, an attached photo if selected, and text from up to two recent exchanges with the staging AI service. Photos are processed locally before sending and are not resent automatically. Do not include private information. Conversations are kept only in this view.</p>}
   <div className="planner-fields">
@@ -123,6 +134,6 @@ export default function MathsHelper({initialCourse,request,originalUrl}:{initial
   </section>}
   {busy&&<p role="status">Working through the question…</p>}{error&&<p role="alert">{error}</p>}
   <Button variant="outline" onClick={()=>{if(!history.length||window.confirm('Clear this conversation?'))clear();}}>Clear conversation</Button>
-  <p className="sl-help">AI answers may contain mistakes. Check solutions independently. Automatic reference-document ingestion and notebook crop-to-question integration remain in the original editor for now.</p>
+  <p className="sl-help">AI answers may contain mistakes. Check solutions independently. Automatic reference-document ingestion remains in the original editor for now.</p>
  </section>;
 }

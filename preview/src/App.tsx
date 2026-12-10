@@ -189,11 +189,16 @@ export function App({ surface, tool, workspace:initialWorkspace=null }: { surfac
     if(url.pathname!==window.location.pathname||window.location.search||window.location.hash)window.history.pushState(null,'',url.pathname);
     applyLocation(target.workspace);
   }
+  const openNotebookMaths=useCallback(()=>{
+    if(!clientNavigation)return;
+    if(window.location.pathname!=='/maths-helper')window.history.pushState(null,'','/maths-helper');
+    applyLocation('maths-helper');
+  },[applyLocation,clientNavigation]);
   function openLocal(){
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onNotebookMaths={openNotebookMaths}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
