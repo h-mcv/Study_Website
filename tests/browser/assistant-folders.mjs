@@ -66,7 +66,7 @@ try{
  await page.getByLabel('Move deck to folder').selectOption({label:'Revision'});
  await page.getByRole('button',{name:'Save deck folder'}).click();
  await page.getByText('Deck folder updated.',{exact:true}).waitFor();
- await page.getByRole('region',{name:'Folder: Revision'}).getByRole('button',{name:'Algebra · Mathematics'}).waitFor();
+ await page.getByRole('region',{name:'Folder: Revision'}).getByRole('button',{name:'Algebra · Mathematics',exact:true}).waitFor();
  await page.getByRole('button',{name:'Rename folder Revision'}).click();
  await page.getByLabel('Rename folder',{exact:true}).fill('Exam revision');
  await page.getByRole('button',{name:'Save folder name'}).click();
@@ -76,7 +76,7 @@ try{
  await page.getByText('Folder removed; decks retained.',{exact:true}).waitFor();
  assert.equal(await page.getByText(/^Original decks:/).innerText(),original);
  assert.equal(await page.getByRole('region',{name:'Folder: Exam revision'}).count(),0);
- await page.getByRole('button',{name:'Algebra · Mathematics'}).waitFor();
+ await page.getByRole('button',{name:'Algebra · Mathematics',exact:true}).waitFor();
  // Generate, edit, exclude and explicitly save a new deck; rejection retains the draft.
  await page.getByText('AI flashcards from notes, photos or PDF',{exact:true}).click();
  await page.getByLabel('AI card subject').selectOption('m');
@@ -106,7 +106,7 @@ try{
  await tutor.getByText('Deck fixture explanation',{exact:true}).waitFor();
  await tutor.getByRole('button',{name:'Close deck tutor'}).click();
  await page.getByRole('button',{name:'Back to decks'}).click();
- await page.getByRole('button',{name:'Algebra · Mathematics'}).click();
+ await page.getByRole('button',{name:'Algebra · Mathematics',exact:true}).click();
  await page.getByRole('button',{name:'Ask Sparky about this deck'}).click();
  assert.equal(await tutor.getByText('Deck fixture explanation',{exact:true}).count(),0);
  assert.deepEqual(errors,[]);

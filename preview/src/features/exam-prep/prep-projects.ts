@@ -51,7 +51,7 @@ export function applyPrepProjectCommand(snapshot:LegacyStudySnapshot,command:Pre
  const criteriaRows=criteria.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  if(criteriaRows.length>25)return {error:'Add at most 25 criteria per edit.'};
  const suggested=projectStages(deadline,today) as Stage[];
- const stages=target?target.stages.map((stage,index)=>deadline!==target.deadline&&!stage.done&&stage.date&&suggested[index]?.name===stage.name?{...stage,date:suggested[index]!.date}:stage):suggested;
+ const stages=target?target.stages.map((stage,index)=>deadline!==target.deadline&&!stage.done&&stage.date&&suggested[index]?.name===stage.name&&suggested[index]?.date?{...stage,date:suggested[index]!.date!}:stage):suggested;
  const keys=new Set(stages.map(stage=>topicKey(stage.name)));
  for(const name of criteriaRows){const key=topicKey(name);if(!key||keys.has(key))continue;keys.add(key);stages.push({name,done:false});}
  if(stages.length>45)return {error:'The checklist can contain up to 45 items. Existing items were kept.'};
