@@ -64,3 +64,20 @@ test('extraction keeps uncertainty, missing prompts and null teacher marks, reje
  assert.equal(decodeMaterialExtraction({questions:[{...row,uncertain:'yes'}]}),undefined);
  assert.equal(decodeMaterialExtraction({questions:Array(13).fill(row)}),undefined);
 });
+
+test('split and frontier progress withdraw obsolete scope and allow reviewed remapping',()=>{
+ const {s,c,m}=setup();
+ let saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0];
+ saved=write(saved,{kind:'split-learning-section',chapterId:c.id,sectionId:c.sections[0].id,sections:['Average speed','Instantaneous speed']});
+ const parts=readClassCoverage(saved).chapters[0].sections;
+ assert.deepEqual(parts.map(p=>p.status),['unseen','unseen','unseen']);
+ assert.equal(materialQuestionEligible(q,m,readClassCoverage(saved)),false);
+ saved=write(saved,{kind:'set-learning-frontier',chapterId:c.id,sectionId:parts[1].id,complete:false});
+ assert.deepEqual(readClassCoverage(saved).chapters[0].sections.map(p=>p.status),['covered','in-progress','unseen']);
+ saved=write(saved,{kind:'remap-material-question',questionId:q.id,sectionIds:[parts[0].id],reviewed:true});
+ const remapped=readStudyMaterials(saved).questions[0];
+ assert.equal(remapped.reviewedAt,q.reviewedAt);
+ assert.equal(materialQuestionEligible(remapped,m,readClassCoverage(saved)),true);
+ assert.ok(applyPlannerCommand(saved,{kind:'remap-material-question',questionId:q.id,sectionIds:['missing'],reviewed:true},today).error);
+});
