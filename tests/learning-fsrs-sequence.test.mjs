@@ -62,3 +62,8 @@ test('bank interleaving preserves due eligibility, weak priority and mode',()=>{
  d.aiQuiz.questions[3].struggling=true;
  assert.equal(bankSelection(s,{deckIds:['d'],mode:'mixed'},now)[0].id,'d');
 });
+
+test('interleaving handles a large homogeneous queue without losing or duplicating items',()=>{
+ const rows=Array.from({length:3000},(_,i)=>question('q'+i,'same'));
+ assert.deepEqual(interleaveComparable(rows,x=>x).map(x=>x.id),rows.map(x=>x.id));
+});
