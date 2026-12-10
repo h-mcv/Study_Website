@@ -1,6 +1,6 @@
 import { planIndependentDeckCopies, selectedDeckCopies } from '../features/flashcards/deck-copy-reconciliation.ts';
 import { parseLegacyStudySnapshot } from './legacy-snapshot.ts';
-import { type DeviceBackup, type createStudyRecovery } from './study-recovery.ts';
+import { sameStudyData, type DeviceBackup, type createStudyRecovery } from './study-recovery.ts';
 import { type HistoryBackup, type createStudyHistory } from './study-history.ts';
 import { type StudySessionState } from './study-session.ts';
 import { writeStudySnapshot, type StudyStateWriteClient, type StudyStateWriteReceipt } from './study-state-write.ts';
@@ -20,7 +20,7 @@ export function createDeckBackupRecovery(
   storage: Pick<Storage, 'getItem'>,
   device: Pick<ReturnType<typeof createStudyRecovery>, 'exportSavedBackup'>,
   history: Pick<ReturnType<typeof createStudyHistory>, 'export'>,
-  writer?: Pick<AccountStudyWriter, 'commit'>
+  writer?: Pick<AccountStudyWriter, 'commit'> & Partial<Pick<AccountStudyWriter, 'verifyLocalBaseline'>>
 ) {
   const reviewed = new WeakMap<Review, { accountId: string; cloud: Cloud; source: Source; raw: string }>();
   const submitted = new WeakSet<Cloud>();
@@ -53,7 +53,10 @@ export function createDeckBackupRecovery(
       };
       if (!active()) return { status: 'superseded' };
       if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
-      if (!hasCompatibleLocalBaseline(storage, cloud)) return { status: 'blocked', reason: 'local' };
+      const compatible = writer?.verifyLocalBaseline ? await writer.verifyLocalBaseline() : hasCompatibleLocalBaseline(storage, cloud);
+      if (!active()) return { status: 'superseded' };
+      if (!compatible) return { status: 'blocked', reason: 'local' };
+      if (submitted.has(cloud)) return { status: 'blocked', reason: 'reload' };
       if (read(source) !== raw) return { status: 'blocked', reason: 'source' };
       const snapshot = parseLegacyStudySnapshot(raw);
       if (!snapshot) return { status: 'blocked', reason: 'source' };
@@ -62,7 +65,7 @@ export function createDeckBackupRecovery(
       submitted.add(cloud);
       if (writer) {
         const result = await writer.commit(cloud.revision, current => {
-          if (!active() || read(source) !== raw || current !== cloud.snapshot) return { error: 'The reviewed backup or account changed.' };
+          if (!active() || read(source) !== raw || !sameStudyData(current, cloud.snapshot)) return { error: 'The reviewed backup or account changed.' };
           const next = selectedDeckCopies(snapshot, current, selectedIds);
           return next.status === 'ready' ? { snapshot: next.snapshot } : { error: 'The selected decks can no longer be recovered.' };
         });

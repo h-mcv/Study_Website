@@ -1,11 +1,15 @@
+import {useGameProgress} from './GameProgress';
 import {useState} from 'react';
 import {Button,SelectField} from '../../ui/controls';
 import {site} from '../../site';
+import './association-presentation.css';
 import {WORDASSOC_CLASSIC_LEVELS,WORDASSOC_SUBJECTS,type AssociationLevel} from './association-data';
 import {associationComplete,startAssociation,sortAssociation,undoAssociation,startUltimate,ultimateLegalBoards,ultimateMove,ultimateResults,ultimateWinner,type AssociationGame} from './association-model';
 
 export function WordSolitaire(){
+ const progress=useGameProgress();
  const [category,setCategory]=useState('classic'),[game,setGame]=useState<AssociationGame|null>(null),[selected,setSelected]=useState<number|null>(null),[completed,setCompleted]=useState<string[]>([]),[message,setMessage]=useState('');
+ const allCompleted=[...new Set([...completed,...(progress?.levels??[])])];
  const levels=category==='classic'?WORDASSOC_CLASSIC_LEVELS:WORDASSOC_SUBJECTS.find(s=>s.id===category)?.levels??[];
  function start(level:AssociationLevel){setGame(startAssociation(level));setSelected(null);setMessage('');}
  function sort(i:number){
@@ -13,13 +17,14 @@ export function WordSolitaire(){
   const next=sortAssociation(game,selected,i);
   if(next===game){setMessage('That word belongs in another category.');setSelected(null);return;}
   setGame(next);setSelected(null);setMessage('');
-  if(associationComplete(next))setCompleted(v=>v.includes(next.level.id)?v:[...v,next.level.id]);
+  if(associationComplete(next)){setCompleted(v=>v.includes(next.level.id)?v:[...v,next.level.id]);progress?.recordLevel(next.level.id);}
  }
- return <div className="sl-stack">{!game?<><SelectField label="Puzzle collection" value={category} options={[{id:'classic',label:'Classic'},...WORDASSOC_SUBJECTS.map(s=>({id:s.id,label:s.title}))]} onChange={setCategory}/><div className="app-tool-grid">{levels.map(l=><Button variant="outline" key={l.id} onClick={()=>start(l)}>{completed.includes(l.id)?'✓ ':''}{l.title}</Button>)}</div><p>{completed.length} levels completed this visit.</p></>:<>
+ return <div className="sl-stack">{!game?<><SelectField label="Puzzle collection" value={category} options={[{id:'classic',label:'Classic'},...WORDASSOC_SUBJECTS.map(s=>({id:s.id,label:s.title}))]} onChange={setCategory}/><div className="app-tool-grid">{levels.map(l=><div key={l.id} className="sl-card sl-stack"><Button variant="outline" onClick={()=>start(l)}>{allCompleted.includes(l.id)?'✓ ':''}{l.title}</Button><span className="sl-help">{l.categories.map(c=>c.name).join(' · ')}</span></div>)}</div><p>{allCompleted.length} levels completed.</p></>:<>
  <div className="sl-row"><Button variant="ghost" onClick={()=>setGame(null)}>← Levels</Button><strong>{game.level.title}</strong></div>
  <p role="status">{associationComplete(game)?'Level complete!':game.moves+' moves · '+game.stock.length+' stock cards. '+message}</p>
- <div role="group" aria-label="Word categories" className="app-tool-grid">{game.level.categories.map((cat,i)=><Button key={i} variant="outline" disabled={selected===null||associationComplete(game)} style={{whiteSpace:'normal'}} onClick={()=>sort(i)}>{cat.name} · {game.done[i]!.length}/{cat.words.length}</Button>)}</div>
- <div role="group" aria-label="Word piles" className="app-tool-grid">{game.piles.map((p,i)=>{const card=p.at(-1);return <Button key={i} variant={selected===i?'primary':'outline'} disabled={!card} aria-pressed={selected===i} onClick={()=>setSelected(v=>v===i?null:i)} style={{minHeight:80,whiteSpace:'normal'}}>{card?card.emoji+' '+card.text+' · '+p.length:'Empty pile'}</Button>;})}</div>
+ <div className="assoc-react-board"><div role="group" aria-label="Word categories" className="assoc-react-categories">{game.level.categories.map((cat,i)=>{const landed=game.done[i]!.at(-1),complete=game.done[i]!.length===cat.words.length;return <div key={i} className="assoc-react-category" data-complete={complete}><Button variant="outline" disabled={selected===null||associationComplete(game)} style={{whiteSpace:'normal',width:'100%'}} onClick={()=>sort(i)}>{cat.name} · {game.done[i]!.length}/{cat.words.length}</Button><div className="assoc-react-landed" aria-label={landed?'Last sorted word: '+landed.text:'No words sorted'}>{landed?<><span>{landed.emoji}</span><strong>{landed.text}</strong></>:<span>Place a word here</span>}{complete&&<span className="assoc-react-complete">✓ Complete</span>}</div></div>;})}</div>
+ <div role="group" aria-label="Word piles" className="assoc-react-piles">{game.piles.map((p,i)=>{const card=p.at(-1);return <div key={i} className="assoc-react-pile" data-count={Math.min(3,p.length)}><Button variant={selected===i?'primary':'outline'} disabled={!card||associationComplete(game)} aria-pressed={selected===i} onClick={()=>setSelected(v=>v===i?null:i)} style={{minHeight:94,whiteSpace:'normal',width:'100%'}}>{card?<span className="assoc-react-word"><span>{card.emoji}</span><strong>{card.text}</strong><small>{p.length} {p.length===1?'card':'cards'}</small></span>:'Empty pile'}</Button></div>;})}</div></div>
+ {associationComplete(game)&&<div className="sl-card sl-stack"><h3>Level complete!</h3><p>Solved in {game.moves} moves.</p><div className="sl-row"><Button onClick={()=>setGame(null)}>Back to levels</Button><Button variant="outline" onClick={()=>start(game.level)}>Play again</Button></div></div>}
  <div className="sl-row"><Button variant="outline" disabled={!game.history.length} onClick={()=>{setGame(undoAssociation(game));setSelected(null);setMessage('');}}>Undo</Button><Button variant="outline" onClick={()=>start(game.level)}>Restart level</Button></div>
  <p className="sl-help">Select the top word from a pile, then choose its matching category. Empty piles automatically refill from stock.</p>
  </>}</div>;

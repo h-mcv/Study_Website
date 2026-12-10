@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDeckBackupRecovery } from '../preview/src/data/study-deck-backup-recovery.ts';
 import { createAccountStudyWriter } from '../preview/src/data/account-study-writer.ts';
+import { createLegacyCacheBaseline } from '../preview/src/data/legacy-cache-baseline.ts';
 import { createStudyRecovery } from '../preview/src/data/study-recovery.ts';
 
 const accountId = 'account-a';
@@ -11,7 +12,7 @@ const deck = { id: 'legacy', subjectId: 'maths', topic: 'Recovered arithmetic',
   cards: [{ id: 'card-legacy', front: 'Two plus two', back: 'Four', custom: true }] };
 const archived = { settings: {}, flashcardDecks: [deck] };
 
-function fixture(useWriter=false) {
+function fixture(useWriter=false, withBaseline=false) {
   const snapshot = {
     settings: { theme: 'dark', communityPublishedIds: ['reserved'] },
     subjects: [{ id: 'maths' }], flashcardDecks: [{ id: 'current', subjectId: 'maths', topic: 'Keep', cards: [] }],
@@ -20,7 +21,7 @@ function fixture(useWriter=false) {
   const initial = { status: 'account', accountId, cloud: { status: 'ready', ownerId: accountId, revision, snapshot } };
   let state = initial;
   const local = new Map([[backupKey, JSON.stringify(archived)]]);
-  const storage = { getItem: key => local.get(key) ?? null };
+  const storage = { getItem: key => local.get(key) ?? null, setItem: (key,value)=>local.set(key,value) };
   const session = { getSnapshot: () => state, refreshAccount:()=>true, acceptConfirmedWrite(baseline,data,revision) {
     if(state!==baseline)return false;
     state={...state,cloud:{...state.cloud,snapshot:data,revision}};
@@ -39,9 +40,10 @@ function fixture(useWriter=false) {
       return result;
     }
   };
-  const command = createDeckBackupRecovery(client, session, storage, device, history, useWriter?createAccountStudyWriter(client,session,storage):undefined);
+  const writer = useWriter?createAccountStudyWriter(client,session,storage,withBaseline?createLegacyCacheBaseline(storage):undefined):undefined;
+  const command = createDeckBackupRecovery(client, session, storage, device, history, writer);
   return {
-    command, snapshot, source, historyBackup, requests, local, session,
+    command, snapshot, source, historyBackup, requests, local, session, writer,
     change: next => { state = next; },
     respond: next => { result = next; }
   };
@@ -96,4 +98,20 @@ test('integrated recovery uses the shared writer and publishes the confirmed new
   assert.deepEqual(session.getSnapshot().cloud.snapshot.flashcardDecks,[...snapshot.flashcardDecks,{...deck,isPrivate:true}]);
   assert.equal(session.getSnapshot().cloud.revision,result.revision);
   assert.deepEqual(await command.restore(review,[deck.id]),{status:'superseded'});
+});
+
+test('integrated deck recovery respects an explicitly retained device copy without overwriting it',async()=>{
+  const {command,source,session,requests,snapshot,local,writer}=fixture(true,true);
+  const old=JSON.stringify({...snapshot,unsynced:true});
+  local.set('simple-study-v1',old);
+  local.set('simple-study-v1:userId',accountId);
+  local.set('simple-study-v1:dirty','1');
+  const {review}=command.prepare(source);
+  assert.deepEqual(await command.restore(review,[deck.id]),{status:'blocked',reason:'local'});
+  assert.equal(requests.length,0);
+  assert.equal((await writer.retainLocalCopy(writer.reviewLocalCopy())).status,'retained');
+  assert.equal((await command.restore(review,[deck.id])).status,'saved');
+  assert.equal(requests.length,1);
+  assert.equal(local.get('simple-study-v1'),old);
+  assert.deepEqual(session.getSnapshot().cloud.snapshot.flashcardDecks,[...snapshot.flashcardDecks,{...deck,isPrivate:true}]);
 });

@@ -47,3 +47,32 @@ export function saveCustomStudyTemplate(snapshot:LegacyStudySnapshot,key:string,
  const nextSlots={...slots,[key]:next};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,customStudyTimetable:{...root,slots:nextSlots}}}};
 }
+
+
+/** Bulk edit only compatible recurring slots. Unknown/out-of-scope entries stay intact. */
+export function updateCustomStudyTemplate(snapshot:LegacyStudySnapshot,action:'fill-empty'|'clear'): {snapshot:LegacyStudySnapshot}|{error:string}{
+ const slots=templateSlots(snapshot.settings);
+ const blocks=readCustomStudyTemplate(snapshot.settings,readPlannerData(snapshot));
+ if(!slots||!blocks||blocks.some(b=>b.entries===null))return {error:'Saved custom study timetable needs recovery.'};
+ const active=distinctRecords(snapshot.subjects).filter(s=>s.active!==false&&typeof s.name==='string'&&s.name.trim());
+ const exam=active.filter(s=>s.examSubject!==false),pool=exam.length?exam:active;
+ if(action==='fill-empty'&&!pool.length)return {error:'Add an active subject before filling study blocks.'};
+ const next={...slots};let cursor=0,changed=false;
+ for(const block of blocks){
+  if(action==='clear'){
+   if(block.entries?.length){delete next[block.key];changed=true;}
+   continue;
+  }
+  if(block.entries?.length)continue;
+  const duration=block.end-block.start;
+  if(duration<5)continue;
+  const count=Math.max(1,Math.min(pool.length,Math.floor(duration/30)));
+  const minutes=Math.floor(duration/count/5)*5;
+  if(minutes<5)continue;
+  next[block.key]=Array.from({length:count},()=>({subjectId:pool[cursor++%pool.length]!.id,minutes}));
+  changed=true;
+ }
+ if(!changed)return {error:action==='clear'?'No recurring allocations to clear.':'No empty recurring study blocks to fill.'};
+ const previous=isRecord(snapshot.settings.customStudyTimetable)?snapshot.settings.customStudyTimetable:{};
+ return {snapshot:{...snapshot,settings:{...snapshot.settings,customStudyTimetable:{...previous,slots:next}}}};
+}

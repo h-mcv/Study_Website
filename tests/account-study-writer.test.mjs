@@ -167,3 +167,67 @@ test('empty account initialization does not retry an uncertain insertion', async
   assert.equal((await env.writer.initialize()).status,'reload');
   assert.equal(env.writes(),1);
 });
+
+test('rejected and thrown mutations cannot corrupt the verified account snapshot', async () => {
+  const env = fixture(() => { throw new Error('must not dispatch'); });
+  const original = env.session.getSnapshot().cloud.snapshot;
+  const before = structuredClone(original);
+  for (const change of [
+    snapshot => { snapshot.settings.theme = 'dark'; return { error: 'Rejected' }; },
+    snapshot => { snapshot.unknown.keep = false; throw new Error('Failed'); },
+    snapshot => { snapshot.settings = null; return { snapshot }; }
+  ]) {
+    assert.equal((await env.writer.commit(first, change)).status, 'rejected');
+    assert.deepEqual(original, before);
+    assert.equal(env.writes(), 0);
+  }
+});
+
+test('a command retaining its draft cannot mutate the dispatched or verified state', async () => {
+  let complete, draft, submitted;
+  const env = fixture((name, input) => {
+    submitted = input.p_state;
+    return new Promise(resolve => { complete = resolve; });
+  });
+  const pending = env.writer.commit(first, snapshot => {
+    draft = snapshot;
+    snapshot.settings.theme = 'dark';
+    return { snapshot };
+  });
+  draft.settings.theme = 'light';
+  assert.equal(submitted.settings.theme, 'dark');
+  assert.equal(env.session.getSnapshot().cloud.snapshot.settings.theme, undefined);
+  complete({ data: next, error: null });
+  assert.equal((await pending).status, 'saved');
+  assert.equal(env.session.getSnapshot().cloud.snapshot.settings.theme, 'dark');
+});
+
+test('an uncertain in-place edit leaves the previous verified data unchanged', async () => {
+  const env = fixture(async () => ({ data: null, error: 'Lost receipt' }));
+  const outcome = await env.writer.commit(first, snapshot => {
+    snapshot.unknown.keep = false;
+    return { snapshot };
+  });
+  assert.equal(outcome.status, 'unconfirmed');
+  assert.equal(env.session.getSnapshot().cloud.snapshot.unknown.keep, true);
+  assert.equal((await env.writer.commit(first, snapshot => ({ snapshot }))).status, 'reload');
+});
+
+test('initialization requires review of an existing account-keyed recovery backup', async () => {
+  const env = fixture(() => { throw new Error('must not dispatch'); });
+  env.change({ status: 'account', accountId: 'staging-a', cloud: { status: 'absent' } });
+  for (const data of [JSON.stringify(raw), 'malformed backup']) {
+    env.storage.set('simple-study-v1:recovery:staging-a', data);
+    assert.equal((await env.writer.initialize()).status, 'rejected');
+    assert.equal(env.writes(), 0);
+  }
+});
+
+test('an unavailable asynchronous baseline proof fails closed', async () => {
+  const env = fixture(() => { throw new Error('must not dispatch'); });
+  const writer = createAccountStudyWriter(
+    { rpc() { throw new Error('must not dispatch'); } },
+    env.session, { getItem: () => null }, { verify: async () => { throw new Error('Proof unavailable'); } }
+  );
+  assert.equal((await writer.commit(first, snapshot => ({ snapshot }))).status, 'rejected');
+});

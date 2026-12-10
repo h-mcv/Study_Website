@@ -17,8 +17,8 @@ const rows=(v:unknown)=>Array.isArray(v)?v.filter(isRecord):[];
 const bounded=(v:unknown,lo:number,hi:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo;
 type Candidate={subjectId:string;label:string;minutes:number;kind:string;taskId:string;topicId:string;classTopicId:string;examName:string;score:number};
 const key=(r:Row)=>JSON.stringify([r.kind,r.subjectId,r.taskId||'',r.topicId||'',r.classTopicId||'']);
-function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
- let best={score:0,name:''};
+export function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
+ let best={score:0,name:'',ramp:1};
  for(const exam of rows(snapshot.exams)){
   const ramp=['mock','jc','lc'].includes(str(exam.kind))?9:exam.kind==='test'?2:5;
   for(const sitting of rows(exam.sittings)){
@@ -26,12 +26,12 @@ function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
    const weeks=Math.round(dayGap(date,d)/7);
    if(weeks>ramp)continue;
    const score=weeks<=0?ramp*0.6:Math.max(0,ramp-weeks);
-   if(score>best.score)best={score,name:str(exam.name)};
+   if(score>best.score)best={score,name:str(exam.name),ramp};
   }
  }
  return best;
 }
-function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
+export function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
  const prefs=isRecord(snapshot.settings.studyPreferences)?snapshot.settings.studyPreferences:{};
  const target=str(prefs.pointsTarget),range=target.match(/(\d+)\D+(\d+)/);
  const mid=target.toLowerCase().startsWith('under')?250:target.startsWith('600')?620:range?(Number(range[1])+Number(range[2]))/2:null;
@@ -40,13 +40,13 @@ function weakResult(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
  const recent=(v:unknown)=>{const d=readDate(v);return !!d&&d<=date&&dayGap(d,date)<=180;};
  return rows(snapshot.exams).some(e=>recent(e.end)&&rows(e.sittings).some(s=>s.subjectId===subjectId&&weak(s.result)))||rows(snapshot.pastPapers).some(p=>p.subjectId===subjectId&&isRecord(p.result)&&recent(p.result.recordedDate)&&weak(p.result));
 }
-function due(ct:Row,date:string,boost:number){
+export function due(ct:Row,date:string,boost:number){
  const last=readDate(ct.lastStudied);if(!last)return !ct.lastStudied;
  const base=Math.max(1,(ct.rating==='bad'?2:ct.rating==='good'?9:5)-Math.min(4,Math.round(boost/3)));
  let hash=0;for(const c of str(ct.id))hash=(hash*31+c.charCodeAt(0))>>>0;
  return dayGap(last,date)>=Math.max(1,Math.round(base*(1+((hash%21)-10)/100)));
 }
-export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string):{snapshot:LegacyStudySnapshot}|{error:string}{
+export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string,regenerate=false):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(!readDate(date)||!readDate(today)||date<today||dayGap(today,date)>365)return {error:'Choose a current or future date within one year.'};
  const mode=readPlanningMode(snapshot.settings);
  if(!mode||mode==='none')return {error:'Automatic planning is disabled or unreadable.'};
@@ -58,6 +58,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  if(!decoded?.readable||!isRecord(raw)||!Array.isArray(raw.blocks))return {error:'This saved plan needs recovery.'};
  const data=readPlannerData(snapshot),segments=calendarSegments(data,date).filter(s=>s.sourceDate===date&&s.event.type==='study');
  const blocks:(Record<string,unknown>&{items:Record<string,unknown>[]})[]=raw.blocks.filter(isRecord).map(b=>({...b,items:rows(b.items).map(i=>({...i}))}));
+ if(regenerate)for(const block of blocks)block.items=block.items.filter(i=>i.logged===true);
  const active:typeof blocks=[],ids=new Set<string>();
  for(const segment of segments){
   const slot=segment.event.slots.find(s=>s.index===segment.slotIndex);
@@ -65,7 +66,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
   const identity=JSON.stringify([segment.eventId,slot.id]);
   if(ids.has(identity))return {error:'Duplicate study slots need review.'};ids.add(identity);
   const old=blocks.find(b=>b.blockEventId===segment.eventId&&b.blockSlotId===slot.id);
-  if(old){if(old.start!==segment.start||old.end!==segment.end)return {error:'A saved study block has changed times. Review it before generating.'};active.push(old);}
+  if(old){if(old.start!==segment.start||old.end!==segment.end){if(!regenerate||old.items.length)return {error:'A saved study block has changed times. Review its logged history before generating.'};old.start=segment.start;old.end=segment.end;}active.push(old);}
   else{const block={blockEventId:segment.eventId,blockSlotId:slot.id,start:segment.start,end:segment.end,items:[]};blocks.push(block);active.push(block);}
  }
  if(!active.length)return {error:'No eligible study blocks are scheduled.'};
@@ -109,7 +110,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
   for(const subject of subjects){
    if(subject.examSubject===false||mode==='topics'&&withTopics.has(subject.id))continue;
    const last=readDate(subject.lastReview),age=last?Math.max(0,dayGap(last,date)):7,exam=examUrgency(snapshot,subject.id,date);
-   add({subjectId:subject.id,label:mode==='subject'?'Study '+subject.name:subject.name+' — general revision',minutes:45,kind:'balance',score:Math.max(0,bounded(subject.target,0,10080)-(weekly.get(subject.id)??0))/30+age*0.5+exam.score*1.5+(weakResult(snapshot,subject.id,date)?2:0),examName:exam.name});
+   add({subjectId:subject.id,label:mode==='subject'?'Study '+subject.name:subject.name+' — No topics created for this subject. Please create one.',minutes:45,kind:'balance',score:Math.max(0,bounded(subject.target,0,10080)-(weekly.get(subject.id)??0))/30+age*0.5+exam.score*1.5+(weakResult(snapshot,subject.id,date)?2:0),examName:exam.name});
   }
  }
  const remaining=candidates.filter(c=>!used.has(key(c))).sort((a,b)=>b.score-a.score);
@@ -139,8 +140,8 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
    }
    continue;
   }
-  const maxItems=Math.max(2,Math.ceil(duration/(long?35:30)));
-  while(available>=15&&remaining.length&&block.items.length<maxItems){
+  const maxItems=Math.max(2,Math.ceil(duration/(long?35:30)));let guard=0;
+  while(available>=15&&remaining.length&&block.items.length<maxItems&&guard++<20){
    const unused=remaining.map((c,index)=>({c,index})).filter(({c})=>!seen.has(c.subjectId)).sort((a,b)=>(counts.get(a.c.subjectId)??0)-(counts.get(b.c.subjectId)??0)||b.c.score-a.c.score);
    const index=unused[0]?.index??0,c=remaining.splice(index,1)[0]!;
    const minutes=Math.min(available,long?Math.max(c.minutes,Math.round(available/Math.max(1,maxItems-block.items.length))):c.minutes);

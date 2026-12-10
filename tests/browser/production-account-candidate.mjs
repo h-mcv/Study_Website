@@ -34,7 +34,7 @@ try{
   const local='http://127.0.0.1:'+server.httpServer.address().port;
   const canonical=sites[variant].origin;
   const context=await browser.newContext({serviceWorkers:'block'});
-  const reads=[],unexpected=[];
+  const reads=[],unexpected=[],passwordUpdates=[];
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
    if([canonical,'https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin].includes(url.origin)){
@@ -44,10 +44,17 @@ try{
     return route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
    }
    if(url.origin===project){
-    const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS','content-type':'application/json'};
+    const headers={'access-control-allow-origin':canonical,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,OPTIONS','content-type':'application/json'};
     if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
-    assert.equal(request.method(),'GET');
     assert.equal(request.headers().authorization,'Bearer '+token);
+    if(url.pathname==='/auth/v1/user'&&request.method()==='PUT'){
+     const body=request.postDataJSON();
+     assert.equal(body.password,'Synthetic-new-password-123');
+     passwordUpdates.push(true);
+     return route.fulfill({headers,json:user});
+    }
+    if(url.pathname==='/auth/v1/logout'&&request.method()==='POST')return route.fulfill({status:204,headers});
+    assert.equal(request.method(),'GET');
     if(url.pathname==='/auth/v1/user'){reads.push('user');return route.fulfill({headers,json:user});}
     if(url.pathname==='/rest/v1/study_state'&&url.searchParams.get('user_id')==='eq.'+user.id){
      reads.push('state');
@@ -74,6 +81,39 @@ try{
    assert.ok(reads.includes('user')&&reads.includes('state'));
    assert.equal(await account.getByLabel('Staging email').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   // A real fragment-shaped synthetic legacy callback, with all backend requests
+   // intercepted. Verify the previously opened tab is locked before any study
+   // reads can run under the recovery session.
+   const beforeRecoveryReads=reads.filter(value=>value==='state').length;
+   const recoveryPage=await context.newPage();
+   recoveryPage.once('dialog',async dialog=>{
+    assert.ok(dialog.message().includes(user.email));
+    await dialog.accept();
+   });
+   const fragment=new URLSearchParams({access_token:token,refresh_token:stored.refresh_token,token_type:'bearer',type:'recovery'});
+   await recoveryPage.goto(canonical+'/account-preview#'+fragment);
+   const recovering=recoveryPage.getByRole('region',{name:'Your study account'});
+   await recovering.getByRole('heading',{name:'Set a new password'}).waitFor();
+   await account.getByText('Account access is locked while a password recovery attempt is active in this browser.').waitFor();
+   assert.equal(await account.getByRole('button',{name:/Fixture Arithmetic/}).count(),0);
+   assert.equal(new URL(recoveryPage.url()).hash,'');
+   assert.equal(reads.filter(value=>value==='state').length,beforeRecoveryReads);
+   const sharedKey=storageKey+':password-recovery:shared';
+   assert.ok((await recoveryPage.evaluate(key=>localStorage.getItem(key),sharedKey)).endsWith(':'+user.id));
+   await recoveryPage.reload();
+   await recovering.getByRole('heading',{name:'Set a new password'}).waitFor();
+   await recovering.getByLabel('New password',{exact:true}).fill('Synthetic-new-password-123');
+   await recovering.getByLabel('Confirm new password',{exact:true}).fill('Synthetic-new-password-123');
+   await recovering.getByRole('button',{name:'Update password'}).click();
+   await recovering.getByLabel('Email',{exact:true}).waitFor();
+   await account.getByLabel('Email',{exact:true}).waitFor();
+   assert.equal(passwordUpdates.length,1);
+   assert.equal(await recoveryPage.evaluate(key=>localStorage.getItem(key),sharedKey),null);
+   assert.equal(await recoveryPage.evaluate(key=>localStorage.getItem(key),storageKey),null);
+   assert.equal(await recoveryPage.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
+   assert.equal(reads.filter(value=>value==='state').length,beforeRecoveryReads);
+   await recoveryPage.close();
+
    const wrong=await context.newPage();
    const before=reads.length;
    for(const origin of ['https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin]){

@@ -1,0 +1,3 @@
+.sl-guided-study-compact{position:fixed;inset-inline-end:16px;inset-block-end:16px;z-index:20;width:240px;max-width:calc(100vw - 32px);padding:12px;box-shadow:var(--sl-shadow,0 6px 24px rgb(0 0 0 / .15));border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);background:var(--sl-raised);color:var(--sl-text)}
+.sl-guided-study-compact output{font-variant-numeric:tabular-nums;font-weight:600;font-size:20px}
+@media(max-width:480px){.sl-guided-study-compact{inset-inline-end:8px;inset-block-end:8px;max-width:calc(100vw - 16px)}}

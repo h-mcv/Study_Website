@@ -80,3 +80,69 @@ test('weekly template edits validate recurring block capacity and preserve other
  assert.ok(generated.snapshot,generated.error);
  assert.deepEqual(generated.snapshot.studyPlans[today].blocks[0].items.map(i=>[i.subjectId,i.minutes]),[['p',30],['m',45]]);
 });
+
+
+test('bulk custom template fills only empty recurring sessions, rotates active exam subjects and clears only in-scope entries',()=>{
+ const snapshot=fixture();snapshot.events[0].date='';snapshot.events[0].slots[0].days=[0,1,2];
+ snapshot.subjects.push({id:'inactive',name:'Inactive',active:false},{id:'other',name:'Other',examSubject:false});
+ snapshot.settings={customStudyTimetable:{extra:true,slots:{'0|e|s':[{subjectId:'m',minutes:15,extra:true}],'9|old|slot':[{subjectId:'p',minutes:15}]}}};
+ const filled=applyPlannerCommand(snapshot,{kind:'update-custom-template',action:'fill-empty'},today);
+ assert.ok(filled.snapshot,filled.error);
+ const slots=filled.snapshot.settings.customStudyTimetable.slots;
+ assert.deepEqual(slots['0|e|s'],snapshot.settings.customStudyTimetable.slots['0|e|s']);
+ assert.deepEqual(slots['1|e|s'],[{subjectId:'m',minutes:35},{subjectId:'p',minutes:35}]);
+ assert.deepEqual(slots['2|e|s'],slots['1|e|s']);
+ assert.deepEqual(slots['9|old|slot'],snapshot.settings.customStudyTimetable.slots['9|old|slot']);
+ assert.deepEqual(filled.snapshot.studyPlans,snapshot.studyPlans);
+ assert.equal(filled.snapshot.settings.customStudyTimetable.extra,true);
+ const cleared=applyPlannerCommand(filled.snapshot,{kind:'update-custom-template',action:'clear'},today);
+ assert.ok(cleared.snapshot,cleared.error);
+ assert.deepEqual(cleared.snapshot.settings.customStudyTimetable.slots,{'9|old|slot':slots['9|old|slot']});
+ assert.deepEqual(cleared.snapshot.studyPlans,snapshot.studyPlans);
+ const broken=structuredClone(snapshot);broken.settings.customStudyTimetable.slots['1|e|s']={damaged:true};
+ assert.ok(applyPlannerCommand(broken,{kind:'update-custom-template',action:'fill-empty'},today).error);
+ assert.ok(applyPlannerCommand(broken,{kind:'update-custom-template',action:'clear'},today).error);
+});
+
+test('explicit regeneration replaces only unlogged items on the selected date and reconciles changed empty block times',()=>{
+ const snapshot=fixture();
+ const added=applyPlannerCommand(snapshot,add,today).snapshot;
+ const item=added.studyPlans[today].blocks[0].items[0];
+ const logged=applyPlannerCommand(added,{kind:'log-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id,actualLabel:'Calculus'},today).snapshot;
+ const second=applyPlannerCommand(logged,{...add,subjectId:'p',label:'Old draft',minutes:30},today).snapshot;
+ second.studyPlans[today].blocks[0].future={keep:true};
+ const regenerated=applyPlannerCommand(second,{kind:'regenerate-study-plan',date:today},today);
+ assert.ok(regenerated.snapshot,regenerated.error);
+ const block=regenerated.snapshot.studyPlans[today].blocks[0];
+ assert.deepEqual(block.items[0],logged.studyPlans[today].blocks[0].items[0]);
+ assert.equal(block.items[1].subjectId,'p');assert.notEqual(block.items[1].label,'Old draft');
+ assert.deepEqual(block.future,{keep:true});
+ assert.deepEqual(regenerated.snapshot.studyPlans['2026-12-08'],snapshot.studyPlans['2026-12-08']);
+ assert.equal(regenerated.snapshot.coins,logged.coins);
+ const moved=structuredClone(added);moved.events[0].slots[0].end='18:00';
+ assert.ok(applyPlannerCommand(moved,{kind:'generate-study-plan',date:today},today).error);
+ const fixed=applyPlannerCommand(moved,{kind:'regenerate-study-plan',date:today},today);
+ assert.ok(fixed.snapshot,fixed.error);assert.equal(fixed.snapshot.studyPlans[today].blocks[0].end,1080);
+ const movedLogged=structuredClone(logged);movedLogged.events[0].slots[0].end='18:00';
+ assert.ok(applyPlannerCommand(movedLogged,{kind:'regenerate-study-plan',date:today},today).error);
+ assert.ok(applyPlannerCommand(second,{kind:'regenerate-study-plan',date:'2026-12-08'},today).error);
+});
+
+
+test('edit unlogged study activity preserves identity, unknown fields and links and never exceeds block duration',()=>{
+ const snapshot=applyPlannerCommand(fixture(),add,today).snapshot;
+ const item=snapshot.studyPlans[today].blocks[0].items[0];
+ item.future={keep:true};
+ const command={kind:'edit-study-item',date:today,eventId:'e',slotId:'s',itemId:item.id,label:'Algebra',minutes:60};
+ const edited=applyPlannerCommand(snapshot,command,today);
+ assert.ok(edited.snapshot,edited.error);
+ assert.deepEqual(edited.snapshot.studyPlans[today].blocks[0].items[0],{...item,label:'Algebra',minutes:60});
+ assert.deepEqual(edited.snapshot.studyPlans['2026-12-08'],snapshot.studyPlans['2026-12-08']);
+ assert.ok(applyPlannerCommand(snapshot,{...command,minutes:76},today).error);
+ assert.equal(item.label,'Review: Calculus');
+ item.classTopicId='linked';
+ assert.ok(applyPlannerCommand(snapshot,command,today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...command,label:item.label},today).snapshot);
+ item.logged=true;item.loggedLabel='Calculus';
+ assert.ok(applyPlannerCommand(snapshot,{...command,label:item.label},today).error);
+});

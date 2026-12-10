@@ -1,7 +1,7 @@
 import { NativeButton } from '../../ui/native-controls';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
-import { createRecoveryFetch, readAuthReturn } from './auth-lifecycle';
+import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner, runExclusiveRecovery } from './auth-lifecycle';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { browserStudyConnectivity } from '../../data/study-connectivity.ts';
 import { createStudySession } from '../../data/study-session.ts';
@@ -35,7 +35,13 @@ import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
 import { createStudyRecovery } from '../../data/study-recovery.ts';
 import { createDeckBackupRecovery } from '../../data/study-deck-backup-recovery.ts';
-import { AccountSetup } from './AccountSetup';
+import { GuidedAccountSetup } from './GuidedAccountSetup';
+import { AccountProfile } from './AccountProfile';
+import { SchoolChoicePanel } from './SchoolChoicePanel';
+import { SchoolYearPanel } from './SchoolYearPanel';
+import { AccountPreferencesPanel } from './AccountPreferencesPanel';
+import { AccountConnectionsPanel } from './AccountConnectionsPanel';
+import { createAccountConnections } from '../../data/account-connections.ts';
 import { AccountHistoryPanel } from './AccountHistoryPanel.tsx';
 import { SharedCopiesPanel } from './SharedCopiesPanel.tsx';
 import { downloadStudyBackup } from './download-study-backup.ts';
@@ -60,17 +66,19 @@ import { type StudyAccountConfig } from '../../data/account-config';
 import { createLegacyCacheBaseline } from '../../data/legacy-cache-baseline';
 import { StudyRecoveryPanel } from './StudyRecoveryPanel';
 import { DeviceBackupPanel } from './DeviceBackupPanel';
+import { LocalCopyReviewPanel } from './LocalCopyReviewPanel';
+import { ForeignCachePanel } from './ForeignCachePanel';
+import { FileBackupPanel } from './FileBackupPanel';
 
 const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
 type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
-export type AccountView='papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
-function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;mobile?:boolean }) {
+export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet';
+function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, recoveryCurrent, finishRecovery, mobile=false }: { client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;mobile?:boolean }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const production=config.mode==='production';
-  const recoveryKey=config.storageKey+':password-recovery';
   const baseline=useMemo(()=>production?createLegacyCacheBaseline(storage):undefined,[production,storage]);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
     storage,baseline), [client, session,storage,baseline]);
@@ -83,11 +91,14 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const shared = useMemo(() => createStudySharedCopies(client as unknown as SharedCopiesClient, session, writer), [client, session, writer]);
   const requests=useMemo(()=>createFeatureRequests(client as unknown as FeatureRequestClient,session),[client,session]);
   const community=useMemo(()=>createStudyCommunity(client as unknown as CommunityClient,session,writer),[client,session,writer]);
+  const connections=useMemo(()=>createAccountConnections(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [paperDirty,setPaperDirty]=useState(false);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
-  useEffect(()=>setView(mobile?'flashcards':initialView),[initialView,viewRequest,mobile]);
+  const [setupTimetable,setSetupTimetable] = useState(false);
+  useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);},[initialView,viewRequest,mobile]);
+  useEffect(()=>setSetupTimetable(false),[plannerView,plannerRequest]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [studyStatus, setStudyStatus] = useState<{ owner: string; message: string; reload?: boolean } | null>(null);
@@ -194,7 +205,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 
   async function changePassword(password:string){
     const baseline=session.getSnapshot(),owner=session.recoveryIdentity();
-    if(baseline.status!=='password-recovery'||!owner||busy)return 'The recovery session is unavailable.';
+    if(baseline.status!=='password-recovery'||!owner||busy||!recoveryCurrent())return 'The recovery session is unavailable.';
     setBusy(true);setMessage('');
     try{
       const cached=await client.auth.getSession();
@@ -202,12 +213,13 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       if(cached.error||!token||cached.data.session?.user.id!==owner||session.getSnapshot()!==baseline)return 'The recovery session changed. Open the reset link again.';
       const verified=await client.auth.getUser(token);
       if(verified.error||verified.data.user?.id!==owner||session.getSnapshot()!==baseline)return 'The recovery identity could not be verified.';
-      const result=await recoveryFetch.bound(token,()=>client.auth.updateUser({password}));
+      const result=await recoveryFetch.bound(token,()=>client.auth.updateUser({password}),()=>recoveryCurrent()&&session.getSnapshot()===baseline);
       if(result.error||result.data.user?.id!==owner)return 'The password update could not be confirmed.';
-      if(session.getSnapshot()!==baseline)return 'Password updated for the reviewed recovery account. Sign in again.';
+      if(session.getSnapshot()!==baseline||!recoveryCurrent())return 'Password updated for the reviewed recovery account. Sign in again.';
       const out=await client.auth.signOut({scope:'local'});
       if(out.error)return 'Password updated. Sign out of this recovery session, then sign in again.';
-      try{sessionStorage.removeItem(recoveryKey);}catch{/* The session is signed out. */}
+      const signedOut=await client.auth.getSession();
+      if(signedOut.error||signedOut.data.session||!finishRecovery())return 'Password updated. The shared recovery lock remains; reopen the account to finish signing out.';
       setMessage('Password updated. Sign in with your new password.');
       return '';
     }catch{return 'The password update could not be confirmed. Reopen the reset link if necessary.';}
@@ -215,14 +227,19 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   async function signOut() {
+    if(studyBusy||writer.isBusy()){setMessage('Wait for the current study save to finish before signing out.');return;}
     if(!canLeavePaper())return;
+    if(drafts.pending&&!window.confirm('Offline flashcard edits are still on this device. Sign out and keep the device copy for your next session?'))return;
     setPaperDirty(false);
     setBusy(true);
     setMessage('');
     try {
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) setMessage('Could not complete sign-out. Try again.');
-      else try{sessionStorage.removeItem(recoveryKey);}catch{/* Session is signed out. */}
+      else {
+        const after=await client.auth.getSession();
+        if(after.error||after.data.session||!finishRecovery())setMessage('Sign-out could not be confirmed or the recovery lock changed; reopen the account.');
+      }
     } catch {
       setMessage('Could not complete sign-out. Try again.');
     } finally { setBusy(false); }
@@ -252,13 +269,14 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {(snapshot.status === 'offline' || snapshot.status === 'account-offline') && <p role="status">{production?'Reconnect to view account data.':'Reconnect to view staging account data.'}</p>}
       {account && !cloud && <p role="status">{account.cloud.status === 'absent'
         ? (production?'This account has no saved study data.':'This staging account has no saved study data.') : 'Saved account data is unavailable.'}</p>}
+      {account&&!busy&&!mobile&&(account.cloud.status==='absent'||view==='settings'||view==='recovery')&&<FileBackupPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={account?.accountId??'guest'} service={requests} session={session}/>}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin}/>}
       {view==='sparky'&&!busy&&<Sparky key={account?.accountId??'guest'} originalUrl={site.origin} {...(account?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/>}
       {view==='maths'&&!busy&&<MathsHelper key={account?.accountId??'guest'} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
-      {production&&!busy&&<><StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
+      {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}{account&&<LocalCopyReviewPanel key={account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>}
       {view==='papers'&&snapshot.status==='guest'&&<PastPapers key="guest" onDirtyChange={setPaperDirty}/>}
       {view==='papers'&&account&&<PastPapers key={account.accountId} account={paperAnswers} onDirtyChange={setPaperDirty}/>}
       {activeOwner && !busy && view!=='papers' && (
@@ -279,7 +297,13 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               }}>Discard device copy</NativeButton>
             </div>
           </div>}
-          {cloud&&!mobile&&<AccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Study subjects saved.'});setView('planner');}}/>}
+          {cloud&&!mobile&&(view==='settings'||view==='recovery')&&cloud.snapshot.settings.onboarded===true&&<AccountProfile snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&<SchoolYearPanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
+          {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&(view==='settings'||!cloud.snapshot.settings.schoolId)&&<SchoolChoicePanel key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');}}/>}
+          {cloud&&!mobile&&view==='settings'&&<AccountConnectionsPanel key={cloud.ownerId} connections={connections} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&view==='settings'&&<AccountPreferencesPanel snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
+          {cloud&&!mobile&&<GuidedAccountSetup key={cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
           <nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>setView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>setView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>setView('community')}>Community</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>setView('sparky')}>Sparky</NativeButton>
@@ -291,9 +315,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             {variant==='lc'&&<NativeButton type="button" disabled={!cloud} aria-pressed={view === 'cao'} onClick={()=>setView('cao')}>CAO planner</NativeButton>}
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'classes'} onClick={()=>setView('classes')}>Classes</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>setView('insights')}>Insights</NativeButton>
-            <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
+            <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>setView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => setView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && displayedDecks && deckRevision && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
@@ -390,14 +414,70 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
 }
 
 export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, mobile=false }: { config:StudyAccountConfig; initialView?:AccountView; plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;mobile?:boolean }) {
-  const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string}|null>(null);
-  const [session,setSession]=useState<Session|null>(null);
+  const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string;recoveryMarker?:string}|null>(null);
+  const [sessionState,setSessionState]=useState<{client:SupabaseClient;marker:string|null;session:Session}|null>(null);
+  const activeSession=useRef<{marker:string|null;session:Session}|null>(null);
   const [guestPaperDirty,setGuestPaperDirty]=useState(false);
   const [opening,setOpening]=useState(false),[openError,setOpenError]=useState('');
   const pending=useRef(false);
   const client=connection?.client??null;
   const production=config.mode==='production';
   const recoveryKey=config.storageKey+':password-recovery';
+  const sharedRecoveryKey=recoveryKey+':shared';
+  const recoveryMutex=sharedRecoveryKey+':operation';
+  const lock=useMemo(()=>createRecoveryLock({
+    getItem:key=>window.localStorage.getItem(key),
+    setItem:(key,value)=>window.localStorage.setItem(key,value),
+    removeItem:key=>window.localStorage.removeItem(key)
+  },sharedRecoveryKey),[sharedRecoveryKey]);
+  const [marker,setMarker]=useState(()=>lock.read());
+  const [clearing,setClearing]=useState(false);
+  const blocked=marker!==null&&(!connection?.recoveryId||connection.recoveryMarker!==marker||recoveryOwner(marker)!==connection.recoveryId);
+  const session=sessionState&&sessionState.client===client&&sessionState.marker===marker&&!blocked?sessionState.session:null;
+  useEffect(()=>{
+    const sync=()=>{
+      const next=lock.read();
+      if(activeSession.current&&activeSession.current.marker!==next)activeSession.current.session.close();
+      setMarker(next);
+    };
+    const changed=(event:StorageEvent)=>{
+      if(event.key!==sharedRecoveryKey&&event.key!==null)return;
+      if(event.key===sharedRecoveryKey&&event.newValue===null&&recoveryOwner(event.oldValue)){
+        try{if(sessionStorage.getItem(recoveryKey)===recoveryOwner(event.oldValue))sessionStorage.removeItem(recoveryKey);}catch{/* Best effort for old marker. */}
+      }
+      sync();
+    };
+    window.addEventListener('storage',changed);window.addEventListener('focus',sync);
+    sync();
+    return ()=>{window.removeEventListener('storage',changed);window.removeEventListener('focus',sync);};
+  },[lock,sharedRecoveryKey,recoveryKey]);
+
+  function finishRecovery(){
+    if(marker===null)return lock.read()===null;
+    if(!connection?.recoveryId||connection.recoveryMarker!==marker||recoveryOwner(marker)!==connection.recoveryId||!lock.clear(marker))return false;
+    try{sessionStorage.removeItem(recoveryKey);}catch{/* Old tab-only marker is best effort. */}
+    setMarker(lock.read());return true;
+  }
+
+  async function abandonRecovery(){
+    if(!client||!marker||clearing||lock.read()!==marker||!window.confirm('Sign out and abandon this password recovery attempt? You can request a new recovery link.'))return;
+    setClearing(true);setOpenError('');
+    try{
+      await runExclusiveRecovery(navigator.locks,recoveryMutex,async()=>{
+      const cached=await client.auth.getSession();
+      if(cached.error||lock.read()!==marker)throw Error('Recovery changed');
+      if(cached.data.session){
+        const result=await client.auth.signOut({scope:'local'});
+        if(result.error)throw Error('Sign-out failed');
+      }
+      const after=await client.auth.getSession();
+      if(after.error||after.data.session||!lock.clear(marker))throw Error('Recovery changed');
+      try{sessionStorage.removeItem(recoveryKey);}catch{/* Old marker is best effort. */}
+      setMarker(lock.read());
+      });
+    }catch{setOpenError('The recovery session could not be safely cleared. Request a new link or try signing out again.');}
+    finally{setClearing(false);}
+  }
   const storage=useMemo<Pick<Storage,'getItem'|'setItem'>>(()=>production?{
     getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)
   }:emptyLegacyStorage,[production]);
@@ -408,48 +488,105 @@ export default function StagingAccount({ config, initialView='planner', plannerV
     setGuestPaperDirty(false);
     pending.current=true;setOpening(true);setOpenError('');
     const callback=readAuthReturn(window.location.href);
+    const legacy=readLegacyAuthReturn(window.location.href);
+    let opened: {client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string;recoveryMarker?:string}|null=null;
     try{
-      const recoveryFetch=createRecoveryFetch(config.projectUrl,window.fetch.bind(window));
+      // Remove callback credentials before any further network activity.
+      if(callback||legacy)window.history.replaceState(null,'',window.location.pathname);
+      const recoveryFetch=createRecoveryFetch(config.projectUrl,window.fetch.bind(window),()=>lock.read()!==null);
       const client=createClient(config.projectUrl,config.publicKey,{global:{fetch:recoveryFetch.fetch},
         auth:{storageKey:config.storageKey,detectSessionInUrl:false,flowType:'pkce'}});
+      opened={client,recoveryFetch};
       let recoveryId:string|undefined;
-      if(callback){
-        window.history.replaceState(null,'',window.location.pathname);
-        if(callback.status!=='code')throw new Error('Invalid callback');
-        const result=await client.auth.exchangeCodeForSession(callback.code);
-        if(result.error||!result.data.user||!result.data.session)throw new Error('Callback failed');
-        const redirectType='redirectType' in result.data?result.data.redirectType:null;
-        if(callback.mode==='recovery'||redirectType==='recovery'){
-          recoveryId=result.data.user.id;
-          try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Keep the current tab locked even if persistence is unavailable. */}
+      let recoveryMarker:string|undefined;
+      if(callback||legacy){
+        await runExclusiveRecovery(navigator.locks,recoveryMutex,async()=>{
+        if(callback&&callback.status!=='code'||legacy&&(!production||legacy.status!=='tokens')||callback&&legacy)throw Error('Invalid callback');
+        if(lock.read()!==null)throw Error('Another recovery is active');
+        let verifiedLegacyId:string|undefined;
+        if(legacy?.status==='tokens'){
+          const verified=await client.auth.getUser(legacy.accessToken);
+          if(verified.error||!verified.data.user?.id||!verified.data.user.email)throw Error('Legacy identity unavailable');
+          if(!window.confirm('Continue with this older sign-in link for '+verified.data.user.email+'? Only continue if you requested this link.')){
+            return;
+          }
+          verifiedLegacyId=verified.data.user.id;
         }
+        const pendingLock=lock.begin(crypto.randomUUID());
+        if(!pendingLock)throw Error('Recovery lock unavailable');
+        setMarker(pendingLock);
+        let mode:string|undefined;
+        let result;
+        if(callback?.status==='code'){
+          mode=callback.mode;
+          result=await client.auth.exchangeCodeForSession(callback.code);
+        }else if(legacy?.status==='tokens'){
+          mode=legacy.mode;
+          result=await client.auth.setSession({access_token:legacy.accessToken,refresh_token:legacy.refreshToken});
+        }else throw Error('Invalid callback');
+        if(result.error||!result.data.user||!result.data.session||lock.read()!==pendingLock||
+          (verifiedLegacyId&&result.data.user.id!==verifiedLegacyId))throw Error('Callback failed');
+        const verified=await client.auth.getUser(result.data.session.access_token);
+        if(verified.error||verified.data.user?.id!==result.data.user.id||lock.read()!==pendingLock)throw Error('Callback identity unavailable');
+        const redirectType='redirectType' in result.data?result.data.redirectType:null;
+        if(mode==='recovery'||redirectType==='recovery'){
+          recoveryId=result.data.user.id;
+          const confirmed=lock.confirm(pendingLock,recoveryId);
+          if(!confirmed)throw Error('Recovery lock changed');
+          recoveryMarker=confirmed;
+          setMarker(confirmed);
+          try{sessionStorage.setItem(recoveryKey,recoveryId);}catch{/* Shared marker is authoritative. */}
+        }else{
+          if(!lock.clear(pendingLock))throw Error('Recovery lock changed');
+          setMarker(null);
+        }
+        });
       }else{
-        let marker:string|null=null;
-        try{marker=sessionStorage.getItem(recoveryKey);}catch{/* Storage is unavailable. */}
-        if(marker){
+        // Upgrade the earlier per-tab marker without opening an unlocked account.
+        const oldMarker=sessionStorage.getItem(recoveryKey);
+        let shared=lock.read();
+        if(oldMarker&&shared===null){
+          await runExclusiveRecovery(navigator.locks,recoveryMutex,async()=>{
           const current=await client.auth.getSession();
-          if(!current.error&&current.data.session?.user.id===marker)recoveryId=marker;
-          else if(!current.error)sessionStorage.removeItem(recoveryKey);
-          else throw new Error('Recovery session unavailable');
+          if(current.error)throw Error('Recovery identity unavailable');
+          if(current.data.session?.user.id===oldMarker){
+            const pendingLock=lock.begin(crypto.randomUUID());
+            if(!pendingLock)throw Error('Recovery lock unavailable');
+            shared=lock.confirm(pendingLock,oldMarker);
+            if(!shared)throw Error('Recovery lock unavailable');
+          }else sessionStorage.removeItem(recoveryKey);
+          });
+        }
+        setMarker(lock.read());
+        if(shared){
+          const owner=recoveryOwner(shared);
+          const current=await client.auth.getSession();
+          if(owner&&!current.error&&current.data.session?.user.id===owner){
+            const verified=await client.auth.getUser(current.data.session.access_token);
+            if(!verified.error&&verified.data.user?.id===owner&&lock.read()===shared){recoveryId=owner;recoveryMarker=shared;}
+          }
         }
       }
-      setConnection({client,recoveryFetch,...(recoveryId?{recoveryId}:{})});
+      setConnection({...opened,...(recoveryId&&recoveryMarker?{recoveryId,recoveryMarker}:{})});
     }catch{
-      setOpenError('The account session could not be opened. If this was an email or Google link, request a new link and open it in the same browser.');
+      setMarker(lock.read());
+      if(opened&&lock.read()!==null)setConnection(opened);
+      setOpenError('The account session could not be opened. If this was an email or Google link, request a new link and open it in the same browser. An unfinished recovery must be cleared before continuing.');
     }finally{pending.current=false;setOpening(false);}
   }
 
   useEffect(()=>{
-    if(production||readAuthReturn(window.location.href))void open();
+    if(production||readAuthReturn(window.location.href)||readLegacyAuthReturn(window.location.href))void open();
   },[]);
 
   useEffect(() => {
-    if (!connection) return;
+    if (!connection||blocked||lock.read()!==marker) return;
     const next = createStudySession(connection.client as unknown as Parameters<typeof createStudySession>[0],
-      storage, browserStudyConnectivity(window),connection.recoveryId);
-    setSession(next);
-    return () => next.close();
-  }, [connection,storage]);
+      storage, browserStudyConnectivity(window),marker?connection.recoveryId:undefined);
+    activeSession.current={marker,session:next};
+    setSessionState({client:connection.client,marker,session:next});
+    return () => {next.close();if(activeSession.current?.session===next)activeSession.current=null;};
+  }, [connection,storage,blocked,marker,lock]);
 
 
   return (
@@ -457,7 +594,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       <h2 id="staging-account" >{production?'Your study account':'Staging account'}</h2>
       <p>{production?'This release candidate opens the existing study account. Unsynced browser copies are protected from overwrite.':'Use a disposable staging account to open and edit supported study data. This does not connect to your production account.'}</p>
       {openError&&<p role="alert">{openError}</p>}
-      {client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
+      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&connection.recoveryMarker===marker&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} {...(plannerView?{plannerView}:{})}/>
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
