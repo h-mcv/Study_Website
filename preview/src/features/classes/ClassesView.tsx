@@ -3,6 +3,7 @@ import { type createStudyAiJson } from '../../data/study-ai-json';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button, ButtonGroup, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
+import { subjectTaxonomy } from '../../data/subject-profile.ts';
 import { findProfileCourseSpec } from './course-catalogue.ts';
 import { findCurriculumSubject } from '../../data/curriculum-cohorts.ts';
 import { CurriculumSummary } from './CurriculumSummary';
@@ -23,9 +24,10 @@ function CourseView({subject,snapshot,reader,importer,checkCoverage,onPendingCha
  const spec=variant==='lc'?findProfileCourseSpec(subject.name,subject.taxonomyId):null;
  if(!spec){
   const cycle=variant==='jc'?'jc':'lc';
-  const official=findCurriculumSubject(cycle,subject.name);
+  const tax=subjectTaxonomy.find(t=>t.id===subject.taxonomyId);
+  const official=findCurriculumSubject(cycle,tax?.name??subject.name)??findCurriculumSubject(cycle,subject.name);
   return <section className="sl-card sl-stack" aria-label="Course specification tracker"><h4>{subject.name}</h4>
-   <CurriculumSummary cycle={cycle} subjectId={official?.id??''} examYear={cycle==='lc'?snapshot.settings.graduationYear:null}/>
+   <CurriculumSummary cycle={cycle} subjectId={official?.id??''} examYear={cycle==='lc'?snapshot.settings.graduationYear:null} level={subject.level}/>
    <p>No matching specification document in the existing archive for this subject and cycle. The official subject page above remains available.</p>
   </section>;
  }

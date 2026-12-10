@@ -53,5 +53,11 @@ test('assessment components only resolve for an exact sourced version and level'
  for(const level of ['higher','',null,'F'])assert.equal(resolveCurriculumAssessment(r,level),null);
  assert.equal(resolveCurriculumAssessment(resolveCurriculum('lc','lc-physics',2026),'H'),null);
  assert.equal(resolveCurriculumAssessment(resolveCurriculum('lc','lc-physics',2028),'H'),null);
- assert.equal(resolveCurriculumAssessment(resolveCurriculum('lc','lc-chemistry',2027),'H'),null);
+ assert.deepEqual(resolveCurriculumAssessment(resolveCurriculum('lc','lc-chemistry',2027),'H').components.map(c=>c.weightPercent),[60,40]);
+ for(const row of curriculumTransitions){const cohort=resolveCurriculum('lc',row.subjectId,row.firstRevisedExamYear);const level=row.subjectId==='lc-lcvp'?'common':'H';assert.ok(resolveCurriculumAssessment(cohort,level),row.subjectId);}
+ const arabic=resolveCurriculum('lc','lc-arabic',2027);
+ assert.deepEqual(resolveCurriculumAssessment(arabic,'H').components.map(c=>c.weightPercent),[30,25,25,20]);
+ assert.deepEqual(resolveCurriculumAssessment(arabic,'O').components.map(c=>c.weightPercent),[25,30,30,15]);
+ const lcw=resolveCurriculum('lc','lc-lcvp',2028);assert.equal(resolveCurriculumAssessment(lcw,'H'),null);assert.deepEqual(resolveCurriculumAssessment(lcw,'common').components.map(c=>c.weightPercent),[40,60]);
+ assert.deepEqual(resolveCurriculumAssessment(resolveCurriculum('lc','lc-construction-technology',2028),'H').components.map(c=>c.weightPercent),[50,30,20]);
 });

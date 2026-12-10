@@ -130,19 +130,33 @@ export function resolveCurriculum(cycle:CurriculumCycle,subjectId:string,examYea
  return {...base,status:'unverified',versionId:null};
 }
 export type AssessmentComponent=Readonly<{id:string;label:string;weightPercent:number;kind:'written'|'additional'}>;
-export type CurriculumAssessment=Readonly<{versionId:string;levels:readonly ('H'|'O')[];components:readonly AssessmentComponent[];sourceUrl:string;verifiedAt:string}>;
-function assessment(id:string,additional:string,sourceUrl:string):CurriculumAssessment {
- return Object.freeze({versionId:id+'-introduced-2025',levels:Object.freeze(['H','O'] as const),components:Object.freeze([
-  Object.freeze({id:'written',label:'Written examination',weightPercent:60,kind:'written' as const}),
-  Object.freeze({id:'additional',label:additional,weightPercent:40,kind:'additional' as const})
- ]),sourceUrl,verifiedAt:curriculumCheckedAt});
+type AssessmentLevel='H'|'O'|'common';
+export type CurriculumAssessment=Readonly<{versionId:string;levels:readonly AssessmentLevel[];components:readonly AssessmentComponent[];sourceUrl:string;verifiedAt:string}>;
+type ComponentInput=readonly [string,string,number,'written'|'additional'];
+function assessment(id:string,year:number,levels:readonly AssessmentLevel[],components:readonly ComponentInput[],sourceUrl:string):CurriculumAssessment {
+ return Object.freeze({versionId:id+'-introduced-'+year,levels:Object.freeze([...levels]),components:Object.freeze(components.map(([id,label,weightPercent,kind])=>Object.freeze({id,label,weightPercent,kind}))),sourceUrl,verifiedAt:curriculumCheckedAt});
 }
-// Only component tables reviewed directly in the official assessment guidelines.
+function pair(id:string,year:number,additional:string,weight:number,sourceUrl:string,levels:readonly AssessmentLevel[]=['H','O']){
+ return assessment(id,year,levels,[['written','Written examination',100-weight,'written'],['additional',additional,weight,'additional']],sourceUrl);
+}
+// Only component tables reviewed directly in official specifications or
+// assessment guidelines. Arabic distinguishes levels and written subparts.
 export const curriculumAssessments:readonly CurriculumAssessment[]=Object.freeze([
- assessment('lc-physics','Physics in Practice Investigation','https://curriculumonline.ie/getmedia/661fe09e-2b93-4f55-b548-ff87d7e38331/AAC_Guidelines_Physics_Final.pdf#page=4'),
- assessment('lc-business','Business Alive Investigative Study','https://www.curriculumonline.ie/getmedia/875b16f7-be29-4fc0-acec-42eefcb88f75/AAC_Guidelines_LCBusiness_November-2024_EN.pdf#page=5')
+ pair('lc-physics',2025,'Physics in Practice Investigation',40,'https://curriculumonline.ie/getmedia/661fe09e-2b93-4f55-b548-ff87d7e38331/AAC_Guidelines_Physics_Final.pdf#page=4'),
+ pair('lc-business',2025,'Business Alive Investigative Study',40,'https://www.curriculumonline.ie/getmedia/875b16f7-be29-4fc0-acec-42eefcb88f75/AAC_Guidelines_LCBusiness_November-2024_EN.pdf#page=5'),
+ pair('lc-biology',2025,'Biology in Practice Investigation',40,'https://www.curriculumonline.ie/getmedia/fc6493fa-f5d7-4c8e-9c82-3fcd268ce1ba/AAC_Guidelines_Biology_Final.pdf#page=3'),
+ pair('lc-chemistry',2025,'Chemistry in Practice Investigation',40,'https://curriculumonline.ie/getmedia/aa7e3dd7-c156-49d2-9b2e-51cbc49c9d7e/SC-Chemistry-Specification-EN.pdf#page=38'),
+ pair('lc-ancient-greek',2025,'Research study',40,'https://curriculumonline.ie/getmedia/beade839-3da7-4e3d-8b32-8333a4f80ba0/SC-Ancient-Greek-Spec-ENG.pdf#page=24'),
+ pair('lc-latin',2025,'Research study',40,'https://www.curriculumonline.ie/getmedia/79ddb17e-6160-4045-b159-40899260c230/SC-Latin-Spec-EN.pdf#page=24'),
+ assessment('lc-arabic',2025,['H'],[['oral','Oral examination',30,'additional'],['aural','Aural examination',25,'additional'],['reading','Written examination – reading',25,'written'],['writing','Written examination – writing',20,'written']],'https://www.curriculumonline.ie/getmedia/ca3539e8-068d-4dda-9734-bccb04eb5144/SC_Arabic_Curriculum_Specification_EN.pdf#page=27'),
+ assessment('lc-arabic',2025,['O'],[['oral','Oral examination',25,'additional'],['aural','Aural examination',30,'additional'],['reading','Written examination – reading',30,'written'],['writing','Written examination – writing',15,'written']],'https://www.curriculumonline.ie/getmedia/ca3539e8-068d-4dda-9734-bccb04eb5144/SC_Arabic_Curriculum_Specification_EN.pdf#page=27'),
+ pair('lc-geography',2026,'Applied Geography Project',40,'https://www.curriculumonline.ie/getmedia/837bf939-b559-4b45-8c94-5590d8710083/SC-Geography-Spec-ENG-INT.pdf#page=23'),
+ pair('lc-engineering',2026,'Design and manufacture project',50,'https://curriculumonline.ie/getmedia/2e897923-e0dc-4f3b-ac42-f8501226c8ab/SC-Engineering-Spec-ENG-INT.pdf#page=25'),
+ pair('lc-physical-education',2026,'Physical Education Project',50,'https://www.curriculumonline.ie/getmedia/e3c33f7c-a88b-4050-bed3-c892ec995ba2/SC-PE-Spec-ENG-INT.pdf#page=22'),
+ assessment('lc-construction-technology',2026,['H','O'],[['written','Written examination',50,'written'],['environment','Exploring the Constructed Environment',30,'additional'],['craft','Craft Skills Assessment',20,'additional']],'https://curriculumonline.ie/getmedia/8a5f525f-b3d4-4d0d-ae60-11fed5c4076c/SC-Construction-Technology-Spec-ENG.pdf#page=27'),
+ pair('lc-lcvp',2026,'Portfolio in Action',60,'https://www.curriculumonline.ie/getmedia/f6802fdb-582a-4380-905f-ee47b4edbaf2/SC-LCW-Spec-ENG-INT.pdf#page=31',['common'])
 ]);
 export function resolveCurriculumAssessment(resolution:CurriculumResolution,level:unknown):CurriculumAssessment|null {
- if(!resolution.versionId||(level!=='H'&&level!=='O'))return null;
+ if(!resolution.versionId||(level!=='H'&&level!=='O'&&level!=='common'))return null;
  return curriculumAssessments.find(a=>a.versionId===resolution.versionId&&a.levels.includes(level))??null;
 }
