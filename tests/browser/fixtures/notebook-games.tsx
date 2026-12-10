@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import type {NotebookMathsDraft} from '../../../preview/src/features/classes/NotebookOutput';
 import {Notes} from '../../../preview/src/features/classes/Notes';
 import {readClassRecords} from '../../../preview/src/features/classes/class-records';
 import {applyNoteCommand,type NoteCommand} from '../../../preview/src/features/classes/note-commands';
@@ -16,6 +17,10 @@ const ownerId='fixture-owner',other='fixture-peer';
 let visible=true,visibilityRevision=1,score=0,matchRevision=1,game=startUltimate();
 let invitePending=true;
 const requests:unknown[]=[];
+let notebookPending=false;
+const questionDrafts:{subjectId:string;noteId:string;question:string;name:string|null;type:string|null;size:number|null}[]=[];
+const pendingChanged=(pending:boolean)=>{notebookPending=pending;};
+function mathsHandoff(draft:NotebookMathsDraft){questionDrafts.push({subjectId:draft.subjectId,noteId:draft.noteId,question:draft.question,name:draft.image?.name??null,type:draft.image?.type??null,size:draft.image?.size??null});}
 const exact=(signal:AbortSignal)=>{if(signal.aborted)throw Error('Cancelled.');};
 function leaderboard(){
  return {ownerId,gameId:'snake',visible,revision:String(visibilityRevision),entries:[{user_id:other,display_name:'Peer',score:40},...(visible&&score?[{user_id:ownerId,display_name:'Owner',score}]:[])],ownRank:visible&&score?2:null,ownScore:visible&&score?score:null};
@@ -33,10 +38,10 @@ const port:GameOnlinePort={
  async ultimateMatch(_id,signal){exact(signal);return {ownerId,match:match()};},
  async moveUltimate(input:UltimateMoveRequest,signal){exact(signal);requests.push(input);if(input.expectedRevision!==match().updated_at)throw Error('Conflict.');const next=ultimateMove(game,input.big,input.small);if(next===game)throw Error('Illegal move.');game=next;matchRevision++;return {ownerId,match:match()};}
 };
-export function read(){return {snapshot,requests,visible,score,game};}
+export function read(){return {snapshot,requests,visible,score,game,notebookPending,questionDrafts};}
 function Fixture(){
  const [current,setCurrent]=useState(snapshot);
  async function save(command:NoteCommand){const result=applyNoteCommand(snapshot,command);if('error' in result)return false;snapshot=result.snapshot;setCurrent(snapshot);return true;}
- return <main className="sl-ui"><section aria-label="Notebook fixture"><Notes subject={readClassRecords(current)[0]!} save={save}/></section><GameLeaderboard port={port} gameId="snake"/><OnlineUltimate port={port}/></main>;
+ return <main className="sl-ui"><section aria-label="Notebook fixture"><Notes subject={readClassRecords(current)[0]!} save={save} mathsHandoff={mathsHandoff} onPendingChange={pendingChanged}/></section><GameLeaderboard port={port} gameId="snake"/><OnlineUltimate port={port}/></main>;
 }
 createRoot(document.getElementById('app')!).render(<Fixture/>);
