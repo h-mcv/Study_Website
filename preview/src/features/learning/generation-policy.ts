@@ -2,13 +2,14 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
 import {type BankMode} from '../flashcards/adaptive-bank.ts';
 import {readObjectiveEvidence} from './evidence-projection.ts';
+import {readRubricRepairs} from './rubric-repair.ts';
 import {DAY,masteryUpdate,idealDifficulty,uncertainty} from './engine.ts';
 
 type Level=0|1|2;
 type Skill={mastery:number;weight:number;count:number;lastAt:number|null;sessions:Set<string>};
 const skill=():Skill=>({mastery:.5,weight:0,count:0,lastAt:null,sessions:new Set()});
 const ready=(s:Skill)=>s.count>=2&&s.weight>=.15;
-export type GenerationFocus={dimension:'recall'|'application';format:'recognition'|'free-recall'|'application';targetSuccess:number;difficulty:number;reason:'repair'|'transfer-probe'|'application-practice'|'recognition-practice';priority:number};
+export type GenerationFocus={dimension:'recall'|'application';format:'recognition'|'free-recall'|'application';targetSuccess:number;difficulty:number;reason:'repair'|'transfer-probe'|'application-practice'|'recognition-practice';priority:number;repairPoints?:string[]};
 export type GenerationGoal=Omit<GenerationFocus,'priority'>&{sourceKey:string};
 
 /** Source-card-level generation guidance, derived from accepted raw observations.
@@ -20,6 +21,16 @@ export function generationFocus(snapshot:LegacyStudySnapshot,scope:readonly stri
  const index=buildQuestionIndex(snapshot),projection=readObjectiveEvidence(snapshot,now,index);
  if(projection.status!=='ready')return result;
  const allowed=new Set(scope),groups=new Map<string,Record<Level,Skill>>();
+ const repairBySource=new Map<string,{points:string[];strength:number}>();
+ for(const repair of readRubricRepairs(snapshot,now,index,projection)){
+  const q=index.questions.get(repair.questionId);
+  if(!q||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1)continue;
+  const ref=q.sourceRefs[0];
+  if(!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string'||!allowed.has(ref.deckId))continue;
+  const key=JSON.stringify([ref.deckId,ref.cardId]),r=repairBySource.get(key)??{points:[],strength:0};
+  if(!r.points.includes(repair.criterion)&&r.points.length<3)r.points.push(repair.criterion);
+  r.strength=Math.max(r.strength,repair.strength);repairBySource.set(key,r);
+ }
  for(const event of projection.observations){
   if(event.level>2)continue;
   const question=index.questions.get(event.questionId);
@@ -52,8 +63,9 @@ export function generationFocus(snapshot:LegacyStudySnapshot,scope:readonly stri
   }else continue;
   const mastery=ready(selected)?selected.mastery:.5;
   const difficulty=Math.round(100*Math.max(-2,Math.min(2,idealDifficulty(mastery,targetSuccess,parameters))))/100;
-  const priority=Math.max(0,.9-mastery)*.65+uncertainty(selected.weight)*.35;
-  result.set(key,{dimension,format,targetSuccess,difficulty,reason,priority});
+  const repair=mode==='mcq'?undefined:repairBySource.get(key);
+  const priority=Math.min(1,Math.max(0,.9-mastery)*.65+uncertainty(selected.weight)*.35+(repair?.strength??0)*.25);
+  result.set(key,{dimension,format,targetSuccess,difficulty,reason,priority,...(repair?.points.length?{repairPoints:repair.points}:{})});
  }
  return result;
 }
