@@ -85,3 +85,48 @@ export function applyAccountProfile(snapshot: LegacyStudySnapshot, patch: Profil
   }
   return { snapshot: { ...snapshot, settings } };
 }
+
+/** Mirror the legacy term/exam-tail trigger, but refuse uncertain date data
+ * rather than advancing an account whose academic year is not established. */
+export function reviewSchoolYear(snapshot:LegacyStudySnapshot,today:string){
+ const {termStart,termEnd,yearGroup}=snapshot.settings;
+ if(snapshot.settings.onboarded!==true||typeof termStart!=='string'||typeof termEnd!=='string'||
+  !validDate(today)||!validDate(termStart)||!validDate(termEnd)||termEnd<=termStart||
+  typeof yearGroup!=='string'||!(yearGroups as readonly string[]).includes(yearGroup))return null;
+ let effectiveEnd=termEnd;
+ if(snapshot.exams!==undefined&&!Array.isArray(snapshot.exams))return null;
+ for(const exam of (Array.isArray(snapshot.exams)?snapshot.exams:[])){
+  if(!isRecord(exam)||exam.sittings!=null&&!Array.isArray(exam.sittings))return null;
+  const dates=[exam.end];
+  for(const sitting of (Array.isArray(exam.sittings)?exam.sittings:[])){
+   if(!isRecord(sitting))return null;
+   dates.push(sitting.date);
+  }
+  for(const date of dates){
+   if(date==null||date==='')continue;
+   if(typeof date!=='string'||!validDate(date))return null;
+   if(date>effectiveEnd)effectiveEnd=date;
+  }
+ }
+ if(today<=effectiveEnd)return null;
+ const choices:readonly string[]=yearGroup==='3rd'?['4th','5th']:
+  yearGroup==='6th'?['6th']: [yearGroups[yearGroups.findIndex(y=>y===yearGroup)+1]!];
+ return {yearGroup,termStart,termEnd,effectiveEnd,choices};
+}
+
+/** Explicit carry-forward rollover. No events, exams, topic history, plans,
+ * assignments or unknown data are removed. A new term may reactivate weekly
+ * events; the user must review this before committing and edit the planner. */
+export function advanceSchoolYear(snapshot:LegacyStudySnapshot,draft:{yearGroup:string;termStart:string;termEnd:string},today:string){
+ const review=reviewSchoolYear(snapshot,today);
+ if(!review)return {error:'The previous school year has not ended or its dates need review.'} as const;
+ if(!review.choices.includes(draft.yearGroup))return {error:'Choose an eligible next school year.'} as const;
+ if(!validDate(draft.termStart)||!validDate(draft.termEnd)||draft.termStart<=review.effectiveEnd||draft.termEnd<=draft.termStart||draft.termEnd<today)
+  return {error:'Choose a new term after the previous term and exams, ending today or later.'} as const;
+ const start=new Date(draft.termStart+'T12:00:00');
+ const year=graduationYear(draft.yearGroup,start);
+ if(year===null)return {error:'Choose valid new term dates.'} as const;
+ const profile=applyAccountProfile(snapshot,draft,start);
+ if('error' in profile)return profile;
+ return {snapshot:{...profile.snapshot,settings:{...profile.snapshot.settings,graduationYear:year}}};
+}
