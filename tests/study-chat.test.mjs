@@ -81,3 +81,30 @@ test('attachment upload is private, validates image signature and requires exact
  const fake=new File(['not a real png'],'fake.png',{type:'image/png'});assert.equal((await f.service.sendAttachment(owner,roomId,fake,'',signal())).status,'unavailable');assert.equal(f.calls.length,2);
  f.handle(()=>json({Key:'chat-images/foreign'}));assert.equal((await f.service.sendAttachment(owner,roomId,image,'',signal())).status,'unconfirmed');assert.equal(f.calls.length,3);
 });
+
+test('chat room leaderboard uses verified room membership, bounded metrics and no foreign stats',async()=>{
+ const f=fixture(),selected={id:roomId,name:'Study group',kind:'group',canLeave:true};
+ const members=[{room_id:roomId,user_id:owner,member_name:'First student'},{room_id:roomId,user_id:other,member_name:'Second student'}];
+ let allowMembership=true,foreignStats=false;
+ f.handle((url,init)=>{
+  assert.equal(init.method,undefined);
+  if(url.pathname==='/rest/v1/chat_room_members'){
+   assert.equal(url.searchParams.get('room_id'),'eq.'+roomId);
+   if(url.searchParams.has('user_id')){assert.equal(url.searchParams.get('user_id'),'eq.'+owner);return json(allowMembership?[{room_id:roomId,user_id:owner}]:[]);}
+   assert.equal(url.searchParams.get('limit'),'100');return json(members);
+  }
+  assert.equal(url.pathname,'/rest/v1/user_public_stats');
+  assert.equal(url.searchParams.get('select'),'user_id,memory_points,streak_days,cards_reviewed_total');
+  assert.equal(url.searchParams.get('user_id'),'in.('+owner+','+other+')');
+  return json([{user_id:foreignStats?roomId:other,memory_points:300,streak_days:5,cards_reviewed_total:25}]);
+ });
+ const result=await f.service.leaderboard(owner,selected,signal());
+ assert.deepEqual(result,{status:'ready',value:[{id:other,name:'Second student',points:300,streak:5,reviewed:25},{id:owner,name:'First student',points:0,streak:0,reviewed:0}]});
+ assert.equal(f.calls.length,3);
+ foreignStats=true;assert.equal((await f.service.leaderboard(owner,selected,signal())).status,'unavailable');
+ allowMembership=false;const before=f.calls.length;
+ assert.equal((await f.service.leaderboard(owner,selected,signal())).status,'unavailable');
+ assert.equal(f.calls.length,before+1);
+ assert.equal((await f.service.leaderboard(owner,{...selected,kind:'global'},signal())).status,'unavailable');
+ assert.equal(f.calls.length,before+1);
+});
