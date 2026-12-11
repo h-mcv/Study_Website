@@ -10,7 +10,7 @@ import { PrintableTimetable } from './PrintableTimetable';
 import { SavedStudyPlan } from './SavedStudyPlan';
 import { DailyStudy } from './DailyStudy';
 import { FocusTimer } from './FocusTimer';
-import {StudyMode,type StudyReviewRenderer} from './StudyMode';
+import {StudyMode,type StudyReviewRenderer,type StudyEditorRenderer} from './StudyMode';
 import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
@@ -19,7 +19,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,request,renderReview,checkpointKey,retainOnRevision=false,onViewActivity }: { repository: PlannerRepository;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;retainOnRevision?:boolean;request?:ReturnType<typeof createStudyAiJson>|undefined; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,request,renderReview,renderEditor,checkpointKey,retainOnRevision=false,onViewActivity }: { repository: PlannerRepository;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;renderEditor?:StudyEditorRenderer|undefined;retainOnRevision?:boolean;request?:ReturnType<typeof createStudyAiJson>|undefined; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const currentSource=loaded?.source===source&&loaded?.repository===repository;
@@ -127,7 +127,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         <FocusTimer data={data} visible={view === 'Focus timer'} />
-        <StudyMode data={data} checkpointKey={checkpointKey} review={read.review} request={request} renderReview={renderReview} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>
+        <StudyMode data={data} checkpointKey={checkpointKey} review={read.review} request={request} renderReview={renderReview} renderEditor={renderEditor} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>
       </fieldset>
     </>
   );
