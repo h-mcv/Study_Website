@@ -205,7 +205,7 @@ try{
   await chat.getByRole('button',{name:'+ New room',exact:true}).click();
   const roomDialog=account.page.getByRole('dialog',{name:'New room',exact:true});await roomDialog.getByLabel('New room name').fill('Unsaved synthetic room');
   await roomDialog.getByRole('button',{name:'Cancel',exact:true}).click();
-  await chat.getByRole('button',{name:'+ New message',exact:true}).click();
+  await chat.getByRole('region',{name:'Direct Messages',exact:true}).getByRole('button',{name:'+ New message',exact:true}).click();
   const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
   await dm.getByRole('button',{name:'Cancel',exact:true}).click();
   await nav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
