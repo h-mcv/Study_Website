@@ -11,10 +11,12 @@ import {indexedSectionSuggestions} from './indexed-section-suggestions';
 import {scopeOptions} from './material-classification';
 import {indexedAlreadySaved,prepareIndexedBatch,reviewedIndexedBatch,MAX_INDEXED_BATCH,type IndexedBatchDraft} from './indexed-batch';
 import {type Material} from './study-materials';
+import {suggestIndexedExcerpt,type IndexedExcerpt} from './indexed-excerpt';
 
-export function IndexedBatchImport({material,data,save,request: _request}:{material:Material;data:PlannerData;save:SavePlanner;request?:ReturnType<typeof createStudyAiJson>|undefined}){
+export function IndexedBatchImport({material,data,save,request}:{material:Material;data:PlannerData;save:SavePlanner;request?:ReturnType<typeof createStudyAiJson>|undefined}){
  const [cycle,setCycle]=useState<ExamCycle>('lc'),[docs,setDocs]=useState<PaperDocument[]>([]),[query,setQuery]=useState(''),[selected,setSelected]=useState<string[]>([]),[drafts,setDrafts]=useState<IndexedBatchDraft[]>([]),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState('');
  const [pageText,setPageText]=useState<{id:string;paper:string;scheme:string}|null>(null);
+ const [excerpt,setExcerpt]=useState<{id:string;value:IndexedExcerpt}|null>(null);
  const pending=useRef<AbortController|null>(null);
  useEffect(()=>()=>pending.current?.abort(),[]);
  const locked=busy||saving,existing=data.studyMaterials?.questions??[];
@@ -43,7 +45,7 @@ export function IndexedBatchImport({material,data,save,request: _request}:{mater
  async function readPages(d:IndexedBatchDraft){
   const paper=docs.find(p=>p.id===d.entry.paperId),scheme=docs.find(p=>p.id===d.entry.schemeId);
   if(!paper||!scheme||locked||pending.current)return;
-  const controller=new AbortController();pending.current=controller;setBusy(true);setPageText(null);setMessage('');
+  const controller=new AbortController();pending.current=controller;setBusy(true);setPageText(null);setExcerpt(null);setMessage('');
   try{
    const question=await readArchiveMaterialPage(paper,d.entry.paperPage,controller.signal);
    const marking=await readArchiveMaterialPage(scheme,d.entry.schemePage,controller.signal);
@@ -51,10 +53,21 @@ export function IndexedBatchImport({material,data,save,request: _request}:{mater
   }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Page text could not be read. Use the original PDF links instead.');}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
+ async function suggestExcerpt(d:IndexedBatchDraft){
+  if(!request||locked||pending.current||pageText?.id!==d.entry.id)return;
+  const controller=new AbortController();pending.current=controller;setBusy(true);setExcerpt(null);setMessage('');
+  try{
+   const result=await suggestIndexedExcerpt({reference:d.entry.reference,paper:pageText.paper,scheme:pageText.scheme},request,controller.signal);
+   if(pending.current!==controller||controller.signal.aborted)return;
+   if(result.status==='ready'){setExcerpt({id:d.entry.id,value:result.value});setMessage('Check the suggested excerpts against both original PDFs. Empty fields could not be located.');}
+   else setMessage('No valid exact-source excerpts returned. Copy the relevant material manually.');
+  }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Excerpt suggestion unavailable. Existing drafts are retained.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
  async function commit(){
   if(locked||!validBatch)return;
   setSaving(true);setMessage('');
-  try{if(await save({kind:'add-material-batch',questions:validBatch})){const ids=new Set(reviewed.map(d=>d.entry.id));setDrafts(old=>old.filter(d=>!ids.has(d.entry.id)));setPageText(null);setMessage('Reviewed questions saved. Unreviewed drafts remain.');}else setMessage('Batch save was not confirmed. All drafts are retained.');}
+  try{if(await save({kind:'add-material-batch',questions:validBatch})){const ids=new Set(reviewed.map(d=>d.entry.id));setDrafts(old=>old.filter(d=>!ids.has(d.entry.id)));setPageText(null);setExcerpt(null);setMessage('Reviewed questions saved. Unreviewed drafts remain.');}else setMessage('Batch save was not confirmed. All drafts are retained.');}
   catch{setMessage('Batch save was not confirmed. All drafts are retained.');}
   finally{setSaving(false);}
  }
@@ -81,6 +94,8 @@ export function IndexedBatchImport({material,data,save,request: _request}:{mater
  <p className="sl-help">Use only {d.entry.reference}. Check all diagrams, equations and neighbouring parts in the original PDFs.</p>
  <Button variant="outline" disabled={locked||!paper||!scheme} onClick={()=>void readPages(d)}>Read selected pages locally</Button>
  {pageText?.id===d.entry.id&&<><details><summary>Question page text (may include other questions)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.paper}</p></details><details><summary>Scheme page text (select relevant marking guidance only)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.scheme}</p></details></>}
+ {request&&pageText?.id===d.entry.id&&<><p className="sl-help">Optional AI sends the two selected public exam pages to the existing AI service to locate exact excerpts. It does not generate a solution.</p><Button variant="outline" disabled={locked} onClick={()=>void suggestExcerpt(d)}>Suggest exact question and scheme excerpts</Button></>}
+ {excerpt?.id===d.entry.id&&<div className="sl-card sl-stack"><p>Check both suggested excerpts against the original. Matching text alone does not prove correct boundaries or completeness.</p><p style={{whiteSpace:'pre-wrap'}}>{excerpt.value.question||'Question excerpt not located'}</p><p style={{whiteSpace:'pre-wrap'}}>{excerpt.value.scheme||'Scheme excerpt not located'}</p><Button variant="outline" disabled={locked||!excerpt.value.question&&!excerpt.value.scheme} onClick={()=>{if((row.prompt||row.solution)&&!window.confirm('Replace existing fields with nonempty suggested excerpts?'))return;edit(d.entry.id,{...(excerpt.value.question?{prompt:excerpt.value.question}:{}),...(excerpt.value.scheme?{solution:excerpt.value.scheme}:{})});setExcerpt(null);}}>Copy suggested excerpts for review</Button></div>}
  <TextArea label="Original question" value={row.prompt} rows={4} maxLength={6000} disabled={locked} onChange={e=>edit(d.entry.id,{prompt:e.target.value})}/>
  <TextArea label="Reviewed marking guidance or solution" value={row.solution} rows={3} maxLength={6000} disabled={locked} onChange={e=>edit(d.entry.id,{solution:e.target.value})}/>
  <TextInput label="Maximum marks" type="number" min={1} max={1000} value={row.maxMarks===null?'':String(row.maxMarks)} disabled={locked} onChange={e=>edit(d.entry.id,{maxMarks:e.target.value===''?null:Number(e.target.value)})}/>
@@ -92,7 +107,7 @@ export function IndexedBatchImport({material,data,save,request: _request}:{mater
  {d.sectionIds.map(id=><div className="sl-row" key={id}><span>{options.find(o=>o.id===id)?.title??'Unavailable section'}</span><Button variant="outline" disabled={locked} onClick={()=>patch(d.entry.id,{sectionIds:d.sectionIds.filter(s=>s!==id),reviewed:false})}>Remove</Button></div>)}
  {!d.sectionIds.length&&<p className="sl-help">No mapped sections: not eligible for automatic practice.</p>}
  <Checkbox label="I verified the question, source, marks and complete required scope against the original" checked={d.reviewed} disabled={locked||!reviewedIndexedBatch([{...d,reviewed:true}],material.id,options.map(o=>o.id),existing)} onChange={checked=>patch(d.entry.id,{reviewed:checked})}/>
- <Button variant="outline" disabled={locked} onClick={()=>{setDrafts(old=>old.filter(x=>x.entry.id!==d.entry.id));if(pageText?.id===d.entry.id)setPageText(null);}}>Discard draft</Button>
+ <Button variant="outline" disabled={locked} onClick={()=>{setDrafts(old=>old.filter(x=>x.entry.id!==d.entry.id));if(pageText?.id===d.entry.id)setPageText(null);if(excerpt?.id===d.entry.id)setExcerpt(null);}}>Discard draft</Button>
  </div></details>;
  })}
  <Button disabled={locked||!validBatch} onClick={()=>void commit()}>Save {reviewed.length} reviewed question{reviewed.length===1?'':'s'} together</Button>
