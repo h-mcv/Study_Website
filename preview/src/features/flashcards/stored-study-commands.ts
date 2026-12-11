@@ -9,6 +9,7 @@ import { recordFlashcardReview } from './review-outcome.ts';
 import { curriculumBinding } from '../learning/curriculum-binding.ts';
 import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
 import { passingReviewScore } from './review-scheduling.ts';
+import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
 import {recallPilotTransition} from '../learning/recall-pilot.ts';
 import {DAY} from '../learning/engine.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
@@ -128,12 +129,15 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const quiz=isRecord(raw.aiQuiz)?raw.aiQuiz:{};
       banks.set(deck.id,{raw,quiz,bank:Array.isArray(quiz.questions)?quiz.questions:[],additions:[]});
     }
+    const versions=sourceContentIndex(snapshot);
     const ids:string[]=[];
     for(const ref of refs){
       const deck=byId.get(ref.deckId),entry=banks.get(ref.deckId),card=deck?.cards.find(card=>card.id===ref.cardId);
       if(!deck||!entry||!card||!canStoreStudyCard(card))return {error:'A card in this selection is unavailable for saved practice.'};
       const question=recallQuestion(card,deck.id);
-      const prior=entry.bank.filter((row:unknown)=>isRecord(row)&&row.stagedCardRecall===true&&typeof row.id==='string'
+      const version=questionSourceVersion(question,versions);
+      if(!version)return {error:'Current source content could not be verified.'};
+      const prior=entry.bank.filter((row:unknown)=>isRecord(row)&&row.stagedCardRecall===true&&questionSourceCurrent(row,versions)&&typeof row.id==='string'
         &&row.question===question.question&&row.type===question.type&&row.answer===question.answer
         &&sameStudyData(row.taskData,question.taskData)&&sameStudyData(row.sourceRefs,question.sourceRefs));
       if(prior.length>1)return {error:'This deck needs recovery before testing.'};
@@ -144,7 +148,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       }else{
         if(globalCounts.has(question.id))return {error:'Could not create a unique question.'};
         globalCounts.set(question.id,1);
-        entry.additions.push(question);
+        entry.additions.push({...question,learningSourceVersion:version});
         ids.push(question.id);
       }
     }
