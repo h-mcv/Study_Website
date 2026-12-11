@@ -31,6 +31,19 @@ export const plannerSaveEvent=(kind:string)=>Object.hasOwn(plannerSaves,kind)?pl
 const allowed=new Set([...Object.values(views),...Object.values(plannerViews),...Object.values(plannerSaves),'ai_study_assistant_chat']);
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const messageId=(v:unknown)=>{const s=typeof v==='number'&&Number.isSafeInteger(v)?String(v):v;return typeof s==='string'&&/^[1-9][0-9]{0,18}$/.test(s)&&BigInt(s)<=9223372036854775807n?s:null;};
+/** Only validated room/message cursors are retained. The old browser used
+ * numeric values, so accept safe integers as well as exact bigint strings. */
+export function readChatSeen(raw:unknown):Record<string,string>{
+ if(!isRecord(raw))return {};
+ return Object.fromEntries(Object.entries(raw).slice(0,500).flatMap(([room,id])=>{const cursor=messageId(id);return uuid(room)&&cursor?[[room,cursor]]:[];}));
+}
+export function updateChatSeen(seen:Readonly<Record<string,string>>,messages:readonly {roomId:string;id:string}[],activeRoom:string|null){
+ const next={...seen};
+ if(activeRoom)for(const row of messages)if(row.roomId===activeRoom&&(!next[row.roomId]||BigInt(row.id)>BigInt(next[row.roomId]!)))next[row.roomId]=row.id;
+ const unread=messages.filter(row=>row.roomId!==activeRoom&&(!next[row.roomId]||BigInt(row.id)>BigInt(next[row.roomId]!))).map(row=>row.roomId);
+ const bounded=Object.fromEntries(Object.entries(next).sort((a,b)=>BigInt(a[1])===BigInt(b[1])?0:BigInt(a[1])>BigInt(b[1])?-1:1).slice(0,500));
+ return {seen:bounded,unread:[...new Set(unread)]};
+}
 export type SocialActivity={messages:{roomId:string;id:string}[];chatInvites:string[];gameInvites:string[];turns:{id:string;revision:string}[]};
 function rows(value:unknown,max:number){if(!Array.isArray(value)||value.length>max||value.some(v=>!isRecord(v)))throw Error('Invalid activity');return value as Record<string,unknown>[];}
 export function readSocialActivity(owner:string,messages:unknown,chatInvites:unknown,gameInvites:unknown,matches:unknown):SocialActivity{
