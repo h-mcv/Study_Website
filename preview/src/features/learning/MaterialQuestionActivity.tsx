@@ -9,8 +9,8 @@ import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,type MarkFeedback} from '../papers/practice-marking';
 import {requestExtendedFeedback,type ExtendedResponseFeedback} from './extended-response-feedback';
-export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined}){
- const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding);
+export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+ const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding,'',uncertainRecovery);
  const {mode,response,submitted,assistance}=draft;
  const [paperReady,setPaperReady]=useState(false);
  const setSubmitted=(value:boolean)=>update({submitted:value});
@@ -22,9 +22,9 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
  useEffect(()=>()=>{pending.current?.abort();generation.current++;},[]);
  const markSupported=!!request&&!!question?.solution.trim()&&question.prompt.length<=2200&&question.solution.length<=3500&&question.maxMarks!==null&&question.maxMarks<=400;
  const imagesFit=(questionImage?.data.length??0)+(image?.data.length??0)<=MAX_STUDY_AI_IMAGE_BASE64;
- const canMark=markSupported&&(!question?.archive||archiveReady&&archiveContext)&&(mode==='online'||imagesFit);
+ const canMark=assistance!=='unknown'&&markSupported&&(!question?.archive||archiveReady&&archiveContext)&&(mode==='online'||imagesFit);
  const writtenSupported=!!request&&!!question?.solution.trim();
- const canWritten=writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
+ const canWritten=assistance!=='unknown'&&writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
  const ready=mode==='paper'?paperReady:!!response.trim();
  function reveal(){update({assistance:'revealed',submitted:true});}
  async function choose(file:File){
@@ -65,6 +65,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
  if(!question)return <p role="status">This question is no longer available. Skip this activity.</p>;
  return <section className="sl-card sl-stack" aria-label="Reviewed material question">
   {enabled&&<p className="sl-help">{failed?'Draft storage unavailable; keep a copy before leaving.':restored?'Local answer restored. Photos, previous AI feedback and unsaved estimated marks are not restored.':'Typed answers and assistance status are kept temporarily in this browser tab until you finish or skip the activity.'}</p>}
+  {assistance==='unknown'&&<p role="status">The previous assistance state could not be recovered. Use self-check for this resumed question; AI marking and written feedback are disabled. Choose a fresh activity for independent assessment.</p>}
   <h4>Question</h4><p style={{whiteSpace:'pre-wrap'}}>{question.prompt}</p>
   {question.maxMarks!==null&&<p>{question.maxMarks} marks</p>}
   {question.archive&&<ArchiveQuestionPage key={question.archive.paperId+':'+question.archive.paperPage} archive={question.archive} onReady={setArchiveReady} questionImage={questionImage} onQuestionImage={changeReference} disabled={busy||submitted}/>}
