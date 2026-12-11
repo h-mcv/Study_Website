@@ -198,7 +198,24 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(await submit.isEnabled(),false);
  assert.equal(await practice.getByText('Compare and correct',{exact:true}).count(),0);
  await practice.getByLabel('My first attempt',{exact:true}).fill('Speed is distance divided by time.');
+ await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+ await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
+ await practice.getByLabel('My first attempt',{exact:true}).waitFor();
+ assert.equal(await practice.getByLabel('My first attempt',{exact:true}).inputValue(),'Speed is distance divided by time.');
+ assert.equal(await practice.getByText('Compare and correct',{exact:true}).count(),0);
+ await page.reload();
+ await panel.getByRole('button',{name:'Open local planner',exact:true}).click();
+ await view('Focus timer');
+ await guided.getByRole('button',{name:'Resume session',exact:true}).click();
+ await practice.getByLabel('My first attempt',{exact:true}).waitFor();
+ assert.equal(await practice.getByLabel('My first attempt',{exact:true}).inputValue(),'Speed is distance divided by time.');
+ assert.equal(await practice.getByText('Compare and correct',{exact:true}).count(),0);
+ assert.equal(JSON.stringify((await stored(page,variant)).snapshot).includes('Speed is distance divided by time.'),false);
  await submit.click();
+ await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+ await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
+ await practice.getByText('Compare and correct',{exact:true}).waitFor();
+ assert.equal(await submit.count(),0);
  await practice.getByText('Compare and correct',{exact:true}).waitFor();
  await practice.getByLabel('I have compared my attempt with my materials and corrected any gaps',{exact:true}).check();
  await practice.getByText('Self-check complete.',{exact:false}).waitFor();
@@ -209,6 +226,7 @@ export async function checkPlannerParity(page,origin,variant){
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.studySessionLog.length,2);
  assert.equal(state.studySessionLog[1].learningActivitiesV1.find(a=>a.kind==='chapter-review').practiceMethod,'recall');
+ assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.endsWith(':answer-draft-v1')).length),0);
  assert.notEqual(state.tasks.find(t=>t.id==='physics-task').done,true);
  // Music listening uses a local recording; the binary never enters the
  // persisted planner snapshot or an AI request.
