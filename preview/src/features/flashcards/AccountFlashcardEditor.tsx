@@ -19,6 +19,7 @@ import {QuizletImport} from './QuizletImport';
 import {DeckDiagramEditor} from './DeckDiagramEditor';
 import {readDeckDiagram} from './deck-diagram.ts';
 import {GeneratedCards} from './GeneratedCards';
+import {guidedEditorDecks,applyGuidedFlashcardCommand,type GuidedEditorScope} from '../learning/guided-editor-scope.ts';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 
 type DraftGuard=ReturnType<typeof createMobileDraftGuard>;
@@ -46,10 +47,10 @@ type Editor = EditorIdentity;
 type SectionOption = { label: string; sectionId: string; subId: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
-function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard, restored, persist }: {
+function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard, restored, persist, defaultSubject }: {
   editor: Editor; initial: CardFields; board: unknown; topic: string; subjects: unknown[];
   sections: SectionOption[]; placement: number; save: (form: FormData, values: CardFields) => Promise<boolean>; close: () => void; cancel: () => void;
-  uploadRecording?: UploadRecording | undefined; guard?:DraftGuard|undefined; restored?:EditorFormValues|undefined; persist:(values:EditorFormValues)=>void;
+  uploadRecording?: UploadRecording | undefined; guard?:DraftGuard|undefined; restored?:EditorFormValues|undefined; persist:(values:EditorFormValues)=>void;defaultSubject?:string|undefined;
 }) {
   const [format, setFormat] = useState(restored?.format??initial.format);
   const [additions, setAdditions] = useState<BoardAddition[]>(restored?.additions??[]);
@@ -110,8 +111,8 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
     <form ref={formRef} className="planner-form" onSubmit={submit} onChangeCapture={()=>{guard?.markEdited();capture();}}>
       <fieldset className="sl-stack" disabled={submission.busy}>
       {editor.kind !== 'card' && <label>Deck name<NativeInput name="topic" required maxLength={120} defaultValue={restored?.fields.topic??topic} /></label>}
-      {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject" defaultValue={restored?.fields.subject??''}>
-        <option value="">General</option>
+      {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject" defaultValue={defaultSubject??restored?.fields.subject??''}>
+        {!defaultSubject&&<option value="">General</option>}
         {subjects.map(subject => isRecord(subject) && typeof subject.id === 'string' && typeof subject.name === 'string'
           ? <option key={subject.id} value={subject.id}>{subject.name}</option> : null)}
       </NativeSelect></label>}
@@ -182,12 +183,12 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   );
 }
 
-export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard, draftOwner, draftBrand, aiRequest,onGeneratedPendingChange }: {
+export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard, draftOwner, draftBrand, aiRequest,onGeneratedPendingChange,guidedScope,guidedTopic }: {
   snapshot: LegacyStudySnapshot; revision: string; save: SaveAccountChange; offline?: boolean;
-  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;draftOwner?:string;draftBrand?:'lc'|'jc';aiRequest?:ReturnType<typeof createStudyAiJson>;onGeneratedPendingChange?:((pending:boolean)=>void)|undefined;
+  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;draftOwner?:string;draftBrand?:'lc'|'jc';aiRequest?:ReturnType<typeof createStudyAiJson>;onGeneratedPendingChange?:((pending:boolean)=>void)|undefined;guidedScope?:GuidedEditorScope|undefined;guidedTopic?:string|undefined;
 }) {
-  const decks = editableFlashcardDecks(snapshot);
-  const [deckId, setDeckId] = useState('');
+  const decks = guidedScope?guidedEditorDecks(snapshot,guidedScope):editableFlashcardDecks(snapshot);
+  const [deckId, setDeckId] = useState(guidedScope?.deckId??'');
   const dragging=useRef<{deckId:string;cardId:string;revision:string}|null>(null);
   const [dragOver,setDragOver]=useState<string|null>(null);
   const [generatedPending,setGeneratedPending]=useState(false);
@@ -257,14 +258,20 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const cards = deck?.cards.flatMap((card, index) => card.status === 'identified'
     ? [{ raw: card.raw, index, fields: readCardFields(card.raw) }] : []) ?? [];
   const card = cards.find(row => row.raw.id === editor?.cardId);
-  const subjects: unknown[] = Array.isArray(snapshot.subjects) ? snapshot.subjects : [];
+  const subjects: unknown[] = Array.isArray(snapshot.subjects) ? snapshot.subjects.filter(s=>!guidedScope||isRecord(s)&&s.id===guidedScope.subjectId) : [];
   const currentSection = (editor?.parentId ? sections.find(item => item.id === editor.parentId)?.subs : sections)
     ?.find(item => item.id === editor?.sectionId);
   const placement = Math.max(0, choices.findIndex(entry =>
     entry.sectionId === card?.raw.secId && entry.subId === (card.raw.subId ?? '')));
-  const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => applyFlashcardCommand(current, command));
+  const submit = (baseline: string, command: FlashcardCommand) => save(baseline, current => guidedScope?applyGuidedFlashcardCommand(current,guidedScope,command):applyFlashcardCommand(current, command));
+  function matchesGuidedDraft(draft:SavedEditorDraft){
+    if(!guidedScope)return true;
+    if(draft.editor.kind==='new')return guidedScope.kind==='flashcard-create'&&draft.values.fields.subject===guidedScope.subjectId;
+    return (draft.editor.kind==='card'||draft.editor.kind==='import')&&decks.some(d=>d.raw.id===draft.deckId);
+  }
+  const visibleForms=savedForms.filter(item=>matchesGuidedDraft(item.draft));
   function resumable(draft:SavedEditorDraft){
-    if(draft.editor.revision!==revision)return false;
+    if(draft.editor.revision!==revision||!matchesGuidedDraft(draft))return false;
     if(draft.editor.kind==='new')return true;
     if(draft.editor.kind==='quizlet-new')return !offline&&!guard;
     const target=decks.find(item=>item.raw.id===draft.deckId);
@@ -281,7 +288,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     if(!latest||latest.raw!==item.raw){refreshForms();setDraftNotice('This device draft changed. Review it again.');return;}
     activeForm.current=item;setDeckId(item.draft.deckId);setRestored(item.draft.values);setImportText(item.draft.values.fields.pairs??'');setImportError('');guard?.markEdited();setEditor(item.draft.editor);
   }
-  const unpublished=!!deck&&!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId));
+  const unpublished=!guidedScope&&!!deck&&!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId));
   async function removeDeck(){
     if(!deck||offline||!unpublished||!window.confirm('Delete this private deck and all its cards? Its existing study history will be retained.'))return;
     if(await submission.run(()=>submit(revision,{kind:'delete-deck',deckId})))setDeckId('');
@@ -301,35 +308,35 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   }
 
   return (
-    <details className="planner-form" open={offline || !!guard || undefined}>
+    <details className="planner-form" open={!!guidedScope || offline || !!guard || undefined}>
       <summary>{offline ? 'Edit flashcards offline' : 'Edit private flashcards'}</summary>
       {draftNotice&&<p role="status">{draftNotice}</p>}
       {editor&&activeForm.current&&<NativeButton type="button" disabled={submission.busy||!!guard?.getSnapshot().saving} onClick={()=>{const form=activeForm.current;if(form)downloadStudyBackup(JSON.stringify(form.draft,null,2),'flashcard-form.json');}}>Export current unfinished form</NativeButton>}
       {!editor && <>
-        {savedForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{savedForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
-        {!offline&&draftOwner&&draftBrand&&store&&<details className="sl-card"><summary>Earlier React editor forms</summary><p>Older forms may not identify a site brand. Review only your own device drafts; copying never removes the original.</p><NativeButton type="button" disabled={generatedPending} onClick={reviewOlderForms}>{olderReviewed?'Refresh earlier forms':'Find earlier editor forms'}</NativeButton>{olderReviewed&&!olderForms.length&&<p>No recognised earlier editor forms for this account.</p>}{olderForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.fields.front||item.draft.fields.topic||item.draft.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={generatedPending||item.draft.editor.revision!==revision} onClick={()=>copyOlder(item)}>Copy into current editor</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(item.raw,'earlier-flashcard-form.json')}>Export original form</NativeButton></div>{item.draft.editor.revision!==revision&&<p>Account revision changed; export for manual review rather than overwriting newer records.</p>}</div>)}</details>}
-        {!offline&&aiRequest&&<GeneratedCards snapshot={snapshot} revision={revision} save={save} request={aiRequest} onPendingChange={reportGenerated}/>}
+        {visibleForms.length>0&&<section className="sl-card sl-stack" aria-label="Saved unfinished flashcard forms"><h3>Unfinished forms on this device</h3><p>Only forms for this verified account and site are shown. A changed account revision requires manual review, not automatic replay.</p>{visibleForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.values.fields.front||item.draft.values.fields.topic||item.draft.values.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={!resumable(item.draft)} onClick={()=>resume(item)}>Resume saved form</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(item.draft,null,2),'flashcard-form.json')}>Export form</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Discard this unfinished device form?')){store?.remove(item.draft,item.raw);refreshForms();}}}>Discard saved form</NativeButton></div>{!resumable(item.draft)&&<p>Account or deck revision changed. Export the form to review its content; it will not overwrite newer records.</p>}</div>)}</section>}
+        {!guidedScope&&!offline&&draftOwner&&draftBrand&&store&&<details className="sl-card"><summary>Earlier React editor forms</summary><p>Older forms may not identify a site brand. Review only your own device drafts; copying never removes the original.</p><NativeButton type="button" disabled={generatedPending} onClick={reviewOlderForms}>{olderReviewed?'Refresh earlier forms':'Find earlier editor forms'}</NativeButton>{olderReviewed&&!olderForms.length&&<p>No recognised earlier editor forms for this account.</p>}{olderForms.map(item=><div className="sl-card sl-stack" key={item.draft.id}><p>{item.draft.fields.front||item.draft.fields.topic||item.draft.fields.name||'Unfinished '+item.draft.editor.kind+' form'}</p><small>{new Date(item.draft.savedAt).toLocaleString()}</small><div className="study-actions"><NativeButton type="button" disabled={generatedPending||item.draft.editor.revision!==revision} onClick={()=>copyOlder(item)}>Copy into current editor</NativeButton><NativeButton type="button" onClick={()=>downloadStudyBackup(item.raw,'earlier-flashcard-form.json')}>Export original form</NativeButton></div>{item.draft.editor.revision!==revision&&<p>Account revision changed; export for manual review rather than overwriting newer records.</p>}</div>)}</details>}
+        {!guidedScope&&!offline&&aiRequest&&<GeneratedCards snapshot={snapshot} revision={revision} save={save} request={aiRequest} onPendingChange={reportGenerated}/>}
         <fieldset className="sl-stack" disabled={generatedPending}>
-        {!offline&&<FolderManager snapshot={snapshot} revision={revision} save={save}/>}
-        <NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
-        {!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'quizlet-new',revision})}>Import Quizlet as new deck</NativeButton>}
+        {!guidedScope&&!offline&&<FolderManager snapshot={snapshot} revision={revision} save={save}/>}
+        {(!guidedScope||guidedScope.kind==='flashcard-create')&&<NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>}
+        {!guidedScope&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'quizlet-new',revision})}>Import Quizlet as new deck</NativeButton>}
         {decks.length > 0 && <label>Private deck<NativeSelect value={deckId} onChange={event => setDeckId(event.currentTarget.value)}>
           <option value="">Choose a deck</option>
           {decks.map(item => <option key={item.raw.id} value={item.raw.id}>{String(item.raw.topic ?? 'Untitled deck')}</option>)}
         </NativeSelect></label>}
         {deck && <>
           <div className="study-actions">
-            <NativeButton type="button" onClick={() => openEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
+            {!guidedScope&&<NativeButton type="button" onClick={() => openEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>}
             {unpublished&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'move-deck',revision})}>Change deck subject</NativeButton>}
             <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
-            <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
+            {!guidedScope&&<NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>}
             <NativeButton type="button" onClick={() => openEditor({kind:'import',revision})}>Import text pairs</NativeButton>
             {unpublished&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'quizlet',revision})}>Import from Quizlet</NativeButton>}
             {unpublished&&!offline&&!guard&&<NativeButton type="button" disabled={!readDeckDiagram(deck.raw.diagram)} onClick={()=>openEditor({kind:'diagram',revision})}>{readDeckDiagram(deck.raw.diagram)?.imageDataUrl?'Edit deck diagram':'Add deck diagram'}</NativeButton>}
             {unpublished&&!offline&&<><label>Keep card order<NativeInput type="checkbox" checked={deck.raw.keepOrder===true} disabled={submission.busy} onChange={event=>void submission.run(()=>submit(revision,{kind:'set-deck-order',deckId,keepOrder:event.target.checked}))}/></label><NativeButton type="button" disabled={submission.busy} onClick={()=>void removeDeck()}>Delete private deck</NativeButton></>}
           </div>
           {deck.raw.diagram!==undefined&&!readDeckDiagram(deck.raw.diagram)&&<p role="status">The saved deck diagram is unreadable. It is retained for recovery.</p>}
-          {sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>
+          {!guidedScope&&sections.length > 0 && <ul className="planner-list">{sections.map(section => <li key={section.id}>
             <strong>{section.name}</strong>
             <div className="study-actions">
               <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision, sectionId: section.id })}>Rename {section.name}</NativeButton>
@@ -348,7 +355,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
               {item.fields ? <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision, cardId: item.raw.id })}>Edit {item.fields.front}</NativeButton>
                 : <span>{String(item.raw.front ?? 'Unreadable card')} · Original editor</span>}
               {unpublished&&!offline&&<NativeButton type="button" disabled={submission.busy} onClick={()=>void removeCard(item.raw.id)} aria-label={'Delete '+String(item.raw.front??'card')}>Delete card</NativeButton>}
-              {([-1, 1] as const).map(step => (
+              {!guidedScope&&([-1, 1] as const).map(step => (
                 <NativeButton key={step} type="button" disabled={deck.cards[item.index + step]?.status !== 'identified'}
                   aria-label={`Move ${String(item.raw.front ?? 'card')} ${step === -1 ? 'up' : 'down'}`}
                   onClick={() => void submission.run(()=>submit(revision, { kind: 'move-card', deckId, cardId: item.raw.id, step }))}>{step === -1 ? '↑' : '↓'}</NativeButton>
@@ -400,13 +407,13 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       {editor?.kind==='diagram'&&deck&&<DeckDiagramEditor key={deckId} original={deck.raw.diagram} restored={restored?.fields} persist={(diagram,fields)=>persist({...emptyEditorValues(),fields:{...fields,diagram:JSON.stringify(diagram)}})} busy={submission.busy} save={async diagram=>{if(await submission.run(()=>submit(editor.revision,{kind:'save-diagram',deckId,diagram})))closeEditor();else return false;return true;}} cancel={cancelEditor}/>}
       {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='diagram' && editor.kind!=='quizlet' && editor.kind!=='quizlet-new' && editor.kind!=='move-deck' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
-          topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
+          topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : guidedTopic??''} subjects={subjects} defaultSubject={guidedScope?.subjectId} sections={editor.kind === 'card' ? choices : []}
           placement={placement} uploadRecording={uploadRecording} guard={guard} restored={restored} persist={persist} close={closeEditor} cancel={cancelEditor} save={(form, fields) => {
             const topic = field(form, 'topic');
             const selected = choices[Number(field(form, 'section'))];
             const chosen = (selected && Number(field(form, 'section')) !== placement) ? selected : undefined;
             const command: FlashcardCommand = editor.kind === 'new'
-              ? { kind: 'create-deck', topic, subjectId: field(form, 'subject'), front: fields.front, back: fields.back, fields }
+              ? { kind: 'create-deck', topic, subjectId: guidedScope?.subjectId??field(form, 'subject'), front: fields.front, back: fields.back, fields }
               : editor.kind === 'rename' ? { kind: 'rename-deck', deckId, topic }
                 : { kind: 'save-card', deckId, front: fields.front, back: fields.back, fields,
                   ...(editor.cardId ? { cardId: editor.cardId } : {}),
