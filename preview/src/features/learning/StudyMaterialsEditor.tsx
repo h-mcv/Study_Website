@@ -14,7 +14,7 @@ import {MaterialImport} from './MaterialImport';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type PlannerData} from '../planner/planner-model';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
-import {type MaterialCommand,type MaterialKind,type MarkLoss,materialQuestionEligible} from './study-materials';
+import {type MaterialCommand,type MaterialKind,type MarkLoss,materialQuestionEligible,referenceOnlyPrompt} from './study-materials';
 import {type MistakeCategory} from './saved-practice';
 const kinds=[{id:'textbook',label:'Textbook'},{id:'solutions',label:'Worked solutions'},{id:'worksheet',label:'Worksheet'},{id:'school-exam',label:'Previous school examination'},{id:'notes',label:'Class notes'},{id:'licensed',label:'Other permitted source'},{id:'sec-paper',label:'SEC past examination paper'}];
 const categories=[{id:'not-attempted',label:'Not attempted'},{id:'incorrect',label:'Incorrect knowledge / method'},{id:'forgotten',label:'Forgotten requirement'},{id:'slip',label:'Execution slip'},{id:'unknown',label:'Unknown'}];
@@ -24,7 +24,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
  const [batchMaterialId,setBatchMaterialId]=useState('');
  const [materialId,setMaterialId]=useState(''),[reference,setReference]=useState(''),[prompt,setPrompt]=useState(''),[solution,setSolution]=useState(''),[workings,setWorkings]=useState(''),[sections,setSections]=useState<string[]>([]),[minutes,setMinutes]=useState('15'),[max,setMax]=useState(''),[earned,setEarned]=useState(''),[reviewed,setReviewed]=useState(false);
  const [losses,setLosses]=useState<MarkLoss[]>([]),[category,setCategory]=useState<MistakeCategory>('unknown'),[lost,setLost]=useState('1'),[description,setDescription]=useState('');
- const [archive,setArchive]=useState<ArchiveSelection|null>(null);
+ const [archive,setArchive]=useState<ArchiveSelection|null>(null),[referenceOnly,setReferenceOnly]=useState(false);
  const [remapId,setRemapId]=useState(''),[remapSections,setRemapSections]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const material=library?.materials.find(m=>m.id===materialId);
@@ -43,10 +43,10 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
   e.preventDefault();
   if(await commit({kind:'add-study-material',subjectId:subject,title,materialKind:kind as MaterialKind,edition,authorised})){setTitle('');setAuthorised(false);}
  }
- function resetQuestion(){setArchive(null);setReference('');setPrompt('');setSolution('');setWorkings('');setSections([]);setMax('');setEarned('');setLosses([]);setReviewed(false);}
+ function resetQuestion(){setArchive(null);setReferenceOnly(false);setReference('');setPrompt('');setSolution('');setWorkings('');setSections([]);setMax('');setEarned('');setLosses([]);setReviewed(false);}
  async function addQuestion(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
-  if(await commit({kind:'add-material-question',materialId,reference,prompt,solution,...(workings.trim()?{originalWorkings:workings}:{}),...(archive?{archive}:{}),sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
+  if(await commit({kind:'add-material-question',materialId,reference,prompt:referenceOnly?referenceOnlyPrompt(reference):prompt,solution:referenceOnly?'':solution,...(referenceOnly?{referenceOnly:true as const}:{}),...(!referenceOnly&&workings.trim()?{originalWorkings:workings}:{}),...(archive?{archive}:{}),sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
  }
  return <section className="sl-card sl-stack" aria-label="Private study materials"><h4>Study materials</h4>
   <p>Save reviewed questions from your own permitted resources. Only questions mapped to fully covered sections enter automatic Study Mode. You may extract a selected PDF page or photo for review. Original files are not retained or shared.</p>
@@ -79,11 +79,14 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
      {archive&&<p className="sl-help">Archive: {archive.paperYear} · {archive.subjectKey} · paper page {archive.paperPage}{archive.paperEndPage?'–'+archive.paperEndPage:''}, scheme page {archive.schemePage}{archive.schemeEndPage?'–'+archive.schemeEndPage:''}. Copy only the relevant marking guidance from the selected scheme and review against the original.</p>}
      {request&&material.kind!=='sec-paper'&&<MaterialImport key={material.id} kind={material.kind} request={request} onUse={row=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setReference(row.reference);setPrompt(row.prompt);setSolution(row.solution);setWorkings(row.workings);setMax(row.maxMarks===null?'':String(row.maxMarks));setEarned(material.kind==='school-exam'&&row.teacherMarks!==null?String(row.teacherMarks):'');}}/>}
      <TextInput label="Page, question and subpart reference" value={reference} maxLength={200} required onChange={e=>{setReference(e.target.value);setReviewed(false);}}/>
+     {archive&&<Checkbox label="Use original PDF only (self-check, no AI marking)" checked={referenceOnly} onChange={checked=>{if(checked&&(prompt||solution||workings)&&!window.confirm('Replace the transcription with the original PDF reference?'))return;setReferenceOnly(checked);setPrompt('');setSolution('');setWorkings('');setReviewed(false);}}/>}
+     {referenceOnly?<p className="sl-help">The selected original question page or range will be shown during practice. Marking scheme links appear after submission; no AI marks are awarded.</p>:<>
      <TextArea label="Original question wording" rows={5} value={prompt} maxLength={6000} required onChange={e=>{setPrompt(e.target.value);setReviewed(false);}}/>
      <TextArea label="Reviewed solution or marking guidance (optional)" rows={4} value={solution} maxLength={6000} onChange={e=>{setSolution(e.target.value);setReviewed(false);}}/>
+     </>}
      <p>Required sections — select every section the question depends on.</p>
      {indexScope&&<details className="sl-disclosure" open><summary>Topic matches from the indexed question</summary><p className="sl-help">Exact section-title matches only. These are editorial search tags, not an exhaustive prerequisite list. Check the original question and add or remove every required section yourself.</p>{indexScope.matches.map(match=><p key={match.topic}>{match.topic}: {match.candidates.length===0?'No exact section title':match.candidates.length>1?'Ambiguous — choose the correct section below':match.candidates.map(s=>s.chapter+' · '+s.title+' ('+s.status+')').join(' · ')}</p>)}{indexScope.uniqueSectionIds.length>0&&<Button variant="outline" disabled={busy||new Set([...sections,...indexScope.uniqueSectionIds]).size>20} onClick={()=>{setSections(old=>[...new Set([...old,...indexScope.uniqueSectionIds])]);setReviewed(false);}}>Add exact matches to selection for review</Button>}</details>}
-     {request&&scope.length>0&&<QuestionScopeAssistant key={JSON.stringify([material.id,prompt,reference,max,scope.map(c=>[c.id,c.sections.map(s=>[s.id,s.title])])])} prompt={prompt} reference={reference} maxMarks={max.trim()?Number(max):null} options={scopeOptions(data.learningCoverage,material.subjectId)} request={request} onUse={suggestion=>{if(!sections.length||window.confirm('Replace current section selections with the proposed scope?')){setSections(suggestion.sectionIds);setMinutes(String(suggestion.minutes));setReviewed(false);}}}/> }
+     {!referenceOnly&&request&&scope.length>0&&<QuestionScopeAssistant key={JSON.stringify([material.id,prompt,reference,max,scope.map(c=>[c.id,c.sections.map(s=>[s.id,s.title])])])} prompt={prompt} reference={reference} maxMarks={max.trim()?Number(max):null} options={scopeOptions(data.learningCoverage,material.subjectId)} request={request} onUse={suggestion=>{if(!sections.length||window.confirm('Replace current section selections with the proposed scope?')){setSections(suggestion.sectionIds);setMinutes(String(suggestion.minutes));setReviewed(false);}}}/> }
      {scope.flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title+' ('+s.status+')'} checked={sections.includes(s.id)} onChange={checked=>{setSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>))}
      {!scope.length&&<p className="sl-help">No chapter outline yet. You can save the question, but automatic practice will exclude it.</p>}
      <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={minutes} onChange={e=>setMinutes(e.target.value)}/>
@@ -98,7 +101,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
       <Button variant="outline" disabled={!description.trim()||!Number.isInteger(Number(lost))||Number(lost)<1||losses.length>=50} onClick={()=>{setLosses(old=>[...old,{category,marks:Number(lost),description:description.trim()}]);setDescription('');setReviewed(false);}}>Add marking-point loss</Button>
      </>}
      <Checkbox label="I checked the wording, source, required sections and any recorded marks against the original" checked={reviewed} onChange={setReviewed}/>
-     <Button type="submit" disabled={busy||!reviewed||!reference.trim()||!prompt.trim()}>Save reviewed question</Button>
+     <Button type="submit" disabled={busy||!reviewed||!reference.trim()||!referenceOnly&&!prompt.trim()}>Save reviewed question</Button>
     </>}
    </form></details>}
   </>}
