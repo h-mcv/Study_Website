@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {decodeActivityMeasurements,readActivityTiming} from '../preview/src/features/learning/activity-history.ts';
+import {decodeActivityMeasurements,readActivityTiming,readActivityRecency} from '../preview/src/features/learning/activity-history.ts';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {studyActivityCandidates} from '../preview/src/features/learning/study-activities.ts';
@@ -31,4 +31,26 @@ test('timing estimates use finished activities across sessions and leave homewor
  state=applyPlannerCommand(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[0].id,status:'covered'},date).snapshot;
  const activity=studyActivityCandidates(readPlannerData(state),undefined,{date}).find(a=>a.kind==='chapter-review');
  assert.ok(activity.minutes>20);
+});
+
+test('recently completed section activity reduces repeat priority without inferring mastery or suppressing practice',()=>{
+ let state={settings:{},subjects:[{id:'p',name:'Physics',active:true}]};
+ state=applyPlannerCommand(state,{kind:'add-learning-chapter',subjectId:'p',book:'Physics',edition:'2025',title:'Motion',sections:['Speed','Velocity']},date).snapshot;
+ const chapter=readPlannerData(state).learningCoverage.chapters[0];
+ for(const section of chapter.sections)state=applyPlannerCommand(state,{kind:'set-learning-section',chapterId:chapter.id,sectionId:section.id,status:'covered'},date).snapshot;
+ const first='section:'+chapter.sections[0].id,second='section:'+chapter.sections[1].id;
+ const log={id:'s',date,durationMinutes:30,learningActivitiesV1:[row(first)]};
+ state={...state,studySessionLog:[log]};
+ const activities=(d=date,s=state)=>studyActivityCandidates(readPlannerData(s),undefined,{date:d}).filter(a=>a.kind==='chapter-review');
+ const same=activities();
+ assert.equal(same.find(a=>a.id===first).priority,30);
+ assert.equal(same.find(a=>a.id===second).priority,45);
+ assert.equal(activities('2026-12-11').find(a=>a.id===first).priority,37);
+ assert.equal(activities('2026-12-13').find(a=>a.id===first).priority,45);
+ assert.equal(activities('2026-12-09').find(a=>a.id===first).priority,45);
+ assert.equal(readActivityRecency({...state,studySessionLog:[log,log]}).length,0);
+ assert.equal(readActivityRecency({...state,studySessionLog:[{...log,date:'2026-02-31'}]}).length,0);
+ assert.equal(readActivityRecency({...state,studySessionLog:[{...log,learningActivitiesV1:[row(first,'chapter-review','skipped')]}]}).length,0);
+ assert.equal(readActivityRecency({...state,studySessionLog:[{...log,learningActivitiesV1:[row(first,'chapter-review','finished',1000)]}]}).length,0);
+ assert.equal(readActivityRecency({...state,studySessionLog:[{...log,durationMinutes:1}]}).length,0);
 });
