@@ -236,9 +236,13 @@ try{
   await oneAccount();
   await chat.getByRole('region',{name:'Direct Messages',exact:true}).waitFor();
   await chat.getByRole('region',{name:'Rooms',exact:true}).waitFor();
+  const uniqueChat=async(label)=>{const actual=await account.page.locator('[data-chat-workspace]').count();if(actual!==1)console.log(label,JSON.stringify(await account.page.locator('[data-chat-workspace]').evaluateAll(nodes=>nodes.map(node=>{const ancestors=[];let parent=node.parentElement;while(parent){ancestors.push({tag:parent.tagName,cls:parent.className,role:parent.getAttribute('aria-label')});parent=parent.parentElement;}return {ancestors,childCount:node.childElementCount};}))));assert.equal(actual,1,label);};
+  await uniqueChat('One chat workspace before opening composer');
   await chat.getByRole('button',{name:'+ New room',exact:true}).click();
   const roomDialog=account.page.getByRole('dialog',{name:'New room',exact:true});await roomDialog.getByLabel('New room name').fill('Unsaved synthetic room');
   await roomDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await uniqueChat('One chat workspace after cancelling composer');
+  await oneAccount();
   const newDirect=chat.locator('#chat-new-direct-message');
   const composerCount=await newDirect.count();
   if(composerCount!==1){
