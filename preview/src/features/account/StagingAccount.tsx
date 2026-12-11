@@ -105,7 +105,7 @@ type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
-export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula'|'chat';
+export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula'|'chat'|'tools';
 function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, practiceSection,recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, onAppearanceChange, onStudyFocusChange, spotifyReturn=null, mobile=false,adminOpen=false,onCloseAdmin }: { spotifyReturn?:SpotifyReturn|null;client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;onAppearanceChange?:((appearance:AccountAppearance|null)=>void)|undefined;onStudyFocusChange?:((active:boolean)=>void)|undefined;mobile?:boolean;adminOpen?:boolean;onCloseAdmin?:(()=>void)|undefined }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const presentation=useContext(ParityContext);
@@ -364,7 +364,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 return !error && data.path === path && session.getSnapshot() === account
                   ? { audioPath: path, audioName: file.name.slice(0, 200), durationSeconds: duration } : null;
               } : undefined} />,
-    study:<FlashcardStudy mobile={mobile} snapshot={displayedDecks} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest, readRecording: async (path, signal) => {
+    study:<FlashcardStudy mobile={mobile} snapshot={displayedDecks} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={(!mobile&&!presentation)||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest, readRecording: async (path, signal) => {
               if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
@@ -433,7 +433,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {account&&cloud&&!mobile&&cloud.snapshot.settings.chatNotificationsEnabled===true&&<SocialNotifications key={account.accountId} owner={account.accountId} session={session} service={activity} activeRoom={view==='chat'?activeChatRoom:null} view={view} blocked={busy||studyBusy||protectedPending||adminOpen} showPermission={view==='settings'} openChat={()=>chooseView('chat')} openGames={()=>chooseView('games')}/>}
       {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
-      {signedIn && (!presentation||view==='settings') && (
+      {signedIn && (!presentation||view==='settings'||mobile) && (
         <div className="study-actions">
           <NativeButton type="button" disabled={busy} onClick={() => void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton>
           {account && <NativeButton type="button" disabled={busy || studyBusy} onClick={refresh}>Refresh account data</NativeButton>}
@@ -516,7 +516,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
-            {mobile?<MobileFlashcardWorkspace key={activeOwner} onViewChange={setMobileTool} draftStatus={mobileDraftStatus} study={flashcardPanels.study} editor={flashcardPanels.editor} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
+            {(mobile||presentation)?<MobileFlashcardWorkspace key={activeOwner} onViewChange={setMobileTool} draftStatus={mobile?mobileDraftStatus:undefined} study={flashcardPanels.study} editor={flashcardPanels.editor} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>

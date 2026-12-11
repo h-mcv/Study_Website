@@ -4,7 +4,7 @@ import type {VerifiedStudySession} from './verified-study-read.ts';
 import {isRecord} from './legacy-snapshot.ts';
 
 const views:Readonly<Record<string,string>>={
- settings:'view:settings',papers:'view:past-papers',assessments:'view:tests-exams',
+ tools:'view:tools',settings:'view:settings',papers:'view:past-papers',assessments:'view:tests-exams',
  flashcards:'view:flashcards',review:'view:flashcards-review',recovery:'view:recovery',
  insights:'view:insights',classes:'view:classes',cao:'view:cao',maths:'view:maths-helper',
  sparky:'view:sparky',community:'view:community',requests:'view:feature-requests',

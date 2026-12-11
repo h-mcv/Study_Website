@@ -1223,3 +1223,129 @@
 .parity-surface .parity-dashboard .button.icon{padding:0;justify-content:center;min-height:37px;width:37px;}
 .parity-surface .parity-dashboard .parity-proposal{margin-top:18px;}
 @media(max-width:620px){.parity-surface .parity-dashboard .stats{grid-template-columns:1fr;}.parity-surface .parity-dashboard .page-header{flex-wrap:wrap;}}
+
+/* Original dashboard grid rules, retained as scoped selectors. */
+.parity-surface .parity-dashboard .timetable-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: clamp(26px, 6vw, 40px) repeat(7, 1fr);
+            position: relative;
+        }
+.parity-surface .parity-dashboard .day-body {
+            height: var(--table-height, 660px);
+            position: relative;
+            border-right: 1px solid var(--line);
+            background: var(--surface);
+            overflow: hidden;
+        }
+.parity-surface .parity-dashboard .time-body {
+            height: var(--table-height, 660px);
+            position: relative;
+            border-right: 1px solid var(--line);
+            background: var(--surface);
+        }
+.parity-surface .parity-dashboard .hour-label {
+            position: absolute;
+            top: -8px;
+            right: 7px;
+            font-size: 10px;
+            color: var(--muted);
+            background: var(--surface);
+            padding-left: 3px;
+            font-variant-numeric: tabular-nums;
+        }
+.parity-surface .parity-dashboard .weekbar {
+            padding: 15px 17px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+.parity-surface .parity-dashboard .pie-legend {
+            display: grid;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+.parity-surface .parity-dashboard .mw-overview {
+            max-height: 560px;
+            overflow-y: auto;
+            border-top: 1px solid var(--line);
+        }
+.parity-surface .parity-dashboard .mw-day-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 6px;
+            border-bottom: 1px solid var(--line);
+        }
+.parity-surface .parity-dashboard .mw-day-date {
+            display: flex;
+            flex-direction: column;
+            min-width: 64px;
+        }
+.parity-surface .parity-dashboard .mw-day-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+.parity-surface .parity-dashboard .day-head.holiday {
+            background: var(--surface-2);
+            opacity: .7;
+        }
+.parity-surface .parity-dashboard .day-body.holiday {
+            background: var(--surface-2);
+        }
+.parity-surface .parity-dashboard .day-body.dayoff {
+            background: color-mix(in srgb, var(--warning-soft) 55%, var(--surface));
+        }
+.parity-surface .parity-dashboard .event-block .event-icon {
+            font-size: 11px;
+            margin-right: 3px;
+        }
+.parity-surface .parity-dashboard .time-head {
+            border-right: 1px solid var(--line);
+        }
+
+/* Original deck geometry and card-study presentation. */
+.parity-surface .fc-deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.parity-surface .fc-deck { text-align: left; border: 1px solid var(--line); border-top: 5px solid var(--subject, var(--primary)); border-radius: 16px; background: var(--surface); padding: 16px; cursor: pointer; box-shadow: var(--shadow); transition: transform .15s ease, border-color .15s ease; display: flex; flex-direction: column; gap: 6px; min-height: 128px; color: var(--text); }
+.parity-surface .fc-deck-foot { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.parity-surface .fc-deck .meta { color: var(--muted); font-size: 12px; }
+.parity-surface .fc-mini { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.parity-surface .fc-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.parity-surface .fc-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+.parity-surface .fc-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.parity-surface .fc-wrap { max-width: 1040px; margin: 0 auto; }
+.parity-surface .fc-wrap.narrow { max-width: 640px; }
+.parity-surface .fc-deck-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.parity-surface .fc-topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.parity-surface .fc-progressbar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-bottom: 18px; }
+.parity-surface .fc-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
+.parity-surface .fc-tools { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.parity-surface .fc-kbd { text-align: center; color: var(--muted); font-size: 12px; margin-top: 12px; }
+.parity-surface .fc-done { text-align: center; padding: 40px 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+
+.parity-surface .parity-shell-frame.parity-mobile>.preview-content{margin:0 auto;width:100%;max-width:1040px;padding:24px 16px 48px;}
+.parity-surface .parity-mobile .parity-account-content{min-width:0;}
+.parity-surface .fc-deck.sl-button{width:100%;display:flex;align-items:stretch;justify-content:flex-start;white-space:normal;height:auto;min-height:128px;border:1px solid var(--line);border-top:5px solid var(--subject,var(--primary));border-radius:16px;background:var(--surface);color:var(--text);padding:16px;box-shadow:var(--shadow);}
+.parity-surface .fc-deck strong{font-size:16px;overflow-wrap:anywhere;}
+.parity-surface .fc-mini i,.parity-surface .fc-progressbar i{display:block;height:100%;background:var(--primary);border-radius:99px;}
+.parity-surface .fc-deck .meta{white-space:normal;}
+.parity-surface .fc-chip.sl-button{border-radius:999px;min-height:34px;height:auto;padding:6px 13px;background:var(--surface);color:var(--text);}
+.parity-surface .fc-chip.sl-button.active,.parity-surface .fc-chip.sl-button[aria-pressed=true]{background:var(--primary);color:white;border-color:var(--primary);}
+.parity-surface .fc-deck-actions{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);}
+.parity-surface .fc-deck-actions .button.primary{padding:15px 20px;justify-content:center;height:auto;background:var(--primary);color:#fff;}
+.parity-surface .fc-title{display:flex;flex-direction:column;}
+.parity-surface .fc-title span,.parity-surface .fc-count{font-size:12px;color:var(--muted);}
+.parity-surface .fc-parity-face{position:relative;min-height:clamp(320px,58vh,620px);border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:48px 40px;text-align:center;overflow:auto;cursor:pointer;font-size:clamp(22px,3.2vw,34px);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;}
+.parity-surface .fc-parity-face .card-text{font-weight:700;margin:0;}
+.parity-surface .fc-label{position:absolute;top:18px;left:20px;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--muted);font-weight:700;}
+.parity-surface .fc-hint{position:absolute;bottom:18px;color:var(--muted);font-size:12px;}
+.parity-surface .fc-controls .round{border-radius:50%;width:44px;height:44px;}
+.parity-surface .fc-controls .round.primary{background:var(--primary);color:white;}
+.parity-surface .fc-parity-face:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
+@media(max-width:620px){.parity-surface .fc-deck-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;}.parity-surface .fc-parity-face{padding:40px 18px;font-size:24px;min-height:clamp(300px,54vh,540px);}.parity-surface .fc-controls{gap:12px;}}

@@ -1,5 +1,6 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
-import { useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
+import { useContext,useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
+import {ParityContext} from '../../parity/presentation';
 import {DeckDiagramStudy} from './DeckDiagramStudy';
 import {speakLocalTerm,speakLocalVisible,visibleCardSpeech} from './card-speech';
 import { useMobileCardSwipe } from '../mobile/card-swipe';
@@ -23,7 +24,8 @@ import {AdaptivePracticeControls,type GenerateBank,type StartSmartReview,type St
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
 
-function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,visible=true }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean }) {
+function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,visible=true,topic='',close,onTest }: { topic?:string;close?:()=>void;onTest?:()=>void;cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean }) {
+  const parity=!!useContext(ParityContext),lastSwipe=useRef(0);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[index];
@@ -45,13 +47,24 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
     if(speechEnabled&&visible&&!flipped&&card?.answer.kind==='term')readTerm();
     return ()=>{if(spoke.current){try{window.speechSynthesis.cancel();}catch{/* optional browser capability */}spoke.current=false;}};
   },[speechEnabled,visible,flipped,card?.id,visibleSpeech]);
-  const swipe=useMobileCardSwipe(mobile,direction=>move(Math.max(0,Math.min(cards.length,index+(direction==='next'?1:-1)))));
+  const swipe=useMobileCardSwipe(mobile,direction=>{lastSwipe.current=Date.now();move(Math.max(0,Math.min(cards.length,index+(direction==='next'?1:-1))));});
 
   function move(to: number) {
     setIndex(to);
     setFlipped(false);
   }
 
+  if(parity&&close)return <div className="fc-wrap narrow">
+      <div className="fc-topbar"><NativeButton type="button" className="button ghost" aria-label="Exit" onClick={close}>✕</NativeButton><div className="fc-title"><strong>{card?'Flip through':'Deck complete'}</strong><span>{topic}</span></div></div>
+      <div className="fc-progressbar" role="progressbar" aria-label="Deck progress" aria-valuemin={0} aria-valuemax={cards.length} aria-valuenow={Math.min(index+1,cards.length)}><i style={{width:(Math.min(index+1,cards.length)/Math.max(1,cards.length)*100)+'%'}}/></div>
+      {card?<><div className="fc-parity-face" role="button" tabIndex={0} data-card-face="true" aria-label="Flip card" aria-pressed={flipped} style={mobile?{touchAction:'pan-y'}:undefined} {...swipe} onClick={e=>{if(Date.now()-lastSwipe.current<400||e.target instanceof Element&&e.target.closest('button,a,input,select,textarea,audio,video,[data-no-card-swipe]'))return;setFlipped(v=>!v);}} onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();setFlipped(v=>!v);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(Math.max(0,Math.min(cards.length,index+(e.key==='ArrowRight'?1:-1))));}}}>
+       <span className="fc-label">{flipped?'Answer':'Term'}</span>{flipped?<StudyCardAnswer key={card.id} card={card}/>:<p className="card-text">{card.front}</p>}
+       {card.answer.kind==='music'&&(card.answer.extract||flipped)&&<MusicRecording key={JSON.stringify([card.id,card.answer.audioPath,!!readRecording])} path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording?{read:readRecording}:{})}/>}
+       {!flipped&&<span className="fc-hint">{mobile?'Tap to flip':'Click or press space to flip'}</span>}
+      </div><div className="fc-controls"><NativeButton type="button" className="button round" aria-label="Previous card" disabled={index===0} onClick={()=>move(index-1)}>←</NativeButton><span className="fc-count">{index+1} / {cards.length}</span><NativeButton type="button" className="button round primary" aria-label={index===cards.length-1?'Finish':'Next card'} onClick={()=>move(index+1)}>{index===cards.length-1?'✓':'→'}</NativeButton></div>
+      {speechEnabled&&visible&&!!visibleSpeech&&<div className="fc-tools"><NativeButton type="button" className="button ghost" onClick={()=>setSpeechStatus(readVisible()?'':'Speech is unavailable for this text.')}>🔊 Listen</NativeButton></div>}
+      <p className="fc-kbd">{mobile?'Swipe to move through the deck':'Space flips · ← → move through the deck'}</p>{speechStatus&&<p role="status">{speechStatus}</p>}</>:<div className="fc-done"><h2>You went through all {cards.length} cards</h2><p>Lock it in by testing yourself next.</p><div className="fc-controls"><NativeButton type="button" onClick={()=>move(0)}>↺ Go again</NativeButton>{onTest&&<NativeButton type="button" onClick={onTest}>🧠 Test yourself</NativeButton>}<NativeButton type="button" onClick={close}>Back to deck</NativeButton></div></div>}
+    </div>;
   if (!card) return (
     <div aria-live="polite">
       <p>You went through all {cards.length} cards.</p>
@@ -81,6 +94,8 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
 function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generateBank,startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true }: {
   deck: StudyDeck;snapshot:LegacyStudySnapshot;startBankReview?:StartBankReview|undefined;generateBank?:GenerateBank|undefined;startSmartReview?:StartSmartReview|undefined; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined; tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;
 }) {
+  const parity=!!useContext(ParityContext);
+  const [flipStarted,setFlipStarted]=useState(false),[testMenu,setTestMenu]=useState(false),[insights,setInsights]=useState(false);
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
     ...section.subs.map(sub => ({ label: section.name + ' › ' + sub.name, sectionId: section.id, subId: sub.id }))
@@ -102,10 +117,21 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
 
   const tutorContext=buildDeckTutorContext(deck,cards);
   if(tutor&&tutorRequest)return <DeckTutor key={JSON.stringify(tutorContext)} context={tutorContext} request={tutorRequest} close={()=>setTutor(false)} onPendingChange={onTutorPendingChange}/>;
+  if(parity&&flipStarted)return <FlipThrough key={scope.key+'/'+shuffles} cards={cards} topic={deck.topic} close={()=>setFlipStarted(false)} onTest={()=>{setFlipStarted(false);setTestMenu(true);}} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}/>;
+  if(parity&&!test&&!testMenu&&!diagramPractice&&!insights)return <div className="fc-wrap narrow"><div className="fc-deck-toolbar"><NativeButton type="button" className="button ghost" onClick={close}>← All decks</NativeButton><NativeButton type="button" className="button ghost" onClick={()=>setInsights(true)}>📊 Insights</NativeButton></div><div style={{borderTop:'5px solid var(--primary)',paddingTop:12,marginBottom:20}}><h1>{deck.topic}</h1><p className="muted">{deck.subject}</p></div><section className="card section fc-deck-actions">
+   {scopes.length>1&&<label>Study section<NativeSelect value={scope.key} onChange={event=>setScopeKey(event.currentTarget.value)}>{scopes.map(entry=><option key={entry.key} value={entry.key}>{entry.label}</option>)}</NativeSelect></label>}
+   <NativeButton type="button" className="button primary" disabled={!cards.length} onClick={()=>setFlipStarted(true)}>👀 Flip through</NativeButton>
+   <NativeButton type="button" className="button primary" disabled={!cards.length} onClick={()=>setTestMenu(true)}>🧠 Test yourself</NativeButton>
+   {!mobile&&!!deck.diagram?.points.length&&<NativeButton type="button" onClick={()=>setDiagramPractice(true)}>Study diagram labels</NativeButton>}
+   {tutorRequest&&!mobile&&<NativeButton type="button" disabled={!tutorContext.cards.length} onClick={()=>setTutor(true)}>Ask Sparky about this deck</NativeButton>}
+   {!deck.keepOrder&&<NativeButton type="button" className="button ghost" onClick={()=>{setOrderIds(shuffleStudyCards(deck.cards).map(card=>card.id));setShuffles(count=>count+1);}}>🔀 Shuffle</NativeButton>}
+   {deck.skipped>0&&<p>Some cards could not be read ({deck.skipped} skipped).</p>}
+  </section></div>;
+  if(parity&&insights){const summary=readReviewSummary(snapshot,Date.now()),row=summary.status==='ready'?summary.decks.find(item=>item.deckId===deck.id):undefined;return <div className="fc-wrap narrow"><NativeButton type="button" onClick={()=>setInsights(false)}>Back to deck</NativeButton><h2>{deck.topic} · Insights</h2><p>{deck.cards.length} cards · {row?.reviewedCards??0} reviewed · {row?.due??0} questions due</p></div>;}
   return (
     <>
       <div className="study-actions">
-        <NativeButton type="button" onClick={diagramPractice?()=>setDiagramPractice(false):test ? () => setTest(false) : close}>{test||diagramPractice ? 'Back to deck' : 'Back to decks'}</NativeButton>
+        <NativeButton type="button" onClick={diagramPractice?()=>setDiagramPractice(false):test ? () => setTest(false) : parity&&testMenu?()=>setTestMenu(false):close}>{test||diagramPractice||parity&&testMenu ? 'Back to deck' : 'Back to decks'}</NativeButton>
       </div>
       <h3>{deck.topic}</h3>
       {diagramPractice&&deck.diagram?<DeckDiagramStudy diagram={deck.diagram}/>:test ? (
@@ -135,8 +161,8 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
             }}>Shuffle</NativeButton>}
           </div>
           {startBankReview&&<details className="sl-disclosure"><summary>Adaptive AI practice · whole deck</summary><AdaptivePracticeControls snapshot={snapshot} deckIds={[deck.id]} visible={visible} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview}/><p className="sl-help">AI practice uses the whole deck, as on the original site. The section selector above applies to flip-through and card-type tests.</p></details>}
-          {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible} />
-            : <p>This section has no readable cards.</p>}
+          {!parity&&(cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible} />
+            : <p>This section has no readable cards.</p>)}
         </>
       )}
     </>
@@ -146,6 +172,7 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
 export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange }: {
   snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;
 }) {
+  const parity=!!useContext(ParityContext),[mixedOpen,setMixedOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false);
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mixedSubject,setMixedSubject]=useState('');
@@ -180,7 +207,8 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   return selected ? <DeckStudy key={selected.id} deck={selected} snapshot={snapshot} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}
     {...(startSavedTest ? { startSavedTest } : {})} {...(tutorRequest?{tutorRequest}:{})} onTutorPendingChange={onTutorPendingChange} /> : (
     <>
-      {backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
+      {parity&&backup.decks.length>0&&<div className="fc-chips"><NativeButton type="button" className="button primary" onClick={()=>setMixedOpen(v=>!v)} aria-expanded={mixedOpen}>🧠 Study {scopeId?scopeLabel:'all subjects'}</NativeButton><NativeButton type="button" className="button ghost" onClick={()=>setReviewOpen(v=>!v)} aria-expanded={reviewOpen}>📊 Insights</NativeButton></div>}
+      {backup.decks.length>0&&(!parity||mixedOpen)&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
         <h3>Study across decks</h3>
         <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>setMixedSubject(event.currentTarget.value)}>
           <option value="">All subjects</option>
@@ -199,9 +227,9 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
           }}>Start mixed saved test ({Math.min(80,storableCount)})</NativeButton>}
         </div>
       </section>}
-      {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
+      {backup.decks.length>0&&(!parity||reviewOpen)&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
-      {mobile?<MobileDeckLibrary snapshot={snapshot} decks={backup.decks} search={search} onSearch={setSearch} subjectId={librarySubject} onSubjectChange={setLibrarySubject} onOpen={setSelectedId} dueOnly={dueOnly} summary={summary}/>:<section className="sl-stack" aria-label="Desktop flashcard decks">
+      {(mobile||parity)?<MobileDeckLibrary snapshot={snapshot} decks={backup.decks} search={search} onSearch={setSearch} subjectId={librarySubject} onSubjectChange={id=>{setLibrarySubject(id);setMixedSubject(id);}} onOpen={setSelectedId} dueOnly={dueOnly} summary={summary}/>:<section className="sl-stack" aria-label="Desktop flashcard decks">
       {backup.decks.length > 0 && <><label>Search decks
         <NativeInput type="search" autoComplete="off" placeholder="Search decks and cards…" value={search} onChange={event => setSearch(event.currentTarget.value)} />
       </label>{desktopLibrary.subjects.length>0&&<div className="study-actions" role="group" aria-label="Filter decks by subject">
