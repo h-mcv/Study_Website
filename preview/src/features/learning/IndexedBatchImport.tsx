@@ -11,28 +11,32 @@ import {indexedSectionSuggestions} from './indexed-section-suggestions';
 import {scopeOptions} from './material-classification';
 import {indexedAlreadySaved,prepareIndexedBatch,reviewedIndexedBatch,MAX_INDEXED_BATCH,type IndexedBatchDraft} from './indexed-batch';
 import {referenceOnlyPrompt,type Material} from './study-materials';
+import {readIndexedDraft,writeIndexedDraft,restoreIndexedDraft,indexedDraftKey,type BatchDraftIdentity,type StoredIndexedBatch} from './indexed-import-draft';
 import {suggestIndexedExcerpt,type IndexedExcerpt} from './indexed-excerpt';
 
-export function IndexedBatchImport({material,data,save,request}:{material:Material;data:PlannerData;save:SavePlanner;request?:ReturnType<typeof createStudyAiJson>|undefined}){
- const [cycle,setCycle]=useState<ExamCycle>('lc'),[docs,setDocs]=useState<PaperDocument[]>([]),[query,setQuery]=useState(''),[selected,setSelected]=useState<string[]>([]),[drafts,setDrafts]=useState<IndexedBatchDraft[]>([]),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState('');
+export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerKey?:string|undefined;material:Material;data:PlannerData;save:SavePlanner;request?:ReturnType<typeof createStudyAiJson>|undefined}){
+ const owner:BatchDraftIdentity|undefined=ownerKey?{ownerKey,materialId:material.id,subjectId:material.subjectId}:undefined;
+ const [recovery,setRecovery]=useState<StoredIndexedBatch|null>(()=>{try{return owner?readIndexedDraft(window.sessionStorage,owner):null;}catch{return null;}}),[storageFailed,setStorageFailed]=useState(false);
+ const [cycle,setCycle]=useState<ExamCycle>(recovery?.cycle??'lc'),[docs,setDocs]=useState<PaperDocument[]>([]),[query,setQuery]=useState(''),[selected,setSelected]=useState<string[]>([]),[drafts,setDrafts]=useState<IndexedBatchDraft[]>([]),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState('');
  const [pageText,setPageText]=useState<{id:string;paper:string;scheme:string}|null>(null);
  const [excerpt,setExcerpt]=useState<{id:string;value:IndexedExcerpt}|null>(null);
  const pending=useRef<AbortController|null>(null);
  useEffect(()=>()=>pending.current?.abort(),[]);
- const locked=busy||saving,existing=data.studyMaterials?.questions??[];
+ const locked=busy||saving||!!recovery,existing=data.studyMaterials?.questions??[];
  const subjectKeys=archiveSubjectKeys(data.subjects.find(s=>s.id===material.subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===material.subjectId));
  const options=scopeOptions(data.learningCoverage,material.subjectId);
  const results=findIndexedQuestions(docs,'',query).filter(r=>!subjectKeys||subjectKeys.includes(r.paper.subjectId));
  const candidates=results.filter(r=>!indexedAlreadySaved(r.entry,existing)&&!drafts.some(d=>d.entry.id===r.entry.id));
  const reviewed=drafts.filter(d=>d.reviewed);
  const validBatch=reviewedIndexedBatch(drafts,material.id,options.map(o=>o.id),existing);
+ useEffect(()=>{if(!owner||recovery)return;try{setStorageFailed(!writeIndexedDraft(window.sessionStorage,owner,cycle,drafts));}catch{setStorageFailed(true);}},[ownerKey,material.id,material.subjectId,cycle,drafts,recovery]);
  function patch(id:string,change:Partial<IndexedBatchDraft>){setDrafts(old=>old.map(d=>d.entry.id===id?{...d,...change}:d));}
  function edit(id:string,change:Partial<IndexedBatchDraft['source']['row']>){setDrafts(old=>old.map(d=>d.entry.id===id?{...d,source:{...d.source,row:{...d.source.row,...change}},reviewed:false}:d));}
  function cancel(){pending.current?.abort();pending.current=null;setBusy(false);setMessage('Cancelled. Existing drafts are retained.');}
  async function load(){
-  if(locked||pending.current)return;
+  if(busy||saving||pending.current)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
-  try{const rows=await loadMaterialArchive(cycle,controller.signal);if(pending.current===controller&&!controller.signal.aborted){setDocs(rows);setSelected([]);}}
+  try{const rows=await loadMaterialArchive(cycle,controller.signal);if(pending.current===controller&&!controller.signal.aborted){setDocs(rows);setSelected([]);if(recovery){const restored=restoreIndexedDraft(recovery,rows,existing,subjectKeys,options.map(o=>o.id));if(restored.unavailable.length){setMessage('Some saved draft sources no longer match the catalogue. The saved batch is retained; discard it explicitly or retry.');return;}setDrafts(restored.drafts);setRecovery(null);setMessage('Recovered '+restored.drafts.length+' draft(s); '+restored.alreadySaved+' already saved. Review each again.');}}}
   catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('The archive catalogue is unavailable. Existing drafts are retained.');}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
@@ -76,10 +80,12 @@ export function IndexedBatchImport({material,data,save,request}:{material:Materi
   finally{setSaving(false);}
  }
  return <section className="sl-card sl-stack" aria-label="Indexed exam question batch">
- <h5>Prepare indexed exam questions together</h5><p>Choose up to {MAX_INDEXED_BATCH} questions, then review each one against the original paper and scheme. No question is saved automatically. Source text stays in this browser until you explicitly save reviewed questions. Drafts are temporary.</p>
+ <h5>Prepare indexed exam questions together</h5><p>Choose up to {MAX_INDEXED_BATCH} questions, then review each one against the original paper and scheme. No question is saved automatically. Source text stays in this browser until you explicitly save reviewed questions. Drafts stay in this browser tab when recovery storage is available; review confirmations and raw PDF page text are not retained.</p>
+ {owner&&<p className="sl-help">{storageFailed?'Draft recovery storage unavailable. Keep a copy of your work before leaving.':'Unfinished drafts are stored locally for this account, site and material source; not synchronised to other devices.'}</p>}
+ {recovery&&<div className="sl-card sl-stack"><p role="status">{recovery.rows.length} unfinished draft(s) found. Reload the catalogue to recover their current source references. Review is required again.</p><Button variant="outline" disabled={busy||saving} onClick={()=>void load()}>Recover saved import drafts</Button><Button variant="outline" disabled={busy||saving} onClick={()=>{if(window.confirm('Discard this saved import batch?')){try{if(owner)window.sessionStorage.removeItem(indexedDraftKey(owner.ownerKey,owner.materialId));}catch{setStorageFailed(true);}setRecovery(null);}}}>Discard saved import drafts</Button></div>}
  <SelectField label="Indexed exam cycle" value={cycle} disabled={locked||drafts.length>0} options={[{id:'lc',label:'Leaving Certificate'},{id:'jc',label:'Junior Cycle'}]} onChange={v=>{if(v==='lc'||v==='jc'){setCycle(v);setDocs([]);setSelected([]);}}}/>
  <Button variant="outline" disabled={locked} onClick={()=>void load()}>Load indexed exam catalogue</Button>
- {docs.length>0&&<><TextInput label="Search indexed questions" value={query} disabled={locked} onChange={e=>setQuery(e.target.value)}/>
+ {!recovery&&docs.length>0&&<><TextInput label="Search indexed questions" value={query} disabled={locked} onChange={e=>setQuery(e.target.value)}/>
  <p>{candidates.length} available matches · {results.length-candidates.length} already imported or drafted · {selected.length} selected</p>
  <Button variant="outline" disabled={locked||!candidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={()=>setSelected(old=>[...new Set([...old,...candidates.map(r=>r.entry.id)])].slice(0,MAX_INDEXED_BATCH-drafts.length))}>Select matching questions up to limit</Button>
  <Button variant="outline" disabled={locked||!selected.length} onClick={()=>setSelected([])}>Clear selection</Button>
