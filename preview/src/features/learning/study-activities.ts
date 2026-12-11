@@ -109,7 +109,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const timing=timings.get(a.kind);
   const prior=recency.get(JSON.stringify([a.id,a.subjectId,a.kind]));
   const elapsed=prior?daysTo(context.date,prior.date):Infinity;
-  const recent=(a.kind==='chapter-review'||a.kind==='topic-review')&&elapsed>=0&&elapsed<=2;
+  const recent=(a.kind==='chapter-review'||a.kind==='topic-review'||a.kind==='material-question'&&eligibleQuestions.some(q=>q.id===a.materialQuestionId&&q.referenceOnly))&&elapsed>=0&&elapsed<=2;
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
   const timed=timing?{...adjusted,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:adjusted.reason+' · duration adjusted from previous study timers'}:adjusted;
   if(a.kind!=='chapter-review')return timed;
