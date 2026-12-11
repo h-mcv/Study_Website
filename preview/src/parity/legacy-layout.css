@@ -1837,3 +1837,11 @@
 }
 .parity-surface .sidebar.collapsed .nav a { position: relative; }
 .parity-surface .sidebar.collapsed .nav .nav-activity-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 9px; }
+
+.parity-surface .parity-settings-section .parity-profile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.parity-surface .parity-profile-fields > .settings-row { grid-column: 1/-1; }
+.parity-surface .parity-profile-fields > label { min-width: 0; }
+.parity-surface .parity-settings-section .parity-radio-choice { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; cursor: pointer; min-height: 52px; }
+.parity-surface .parity-radio-choice:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb,var(--primary) 12%,var(--surface)); font-weight: 700; }
+.parity-surface .parity-profile-summary p { margin: 4px 0 8px; }
+@media (max-width: 650px) { .parity-surface .parity-settings-section .parity-profile-fields { grid-template-columns: minmax(0,1fr); } }
