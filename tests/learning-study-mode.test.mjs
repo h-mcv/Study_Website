@@ -143,3 +143,18 @@ test('urgent homework deadlines take precedence over variety and other preferenc
  assert.equal(chooseStudyActivity([tomorrow,today,overdue],30,new Set(),previous).id,'c');
  assert.equal(chooseStudyActivity([tomorrow,today,overdue],30,new Set(['c']),previous).id,'b');
 });
+
+test('classroom tests become preparation activities without being completed as homework',()=>{
+ const state=fixture();
+ state.tasks.push(
+  {id:'test1',subjectId:'p',title:'Kinematics test',type:'test',due:'2026-12-12',minutes:60,done:false},
+  {id:'test2',subjectId:'p',title:'Later test',type:'test',due:'2026-12-30',done:false},
+  {id:'test3',subjectId:'p',title:'Earlier test',type:'test',due:'2026-12-09',done:false},
+  {id:'test4',subjectId:'p',title:'Finished test',type:'test',due:'2026-12-12',done:true}
+ );
+ const activities=studyActivityCandidates(readPlannerData(state),undefined,{date});
+ const prep=activities.find(a=>a.id==='assessment-task:test1');
+ assert.equal(prep.kind,'exam-prep');assert.equal(prep.minutes,25);assert.equal(prep.taskId,undefined);
+ assert.ok(!activities.some(a=>['test2','test3','test4'].some(id=>a.id.includes(id))));
+ assert.equal(chooseStudyActivity(activities,30,new Set()).taskId,'hw');
+});
