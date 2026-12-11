@@ -1,3 +1,5 @@
+import {archiveSelection} from './exam-evidence.ts';
+import type {ArchiveImportDraft} from './archive-material.ts';
 import {type PaperDocument,schemeMatches} from '../papers/paper-catalogue.ts';
 export type IndexedExamQuestion={id:string;paperId:string;schemeId:string;reference:string;paperPage:number;schemePage:number;marks:number;minutes:number;topics:readonly string[];requiresOriginalPage:boolean;sourcePaper:string;sourceScheme:string};
 const paperId='lc/physics/2025/paper-higher-level-ev.pdf';
@@ -48,11 +50,18 @@ export function resolveIndexedQuestion(entry:IndexedExamQuestion,documents:reado
  if(!paper||!scheme||!schemeMatches(paper,documents).some(m=>m.document.id===scheme.id))return null;
  return {entry,paper,scheme};
 }
+export function indexedQuestionDraft(entry:IndexedExamQuestion,documents:readonly PaperDocument[]):ArchiveImportDraft|null{
+ const match=resolveIndexedQuestion(entry,documents);
+ if(!match)return null;
+ const archive=archiveSelection(match.paper,match.scheme,entry.schemePage,entry.paperPage);
+ if(!archive)return null;
+ return {archive,minutes:entry.minutes,row:{reference:entry.reference,prompt:'',workings:'',solution:'',maxMarks:entry.marks,teacherMarks:null,uncertain:true,notes:'Copy only the selected question or subparts and corresponding marking guidance. Verify against original PDF pages.'}};
+}
 export function findIndexedQuestions(documents:readonly PaperDocument[],subject:string,search:string){
- const query=search.trim().toLowerCase();
+ const query=search.trim().toLowerCase().split(/\s+/).filter(Boolean);
  return EXAM_QUESTION_INDEX.flatMap(entry=>{
   const resolved=resolveIndexedQuestion(entry,documents);
-  if(!resolved||subject&&resolved.paper.subjectId!==subject||query&&!([entry.reference,...entry.topics,String(resolved.paper.year)].join(' ').toLowerCase().includes(query)))return [];
+  if(!resolved||subject&&resolved.paper.subjectId!==subject||!query.every(term=>[entry.reference,...entry.topics,resolved.paper.subjectName,String(resolved.paper.year)].join(' ').toLowerCase().includes(term)))return [];
   return [resolved];
  });
 }
