@@ -1,3 +1,4 @@
+import {NativeButton} from '../../ui/native-controls';
 import {useContext,useEffect,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {Button,SelectField} from '../../ui/controls';
@@ -51,7 +52,7 @@ export function AssessmentsView({snapshot,saveResult,saveCoursework,saveTest,sav
   </section>;
  }
  return <section className={parity?'parity-landing parity-assessments sl-stack':'sl-stack'} aria-label="Saved assessments">
- {parity?<><div className="page-header"><p className="muted">Everything you're being assessed on, from class tests to state exams.</p>{(saveTest||saveExamSetup)&&<button type="button" className="button primary" aria-expanded={manage} onClick={()=>setManage(v=>!v)}>＋ Add a test or exam</button>}</div><div hidden={!manage}>{saveTest&&<TestEditor snapshot={snapshot} save={saveTest}/>}
+ {parity?<><div className="page-header"><p className="muted">Everything you're being assessed on, from class tests to state exams.</p>{(saveTest||saveExamSetup)&&<NativeButton type="button" className="button primary" aria-expanded={manage} onClick={()=>setManage(v=>!v)}>＋ Add a test or exam</NativeButton>}</div><div hidden={!manage}>{saveTest&&<TestEditor snapshot={snapshot} save={saveTest}/>}
  {saveExamSetup&&<ExamSetup snapshot={snapshot} save={saveExamSetup} {...(photoRequest?{photoRequest}:{})}/>}</div><div className="tests-exams-columns"><div className="tests-exams-column">{groupSection('Upcoming tests')}{groupSection('Waiting for results')}{groupSection('Completed tests')}</div><div className="tests-exams-column">{groupSection('Exams')}</div></div></>:<><p>Review your existing tests, examinations and coursework. {saveResult?'Result edits use the verified staging account writer.':'This backup is read-only.'}</p><OfficialExamCalendar snapshot={snapshot} {...(saveCalendar?{save:saveCalendar}:{})} onPendingChange={onCalendarPendingChange}/>{saveTest&&<TestEditor snapshot={snapshot} save={saveTest}/>}
  {saveExamSetup&&<ExamSetup snapshot={snapshot} save={saveExamSetup} {...(photoRequest?{photoRequest}:{})}/>}<div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(groupSection)}</div></>}
  {removeMessage&&<p role="status">{removeMessage}</p>}
