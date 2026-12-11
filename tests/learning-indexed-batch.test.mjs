@@ -44,3 +44,12 @@ test('only individually reviewed valid drafts enter the guarded atomic save',()=
  assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,minutes:0}}],'material',['s1'],[]),null);
  assert.deepEqual(reviewedIndexedBatch([{...good,sectionIds:[]}],'material',[],[])[0].sectionIds,[]);
 });
+
+test('reference-only indexed drafts cannot smuggle solutions or unreviewed content',()=>{
+ const [draft]=prepareIndexedBatch([first.id],docs,[],['physics']);
+ const good={...draft,reviewed:true,referenceOnly:true,sectionIds:['s1'],source:{...draft.source,row:{...draft.source.row,prompt:'Complete '+first.reference+' using the original examination paper.',solution:''}}};
+ const rows=reviewedIndexedBatch([good],'material',['s1'],[]);
+ assert.equal(rows.length,1);assert.equal(rows[0].referenceOnly,true);assert.equal(rows[0].solution,'');
+ assert.equal(reviewedIndexedBatch([{...good,reviewed:false}],'material',['s1'],[]),null);
+ for(const row of [{...good.source.row,solution:'Hidden solution'},{...good.source.row,prompt:'Incorrect reference prompt'}])assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,row}}],'material',['s1'],[]),null);
+});
