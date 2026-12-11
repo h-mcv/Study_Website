@@ -15,6 +15,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { subjectDirectory, subjectDetail } from "./subjects.ts";
 import { completeTask, watchReminders } from "./watch-actions.ts";
 
+// Read-only rollout until revision-safe task writes have passed staging tests.
+const LIVE_TASK_COMPLETION = false;
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type",
@@ -63,6 +66,7 @@ Deno.serve(async (req) => {
     const state = stateRow?.state ?? {};
 
     if(req.method==="POST") {
+      if(!LIVE_TASK_COMPLETION)return jsonResponse({error:"Live task completion not enabled."},503);
       const {data:allowed,error:budgetError}=await db.rpc("consume_edge_budget",{p_key:"watch-complete:"+tokenRow.user_id,p_limit:30,p_seconds:60});
       if(budgetError||!allowed)return jsonResponse({error:"Try again later."},budgetError?503:429);
       if(!stateRow?.updated_at)return jsonResponse({error:"Task unavailable."},404);
@@ -81,7 +85,8 @@ Deno.serve(async (req) => {
     if (view === "subjects") return jsonResponse({ subjects: subjectDirectory(state) }, 200);
     if (view === "subject") {
       const subject = subjectDetail(state, url.searchParams.get("subjectId") ?? "", date);
-      return subject ? jsonResponse(subject, 200) : jsonResponse({ error: "Subject unavailable." }, 404);
+      if (!subject) return jsonResponse({ error: "Subject unavailable." }, 404);
+      return jsonResponse(LIVE_TASK_COMPLETION ? subject : {...subject, tasks:subject.tasks.map(t=>({...t,canComplete:false}))},200);
     }
     const items = buildItemsForDate(state, date);
     const reminders=watchReminders(state,date);

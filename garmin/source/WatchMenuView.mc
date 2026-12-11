@@ -12,7 +12,7 @@ module WatchMenu {
         menu.addItem(new WatchUi.MenuItem("Next day",null,:next,null));
         menu.addItem(new WatchUi.MenuItem("Today",null,:today,null));
         menu.addItem(new WatchUi.MenuItem("Reminders",null,:reminders,null));
-        menu.addItem(new WatchUi.MenuItem("Tools","CAO calculator",:tools,null));
+        menu.addItem(new WatchUi.MenuItem("Tools","Offline tools",:tools,null));
         menu.addItem(new WatchUi.MenuItem("Pair account",null,:pair,null));
         menu.addItem(new WatchUi.MenuItem(WatchCache.isDemo()?"Exit demo":"Demo account","Sample data",:demo,null));
         WatchUi.pushView(menu,new WatchMenuDelegate(parent),WatchUi.SLIDE_UP);

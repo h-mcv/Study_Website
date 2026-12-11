@@ -1,6 +1,7 @@
 import Toybox.WatchUi;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Timer;
 
 // Foreground screen; only an explicitly confirmed task completion writes. Grades and homework remain in RAM, not the
 // persistent schedule cache. Leaving the view discards the loaded details.
@@ -9,6 +10,8 @@ class SubjectBrowserView extends WatchUi.View {
     private var _token = null;
     private var _active = false;
     private var _pending = false;
+    private var _generation = 0;
+    private var _loadTimer as Timer.Timer?;
     private var _rows as Array = [];
     private var _displayRows as Array = [];
     private var _layoutWidth = 0;
@@ -29,7 +32,10 @@ class SubjectBrowserView extends WatchUi.View {
     function onShow() as Void { _active = true; load(); }
     function onHide() as Void {
         _active = false;
+        stopLoadTimer();
+        _generation += 1;
         _rows = [];
+        _displayRows = [];
         _layoutWidth = 0;
         _pending = false;
         _token = null;
@@ -41,14 +47,17 @@ class SubjectBrowserView extends WatchUi.View {
         _token = WatchCache.activeToken();
         if (_token == null) { _message = "Pair again"; WatchUi.requestUpdate(); return; }
         _pending = true;
+        _generation += 1;
         _rows = [];
+        _displayRows = [];
         _layoutWidth = 0;
         _offset = 0;
         _message = "Loading...";
         if (WatchCache.isDemo()) {
             try {
                 var sample = _id == null ? DemoData.directory() : DemoData.subject(_id as String);
-                onResponse(sample == null ? 404 : 200, sample);
+                _pending = false;
+                applyResponse(sample == null ? 404 : 200, sample);
             } catch (e) {
                 _pending = false;
                 _rows = [];
@@ -59,22 +68,54 @@ class SubjectBrowserView extends WatchUi.View {
             return;
         }
         try {
-            SubjectApi.fetch(_token as String, _id, method(:onResponse));
+            var request = new SubjectReadRequest(self, _generation);
+            _loadTimer = new Timer.Timer();
+            _loadTimer.start(method(:onLoadTimeout), 15000, false);
+            SubjectApi.fetch(_token as String, _id, request.method(:onResult));
         } catch (e) {
+            stopLoadTimer();
             _pending = false;
             _message = "Offline - tap to retry";
         }
         WatchUi.requestUpdate();
     }
-    function onResponse(code as Number, data as Dictionary?) as Void {
-        if (!_active || !_pending || _token == null || !_token.equals(WatchCache.activeToken())) { return; }
+    private function stopLoadTimer() as Void {
+        if (_loadTimer != null) { _loadTimer.stop(); _loadTimer = null; }
+    }
+    function onLoadTimeout() as Void {
+        _loadTimer = null;
+        if (!_active || !_pending) { return; }
         _pending = false;
+        _generation += 1;
+        _message = "No response. Tap to retry";
+        WatchUi.requestUpdate();
+    }
+    function onReadResult(generation as Number, code as Number, payload as Lang.Object?) as Void {
+        if (!_active || !_pending || generation != _generation) { return; }
+        stopLoadTimer();
+        _pending = false;
+        if (_token == null || !_token.equals(WatchCache.activeToken())) {
+            _message = "Account changed. Tap to retry";
+            WatchUi.requestUpdate();
+            return;
+        }
+        try {
+            applyResponse(code, payload instanceof Dictionary ? payload : null);
+        } catch (e) {
+            _rows = [];
+            _displayRows = [];
+            _layoutWidth = 0;
+            _message = "Data error. Tap to retry";
+            WatchUi.requestUpdate();
+        }
+    }
+    private function applyResponse(code as Number, data as Dictionary?) as Void {
         _layoutWidth = 0;
         if (code == 401) {
             WatchCache.clearPairing();
             _message = "Pair again";
         } else if (code != 200 || data == null) {
-            _message = "Unavailable - tap to retry";
+            _message = "Error " + code + ". Tap to retry";
         } else if (_id == null) {
             _title = "Subjects";
             var subjects = data.get("subjects") as Array?;
@@ -272,6 +313,16 @@ class SubjectBrowserView extends WatchUi.View {
         }
         dc.setColor(Graphics.COLOR_LT_GRAY,Graphics.COLOR_TRANSPARENT);
         RoundText.draw(dc,(_saving ? "Saving..." : _message.equals("Not saved - retry") || _message.equals("Save failed - retry") ? _message : (_offset+1)+" / "+_displayRows.size()),w/2,_height*90/100,w*55/100,dc.getFontHeight(Graphics.FONT_XTINY)+4,Graphics.FONT_XTINY);
+    }
+}
+class SubjectReadRequest {
+    private var _view as SubjectBrowserView;
+    private var _generation as Number;
+    function initialize(view as SubjectBrowserView, generation as Number) {
+        _view = view; _generation = generation;
+    }
+    function onResult(code as Number, data as Lang.Object?) as Void {
+        _view.onReadResult(_generation, code, data);
     }
 }
 class SubjectBrowserDelegate extends WatchUi.BehaviorDelegate {

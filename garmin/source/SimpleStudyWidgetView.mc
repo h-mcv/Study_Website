@@ -12,9 +12,9 @@ import Toybox.Application.Storage;
 // up/down to scroll (SimpleStudyWidgetDelegate); tap to force a refresh.
 class SimpleStudyWidgetView extends WatchUi.View {
 
-    private const TILE_HEIGHT = 94;
-    private const TILE_GAP = 6;
-    private const SWIPE_STEP = 100;
+    private const TILE_HEIGHT = 60;
+    private const TILE_GAP = 4;
+    private const SWIPE_STEP = 64;
 
     private var _scrollOffset as Number = 0;
     private var _visibleItems as Array = [];
@@ -111,10 +111,10 @@ class SimpleStudyWidgetView extends WatchUi.View {
         dc.clear();
 
         _screenWidth=dc.getWidth();
-        _dateY=dc.getHeight()*12/100;
-        _menuY=_dateY+dc.getFontHeight(Graphics.FONT_TINY)+9;
-        _headerHeight=_menuY+dc.getFontHeight(Graphics.FONT_XTINY)/2+12;
-        _contentEnd=dc.getHeight()-35;
+        _dateY=dc.getHeight()*10/100;
+        _menuY=dc.getHeight()*18/100;
+        _headerHeight=dc.getHeight()*23/100;
+        _contentEnd=dc.getHeight()*90/100;
         _visibleItems = [];
         if (!ScheduleStore.hasToken()) {
             drawMessage(dc, ScheduleStore.status.equals("") ? "Not paired\nTap to enter code" : ScheduleStore.status + "\nTap to retry");
@@ -187,9 +187,9 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var w=dc.getWidth();
         var center=Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         var label=_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate();
-        RoundText.draw(dc,label,w/2,_dateY,w*39/100,dc.getFontHeight(Graphics.FONT_TINY)+4,Graphics.FONT_TINY);
-        dc.drawText(w/2-94,_dateY,Graphics.FONT_TINY,"<",center);
-        dc.drawText(w/2+94,_dateY,Graphics.FONT_TINY,">",center);
+        RoundText.draw(dc,label,w/2,_dateY,w*36/100,dc.getFontHeight(Graphics.FONT_XTINY)+2,Graphics.FONT_XTINY);
+        dc.drawText(w/2-82,_dateY,Graphics.FONT_XTINY,"<",center);
+        dc.drawText(w/2+82,_dateY,Graphics.FONT_XTINY,">",center);
         dc.setColor(0x9CC8FF,Graphics.COLOR_TRANSPARENT);
         dc.drawText(w/2,_menuY,Graphics.FONT_XTINY,"Menu",center);
     }
@@ -216,9 +216,11 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var textColor = contrastColor(color);
         dc.setColor(textColor, Graphics.COLOR_TRANSPARENT);
         var timeLabel = start < 0 ? "Time TBC" : (formatTime(start) + " - " + formatTime(end));
-        RoundText.draw(dc,timeLabel,width/2,y+18,tileWidth-12,dc.getFontHeight(Graphics.FONT_XTINY)+4,Graphics.FONT_XTINY);
+        var font=Graphics.FONT_XTINY;
+        if(dc.getTextWidthInPixels(timeLabel,font)>tileWidth-12 && start>=0){timeLabel=formatTime(start);}
+        RoundText.draw(dc,timeLabel,width/2,y+15,tileWidth-12,28,font);
         var name=item.get("name") as String;
-        RoundText.draw(dc,name,width/2,y+60,tileWidth-16,56,Graphics.FONT_TINY);
+        RoundText.draw(dc,name,width/2,y+43,tileWidth-12,30,font);
     }
 
     private function drawMessage(dc as Graphics.Dc, text as String) as Void {
