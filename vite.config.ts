@@ -46,6 +46,7 @@ export default defineConfig(({ command }) => {
     }, react(),reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
+      __STUDY_PARITY_SHELL__: JSON.stringify(process.env.STUDY_PARITY_SHELL==='1'),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
       __STUDY_PRODUCTION_CANDIDATE__: JSON.stringify(productionCandidate),
       __STUDY_RELEASE_BUILD__: JSON.stringify(releaseBuild),

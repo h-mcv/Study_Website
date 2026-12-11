@@ -1,177 +1,60 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
+  "buildCommand": "node scripts/build-hosted-react-staging.mjs",
+  "installCommand": "npm ci",
+  "outputDirectory": "dist-hosted",
+  "cleanUrls": true,
+  "headers": [
     {
-      "source": "/study-planner",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tasks",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/study",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/classes",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/flashcards",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tests-and-exams",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/past-papers",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/sparky-closet",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/cao-planner",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/insights",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/timetable",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tools",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/games",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/formula-book",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/maths-helper",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/scientific-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/cao-points-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/quadratic-solver",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/translate",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/suvat-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/statistics-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/periodic-table",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/unit-converter",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/word-counter",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/simultaneous-equation-solver",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/trigonometry-solver",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/chemistry-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/significant-figures-calculator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/leaving-cert-grade-explorer",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/exam-prep",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tools/:tool",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/feature-requests",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
   "redirects": [
     {
       "source": "/practice",
       "destination": "/tools",
-      "permanent": true
+      "permanent": false
     },
     {
       "source": "/practice/:tool",
       "destination": "/tools/:tool",
-      "permanent": true
+      "permanent": false
     },
     {
       "source": "/exam-timetable",
       "destination": "/tests-and-exams?section=exams",
-      "permanent": true
-    },
-    {
-      "source": "/marks-needed-calculator",
-      "destination": "/tools/marks-needed-calculator",
-      "permanent": true
+      "permanent": false
     },
     {
       "source": "/exam-question-finder",
       "destination": "/past-papers?section=questions",
-      "permanent": true
-    },
-    {
-      "source": "/oral-practice",
-      "destination": "/tools/oral-practice",
-      "permanent": true
-    },
-    {
-      "source": "/listening-practice",
-      "destination": "/tools/listening-practice",
-      "permanent": true
+      "permanent": false
     },
     {
       "source": "/mock-paper-builder",
       "destination": "/past-papers?section=mock",
-      "permanent": true
+      "permanent": false
+    },
+    {
+      "source": "/oral-practice",
+      "destination": "/tools/oral-practice",
+      "permanent": false
+    },
+    {
+      "source": "/listening-practice",
+      "destination": "/tools/listening-practice",
+      "permanent": false
+    },
+    {
+      "source": "/marks-needed-calculator",
+      "destination": "/tools/marks-needed-calculator",
+      "permanent": false
     }
   ]
 }
