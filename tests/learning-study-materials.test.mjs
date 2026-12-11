@@ -8,7 +8,7 @@ import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts
 import {readClassCoverage} from '../preview/src/features/learning/class-coverage.ts';
 import {readStudyMaterials,materialQuestionEligible,applyMaterialCommand} from '../preview/src/features/learning/study-materials.ts';
 import {decodeMaterialExtraction} from '../preview/src/features/learning/material-extraction.ts';
-import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
+import {studyActivityCandidates,chooseStudyActivity,materialQuestionForActivity} from '../preview/src/features/learning/study-activities.ts';
 const today='2026-12-10',now=Date.parse(today+'T12:00:00Z');
 const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}],tasks:[{id:'hw',subjectId:'m',title:'Homework',type:'homework',due:today,minutes:20,done:false}]});
 const write=(state,command)=>{const r=applyPlannerCommand(state,command,today);assert.ok(r.snapshot,r.error);return r.snapshot;};
@@ -161,4 +161,28 @@ test('material progress keeps original marks and guided or repeated results sepa
  assert.equal(row.guided,1);assert.equal(row.other,1);assert.equal(row.attempts.length,4);assert.equal(row.due,false);
  const earlier=readMaterialProgress(state,at+10000);
  assert.equal(earlier.future,2);assert.equal(earlier.rows[0].first,null);
+});
+
+test('active material question must still match current subject, reviewed version and exact covered sections',()=>{
+ const {s,c,m}=setup();
+ let state=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(state).questions[0];
+ const active=studyActivityCandidates(readPlannerData(state),undefined,{date:today}).find(a=>a.materialQuestionId===q.id);
+ const current=()=>materialQuestionForActivity(readPlannerData(state),active);
+ assert.equal(current().id,q.id);
+ assert.equal(materialQuestionForActivity(readPlannerData(state),{...active,subjectId:'m'}),undefined);
+ assert.equal(materialQuestionForActivity(readPlannerData(state),{...active,materialReviewedAt:0}),undefined);
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[0].id,status:'in-progress'});
+ assert.equal(current(),undefined);
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[0].id,status:'covered'});
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[1].id,status:'covered'});
+ state=write(state,{kind:'remap-material-question',questionId:q.id,sectionIds:[c.sections[1].id],reviewed:true});
+ assert.equal(current(),undefined);
+ const feedback={earned:4,max:4,points:[{criterion:'Calculation',available:4,awarded:4,feedback:'Correct'}],workedAnswer:'Calculate speed',next:'Try independently',mistakeType:'other'};
+ const command={kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,expectedSections:q.sectionIds,attemptId:'a1',sessionId:'s1',mode:'online',assistance:'none',feedback};
+ const at=Math.max(now,q.reviewedAt)+1000;
+ assert.ok(applyMaterialCommand(state,command,at).error);
+ assert.ok(applyMaterialCommand(state,{...command,expectedSections:[c.sections[1].id]},at).snapshot);
+ const fresh=studyActivityCandidates(readPlannerData(state),undefined,{date:today}).find(a=>a.materialQuestionId===q.id);
+ assert.equal(materialQuestionForActivity(readPlannerData(state),fresh).id,q.id);
 });
