@@ -35,7 +35,7 @@ export function questionSourceVersion(question:Readonly<Record<string,unknown>>,
 /** Older unversioned questions remain compatible until a known source edit.
  * Never silently bless old generated content as being based on the new card. */
 export function questionSourceCurrent(question:Readonly<Record<string,unknown>>,versions:ReadonlyMap<string,string|null>){
- return question.learningSourceRetired!==true&&(question.learningSourceVersion===undefined||typeof question.learningSourceVersion==='string'&&question.learningSourceVersion===questionSourceVersion(question,versions));
+ return question.learningSourceRetired===undefined&&(question.learningSourceVersion===undefined||typeof question.learningSourceVersion==='string'&&question.learningSourceVersion===questionSourceVersion(question,versions));
 }
 /** Retire every question citing an edited card, even when stored in another
  * deck. Preserve original IDs, answers, due dates and history for recovery.
@@ -50,6 +50,7 @@ export function retireEditedCardQuestions(before:LegacyStudySnapshot,after:Legac
    if(!isRecord(q)||q.learningSourceRetired===true||!Array.isArray(q.sourceRefs)||!q.sourceRefs.some(r=>isRecord(r)&&r.deckId===deckId&&r.cardId===cardId))return q;
    changed=true;return {...q,learningSourceRetired:true};
   });
-  return changed?{...deck,aiQuiz:{...deck.aiQuiz,questions}}:deck;
+  const previous=typeof deck._syncUpdatedAt==='number'&&Number.isSafeInteger(deck._syncUpdatedAt)&&deck._syncUpdatedAt<Number.MAX_SAFE_INTEGER?deck._syncUpdatedAt:0;
+  return changed?{...deck,_syncUpdatedAt:Math.max(Date.now(),previous+1),aiQuiz:{...deck.aiQuiz,questions}}:deck;
  })};
 }
