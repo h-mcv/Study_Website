@@ -26,9 +26,14 @@ export function encodeIndexedDraft(owner:BatchDraftIdentity,cycle:ExamCycle,draf
  const rows=drafts.map(d=>({id:d.entry.id,identity:entryIdentity(d.entry),prompt:d.source.row.prompt,solution:d.source.row.solution,marks:d.source.row.maxMarks,minutes:d.source.minutes??15,sectionIds:d.sectionIds,referenceOnly:!!d.referenceOnly}));
  return decodeIndexedDraft({version:1,owner,cycle,rows},owner);
 }
-export function readIndexedDraft(storage:Pick<Storage,'getItem'>,owner:BatchDraftIdentity){
- try{const raw=storage.getItem(indexedDraftKey(owner.ownerKey,owner.materialId));return raw&&raw.length<=400000?decodeIndexedDraft(JSON.parse(raw),owner):null;}catch{return null;}
+export type IndexedDraftRead={status:'empty'|'unreadable'|'unavailable'}|{status:'ready';value:StoredIndexedBatch};
+export function inspectIndexedDraft(storage:Pick<Storage,'getItem'>,owner:BatchDraftIdentity):IndexedDraftRead{
+ let raw:string|null;
+ try{raw=storage.getItem(indexedDraftKey(owner.ownerKey,owner.materialId));}catch{return {status:'unavailable'};}
+ if(raw===null)return {status:'empty'};
+ try{const value=raw.length<=400000?decodeIndexedDraft(JSON.parse(raw),owner):null;return value?{status:'ready',value}:{status:'unreadable'};}catch{return {status:'unreadable'};}
 }
+export function readIndexedDraft(storage:Pick<Storage,'getItem'>,owner:BatchDraftIdentity){const result=inspectIndexedDraft(storage,owner);return result.status==='ready'?result.value:null;}
 export function writeIndexedDraft(storage:Pick<Storage,'setItem'|'removeItem'>,owner:BatchDraftIdentity,cycle:ExamCycle,drafts:readonly IndexedBatchDraft[]){
  try{const key=indexedDraftKey(owner.ownerKey,owner.materialId);if(!drafts.length){storage.removeItem(key);return true;}const value=encodeIndexedDraft(owner,cycle,drafts);if(!value)return false;const raw=JSON.stringify(value);if(raw.length>400000)return false;storage.setItem(key,raw);return true;}catch{return false;}
 }
