@@ -18,6 +18,8 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  const methods=allMethods.filter(m=>m.minimum<=minutes||m.id===method);
  const chosen=methods.find(m=>m.id===method)??recommended;
  const invalid=restored&&!allMethods.some(m=>m.id===method);
+ // A restored answer is not proof of self-checking; require a fresh explicit confirmation.
+ useEffect(()=>{onSelfCheck(undefined);},[onSelfCheck]);
  useEffect(()=>{if(invalid)onSelfCheck(undefined);},[invalid,onSelfCheck]);
  if(!scope)return <p role="status">This section is no longer confirmed covered. Skip this activity and update your class coverage.</p>;
  const {chapter,section}=scope;
