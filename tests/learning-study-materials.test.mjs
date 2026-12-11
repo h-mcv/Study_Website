@@ -1,3 +1,4 @@
+import {readMaterialProgress} from '../preview/src/features/learning/material-progress.ts';
 import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
 import {decodeScopeSuggestions,decodeLossSuggestions} from '../preview/src/features/learning/material-classification.ts';
 import assert from 'node:assert/strict';
@@ -142,4 +143,22 @@ test('guided reminders persist explicit assistance without altering original tea
  assert.equal(readStudyMaterials(r.snapshot).attempts[0].assistance,'cue');
  assert.equal(readStudyMaterials(r.snapshot).questions[0].teacherMarks,2);
  assert.ok(applyMaterialCommand(saved,{...command,assistance:'revealed'},at).error);
+});
+
+test('material progress keeps original marks and guided or repeated results separate from distinct-day estimates',()=>{
+ const {s,c,m}=setup(),saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0],at=Math.ceil(q.reviewedAt/86400000)*86400000+12*3600000;
+ const record=(state,id,time,earned,assistance)=>{const feedback={earned,max:4,points:[{criterion:'Calculation',available:4,awarded:earned,feedback:'Practice'}],workedAnswer:'Calculate speed',next:'Try independently',mistakeType:'other'};
+ const result=applyMaterialCommand(state,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,attemptId:id,sessionId:id,mode:'online',assistance,feedback},time);
+ assert.ok(result.snapshot,result.error);return result.snapshot;};
+ let state=record(saved,'guided',at,4,'cue');
+ state=record(state,'same-day',at+1000,4,'none');
+ state=record(state,'day-two',at+86400000,2,'none');
+ state=record(state,'day-three',at+2*86400000,3,'none');
+ const view=readMaterialProgress(state,at+2*86400000+1000);
+ assert.equal(view.status,'ready');const row=view.rows[0];
+ assert.equal(row.question.teacherMarks,2);assert.equal(row.first.feedback.earned,2);assert.equal(row.latest.feedback.earned,3);
+ assert.equal(row.guided,1);assert.equal(row.other,1);assert.equal(row.attempts.length,4);assert.equal(row.due,false);
+ const earlier=readMaterialProgress(state,at+10000);
+ assert.equal(earlier.future,2);assert.equal(earlier.rows[0].first,null);
 });
