@@ -3,6 +3,7 @@ import type {createStudyAiJson} from '../../data/study-ai-json';
 import {ArchiveMaterialImport} from './ArchiveMaterialImport';
 import type {ArchiveSelection} from './exam-evidence';
 import {MaterialBatchImport} from './MaterialBatchImport';
+import {IndexedBatchImport} from './IndexedBatchImport';
 import {QuestionScopeAssistant} from './QuestionScopeAssistant';
 import {scopeOptions} from './material-classification';
 import {EXAM_QUESTION_INDEX} from './exam-question-index';
@@ -27,7 +28,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
  const [remapId,setRemapId]=useState(''),[remapSections,setRemapSections]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const material=library?.materials.find(m=>m.id===materialId);
- const batchMaterial=library?.materials.find(m=>m.id===batchMaterialId&&m.kind!=='sec-paper');
+ const batchMaterial=library?.materials.find(m=>m.id===batchMaterialId);
  const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
  const archiveKeys=material?archiveSubjectKeys(data.subjects.find(s=>s.id===material.subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===material.subjectId)):undefined;
  const indexEntry=archive&&material?.kind==='sec-paper'?EXAM_QUESTION_INDEX.find(q=>q.paperId===archive.paperId&&q.schemeId===archive.schemeId&&q.paperPage===archive.paperPage&&q.schemePage===archive.schemePage&&q.reference===reference):undefined;
@@ -70,7 +71,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
     <Checkbox label="I am authorised to use this material privately" checked={authorised} onChange={setAuthorised}/>
     <Button type="submit" disabled={busy||!subject||!title.trim()||!authorised}>Save material source</Button>
    </form></details>}
-   {save&&request&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Batch question import</summary><SelectField label="Batch material source" value={batchMaterialId} options={[{id:'',label:'Choose source'},...library.materials.filter(m=>m.kind!=='sec-paper').map(m=>({id:m.id,label:m.title}))]} onChange={v=>{if(batchMaterialId&&v!==batchMaterialId&&!window.confirm('Switch batch source? Unsaved batch drafts will be discarded.'))return;setBatchMaterialId(v);}}/>{batchMaterial&&<MaterialBatchImport key={batchMaterial.id} material={batchMaterial} data={data} request={request} save={save}/>}</details>}
+   {save&&!!library?.materials.some(m=>m.kind==='sec-paper'||!!request)&&<details className="sl-disclosure"><summary>Batch question import</summary><SelectField label="Batch material source" value={batchMaterialId} options={[{id:'',label:'Choose source'},...library.materials.filter(m=>m.kind==='sec-paper'||!!request).map(m=>({id:m.id,label:m.title}))]} onChange={v=>{if(batchMaterialId&&v!==batchMaterialId&&!window.confirm('Switch batch source? Unsaved batch drafts will be discarded.'))return;setBatchMaterialId(v);}}/>{batchMaterial&&(batchMaterial.kind==='sec-paper'?<IndexedBatchImport key={batchMaterial.id} material={batchMaterial} data={data} save={save}/>:request?<MaterialBatchImport key={batchMaterial.id} material={batchMaterial} data={data} request={request} save={save}/>:null)}</details>}
    {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
     <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
     {material&&<>
