@@ -111,6 +111,31 @@ try{
   await guest.page.getByRole('link',{name:/Scientific calculator/}).click();
   await guest.page.getByRole('navigation',{name:'Main navigation'}).waitFor();
   assert.equal(await guest.page.getByRole('link',{name:'Web',exact:true}).count(),0);
+  await guest.page.goto(origin+'/past-papers');
+  const openGuestPaper=async()=>{
+   const papers=guest.page.getByRole('region',{name:'Past papers',exact:true});
+   const recent=papers.getByRole('region',{name:'Recently opened documents'});
+   if(await recent.count())await recent.getByRole('button',{name:'Continue',exact:true}).click();
+   else {
+    await papers.getByRole('button',{name:/Junior Cycle.*papers available/}).click();
+    await papers.getByRole('button',{name:/Mathematics.*papers/}).click();
+    await papers.getByRole('region',{name:'Papers for 2025',exact:true}).getByRole('button',{name:'Open Mathematics 2025 Higher Level Paper 1 english',exact:true}).click();
+   }
+   const editor=papers.getByRole('region',{name:'Paper answer workspace',exact:true});
+   await editor.getByRole('group',{name:'Paper tool',exact:true}).waitFor();
+   await editor.getByRole('img',{name:'Rendered PDF page 1',exact:true}).waitFor();
+   return editor;
+  };
+  const guestEditor=await openGuestPaper();
+  await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'+ Answer box',exact:true}).click();
+  await guestEditor.locator('#paper-slot-pdf-1').getByRole('img',{name:'Ink drawing area',exact:true}).click({position:{x:50,y:50}});
+  await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'Select',exact:true}).click();
+  await guestEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).fill('Guest work retained');
+  await guestEditor.getByText('Answers saved to this browser.',{exact:true}).waitFor();
+  await guest.page.reload();
+  const restoredEditor=await openGuestPaper();
+  assert.equal(await restoredEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).inputValue(),'Guest work retained');
+  assert.equal(await guest.page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('simple-study-exam-answers:'))),false);
   await guest.ctx.close();
   const account=await context(true);
   await account.page.goto(origin);
