@@ -3,14 +3,17 @@ import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {ArchiveQuestionPage} from './ArchiveQuestionPage';
 import {type SourceQuestion} from './study-materials';
-import {escalateAssistance,type Assistance} from './saved-practice';
+import {usePracticeDraft,type PracticeDraftBinding} from './usePracticeDraft';
 import {MAX_STUDY_AI_IMAGE_BASE64,type createStudyAiJson,type StudyAiImage} from '../../data/study-ai-json';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,type MarkFeedback} from '../papers/practice-marking';
 import {requestExtendedFeedback,type ExtendedResponseFeedback} from './extended-response-feedback';
-export function MaterialQuestionActivity({question,request,save,sessionId}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string}){
- const [mode,setMode]=useState<'paper'|'online'>('paper'),[response,setResponse]=useState(''),[paperReady,setPaperReady]=useState(false),[submitted,setSubmitted]=useState(false),[assistance,setAssistance]=useState<Assistance>('none');
+export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined}){
+ const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding);
+ const {mode,response,submitted,assistance}=draft;
+ const [paperReady,setPaperReady]=useState(false);
+ const setSubmitted=(value:boolean)=>update({submitted:value});
  const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[attemptId,setAttemptId]=useState(''),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
  const [writtenFeedback,setWrittenFeedback]=useState<ExtendedResponseFeedback|null>(null);
  const [archiveReady,setArchiveReady]=useState(false),[archiveContext,setArchiveContext]=useState(false),[questionImage,setQuestionImage]=useState<StudyAiImage|null>(null);
@@ -23,7 +26,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
  const writtenSupported=!!request&&!!question?.solution.trim();
  const canWritten=writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
  const ready=mode==='paper'?paperReady:!!response.trim();
- function reveal(){setAssistance(old=>escalateAssistance(old,'revealed'));setSubmitted(true);}
+ function reveal(){update({assistance:'revealed',submitted:true});}
  async function choose(file:File){
   const current=++generation.current;setBusy(true);setMessage('');setImage(null);
   try{const photo=await compressMathsPhoto(file,questionImage?MAX_STUDY_AI_IMAGE_BASE64-questionImage.data.length:MAX_STUDY_AI_IMAGE_BASE64);if(current===generation.current)setImage(photo);}
@@ -61,25 +64,26 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
  }
  if(!question)return <p role="status">This question is no longer available. Skip this activity.</p>;
  return <section className="sl-card sl-stack" aria-label="Reviewed material question">
+  {enabled&&<p className="sl-help">{failed?'Draft storage unavailable; keep a copy before leaving.':restored?'Local answer restored. Photos, previous AI feedback and unsaved estimated marks are not restored.':'Typed answers and assistance status are kept temporarily in this browser tab until you finish or skip the activity.'}</p>}
   <h4>Question</h4><p style={{whiteSpace:'pre-wrap'}}>{question.prompt}</p>
   {question.maxMarks!==null&&<p>{question.maxMarks} marks</p>}
   {question.archive&&<ArchiveQuestionPage key={question.archive.paperId+':'+question.archive.paperPage} archive={question.archive} onReady={setArchiveReady} questionImage={questionImage} onQuestionImage={changeReference} disabled={busy||submitted}/>}
-  {!submitted?<><RadioGroup label="Answer method" options={[{id:'paper',label:'On paper'},{id:'online',label:'Type your answer'}]} value={mode} disabled={busy} onChange={v=>{if(v==='paper'||v==='online')setMode(v);}}/>
+  {!submitted?<><RadioGroup label="Answer method" options={[{id:'paper',label:'On paper'},{id:'online',label:'Type your answer'}]} value={mode} disabled={busy} onChange={v=>{if(v==='paper'||v==='online')update({mode:v});}}/>
    {mode==='paper'?<><Checkbox label="I finished my attempt on paper" checked={paperReady} disabled={busy} onChange={setPaperReady}/>
     {markSupported&&<><label className="sl-field"><span className="sl-label">Photograph your completed answer</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void choose(file);}}/></label>{image&&<><img src={'data:image/jpeg;base64,'+image.data} alt="Prepared answer" style={{maxWidth:'100%',maxHeight:280,objectFit:'contain'}}/><Button variant="outline" disabled={busy} onClick={()=>setImage(null)}>Remove photo</Button></>}</>}
-   </>:<TextArea label="Answer and workings" rows={6} maxLength={10000} disabled={busy} value={response} onChange={e=>setResponse(e.target.value)}/>}
+   </>:<TextArea label="Answer and workings" rows={6} maxLength={10000} disabled={busy} value={response} onChange={e=>update({response:e.target.value})}/>}
    {(markSupported||writtenSupported)&&question.archive&&<><p className="sl-help">Compare the saved question text with the original page. Optionally include the original page as visual context using the control above. If a necessary diagram or table is missing or illegible in the supplied text and selected image, use self-check rather than estimated marking.</p><Checkbox label="The reviewed question text and any selected reference image contain all the data needed to assess my answer" checked={archiveContext} disabled={busy||!archiveReady} onChange={setArchiveContext}/></>}
    {mode==='paper'&&!imagesFit&&<p role="status">The two images exceed the combined budget. Re-select your answer photo to compress it with the reference, or remove the reference if the text is sufficient.</p>}
    {markSupported&&<><p className="sl-help">AI marking sends the selected response, any selected original question page and reviewed marking guidance to the existing AI service. Crop names and personal details. Marks are estimates, not teacher-awarded marks.</p><Button disabled={!canMark||busy||!ready||mode==='paper'&&!image||mode==='online'&&response.length>3000} onClick={()=>void mark()}>Mark my attempt</Button></>}
    {markSupported&&mode==='online'&&response.length>3000&&<p className="sl-help">This answer exceeds the 3,000-character marking limit. Use written feedback or self-check instead.</p>}
    {writtenSupported&&mode==='online'&&<><p className="sl-help">Optional formative written feedback sends your typed answer, reviewed question and reference text to the existing AI service. Remove personal details. It does not award marks or change your learning history. Any required visual information must be available in the reviewed text.</p><Button variant="outline" disabled={!canWritten||busy||!ready} onClick={()=>void written()}>Request written feedback</Button></>}
-   {question.losses.length>0&&assistance==='none'&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Show a reminder of previous mistake types? This changes the attempt to guided practice.'))setAssistance(old=>escalateAssistance(old,'cue'));}}>Show previous mistake reminder</Button>}
+   {question.losses.length>0&&assistance==='none'&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Show a reminder of previous mistake types? This changes the attempt to guided practice.'))update({assistance:'cue'});}}>Show previous mistake reminder</Button>}
    {assistance==='cue'&&<div className="sl-card sl-stack"><p><strong>Guided practice</strong> — a reminder is visible; marks will be recorded as assisted practice.</p><ul>{[...new Set(question.losses.map(l=>l.category))].map(category=><li key={category}>{category==='slip'?'Check arithmetic, signs, units and transcription carefully.':category==='forgotten'?'Check every requirement in the question before submitting.':category==='incorrect'?'Recall the relevant principle and choose your method before calculating.':category==='not-attempted'?'Make a genuine start and show what you know.':'Review each part of the question carefully.'}</li>)}</ul></div>}
    <Button variant="outline" disabled={busy||!ready} onClick={()=>setSubmitted(true)}>Submit for self-check</Button>
    {question.solution&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Reveal the solution for guided learning instead of an independent attempt?'))reveal();}}>Show solution for help</Button>}
    {busy&&pending.current&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);}}>Cancel marking</Button>}
   </>:<>
-   {assistance==='revealed'?<p>Guided learning — solution revealed before submission.</p>:feedback?<p>{assistance==='cue'?'Guided practice — estimated mark:':'Estimated practice mark:'} {feedback.earned}/{feedback.max}</p>:writtenFeedback?<p>{assistance==='cue'?'Guided written feedback':'Formative written feedback'} — no marks awarded.</p>:<p>Attempt submitted for self-check.</p>}
+   {assistance==='revealed'?<p>Guided learning — solution revealed before submission.</p>:feedback?<p>{assistance==='cue'?'Guided practice — estimated mark:':'Estimated practice mark:'} {feedback.earned}/{feedback.max}</p>:writtenFeedback?<p>{assistance==='cue'?'Guided written feedback':'Formative written feedback'} — no marks awarded.</p>:<p>{restored?'Recovered submitted attempt — review the solution below; any unsaved AI feedback is unavailable.':'Attempt submitted for self-check.'}</p>}
    {mode==='online'&&response&&<><h5>Your response</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
    {feedback&&<><ul>{feedback.points.map(p=><li key={p.criterion}>{p.criterion}: {p.awarded}/{p.available} · {p.feedback}</li>)}</ul><p>{feedback.next}</p>{save&&<Button disabled={busy||saved} onClick={()=>void record()}>{saved?'Practice result saved':'Save estimated practice result'}</Button>}</>}
    {writtenFeedback&&<section className="sl-card sl-stack" aria-label="Written feedback"><h5>Feedback on your writing</h5>{writtenFeedback.observations.map(o=><div key={o.criterion} className="sl-stack"><strong>{o.kind==='strength'?'Strength':'Improvement'} · {o.criterion}</strong><p>{o.feedback}</p><p className="sl-help">Reference: “{o.referenceExcerpt}”</p>{o.answerExcerpt&&<p className="sl-help">Your answer: “{o.answerExcerpt}”</p>}<p>{o.revision}</p></div>)}<p><strong>Next revision task:</strong> {writtenFeedback.next}</p><p className="sl-help">AI-generated feedback may be mistaken even when quotations are checked. Compare it with your reviewed materials or teacher advice. No grade or mastery result is saved.</p></section>}
