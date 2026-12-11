@@ -97,9 +97,9 @@ class StudyHexFace extends WatchUi.WatchFace {
         art.text(date,195,122,110,18,0xFFFFFF);
         art.text(named.day_of_week.toString(),195,267,95,18,0xFFFFFF);
         art.clock(time,177,195,140,62,0xFFFFFF);
-        art.text(now.sec.format("%02d"),270,183,36,32,0xFFFFFF);
+        art.text(now.sec.format("%02d"),270,is24?195:183,36,32,0xFFFFFF);
         if(!is24){art.text(suffix,270,218,36,20,0x00A9EA);}
-        art.bluetooth();
+        art.bluetooth(System.getDeviceSettings().phoneConnected);
         art.steps();
         art.text(number(info.steps),64,133,77,18,0xFFFFFF);
         art.flame();

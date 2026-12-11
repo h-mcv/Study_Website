@@ -88,15 +88,15 @@ class HexArt {
     function background(battery as Number or Float) as Void {
         circle(195,195,184,NAVY);
         // Six shaded side compartments; their curved ends are inside the outer ring.
-        poly([[65,64],[91,89],[117,117],[96,154],[16,154],[24,125],[39,94]],PANEL);
-        poly([[16,156],[95,156],[70,195],[95,234],[16,234],[11,195]],DARK);
-        poly([[16,236],[96,236],[117,273],[65,326],[39,296],[24,265]],PANEL);
-        poly([[325,64],[299,89],[273,117],[294,154],[374,154],[366,125],[351,94]],PANEL);
-        poly([[374,156],[295,156],[320,195],[295,234],[374,234],[379,195]],DARK);
-        poly([[374,236],[294,236],[273,273],[325,326],[351,296],[366,265]],PANEL);
+        poly([[65,65],[120,119],[96,155],[15,155],[19,140],[25,125],[32,110],[41,95],[52,80]],PANEL);
+        poly([[15,155],[96,155],[70,195],[96,235],[15,235],[12,220],[11,195],[12,170]],DARK);
+        poly([[15,235],[96,235],[120,271],[65,325],[52,310],[41,295],[32,280],[25,265],[19,250]],PANEL);
+        poly([[325,65],[270,119],[294,155],[375,155],[371,140],[365,125],[358,110],[349,95],[338,80]],PANEL);
+        poly([[375,155],[294,155],[320,195],[294,235],[375,235],[378,220],[379,195],[378,170]],DARK);
+        poly([[375,235],[294,235],[270,271],[325,325],[338,310],[349,295],[358,280],[365,265],[371,250]],PANEL);
         // The diagonal lines join the hexagon edges, not its vertices or the screen edges.
-        line(65,64,117,117,LINE,2);line(325,64,273,117,LINE,2);
-        line(65,326,117,273,LINE,2);line(325,326,273,273,LINE,2);
+        line(65,65,120,119,LINE,2);line(325,65,270,119,LINE,2);
+        line(65,325,120,271,LINE,2);line(325,325,270,271,LINE,2);
         line(16,155,96,155,0x020C12,2);line(294,155,374,155,0x020C12,2);
         line(16,235,96,235,0x020C12,2);line(294,235,374,235,0x020C12,2);
         var hex=[[133,99],[257,99],[320,195],[257,291],[133,291],[70,195]];
@@ -116,6 +116,13 @@ class HexArt {
         poly([[133,20],[149,13],[176,9],[195,8],[214,9],[241,13],[257,20],[248,46],[142,46]],PANEL);
     }
     private function glyph(ch as String) as Array {
+        if("ÁÀÂÄÃÅ".find(ch)!=null){ch="A";}
+        else if("ÉÈÊË".find(ch)!=null){ch="E";}
+        else if("ÍÌÎÏ".find(ch)!=null){ch="I";}
+        else if("ÓÒÔÖÕ".find(ch)!=null){ch="O";}
+        else if("ÚÙÛÜ".find(ch)!=null){ch="U";}
+        else if(ch.equals("Ñ")){ch="N";}
+        else if(ch.equals("Ç")){ch="C";}
         var a=GLYPHS.get(ch);
         return (a==null?GLYPHS.get("?"):a) as Array;
     }
@@ -162,10 +169,11 @@ class HexArt {
         }
         text("MOVE",195,82,68,16,Graphics.COLOR_WHITE);
     }
-    function bluetooth() as Void {
-        line(94,187,94,203,0x8B9BA2,2);
-        line(94,187,100,193,0x8B9BA2,2);line(100,193,89,201,0x8B9BA2,2);
-        line(89,189,100,197,0x8B9BA2,2);line(100,197,94,203,0x8B9BA2,2);
+    function bluetooth(connected as Boolean) as Void {
+        var bt=connected?0x8B9BA2:0x30414B;
+        line(94,187,94,203,bt,2);
+        line(94,187,100,193,bt,2);line(100,193,89,201,bt,2);
+        line(89,189,100,197,bt,2);line(100,197,94,203,bt,2);
     }
     function steps() as Void{
         circle(60,102,4,BLUE);rect(56,102,8,10,BLUE);circle(61,117,3,BLUE);
