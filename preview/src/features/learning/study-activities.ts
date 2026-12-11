@@ -22,8 +22,12 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
  const subjectAllowed=(id:string)=>!context.subjectId||context.subjectId===id;
  const add=(a:StudyActivity)=>{if(subjectAllowed(a.subjectId)&&(!a.subjectId||subjectIds.has(a.subjectId)))candidates.push(a);};
  for(const task of data.tasks){
-  if(task.done||task.type==='test')continue;
+  if(task.done)continue;
   const days=task.due?daysTo(task.due,context.date):null;
+  if(task.type==='test'){
+   if(task.subjectId&&days!==null&&days>=0&&days<=14)add({id:'assessment-task:'+task.id,kind:'exam-prep',subjectId:task.subjectId,title:'Prepare for '+task.title,minutes:25,minimum:10,priority:50+Math.max(0,14-days)+(task.important?4:0),essential:false,reason:days===0?'Class test scheduled today':days===1?'Class test tomorrow':'Class test in '+days+' days',instructions:'Confirm the test scope with your teacher or notes. Practise only concepts you have covered, attempt questions before seeing the correction, and review your mistakes afterwards. Finishing preparation does not complete the test.'});
+   continue;
+  }
   const essential=days!==null&&days<=1;
   const estimate=task.minutes===null||!Number.isFinite(task.minutes)||task.minutes<=0?25:Math.ceil(task.minutes);
   add({id:'task:'+task.id,kind:task.type==='project'?'coursework':'homework',subjectId:task.subjectId,title:task.title,minutes:cap(estimate,5,480),minimum:5,priority:essential?100+Math.max(0,Math.min(14,1-days!))*2+(task.important?1:0):60+(days===null?0:Math.max(0,20-3*Math.max(0,days)))+(task.important?5:0),essential,reason:days===null?'Outstanding assigned work':days<=0?'Assigned work due or overdue':days===1?'Assigned work due tomorrow':'Assigned work due in '+days+' days',instructions:'Complete the assigned work using the required materials. Confirm it is finished only if you really completed it. A study timer does not complete a task.',taskId:task.id,...(task.due?{dueDate:task.due}:{})});
