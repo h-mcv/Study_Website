@@ -225,7 +225,12 @@ try{
   const roomDialog=account.page.getByRole('dialog',{name:'New room',exact:true});await roomDialog.getByLabel('New room name').fill('Unsaved synthetic room');
   await roomDialog.getByRole('button',{name:'Cancel',exact:true}).click();
   const newDirect=chat.locator('#chat-new-direct-message');
-  assert.equal(await newDirect.count(),1,'One direct-message composer action must be rendered');
+  const composerCount=await newDirect.count();
+  if(composerCount!==1){
+    const diagnostics=await account.page.locator('#chat-new-direct-message').evaluateAll(nodes=>nodes.map(node=>({outer:node.outerHTML,section:node.closest('section')?.outerHTML.slice(0,1200),parent:node.parentElement?.outerHTML.slice(0,1200)})));
+    console.log('Direct composer duplicates',JSON.stringify({chatSections:await chat.count(),directPanels:await chat.getByRole('region',{name:'Direct Messages',exact:true}).count(),diagnostics}));
+  }
+  assert.equal(composerCount,1,'One direct-message composer action must be rendered');
   await newDirect.click();
   const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
   await dm.getByRole('button',{name:'Cancel',exact:true}).click();
