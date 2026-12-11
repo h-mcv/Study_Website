@@ -20,10 +20,11 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
  const changeReference=useCallback((value:StudyAiImage|null)=>{setQuestionImage(value);setArchiveContext(false);},[]);
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
  useEffect(()=>()=>{pending.current?.abort();generation.current++;},[]);
- const markSupported=!!request&&!!question?.solution.trim()&&question.prompt.length<=2200&&question.solution.length<=3500&&question.maxMarks!==null&&question.maxMarks<=400;
+ const multiPage=question?.archive?.paperEndPage!==undefined;
+ const markSupported=!multiPage&&!!request&&!!question?.solution.trim()&&question.prompt.length<=2200&&question.solution.length<=3500&&question.maxMarks!==null&&question.maxMarks<=400;
  const imagesFit=(questionImage?.data.length??0)+(image?.data.length??0)<=MAX_STUDY_AI_IMAGE_BASE64;
  const canMark=assistance!=='unknown'&&markSupported&&(!question?.archive||archiveReady&&archiveContext)&&(mode==='online'||imagesFit);
- const writtenSupported=!!request&&!!question?.solution.trim();
+ const writtenSupported=!multiPage&&!!request&&!!question?.solution.trim();
  const canWritten=assistance!=='unknown'&&writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
  const ready=mode==='paper'?paperReady:!!response.trim();
  function reveal(){update({assistance:'revealed',submitted:true});}
