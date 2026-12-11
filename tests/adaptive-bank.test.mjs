@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
+import {bankSelection,unseenRecallCards} from '../preview/src/features/flashcards/adaptive-bank.ts';
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
 const now=Date.now();
@@ -56,4 +56,38 @@ test('all six reachable legacy modes select only eligible question types and kee
  assert.ok(started.snapshot,started.error);
  const entry=readLegacyReviewSessions(started.snapshot).entries[0];
  assert.equal(entry.raw.scopeKind,'deck');assert.equal(entry.raw.scopeLabel,'a · adaptive review');assert.equal(entry.raw.typeMode,'definitions');
+});
+
+
+test('local due and new feed retains main mixed-session behavior without bypassing future schedules',()=>{
+ const s=fixture();
+ const [a,b]=s.flashcardDecks;
+ a.aiQuiz.questions=a.aiQuiz.questions.slice(0,2);b.aiQuiz.questions=b.aiQuiz.questions.slice(0,1);
+ a.aiQuiz.questions[1].dueAt=now+86400000;
+ a.aiQuiz.questions[0].type='mcq';a.aiQuiz.questions[0].choices=['Answer 0','Wrong'];
+ assert.ok(!unseenRecallCards(s,['a','b'],80).some(({deck,card})=>deck.id==='a'&&card.id==='c1'));
+ assert.equal(unseenRecallCards(s,['a','b'],80).length,15);
+ const existing=structuredClone(s);
+ const started=applyStoredStudyCommand(s,{kind:'start-bank',sessionId,deckIds:['a','b'],mode:'mixed',localRecall:true});
+ assert.ok(started.snapshot,started.error);let state=started.snapshot;
+ assert.deepEqual(s,existing);
+ let entry=readLegacyReviewSessions(state).entries[0];
+ assert.deepEqual(entry.queue.slice(0,2).map(q=>q.id),['a-q0','b-q0']);
+ assert.equal(entry.queue.length,12);assert.ok(entry.queue.slice(2).every(q=>q.stagedCardRecall===true));
+ assert.deepEqual(state.flashcardDecks[0].aiQuiz.questions.slice(0,2),existing.flashcardDecks[0].aiQuiz.questions);
+ for(let i=0;i<12;i++){
+  entry=readLegacyReviewSessions(state).entries[0];const q=entry.current;
+  const grade=applyStoredStudyCommand(state,{kind:'grade',sessionId,questionId:q.id,answer:q.type==='mcq'?{kind:'choice',selected:q.answer}:{kind:'text',value:q.answer,selfScore:1}});
+  assert.ok(grade.snapshot,grade.error);state=grade.snapshot;
+  const advance=applyStoredStudyCommand(state,{kind:'advance',sessionId,questionId:q.id});assert.ok(advance.snapshot,advance.error);state=advance.snapshot;
+ }
+ entry=readLegacyReviewSessions(state).entries[0];assert.equal(entry.queue.length,5);
+ assert.equal(unseenRecallCards(state,['a','b'],80).length,0);
+ assert.equal(state.flashcardDecks[0].aiQuiz.questions[1].dueAt,existing.flashcardDecks[0].aiQuiz.questions[1].dueAt);
+ assert.ok(applyStoredStudyCommand(s,{kind:'start-bank',sessionId,deckIds:['a'],mode:'mcq',localRecall:true}).error);
+});
+test('local recall does not overwrite unknown or malformed bank sources',()=>{
+ const s=fixture();s.flashcardDecks[0].aiQuiz.questions=[{id:'unknown',question:'Historical record'}];s.flashcardDecks[1].aiQuiz.questions=[];
+ assert.ok(unseenRecallCards(s,['a','b'],80).every(({deck})=>deck.id==='b'));
+ assert.deepEqual(unseenRecallCards(s,['a','missing']),[]);
 });

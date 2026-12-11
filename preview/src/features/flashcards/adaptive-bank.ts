@@ -1,8 +1,8 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { readStudyDecks } from './backup-decks.ts';
+import { readStudyDecks,mixedRecallCards } from './backup-decks.ts';
 import { buildQuestionIndex,type ReadySavedReview } from './legacy-review-sessions.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
-import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
+import { canStoreStudyCard,studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
 
@@ -71,4 +71,27 @@ export function adaptiveRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySave
  if(entry.raw.nativeBankFeed!==true||entry.raw.nativeAiFeed!==true||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
  const scope={deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode};
  return bankSelection(snapshot,scope,now,12,entry.queue.map(question=>question.id)).length?null:scope;
+}
+
+/** Cards without a stored question are eligible for local recall. Existing future
+ * questions remain covered, so the local feed never bypasses their schedule.
+ * Ambiguous legacy bank records are not overwritten or guessed. */
+export function unseenRecallCards(snapshot:LegacyStudySnapshot,deckIds:readonly string[],limit=12){
+ const library=readStudyDecks(snapshot),raw=snapshot.flashcardDecks;
+ if(library.status!=='ready'||!Array.isArray(raw)||!Number.isSafeInteger(limit)||limit<1||limit>80||!deckIds.length||new Set(deckIds).size!==deckIds.length)return [];
+ const ids=new Set(deckIds),covered=new Set<string>(),blocked=new Set<string>();
+ if(deckIds.some(id=>!library.decks.some(deck=>deck.id===id)))return [];
+ for(const row of raw){
+  if(!isRecord(row)||typeof row.id!=='string')continue;
+  if(!Object.hasOwn(row,'aiQuiz'))continue;
+  if(!isRecord(row.aiQuiz)||!Array.isArray(row.aiQuiz.questions)){blocked.add(row.id);continue;}
+  for(const question of row.aiQuiz.questions){
+   if(!isRecord(question)||!Array.isArray(question.sourceRefs)||!question.sourceRefs.length){blocked.add(row.id);continue;}
+   for(const source of question.sourceRefs){
+    if(!isRecord(source)||typeof source.deckId!=='string'||typeof source.cardId!=='string'){blocked.add(row.id);continue;}
+    covered.add(JSON.stringify([source.deckId,source.cardId]));
+   }
+  }
+ }
+ return mixedRecallCards(library.decks.filter(deck=>ids.has(deck.id)&&!blocked.has(deck.id)).map(deck=>({...deck,cards:deck.cards.filter(card=>!covered.has(JSON.stringify([deck.id,card.id])))})),canStoreStudyCard,limit);
 }

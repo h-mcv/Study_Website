@@ -378,11 +378,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 setSelection({owner:activeOwner,id:sessionId});
                 setView('review');
               }
-            }, startBankReview: async (deckIds,mode,subjectId) => {
+            }, startBankReview: async (deckIds,mode,subjectId,localRecall) => {
               if(!canLeaveAccountWork())return;
               const sessionId=crypto.randomUUID();
               if(await saveStudy(cloud.revision,current=>applyStoredStudyCommand(current,{
-                kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{})
+                kind:'start-bank',sessionId,deckIds,mode,...(subjectId?{subjectId}:{}),...(localRecall===true?{localRecall:true}:{})
               }))){setSelection({owner:activeOwner,id:sessionId});setView('review');}
             }, generateBank:async(deckIds,mode,signal)=>{
               if(!canLeaveAccountWork())return 'Save or discard the open flashcard work first.';

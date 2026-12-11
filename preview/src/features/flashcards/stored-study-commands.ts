@@ -10,7 +10,7 @@ import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam
 import { passingReviewScore } from './review-scheduling.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
 
-import { bankMode,bankSelection,type BankMode } from './adaptive-bank.ts';
+import { bankMode,bankSelection,unseenRecallCards,type BankMode } from './adaptive-bank.ts';
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
@@ -23,7 +23,7 @@ export type StoredStudyCommand =
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
   | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
   | (Cursor & {kind:'grade-diagram-ai';answer:{kind:'diagram';board:unknown;description:string};grade:AdaptiveGrade})
-  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean }
+  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean;localRecall?:boolean }
   | (Cursor & { kind: 'advance' })
   | (Cursor & { kind: 'finish-bank' });
 
@@ -42,6 +42,28 @@ function recallQuestion(card: StudyCard, deckId: string): StoredQuestion {
     ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: 'recall',
     difficulty: 'recall', sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
   };
+}
+
+/** Seed only genuinely unseen card sources and only enough for the next batch.
+ * The new questions and session cursor are committed by the same guarded writer. */
+function seedLocalRecall(snapshot:LegacyStudySnapshot,deckIds:readonly string[],queue:StoredQuestion[],now:number){
+ if(queue.length>=12||!Array.isArray(snapshot.flashcardDecks))return {snapshot,queue};
+ const cards=unseenRecallCards(snapshot,deckIds,12-queue.length);
+ if(!cards.length)return {snapshot,queue};
+ const ids=new Set<string>();
+ for(const row of snapshot.flashcardDecks)if(isRecord(row)&&isRecord(row.aiQuiz)&&Array.isArray(row.aiQuiz.questions))for(const question of row.aiQuiz.questions)if(isRecord(question)&&typeof question.id==='string')ids.add(question.id);
+ const additions=new Map<string,StoredQuestion[]>(),next=queue.slice();
+ for(const {deck,card} of cards){
+  const question=recallQuestion(card,deck.id);
+  if(ids.has(question.id))return {snapshot,queue};
+  ids.add(question.id);next.push(question);
+  const rows=additions.get(deck.id)??[];rows.push(question);additions.set(deck.id,rows);
+ }
+ return {snapshot:{...snapshot,flashcardDecks:snapshot.flashcardDecks.map(row=>{
+  if(!isRecord(row)||typeof row.id!=='string'||!additions.has(row.id))return row;
+  const quiz=isRecord(row.aiQuiz)?row.aiQuiz:{},prior=Array.isArray(quiz.questions)?quiz.questions:[];
+  return {...row,_syncUpdatedAt:deckSyncStamp(row,now),aiQuiz:{...quiz,questions:[...prior,...additions.get(row.id)!]}};
+ })},queue:next};
 }
 
 function readLearning(snapshot: LegacyStudySnapshot) {
@@ -77,23 +99,24 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const now = Date.now();
 
   if(command.kind==='start-bank'){
-    if(!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||saved.length>=20||
+    if(command.localRecall===true&&(command.mode!=='mixed'||command.aiFeed===true)||!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||saved.length>=20||
       [learning.activeSession,...saved,...sessions].some(row=>isRecord(row)&&row.id===command.sessionId))return {error:'Cannot start this saved review.'};
     const library=readStudyDecks(snapshot);
     if(library.status!=='ready')return {error:'The deck library needs recovery.'};
     const selected=library.decks.filter(deck=>command.deckIds.includes(deck.id));
     if(selected.length!==command.deckIds.length||command.subjectId!==undefined&&selected.some(deck=>deck.subjectId!==command.subjectId))return {error:'Invalid review scope.'};
-    const queue=bankSelection(snapshot,{deckIds:command.deckIds,mode:command.mode},now);
+    const savedQueue=bankSelection(snapshot,{deckIds:command.deckIds,mode:command.mode},now);
+    const {snapshot:seeded,queue}=command.localRecall===true?seedLocalRecall(snapshot,command.deckIds,savedQueue,now):{snapshot,queue:savedQueue};
     if(!queue.length)return {error:'No compatible due or unseen saved questions in this scope.'};
     const session={
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:command.deckIds.slice(),
       scopeKind:command.deckIds.length===1?'deck':command.subjectId!==undefined?'subject':'all',
       scopeLabel:command.deckIds.length===1?(selected[0]?.topic||'Deck')+' · adaptive review':command.subjectId!==undefined?(selected[0]?.subject||'Subject')+' · adaptive review':'All subjects · adaptive review',
-      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),
+      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),...(command.localRecall===true?{nativeLocalRecallFeed:true}:{}),
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:queue.map(q=>q.id),retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
-    return {snapshot:{...snapshot,flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}}};
+    return {snapshot:{...seeded,flashcardLearning:{...learning,savedSessions:[...saved,session],reviewHistory:history,sessions:[...sessions.slice(-99),session]}}};
   }
 
   if (command.kind === 'start'||command.kind==='start-mixed') {
@@ -183,7 +206,12 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const end = entry.index + 1 >= entry.queue.length;
     const feed=entry.raw.nativeBankFeed===true;
     if(command.kind==='finish-bank'&&!feed)return {error:'This is not an adaptive review.'};
-    const nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
+    let nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
+    if(command.kind==='advance'&&feed&&end&&!entry.retryQueue.length&&entry.raw.nativeLocalRecallFeed===true&&entry.raw.typeMode==='mixed'&&Array.isArray(entry.raw.scopeDeckIds)){
+      const seeded=seedLocalRecall(snapshot,entry.raw.scopeDeckIds,nextBank,now);
+      captured=seeded.snapshot;nextBank=seeded.queue;
+      if(Array.isArray(captured.flashcardDecks))nextDecks=captured.flashcardDecks;
+    }
     if(command.kind==='advance'&&feed&&entry.raw.nativeAiFeed===true&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
     changed = { ...entry.raw, currentResult: null, pendingAnswer: '',

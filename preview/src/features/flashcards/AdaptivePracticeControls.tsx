@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {NativeButton,NativeSelect} from '../../ui/native-controls';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {bankSelection,bankMode,bankModes,bankModeLabels,type BankMode} from './adaptive-bank.ts';
+import {bankSelection,bankMode,bankModes,bankModeLabels,unseenRecallCards,type BankMode} from './adaptive-bank.ts';
 
 export type GenerateBank=(deckIds:string[],mode:BankMode,signal:AbortSignal)=>Promise<string>;
 export type StartSmartReview=(deckIds:string[],mode:BankMode,subjectId:string|undefined,signal:AbortSignal)=>Promise<string>;
-export type StartBankReview=(deckIds:string[],mode:BankMode,subjectId?:string)=>Promise<void>|void;
+export type StartBankReview=(deckIds:string[],mode:BankMode,subjectId?:string,localRecall?:boolean)=>Promise<void>|void;
 
 /** Same question-mode controls for deck, subject and all-subject scopes.
  * The verified writer remains the sole owner of persistent mutations. */
@@ -17,6 +17,7 @@ export function AdaptivePracticeControls({snapshot,deckIds,subjectId,visible=tru
  useEffect(()=>()=>pending.current?.abort(),[]);
  useEffect(()=>{if(!visible){if(busy==='generate')cancel();setMessage('');}},[visible,busy]);
  const count=bankSelection(snapshot,{deckIds,mode},asOf,80).length;
+ const unseen=mode==='mixed'?unseenRecallCards(snapshot,deckIds,80).length:0;
  async function run(kind:'start'|'generate',work:(signal:AbortSignal)=>Promise<string>){
   if(pending.current||!visible)return;
   const controller=new AbortController();pending.current=controller;setBusy(kind);setMessage('');
@@ -29,6 +30,7 @@ export function AdaptivePracticeControls({snapshot,deckIds,subjectId,visible=tru
   <label>Question mode<NativeSelect value={mode} disabled={!!busy||!visible} onChange={event=>{const next=event.currentTarget.value;if(bankMode(next)){setMode(next);setMessage('');setAsOf(Date.now());}}}>{bankModes.map(m=><option key={m} value={m}>{bankModeLabels[m]}</option>)}</NativeSelect></label>
   <p>{count===80?'80+':count} eligible saved questions (as of the last refresh).</p>
   <NativeButton type="button" disabled={!!busy||!count||!visible} onClick={()=>void run('start',async()=>{await startBankReview(deckIds,mode,subjectId);return 'Check the review workspace or account status.';})}>Start adaptive saved review</NativeButton>
+  {mode==='mixed'&&<><p>{unseen===80?'80+':unseen} additional cards without stored questions. Future scheduled questions stay scheduled.</p><NativeButton type="button" disabled={!!busy||!visible||(!count&&!unseen)} onClick={()=>void run('start',async()=>{await startBankReview(deckIds,mode,subjectId,true);return 'Check the review workspace or account status.';})}>Start due and new card review</NativeButton></>}
   {generateBank&&<><p>Generate new exam-style questions using your selected flashcards as source material. Generated questions may contain mistakes; check the model answer against your cards.</p><div className="study-actions">
    <NativeButton type="button" disabled={!!busy||!visible} onClick={()=>void run('generate',signal=>generateBank(deckIds,mode,signal))}>Generate and save AI questions</NativeButton>
    {startSmartReview&&<NativeButton type="button" disabled={!!busy||!visible} onClick={()=>void run('generate',signal=>startSmartReview(deckIds,mode,subjectId,signal))}>Start continuous AI Smart Test</NativeButton>}
