@@ -40,7 +40,11 @@ import { createBrowserPlannerStorage, createLocalPlannerRepository } from './fea
 
 
 
-import { site, studySites, variant, liveRelease, type Surface } from './site';
+import { site, studySites, variant, liveRelease, parityShell, type Surface } from './site';
+import {LegacyLanding,LegacyPrivacy,type LandingAuthMode} from './parity/LegacyLanding';
+import {LegacyNavigation} from './parity/LegacyNavigation';
+import {ParityContext,initialIdentity,type ParityIdentity} from './parity/presentation';
+import './parity/legacy-layout.css';
 import {accountColourTokens,type AccountAppearance} from './features/account/account-appearance';
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
@@ -179,7 +183,7 @@ type NavigationState={
 function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
  const route=workspace?workspaceRoutes[workspace]:null;
  if(route?.kind==='backup'||route?.kind==='assistant')return route.view;
- if(route?.kind==='account')return route.view??'recovery';
+ if(route?.kind==='account')return parityShell&&workspace==='account-preview'&&new URLSearchParams(window.location.search).get('section')==='settings'?'settings':route.view??'recovery';
  if(route?.kind==='papers')return 'papers';
  if(route?.kind==='games')return 'games';
  if(route?.kind==='formula')return 'formula';
@@ -188,16 +192,16 @@ function accountViewFor(workspace:WorkspaceRoute|null):AccountView{
 function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
  const route=workspace?workspaceRoutes[workspace]:null;
  const practiceSection=practiceSectionFor(workspace,window.location.search);
- return {workspace,practiceSection,planner:{view:route?.kind==='planner'?route.view:undefined,request:0},
+ return {workspace,practiceSection,planner:{view:route?.kind==='planner'?route.view:parityShell&&!route?'Overview':undefined,request:0},
   backup:{view:practiceSection?'insights':route?.kind==='backup'?route.view:'flashcards',request:0},
   account:{view:practiceSection?'insights':accountViewFor(workspace),request:0},
-  plannerOpened:route?.kind==='planner'&&!practiceSection,backupOpened:!!practiceSection||!route||route.kind==='backup'};
+  plannerOpened:(route?.kind==='planner'||parityShell&&!route)&&!practiceSection,backupOpened:!!practiceSection||!route||route.kind==='backup'};
 }
 function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):NavigationState{
  const route=workspace?workspaceRoutes[workspace]:null;
  const practiceSection=practiceSectionFor(workspace,window.location.search);
  return {...previous,workspace,practiceSection,
-  planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:previous.planner,
+  planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:parityShell&&!route?{view:'Overview',request:previous.planner.request+1}:previous.planner,
   backup:practiceSection?{view:'insights',request:previous.backup.request+1}:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
   account:{view:practiceSection?'insights':accountViewFor(workspace),request:previous.account.request+1},
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
@@ -205,7 +209,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
 }
 export function App({ surface, tool, workspace:initialWorkspace=null,spotifyReturn=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null;spotifyReturn?:SpotifyReturn|null }) {
   const [adminOpen,setAdminOpen]=useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
+  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(parityShell?'light':'system');
   const [accountAppearance,setAccountAppearance]=useState<AccountAppearance|null>(null);
   const [studyFocus,setStudyFocus]=useState(false);
   const activeTheme=accountAppearance?.theme??theme;
@@ -213,12 +217,23 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const mobile = surface === 'mobile';
   useRetireLegacyRootWorker(mobile);
   const hub = variant === 'hub';
+  const parityDesktop=parityShell&&!mobile;
+  const [identity,reportIdentity]=useState<ParityIdentity>(()=>accountConfig?initialIdentity:{...initialIdentity,status:'guest'});
+  const [authMode,setAuthMode]=useState<LandingAuthMode|null>(()=>{const mode=new URLSearchParams(window.location.search).get('auth');return mode==='signup'||mode==='signin'?mode:null;});
+  const [privacy,setPrivacy]=useState(false);
+  useEffect(()=>{if(identity.status==='account')setAuthMode(null);},[identity.status]);
   const livePath = mobile ? '/mobile/' : '/';
   const core=!tool&&coreWorkspace(initialWorkspace,variant);
   const clientNavigation=core&&!mobile;
   const [navigation,setNavigation]=useState(()=>initialNavigation(initialWorkspace));
   const workspace=navigation.workspace;
   const route=workspace?workspaceRoutes[workspace]:null;
+  const parityRoot=parityDesktop&&!tool&&!workspace;
+  const parityAccount=parityDesktop&&identity.status==='account';
+  const parityAuth=parityDesktop&&!parityAccount&&(authMode!==null||identity.status==='recovery'||identity.status==='unavailable');
+  const parityMarketing=parityRoot&&!parityAccount&&!parityAuth&&identity.status==='guest';
+  const parityLoading=parityRoot&&!parityAccount&&!parityAuth&&identity.status==='loading';
+  const sidebarMode=accountAppearance?.sidebarMode??'hover';
   const [showPlanner, setShowPlanner] = useState(false);
   const [plannerVersion, setPlannerVersion] = useState(0);
   const [accountPending,setAccountPending]=useState(false),[navigationMessage,setNavigationMessage]=useState('');
@@ -230,8 +245,10 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     document.querySelectorAll<HTMLMediaElement>('#content audio, #content video').forEach(element=>element.pause());
     setNavigationMessage('');
     setAdminOpen(false);
+    setPrivacy(false);
+    setAuthMode(null);
     setNavigation(previous=>nextNavigation(previous,target));
-    document.title=liveRelease?coreTitle(target,site.brand).replace(/ Preview$/,''):coreTitle(target,site.brand);
+    document.title=liveRelease||parityShell?coreTitle(target,site.brand).replace(/ Preview$/,''):coreTitle(target,site.brand);
     window.scrollTo(0,0);
     document.getElementById('content')?.focus({preventScroll:true});
   },[]);
@@ -272,6 +289,17 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
+  function openAuth(mode:LandingAuthMode){
+    if(!core&&route?.kind!=='papers'){window.location.assign('/?auth='+mode);return;}
+    setPrivacy(false);setAuthMode(mode);window.scrollTo(0,0);
+  }
+  function openSettings(){
+    if(accountPending){setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
+    if(!parityAccount){openAuth('signin');return;}
+    if(!clientNavigation){window.location.assign('/account-preview?section=settings');return;}
+    window.history.pushState(null,'','/account-preview?section=settings');
+    applyLocation('account-preview');
+  }
   const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
@@ -279,21 +307,28 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     {navigation.plannerOpened?<Suspense fallback={<p role="status">Loading planner…</p>}><PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/></Suspense>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
   const backup=planner&&<Suspense fallback={<p role="status">Loading study workspace…</p>}><StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/></Suspense>;
-  const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
-  const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
+  const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner)&&(!parityDesktop||!parityAccount&&!parityAuth&&!parityRoot);
+  const showBackup=(!!navigation.practiceSection||!route||route.kind==='backup')&&(!parityDesktop||!parityAccount&&!parityAuth&&!parityRoot);
   return (
-   <div className="preview-shell sl-ui app-shell" data-theme={activeTheme} data-study-focus={!!accountAppearance&&studyFocus} style={{...themeStyle,'--mascot-filter':accountAppearance?.mascotFilter??'none'} as CSSProperties}>
+   <ParityContext.Provider value={parityDesktop?{identity,reportIdentity,authMode,authVisible:parityAuth}:null}>
+   <div className={'preview-shell sl-ui app-shell'+(parityDesktop?' parity-surface':'')} data-theme={activeTheme} data-study-focus={!!accountAppearance&&studyFocus} style={{...themeStyle,'--mascot-filter':accountAppearance?.mascotFilter??'none'} as CSSProperties}>
     <a className="skip-link" href="#content">Skip to content</a>
-    <header className="preview-header">
+    {!parityDesktop&&<header className="preview-header">
       <a className="brand" href="/" onClick={navigate}>{site.brand}<span className="app-version">{liveRelease?'2.0':'2.0 preview'}</span></a>
       {accountAppearance?<span className="sl-help" aria-label="Account appearance">Account appearance: {activeTheme==='color'?'Custom colour':activeTheme==='dark'?'Dark':'Light'} · change in account settings</span>:<SelectField label="Appearance" options={[{id:'system',label:'System'},{id:'light',label:'Light'},{id:'dark',label:'Dark'}]} value={theme} onChange={value=>{if(value==='light'||value==='dark'||value==='system')setTheme(value);}}/>}
-    </header>
-    <div className={hub||mobile?'app-body app-hub':'app-body'} data-sidebar-mode={accountAppearance?.sidebarMode??'expanded'}>
-      {!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
+    </header>}
+    {parityMarketing&&(privacy?<LegacyPrivacy onBack={()=>setPrivacy(false)}/>:<LegacyLanding onAuth={openAuth} onPrivacy={()=>{setPrivacy(true);window.scrollTo(0,0);}}/>)}
+    {parityLoading&&<div className="parity-landing" role="status" style={{padding:30}}>Loading your data…</div>}
+    <div hidden={parityMarketing||parityLoading} className={parityDesktop?'app-body parity-shell-frame sidebar-mode-'+sidebarMode+(parityAuth?' parity-auth':'')+(studyFocus&&parityAccount?' focus-mode':''):hub||mobile?'app-body app-hub':'app-body'} data-sidebar-mode={accountAppearance?.sidebarMode??'expanded'}>
+      {parityDesktop&&!parityAuth&&<LegacyNavigation workspace={workspace} tool={tool} account={parityAccount} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
+      {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
+       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status!=='recovery'&&<div className="parity-guest-banner"><div><strong>You're using {site.brand} as a guest.</strong><span>Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.</span></div><button type="button" className="button primary" onClick={()=>openAuth('signup')}>Sign up free</button></div>}
+       {parityAuth&&<button type="button" className="button ghost" onClick={()=>{if(accountPending)return;if(identity.status==='recovery'||identity.status==='unavailable')return;setAuthMode(null);}}>← Back</button>}
+       {parityAuth&&!staging&&<p role="status">Account access is not configured in this isolated build. No production account is connected.</p>}
        {!core&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
-       {Calculator?<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
+       {!parityAuth&&Calculator?<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense>:route&&!hub&&!parityAuth?<><div className="app-page-heading">{!parityDesktop&&<span className="app-nav-caption">Study workspace</span>}<h1>{parityDesktop&&navigation.account.view==='settings'?'Settings':navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
         {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}
@@ -306,7 +341,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {route.kind==='account'&&route.view==='closet'&&!staging&&<Suspense fallback={<p role="status">Loading closet…</p>}><ClosetGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view==='requests'&&!staging&&<Suspense fallback={<p role="status">Loading requests…</p>}><FeatureRequestsGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view!== 'community'&&route.view!=='requests'&&route.view!=='closet'&&!staging&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
-       </>:<>
+       </>:!parityDesktop?<>
         <h1>{site.brand}{mobile?' Mobile':''}{liveRelease?'':' Preview'}</h1>
         <div className="preview-actions">
          {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):!liveRelease?<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>:null}
@@ -314,7 +349,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {mobile&&<Suspense fallback={<p role="status">Loading mobile installation…</p>}><MobileInstallPanel/></Suspense>}
         {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
         {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>{liveRelease?'Plan your study, practise flashcards and explore the tools.':'Explore the new workspace. Your original site remains separate while migration is in progress.'}</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
-       </>}
+       </>:null}
+       {!core&&parityAuth&&staging}
        {core&&<>
         {staging}
         {!mobile&&(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
@@ -323,5 +359,6 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       </main>
     </div>
    </div>
+   </ParityContext.Provider>
   );
 }

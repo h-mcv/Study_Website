@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type MouseEvent} from 'react';
 import {site,variant} from '../site';
 import {previewTools,previewToolPath,toolAvailable,type PreviewTool} from '../tools';
 import {workspaceRoutes,type WorkspaceRoute} from '../workspace-routes';
-type Props={workspace:WorkspaceRoute|null;tool:PreviewTool|null;account:boolean;yearGroup:string;onNavigate:(e:MouseEvent<HTMLAnchorElement>)=>void;onSettings:()=>void;onAdmin:()=>void};
+type Props={workspace:WorkspaceRoute|null;tool:PreviewTool|null;account:boolean;yearGroup:string;mode:'expanded'|'collapsed'|'hover';onNavigate:(e:MouseEvent<HTMLAnchorElement>)=>void;onSettings:()=>void;onAdmin:()=>void};
 function iconBody(name:string){switch(name){case 'star': return <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></>;
 case 'home': return <><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></>;
 case 'check-square': return <><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></>;
@@ -27,7 +27,7 @@ const entries=[
  ['/sparky-closet','star',"Sparky's Closet"],['/cao-planner','target','CAO Planning'],['/insights','trending-up','Insights'],
  ['/timetable','calendar','Timetable'],['/tools','tool','Tools'],['/games','gamepad','Games'],['/chat-rooms','message-circle','Chat']
 ] as const;
-export function LegacyNavigation({workspace,tool,account,yearGroup,onNavigate,onSettings,onAdmin}:Props){
+export function LegacyNavigation({workspace,tool,account,yearGroup,mode,onNavigate,onSettings,onAdmin}:Props){
  const [searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState('');
  const input=useRef<HTMLInputElement>(null),searchButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(searchOpen)input.current?.focus();},[searchOpen]);
@@ -37,7 +37,7 @@ export function LegacyNavigation({workspace,tool,account,yearGroup,onNavigate,on
  const routes=Object.entries(workspaceRoutes).filter(([id,item])=>id!=='account-preview'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=>({href:'/'+id,label:item.label}));
  const tools=Object.entries(previewTools).filter(([id])=>toolAvailable(id as PreviewTool,variant)).map(([id,label])=>({href:previewToolPath(id as PreviewTool),label}));
  const results=[{href:'/',label:'Dashboard'},...routes,...tools].filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase())).slice(0,25);
- return <><aside className="sidebar"><div className="brand"><span className="brand-mark"><Icon name="star"/></span><span className="brand-label">{site.brand}</span></div>
+ return <><aside className={mode==='collapsed'?'sidebar collapsed':'sidebar'}><div className="brand"><span className="brand-mark"><Icon name="star"/></span><span className="brand-label">{site.brand}</span></div>
   <nav className="nav" aria-label="Main navigation">{visible.map(([href,icon,label])=><a key={href} href={href} className={current===href||href==='/'&&workspace==='study-planner'?'active':''} aria-current={current===href||href==='/'&&workspace==='study-planner'?'page':undefined} aria-label={label} onClick={onNavigate}><b aria-hidden="true"><Icon name={icon}/></b><span>{label}</span></a>)}</nav>
   <div className="sidebar-footer"><button ref={searchButton} type="button" aria-label="Search" onClick={()=>setSearchOpen(true)}><Icon name="search"/><span>Search</span></button><button type="button" aria-label="Settings" onClick={onSettings}><Icon name="settings"/><span>Settings</span></button></div></aside>
   {searchOpen&&<div className="parity-search" onKeyDown={e=>{if(e.key==='Escape')close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}><section className="parity-search-panel" role="dialog" aria-modal="true" aria-label="Search"><div className="page-header"><h2>Search</h2><button className="button" type="button" onClick={close}>Close</button></div><label>Search pages and tools<input ref={input} type="search" value={query} onChange={e=>setQuery(e.currentTarget.value)}/></label>
