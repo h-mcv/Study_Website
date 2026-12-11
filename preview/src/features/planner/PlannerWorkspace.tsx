@@ -104,16 +104,17 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
 
   const commands = repository.writable ? save : undefined;
   const { data } = read;
-  return (
-    <>
-      {(!parity||view!=='Overview')&&<nav className="study-actions workspace-nav" aria-label="Planner views">
+  const navigation=<nav className="study-actions workspace-nav" aria-label="Planner views">
         {views.filter(item => item !== 'Planner settings' || repository.writable).map(item => (
           <NativeButton type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
             setView(item);
             if (!conflict) setFeedback('');
           }}>{item}</NativeButton>
         ))}
-      </nav>}
+      </nav>;
+  return (
+    <>
+      {!parity?navigation:view!=='Overview'&&<details className="parity-planner-tools"><summary>More planner tools</summary>{navigation}</details>}
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>

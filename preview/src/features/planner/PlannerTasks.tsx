@@ -1,11 +1,13 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useContext, useMemo, useState, type FormEvent } from 'react';
 import { dateKey, daysTo, makeStudyPlan } from '../exam-prep/prep-model.ts';
 import { freeIntervals, taskCushions } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';
 import { dayLabel, timeLabel, readDate, type PlannerData, type PlannerTask } from './planner-model.ts';
 import { SubjectPicker } from './PlannerCalendar.tsx';
 import { type SavePlanner } from './PlannerWorkspace.tsx';
+import {ParityContext} from '../../parity/presentation';
+import {LegacyDialog} from '../../parity/LegacyDialog';
 import {groupPlannerTasks} from './planner-task-groups';
 
 type PlanItem = { id: string; title: string; minutes: number };
@@ -44,7 +46,8 @@ function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data:
 }
 
 export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlanner | undefined }) {
-  const [filter, setFilter] = useState<'open' | 'done' | 'all'>('open');
+  const parity=!!useContext(ParityContext);
+  const [filter, setFilter] = useState<'open' | 'done' | 'all'>(parity?'all':'open');
   const [subjectFilter,setSubjectFilter]=useState('all'),[priorityOnly,setPriorityOnly]=useState(false),[search,setSearch]=useState('');
   const [rescheduling,setRescheduling]=useState<string|null>(null);
   const [budget, setBudget] = useState<number | null>(null);
@@ -88,6 +91,22 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
     }
   }
 
+  if(parity){
+    const labels:Record<string,string>={overdue:'Nothing overdue.',today:'Nothing due today.',week:'Nothing due in the next 7 days.',later:'No later tasks yet.',undated:'No undated tasks.',done:'No completed tasks.'};
+    const duration=(minutes:number)=>minutes>=60?Math.floor(minutes/60)+'h '+minutes%60+'m':minutes+'m';
+    return <section className="parity-landing parity-tasks" aria-label="Tasks">
+     <div className="page-header"><p className="muted">Everything due, grouped by when it's due.</p>{save&&<NativeButton type="button" className="button primary" onClick={()=>setEditor('new')}>+ Add task</NativeButton>}</div>
+     <div className="task-page-grid"><div>{groups.filter(group=>!['undated','done'].includes(group.id)||group.tasks.length).map(group=><section className="card task-group" key={group.id} aria-label={(group.id==='week'?'This week':group.title)+' tasks'}><div className="group-head"><h2>{group.id==='week'?'This week':group.title}</h2><span className="count">{group.tasks.length}</span></div><div className="list">{group.tasks.length?group.tasks.map(task=>{
+       const cushion=cushions.get(task.id),pill=task.done?'good':task.type==='test'||task.minutes===null||cushion===undefined?'neutral':cushion<0?'bad':cushion<120?'warn':'good';
+       const status=task.done?'Done':task.type==='test'?'Test':task.minutes===null||cushion===undefined?'No estimate':duration(Math.abs(cushion))+(cushion<0?' short':' cushion');
+       return <div key={task.id} className={'task-row'+(task.done?' done':'')}><NativeButton type="button" className={'check'+(task.done?' done':'')} disabled={!save} aria-label={'Mark '+task.title+(task.done?' incomplete':' complete')} onClick={()=>void save?.({kind:'complete-task',id:task.id,done:!task.done})}>{task.done?'✓':''}</NativeButton>
+       <NativeButton type="button" className="button ghost task-main" disabled={!save||task.type==='test'} onClick={()=>setEditor(task)}><span className="task-name"><i className={'task-indicator '+(task.important?'important':task.type==='test'?'test':'homework')} aria-hidden="true"/>{task.title}</span><span className="task-meta">{[task.subject,task.due?dayLabel(task.due):'No deadline',task.type==='test'?'test':task.minutes===null?'No estimate':duration(task.minutes)].filter(Boolean).join(' · ')}</span></NativeButton>
+       {save&&task.type!=='test'?<NativeButton type="button" className="button ghost" aria-label={'Edit '+task.title} onClick={()=>setEditor(task)}>Edit</NativeButton>:<span/>}<span className={'pill '+pill}>{status}</span></div>;
+     }):<p className="empty">{labels[group.id]}</p>}</div></section>)}</div>
+     <aside><section className="card side-note"><div className="section-title"><h2>How the cushion works</h2></div><p className="small">Each task's pill shows how much free time you actually have before it's due. Exam sittings count as busy time. Missing estimates are not counted as known work.</p></section></aside></div>
+     {save&&editor&&<LegacyDialog label={editor==='new'?'Add task':'Edit task'} close={()=>setEditor(null)}><TaskForm task={editor==='new'?null:editor} data={data} save={save} close={()=>setEditor(null)}/>{editor!=='new'&&<NativeButton type="button" className="button ghost danger" onClick={async()=>{if(window.confirm('Delete '+editor.title+'? Logged study history will be retained.')&&await save({kind:'delete-task',id:editor.id}))setEditor(null);}}>Delete task</NativeButton>}</LegacyDialog>}
+    </section>;
+  }
   return (
     <section>
       <h3>Tasks and study plan</h3>

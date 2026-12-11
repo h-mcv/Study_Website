@@ -95,6 +95,12 @@ try{
   await search.getByRole('searchbox').fill('scientific');
   await search.getByRole('link',{name:'Scientific calculator',exact:true}).waitFor();
   await search.getByRole('button',{name:'Close',exact:true}).click();
+  await nav.getByRole('link',{name:'Tasks',exact:true}).click();
+  await account.page.getByRole('region',{name:'Overdue tasks',exact:true}).waitFor();await account.page.getByRole('region',{name:'This week tasks',exact:true}).waitFor();
+  await account.page.getByRole('button',{name:'+ Add task',exact:true}).click();const taskForm=account.page.getByRole('dialog',{name:'Add task'});await taskForm.getByLabel('Task name').fill('Synthetic unsaved task');await taskForm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await nav.getByRole('link',{name:'Classes',exact:true}).click();await account.page.getByRole('button',{name:'Mathematics',exact:true}).click();await account.page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();await account.page.getByRole('button',{name:'← All subjects'}).click();
+  await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
+  await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
   await account.page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   await account.page.getByRole('button',{name:'Sign out of staging'}).waitFor();
