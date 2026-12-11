@@ -36,6 +36,13 @@ try{
    await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url()),method=route.request().method();
     if(url.origin===origin)return route.continue();
+    if(url.href==='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json'&&method==='GET'){
+      const archive=['lc','jc'].flatMap(level=>['mathematics','english'].flatMap(subjectId=>[2025,2024].flatMap(year=>{
+        const subjectName=subjectId==='mathematics'?'Mathematics':'English',root=level+'/'+subjectId+'/'+year+'/';
+        return [{level,subjectId,subjectName,year,label:'Higher Level Paper 1',language:'english',file:root+'paper.pdf',markingSchemeFile:root+'marking-scheme.pdf',bytes:1000},{level,subjectId,subjectName,year,label:'Higher Level Paper 1 Marking Scheme',language:'english',file:root+'marking-scheme.pdf',bytes:1000}];
+      })));
+      return route.fulfill({headers:{'access-control-allow-origin':origin,'content-type':'application/json'},json:archive});
+    }
     if(url.origin!==project)return route.abort();
     const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
     if(method==='OPTIONS')return route.fulfill({status:204,headers});
@@ -162,6 +169,24 @@ try{
   assert.equal(await insights.getByRole('link',{name:'Exam readiness',exact:true}).getAttribute('href'),'/insights?section=readiness');
   await insights.getByText(/View recorded results \(/).click();
   await insights.getByRole('table',{name:/Recorded results/}).waitFor();
+  await nav.getByRole('link',{name:'Past Papers',exact:true}).click();
+  const papers=account.page.getByRole('region',{name:'Past papers',exact:true});
+  await papers.getByRole('button',{name:/Leaving Certificate.*papers available/}).waitFor();
+  await papers.getByRole('button',{name:/Junior Cycle.*papers available/}).click();
+  await papers.getByRole('heading',{name:'Junior Cycle — Past Papers',exact:true}).waitFor();
+  await papers.getByLabel('Search subjects').fill('mathe');
+  assert.equal(await papers.locator('.class-grid .class-tile').count(),1);
+  await papers.getByRole('button',{name:/Mathematics.*papers/}).click();
+  const year= papers.getByRole('region',{name:'Papers for 2025',exact:true});
+  await year.getByRole('button',{name:'Open marking scheme',exact:true}).waitFor();
+  await year.getByRole('button',{name:'Open Mathematics 2025 Higher Level Paper 1 english',exact:true}).click();
+  const viewer=papers.getByRole('region',{name:'Selected exam document'});await viewer.waitFor();
+  await viewer.getByRole('button',{name:'Marking Scheme',exact:true}).click();
+  await viewer.getByRole('region',{name:'Selected marking scheme',exact:true}).waitFor();
+  await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
+  await papers.getByRole('button',{name:'← Back to subjects',exact:true}).click();
+  await papers.getByRole('button',{name:'← Back to levels',exact:true}).click();
+  await papers.getByRole('region',{name:'Recently opened documents'}).getByRole('button',{name:'Continue',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Games',exact:true}).click();
   const games=account.page.getByRole('region',{name:'Games workspace'});
   await games.locator('.class-grid').waitFor();
