@@ -70,6 +70,11 @@ try{
     }
     // All room and score data below are fabricated browser fixtures.
     const demoRoom='33333333-3333-4333-8333-333333333333',demoMember='22222222-2222-4222-8222-222222222222';
+    if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/chat_messages'){
+      if(url.searchParams.get('select')==='id::text,room_id,user_id')return route.fulfill({headers,json:[{id:'100',room_id:demoRoom,user_id:demoMember}]});
+      assert.equal(url.searchParams.get('room_id'),'eq.'+demoRoom);
+      return route.fulfill({headers,json:[{id:'100',room_id:demoRoom,user_id:demoMember,author_name:'Fixture classmate',body:'Hello @[Aoife]',created_at:'2026-01-01T10:00:00Z',image_path:null}]});
+    }
     if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/chat_rooms')return route.fulfill({headers,json:[{id:demoRoom,name:'Synthetic study room',is_global:false,is_dm:false,auto_key:null,created_by:demoMember}]});
     if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/chat_room_members'){
       assert.equal(url.searchParams.get('room_id'),'eq.'+demoRoom);
@@ -253,7 +258,17 @@ try{
   await newDirect.click();
   const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
   await dm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await nav.locator('a[href="/chat-rooms"] .nav-activity-badge').getByText('1',{exact:true}).waitFor();
+  await chat.getByRole('button',{name:'Open Synthetic study room',exact:true}).getByText('New',{exact:true}).waitFor();
   await chat.getByRole('button',{name:'Open Synthetic study room',exact:true}).click();
+  await chat.locator('.chat-mention').getByText('@Aoife',{exact:true}).waitFor();
+  await nav.locator('a[href="/chat-rooms"] .nav-activity-badge').waitFor({state:'detached'});
+  const composerInput=chat.getByRole('textbox',{name:'Message',exact:true});
+  await composerInput.fill('Hello @Fixture');
+  await chat.getByRole('group',{name:'Mention a room member'}).getByRole('button',{name:/Fixture classmate/}).click();
+  assert.equal(await composerInput.inputValue(),'Hello @[Fixture classmate] ');
+  await chat.getByRole('button',{name:'Discard message',exact:true}).click();
+
   const tabs=chat.getByRole('group',{name:'Room section',exact:true});
   await tabs.getByRole('button',{name:/Leaderboard/}).click();
   const scores=chat.getByRole('region',{name:'Room leaderboard',exact:true});
