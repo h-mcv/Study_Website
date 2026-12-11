@@ -202,10 +202,15 @@ export async function checkPlannerParity(page,origin,variant){
  await practice.getByText('Compare and correct',{exact:true}).waitFor();
  await practice.getByLabel('I have compared my attempt with my materials and corrected any gaps',{exact:true}).check();
  await practice.getByText('Self-check complete.',{exact:false}).waitFor();
+ await page.clock.fastForward(60000);
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
- accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
- assert.equal((await stored(page,variant)).snapshot.studySessionLog.length,1);
+ await guided.getByRole('button',{name:'Save study session log',exact:true}).click();await saved();
+ state=(await stored(page,variant)).snapshot;
+ assert.equal(state.studySessionLog.length,2);
+ assert.equal(state.studySessionLog[1].learningActivitiesV1.find(a=>a.kind==='chapter-review').practiceMethod,'recall');
+ assert.notEqual(state.tasks.find(t=>t.id==='physics-task').done,true);
+
 }
 
 async function main(){
