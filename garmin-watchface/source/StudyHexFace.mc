@@ -64,71 +64,65 @@ class StudyHexFace extends WatchUi.WatchFace {
         if(_slots[3] instanceof String && (date+"|complete").equals(_slots[3])){return ["No class",""];}
         return ["Open StudyLC","To sync classes"];
     }
-    private function txt(dc as Graphics.Dc,x as Number,y as Number,text as String,font as Graphics.FontType,width as Number,color as Number) as Void {
-        if(dc.getTextWidthInPixels(text,font)>width){font=Graphics.FONT_XTINY;}
-        if(dc.getTextWidthInPixels(text,font)>width){
-            while(text.length()>0&&dc.getTextWidthInPixels(text+"...",font)>width){text=text.substring(0,text.length()-1);}
-            text+="...";
-        }
-        dc.setColor(color,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x,y,font,text,Graphics.TEXT_JUSTIFY_CENTER|Graphics.TEXT_JUSTIFY_VCENTER);
+    private function number(v as Lang.Object?) as String {
+        if(v==null){return "--";}
+        return v.toString();
     }
-    private function metric(dc as Graphics.Dc,x as Number,y as Number,label as String,value as String,w as Number) as Void {
-        txt(dc,x,y-13,label,Graphics.FONT_XTINY,w,BLUE);
-        txt(dc,x,y+11,value,Graphics.FONT_TINY,w,Graphics.COLOR_WHITE);
-    }
-    private function point(x as Number,y as Number,w as Number,h as Number) as Array {return [w*x/100,h*y/100];}
     function onUpdate(dc as Graphics.Dc) as Void {
-        var w=dc.getWidth();var h=dc.getHeight();var cx=w/2;var cy=h/2;
         var now=Gregorian.info(Time.now(),Time.FORMAT_SHORT);
         var named=Gregorian.info(Time.now(),Time.FORMAT_MEDIUM);
         var hour=now.hour;
+        var is24=System.getDeviceSettings().is24Hour;
+        var suffix=hour<12?"AM":"PM";
+        if(!is24){hour=hour%12;if(hour==0){hour=12;}}
         var time=hour.format("%02d")+":"+now.min.format("%02d");
-        dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);dc.clear();
-        // Sparse always-on mode: no solid panel backgrounds or seconds.
+        dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
+        dc.clear();
+        var art=new HexArt(dc);
+        var next=nextClass(now);
         if(_sleep){
             var shift=(now.min%3-1)*3;
-            txt(dc,cx+shift,cy-16,time,Graphics.FONT_LARGE,w*75/100,0xB0B0B0);
-            var low=nextClass(now);
-            txt(dc,cx+shift,cy+35,low[0] as String,Graphics.FONT_XTINY,w*65/100,0x808080);
+            art.clock(time,195+shift,190+shift,148,58,0x909090);
+            art.text(next[0] as String,195+shift,250+shift,176,15,0x707070);
+            art.text(next[1] as String,195+shift,270+shift,140,12,0x707070);
             return;
         }
-        var r=(w<h?w:h)/2-12;
-        dc.setColor(NAVY,Graphics.COLOR_TRANSPARENT);dc.fillCircle(cx,cy,r);
-        dc.setColor(PANEL,Graphics.COLOR_TRANSPARENT);dc.fillCircle(cx,cy,r-8);
-        var hex=[point(32,26,w,h),point(68,26,w,h),point(83,50,w,h),point(68,74,w,h),point(32,74,w,h),point(17,50,w,h)];
-        dc.setColor(NAVY,Graphics.COLOR_TRANSPARENT);dc.fillPolygon(hex);
-        dc.setColor(AMBER,Graphics.COLOR_TRANSPARENT);dc.setPenWidth(2);
-        for(var i=0;i<6;i+=1){var a=hex[i] as Array;var b=hex[(i+1)%6] as Array;dc.drawLine(a[0],a[1],b[0],b[1]);}
-        dc.drawLine(w*17/100,h*50/100,w*4/100,h*50/100);
-        dc.drawLine(w*83/100,h*50/100,w*96/100,h*50/100);
-        dc.drawLine(w*32/100,h*26/100,w*18/100,h*15/100);
-        dc.drawLine(w*68/100,h*26/100,w*82/100,h*15/100);
-        dc.drawLine(w*32/100,h*74/100,w*18/100,h*85/100);
-        dc.drawLine(w*68/100,h*74/100,w*82/100,h*85/100);
-        dc.setPenWidth(5);dc.setColor(0x28455B,Graphics.COLOR_TRANSPARENT);dc.drawCircle(cx,cy,r-3);
-        var battery=System.getSystemStats().battery;
-        if(battery>0){dc.setColor(AMBER,Graphics.COLOR_TRANSPARENT);dc.drawArc(cx,cy,r-3,Graphics.ARC_CLOCKWISE,90,90-battery*3.6);}
-        dc.setPenWidth(1);
-        txt(dc,cx,h*9/100,"BATT "+battery.format("%.0f")+"%",Graphics.FONT_XTINY,w*47/100,Graphics.COLOR_WHITE);
+        var stats=System.getSystemStats();
         var info=ActivityMonitor.getInfo();
-        txt(dc,cx,h*19/100,"MOVE "+val(info.moveBarLevel),Graphics.FONT_XTINY,w*45/100,AMBER);
-        txt(dc,cx,h*32/100,named.month.toString()+" "+now.day,Graphics.FONT_TINY,w*42/100,Graphics.COLOR_WHITE);
-        txt(dc,cx,h*50/100,time,Graphics.FONT_LARGE,w*60/100,Graphics.COLOR_WHITE);
-        txt(dc,cx,h*59/100,now.sec.format("%02d"),Graphics.FONT_XTINY,w*20/100,BLUE);
-        txt(dc,cx,h*65/100,named.day_of_week.toString(),Graphics.FONT_TINY,w*38/100,Graphics.COLOR_WHITE);
-        metric(dc,w*19/100,h*33/100,"STEPS",val(info.steps),w*26/100);
-        metric(dc,w*81/100,h*33/100,"CAL",val(info.calories),w*26/100);
+        art.background(stats.battery);
+        art.battery(stats.battery.format("%.0f"));
+        var move=info.moveBarLevel;
+        art.move(move==null?0:move);
+        var date=named.month.toString()+" "+now.day;
+        art.text(date,195,122,110,18,0xFFFFFF);
+        art.text(named.day_of_week.toString(),195,267,95,18,0xFFFFFF);
+        art.clock(time,177,195,140,62,0xFFFFFF);
+        art.text(now.sec.format("%02d"),270,183,36,32,0xFFFFFF);
+        if(!is24){art.text(suffix,270,218,36,20,0x00A9EA);}
+        art.bluetooth();
+        art.steps();
+        art.text(number(info.steps),64,133,77,18,0xFFFFFF);
+        art.flame();
+        art.text(number(info.calories),326,133,75,18,0xFFFFFF);
         var temp="--";var hum="--";
-        try{var weather=Weather.getCurrentConditions();if(weather!=null){if(weather.temperature!=null){temp=weather.temperature.toString()+" C";}if(weather.relativeHumidity!=null){hum=weather.relativeHumidity.toString()+"%";}}}catch(e){}
-        metric(dc,w*11/100,h*51/100,"TEMP",temp,w*20/100);
-        metric(dc,w*89/100,h*51/100,"HUM",hum,w*20/100);
-        metric(dc,w*19/100,h*67/100,"FLOORS",val(info.floorsClimbed),w*26/100);
+        try{
+            var weather=Weather.getCurrentConditions();
+            if(weather!=null){
+                if(weather.temperature!=null){temp=weather.temperature.format("%.0f")+"°C";}
+                if(weather.relativeHumidity!=null){hum=weather.relativeHumidity.format("%.0f")+"%";}
+            }
+        }catch(e){}
+        art.cloud();
+        art.text(temp,47,208,65,17,0xFFFFFF);
+        art.drop();
+        art.text(hum,343,208,65,17,0xFFFFFF);
+        art.stairs();
+        art.text(number(info.floorsClimbed),65,255,65,19,0xFFFFFF);
+        art.heart();
         var hr="--";
-        try{var heart=Complications.getComplication(new Complications.Id(Complications.COMPLICATION_TYPE_HEART_RATE));hr=val(heart.value);}catch(e){}
-        metric(dc,w*81/100,h*67/100,"HR",hr,w*26/100);
-        var next=nextClass(now);
-        txt(dc,cx,h*81/100,next[0] as String,Graphics.FONT_TINY,w*60/100,Graphics.COLOR_WHITE);
-        txt(dc,cx,h*89/100,next[1] as String,Graphics.FONT_XTINY,w*48/100,BLUE);
+        try{var heart=Complications.getComplication(new Complications.Id(Complications.COMPLICATION_TYPE_HEART_RATE));hr=number(heart.value);}catch(e){}
+        art.text(hr,325,255,65,19,0xFFFFFF);
+        // Same bottom sector as the original distance chart, with only class and room.
+        art.classLabel(next[0] as String,next[1] as String);
     }
 }
