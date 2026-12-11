@@ -88,6 +88,9 @@ export function IndexedBatchImport({material,data,save,request}:{material:Materi
  {busy&&<Button variant="outline" onClick={cancel}>Cancel</Button>}
  {message&&<p role="status">{message}</p>}
  {drafts.length>0&&<><p>{drafts.length} drafts · {reviewed.length} individually reviewed</p>
+ <Button variant="outline" disabled={locked||!drafts.some(d=>!d.reviewed&&!d.referenceOnly&&!d.source.row.prompt.trim()&&!d.source.row.solution.trim())} onClick={()=>setDrafts(old=>old.map(d=>!d.reviewed&&!d.referenceOnly&&!d.source.row.prompt.trim()&&!d.source.row.solution.trim()?{...d,referenceOnly:true as const,source:{...d.source,row:{...d.source.row,prompt:referenceOnlyPrompt(d.entry.reference),solution:''}}}:d))}>Prepare blank drafts for original-PDF self-check</Button>
+ <Button variant="outline" disabled={locked||!drafts.some(d=>!d.reviewed&&indexedSectionSuggestions(d.entry,data.learningCoverage,material.subjectId).uniqueSectionIds.some(id=>!d.sectionIds.includes(id)))} onClick={()=>setDrafts(old=>old.map(d=>{if(d.reviewed)return d;const ids=[...new Set([...d.sectionIds,...indexedSectionSuggestions(d.entry,data.learningCoverage,material.subjectId).uniqueSectionIds])];return ids.length<=20?{...d,sectionIds:ids}:d;}))}>Add exact section matches across unreviewed drafts</Button>
+ <p className="sl-help">Review every draft individually, including all prerequisites and both original PDF ranges. Neither shortcut confirms coverage or approves a question.</p>
  {drafts.map(d=>{
  const paper=docs.find(p=>p.id===d.entry.paperId),scheme=docs.find(p=>p.id===d.entry.schemeId),row=d.source.row;
  const suggestions=indexedSectionSuggestions(d.entry,data.learningCoverage,material.subjectId);
