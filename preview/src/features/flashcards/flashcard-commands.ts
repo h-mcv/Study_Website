@@ -3,6 +3,7 @@ import { type StudyMutation } from '../../data/account-study-writer.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
 import {folderSubjects,readFolders} from './folder-commands.ts';
 import {mergeDeckDiagram,type DeckDiagram} from './deck-diagram.ts';
+import {retireEditedCardQuestions} from '../learning/question-source-version.ts';
 import { buildStructuredCard, readCardFields, type CardFields } from './structured-card-editor.ts';
 
 type Placement = { sectionId: string; subId: string };
@@ -214,7 +215,8 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
       return updateDeck({cards:[...cards.slice(0,index),card,...cards.slice(index)],keepOrder:true});
     }
     const nextCards = previous ? cards.map(record => record === previous.raw ? card : record) : [...cards, card];
-    return updateDeck({ cards: nextCards });
+    const result=updateDeck({ cards: nextCards });
+    return 'snapshot' in result&&result.snapshot&&command.cardId?{snapshot:retireEditedCardQuestions(snapshot,result.snapshot,command.deckId,command.cardId)}:result;
   }
   if (command.kind !== 'create-deck' && command.kind !== 'rename-deck') return { error: 'Choose an available private deck.' };
   const subjectId = command.kind === 'create-deck' ? command.subjectId : target?.raw.subjectId;
