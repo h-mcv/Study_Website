@@ -3,7 +3,7 @@ import {academicScore} from './engine.ts';
 import {schemeMatches,type PaperDocument} from '../papers/paper-catalogue.ts';
 import {type MarkFeedback} from '../papers/practice-marking.ts';
 
-export type ArchiveSelection={paperId:string;schemeId:string;paperPage?:number;schemePage:number;subjectKey:string;paperYear:number};
+export type ArchiveSelection={paperId:string;schemeId:string;paperPage?:number;paperEndPage?:number;schemePage:number;subjectKey:string;paperYear:number};
 export type MarkCapture={attemptId:string;archive?:ArchiveSelection;repeated:boolean};
 export type ExamMarkEvidence={version:1;attemptId:string;origin:'estimated-ai';independence:'unknown'|'repeat';max:number;earned:number;points:{criterion:string;available:number;awarded:number}[];archive?:ArchiveSelection};
 const page=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=1000;
@@ -11,16 +11,16 @@ const year=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>
 const attemptId=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const path=(v:unknown):v is string=>typeof v==='string'&&v.length<=600&&/^(lc|jc)\/[a-z0-9-]+\/\d{4}\/(?:[a-z0-9._-]+\/)*[a-z0-9._-]+\.pdf$/i.test(v)&&v.split('/').every(p=>p!=='.'&&p!=='..');
 export function readArchive(v:unknown,subjectKey:string):ArchiveSelection|null{
- if(!isRecord(v)||!path(v.paperId)||!path(v.schemeId)||v.paperId===v.schemeId||v.subjectKey!==subjectKey||!year(v.paperYear)||!page(v.schemePage)||v.paperPage!==undefined&&!page(v.paperPage))return null;
+ if(!isRecord(v)||!path(v.paperId)||!path(v.schemeId)||v.paperId===v.schemeId||v.subjectKey!==subjectKey||!year(v.paperYear)||!page(v.schemePage)||v.paperPage!==undefined&&!page(v.paperPage)||v.paperEndPage!==undefined&&(!page(v.paperEndPage)||!page(v.paperPage)||v.paperEndPage<=v.paperPage||v.paperEndPage-v.paperPage>=6))return null;
  const prefix=v.paperId.split('/').slice(0,3).join('/')+'/';
  if(prefix!==v.schemeId.split('/').slice(0,3).join('/')+'/'||prefix.split('/')[1]!==subjectKey||Number(prefix.split('/')[2])!==v.paperYear)return null;
- return {paperId:v.paperId,schemeId:v.schemeId,subjectKey,paperYear:v.paperYear,schemePage:v.schemePage,...(v.paperPage===undefined?{}:{paperPage:v.paperPage})};
+ return {paperId:v.paperId,schemeId:v.schemeId,subjectKey,paperYear:v.paperYear,schemePage:v.schemePage,...(v.paperPage===undefined?{}:{paperPage:v.paperPage}),...(v.paperEndPage===undefined?{}:{paperEndPage:v.paperEndPage})};
 }
 /** A selected, reviewed archive pair is contextual provenance, not proof that the
  * typed question or edited excerpt exactly reproduces the source PDF. */
-export function archiveSelection(paper:PaperDocument,scheme:PaperDocument,schemePage:number,paperPage?:number):ArchiveSelection|null{
+export function archiveSelection(paper:PaperDocument,scheme:PaperDocument,schemePage:number,paperPage?:number,paperEndPage?:number):ArchiveSelection|null{
  if(paper.kind!=='paper'||scheme.kind!=='scheme'||!schemeMatches(paper,[paper,scheme]).some(m=>m.document.id===scheme.id))return null;
- return readArchive({paperId:paper.id,schemeId:scheme.id,subjectKey:paper.subjectId,paperYear:paper.year,schemePage,...(paperPage===undefined?{}:{paperPage})},paper.subjectId);
+ return readArchive({paperId:paper.id,schemeId:scheme.id,subjectKey:paper.subjectId,paperYear:paper.year,schemePage,...(paperPage===undefined?{}:{paperPage}),...(paperEndPage===undefined?{}:{paperEndPage})},paper.subjectId);
 }
 export function createExamMarkEvidence(capture:unknown,feedback:MarkFeedback,subjectKey:string):ExamMarkEvidence|null{
  if(!isRecord(capture)||!attemptId(capture.attemptId)||typeof capture.repeated!=='boolean')return null;
