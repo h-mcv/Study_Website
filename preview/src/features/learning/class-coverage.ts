@@ -3,7 +3,7 @@ import {curriculumCardSignature} from '../classes/course-progress.ts';
 import {decodeOutlineTemplate,outlineIdentity,type OutlineTemplate} from './book-catalogue.ts';
 
 export type CoverageStatus='unseen'|'in-progress'|'covered';
-export type ChapterSection={id:string;title:string;status:CoverageStatus};
+export type ChapterSection={id:string;title:string;status:CoverageStatus;topicTags?:string[]};
 export type ClassChapter={id:string;subjectId:string;book:string;edition:string;title:string;sections:ChapterSection[]};
 export type CoverageDeckLink={deckId:string;chapterId:string;sectionIds:string[];stamp:string};
 export type ClassCoverage={version:1;chapters:ClassChapter[];links:CoverageDeckLink[]};
@@ -11,6 +11,7 @@ export type ClassCoverageCommand=
  | {kind:'import-learning-outline';subjectId:string;template:OutlineTemplate;reviewed:boolean}
  | {kind:'add-learning-chapter';subjectId:string;book:string;edition:string;title:string;sections:string[]}
  | {kind:'set-learning-section';chapterId:string;sectionId:string;status:CoverageStatus}
+ | {kind:'set-learning-topic-tags';chapterId:string;sectionId:string;tags:string[];reviewed:boolean}
  | {kind:'set-learning-frontier';chapterId:string;sectionId:string;complete:boolean}
  | {kind:'split-learning-section';chapterId:string;sectionId:string;sections:string[]}
  | {kind:'link-learning-deck';deckId:string;chapterId:string;sectionIds:string[]}
@@ -18,6 +19,8 @@ export type ClassCoverageCommand=
 
 const id=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
 const label=(v:unknown,max=200):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
+export const learningTopicKey=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const validTags=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=20&&v.every(s=>label(s,160)&&!!learningTopicKey(s))&&new Set(v.map(learningTopicKey)).size===v.length;
 const status=(v:unknown):v is CoverageStatus=>v==='unseen'||v==='in-progress'||v==='covered';
 const empty=():ClassCoverage=>({version:1,chapters:[],links:[]});
 function decode(value:unknown):ClassCoverage|null{
@@ -29,8 +32,8 @@ function decode(value:unknown):ClassCoverage|null{
   chapterIds.add(c.id);
   const sections:ChapterSection[]=[];
   for(const s of c.sections){
-   if(!isRecord(s)||!id(s.id)||sectionIds.has(s.id)||!label(s.title)||!status(s.status))return null;
-   sectionIds.add(s.id);sections.push({id:s.id,title:s.title,status:s.status});
+   if(!isRecord(s)||!id(s.id)||sectionIds.has(s.id)||!label(s.title)||!status(s.status)||s.topicTags!==undefined&&!validTags(s.topicTags))return null;
+   sectionIds.add(s.id);sections.push({id:s.id,title:s.title,status:s.status,...(s.topicTags?.length?{topicTags:[...s.topicTags]}:{})});
   }
   chapters.push({id:c.id,subjectId:c.subjectId,book:c.book,edition:c.edition,title:c.title,sections});
  }
@@ -84,6 +87,10 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
   const c=coverage.chapters.find(c=>c.id===command.chapterId);
   if(!c||!active(c.subjectId)||!status(command.status)||!c.sections.some(s=>s.id===command.sectionId))return {error:'Choose an existing section and its actual class progress.'};
   next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.map(s=>s.id===command.sectionId?{...s,status:command.status}:s)}:chapter)};
+ }else if(command.kind==='set-learning-topic-tags'){
+  const c=coverage.chapters.find(c=>c.id===command.chapterId);
+  if(!c||!active(c.subjectId)||!c.sections.some(s=>s.id===command.sectionId)||command.reviewed!==true||!validTags(command.tags))return {error:'Review up to twenty distinct topic labels for the exact section.'};
+  next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.map(s=>s.id===command.sectionId?{...s,topicTags:command.tags.map(tag=>tag.trim())}:s)}:chapter)};
  }else if(command.kind==='set-learning-frontier'){
   const c=coverage.chapters.find(c=>c.id===command.chapterId);
   const position=c?.sections.findIndex(s=>s.id===command.sectionId)??-1;
