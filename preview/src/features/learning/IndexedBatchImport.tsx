@@ -47,7 +47,9 @@ export function IndexedBatchImport({material,data,save,request}:{material:Materi
   if(!paper||!scheme||locked||pending.current)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setPageText(null);setExcerpt(null);setMessage('');
   try{
-   const question=await readArchiveMaterialPage(paper,d.entry.paperPage,controller.signal);
+   const texts:string[]=[];
+   for(let p=d.entry.paperPage;p<=(d.entry.paperEndPage??d.entry.paperPage);p++){const page=await readArchiveMaterialPage(paper,p,controller.signal);texts.push(page.text);if(controller.signal.aborted)return;}
+   const question={text:texts.join('\n\n')};
    const marking=await readArchiveMaterialPage(scheme,d.entry.schemePage,controller.signal);
    if(pending.current===controller&&!controller.signal.aborted)setPageText({id:d.entry.id,paper:question.text,scheme:marking.text});
   }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Page text could not be read. Use the original PDF links instead.');}
@@ -89,12 +91,12 @@ export function IndexedBatchImport({material,data,save,request}:{material:Materi
  const suggestions=indexedSectionSuggestions(d.entry,data.learningCoverage,material.subjectId);
  return <details key={d.entry.id} className="sl-disclosure"><summary>{d.reviewed?'Reviewed':'Needs review'} · {d.source.archive.paperYear} · {d.entry.reference}</summary><div className="sl-stack">
  <p>{d.entry.topics.join(' · ')} · {d.entry.marks} indexed marks</p>
- {paper&&<a href={documentUrl(paper)+'#page='+d.entry.paperPage} target="_blank" rel="noreferrer">Open original question PDF page {d.entry.paperPage}</a>}
+ {paper&&<a href={documentUrl(paper)+'#page='+d.entry.paperPage} target="_blank" rel="noreferrer">Open original question PDF page{d.entry.paperEndPage?'s':''} {d.entry.paperPage}{d.entry.paperEndPage?'–'+d.entry.paperEndPage:''}</a>}
  {scheme&&<a href={documentUrl(scheme)+'#page='+d.entry.schemePage} target="_blank" rel="noreferrer">Open marking scheme PDF page {d.entry.schemePage}</a>}
  <p className="sl-help">Use only {d.entry.reference}. Check all diagrams, equations and neighbouring parts in the original PDFs.</p>
  <Button variant="outline" disabled={locked||!paper||!scheme} onClick={()=>void readPages(d)}>Read selected pages locally</Button>
  {pageText?.id===d.entry.id&&<><details><summary>Question page text (may include other questions)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.paper}</p></details><details><summary>Scheme page text (select relevant marking guidance only)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.scheme}</p></details></>}
- {request&&pageText?.id===d.entry.id&&<><p className="sl-help">Optional AI sends the two selected public exam pages to the existing AI service to locate exact excerpts. It does not generate a solution.</p><Button variant="outline" disabled={locked} onClick={()=>void suggestExcerpt(d)}>Suggest exact question and scheme excerpts</Button></>}
+ {request&&pageText?.id===d.entry.id&&<><p className="sl-help">Optional AI sends the selected public exam page text to the existing AI service to locate exact excerpts. It does not generate a solution.</p><Button variant="outline" disabled={locked} onClick={()=>void suggestExcerpt(d)}>Suggest exact question and scheme excerpts</Button></>}
  {excerpt?.id===d.entry.id&&<div className="sl-card sl-stack"><p>Check both suggested excerpts against the original. Matching text alone does not prove correct boundaries or completeness.</p><p style={{whiteSpace:'pre-wrap'}}>{excerpt.value.question||'Question excerpt not located'}</p><p style={{whiteSpace:'pre-wrap'}}>{excerpt.value.scheme||'Scheme excerpt not located'}</p><Button variant="outline" disabled={locked||!excerpt.value.question&&!excerpt.value.scheme} onClick={()=>{if((row.prompt||row.solution)&&!window.confirm('Replace existing fields with nonempty suggested excerpts?'))return;edit(d.entry.id,{...(excerpt.value.question?{prompt:excerpt.value.question}:{}),...(excerpt.value.scheme?{solution:excerpt.value.scheme}:{})});setExcerpt(null);}}>Copy suggested excerpts for review</Button></div>}
  <TextArea label="Original question" value={row.prompt} rows={4} maxLength={6000} disabled={locked} onChange={e=>edit(d.entry.id,{prompt:e.target.value})}/>
  <TextArea label="Reviewed marking guidance or solution" value={row.solution} rows={3} maxLength={6000} disabled={locked} onChange={e=>edit(d.entry.id,{solution:e.target.value})}/>
