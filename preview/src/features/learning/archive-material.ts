@@ -34,7 +34,7 @@ export async function readArchiveMaterialPage(document:PaperDocument,pageNumber:
   }finally{page.cleanup();}
  }finally{await pdf.destroy().catch(()=>{});}
 }
-export type ArchiveImportDraft={row:ExtractedQuestion;archive:ArchiveSelection};
+export type ArchiveImportDraft={row:ExtractedQuestion;archive:ArchiveSelection;minutes?:number};
 export async function extractArchiveMaterial(paper:PaperDocument,scheme:PaperDocument,paperPage:number,schemePage:number,request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal){
  const archive=archiveSelection(paper,scheme,schemePage,paperPage);
  if(!archive||!schemeMatches(paper,[paper,scheme]).length)throw Error('Choose a compatible examination paper and marking scheme.');
