@@ -1820,3 +1820,12 @@
   .parity-surface .parity-paper-scheme { position: static; }
   .parity-surface .parity-paper-toolbar { position: static; }
 }
+
+/* Legacy chat mentions and room statistics. */
+.parity-surface .parity-room-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.parity-surface .parity-mention-composer { position: relative; }
+.parity-surface .chat-mention-dropdown { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 3; min-width: min(230px,100%); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 6px; display: grid; }
+.parity-surface .chat-mention-option { justify-content: flex-start; text-align: left; border: 0; background: transparent; color: var(--text); box-shadow: none; }
+.parity-surface .chat-mention-option:hover { background: var(--surface-2); }
+.parity-surface .chat-mention { color: var(--primary); font-weight: 700; }
+.parity-surface .chat-mention-me { background: color-mix(in srgb,var(--primary) 15%,transparent); border-radius: 4px; padding: 0 3px; }
