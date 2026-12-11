@@ -11,6 +11,9 @@ import { DailyStudy } from './DailyStudy';
 import { FocusTimer } from './FocusTimer';
 import {StudyMode} from './StudyMode';
 import { PlannerOverview } from './PlannerOverview.tsx';
+import {useContext} from 'react';
+import {ParityContext} from '../../parity/presentation';
+import {LegacyDashboard} from '../../parity/LegacyDashboard';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
 const views = ['Overview', 'Study plan', 'Recommended study', 'Calendar', 'Timetable', 'Tasks and study plan', 'Exams', 'Focus timer', 'Printable timetable', 'Planner settings'] as const;
@@ -19,6 +22,7 @@ const noSubscription = () => () => {};
 const localSource = () => null;
 
 export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
+  const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
   const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
@@ -102,18 +106,19 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   const { data } = read;
   return (
     <>
-      <nav className="study-actions workspace-nav" aria-label="Planner views">
+      {(!parity||view!=='Overview')&&<nav className="study-actions workspace-nav" aria-label="Planner views">
         {views.filter(item => item !== 'Planner settings' || repository.writable).map(item => (
           <NativeButton type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
             setView(item);
             if (!conflict) setFeedback('');
           }}>{item}</NativeButton>
         ))}
-      </nav>
+      </nav>}
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
       <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
-        {view === 'Overview' && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
+        {view==='Overview'&&parity&&<LegacyDashboard data={data} save={commands} refreshProposal={refreshProposal} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
+        {view === 'Overview' && !parity && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&

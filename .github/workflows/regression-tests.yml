@@ -57,6 +57,8 @@ jobs:
           exit 1
       - name: Build and verify StudyLC, StudyJC and hub previews
         run: npm run test:preview
+      - name: Verify legacy-matched React shell (synthetic accounts only)
+        run: node tests/browser/parity-shell.mjs
       - name: Verify isolated production account candidate (synthetic only)
         run: node tests/browser/production-account-candidate.mjs
       - name: Practice marking and history browser fixture

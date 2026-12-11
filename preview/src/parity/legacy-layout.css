@@ -1065,3 +1065,161 @@
 .parity-surface .parity-auth .auth-inline{border:0;background:none;color:var(--primary);font-size:13px;padding:0;cursor:pointer;}
 .parity-surface .parity-staging-notice{font-size:12px;color:var(--muted);text-align:center;}
 @media(max-width:980px){.parity-surface .parity-shell-frame.sidebar-mode-expanded>.preview-content{margin-left:60px;}}
+
+.parity-surface .parity-landing .button.sl-button:not(.primary){background:var(--surface);color:var(--text);border-color:var(--line);min-height:0;}
+.parity-surface .parity-landing .button.primary.sl-button{background:var(--primary);color:white;border-color:var(--primary);min-height:0;}
+.parity-surface .parity-auth .auth-switch .sl-button,.parity-surface .parity-auth .auth-inline.sl-button{min-height:0;border:0;background:none;color:var(--primary);padding:0;font:inherit;}
+
+/* Dashboard and full-day time grid from the original application. */
+.parity-surface .parity-dashboard .timeline-card{
+            padding: 0;
+            overflow: hidden;
+        }
+.parity-surface .parity-dashboard .weekbar h2{
+            margin: 0;
+        }
+.parity-surface .parity-dashboard .timetable-scroll.dashboard{
+            max-height: 560px;
+        }
+.parity-surface .parity-dashboard .timetable-head{
+            min-height: 55px;
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+            position: sticky;
+            top: 0;
+            z-index: 4;
+        }
+.parity-surface .parity-dashboard .day-head{
+            padding: 10px 7px;
+            text-align: center;
+            border-right: 1px solid var(--line);
+        }
+.parity-surface .parity-dashboard .day-head .date{
+            font-size: 16px;
+            font-weight: 800;
+        }
+.parity-surface .parity-dashboard .day-head.dayoff{
+            background: var(--warning-soft);
+        }
+.parity-surface .parity-dashboard .hour-line{
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px solid var(--line);
+        }
+.parity-surface .parity-dashboard .event-block{
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            padding: 5px 6px;
+            text-align: left;
+            border: 0;
+            border-left: 4px solid rgba(0, 0, 0, .23);
+            overflow: hidden;
+            box-shadow: 0 2px 7px rgba(30, 25, 70, .11);
+        }
+.parity-surface .parity-dashboard .event-block.class{
+            border-radius: 6px;
+        }
+.parity-surface .parity-dashboard .event-block.sleep{
+            border-radius: 5px;
+            opacity: .82;
+        }
+.parity-surface .parity-dashboard .event-block.study{
+            border-radius: 8px;
+            outline: 1px solid rgba(255, 255, 255, .45);
+        }
+.parity-surface .parity-dashboard .event-block .event-name{
+            display: block;
+            font-size: 11px;
+            line-height: 1.18;
+            font-weight: 800;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+.parity-surface .parity-dashboard .event-block .event-time{
+            display: block;
+            margin-top: 1px;
+            font-size: 10px;
+            opacity: .78;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+.parity-surface .parity-dashboard .event-block.variant-outline:hover{
+            filter: none;
+            opacity: .85;
+        }
+.parity-surface .parity-dashboard .due-badge{
+            display: inline-grid;
+            min-width: 15px;
+            height: 15px;
+            padding: 0 3px;
+            place-items: center;
+            border-radius: 999px;
+            background: #e54c63;
+            color: white;
+            font-size: 9px;
+            float: right;
+        }
+.parity-surface .parity-dashboard .end-day{
+            border-top-color: var(--danger);
+            border-top-style: dashed;
+        }
+.parity-surface .parity-dashboard .legend{
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 17px;
+            border-top: 1px solid var(--line);
+            font-size: 11px;
+            color: var(--muted);
+        }
+.parity-surface .parity-dashboard .legend i{
+            width: 10px;
+            height: 10px;
+            display: inline-block;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+.parity-surface .parity-dashboard .legend i.sleep{
+            border-radius: 2px;
+            background: #9d9aaa;
+        }
+.parity-surface .parity-dashboard .legend i.study{
+            background: #3fa77e;
+        }
+.parity-surface .parity-dashboard .pie-tile .pie-container{
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+.parity-surface .parity-dashboard .pie-tile .pie-legend{
+            font-size: 11px;
+            gap: 4px;
+        }
+.parity-surface .parity-dashboard .pie-container{
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+.parity-surface .parity-dashboard .pie-legend span{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+.parity-surface .parity-dashboard .page-header{margin-bottom:27px;}
+.parity-surface .parity-dashboard .timeline-card{margin-top:18px;padding:0;overflow:hidden;}
+.parity-surface .parity-dashboard .timetable-scroll{max-height:560px;overflow:auto;}
+.parity-surface .parity-dashboard .timetable-grid{min-width:520px;grid-template-columns:clamp(26px,6vw,40px) repeat(7,minmax(0,1fr));}
+.parity-surface .parity-dashboard .event-block.sl-button{position:absolute;min-height:0;border:0;min-width:0;display:block;text-align:left;overflow:hidden;white-space:normal;}
+.parity-surface .parity-dashboard .event-block.sl-button.variant-outline{border:2px solid currentColor;}
+.parity-surface .parity-dashboard .event-block[data-skipped=true]{opacity:.35;text-decoration:line-through;}
+.parity-surface .parity-dashboard .event-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+.parity-surface .parity-dashboard .pie-container{display:flex;align-items:center;gap:12px;}
+.parity-surface .parity-dashboard .pie-chart{width:56px;height:56px;border-radius:50%;flex:none;}
+.parity-surface .parity-dashboard .weekbar .button{min-height:37px;}
+.parity-surface .parity-dashboard .button.icon{padding:0;justify-content:center;min-height:37px;width:37px;}
+.parity-surface .parity-dashboard .parity-proposal{margin-top:18px;}
+@media(max-width:620px){.parity-surface .parity-dashboard .stats{grid-template-columns:1fr;}.parity-surface .parity-dashboard .page-header{flex-wrap:wrap;}}
