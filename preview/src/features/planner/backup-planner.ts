@@ -1,5 +1,5 @@
 import {readSubjectProfile} from '../../data/subject-profile.ts';
-import {readActivityTiming} from '../learning/activity-history.ts';
+import {readActivityTiming,readActivityRecency} from '../learning/activity-history.ts';
 import {readRecallPilot} from '../learning/recall-pilot.ts';
 import {readStudyMaterials} from '../learning/study-materials.ts';
 import {readSavedPractice} from '../learning/saved-practice.ts';
@@ -113,7 +113,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     schoolPeriods:readSchoolPeriods(snapshot),
     schoolPresets:readSchoolPresets(snapshot),
     schoolSync:schoolSyncPreview(snapshot),
-    learningCoverage:readClassCoverage(snapshot),savedPractice:readSavedPractice(snapshot),studyMaterials:readStudyMaterials(snapshot),recallPilotEnabled:readRecallPilot(snapshot.settings)?.enabled===true,activityTiming:readActivityTiming(snapshot),
+    learningCoverage:readClassCoverage(snapshot),savedPractice:readSavedPractice(snapshot),studyMaterials:readStudyMaterials(snapshot),recallPilotEnabled:readRecallPilot(snapshot.settings)?.enabled===true,activityTiming:readActivityTiming(snapshot),activityRecency:readActivityRecency(snapshot),
     reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), subjectProfiles:subjectRows.filter(s=>subjects.has(s.id)).map(readSubjectProfile), tasks, holidays,
