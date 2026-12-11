@@ -258,6 +258,80 @@ export async function checkPlannerParity(page,origin,variant){
  await guided.getByRole('button',{name:'Skip activity',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
  accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
+ // Indexed PDF-only practice, including a multi-page marking scheme. Use
+ // deterministic local route fixtures rather than live copyrighted PDFs.
+ const archiveRoot='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
+ const paperPath='jc/maths/2025/paper-higher-level-ev.pdf',schemePath='jc/maths/2025/sec-marking-schemes/JC003ALP000EV.pdf';
+ const manifest=[{level:'jc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level',language:'english-version',file:paperPath,bytes:100},{level:'jc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Marking Scheme - Higher Level',language:'english-version',file:schemePath,bytes:100}];
+ const headers={'access-control-allow-origin':'*'};
+ let paperReads=0,schemeReads=0;
+ await page.route(archiveRoot+'manifest.json',r=>r.fulfill({json:manifest,headers}));
+ await page.route(archiveRoot+paperPath,r=>{paperReads++;return r.fulfill({contentType:'application/pdf',body:'%PDF-1.7 synthetic test fixture',headers});});
+ await page.route(archiveRoot+schemePath,r=>{schemeReads++;return r.fulfill({contentType:'application/pdf',body:'%PDF-1.7 synthetic test fixture',headers});});
+ await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',r=>r.fulfill({contentType:'application/javascript',headers,body:`export const GlobalWorkerOptions={};export function getDocument(){return {destroy:async()=>{},promise:Promise.resolve({numPages:28,destroy:async()=>{},getPage:async n=>({getViewport:({scale})=>({width:200*scale,height:280*scale}),render:({canvas})=>{const c=canvas.getContext('2d');c.fillRect(20,20,40,40);return {promise:Promise.resolve(),cancel(){}};},cleanup(){},getTextContent:async()=>({items:[{str:'Synthetic page '+n,hasEOL:true}]})})})};}`}));
+ await coverage.getByText('Add chapter or textbook section outline',{exact:true}).click();
+ await coverage.getByLabel('Subject',{exact:true}).selectOption('m');
+ await coverage.getByLabel('Book or source name',{exact:true}).fill('Synthetic geometry outline');
+ await coverage.getByLabel('Chapter title or number',{exact:true}).fill('Geometry');
+ await coverage.getByLabel('Section headings, one per line',{exact:true}).fill('Area\nRatio\nProportion\nVolume of a cylinder\nUnit conversion');
+ await coverage.getByRole('button',{name:'Add chapter outline',exact:true}).click();await saved();
+ await coverage.getByText('Maths · Geometry · 0/5 covered',{exact:true}).click();
+ for(const title of ['Area','Ratio','Proportion','Volume of a cylinder','Unit conversion']){
+  await coverage.getByLabel('Class progress for '+title,{exact:true}).selectOption('covered');await saved();
+ }
+ const library=guided.getByRole('region',{name:'Private study materials',exact:true});
+ await library.getByText('Add a private material source',{exact:true}).click();
+ await library.getByLabel('Subject',{exact:true}).selectOption('m');
+ await library.getByLabel('Source type',{exact:true}).selectOption('sec-paper');
+ await library.getByLabel('Source title',{exact:true}).fill('Synthetic SEC practice');
+ await library.getByLabel('I am authorised to use this material privately',{exact:true}).check();
+ await library.getByRole('button',{name:'Save material source',exact:true}).click();await saved();
+ await library.getByText('Batch question import',{exact:true}).click();
+ await library.getByLabel('Batch material source',{exact:true}).selectOption({label:'Synthetic SEC practice'});
+ const batch=library.getByRole('region',{name:'Indexed exam question batch',exact:true});
+ await batch.getByLabel('Indexed exam cycle',{exact:true}).selectOption('jc');
+ await batch.getByRole('button',{name:'Load indexed exam catalogue',exact:true}).click();
+ await batch.getByLabel('Search indexed questions',{exact:true}).fill('2025 area');
+ await batch.getByLabel('2025 · Question 7 · Area · 60 marks',{exact:true}).check();
+ await batch.getByRole('button',{name:'Prepare 1 question drafts',exact:true}).click();
+ await batch.getByRole('button',{name:'Prepare blank drafts for original-PDF self-check',exact:true}).click();
+ await batch.getByRole('button',{name:'Add exact section matches across unreviewed drafts',exact:true}).click();
+ await batch.getByText('Needs review · 2025 · Question 7',{exact:true}).click();
+ assert.equal(await batch.getByLabel('Original question',{exact:true}).count(),0);
+ await batch.getByLabel('I verified the question, source, marks and complete required scope against the original',{exact:true}).check();
+ await batch.getByRole('button',{name:'Save 1 reviewed question together',exact:true}).click();await saved();
+ state=(await stored(page,variant)).snapshot;
+ const q=state.settings.studyMaterialsV1.questions.find(q=>q.reference==='Question 7');
+ assert.equal(q.referenceOnly,true);assert.equal(q.sectionIds.length,5);
+ assert.equal(q.archive.paperEndPage,16);assert.equal(q.archive.schemeEndPage,16);
+ assert.equal(q.solution,'');assert.equal(paperReads,0);assert.equal(schemeReads,0);
+ await guided.getByLabel('Subjects for this session',{exact:true}).selectOption('m');
+ await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+ const reviewed=guided.getByRole('region',{name:'Reviewed material question',exact:true});
+ await reviewed.getByRole('img',{name:'Rendered PDF page 14',exact:true}).waitFor();
+ assert.equal(await reviewed.getByRole('region',{name:'Original marking scheme review',exact:true}).count(),0);
+ assert.equal(schemeReads,0);
+ await reviewed.getByRole('button',{name:'Next question page',exact:true}).click();
+ await reviewed.getByRole('img',{name:'Rendered PDF page 15',exact:true}).waitFor();
+ await reviewed.getByRole('button',{name:'Next question page',exact:true}).click();
+ await reviewed.getByRole('img',{name:'Rendered PDF page 16',exact:true}).waitFor();
+ assert.equal(await reviewed.getByRole('button',{name:'Next question page',exact:true}).isEnabled(),false);
+ assert.equal(await reviewed.getByRole('button',{name:'Mark my attempt',exact:true}).count(),0);
+ await reviewed.getByLabel('I finished my attempt on paper',{exact:true}).check();
+ await reviewed.getByRole('button',{name:'Submit for self-check',exact:true}).click();
+ const schemeReview=reviewed.getByRole('region',{name:'Original marking scheme review',exact:true});
+ await schemeReview.getByRole('link',{name:'Open marking scheme PDF page 16',exact:true}).waitFor();
+ assert.equal(await schemeReview.getByRole('link').count(),3);
+ assert.equal(await schemeReview.getByRole('link',{name:'Open marking scheme PDF page 14',exact:true}).getAttribute('href'),archiveRoot+schemePath+'#page=14');
+ assert.equal(schemeReads,0);assert.ok(paperReads>0);
+ await page.clock.fastForward(60000);
+ await guided.getByRole('button',{name:'Finish task',exact:true}).click();
+ await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+ await guided.getByRole('button',{name:'Save study session log',exact:true}).click();await saved();
+ state=(await stored(page,variant)).snapshot;
+ assert.equal(state.settings.studyMaterialsV1.attempts.length,0);
+ assert.ok(state.studySessionLog.at(-1).learningActivitiesV1.some(a=>a.id==='material:'+q.id&&a.outcome==='finished'));
+
 }
 
 async function main(){
