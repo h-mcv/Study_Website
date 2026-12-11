@@ -29,3 +29,32 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
  const eligible=interval===null||elapsed>=interval;
  return {eligible,priority:basePriority+(eligible&&interval!==null?Math.min(10,Math.max(0,elapsed-interval)):0),intervalDays:interval,reason:previous?'estimated-repeat':teacherScore!==null?'teacher-marked-source':'reviewed-source'};
 }
+
+/** Prefer a different reviewed question after successful repair of a weakness.
+ * A new question in this library is not necessarily unseen in real life; the
+ * bonus affects selection only, not the student's mastery or transfer score. */
+export function materialTransferBonus(candidate:SourceQuestion,material:Material,eligibleQuestions:readonly SourceQuestion[],materials:readonly Material[],attempts:readonly MaterialAttempt[],date:string){
+ if(candidate.teacherMarks!==null||!candidate.sectionIds.length||attempts.some(a=>a.questionId===candidate.id))return 0;
+ const scope=[...candidate.sectionIds].sort().join('\u0000');
+ const norm=(value:string)=>value.trim().replace(/\s+/g,' ').toLowerCase();
+ for(const previous of eligibleQuestions){
+  if(previous.id===candidate.id||[...previous.sectionIds].sort().join('\u0000')!==scope||norm(previous.prompt)===norm(candidate.prompt))continue;
+  const source=materials.find(m=>m.id===previous.materialId);
+  if(!source||source.subjectId!==material.subjectId)continue;
+  // Do not reward a duplicate question imported under the same paper identity.
+  if((source.id===material.id||previous.archive?.paperId&&previous.archive.paperId===candidate.archive?.paperId)&&norm(previous.reference)===norm(candidate.reference))continue;
+  const firstByDay=new Map<string,MaterialAttempt>();
+  for(const a of attempts){
+   if(a.questionId!==previous.id||a.at<previous.reviewedAt)continue;
+   const key=day(a.at);if(!key||key>date)continue;
+   const old=firstByDay.get(key);
+   if(!old||a.at<old.at)firstByDay.set(key,a);
+  }
+  const independent=[...firstByDay.values()].filter(a=>a.firstInSession&&a.assistance==='none').sort((a,b)=>b.at-a.at);
+  const last=independent[0];
+  if(!last||last.feedback.earned/last.feedback.max<.85)continue;
+  const weak=previous.teacherMarks!==null&&previous.maxMarks!==null&&previous.teacherMarks/previous.maxMarks<.85||independent.slice(1).some(a=>a.feedback.earned/a.feedback.max<.85);
+  if(weak)return 12;
+ }
+ return 0;
+}
