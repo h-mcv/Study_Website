@@ -1,4 +1,4 @@
-import { useContext,useRef, useState, type FormEvent } from 'react';
+import { useContext,useEffect,useRef, useState, type FormEvent } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -13,13 +13,15 @@ const flagLabels={
 };
 const colorLabels={themeAccentColor:'Site colour',timetableAccentColor:'Timetable colour'};
 
-export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false}:{
- snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;
+export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false,onPendingChange}:{
+ snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onPendingChange?:(pending:boolean)=>void;
 }){
  const parity=!!useContext(ParityContext);
  const [edit,setEdit]=useState<{revision:string;original:AccountPreferences;draft:AccountPreferences;changed:PreferenceKey[]}|null>(null);
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const pending=useRef(false);
+ const changed=!!edit&&edit.changed.some(key=>edit.draft[key]!==edit.original[key]);
+ useEffect(()=>{onPendingChange?.(busy||changed);return()=>onPendingChange?.(false);},[busy,changed,onPendingChange]);
  function open(){
   const original=readAccountPreferences(snapshot.settings);
   setEdit({revision,original,draft:{...original},changed:[]});setMessage('');
