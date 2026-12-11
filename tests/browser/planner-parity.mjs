@@ -12,7 +12,7 @@ import {build,preview} from 'vite';
 const today='2027-01-04';
 const fixture={
  settings:{schoolId:'st-andrews-college',yearGroup:'5th',needsScheduleSync:true,periodAssignments:{},termStart:'2027-01-01',termEnd:'2027-01-31',timetableStyle:'boxes'},
- subjects:[{id:'m',name:'Maths',active:true,examSubject:true,target:180},{id:'p',name:'Physics',active:true,examSubject:true,target:180}],
+ subjects:[{id:'m',name:'Maths',active:true,examSubject:true,target:180},{id:'p',name:'Physics',active:true,examSubject:true,target:180},{id:'mu',name:'Music',active:true,examSubject:true,target:60}],
  events:[
   {id:'class',name:'Maths class',type:'class',subjectId:'m',inSchool:true,teacher:'Original teacher',details:'Original notes',date:'',skipDates:[],slots:[{id:'class-slot',days:[0],start:'08:55',end:'09:35'}],extra:'retain'},
   {id:'self',name:'Independent study',type:'study',subjectId:'m',studyKind:'self',skippable:true,date:'',skipDates:[],slots:[{id:'self-slot',days:[1],start:'16:00',end:'17:00'}]},
@@ -210,7 +210,36 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(state.studySessionLog.length,2);
  assert.equal(state.studySessionLog[1].learningActivitiesV1.find(a=>a.kind==='chapter-review').practiceMethod,'recall');
  assert.notEqual(state.tasks.find(t=>t.id==='physics-task').done,true);
-
+ // Music listening uses a local recording; the binary never enters the
+ // persisted planner snapshot or an AI request.
+ await view('Focus timer');
+ await coverage.getByText('Add chapter or textbook section outline',{exact:true}).click();
+ await coverage.getByLabel('Subject',{exact:true}).selectOption('mu');
+ await coverage.getByLabel('Book or source name',{exact:true}).fill('Class music materials');
+ await coverage.getByLabel('Chapter title or number',{exact:true}).fill('Listening');
+ await coverage.getByLabel('Section headings, one per line',{exact:true}).fill('Rhythm');
+ await coverage.getByRole('button',{name:'Add chapter outline',exact:true}).click();await saved();
+ await coverage.getByText('Music · Listening · 0/1 covered',{exact:true}).click();
+ await coverage.getByLabel('Class progress for Rhythm',{exact:true}).selectOption('covered');await saved();
+ await guided.getByLabel('Subjects for this session',{exact:true}).selectOption('mu');
+ await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+ const audio=guided.getByRole('region',{name:'Local listening recording',exact:true});
+ await audio.waitFor();
+ const input=audio.getByLabel('Choose local audio recording',{exact:true});
+ assert.equal(await input.isEnabled(),false);
+ await audio.getByLabel('I confirm the recording is appropriate for this covered section and I can use it',{exact:true}).check();
+ // One second of silence in a valid PCM WAV file; no copyrighted media.
+ const wav=Buffer.alloc(44+16000);wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
+ wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);
+ wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(16000,40);
+ await input.setInputFiles({name:'local-test.wav',mimeType:'audio/wav',buffer:wav});
+ await audio.locator('audio[src^="blob:"]').waitFor();
+ assert.equal(JSON.stringify((await stored(page,variant)).snapshot).includes('local-test.wav'),false);
+ await audio.getByRole('button',{name:'Remove recording',exact:true}).click();
+ assert.equal(await audio.locator('audio').count(),0);
+ await guided.getByRole('button',{name:'Skip activity',exact:true}).click();
+ await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+ accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
 }
 
 async function main(){
