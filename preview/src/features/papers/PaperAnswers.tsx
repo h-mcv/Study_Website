@@ -124,8 +124,10 @@ function NearbyPaperPage({id,active,children,onActivate}:{id:string;active:boole
  return <div ref={ref} id={'paper-slot-'+id} className="parity-paper-slot" onPointerDownCapture={onActivate} onFocusCapture={()=>{setFocused(true);onActivate();}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>{shown?children:<div className="parity-paper-placeholder" style={height?{minHeight:height}:undefined} aria-label="PDF page loads when nearby"/>}</div>;
 }
 
-export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legacyDeviceRead}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;requestedPage?:number}){
+export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number}){
  const parity=!!useContext(ParityContext);
+ const savedLocation=deviceOnly?'this browser':'your account';
+ const savedType=deviceOnly?'browser':'account';
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
@@ -147,14 +149,14 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
  useEffect(()=>{
   if(!parity||!account||latest.current||accountPending.current)return;
   let active=true;const version=++request.current;
-  accountPending.current=true;setAccountBusy(true);setAccountMessage('Checking saved account answers…');
+  accountPending.current=true;setAccountBusy(true);setAccountMessage('Checking saved '+savedType+' answers…');
   void account.read(document).then(result=>{
    if(!active||request.current!==version||latest.current)return;
-   if(result.status!=='ready'){setBaseline(null);setAutoSaveAllowed(false);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
+   if(result.status!=='ready'){setBaseline(null);setAutoSaveAllowed(false);setAccountMessage('Saved '+savedType+' answers could not be verified. Your draft is unchanged.');return;}
    setBaseline(result.baseline);setAutoSaveAllowed(true);
-   if(result.baseline.status==='ready'){setDraft(result.baseline.draft);setPage('');setAccountMessage('Saved account answers opened.');}
-   else setAccountMessage('No saved account answers for this paper. You can start a new draft.');
-  }).catch(()=>{if(active&&request.current===version)setAccountMessage('Saved account answers could not be verified.');}).finally(()=>{
+   if(result.baseline.status==='ready'){setDraft(result.baseline.draft);setPage('');setAccountMessage('Saved '+savedType+' answers opened.');}
+   else setAccountMessage('No saved '+savedType+' answers for this paper. You can start a new draft.');
+  }).catch(()=>{if(active&&request.current===version)setAccountMessage('Saved '+savedType+' answers could not be verified.');}).finally(()=>{
    if(active&&request.current===version){accountPending.current=false;setAccountBusy(false);}
   });
   return()=>{active=false;accountPending.current=false;};
@@ -167,18 +169,18 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
  },[dirty]);
  async function readAccount(){
   if(!account||accountPending.current)return;
-  if(dirty&&!window.confirm('Review account answers? Your current draft stays open unless you explicitly choose to replace it.'))return;
+  if(dirty&&!window.confirm('Review saved '+savedType+' answers? Your current draft stays open unless you explicitly choose to replace it.'))return;
   accountPending.current=true;setAccountBusy(true);setAccountMessage('');
   const version=request.current;
   try{
    const result=await account.read(document);
    if(request.current!==version)return;
-   if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
+   if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved '+savedType+' answers could not be verified. Your draft is unchanged.');return;}
    if(result.baseline.status==='ready'){
-    if(latest.current&&!window.confirm('Replace the open draft with the saved account version? Export the open draft first if you need it.'))return;
+    if(latest.current&&!window.confirm('Replace the open draft with the saved '+savedType+' version? Export the open draft first if you need it.'))return;
     setDraft(result.baseline.draft);setPage('');onDirty(false);setAutoSaveAllowed(true);
-    setAccountMessage('Saved account answers opened.');
-   }else setAccountMessage('No saved account answers for this paper. You can save a new draft.');
+    setAccountMessage('Saved '+savedType+' answers opened.');
+   }else setAccountMessage('No saved '+savedType+' answers for this paper. You can save a new draft.');
    setBaseline(result.baseline);
   }finally{accountPending.current=false;setAccountBusy(false);}
  }
@@ -192,13 +194,13 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
    if(result.status==='saved'){
     setBaseline(result.baseline);setAutoSaveAllowed(true);
     if(latest.current===submitted)onDirty(false);
-    setAccountMessage(latest.current===submitted?'Answers saved to your account.':'Earlier draft saved. Your latest changes are still unsaved.');
+    setAccountMessage(latest.current===submitted?'Answers saved to '+savedLocation+'.':'Earlier draft saved. Your latest changes are still unsaved.');
    }else{
     setBaseline(null);setAutoSaveAllowed(false);
-    setAccountMessage(result.status==='conflict'?'Another device changed these answers. Export your draft and review the account copy before saving again.':'The save could not be confirmed. Export your draft and review the account copy before trying again.');
+    setAccountMessage(result.status==='conflict'?(deviceOnly?'Another tab changed these answers.':'Another device changed these answers.')+' Export your draft and review the saved copy before saving again.':'The save could not be confirmed. Export your draft and review the saved copy before trying again.');
    }
   }finally{accountPending.current=false;setAccountBusy(false);}
- },[account,baseline,document,draft,onDirty]);
+ },[account,baseline,document,draft,onDirty,savedLocation,deviceOnly]);
  // Debounce actual edits only. Every write still consumes an owner/file/revision
  // scoped baseline and requires an exact receipt. A conflict disarms autosave
  // until the student reviews the account copy; imports never arm it themselves.
@@ -258,10 +260,10 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
  function insertAfter(id:string){mutate((value,now)=>{const result=insertBlankPaperPage(value,id,now);setPage(result.pageId);return result.draft;});}
  return <section className="sl-card sl-stack" aria-label="Paper answer workspace">
   <h3>Paper answers</h3>
-  <p>{parity?'Add answer boxes, tick boxes and ink to the actual exam page. Saved account answers open automatically when verified.':'Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.'}</p>
+  <p>{parity?'Add answer boxes, tick boxes and ink to the actual exam page. Saved '+savedType+' answers open automatically when verified.':'Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.'}</p>
   <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
   {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
-  {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4>{parity&&<p role="status">{accountBusy?'Checking or saving answers…':dirty?(autoSaveAllowed&&baseline?'Unsaved changes — autosave pending.':'Unsaved changes — review and save manually.'):'No unsaved changes.'}</p>}<Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
+  {account&&<section className="sl-stack" aria-label={deviceOnly?"Saved browser answers":"Saved account answers"}><h4>{deviceOnly?"Browser answers":"Account answers"}</h4>{parity&&<p role="status">{accountBusy?'Checking or saving answers…':dirty?(autoSaveAllowed&&baseline?'Unsaved changes — autosave pending.':'Unsaved changes — review and save manually.'):'No unsaved changes.'}</p>}<Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>{deviceOnly?'Open or check saved browser answers':'Open or check saved account answers'}</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>{deviceOnly?'Save answers to browser':'Save answers to account'}</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {legacyDeviceRead&&<section className="sl-card sl-stack" aria-label="Original browser answers"><p>Recover a draft saved by the original paper viewer on this device. These old keys do not identify their author. Nothing is imported or synced automatically.</p><Button variant="outline" disabled={accountBusy} onClick={openLegacyDevice}>Open my original device answers</Button></section>}
   {(!draft||parity)&&<details open={!draft}><summary>Import a saved copy</summary><label>Import answer JSON <NativeInput type="file" disabled={accountBusy} accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label></details>}
   {!draft&&<>
@@ -291,6 +293,6 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
    <Button onClick={download}>Download answer JSON</Button>
   </>}
   {message&&<p role="status">{message}</p>}
-  <p className="sl-help">{account?'Account saves use the verified saved version. Conflicts pause saving; export and review your draft before retrying.':'Answers are held in this tab only. No account data, original local-storage records or grading history is modified.'}</p>
+  <p className="sl-help">{account?deviceOnly?'Guest answers stay on this browser, separate from account data. Conflicts pause autosave.':'Account saves use the verified saved version. Conflicts pause saving; export and review your draft before retrying.':'Answers are held in this tab only. No account data, original local-storage records or grading history is modified.'}</p>
  </section>;
 }
