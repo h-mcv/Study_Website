@@ -1829,3 +1829,11 @@
 .parity-surface .chat-mention-option:hover { background: var(--surface-2); }
 .parity-surface .chat-mention { color: var(--primary); font-weight: 700; }
 .parity-surface .chat-mention-me { background: color-mix(in srgb,var(--primary) 15%,transparent); border-radius: 4px; padding: 0 3px; }
+
+.parity-surface .sidebar .nav .nav-activity-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 999px; font-weight: 800; background: #d33f49; color: white; margin-left: auto;
+}
+.parity-surface .sidebar.collapsed .nav a { position: relative; }
+.parity-surface .sidebar.collapsed .nav .nav-activity-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 9px; }
