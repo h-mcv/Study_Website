@@ -5,6 +5,7 @@ import { type StoredQuestion,studyQuestion } from './stored-study-question.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 import { readLegacyBoard } from './legacy-board.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
+import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
 import { generationFocus,type GenerationGoal } from '../learning/generation-policy.ts';
 
 import { buildCurriculumGuidance,currentGuidance,type CurriculumGuidance } from '../classes/course-guidance.ts';
@@ -61,10 +62,11 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
  const alreadyAsked:string[]=[],weakObjectives:GenerationPlan['weakObjectives']=[];
  const raw=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks:[];
  const counts=new Map<string,number>();
+ const versions=sourceContentIndex(snapshot);
  for(const deck of raw){
   if(!isRecord(deck)||!isRecord(deck.aiQuiz)||!Array.isArray(deck.aiQuiz.questions))continue;
   for(const q of deck.aiQuiz.questions){
-   if(!isRecord(q)||!Array.isArray(q.sourceRefs)||!q.sourceRefs.length||q.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!deckIds.includes(ref.deckId)||typeof ref.cardId!=='string'))continue;
+   if(!isRecord(q)||!questionSourceCurrent(q,versions)||!Array.isArray(q.sourceRefs)||!q.sourceRefs.length||q.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!deckIds.includes(ref.deckId)||typeof ref.cardId!=='string'))continue;
    for(const ref of q.sourceRefs){
     const key=JSON.stringify([ref.deckId,ref.cardId]);
     counts.set(key,(counts.get(key)??0)+1);
@@ -161,13 +163,14 @@ export function applyGeneratedQuestions(snapshot:LegacyStudySnapshot,plan:Genera
   const deck=decks.get(source.deckId),card=deck?.cards.find(card=>card.id===source.cardId);
   if(!deck||!card||!plan.deckIds.includes(deck.id)||JSON.stringify(sourceFor(deck,card,source.key))!==JSON.stringify(source))return {error:'The source flashcards changed. Generate questions again.'};
  }
+ const versions=sourceContentIndex(snapshot);
  const existing=new Set<string>(),ids=new Set<string>();
  for(const deck of snapshot.flashcardDecks){
   if(!isRecord(deck)||!isRecord(deck.aiQuiz)||!Array.isArray(deck.aiQuiz.questions))continue;
   for(const q of deck.aiQuiz.questions){
    if(!isRecord(q))continue;
    if(typeof q.id==='string')ids.add(q.id);
-   if(text(q.objective,1000)&&Array.isArray(q.sourceRefs)&&q.sourceRefs.every(ref=>isRecord(ref)&&typeof ref.deckId==='string'&&typeof ref.cardId==='string'))existing.add(norm(q.objective)+'|'+q.sourceRefs.map(ref=>JSON.stringify([ref.deckId,ref.cardId])).sort().join('|'));
+   if(questionSourceCurrent(q,versions)&&text(q.objective,1000)&&Array.isArray(q.sourceRefs)&&q.sourceRefs.every(ref=>isRecord(ref)&&typeof ref.deckId==='string'&&typeof ref.cardId==='string'))existing.add(norm(q.objective)+'|'+q.sourceRefs.map(ref=>JSON.stringify([ref.deckId,ref.cardId])).sort().join('|'));
   }
  }
  const additions=new Map<string,StoredQuestion[]>();
@@ -184,7 +187,9 @@ export function applyGeneratedQuestions(snapshot:LegacyStudySnapshot,plan:Genera
   const {sourceKeys:unused,...rest}=q;
   void unused;
   const targets=q.type==='diagram_label'?q.taskData?.labelShapeIds?.map(shapeId=>({shapeId,label:sourceMap.get(q.sourceKeys[0]!)!.graphElements!.find(shape=>shape.id===shapeId)!.text!})):undefined;
-  const record={...rest,...(targets?{taskData:{labelTargets:targets},answer:targets.map((target,i)=>(i+1)+'. '+target.label).join('\n')}:{}),choices:shuffleStudyCards(rest.choices),id,sourceRefs:refs,createdAt:now,dueAt:null,intervalDays:0,ease:2.5,attempts:0,reps:0,lapses:0,successfulSessionStreak:0,correctSessionCount:0,failedThisSession:false,correctThisSession:false,mastered:false,struggling:false,lastReviewed:null,lastMissing:[],weaknessTags:[],difficulty:q.dimension==='understanding'?'analysis':q.dimension,generatedByReact:true};
+  const sourceVersion=questionSourceVersion({sourceRefs:refs},versions);
+  if(!sourceVersion)return {error:'Current source content could not be verified.'};
+  const record={learningSourceVersion:sourceVersion,...rest,...(targets?{taskData:{labelTargets:targets},answer:targets.map((target,i)=>(i+1)+'. '+target.label).join('\n')}:{}),choices:shuffleStudyCards(rest.choices),id,sourceRefs:refs,createdAt:now,dueAt:null,intervalDays:0,ease:2.5,attempts:0,reps:0,lapses:0,successfulSessionStreak:0,correctSessionCount:0,failedThisSession:false,correctThisSession:false,mastered:false,struggling:false,lastReviewed:null,lastMissing:[],weaknessTags:[],difficulty:q.dimension==='understanding'?'analysis':q.dimension,generatedByReact:true};
   if(!studyQuestion(record,snapshot))return {error:'The generated question could not be played.'};
   const rows=additions.get(owner)??[];rows.push(record);additions.set(owner,rows);added++;
  }
