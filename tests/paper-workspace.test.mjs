@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPaperDraft,readPaperDraft,appendPaperAnswer,changePaperAnswer,recentPapers,touchRecent,movePaperAnswer,insertBlankPaperPage,removeBlankPaperPage,appendPaperInk,readablePaperInk,undoPaperInk} from '../preview/src/features/papers/paper-workspace.ts';
+import {createPaperDraft,readPaperDraft,appendPaperAnswer,changePaperAnswer,recentPapers,touchRecent,movePaperAnswer,insertBlankPaperPage,removeBlankPaperPage,appendPaperInk,readablePaperInk,undoPaperInk,erasePaperInk} from '../preview/src/features/papers/paper-workspace.ts';
 test('legacy answer edits preserve unknown fields, page identity and ink records',()=>{
  const raw={updatedAt:1,extra:true,data:{pageOrder:['pdf-1','blank-xyz','pdf-2'],boxes:[{id:'a',page:'pdf-1',type:'text',x:10,y:20,value:'old',auto:true,unknown:1},{id:'b',page:'blank-xyz',type:'checkbox',value:false}],strokes:[{id:'ink',page:'pdf-1',points:[[1,2]]}],detV:3}};
  const before=structuredClone(raw);const draft=readPaperDraft(raw);
@@ -66,4 +66,25 @@ test('fitted answer geometry preserves printed dimensions and bounds imported pe
  assert.equal(box.h,20);
  const reset=resizePaperAnswerHeight(updated,'a',null,3);assert.equal(reset.data.boxes[0].h,undefined);assert.equal(reset.data.boxes[0].fit,undefined);assert.equal(reset.data.boxes[0].value,'work');
  assert.throws(()=>resizePaperAnswerHeight(draft,'a',86,2));
+});
+
+test('direct paper placement fits page bounds and erasing removes only the nearest visible stroke',()=>{
+ const original=readPaperDraft({updatedAt:1,data:{pageOrder:['pdf-1','pdf-2'],boxes:[],strokes:[{page:'pdf-1',legacy:true}]}});
+ const placed=appendPaperAnswer(original,'pdf-1','text',2,[99,99]);
+ assert.equal(placed.data.boxes[0].x,88);assert.equal(placed.data.boxes[0].y,94);
+ assert.equal(placed.data.boxes[0].w,12);assert.equal(placed.data.boxes[0].value,'');
+ const checked=appendPaperAnswer(placed,'pdf-2','checkbox',3,[20,30]);
+ assert.equal(checked.data.boxes[1].x,20);assert.equal(checked.data.boxes[1].y,30);assert.equal(checked.data.boxes[1].value,false);
+ assert.throws(()=>appendPaperAnswer(checked,'pdf-1','text',4,[101,20]));
+ const line=appendPaperInk(checked,'pdf-1','#20202b',2,[[0,10],[100,10]],4);
+ const other=appendPaperInk(line,'pdf-2','#20202b',2,[[0,10],[100,10]],5);
+ const erased=erasePaperInk(other,'pdf-1',[50,11],6);
+ assert.equal(readablePaperInk(erased,'pdf-1').length,0);
+ assert.equal(readablePaperInk(erased,'pdf-2').length,1);
+ assert.deepEqual(erased.data.strokes[0],original.data.strokes[0]);
+ assert.deepEqual(erased.data.boxes,checked.data.boxes);
+ assert.equal(erasePaperInk(other,'pdf-1',[50,90],6),other);
+ assert.throws(()=>erasePaperInk(other,'pdf-3',[50,10],6));
+ assert.throws(()=>erasePaperInk(other,'pdf-1',[NaN,10],6));
+ assert.equal(readablePaperInk(other,'pdf-1').length,1);
 });
