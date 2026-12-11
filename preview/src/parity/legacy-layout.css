@@ -1795,3 +1795,28 @@
 .parity-surface .parity-settings-section .parity-settings-toggle {
   display: flex; flex-direction: row; align-items: center; gap: 8px;
 }
+
+/* Continuous editable exam sheets and independent split marking scheme. */
+.parity-surface .parity-paper-viewers { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; align-items: start; }
+.parity-surface .parity-paper-viewers-split { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.parity-surface .parity-paper-editor, .parity-surface .parity-paper-scheme { min-width: 0; }
+.parity-surface .parity-paper-scheme { position: sticky; top: 16px; }
+.parity-surface .parity-paper-scheme .paper-pdf { min-height: 65vh; height: 75vh; width: 100%; }
+.parity-surface .parity-paper-toolbar {
+  position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); box-shadow: 0 4px 12px rgba(0,0,0,.06);
+}
+.parity-surface .parity-paper-pages { display: grid; gap: 16px; min-width: 0; }
+.parity-surface .parity-paper-slot { display: grid; gap: 8px; min-width: 0; scroll-margin-top: 110px; }
+.parity-surface .parity-paper-slot [data-paper-page-surface] { margin-inline: auto; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.parity-surface .parity-paper-placeholder { width: min(100%,720px); aspect-ratio: 1/1.414; margin-inline: auto; background: var(--surface-2); border: 1px solid var(--border); }
+.parity-surface .parity-paper-drag {
+  position: absolute; z-index: 2; top: 0; left: 0; transform: translateY(-100%); padding: 0 6px; min-height: 18px; font-size: 11px; cursor: grab; touch-action: none;
+}
+.parity-surface .parity-paper-drag:active { cursor: grabbing; }
+@media (max-width: 960px) {
+  .parity-surface .parity-paper-viewers-split { grid-template-columns: minmax(0,1fr); }
+  .parity-surface .parity-paper-scheme { position: static; }
+  .parity-surface .parity-paper-toolbar { position: static; }
+}
