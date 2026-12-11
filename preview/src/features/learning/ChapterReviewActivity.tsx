@@ -1,12 +1,13 @@
 import {useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import type {ClassCoverage} from './class-coverage';
+import {coveredSectionForActivity} from './study-activities';
 
 export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId}:{coverage:ClassCoverage|null|undefined;subjectId:string;chapterId:string|undefined;sectionId:string|undefined}){
- const chapter=coverage?.chapters.find(c=>c.id===chapterId&&c.subjectId===subjectId);
- const section=chapter?.sections.find(s=>s.id===sectionId&&s.status==='covered');
+ const scope=coveredSectionForActivity(coverage,subjectId,chapterId,sectionId);
  const [method,setMethod]=useState('exercise'),[medium,setMedium]=useState('paper'),[response,setResponse]=useState(''),[paperReady,setPaperReady]=useState(false),[submitted,setSubmitted]=useState(false),[checked,setChecked]=useState(false);
- if(!chapter||!section)return <p role="status">This section is no longer confirmed covered. Skip this activity and update your class coverage.</p>;
+ if(!scope)return <p role="status">This section is no longer confirmed covered. Skip this activity and update your class coverage.</p>;
+ const {chapter,section}=scope;
  return <section className="sl-card sl-stack" aria-label="Covered section practice">
  <h4>{chapter.title} · {section.title}</h4>
  {!submitted?<><RadioGroup label="Study method" value={method} options={[{id:'exercise',label:'Apply knowledge in an exercise'},{id:'recall',label:'Recall from memory (blurting)'},{id:'explain',label:'Explain a concept without notes'}]} onChange={value=>{if(response.trim()||paperReady){if(!window.confirm('Change method and clear the current attempt?'))return;}setMethod(value);setResponse('');setPaperReady(false);}}/>
