@@ -1772,3 +1772,26 @@
 .parity-surface .parity-closet .closet-tile img { width: 76px; height: 76px; object-fit: contain; }
 .parity-surface .parity-closet .closet-tile.selected { border-color: var(--primary); background: color-mix(in srgb,var(--primary) 8%,var(--surface)); }
 .parity-surface .parity-closet .closet-tile .button { padding: 5px 10px; min-height: 30px; }
+
+/* Account settings retain their guarded editors but use the original choice cards. */
+.parity-surface .parity-settings { display: grid; gap: 16px; }
+.parity-surface .parity-settings-section {
+  border-radius: 14px; border: 1px solid var(--border); background: var(--surface); padding: 18px;
+}
+.parity-surface .parity-settings-section .settings-row {
+  border-bottom: 1px solid var(--border); padding: 12px 0; gap: 10px;
+}
+.parity-surface .parity-settings-choice { display: grid; gap: 8px; }
+.parity-surface .parity-settings-section .type-picker {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr)); gap: 8px;
+}
+.parity-surface .parity-settings-section .type-option {
+  background: var(--surface); color: var(--text); white-space: normal;
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px; box-shadow: none;
+}
+.parity-surface .parity-settings-section .type-option.selected {
+  border-color: var(--primary); background: color-mix(in srgb,var(--primary) 12%,var(--surface));
+}
+.parity-surface .parity-settings-section .parity-settings-toggle {
+  display: flex; flex-direction: row; align-items: center; gap: 8px;
+}
