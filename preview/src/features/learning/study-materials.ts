@@ -8,14 +8,14 @@ export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes
 export type Material={id:string;subjectId:string;title:string;kind:MaterialKind;edition:string;permission:'private-authorised';createdAt:number};
 export type MarkLoss={category:MistakeCategory;marks:number;description:string};
 export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
-export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;feedback:MarkFeedback};
+export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
  | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
  | {kind:'add-material-batch';questions:ReviewedQuestionInput[]}
  | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
- | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;attemptId:string;sessionId:string;mode:'paper'|'online';feedback:MarkFeedback}
+ | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;attemptId:string;sessionId:string;mode:'paper'|'online';assistance?:'none'|'cue';feedback:MarkFeedback}
  | {kind:'remove-material-question';questionId:string}
  | {kind:'remove-study-material';materialId:string};
 
@@ -58,7 +58,7 @@ function decode(value:unknown):StudyMaterials|null{
  const rawAttempts=value.attempts??[];
  if(!Array.isArray(rawAttempts)||rawAttempts.length>250)return null;
  for(const a of rawAttempts){
-  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online')||a.marking!=='estimated-ai'||typeof a.firstInSession!=='boolean')return null;
+  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online')||a.marking!=='estimated-ai'||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
   const q=byQuestion.get(a.questionId);
   if(!q||a.at<q.reviewedAt||q.maxMarks===null||q.maxMarks>400)return null;
   const result=decodeMarkResponse(a.feedback,q.maxMarks);
@@ -67,7 +67,7 @@ function decode(value:unknown):StudyMaterials|null{
   if(characters>480000)return null;
   const sessionKey=JSON.stringify([a.questionId,a.sessionId]);
   if(a.firstInSession&&sessions.has(sessionKey))return null;
-  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,feedback:result.feedback});
+  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),feedback:result.feedback});
  }
  return {version:1,materials,questions,attempts};
 }
@@ -111,12 +111,12 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   next={...prior,questions:prior.questions.map(row=>row.id===q.id?{...row,sectionIds:[...command.sectionIds]}:row)};
  }else if(command.kind==='record-material-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
-  if(!q||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode))return {error:'This question or attempt is unavailable or changed.'};
+  if(!q||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode)||command.assistance!==undefined&&command.assistance!=='none'&&command.assistance!=='cue')return {error:'This question or attempt is unavailable or changed.'};
   const result=decodeMarkResponse(command.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||command.feedback.earned!==result.feedback.earned)return {error:'Estimated mark breakdown is inconsistent.'};
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
   if(prior.attempts.length>=250)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
-  next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,feedback:result.feedback}]};
+  next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
  }else if(command.kind==='remove-material-question'){
   if(!prior.questions.some(q=>q.id===command.questionId))return {error:'Question unavailable.'};
   next={...prior,questions:prior.questions.filter(q=>q.id!==command.questionId),attempts:prior.attempts.filter(a=>a.questionId!==command.questionId)};
