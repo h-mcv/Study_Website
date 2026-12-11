@@ -1,3 +1,4 @@
+import type {PaperAnswerService,PaperAnswerBaseline} from './paper-answer-service.ts';
 import {documentUrl,type PaperDocument} from '../features/papers/paper-catalogue.ts';
 import {readPaperDraft,type PaperDraft} from '../features/papers/paper-workspace.ts';
 
@@ -17,4 +18,46 @@ export function readLegacyPaperDevice(storage:Pick<Storage,'getItem'>,document:P
   const draft=readPaperDraft(JSON.parse(raw));
   return draft?{status:'ready',draft}:{status:'invalid'};
  }catch{return {status:'unavailable'};}
+}
+
+/** Guest answers are separate from legacy and account caches. No account data
+ * is copied into these keys, and no server or analytics call is made. */
+export function createGuestPaperService(storage:Pick<Storage,'getItem'|'setItem'>,namespace:string,exclusive?:(key:string,action:()=>ReturnType<PaperAnswerService['save']>)=>ReturnType<PaperAnswerService['save']>):PaperAnswerService{
+ const issued=new WeakMap<PaperAnswerBaseline,{key:string;raw:string|null}>();
+ function keyFor(document:PaperDocument){
+  if(document.kind!=='paper'||!documentUrl(document)||!document.id.startsWith(document.cycle+'/')||!/^[a-z0-9:-]{1,60}$/.test(namespace))throw Error('Invalid paper identity');
+  return 'study-react-guest-paper:'+namespace+':'+document.id;
+ }
+ function baseline(key:string,raw:string|null,draft:PaperDraft|null){
+  const value:PaperAnswerBaseline=Object.freeze(draft?{status:'ready',draft}:{status:'absent'});
+  issued.set(value,{key,raw});return value;
+ }
+ return {
+  async read(document){
+   try{
+    const key=keyFor(document),raw=storage.getItem(key);
+    if(raw!==null&&raw.length>16*1024*1024)return {status:'unavailable'};
+    const draft=raw===null?null:readPaperDraft(JSON.parse(raw));
+    if(raw!==null&&!draft||storage.getItem(key)!==raw)return {status:'unavailable'};
+    return {status:'ready',baseline:baseline(key,raw,draft)};
+   }catch{return {status:'unavailable'};}
+  },
+  async save(document,reviewed,draft){
+   let key:string;try{key=keyFor(document);}catch{return {status:'unavailable'};}
+   const prior=issued.get(reviewed),parsed=readPaperDraft(draft);
+   if(!prior||prior.key!==key||!parsed)return {status:'unavailable'};
+   const action=async():ReturnType<PaperAnswerService['save']>=>{
+    if(!issued.has(reviewed))return {status:'unavailable'};
+    issued.delete(reviewed);
+    try{
+     if(storage.getItem(key)!==prior.raw)return {status:'conflict'};
+     const raw=JSON.stringify(parsed);if(raw.length>16*1024*1024)return {status:'unavailable'};
+     storage.setItem(key,raw);
+     if(storage.getItem(key)!==raw)return {status:'unconfirmed'};
+     return {status:'saved',baseline:baseline(key,raw,parsed)};
+    }catch{return {status:'unconfirmed'};}
+   };
+   try{return exclusive?await exclusive(key,action):await action();}catch{return {status:'unconfirmed'};}
+  }
+ };
 }
