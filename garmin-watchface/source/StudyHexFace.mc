@@ -13,10 +13,6 @@ class StudyHexFace extends WatchUi.WatchFace {
     private var _slots as Array=[null,null,null,null];
     private var _scanMinute=-1;
     private var _scanDate="";
-    private const NAVY=0x081C26;
-    private const PANEL=0x102C40;
-    private const AMBER=0xFFA21A;
-    private const BLUE=0x00A9EA;
     function initialize(){WatchFace.initialize();}
     function onEnterSleep() as Void {_sleep=true;}
     function onExitSleep() as Void {_sleep=false;}
@@ -82,7 +78,7 @@ class StudyHexFace extends WatchUi.WatchFace {
         var next=nextClass(now);
         if(_sleep){
             var shift=(now.min%3-1)*3;
-            art.clock(time,195+shift,190+shift,148,58,0x909090);
+            art.digits(time,195+shift,190+shift,148,58,0x909090,Graphics.COLOR_BLACK);
             art.text(next[0] as String,195+shift,250+shift,176,15,0x707070);
             art.text(next[1] as String,195+shift,270+shift,140,12,0x707070);
             return;
@@ -94,16 +90,16 @@ class StudyHexFace extends WatchUi.WatchFace {
         var move=info.moveBarLevel;
         art.move(move==null?0:move);
         var date=named.month.toString()+" "+now.day;
-        art.text(date,195,122,110,18,0xFFFFFF);
-        art.text(named.day_of_week.toString(),195,267,95,18,0xFFFFFF);
-        art.clock(time,177,195,140,62,0xFFFFFF);
-        art.text(now.sec.format("%02d"),270,is24?195:183,36,32,0xFFFFFF);
-        if(!is24){art.text(suffix,270,218,36,20,0x00A9EA);}
+        art.text(date,195,120,110,25,0xFFFFFF);
+        art.text(named.day_of_week.toString(),195,267,95,24,0xFFFFFF);
+        art.clock(time,177,194,139,63,0xFFFFFF);
+        art.clock(now.sec.format("%02d"),270,is24?194:181,35,34,0xFFFFFF);
+        if(!is24){art.text(suffix,270,215,36,27,0x00A9EA);}
         art.bluetooth(System.getDeviceSettings().phoneConnected);
         art.steps();
-        art.text(number(info.steps),64,133,77,18,0xFFFFFF);
+        art.text(number(info.steps),64,132,76,23,0xFFFFFF);
         art.flame();
-        art.text(number(info.calories),326,133,75,18,0xFFFFFF);
+        art.text(number(info.calories),326,132,76,23,0xFFFFFF);
         var temp="--";var hum="--";
         try{
             var weather=Weather.getCurrentConditions();
@@ -113,15 +109,15 @@ class StudyHexFace extends WatchUi.WatchFace {
             }
         }catch(e){}
         art.cloud();
-        art.text(temp,44,208,52,17,0xFFFFFF);
+        art.text(temp,44,206,52,23,0xFFFFFF);
         art.drop();
-        art.text(hum,346,208,52,17,0xFFFFFF);
+        art.text(hum,346,206,52,23,0xFFFFFF);
         art.stairs();
-        art.text(number(info.floorsClimbed),65,255,65,19,0xFFFFFF);
+        art.text(number(info.floorsClimbed),65,257,62,24,0xFFFFFF);
         art.heart();
         var hr="--";
         try{var heart=Complications.getComplication(new Complications.Id(Complications.COMPLICATION_TYPE_HEART_RATE));hr=number(heart.value);}catch(e){}
-        art.text(hr,325,255,65,19,0xFFFFFF);
+        art.text(hr,325,257,62,24,0xFFFFFF);
         // Same bottom sector as the original distance chart, with only class and room.
         art.classLabel(next[0] as String,next[1] as String);
     }

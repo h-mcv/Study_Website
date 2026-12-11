@@ -3,3 +3,6 @@ Separate Connect IQ project; open this folder (not garmin/) in VS Code. Build bo
 
 ## Reference layout rebuild
 Active face uses a 390x390 design grid, original matrix lettering and six separate icon/value panels with connected hexagon dividers. All text is bounded by the artwork's allocated rectangular space; the class/room section replaces the distance chart. The clock follows the device's 12/24-hour preference. Low-power rendering remains sparse. This is a recreation from the reference, not the original proprietary face or its font. Compile and visually compare in the Venu 3S simulator and on the watch before treating it as finished.
+
+## Smooth reference artwork
+Replaces enlarged 5×7 matrix lettering with measured system vector fonts (NanumGothicBold / YantramanavRegular) and original chamfered polygon numerals for time and seconds. Uses Venu 3S antialiasing and measured 390×390 reference geometry, corrected hexagon and full-size ring. The clock uses the device time-format preference; low-power mode draws the same vector numerals on black. No downloaded font assets or network changes. Simulator and physical-watch appearance still need confirmation.

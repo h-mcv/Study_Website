@@ -2,66 +2,38 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 
-// All artwork uses a single 390x390 reference grid. No device-font metrics
-// are used for the main face, so glyphs cannot exceed their allotted boxes.
+// Reference geometry is measured on the 390x390 native Venu 3S display.
+// Small text uses measured scalable fonts; the clock uses original smooth
+// chamfered vector outlines. No enlarged dot-matrix lettering.
 class HexArt {
     private var _dc as Graphics.Dc;
     private var _size as Number;
     private var _ox as Number;
     private var _oy as Number;
-    private const NAVY=0x071C26;
-    private const PANEL=0x0B293D;
-    private const DARK=0x04151D;
+    private const NAVY=0x061820;
+    private const PANEL=0x0C273A;
+    private const DARK=0x071B25;
     private const ORANGE=0xFFA014;
     private const LINE=0xBB761A;
     private const BLUE=0x00A9EA;
-    private const GLYPHS={"0"=>["01110","11011","11011","11011","11011","11011","01110"],
-        "1"=>["01100","11100","01100","01100","01100","01100","11110"],
-        "2"=>["01110","11011","00011","00110","01100","11000","11111"],
-        "3"=>["11110","00011","00011","01110","00011","00011","11110"],
-        "4"=>["11011","11011","11011","11111","00011","00011","00011"],
-        "5"=>["11111","11000","11000","11110","00011","00011","11110"],
-        "6"=>["01110","11000","11000","11110","11011","11011","01110"],
-        "7"=>["11111","00011","00011","00110","00110","01100","01100"],
-        "8"=>["01110","11011","11011","01110","11011","11011","01110"],
-        "9"=>["01110","11011","11011","01111","00011","00011","01110"],
-        "A"=>["01110","10001","10001","11111","10001","10001","10001"],
-        "B"=>["11110","10001","10001","11110","10001","10001","11110"],
-        "C"=>["01111","10000","10000","10000","10000","10000","01111"],
-        "D"=>["11110","10001","10001","10001","10001","10001","11110"],
-        "E"=>["11111","10000","10000","11110","10000","10000","11111"],
-        "F"=>["11111","10000","10000","11110","10000","10000","10000"],
-        "G"=>["01111","10000","10000","10111","10001","10001","01111"],
-        "H"=>["10001","10001","10001","11111","10001","10001","10001"],
-        "I"=>["111","010","010","010","010","010","111"],
-        "J"=>["00111","00010","00010","00010","10010","10010","01100"],
-        "K"=>["10001","10010","10100","11000","10100","10010","10001"],
-        "L"=>["10000","10000","10000","10000","10000","10000","11111"],
-        "M"=>["10001","11011","10101","10101","10001","10001","10001"],
-        "N"=>["10001","11001","10101","10011","10001","10001","10001"],
-        "O"=>["01110","10001","10001","10001","10001","10001","01110"],
-        "P"=>["11110","10001","10001","11110","10000","10000","10000"],
-        "Q"=>["01110","10001","10001","10001","10101","10010","01101"],
-        "R"=>["11110","10001","10001","11110","10100","10010","10001"],
-        "S"=>["01111","10000","10000","01110","00001","00001","11110"],
-        "T"=>["11111","00100","00100","00100","00100","00100","00100"],
-        "U"=>["10001","10001","10001","10001","10001","10001","01110"],
-        "V"=>["10001","10001","10001","10001","10001","01010","00100"],
-        "W"=>["10001","10001","10001","10101","10101","11011","10001"],
-        "X"=>["10001","10001","01010","00100","01010","10001","10001"],
-        "Y"=>["10001","10001","01010","00100","00100","00100","00100"],
-        "Z"=>["11111","00001","00010","00100","01000","10000","11111"],
-        ":"=>["00","11","11","00","11","11","00"],
-        "."=>["00","00","00","00","00","11","11"],
-        "-"=>["000","000","000","111","000","000","000"],
-        "%"=>["11001","11010","00100","01000","10011","00011","00000"],
-        "/"=>["00001","00010","00010","00100","01000","01000","10000"],
-        "°"=>["110","101","110","000","000","000","000"],
-        " "=>["000","000","000","000","000","000","000"],
-        "?"=>["01110","10001","00001","00110","00100","00000","00100"]};
+    private const DIGITS={
+        "0"=>[24,[[[5,0],[19,0],[24,5],[24,51],[19,56],[5,56],[0,51],[0,5]]],[[[8,9],[16,9],[16,47],[8,47]]]],
+        "1"=>[17,[[[0,6],[7,0],[17,0],[17,56],[8,56],[8,10],[0,10]]],[]],
+        "2"=>[24,[[[5,0],[19,0],[24,5],[24,25],[8,41],[8,47],[24,47],[24,56],[0,56],[0,37],[16,20],[16,9],[8,9],[8,18],[0,18],[0,5]]],[]],
+        "3"=>[24,[[[5,0],[19,0],[24,5],[24,23],[20,28],[24,33],[24,51],[19,56],[5,56],[0,51],[0,40],[8,40],[8,47],[16,47],[16,33],[8,33],[8,24],[16,24],[16,9],[8,9],[8,16],[0,16],[0,5]]],[]],
+        "4"=>[24,[[[0,0],[8,0],[8,26],[16,26],[16,0],[24,0],[24,56],[16,56],[16,35],[0,35]]],[]],
+        "5"=>[24,[[[0,0],[24,0],[24,9],[8,9],[8,23],[19,23],[24,28],[24,51],[19,56],[5,56],[0,51],[0,40],[8,40],[8,47],[16,47],[16,32],[0,32]]],[]],
+        "6"=>[24,[[[5,0],[19,0],[24,5],[24,16],[16,16],[16,9],[8,9],[8,23],[19,23],[24,28],[24,51],[19,56],[5,56],[0,51],[0,5]]],[[[8,32],[16,32],[16,47],[8,47]]]],
+        "7"=>[24,[[[0,0],[24,0],[24,9],[12,56],[3,56],[15,9],[0,9]]],[]],
+        "8"=>[24,[[[5,0],[19,0],[24,5],[24,22],[19,28],[24,34],[24,51],[19,56],[5,56],[0,51],[0,34],[5,28],[0,22],[0,5]]],[[[8,9],[16,9],[16,23],[8,23]],[[8,33],[16,33],[16,47],[8,47]]]],
+        "9"=>[24,[[[5,0],[19,0],[24,5],[24,51],[19,56],[5,56],[0,51],[0,40],[8,40],[8,47],[16,47],[16,33],[5,33],[0,28],[0,5]]],[[[8,9],[16,9],[16,24],[8,24]]]],
+        ":"=>[9,[[[0,13],[9,13],[9,22],[0,22]],[[0,34],[9,34],[9,43],[0,43]]],[]]
+    };
+    private var _fonts as Dictionary={};
     function initialize(dc as Graphics.Dc){
         _dc=dc;_size=dc.getWidth()<dc.getHeight()?dc.getWidth():dc.getHeight();
         _ox=(dc.getWidth()-_size)/2;_oy=(dc.getHeight()-_size)/2;
+        if(dc has :setAntiAlias){dc.setAntiAlias(true);}
     }
     private function sx(x as Number) as Number{return _ox+x*_size/390;}
     private function sy(y as Number) as Number{return _oy+y*_size/390;}
@@ -86,88 +58,117 @@ class HexArt {
         color(c);_dc.setPenWidth(scale(t));_dc.drawArc(sx(x),sy(y),scale(r),Graphics.ARC_CLOCKWISE,start,end);_dc.setPenWidth(1);
     }
     function background(battery as Number or Float) as Void {
-        circle(195,195,184,NAVY);
-        // Six shaded side compartments; their curved ends are inside the outer ring.
-        poly([[65,65],[120,119],[96,155],[15,155],[19,140],[25,125],[32,110],[41,95],[52,80]],PANEL);
-        poly([[15,155],[96,155],[70,195],[96,235],[15,235],[12,220],[11,195],[12,170]],DARK);
-        poly([[15,235],[96,235],[120,271],[65,325],[52,310],[41,295],[32,280],[25,265],[19,250]],PANEL);
-        poly([[325,65],[270,119],[294,155],[375,155],[371,140],[365,125],[358,110],[349,95],[338,80]],PANEL);
-        poly([[375,155],[294,155],[320,195],[294,235],[375,235],[378,220],[379,195],[378,170]],DARK);
-        poly([[375,235],[294,235],[270,271],[325,325],[338,310],[349,295],[358,280],[365,265],[371,250]],PANEL);
-        // The diagonal lines join the hexagon edges, not its vertices or the screen edges.
-        line(65,65,120,119,LINE,2);line(325,65,270,119,LINE,2);
-        line(65,325,120,271,LINE,2);line(325,325,270,271,LINE,2);
-        line(16,155,96,155,0x020C12,2);line(294,155,374,155,0x020C12,2);
-        line(16,235,96,235,0x020C12,2);line(294,235,374,235,0x020C12,2);
-        var hex=[[133,99],[257,99],[320,195],[257,291],[133,291],[70,195]];
+        circle(195,195,191,NAVY);
+        // Trace the reference's six compartments to the INNER edge of
+        // the battery ring, then draw the central hexagon over them.
+        var leftTop=[[64,64],[118,116],[96,154],[10,154],[16,132],[25,111],[36,92],[50,76]];
+        var leftMid=[[10,154],[96,154],[72,194],[96,234],[10,234],[7,213],[7,175]];
+        var leftBottom=[[10,234],[96,234],[118,272],[64,324],[50,310],[36,296],[25,277],[16,256]];
+        poly(leftTop,PANEL);poly(leftMid,DARK);poly(leftBottom,PANEL);
+        mirrorPanel(leftTop,PANEL);mirrorPanel(leftMid,DARK);mirrorPanel(leftBottom,PANEL);
+        line(64,64,118,116,LINE,2);line(326,64,272,116,LINE,2);
+        line(64,324,118,272,LINE,2);line(326,324,272,272,LINE,2);
+        line(10,154,96,154,0x020C12,2);line(294,154,380,154,0x020C12,2);
+        line(10,234,96,234,0x020C12,2);line(294,234,380,234,0x020C12,2);
+        var hex=[[131,95],[259,95],[318,194],[259,293],[131,293],[72,194]];
         poly(hex,NAVY);
-        for(var i=0;i<6;i+=1){var a=hex[i] as Array;var b=hex[(i+1)%6] as Array;line(a[0],a[1],b[0],b[1],LINE,3);}
-        // Inner dividers and opposing little arrows match the reference.
-        line(139,139,251,139,LINE,2);poly([[189,139],[201,139],[195,145]],ORANGE);
-        line(139,250,251,250,LINE,2);poly([[189,250],[201,250],[195,244]],ORANGE);
-        // Battery ring begins just to the right of the top battery tab.
-        color(0x15344B);_dc.setPenWidth(scale(6));_dc.drawCircle(sx(195),sy(195),scale(184));_dc.setPenWidth(1);
+        for(var i=0;i<6;i+=1){var a=hex[i] as Array;var b=hex[(i+1)%6] as Array;line(a[0],a[1],b[0],b[1],LINE,2);}
+        line(137,137,253,137,LINE,2);poly([[189,137],[201,137],[195,143]],ORANGE);
+        line(137,250,253,250,LINE,2);poly([[189,250],[201,250],[195,244]],ORANGE);
+        color(0x15344B);_dc.setPenWidth(scale(6));_dc.drawCircle(sx(195),sy(195),scale(190));_dc.setPenWidth(1);
         var b=battery;if(b>100){b=100;}if(b<0){b=0;}
-        if(b>=100){color(ORANGE);_dc.setPenWidth(scale(6));_dc.drawCircle(sx(195),sy(195),scale(184));_dc.setPenWidth(1);}
+        if(b>=100){color(ORANGE);_dc.setPenWidth(scale(6));_dc.drawCircle(sx(195),sy(195),scale(190));_dc.setPenWidth(1);}
         else if(b>0){
             var end=(70-(b*36/10).toNumber()+360)%360;
-            arc(195,195,184,70,end,ORANGE,6);
+            arc(195,195,190,70,end,ORANGE,6);
         }
-        poly([[133,20],[149,13],[176,9],[195,8],[214,9],[241,13],[257,20],[248,46],[142,46]],PANEL);
+        // The small battery tab slopes in from the circular rim.
+        poly([[130,15],[150,8],[173,4],[195,3],[217,4],[240,8],[260,15],[250,42],[140,42]],PANEL);
     }
-    private function glyph(ch as String) as Array {
-        if("ÁÀÂÄÃÅ".find(ch)!=null){ch="A";}
-        else if("ÉÈÊË".find(ch)!=null){ch="E";}
-        else if("ÍÌÎÏ".find(ch)!=null){ch="I";}
-        else if("ÓÒÔÖÕ".find(ch)!=null){ch="O";}
-        else if("ÚÙÛÜ".find(ch)!=null){ch="U";}
-        else if(ch.equals("Ñ")){ch="N";}
-        else if(ch.equals("Ç")){ch="C";}
-        var a=GLYPHS.get(ch);
-        return (a==null?GLYPHS.get("?"):a) as Array;
+    private function mirrorPanel(points as Array,c as Number) as Void {
+        var p=[];
+        for(var i=0;i<points.size();i+=1){var pt=points[i] as Array;p.add([390-pt[0],pt[1]]);}
+        poly(p,c);
     }
-    private function units(text as String) as Number {
-        var n=0;
-        for(var i=0;i<text.length();i+=1){var g=glyph(text.substring(i,i+1));n+=(g[0] as String).length()+1;}
-        return n>0?n-1:0;
+    private function fontAt(size as Number) as Graphics.FontType? {
+        if(_fonts.hasKey(size)){return _fonts.get(size) as Graphics.FontType?;}
+        var font=Graphics.getVectorFont({:face=>["NanumGothicBold","YantramanavRegular"],:size=>size});
+        if(font==null){
+            font=Graphics.getVectorFont({:font=>Graphics.FONT_XTINY,:scale=>size.toFloat()/32.0});
+        }
+        if(_fonts.size()<18){_fonts.put(size,font);}
+        return font;
     }
-    // Rasterise our original tiny matrix alphabet at arbitrary bounded size.
-    private function letters(text as String,x as Number,y as Number,maxW as Number,maxH as Number,c as Number,condense as Boolean) as Void {
-        text=text.toUpper();
-        var n=units(text);if(n==0){return;}
-        var h=maxH;var w=n*h/7;
-        if(condense){w=w*68/100;}
-        if(w>maxW){w=maxW;if(!condense){h=w*7/n;}}
-        if(h<5){h=5;}
-        var left=x-w/2;var top=y-h/2;var cursor=0;
-        for(var i=0;i<text.length();i+=1){
-            var g=glyph(text.substring(i,i+1));var gw=(g[0] as String).length();
-            for(var row=0;row<7;row+=1){
-                var bits=g[row] as String;
-                var col=0;
-                while(col<gw){
-                    if(!bits.substring(col,col+1).equals("1")){col+=1;continue;}
-                    var end=col+1;
-                    while(end<gw&&bits.substring(end,end+1).equals("1")){end+=1;}
-                    var x1=left+(cursor+col)*w/n;var x2=left+(cursor+end)*w/n;
-                    var y1=top+row*h/7;var y2=top+(row+1)*h/7;
-                    rect(x1,y1,x2-x1,y2-y1,c);
-                    col=end;
-                }
+    private function fitFont(t as String,w as Number,h as Number) as Graphics.FontType? {
+        // Use the device's real font measurements, not estimated character counts.
+        var lo=8;var hi=h*2;var best=null;
+        while(lo<=hi){
+            var mid=(lo+hi)/2;var font=fontAt(mid);
+            if(font!=null&&_dc.getTextWidthInPixels(t,font)<=w&&_dc.getFontHeight(font)<=h){
+                best=font;lo=mid+1;
+            }else{hi=mid-1;}
+        }
+        return best;
+    }
+    function text(t as String,x as Number,y as Number,w as Number,h as Number,c as Number) as Void {
+        if(t.length()==0){return;}
+        t=t.toUpper();
+        var font=fitFont(t,scale(w),scale(h));
+        if(font==null){
+            // Preserve a readable size even for unexpectedly long account values.
+            var short=t;
+            while(short.length()>1&&font==null){
+                short=short.substring(0,short.length()-1);
+                font=fitFont(short+"...",scale(w),scale(h));
             }
-            cursor+=gw+1;
+            if(font!=null){t=short+"...";}
+        }
+        if(font==null){
+            // Built-in font is only a final fallback if it actually fits.
+            if(_dc.getFontHeight(Graphics.FONT_XTINY)>scale(h)||_dc.getTextWidthInPixels(t,Graphics.FONT_XTINY)>scale(w)){return;}
+            font=Graphics.FONT_XTINY;
+        }
+        color(c);
+        _dc.drawText(sx(x),sy(y),font,t,Graphics.TEXT_JUSTIFY_CENTER|Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+    private function contour(points as Array,x as Number,y as Number,w as Number,h as Number,units as Number,c as Number) as Void {
+        var p=[];
+        for(var i=0;i<points.size();i+=1){
+            var a=points[i] as Array;
+            p.add([x+a[0]*w/units,y+a[1]*h/56]);
+        }
+        poly(p,c);
+    }
+    function digits(t as String,x as Number,y as Number,maxW as Number,h as Number,c as Number,bg as Number) as Void {
+        // Real angular outlines rather than an enlarged 5x7 pixel grid.
+        var units=0;var spacing=4;
+        for(var i=0;i<t.length();i+=1){
+            var d=DIGITS.get(t.substring(i,i+1)) as Array?;
+            if(d==null){text(t,x,y,maxW,h,c);return;}
+            units+=(d[0] as Number)+spacing;
+        }
+        units-=spacing;if(units<=0){return;}
+        var w=units*h/56;if(w>maxW){w=maxW;}
+        var left=x-w/2;var top=y-h/2;var cursor=0;
+        for(var i=0;i<t.length();i+=1){
+            var d=DIGITS.get(t.substring(i,i+1)) as Array;
+            var outer=d[1] as Array;var holes=d[2] as Array;
+            for(var k=0;k<outer.size();k+=1){contour(outer[k] as Array,left+cursor*w/units,top,w,h,units,c);}
+            for(var k=0;k<holes.size();k+=1){contour(holes[k] as Array,left+cursor*w/units,top,w,h,units,bg);}
+            cursor+=(d[0] as Number)+spacing;
         }
     }
-    function text(t as String,x as Number,y as Number,w as Number,h as Number,c as Number) as Void{letters(t,x,y,w,h,c,false);}
-    function clock(t as String,x as Number,y as Number,w as Number,h as Number,c as Number) as Void{letters(t,x,y,w,h,c,true);}
-    function battery(v as String) as Void{text("BATT. "+v+"%",195,29,111,15,Graphics.COLOR_WHITE);}
+    function clock(t as String,x as Number,y as Number,w as Number,h as Number,c as Number) as Void {
+        digits(t,x,y,w,h,c,NAVY);
+    }
+    function battery(v as String) as Void{text("BATT. "+v+"%",195,24,112,23,Graphics.COLOR_WHITE);}
     function move(level as Number) as Void {
         // Segmented shallow arc, not a row of text. Colour represents move-bar level.
-        arc(195,195,137,123,91,ORANGE,7);
+        arc(195,195,144,121,91,ORANGE,6);
         for(var i=0;i<4;i+=1){
-            var start=87-i*8;arc(195,195,137,start,start-5,i<level?ORANGE:0x81511C,7);
+            var start=87-i*8;arc(195,195,144,start,start-5,i<level?ORANGE:0x81511C,6);
         }
-        text("MOVE",195,82,68,16,Graphics.COLOR_WHITE);
+        text("MOVE",195,79,80,24,Graphics.COLOR_WHITE);
     }
     function bluetooth(connected as Boolean) as Void {
         var bt=connected?0x8B9BA2:0x30414B;
@@ -202,15 +203,17 @@ class HexArt {
     function classLabel(name as String,room as String) as Void {
         // Only these two values replace the distance chart.
         // Width narrows towards the circular bottom: 170px at y322, 138px at y350.
-        if(room.length()==0){text(name,195,332,170,24,Graphics.COLOR_WHITE);return;}
+        if(room.length()==0){text(name,195,334,174,28,Graphics.COLOR_WHITE);return;}
         var upper=name.toUpper();
-        if(units(upper)>95){
+        if(upper.length()>19){
             var mid=upper.length()/2;var split=mid;
             while(split>0&&!upper.substring(split,split+1).equals(" ")){split-=1;}
             if(split==0){split=mid;}
-            text(upper.substring(0,split),195,312,176,17,Graphics.COLOR_WHITE);
-            text(upper.substring(split,upper.length()),195,332,165,17,Graphics.COLOR_WHITE);
-        }else{text(name,195,322,178,25,Graphics.COLOR_WHITE);}
-        text(room,195,350,137,16,BLUE);
+            var second=split;
+            if(upper.substring(split,split+1).equals(" ")){second+=1;}
+            text(upper.substring(0,split),195,311,172,23,Graphics.COLOR_WHITE);
+            text(upper.substring(second,upper.length()),195,333,166,23,Graphics.COLOR_WHITE);
+        }else{text(name,195,322,177,30,Graphics.COLOR_WHITE);}
+        text(room,195,351,141,24,BLUE);
     }
 }
