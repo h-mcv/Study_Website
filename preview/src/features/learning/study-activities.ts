@@ -4,7 +4,7 @@ import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {materialQuestionEligible} from './study-materials.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
-import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
+import {recommendPracticeMethod,subjectPracticeMethods,rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
 export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod};
@@ -92,18 +92,18 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
  const timings=new Map((data.activityTiming??[]).map(t=>[t.kind,t]));
- const recency=new Map((data.activityRecency??[]).map(t=>[JSON.stringify([t.id,t.subjectId,t.kind]),t.date]));
+ const recency=new Map((data.activityRecency??[]).map(t=>[JSON.stringify([t.id,t.subjectId,t.kind]),t]));
  return [...new Map(candidates.map(a=>[a.id,a])).values()].map(a=>{
   const timing=timings.get(a.kind);
   const prior=recency.get(JSON.stringify([a.id,a.subjectId,a.kind]));
-  const elapsed=prior?daysTo(context.date,prior):Infinity;
+  const elapsed=prior?daysTo(context.date,prior.date):Infinity;
   const recent=(a.kind==='chapter-review'||a.kind==='topic-review')&&elapsed>=0&&elapsed<=2;
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
   const timed=timing?{...adjusted,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:adjusted.reason+' · duration adjusted from previous study timers'}:adjusted;
   if(a.kind!=='chapter-review')return timed;
   const name=data.subjects.find(s=>s.id===a.subjectId)?.name??'';
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
-  const practiceMethods=subjectPracticeMethods(name,profile);
+  const practiceMethods=rotatePracticeMethods(subjectPracticeMethods(name,profile),prior?.methodDate&&prior.methodDate<=context.date?prior.practiceMethod:undefined);
   return {...timed,practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes)};
  });
 }
