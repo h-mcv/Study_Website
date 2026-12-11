@@ -1,5 +1,5 @@
 import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
-import {SocialNotifications} from './SocialNotifications';
+import {SocialNotifications,emptySocialBadges,type SocialBadgeState} from './SocialNotifications';
 import {StudyNotifications} from './StudyNotifications';
 import {WorkspaceTour} from './WorkspaceTour';
 import {readAccountAppearance,type AccountAppearance} from './account-appearance';
@@ -140,6 +140,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
   const [activeChatRoom,setActiveChatRoom]=useState<string|null>(null);
+  const [socialBadges,setSocialBadges]=useState<SocialBadgeState>(emptySocialBadges);
+  const reportSocialBadges=presentation?.reportSocialBadges;
+  const receiveSocialBadges=useCallback((value:SocialBadgeState)=>{setSocialBadges(value);reportSocialBadges?.({chat:value.roomIds.length+value.chatInvites,games:value.games});},[reportSocialBadges]);
   const [mobileTool,setMobileTool]=useState<'study'|'edit'|'recover'>('study');
   const [setupTimetable,setSetupTimetable] = useState(false);
   useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);},[initialView,viewRequest,mobile]);
@@ -430,7 +433,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {message && <p role="status">{message}</p>}
       {!mobile&&(snapshot.status==='guest'||account)&&<Announcements key={'announcements:' + (account?.accountId??'guest')} session={snapshot} reader={announcementReader} settings={cloud?.snapshot.settings??(snapshot.status==='guest'&&snapshot.local.status==='ready'?snapshot.local.snapshot.settings:{})} blocked={busy||studyBusy||protectedPending||Boolean(studyStatus?.reload)} canPopup={snapshot.status==='guest'||cloud?.snapshot.settings.onboarded===true} onDismiss={cloud? id=>saveStudy(cloud.revision,current=>dismissAnnouncement(current,id)):undefined} onApply={cloud?(item,index)=>saveStudy(cloud.revision,current=>applyAnnouncementAction(current,item,index)):undefined}/>}
       {account&&cloud&&!mobile&&<StudyNotifications key={'studynotifications:' + (account.accountId)} account={account} session={session} blocked={busy||studyBusy||protectedPending||adminOpen} showPermission={view==='settings'} onOpen={()=>chooseView('assessments')}/>}
-      {account&&cloud&&!mobile&&cloud.snapshot.settings.chatNotificationsEnabled===true&&<SocialNotifications key={'socialnotifications:' + (account.accountId)} owner={account.accountId} session={session} service={activity} activeRoom={view==='chat'?activeChatRoom:null} view={view} blocked={busy||studyBusy||protectedPending||adminOpen} showPermission={view==='settings'} openChat={()=>chooseView('chat')} openGames={()=>chooseView('games')}/>}
+      {account&&cloud&&!mobile&&(presentation||cloud.snapshot.settings.chatNotificationsEnabled===true)&&<SocialNotifications key={'socialnotifications:' + (account.accountId)} owner={account.accountId} session={session} service={activity} activeRoom={view==='chat'?activeChatRoom:null} view={view} blocked={busy||studyBusy||protectedPending||adminOpen} showPermission={view==='settings'} desktopEnabled={cloud.snapshot.settings.chatNotificationsEnabled===true} storageKey={(production?'simple-study-chat-last-seen:':'study-react-chat-seen:'+variant+':')+account.accountId} onBadges={receiveSocialBadges} openChat={()=>chooseView('chat')} openGames={()=>chooseView('games')}/>}
       {snapshot.status==='guest'&&<StagingAuthForm client={client} mobile={mobile} onBusy={setBusy} production={production} beforeSessionChange={canLeavePaper}/>}
       {snapshot.status==='password-recovery'&&<RecoveryPasswordForm changePassword={changePassword} busy={busy}/>}
       {signedIn && (!presentation||view==='settings'||mobile) && (
@@ -459,7 +462,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {spotifyReturn&&!spotifyEnabled&&!mobile&&<p role="status">Spotify authorization is unavailable in this build. No connection was changed.</p>}
       {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={'featurerequests:' + (account?.accountId??'guest')} service={requests} session={session}/>}
-      {view==='chat'&&!busy&&(account?<ChatWorkspace key={'chatworkspace:' + (account.accountId)} service={chat} owner={account.accountId} ownName={[cloud?.snapshot.settings.firstName,cloud?.snapshot.settings.lastName].filter((value):value is string=>typeof value==='string'&&value.trim().length>0).join(' ')} onPendingChange={setChatPending} onRoomChange={setActiveChatRoom}/>:<p>Sign in to open chat rooms.</p>)}
+      {view==='chat'&&!busy&&(account?<ChatWorkspace key={'chatworkspace:' + (account.accountId)} service={chat} owner={account.accountId} unreadRooms={socialBadges.roomIds} ownName={[cloud?.snapshot.settings.firstName,cloud?.snapshot.settings.lastName].filter((value):value is string=>typeof value==='string'&&value.trim().length>0).join(' ')} onPendingChange={setChatPending} onRoomChange={setActiveChatRoom}/>:<p>Sign in to open chat rooms.</p>)}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}/>}
       {!mobile&&account&&!busy&&(!presentation||view==='sparky')&&<SparkyDock key={'sparkydock:' + (account.accountId)} inline={view==='sparky'} blocked={protectedPending||studyBusy||Boolean(studyStatus?.reload)} pending={sparkyPending}><Sparky originalUrl={site.origin} onUsed={()=>record('ai_study_assistant_chat')} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
       {view==='sparky'&&!account&&!busy&&<Sparky key="sparky:guest" originalUrl={site.origin}/>}
