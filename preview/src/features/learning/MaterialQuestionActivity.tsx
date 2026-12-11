@@ -27,7 +27,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
   finally{if(current===generation.current)setBusy(false);}
  }
  async function mark(){
-  if(!question||!request||!canMark||question.maxMarks===null||busy||submitted||assistance!=='none'||!ready||mode==='paper'&&!image||pending.current)return;
+  if(!question||!request||!canMark||question.maxMarks===null||busy||submitted||assistance==='revealed'||!ready||mode==='paper'&&!image||pending.current)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
   try{
    const result=await requestPracticeMark({question:question.prompt,scheme:question.solution,answer:mode==='online'?response:'',max:question.maxMarks,...(questionImage?{questionImage}:{}),...(mode==='paper'&&image?{image}:{})},request,controller.signal);
@@ -38,9 +38,9 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
  async function record(){
-  if(!question||!save||!feedback||!attemptId||saved||busy||assistance!=='none')return;
+  if(!question||!save||!feedback||!attemptId||saved||busy||assistance==='revealed')return;
   setBusy(true);setMessage('');
-  try{if(await save({kind:'record-material-attempt',questionId:question.id,questionReviewedAt:question.reviewedAt,attemptId,sessionId,mode,feedback}))setSaved(true);else setMessage('Save not confirmed. Check the planner status before continuing.');}
+  try{if(await save({kind:'record-material-attempt',questionId:question.id,questionReviewedAt:question.reviewedAt,attemptId,sessionId,mode,assistance:assistance==='cue'?'cue':'none',feedback}))setSaved(true);else setMessage('Save not confirmed. Check the planner status before continuing.');}
   catch{setMessage('Save not confirmed. Your result remains available for review.');}
   finally{setBusy(false);}
  }
@@ -56,18 +56,20 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
    {markSupported&&question.archive&&<><p className="sl-help">Compare the saved question text with the original page. Optionally include the original page as visual context using the control above. If a necessary diagram or table is missing or illegible in the supplied text and selected image, use self-check rather than estimated marking.</p><Checkbox label="The reviewed question text and any selected reference image contain all the data needed to mark my answer" checked={archiveContext} disabled={busy||!archiveReady} onChange={setArchiveContext}/></>}
    {mode==='paper'&&!imagesFit&&<p role="status">The two images exceed the combined budget. Re-select your answer photo to compress it with the reference, or remove the reference if the text is sufficient.</p>}
    {markSupported&&<><p className="sl-help">AI marking sends the selected response, any selected original question page and reviewed marking guidance to the existing AI service. Crop names and personal details. Marks are estimates, not teacher-awarded marks.</p><Button disabled={!canMark||busy||!ready||mode==='paper'&&!image} onClick={()=>void mark()}>Mark my attempt</Button></>}
+   {question.losses.length>0&&assistance==='none'&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Show a reminder of previous mistake types? This changes the attempt to guided practice.'))setAssistance(old=>escalateAssistance(old,'cue'));}}>Show previous mistake reminder</Button>}
+   {assistance==='cue'&&<div className="sl-card sl-stack"><p><strong>Guided practice</strong> — a reminder is visible; marks will be recorded as assisted practice.</p><ul>{[...new Set(question.losses.map(l=>l.category))].map(category=><li key={category}>{category==='slip'?'Check arithmetic, signs, units and transcription carefully.':category==='forgotten'?'Check every requirement in the question before submitting.':category==='incorrect'?'Recall the relevant principle and choose your method before calculating.':category==='not-attempted'?'Make a genuine start and show what you know.':'Review each part of the question carefully.'}</li>)}</ul></div>}
    <Button variant="outline" disabled={busy||!ready} onClick={()=>setSubmitted(true)}>Submit for self-check</Button>
    {question.solution&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Reveal the solution for guided learning instead of an independent attempt?'))reveal();}}>Show solution for help</Button>}
    {busy&&pending.current&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);}}>Cancel marking</Button>}
   </>:<>
-   {assistance==='revealed'?<p>Guided learning — solution revealed before submission.</p>:feedback?<p>Estimated practice mark: {feedback.earned}/{feedback.max}</p>:<p>Attempt submitted for self-check.</p>}
+   {assistance==='revealed'?<p>Guided learning — solution revealed before submission.</p>:feedback?<p>{assistance==='cue'?'Guided practice — estimated mark:':'Estimated practice mark:'} {feedback.earned}/{feedback.max}</p>:<p>Attempt submitted for self-check.</p>}
    {mode==='online'&&response&&<><h5>Your response</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
    {feedback&&<><ul>{feedback.points.map(p=><li key={p.criterion}>{p.criterion}: {p.awarded}/{p.available} · {p.feedback}</li>)}</ul><p>{feedback.next}</p>{save&&<Button disabled={busy||saved} onClick={()=>void record()}>{saved?'Practice result saved':'Save estimated practice result'}</Button>}</>}
    <h5>Reviewed solution</h5><p style={{whiteSpace:'pre-wrap'}}>{question.solution||'No solution saved. Check your original resource or ask your teacher.'}</p>
    <p>Source reference: {question.reference}</p>
    {question.teacherMarks!==null&&<p>Original teacher-awarded marks: {question.teacherMarks}/{question.maxMarks}</p>}
    {question.losses.length>0&&<><h5>Previous lost marking points</h5><ul>{question.losses.map((l,i)=><li key={i}>{l.marks} marks · {l.category} · {l.description}</li>)}</ul></>}
-   <p className="sl-help">Self-checks and guided attempts are not saved as marked evidence. An AI-marked repeat does not establish independent mastery of a new question.</p>
+   <p className="sl-help">Self-checks and revealed solutions are not saved as marked evidence. Guided reminders are stored as assisted practice; they do not increase the independent repeat interval. An AI-marked repeat does not establish independent mastery of a new question.</p>
   </>}
   {busy&&<p role="status">Processing your attempt…</p>}{message&&<p role="status">{message}</p>}
  </section>;
