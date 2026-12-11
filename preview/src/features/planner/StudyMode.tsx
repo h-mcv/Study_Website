@@ -24,7 +24,7 @@ export type StudyEditorRenderer=(scope:import('../learning/guided-editor-scope')
 type Rating='good'|'ok'|'bad'|'';
 export function StudyMode({data,review,visible,save,open,request,renderReview,renderEditor,checkpointKey}:{data:PlannerData;renderEditor?:StudyEditorRenderer|undefined;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
- const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<StudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
+ const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<Pick<StudyActivity,'kind'|'subjectId'>|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
  const [reviewId,setReviewId]=useState('');
  const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false),[savingPilot,setSavingPilot]=useState(false),[pilotMessage,setPilotMessage]=useState(''),[budgetMessage,setBudgetMessage]=useState(''),[savingBudget,setSavingBudget]=useState(false);
@@ -80,7 +80,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setRating(restored.rating);
   setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
   setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
-  setActivityLog(restored.activityLog);setPrevious(undefined);setMinimized(false);setRecovery(null);setSession(next);
+  setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.measurement;setPrevious(last?{kind:last.kind,subjectId:last.subjectId}:undefined);setMinimized(false);setRecovery(null);setSession(next);
  }
  function begin(mode:'open'|'timed'|'scheduled'){
   if(session||recovery)return;
