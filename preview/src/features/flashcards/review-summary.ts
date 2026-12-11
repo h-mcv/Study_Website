@@ -71,6 +71,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
   const summary=summaries.get(owner),available=cards.get(owner);
   const refs=available&&linkedCards(row.sourceRefs,owner,available);
   if(!summary||!refs){ignoredQuestions++;continue;}
+  if(!index.questions.get(row.id)){ignoredQuestions++;continue;}
   byQuestion.set(row.id,{deckId:owner,cards:refs});include(linked,owner,refs);
   if(timestamp(row.dueAt)){
    const model=models.get(row.id);
