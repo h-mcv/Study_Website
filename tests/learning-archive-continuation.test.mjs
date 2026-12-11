@@ -23,3 +23,16 @@ test('batch review cannot silently shorten a multi-page question',()=>{
  assert.equal(reviewedIndexedBatch([reviewed],'source',[],[])[0].archive.paperEndPage,9);
  assert.equal(reviewedIndexedBatch([{...reviewed,source:{...reviewed.source,archive:{...reviewed.source.archive,paperEndPage:undefined}}}],'source',[],[]),null);
 });
+
+test('scheme range is independently validated and preserved in indexed batches',()=>{
+ const j={...paper,id:'jc/maths/2025/paper-higher-level-ev.pdf',cycle:'jc',subjectId:'maths',subjectName:'Mathematics'};
+ const s={...scheme,id:'jc/maths/2025/sec-marking-schemes/JC003ALP000EV.pdf',cycle:'jc',subjectId:'maths',subjectName:'Mathematics'};
+ const [draft]=prepareIndexedBatch(['jc-maths-2025-h-q7'],[j,s],[],['maths']);
+ const reviewed={...draft,reviewed:true,source:{...draft.source,row:{...draft.source.row,prompt:'Reviewed complete question'}}};
+ const result=reviewedIndexedBatch([reviewed],'source',[],[]);
+ assert.equal(result[0].archive.schemeEndPage,16);
+ assert.equal(reviewedIndexedBatch([{...reviewed,source:{...reviewed.source,archive:{...reviewed.source.archive,schemeEndPage:undefined}}}],'source',[],[]),null);
+ for(const end of [13,14,20,1001,15.5])assert.equal(archiveSelection(j,s,14,14,16,end),null);
+ assert.equal(archiveSelection(j,s,14,14,16,19).schemeEndPage,19);
+ assert.equal(archiveSelection(j,s,14,14,16,undefined).schemeEndPage,undefined);
+});
