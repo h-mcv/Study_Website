@@ -4,10 +4,10 @@ import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {materialQuestionEligible} from './study-materials.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
-import {recommendPracticeMethod,subjectPracticeMethods} from './subject-practice-methods.ts';
+import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string};
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
@@ -103,8 +103,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(a.kind!=='chapter-review')return timed;
   const name=data.subjects.find(s=>s.id===a.subjectId)?.name??'';
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
-  const suggested=recommendPracticeMethod(subjectPracticeMethods(name,profile),timed.minutes);
-  return {...timed,instructions:'Suggested method: '+suggested.label+'. Choose another suitable method if the required material is unavailable. '+timed.instructions};
+  const practiceMethods=subjectPracticeMethods(name,profile);
+  return {...timed,practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes)};
  });
 }
 /** Recalculate after each activity. Protect urgent assignments, alternate
@@ -124,5 +124,7 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
   return b.score-a.score||a.a.id.localeCompare(b.a.id);
  });
  const next=ranked[0]?.a;
- return next?{...next,minutes:Math.min(Math.floor(remaining),next.minutes)}:null;
+ if(!next)return null;
+ const minutes=Math.min(Math.floor(remaining),next.minutes);
+ return {...next,minutes,...(next.practiceMethods?{practiceMethod:recommendPracticeMethod(next.practiceMethods,minutes)}:{})};
 }
