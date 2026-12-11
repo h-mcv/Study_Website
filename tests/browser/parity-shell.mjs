@@ -293,6 +293,18 @@ try{
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
   await account.page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   await account.page.getByRole('button',{name:'Sign out of staging'}).waitFor();
+  const profile=account.page.getByRole('region',{name:'Account profile and study preferences'});
+  await profile.getByRole('button',{name:'Edit profile and preferences',exact:true}).click();
+  const yearChoices=profile.getByRole('group',{name:'School year',exact:true});
+  assert.equal(await yearChoices.getByRole('radio',{name:'6th Year',exact:true}).isChecked(),true);
+  await yearChoices.getByRole('radio',{name:'5th Year',exact:true}).check();
+  await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await account.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+  await profile.getByRole('button',{name:'Close profile editor',exact:true}).click();
+  const school=account.page.getByRole('region',{name:'School choice',exact:true});
+  await school.getByRole('button',{name:'Change school',exact:true}).click();
+  await school.getByRole('group',{name:'School',exact:true}).waitFor();
+  await school.getByRole('button',{name:'Cancel',exact:true}).click();
   const preferences=account.page.getByRole('region',{name:'Saved appearance and accessibility preferences'});
   await preferences.getByRole('button',{name:'Edit appearance and accessibility'}).click();
   const theme=preferences.getByRole('group',{name:'Appearance',exact:true});
@@ -300,6 +312,9 @@ try{
   assert.equal(await theme.getByRole('button',{name:/Dark/}).getAttribute('aria-pressed'),'true');
   await preferences.getByRole('group',{name:'Sidebar',exact:true}).getByRole('button',{name:'Always collapsed'}).click();
   await preferences.getByRole('button',{name:'Close appearance editor'}).click();
+  await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
+  await oneAccount();
 
   await account.ctx.close();
   const phone=await context(true);await phone.page.setViewportSize({width:390,height:844});
