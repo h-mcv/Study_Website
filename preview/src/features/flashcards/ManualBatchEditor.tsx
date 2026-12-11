@@ -6,15 +6,15 @@ const fresh=():ManualRow=>({key:crypto.randomUUID(),format:'term',front:'',back:
 type Existing=Omit<ManualRow,'key'> & {cardId:string};
 type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string})=>Promise<boolean>;cancel:()=>void};
 export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel}:Props){
- const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??[fresh()]);
+ const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(newDeck?[fresh()]:[]));
  const [subject,setSubject]=useState(restored?.subject??''),[topic,setTopic]=useState(restored?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
  const write=useRef(persist);write.current=persist;
  useEffect(()=>{write.current({manualRows:JSON.stringify(rows),subject,topic});},[rows,subject,topic]);
  const available=existing.filter(c=>!rows.some(r=>r.cardId===c.cardId));
- const canSave=!stale&&rows.length>0&&rows.every(r=>!manualRowError(r))&&(!newDeck||topic.trim()&&newDeck.subjects.some(s=>s.id===subject));
+ const canSave=!stale&&rows.length>0&&!!readManualRows(JSON.stringify(rows))&&rows.every(r=>!manualRowError(r))&&(!newDeck||topic.trim()&&newDeck.subjects.some(s=>s.id===subject));
  function change(key:string,patch:Partial<ManualRow>){setRows(old=>old.map(r=>r.key===key?{...r,...patch}:r));}
  function move(index:number,step:number){setRows(old=>{const next=old.slice(),other=index+step;if(other<0||other>=next.length)return old;[next[index],next[other]]=[next[other]!,next[index]!];return next;});}
- return <section className="sl-stack" aria-label="Manual flashcard batch"><h3>{newDeck?'Create a deck with multiple cards':'Edit multiple cards'}</h3><p>Prepare up to 100 text, list, timeline or information cards and save them in one transaction. Graphs and music use the individual editor. Existing cards keep their order and identity. Removing a row from this form does not delete a saved card.</p>
+ return <section className="sl-stack" aria-label="Manual flashcard batch"><h3>{newDeck?'Create a deck with multiple cards':'Edit multiple cards'}</h3><p>Prepare up to 100 text, list, timeline or information cards (up to 1 MB per draft) and save them in one revision-guarded update. Graphs and music use the individual editor. Existing cards keep their order and identity. Removing a row from this form does not delete a saved card.</p>
  {stale&&<p role="alert">Your account revision changed. Export this form rather than overwriting newer work.</p>}
  <fieldset className="sl-stack" disabled={busy}>
  {newDeck&&<><label>Batch deck subject<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}><option value="">Choose subject</option>{newDeck.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>Batch deck name<NativeInput value={topic} maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></>}

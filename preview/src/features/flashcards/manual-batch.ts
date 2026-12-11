@@ -45,6 +45,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
  }
  // Build all changes in memory. A failed row returns no snapshot; only the caller's single revision-guarded save persists the batch.
  for(const row of remaining){
+  if(row.cardId){const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&f.front===row.front&&f.back===row.back&&f.ordered===row.ordered)continue;}
   const result=applyFlashcardCommand(next,{kind:'save-card',deckId,front:row.front,back:row.back,fields:manualFields(row),...(row.cardId?{cardId:row.cardId}:{})});
   if('error' in result)return result;next=result.snapshot;
  }

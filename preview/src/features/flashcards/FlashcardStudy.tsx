@@ -1,7 +1,7 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
 import {DeckDiagramStudy} from './DeckDiagramStudy';
-import {speakLocalTerm} from './card-speech';
+import {speakLocalTerm,speakLocalVisible,visibleCardSpeech} from './card-speech';
 import { useMobileCardSwipe } from '../mobile/card-swipe';
 import { MobileDeckLibrary } from '../mobile/MobileDeckLibrary';
 import { mobileDeckLibrary } from '../mobile/mobile-library-model.ts';
@@ -29,6 +29,11 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
   const card = cards[index];
   const [speechStatus,setSpeechStatus]=useState('');
   const spoke=useRef(false);
+  const visibleSpeech=card?visibleCardSpeech(card,flipped):'';
+  function readVisible(){
+    if(!speechEnabled||!visible||!visibleSpeech||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
+    const ok=speakLocalVisible(visibleSpeech,window.speechSynthesis,text=>new SpeechSynthesisUtterance(text));if(ok)spoke.current=true;return ok;
+  }
   function readTerm(){
     if(!speechEnabled||!visible||flipped||card?.answer.kind!=='term'||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
     const ok=speakLocalTerm(card.front,window.speechSynthesis,text=>new SpeechSynthesisUtterance(text));
@@ -39,7 +44,7 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
     setSpeechStatus('');
     if(speechEnabled&&visible&&!flipped&&card?.answer.kind==='term')readTerm();
     return ()=>{if(spoke.current){try{window.speechSynthesis.cancel();}catch{/* optional browser capability */}spoke.current=false;}};
-  },[speechEnabled,visible,flipped,card?.id,card?.front]);
+  },[speechEnabled,visible,flipped,card?.id,visibleSpeech]);
   const swipe=useMobileCardSwipe(mobile,direction=>move(Math.max(0,Math.min(cards.length,index+(direction==='next'?1:-1)))));
 
   function move(to: number) {
@@ -63,7 +68,7 @@ function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,v
             path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording ? { read: readRecording } : {})} />}
       </div>
       <div className="study-actions">
-        {speechEnabled&&visible&&!flipped&&card.answer.kind==='term'&&<NativeButton type="button" onClick={()=>setSpeechStatus(readTerm()?'':'No local voice is available. You can still read the term.')}>Read term aloud</NativeButton>}
+        {speechEnabled&&visible&&!!visibleSpeech&&<NativeButton type="button" onClick={()=>setSpeechStatus(readVisible()?'':'Speech is unavailable for this text (no local voice or text exceeds 2,000 characters). You can still read the card.')}>{flipped?'Read answer aloud':card.answer.kind==='term'?'Read term aloud':'Read prompt aloud'}</NativeButton>}
         <NativeButton type="button" disabled={index === 0} onClick={() => move(index - 1)}>Previous card</NativeButton>
         <NativeButton type="button" onClick={() => setFlipped(!flipped)}>{flipped ? 'Show prompt' : 'Show answer'}</NativeButton>
         <NativeButton type="button" onClick={() => move(index + 1)}>{index === cards.length - 1 ? 'Finish deck' : 'Next card'}</NativeButton>
