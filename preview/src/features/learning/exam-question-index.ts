@@ -6,6 +6,10 @@ const paperId='lc/physics/2025/paper-higher-level-ev.pdf';
 const schemeId='lc/physics/2025/sec-marking-schemes/LC021ALP000EV.pdf';
 const sourcePaper='https://archive.maths.nuim.ie/staff/dmalone/StateExamPapers/Physics-LC-H-2025.pdf';
 const sourceScheme='https://blob-static.studyclix.ie/cms/media/c3360249-544e-46c9-80b2-691be6ffac24.pdf';
+const paperId2024='lc/physics/2024/paper-higher-level-ev.pdf';
+const schemeId2024='lc/physics/2024/sec-marking-schemes/LC021ALP000EV.pdf';
+const sourcePaper2024='https://archive.maths.nuim.ie/staff/dmalone/StateExamPapers/Physics-LC-H-2024.pdf';
+const sourceScheme2024='https://educateplus.ie/sites/default/files/storage/Physics%20HL_0.pdf';
 /** Index of independently inspected SEC paper and marking-scheme
  * pages (physical PDF page numbers, not printed footer numbers). Topic tags
  * are editorial, not official learning outcomes or proof of coverage.
@@ -43,7 +47,12 @@ export const EXAM_QUESTION_INDEX:readonly IndexedExamQuestion[]=[
  {id:'lc-physics-2025-h-q14a',paperId,schemeId,reference:"Question 14(a)",paperPage:17,schemePage:22,marks:28,minutes:12,topics:["Hooke’s law","Simple harmonic motion","Period","Amplitude"],requiresOriginalPage:false,sourcePaper,sourceScheme},
  {id:'lc-physics-2025-h-q14b',paperId,schemeId,reference:"Question 14(b)",paperPage:17,schemePage:23,marks:28,minutes:12,topics:["Optical fibres","Refraction","Critical angle","Total internal reflection"],requiresOriginalPage:true,sourcePaper,sourceScheme},
  {id:'lc-physics-2025-h-q14c',paperId,schemeId,reference:"Question 14(c)",paperPage:18,schemePage:24,marks:28,minutes:12,topics:["Radioactive decay","Half-life","Decay constant","Activity","Nuclear equations"],requiresOriginalPage:false,sourcePaper,sourceScheme},
- {id:'lc-physics-2025-h-q14d',paperId,schemeId,reference:"Question 14(d)",paperPage:18,schemePage:25,marks:28,minutes:12,topics:["Electrostatics","Coulomb’s law","Electric fields","Electric charge"],requiresOriginalPage:true,sourcePaper,sourceScheme}
+ {id:'lc-physics-2025-h-q14d',paperId,schemeId,reference:"Question 14(d)",paperPage:18,schemePage:25,marks:28,minutes:12,topics:["Electrostatics","Coulomb’s law","Electric fields","Electric charge"],requiresOriginalPage:true,sourcePaper,sourceScheme},
+ {id:'lc-physics-2024-h-q1',paperId:paperId2024,schemeId:schemeId2024,reference:'Question 1',paperPage:2,schemePage:6,marks:40,minutes:17,topics:["Newton’s second law","Force and acceleration","Friction","Graph analysis","Experimental measurement"],requiresOriginalPage:true,sourcePaper:sourcePaper2024,sourceScheme:sourceScheme2024},
+ {id:'lc-physics-2024-h-q2',paperId:paperId2024,schemeId:schemeId2024,reference:'Question 2',paperPage:3,schemePage:7,marks:40,minutes:17,topics:["Converging lenses","Focal length","Image and object distance","Concave mirrors","Experimental measurement"],requiresOriginalPage:true,sourcePaper:sourcePaper2024,sourceScheme:sourceScheme2024},
+ {id:'lc-physics-2024-h-q3',paperId:paperId2024,schemeId:schemeId2024,reference:'Question 3',paperPage:3,schemePage:8,marks:40,minutes:17,topics:["Specific latent heat of fusion","Calorimetry","Specific heat capacity","Thermometry","Experimental uncertainty"],requiresOriginalPage:true,sourcePaper:sourcePaper2024,sourceScheme:sourceScheme2024},
+ {id:'lc-physics-2024-h-q4',paperId:paperId2024,schemeId:schemeId2024,reference:'Question 4',paperPage:4,schemePage:9,marks:40,minutes:17,topics:["Vibrating strings","Resonance","Frequency and tension","Mass per unit length","Graph analysis"],requiresOriginalPage:true,sourcePaper:sourcePaper2024,sourceScheme:sourceScheme2024},
+ {id:'lc-physics-2024-h-q5',paperId:paperId2024,schemeId:schemeId2024,reference:'Question 5',paperPage:4,schemePage:10,marks:40,minutes:17,topics:["Current and potential difference","Resistance","Resistivity","Circuit diagrams","Graph analysis"],requiresOriginalPage:true,sourcePaper:sourcePaper2024,sourceScheme:sourceScheme2024}
 ];
 export function resolveIndexedQuestion(entry:IndexedExamQuestion,documents:readonly PaperDocument[]){
  const paper=documents.find(d=>d.id===entry.paperId&&d.kind==='paper'),scheme=documents.find(d=>d.id===entry.schemeId&&d.kind==='scheme');
