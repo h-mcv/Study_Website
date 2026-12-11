@@ -17,7 +17,7 @@ const mins=(v:number)=>Math.floor(v/60)+'h '+v%60+'m';
 const shortDate=(date:string)=>new Intl.DateTimeFormat('en-IE',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 function daysFor(data:PlannerData,week:string,count=7){return Array.from({length:count},(_,index)=>{const date=addDays(week,index);return {date,key:date,label:names[weekday(date)]+' '+shortDate(date),slots:calendarSegments(data,date)};});}
 function contrast(color:string){if(!validTimetableColor(color))return '#fff';const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));return ((rgb[0]??0)*299+(rgb[1]??0)*587+(rgb[2]??0)*114)/1000>155?'#222238':'#fff';}
-function LegacyWeekGrid({data,days,onOpen}:{data:PlannerData;days:ReturnType<typeof daysFor>;onOpen:(day:TimetableDay,slot:Segment)=>void}){
+export function LegacyWeekGrid({data,days,onOpen}:{data:PlannerData;days:ReturnType<typeof daysFor>;onOpen:(day:TimetableDay,slot:Segment)=>void}){
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(ref.current)ref.current.scrollTop=6*36;},[]);
  const style=data.timetableStyle??'boxes';

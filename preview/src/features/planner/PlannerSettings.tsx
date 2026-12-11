@@ -4,37 +4,12 @@ import { useState } from 'react';
 import {dateKey} from '../exam-prep/prep-model.ts';
 import {examCalendar} from '../exam-prep/calendar-export.ts';
 import { dayLabel, timeLabel, type Holiday, type PlannerData, type ExamPeriod, type Sitting } from './planner-model.ts';
+import {HolidayForm} from './HolidayForm';
 import { SubjectPicker } from './PlannerCalendar.tsx';
 import { type SavePlanner } from './PlannerWorkspace.tsx';
 import {timetableStyles,validTimetableStyle} from './timetable-layout.ts';
 
 const valueOf = (form: FormData, key: string) => String(form.get(key) ?? '');
-
-function HolidayForm({ holiday, save, close }: { holiday?: Holiday; save: SavePlanner; close: () => void }) {
-  const today = dateKey();
-  return (
-    <form className="planner-form" onSubmit={async event => {
-      event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      if (await save({
-        kind: 'save-holiday', ...(holiday ? { id: holiday.id } : {}),
-        title: valueOf(form, 'title'), start: valueOf(form, 'start'), end: valueOf(form, 'end'),
-        category: form.get('category') === 'dayoff' ? 'dayoff' : 'holiday'
-      })) close();
-    }}>
-      <h4>{holiday ? 'Edit dates away' : 'Add dates away'}</h4>
-      <label>Holiday name<NativeInput name="title" defaultValue={holiday?.name} required maxLength={160} /></label>
-      <div className="planner-fields">
-        <label>Holiday start<NativeInput name="start" type="date" defaultValue={holiday?.start ?? today} required /></label>
-        <label>Holiday end<NativeInput name="end" type="date" defaultValue={holiday?.end ?? today} required /></label>
-      </div>
-      <label>Pause<NativeSelect name="category" defaultValue={holiday?.kind ?? 'holiday'}>
-        <option value="holiday">Holiday</option><option value="dayoff">School day off</option>
-      </NativeSelect></label>
-      <div className="study-actions"><NativeButton type="submit">Save dates away</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div>
-    </form>
-  );
-}
 
 function SubjectEditor({subject,save,close}:{subject:SubjectProfile;save:SavePlanner;close:()=>void}){
  const [taxonomy,setTaxonomy]=useState(subject.taxonomyId);

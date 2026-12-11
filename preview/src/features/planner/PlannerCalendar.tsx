@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useContext, useMemo, useState, type FormEvent } from 'react';
 import { dateKey } from '../exam-prep/prep-model.ts';
 import { calendarSegments, holidayOn, weeklyTimetable } from './planner-calendar.ts';
 import { addDays, dayLabel, eventKinds, readDate, timeLabel, weekday, weekdays, type EventKind,
@@ -10,6 +10,11 @@ import {SchoolPeriods} from './SchoolPeriods';
 import {TimetableVisual} from './TimetableVisual';
 import {timetableDetailId} from './timetable-layout';
 import {SchedulePrint} from './SchedulePrint';
+import {ParityContext} from '../../parity/presentation';
+import {LegacyWeekGrid} from '../../parity/LegacyDashboard';
+import {LegacyDialog} from '../../parity/LegacyDialog';
+import {HolidayForm} from './HolidayForm';
+import type {Holiday} from './planner-model';
 
 type EventEditor = { segment?: Segment; date: string; weekly: boolean; timeOnly?:boolean };
 
@@ -90,10 +95,16 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
   </form>;
 }
 
-export function PlannerCalendar({ data, save, weekly,initialDate }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean;initialDate?:string }) {
+export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean;initialDate?:string }) {
+  const parity=!!useContext(ParityContext)&&weeklyRequested;
+  const weekly=weeklyRequested&&!parity;
   const [date, setDate] = useState(()=>readDate(initialDate)??dateKey());
   const [day, setDay] = useState('week');
-  const [datedWeek, setDatedWeek] = useState(false);
+  const [datedWeek, setDatedWeek] = useState(parity);
+  const [selectedKey,setSelectedKey]=useState<string|null>(null);
+  const [holiday,setHoliday]=useState<Holiday|'new'|null>(null);
+  const [periodsOpen,setPeriodsOpen]=useState(false);
+  const [printOpen,setPrintOpen]=useState(false);
   const [editor, setEditor] = useState<EventEditor | null>(null);
   const [moving,setMoving]=useState<Segment|null>(null);
   const [managed,setManaged]=useState<Segment|null>(null);
@@ -110,35 +121,14 @@ export function PlannerCalendar({ data, save, weekly,initialDate }: { data: Plan
     });
   }, [data, day, date, datedWeek, weekly]);
 
-  return (
-    <section>
-      <h3>{weekly ? 'Weekly timetable' : 'Dated planner'}</h3>
-      {weekly ? (
-        <label>Timetable day<NativeSelect aria-label="Timetable day" value={day} onChange={event => setDay(event.currentTarget.value)}>
-          <option value="week">Whole week</option>
-          {weekdays.map((name, index) => <option value={index} key={name}>{name}</option>)}
-        </NativeSelect></label>
-      ) : (
-        <div className="study-actions">
-          <NativeButton type="button" onClick={() => setDate(addDays(date, datedWeek ? -7 : -1))}>Previous {datedWeek ? 'week' : 'day'}</NativeButton>
-          <label>Planner date<NativeInput type="date" value={date} onChange={event => {
-            const next = readDate(event.currentTarget.value);
-            if (next) setDate(next);
-          }} /></label>
-          <NativeButton type="button" onClick={() => setDate(addDays(date, datedWeek ? 7 : 1))}>Next {datedWeek ? 'week' : 'day'}</NativeButton>
-          <NativeButton type="button" onClick={() => setDate(today)}>Today</NativeButton>
-          <NativeButton type="button" aria-pressed={datedWeek} onClick={() => setDatedWeek(!datedWeek)}>Show week</NativeButton>
-        </div>
-      )}
-      <SchedulePrint data={data} date={date} weekly={weekly}/>
-      {weekly&&!editor&&<SchoolPeriods data={data} save={save}/>}
-      {save && !editor && <NativeButton type="button" onClick={() => setEditor({ date:weekly&&day!=='week'?addDays(date,Number(day)-weekday(date)):date, weekly })}>Add event</NativeButton>}
+  const forms=<>
       {managed&&save&&<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget);if(await save({kind:'save-managed-event-details',eventId:managed.eventId,location:valueOf(fields,'room'),notes:valueOf(fields,'notes')}))setManaged(null);}}><h4>Edit school event details · {managed.title}</h4><p>All scheduled times and school assignments stay unchanged.</p><label>Room or teacher<NativeInput name="room" defaultValue={managed.event.location} maxLength={160}/></label><label>Notes<NativeTextArea name="notes" defaultValue={managed.event.notes} maxLength={3000} rows={2}/></label><div className="study-actions"><NativeButton type="submit">Save event details</NativeButton><NativeButton type="button" onClick={()=>setManaged(null)}>Cancel</NativeButton></div></form>}
       {moving&&save&&<form className="planner-form" onSubmit={async e=>{e.preventDefault();const fields=new FormData(e.currentTarget),original=moving.event.slots.find(s=>s.index===moving.slotIndex);if(original?.id&&await save({kind:'move-study-occurrence',eventId:moving.eventId,slotId:original.id,sourceDate:moving.sourceDate,date:valueOf(fields,'move-date'),start:valueOf(fields,'move-start'),end:valueOf(fields,'move-end')}))setMoving(null);}}><h4>Move this study occurrence</h4><p>{moving.title} · Only {dayLabel(moving.sourceDate)} changes.</p><label>New date<NativeInput type="date" name="move-date" min={today} defaultValue={moving.sourceDate} required/></label><label>New start<NativeInput name="move-start" type="time" defaultValue={timeLabel(moving.event.slots.find(s=>s.index===moving.slotIndex)?.start??moving.start)} required/></label><label>New end<NativeInput name="move-end" type="time" defaultValue={timeLabel((moving.event.slots.find(s=>s.index===moving.slotIndex)?.end??moving.end)%1440)} required/></label><div className="study-actions"><NativeButton type="submit">Move occurrence</NativeButton><NativeButton type="button" onClick={()=>setMoving(null)}>Cancel move</NativeButton></div></form>}
       {editor && save && <EventForm editor={editor} data={data} save={save} close={() => setEditor(null)} />}
-      {data.timetableStyle!=='agenda'&&days.some(d=>d.slots.length>0)&&<TimetableVisual days={days} style={data.timetableStyle??'boxes'} accent={data.timetableAccent??'#E93D82'} onSelect={(day,slot)=>{const node=document.getElementById(timetableDetailId(day,slot));node?.scrollIntoView({block:'nearest'});node?.focus();}}/>}
+  </>;
+  const eventDetails=<>
       <div className="timetable-days">
-        {days.map(current => {
+        {days.filter(current=>!parity||!selectedKey||current.slots.some(slot=>timetableDetailId(current,slot)===selectedKey)).map(current => {
           const dayDate = current.date;
           const holiday = dayDate ? holidayOn(data, dayDate) : null;
           const sittings = dayDate ? data.exams.flatMap(exam => exam.sittings.filter(sitting => sitting.date === dayDate)
@@ -148,7 +138,7 @@ export function PlannerCalendar({ data, save, weekly,initialDate }: { data: Plan
             <section aria-label={current.label} key={current.key}>
               <h4>{current.label}</h4>
               {holiday && <p>{holiday.name} · {holiday.kind === 'holiday' ? 'Holiday' : 'Day off'}</p>}
-              {current.slots.length ? <ul className="planner-list">{current.slots.map(slot => (
+              {current.slots.length ? <ul className="planner-list">{current.slots.filter(slot=>!parity||!selectedKey||timetableDetailId(current,slot)===selectedKey).map(slot => (
                 <li key={JSON.stringify([slot.eventId, slot.slotIndex, slot.sourceDate, slot.start])} id={timetableDetailId(current,slot)} tabIndex={-1}>
                   <span>{timeLabel(slot.start)}–{timeLabel(slot.end)}{slot.skipped ? ' · Skipped' : ''}</span>
                   <strong>{slot.title}</strong>
@@ -185,6 +175,62 @@ export function PlannerCalendar({ data, save, weekly,initialDate }: { data: Plan
           );
         })}
       </div>
-    </section>
-  );
+  </>;
+  function closeEvent(){setSelectedKey(null);setEditor(null);setManaged(null);setMoving(null);setReminder(null);}
+  if(parity){
+    const datedDays=days.flatMap(day=>day.date?[{...day,date:day.date}]:[]);
+    return <section className="parity-landing parity-dashboard parity-timetable">
+      <div className="page-header"><p className="muted">Your regular weekly classes, activities, and study blocks.</p><div className="toolbar">
+      <NativeButton type="button" className="button" onClick={()=>setPeriodsOpen(v=>!v)}>Edit periods</NativeButton>
+      {save&&<NativeButton type="button" className="button primary" onClick={()=>setEditor({date,weekly:true})}>＋ Add event</NativeButton>}</div></div>
+      {periodsOpen&&<div className="card section"><SchoolPeriods data={data} save={save}/></div>}
+      <section className="card timeline-card" aria-label="Weekly timetable">
+        <div className="weekbar"><h2>Timetable</h2><div className="toolbar">
+          <NativeButton type="button" className="button icon" aria-label="Previous week" onClick={()=>setDate(addDays(date,-7))}>‹</NativeButton>
+          <NativeButton type="button" className="button" onClick={()=>setDate(today)}>Today</NativeButton>
+          <NativeButton type="button" className="button icon" aria-label="Next week" onClick={()=>setDate(addDays(date,7))}>›</NativeButton>
+          <span className="view-range">{dayLabel(datedDays[0]?.date??date)} – {dayLabel(datedDays.at(-1)?.date??date)}</span>
+        </div></div>
+        <LegacyWeekGrid data={data} days={datedDays} onOpen={(day,slot)=>setSelectedKey(timetableDetailId(day,slot))}/>
+        <div className="legend"><span>Click an event to inspect, edit or remove it.</span></div>
+        <div className="toolbar" style={{justifyContent:'center',padding:12}}><NativeButton type="button" className="button" onClick={()=>setPrintOpen(v=>!v)}>🖨 Print / Save as PDF</NativeButton></div>
+        {printOpen&&<SchedulePrint data={data} date={date} weekly={false}/>}
+      </section>
+      <section className="card section" style={{marginTop:18}} aria-label="Dates away">
+        <div className="section-title"><h2>Dates away</h2>{save&&<NativeButton type="button" className="button icon" aria-label="Add holiday or day off" onClick={()=>setHoliday('new')}>＋</NativeButton>}</div>
+        {data.holidays.length===0?<p className="empty">Add holidays or day-off dates here.</p>:<ul className="planner-list">{data.holidays.map(row=><li key={row.id}><strong>{row.name}</strong><span>{dayLabel(row.start)} – {dayLabel(row.end)}</span>{save&&<div className="study-actions"><NativeButton type="button" onClick={()=>setHoliday(row)}>Edit</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Delete '+row.name+'?'))void save({kind:'delete-holiday',id:row.id});}}>Delete</NativeButton></div>}</li>)}</ul>}
+      </section>
+      {holiday&&save&&<LegacyDialog label={holiday==='new'?'Add dates away':'Edit dates away'} close={()=>setHoliday(null)}><HolidayForm {...(holiday==='new'?{}:{holiday})} save={save} close={()=>setHoliday(null)}/></LegacyDialog>}
+      {(selectedKey||editor||managed||moving)&&<LegacyDialog label={editor?'Edit timetable event':managed?'Edit school event details':moving?'Move study occurrence':'Event details'} close={closeEvent}>
+        {editor||managed||moving?forms:eventDetails}
+        <NativeButton type="button" onClick={closeEvent}>Close</NativeButton>
+      </LegacyDialog>}
+    </section>;
+  }
+  return <section>
+      <h3>{weekly ? 'Weekly timetable' : 'Dated planner'}</h3>
+      {weekly ? (
+        <label>Timetable day<NativeSelect aria-label="Timetable day" value={day} onChange={event => setDay(event.currentTarget.value)}>
+          <option value="week">Whole week</option>
+          {weekdays.map((name, index) => <option value={index} key={name}>{name}</option>)}
+        </NativeSelect></label>
+      ) : (
+        <div className="study-actions">
+          <NativeButton type="button" onClick={() => setDate(addDays(date, datedWeek ? -7 : -1))}>Previous {datedWeek ? 'week' : 'day'}</NativeButton>
+          <label>Planner date<NativeInput type="date" value={date} onChange={event => {
+            const next = readDate(event.currentTarget.value);
+            if (next) setDate(next);
+          }} /></label>
+          <NativeButton type="button" onClick={() => setDate(addDays(date, datedWeek ? 7 : 1))}>Next {datedWeek ? 'week' : 'day'}</NativeButton>
+          <NativeButton type="button" onClick={() => setDate(today)}>Today</NativeButton>
+          <NativeButton type="button" aria-pressed={datedWeek} onClick={() => setDatedWeek(!datedWeek)}>Show week</NativeButton>
+        </div>
+      )}
+      <SchedulePrint data={data} date={date} weekly={weekly}/>
+      {weekly&&!editor&&<SchoolPeriods data={data} save={save}/>}
+      {save && !editor && <NativeButton type="button" onClick={() => setEditor({ date:weekly&&day!=='week'?addDays(date,Number(day)-weekday(date)):date, weekly })}>Add event</NativeButton>}
+{forms}
+      {data.timetableStyle!=='agenda'&&days.some(d=>d.slots.length>0)&&<TimetableVisual days={days} style={data.timetableStyle??'boxes'} accent={data.timetableAccent??'#E93D82'} onSelect={(day,slot)=>{const node=document.getElementById(timetableDetailId(day,slot));node?.scrollIntoView({block:'nearest'});node?.focus();}}/>}
+{eventDetails}
+  </section>;
 }

@@ -81,6 +81,13 @@ try{
   assert.equal(await account.page.getByRole('region',{name:'This week',exact:true}).locator('.day-head').count(),7);
   assert.equal(await account.page.getByRole('region',{name:'This week',exact:true}).locator('.timetable-grid').evaluate(e=>getComputedStyle(e).display),'grid');
   assert.equal(await account.page.getByRole('region',{name:'This week',exact:true}).locator('.day-body').first().evaluate(e=>getComputedStyle(e).position),'relative');
+  await nav.getByRole('link',{name:'Timetable',exact:true}).click();
+  const timetable=account.page.getByRole('region',{name:'Weekly timetable',exact:true});
+  await timetable.waitFor();assert.equal(await timetable.locator('.day-head').count(),7);
+  const event=timetable.getByRole('button',{name:/View timetable details: Maths class/});await event.first().click();
+  const eventDialog=account.page.getByRole('dialog',{name:'Event details'});await eventDialog.getByRole('button',{name:'Edit Maths class',exact:true}).waitFor();await eventDialog.getByRole('button',{name:'Close',exact:true}).click();
+  await account.page.getByRole('button',{name:'＋ Add event',exact:true}).click();await account.page.getByRole('dialog',{name:'Edit timetable event'}).getByRole('button',{name:'Cancel',exact:true}).click();
+  await account.page.getByRole('button',{name:'Add holiday or day off',exact:true}).click();await account.page.getByRole('dialog',{name:'Add dates away'}).getByRole('button',{name:'Cancel',exact:true}).click();
   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
   await account.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();
   await account.page.getByRole('button',{name:/Flip through/}).click();
