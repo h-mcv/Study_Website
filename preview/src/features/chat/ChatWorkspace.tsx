@@ -3,7 +3,7 @@ import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {Button,TextInput,TextArea,Segmented} from '../../ui/controls';
-import type {StudyChat,ChatRoom,ChatMessage,ChatInvite,ChatPerson,ChatRoomScore} from '../../data/study-chat';
+import {chatMentionQuery,chatMentionChoices,insertChatMention,chatMessageParts,type ChatMentionQuery,type StudyChat,type ChatRoom,type ChatMessage,type ChatInvite,type ChatPerson,type ChatRoomScore} from '../../data/study-chat';
 
 function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;roomId:string;path:string}){
  const [url,setUrl]=useState(''),[status,setStatus]=useState('');
@@ -20,13 +20,16 @@ function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;
  return url?<img src={url} alt="Shared chat attachment" style={{maxWidth:'100%',maxHeight:420,objectFit:'contain'}}/>:<><Button variant="outline" disabled={status==='Loading attachment…'} onClick={()=>void load()}>View attachment</Button>{status&&<p role="status">{status}</p>}</>;
 }
 
-export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{service:StudyChat;owner:string;onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
+export function ChatWorkspace({service,owner,ownName='',onPendingChange,onRoomChange}:{service:StudyChat;owner:string;ownName?:string;onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
  const parity=!!useContext(ParityContext);const [composer,setComposer]=useState<'room'|'direct'|null>(null);
  const [roomTab,setRoomTab]=useState('chat'),[leaderboard,setLeaderboard]=useState<ChatRoomScore[]|null>(null);
  const [rooms,setRooms]=useState<ChatRoom[]>([]),[invites,setInvites]=useState<ChatInvite[]>([]),[selected,setSelected]=useState<ChatRoom|null>(null);
  useEffect(()=>{onRoomChange?.(selected?.id??null);return()=>onRoomChange?.(null);},[selected?.id,onRoomChange]);
  const [messages,setMessages]=useState<ChatMessage[]>([]),[next,setNext]=useState<string|null>(null),[members,setMembers]=useState<ChatPerson[]>([]);
  const [draft,setDraft]=useState(''),[name,setName]=useState(''),[query,setQuery]=useState(''),[people,setPeople]=useState<ChatPerson[]>([]);
+ const [mention,setMention]=useState<ChatMentionQuery|null>(null),messageInput=useRef<HTMLTextAreaElement>(null);
+ const mentionChoices=chatMentionChoices(mention,members,owner);
+ function chooseMention(person:ChatPerson){if(!mention)return;const next=insertChatMention(draft,mention,person.name);if(!next)return;setDraft(next.body);setMention(null);window.requestAnimationFrame(()=>{messageInput.current?.focus();messageInput.current?.setSelectionRange(next.cursor,next.cursor);});}
  const [file,setFile]=useState<File|null>(null),fileInput=useRef<HTMLInputElement|null>(null);
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[uncertain,setUncertain]=useState(false);
  const lifetime=useRef<AbortController|null>(null),lock=useRef(false);
@@ -74,7 +77,7 @@ export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{serv
  function clearFile(){setFile(null);if(fileInput.current)fileInput.current.value='';}
  function clearRoom(){
   clearFile();setComposer(null);setRoomTab('chat');setLeaderboard(null);
-  setSelected(null);setMessages([]);setNext(null);setMembers([]);setPeople([]);setQuery('');setDraft('');setUncertain(false);
+  setMention(null);setSelected(null);setMessages([]);setNext(null);setMembers([]);setPeople([]);setQuery('');setDraft('');setUncertain(false);
  }
  async function loadRoom(room:ChatRoom,signal:AbortSignal,before:string|null=null){
   const result=await service.messages(owner,room.id,before,signal);
@@ -93,7 +96,7 @@ export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{serv
   if(!selected||(!draft.trim()&&!file)||uncertain)return;
   void run(async signal=>{
    const result=file?await service.sendAttachment(owner,selected.id,file,draft,signal):await service.send(owner,selected.id,draft,signal);if(signal.aborted)return;
-   if(result.status==='ready'){setDraft('');clearFile();setMessages(old=>[...old.filter(row=>row.id!==result.value.id),result.value]);setNotice('Message sent.');}
+   if(result.status==='ready'){setDraft('');setMention(null);clearFile();setMessages(old=>[...old.filter(row=>row.id!==result.value.id),result.value]);setNotice('Message sent.');}
    else{failure(result.status,'Sending');if(result.status==='unconfirmed')setUncertain(true);}
   });
  }
@@ -123,8 +126,8 @@ export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{serv
    {parity&&selected.kind!=='direct'&&<Segmented label="Room section" options={[{id:"chat",label:"💬 Chat"},...(selected.kind==='global'?[]:[{id:"leaderboard",label:"🏆 Leaderboard"}]),{id:"settings",label:"⚙ Settings"}].map(option=>({...option,disabled:busy}))} value={roomTab} onChange={openRoomTab}/>}
    <div hidden={parity&&roomTab!=='chat'} className="sl-stack">
    {next&&<Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal,next))}>Load older messages</Button>}
-   <div className={parity?"sl-stack parity-chat-messages":"sl-stack"} aria-label="Messages">{messages.length===0?<p>No messages loaded.</p>:messages.map(row=><article className={parity?"parity-chat-message sl-stack":"flashcard-face sl-stack"} data-mine={row.mine} key={row.id}><strong>{row.mine?'You':row.author}</strong><small>{new Date(row.sentAt).toLocaleString()}</small>{row.body&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{row.body}</p>}{row.imagePath&&<Attachment service={service} owner={owner} roomId={selected.id} path={row.imagePath}/>}</article>)}</div>
-   <form className="sl-stack" onSubmit={event=>{event.preventDefault();send();}}><TextArea label="Message" value={draft} maxLength={4000} showCount disabled={busy} onChange={event=>setDraft(event.target.value)}/><label className="sl-stack">Attach a picture (up to 8 MB)<NativeInput ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={busy||uncertain} onChange={event=>{const chosen=event.currentTarget.files?.[0];if(chosen&&chosen.size<=8388608&&['image/png','image/jpeg','image/gif','image/webp'].includes(chosen.type)){setFile(chosen);setNotice('');}else{clearFile();if(chosen)setNotice('Choose a supported image no larger than 8 MB.');}}}/></label>{file&&<p>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}<div className="study-actions"><Button type="submit" disabled={busy||(!draft.trim()&&!file)||uncertain}>Send message</Button><Button variant="outline" disabled={busy||(!draft.trim()&&!file)} onClick={()=>{setDraft('');clearFile();setUncertain(false);}}>Discard message</Button></div></form>
+   <div className={parity?"sl-stack parity-chat-messages":"sl-stack"} aria-label="Messages">{messages.length===0?<p>No messages loaded.</p>:messages.map(row=><article className={parity?"parity-chat-message sl-stack":"flashcard-face sl-stack"} data-mine={row.mine} key={row.id}><strong>{row.mine?'You':row.author}</strong><small>{new Date(row.sentAt).toLocaleString()}</small>{row.body&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{chatMessageParts(row.body,ownName).map((part,i)=>part.mention?<span key={i} className={'chat-mention'+(part.mine?' chat-mention-me':'')}>{part.text}</span>:<span key={i}>{part.text}</span>)}</p>}{row.imagePath&&<Attachment service={service} owner={owner} roomId={selected.id} path={row.imagePath}/>}</article>)}</div>
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();send();}}><div className="parity-mention-composer"><TextArea ref={messageInput} label="Message" value={draft} maxLength={4000} showCount disabled={busy} onChange={event=>{setDraft(event.target.value);setMention(chatMentionQuery(event.target.value,event.target.selectionStart));}} onSelect={event=>setMention(chatMentionQuery(event.currentTarget.value,event.currentTarget.selectionStart))} onKeyDown={event=>{if(event.key==='Escape')setMention(null);}}/>{mentionChoices.length>0&&<div className="chat-mention-dropdown" role="group" aria-label="Mention a room member">{mentionChoices.map(person=><NativeButton key={person.id} type="button" className="chat-mention-option" onMouseDown={event=>event.preventDefault()} onClick={()=>chooseMention(person)}>👤 {person.name}</NativeButton>)}</div>}</div><label className="sl-stack">Attach a picture (up to 8 MB)<NativeInput ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={busy||uncertain} onChange={event=>{const chosen=event.currentTarget.files?.[0];if(chosen&&chosen.size<=8388608&&['image/png','image/jpeg','image/gif','image/webp'].includes(chosen.type)){setFile(chosen);setNotice('');}else{clearFile();if(chosen)setNotice('Choose a supported image no larger than 8 MB.');}}}/></label>{file&&<p>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}<div className="study-actions"><Button type="submit" disabled={busy||(!draft.trim()&&!file)||uncertain}>Send message</Button><Button variant="outline" disabled={busy||(!draft.trim()&&!file)} onClick={()=>{setDraft('');setMention(null);clearFile();setUncertain(false);}}>Discard message</Button></div></form>
    {uncertain&&<p role="alert">Delivery was not confirmed. Refresh to check whether the message arrived. The draft is retained. An uploaded attachment may exist even if its message was not confirmed; nothing is retried automatically.</p>}
    </div>
    {parity&&roomTab==='leaderboard'&&<section aria-label="Room leaderboard"><h3>Leaderboard</h3><p className="small">Ranked by memory points, earned by studying flashcards. Visible to members of this room.</p>{leaderboard===null?<p role="status">Loading stats…</p>:leaderboard.length?<div className="list">{leaderboard.map((row,index)=><div className="parity-room-score" key={row.id}><strong>#{index+1} {row.name}</strong><span className="small">🔥 {row.streak}d streak · {row.points} pts · {row.reviewed} cards reviewed</span></div>)}</div>:<p>No verified member stats available.</p>}<Button variant="outline" disabled={busy} onClick={()=>openRoomTab('leaderboard')}>Refresh leaderboard</Button></section>}
