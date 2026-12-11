@@ -1,12 +1,19 @@
 import type {PlannerData} from '../planner/planner-model.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
-import {coverageAllowsDeck} from './class-coverage.ts';
+import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {materialQuestionEligible} from './study-materials.ts';
 import {materialPracticePolicy} from './material-practice-policy.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
 export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string};
+/** Recheck the exact chapter/section identity before exposing an activity. */
+export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
+ if(!chapterId||!sectionId)return undefined;
+ const chapter=coverage?.chapters.find(c=>c.id===chapterId&&c.subjectId===subjectId);
+ const section=chapter?.sections.find(s=>s.id===sectionId&&s.status==='covered');
+ return chapter&&section?{chapter,section}:undefined;
+}
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|undefined,context:ActivityContext):StudyActivity[]{
