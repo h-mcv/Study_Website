@@ -17,6 +17,8 @@ import { FeatureRequestsGuest } from './features/feedback/FeatureRequests';
 import { CommunityGuest } from './features/flashcards/Community';
 import { StudyBackup } from './features/StudyBackup';
 import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
+import {studyCheckpointKey,clearCheckpoint} from './features/learning/study-checkpoint';
+import {practiceDraftKey,clearPracticeDraft} from './features/learning/practice-draft';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
 import { GraphPlotter } from './features/tools/GraphPlotter';
@@ -216,12 +218,13 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     setNavigation(previous=>({...previous,plannerOpened:true}));
   }
   const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading staging account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
+  const localCheckpoint=studyCheckpointKey('local-planner',variant)??undefined;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
-    {navigation.plannerOpened?<PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
+    {navigation.plannerOpened?<PlannerWorkspace repository={planner} checkpointKey={localCheckpoint} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{if(localCheckpoint){try{clearCheckpoint(window.sessionStorage,localCheckpoint);clearPracticeDraft(window.sessionStorage,practiceDraftKey(localCheckpoint));}catch{/* Local storage unavailable. */}}openLocal();setPlannerVersion(version=>version+1);}}/>;
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
   const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
   return (
