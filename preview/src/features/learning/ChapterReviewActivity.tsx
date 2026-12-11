@@ -2,6 +2,8 @@ import {useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import type {ClassCoverage} from './class-coverage';
 import type {SubjectProfile} from '../../data/subject-profile';
+import {LocalPracticeAudio} from './LocalPracticeAudio';
+import {audioPracticeMethod} from './local-practice-audio';
 import {coveredSectionForActivity} from './study-activities';
 import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods';
 
@@ -17,6 +19,7 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  const clearAttempt=()=>{setResponse('');setPaperReady(false);onSelfCheck(undefined);};
  return <section className="sl-card sl-stack" aria-label="Covered section practice">
  <h4>{chapter.title} · {section.title}</h4>
+ {audioPracticeMethod(chosen.id)&&<LocalPracticeAudio key={chosen.id} locked={submitted||response.trim().length>0||paperReady} review={submitted} onChange={()=>{setPaperReady(false);onSelfCheck(undefined);}}/>}
  {!submitted?<><p>Suggested method: {recommended.label}. Choose another method if it better suits this section or the materials available.</p>
  <RadioGroup label="Study method" value={chosen.id} options={methods.map(m=>({id:m.id,label:m.label}))} onChange={value=>{if(value===chosen.id)return;if(response.trim()||paperReady){if(!window.confirm('Change method and clear the current attempt?'))return;}setMethod(value);clearAttempt();}}/>
  <p>{chosen.attempt}</p>
@@ -27,6 +30,6 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  <h5>Compare and correct</h5><p>{chosen.check}</p>
  <Checkbox label="I have compared my attempt with my materials and corrected any gaps" checked={checked} onChange={value=>{setChecked(value);onSelfCheck(value?chosen.id:undefined);}}/>
  {checked&&<p role="status">Self-check complete. You can finish the activity or keep practising.</p>}</>}
- <p className="sl-help">Use your own suitable material; this activity does not supply recordings, questions or model answers. Your response is a temporary scratchpad, not saved or automatically graded. Saving the study session records your study time and explicitly self-checked method, not the response itself. Self-checking does not establish mastery or change review dates.</p>
+ <p className="sl-help">Use your own suitable material; you may select a local recording for listening activities, but the activity does not supply recordings, questions or model answers. Your response is a temporary scratchpad, not saved or automatically graded. Saving the study session records your study time and explicitly self-checked method, not the response itself. Self-checking does not establish mastery or change review dates.</p>
  </section>;
 }
