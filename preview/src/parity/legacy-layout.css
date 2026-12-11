@@ -1754,3 +1754,21 @@
 }
 .parity-surface .parity-chat-message p { margin: 3px 0; }
 .parity-surface .parity-chat-message small { color: var(--muted); }
+
+/* Legacy Sparky closet: preview above compact, selectable reward tiles. */
+.parity-surface .parity-closet .parity-coin-balance { font-size: 14px; white-space: nowrap; }
+.parity-surface .parity-closet-preview { text-align: center; padding: 26px; background: var(--surface-2); border-radius: 16px; margin-bottom: 22px; }
+.parity-surface .parity-closet-section { margin: 24px 0 0; }
+.parity-surface .parity-closet-section h2 { margin: 0 0 12px; }
+.parity-surface .parity-closet .closet-grid {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,125px),1fr)); gap: 12px;
+}
+.parity-surface .parity-closet .closet-tile {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 8px; padding: 12px; min-width: 0; min-height: 135px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+  text-align: center; white-space: normal; box-shadow: none;
+}
+.parity-surface .parity-closet .closet-tile img { width: 76px; height: 76px; object-fit: contain; }
+.parity-surface .parity-closet .closet-tile.selected { border-color: var(--primary); background: color-mix(in srgb,var(--primary) 8%,var(--surface)); }
+.parity-surface .parity-closet .closet-tile .button { padding: 5px 10px; min-height: 30px; }
