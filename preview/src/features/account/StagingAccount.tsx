@@ -516,7 +516,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
-            {(mobile||presentation)?<MobileFlashcardWorkspace key={activeOwner} onViewChange={setMobileTool} draftStatus={mobile?mobileDraftStatus:undefined} study={flashcardPanels.study} editor={flashcardPanels.editor} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
+            {(mobile||presentation)?<MobileFlashcardWorkspace key={activeOwner} onViewChange={setMobileTool} {...(mobile?{draftStatus:mobileDraftStatus}:{})} study={flashcardPanels.study} editor={flashcardPanels.editor} recovery={flashcardPanels.recovery&&<fieldset disabled={mobileDraftPending}>{flashcardPanels.recovery}</fieldset>}/>:<>{flashcardPanels.recovery}{flashcardPanels.editor}{flashcardPanels.study}</>}
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>

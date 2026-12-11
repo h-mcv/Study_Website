@@ -36,7 +36,7 @@ export function MobileDeckLibrary({snapshot,decks,search,onSearch,subjectId,onSu
    </li>;
   })}
  </ul>;
- return <section className={'sl-stack mobile-deck-library'+(parity?' fc-wrap':'')} aria-label="Flashcard decks">
+ return <section className={'sl-stack mobile-deck-library'+(parity?' fc-wrap':'')} aria-label={parity?"Flashcard decks":"Mobile flashcard decks"}>
   {decks.length>0&&<>
    <label>Search decks<NativeInput type="search" autoComplete="off" placeholder="Search decks and cards…" value={search} onChange={event=>onSearch(event.currentTarget.value)}/></label>
    {library.subjects.length>0&&<div className={parity?'fc-chips':'mobile-subject-chips'} role="group" aria-label="Filter decks by subject">

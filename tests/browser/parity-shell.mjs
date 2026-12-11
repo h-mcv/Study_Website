@@ -79,8 +79,8 @@ try{
   await account.page.getByRole('button',{name:'Zoom out'}).click();assert.equal(await account.page.locator('.mw-day-row').count(),28);
   await account.page.getByRole('button',{name:'Zoom in'}).click();
   assert.equal(await account.page.getByRole('region',{name:'This week',exact:true}).locator('.day-head').count(),7);
-  assert.equal(await account.page.locator('.parity-dashboard .timetable-grid').evaluate(e=>getComputedStyle(e).display),'grid');
-  assert.equal(await account.page.locator('.parity-dashboard .day-body').first().evaluate(e=>getComputedStyle(e).position),'relative');
+  assert.equal(await account.page.getByRole('region',{name:'This week',exact:true}).locator('.timetable-grid').evaluate(e=>getComputedStyle(e).display),'grid');
+  assert.equal(await account.page.getByRole('region',{name:'This week',exact:true}).locator('.day-body').first().evaluate(e=>getComputedStyle(e).position),'relative');
   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
   await account.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();
   await account.page.getByRole('button',{name:/Flip through/}).click();

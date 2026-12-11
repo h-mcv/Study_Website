@@ -57,8 +57,6 @@ jobs:
           exit 1
       - name: Build and verify StudyLC, StudyJC and hub previews
         run: npm run test:preview
-      - name: Verify legacy-matched React shell (synthetic accounts only)
-        run: node tests/browser/parity-shell.mjs
       - name: Verify isolated production account candidate (synthetic only)
         run: node tests/browser/production-account-candidate.mjs
       - name: Practice marking and history browser fixture
@@ -133,7 +131,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade]
+        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
