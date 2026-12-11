@@ -12,11 +12,11 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
  if(last&&(!lastDay||lastDay>date))return {eligible:false,priority:0,intervalDays:null,reason:'future-or-invalid'};
  const byDay=new Map<string,MaterialAttempt>();
  for(const a of rows){
-  const key=day(a.at);if(!key||key>date||!a.firstInSession||a.assistance==='cue')continue;
+  const key=day(a.at);if(!key||key>date)continue;
   const previous=byDay.get(key);
   if(!previous||a.at<previous.at)byDay.set(key,a);
  }
- const spaced=[...byDay.values()].sort((a,b)=>b.at-a.at),previous=spaced[0];
+ const spaced=[...byDay.values()].filter(a=>a.firstInSession&&a.assistance!=='cue').sort((a,b)=>b.at-a.at),previous=spaced[0];
  let good=0;
  for(const a of spaced){if(a.feedback.earned/a.feedback.max<.85)break;good++;}
  const score=previous?previous.feedback.earned/previous.feedback.max:null;
