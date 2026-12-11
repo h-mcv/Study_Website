@@ -6,6 +6,7 @@ import {MaterialBatchImport} from './MaterialBatchImport';
 import {QuestionScopeAssistant} from './QuestionScopeAssistant';
 import {scopeOptions} from './material-classification';
 import {EXAM_QUESTION_INDEX} from './exam-question-index';
+import {archiveSubjectKeys} from './archive-subject-scope';
 import {indexedSectionSuggestions} from './indexed-section-suggestions';
 import {MarkLossAssistant} from './MarkLossAssistant';
 import {MaterialImport} from './MaterialImport';
@@ -28,6 +29,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
  const material=library?.materials.find(m=>m.id===materialId);
  const batchMaterial=library?.materials.find(m=>m.id===batchMaterialId&&m.kind!=='sec-paper');
  const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
+ const archiveKeys=material?archiveSubjectKeys(data.subjects.find(s=>s.id===material.subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===material.subjectId)):undefined;
  const indexEntry=archive&&material?.kind==='sec-paper'?EXAM_QUESTION_INDEX.find(q=>q.paperId===archive.paperId&&q.schemeId===archive.schemeId&&q.paperPage===archive.paperPage&&q.schemePage===archive.schemePage&&q.reference===reference):undefined;
  const indexScope=indexEntry&&material?indexedSectionSuggestions(indexEntry,data.learningCoverage,material.subjectId):undefined;
  async function commit(command:MaterialCommand){
@@ -72,7 +74,7 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
    {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
     <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
     {material&&<>
-     {material.kind==='sec-paper'&&<ArchiveMaterialImport key={material.id} request={request} onUse={draft=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected archive reference or extraction?'))return;resetQuestion();setArchive(draft.archive);setReference(draft.row.reference);setPrompt(draft.row.prompt);setMax(draft.row.maxMarks===null?'':String(draft.row.maxMarks));setMinutes(String(draft.minutes??15));}}/>}
+     {material.kind==='sec-paper'&&<ArchiveMaterialImport key={material.id} request={request} subjectKeys={archiveKeys} onUse={draft=>{if(archiveKeys&&!archiveKeys.includes(draft.archive.subjectKey))return;if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected archive reference or extraction?'))return;resetQuestion();setArchive(draft.archive);setReference(draft.row.reference);setPrompt(draft.row.prompt);setMax(draft.row.maxMarks===null?'':String(draft.row.maxMarks));setMinutes(String(draft.minutes??15));}}/>}
      {archive&&<p className="sl-help">Archive: {archive.paperYear} · {archive.subjectKey} · paper page {archive.paperPage}, scheme page {archive.schemePage}. Copy only the relevant marking guidance from the selected scheme and review against the original.</p>}
      {request&&material.kind!=='sec-paper'&&<MaterialImport key={material.id} kind={material.kind} request={request} onUse={row=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setReference(row.reference);setPrompt(row.prompt);setSolution(row.solution);setWorkings(row.workings);setMax(row.maxMarks===null?'':String(row.maxMarks));setEarned(material.kind==='school-exam'&&row.teacherMarks!==null?String(row.teacherMarks):'');}}/>}
      <TextInput label="Page, question and subpart reference" value={reference} maxLength={200} required onChange={e=>{setReference(e.target.value);setReviewed(false);}}/>
