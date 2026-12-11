@@ -5,7 +5,7 @@ import {applyPlannerCommand} from '../preview/src/features/planner/planner-comma
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {coverageAllowsDeck,readClassCoverage,deckCoverageStamp,embeddedDeckAllowed} from '../preview/src/features/learning/class-coverage.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
-import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
+import {studyActivityCandidates,chooseStudyActivity,coveredSectionForActivity} from '../preview/src/features/learning/study-activities.ts';
 import {practicePresentation,independentAttempt,escalateAssistance} from '../preview/src/features/learning/saved-practice.ts';
 import {createStudyMode,advanceStudyMode} from '../preview/src/features/planner/study-mode.ts';
 const date='2026-12-10',now=Date.now();
@@ -116,4 +116,20 @@ test('alternate substantive practice after short retrieval, but do not discard u
  assert.equal(chooseStudyActivity([flash,long,due],30,new Set(),flash).id,'hw');
  assert.equal(chooseStudyActivity([flash],30,new Set(),flash).id,'deck:1');
  assert.equal(chooseStudyActivity([flash,{...long,minimum:40}],30,new Set(),flash).id,'deck:1');
+});
+
+test('covered-section practice requires exact current subject, chapter and fully covered section',()=>{
+ let {state,chapter}=scopeFixture();
+ const first=chapter.sections[0].id,second=chapter.sections[1].id;
+ const scope=()=>readClassCoverage(state);
+ assert.equal(coveredSectionForActivity(scope(),'p',chapter.id,first).section.title,'Speed');
+ assert.equal(coveredSectionForActivity(scope(),'m',chapter.id,first),undefined);
+ assert.equal(coveredSectionForActivity(scope(),'p',chapter.id,second),undefined);
+ assert.equal(coveredSectionForActivity(null,'p',chapter.id,first),undefined);
+ assert.equal(coveredSectionForActivity(scope(),'p',undefined,first),undefined);
+ assert.equal(coveredSectionForActivity(scope(),'p',chapter.id,chapter.sections[2].id),undefined);
+ assert.ok(studyActivityCandidates(readPlannerData(state),readReviewSummary(state,now),{date}).some(a=>a.kind==='chapter-review'&&a.sectionId===first&&a.instructions.includes('recall from memory')));
+ state=write(state,{kind:'set-learning-section',chapterId:chapter.id,sectionId:first,status:'in-progress'});
+ assert.equal(coveredSectionForActivity(scope(),'p',chapter.id,first),undefined);
+ assert.ok(!studyActivityCandidates(readPlannerData(state),readReviewSummary(state,now),{date}).some(a=>a.kind==='chapter-review'&&a.sectionId===first));
 });
