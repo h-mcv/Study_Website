@@ -43,6 +43,10 @@ try{
     if(url.pathname==='/rest/v1/study_state'&&signedIn){assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);return route.fulfill({headers,json:[{user_id:user.id,state:snapshot,updated_at:'2026-01-01T10:00:00.123456+00:00'}]});}
     if(url.pathname==='/rest/v1/announcements')return route.fulfill({headers,json:[]});
     if(url.pathname==='/rest/v1/feature_events'&&method==='POST')return route.fulfill({status:201,headers,body:''});
+    // This RPC is a read, despite PostgREST using POST for its transport.
+    if(url.pathname==='/rest/v1/rpc/study_game_leaderboard'&&method==='POST'&&signedIn){
+      return route.fulfill({headers,json:{ownerId:user.id,gameId:'tictactoe',visible:true,revision:'synthetic-revision',entries:[],ownRank:null,ownScore:null}});
+    }
     if(url.pathname.startsWith('/rest/v1/')&&method==='GET')return route.fulfill({headers,json:[]});
     writes.push(url.pathname);return route.fulfill({status:400,headers,json:{message:'Blocked synthetic request'}});
    });
@@ -142,6 +146,7 @@ try{
   await games.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).click();
   await games.getByRole('group',{name:'Tic-Tac-Toe board',exact:true}).waitFor();
   await games.getByRole('complementary',{name:'Leaderboard',exact:true}).waitFor();
+  await games.getByRole('checkbox',{name:'Show me on leaderboards'}).waitFor();
   assert.equal(await games.locator('.parity-game-layout').evaluate(e=>getComputedStyle(e).display),'grid');
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();await games.locator('.class-grid').waitFor();
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
