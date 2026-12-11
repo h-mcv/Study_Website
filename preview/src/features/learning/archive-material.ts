@@ -12,27 +12,38 @@ export async function loadMaterialArchive(cycle:ExamCycle,signal:AbortSignal){
  if(raw.length>8_000_000||signal.aborted)throw Error('Exam catalogue unavailable.');
  return readPaperCatalogue(JSON.parse(raw),cycle).documents;
 }
-export async function readArchiveMaterialPage(document:PaperDocument,pageNumber:number,signal:AbortSignal,open:(doc:PaperDocument,signal:AbortSignal)=>Promise<RenderedPdf>=openRenderedPdf){
- if(!Number.isInteger(pageNumber)||pageNumber<1||pageNumber>1000||signal.aborted)throw Error('Choose a valid PDF page.');
+/** Reuse the same decoded PDF for every page in a reviewed range.
+ * Never silently omit a blank, unreadable or missing continuation page. */
+export async function readArchiveMaterialRange(document:PaperDocument,first:number,last:number,signal:AbortSignal,open:(doc:PaperDocument,signal:AbortSignal)=>Promise<RenderedPdf>=openRenderedPdf){
+ if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>1000||last<first||last-first>=6||signal.aborted)throw Error('Choose a valid range of up to six PDF pages.');
  const pdf=await open(document,signal);
  try{
-  if(signal.aborted||pageNumber>pdf.numPages)throw Error('Page unavailable.');
-  const page=await pdf.getPage(pageNumber);
-  try{
-   const content=await page.getTextContent();
+  if(signal.aborted||last>pdf.numPages)throw Error('Page unavailable.');
+  const rows:{page:number;text:string}[]=[];
+  for(let n=first;n<=last;n++){
    if(signal.aborted)throw Error('Reading cancelled.');
-   const parts:string[]=[];let size=0;
-   for(const item of content.items){
-    if(!isRecord(item)||typeof item.str!=='string')continue;
-    const piece=item.str+(item.hasEOL===true?'\n':' ');
-    size+=piece.length;if(size>14000)throw Error('Page text is too long. Use a smaller permitted excerpt.');
-    parts.push(piece);
-   }
-   const text=parts.join('').trim();
-   if(!text)throw Error('This page has no readable text. Use a photo or the original viewer.');
-   return {page:pageNumber,text};
-  }finally{page.cleanup();}
+   const page=await pdf.getPage(n);
+   try{
+    const content=await page.getTextContent();
+    if(signal.aborted)throw Error('Reading cancelled.');
+    const parts:string[]=[];let size=0;
+    for(const item of content.items){
+     if(!isRecord(item)||typeof item.str!=='string')continue;
+     const piece=item.str+(item.hasEOL===true?'\n':' ');
+     size+=piece.length;if(size>14000)throw Error('Page text is too long. Use a smaller permitted excerpt.');
+     parts.push(piece);
+    }
+    const text=parts.join('').trim();
+    if(!text)throw Error('PDF page '+n+' has no readable text. Use the original viewer.');
+    rows.push({page:n,text});
+   }finally{page.cleanup();}
+  }
+  return rows;
  }finally{await pdf.destroy().catch(()=>{});}
+}
+export async function readArchiveMaterialPage(document:PaperDocument,pageNumber:number,signal:AbortSignal,open:(doc:PaperDocument,signal:AbortSignal)=>Promise<RenderedPdf>=openRenderedPdf){
+ const rows=await readArchiveMaterialRange(document,pageNumber,pageNumber,signal,open);
+ return rows[0]!;
 }
 export type ArchiveImportDraft={row:ExtractedQuestion;archive:ArchiveSelection;minutes?:number};
 export async function extractArchiveMaterial(paper:PaperDocument,scheme:PaperDocument,paperPage:number,schemePage:number,request:ReturnType<typeof createStudyAiJson>,signal:AbortSignal){
