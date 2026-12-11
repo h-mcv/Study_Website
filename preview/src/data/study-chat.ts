@@ -8,6 +8,33 @@ export type ChatMessage={id:string;author:string;mine:boolean;body:string;sentAt
 export type ChatInvite={id:string;roomId:string;room:string;from:string};
 export type ChatPerson={id:string;name:string};
 export type ChatRoomScore={id:string;name:string;points:number;streak:number;reviewed:number};
+export type ChatMentionQuery={start:number;end:number;query:string};
+const mentionName=/^[^\[\]<>\r\n]{1,60}$/;
+export function chatMentionQuery(body:string,cursor:number):ChatMentionQuery|null{
+ if(!Number.isInteger(cursor)||cursor<0||cursor>body.length)return null;
+ const match=body.slice(0,cursor).match(/(?:^|\s)@([\p{L}\p{M}\p{N}_'-]{0,40})$/u);
+ return match?{start:cursor-match[1]!.length-1,end:cursor,query:match[1]!}:null;
+}
+export function chatMentionChoices(query:ChatMentionQuery|null,members:readonly ChatPerson[],owner:string){
+ if(!query)return [];
+ const names=new Set<string>();
+ return members.filter(person=>{const name=person.name.trim(),normalized=name.toLocaleLowerCase();if(person.id===owner||!mentionName.test(name)||!normalized.includes(query.query.toLocaleLowerCase())||names.has(normalized))return false;names.add(normalized);return true;}).slice(0,6);
+}
+export function insertChatMention(body:string,query:ChatMentionQuery,name:string){
+ const current=chatMentionQuery(body,query.end),clean=name.trim();
+ if(!current||current.start!==query.start||current.query!==query.query||!mentionName.test(clean))return null;
+ const prefix=body.slice(0,query.start)+'@['+clean+'] ',next=prefix+body.slice(query.end);
+ return next.length<=4000?{body:next,cursor:prefix.length}:null;
+}
+export function chatMessageParts(body:string,ownName:string){
+ const parts:{text:string;mention:boolean;mine:boolean}[]=[];let end=0;
+ for(const match of body.matchAll(/@\[([^\[\]<>\r\n]{1,60})\]/g)){
+  const start=match.index??0;if(start>end)parts.push({text:body.slice(end,start),mention:false,mine:false});
+  const name=match[1]!;parts.push({text:'@'+name,mention:true,mine:!!ownName.trim()&&name.trim().toLocaleLowerCase()===ownName.trim().toLocaleLowerCase()});end=start+match[0].length;
+ }
+ if(end<body.length)parts.push({text:body.slice(end),mention:false,mine:false});
+ return parts;
+}
 type Result<T>={status:'ready';value:T}|{status:'unavailable'|'cancelled'|'unconfirmed'|'busy'};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
