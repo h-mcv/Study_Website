@@ -42,15 +42,15 @@ test('indexed questions resolve only exact compatible archive document pairs and
  assert.equal(resolveIndexedQuestion(entry,[paper]),null);
  assert.equal(findIndexedQuestions([paper,scheme],'physics','moments').length,1);
  assert.equal(findIndexedQuestions([paper,scheme],'maths','').length,0);
- assert.equal(EXAM_QUESTION_INDEX.length,63);
+ assert.equal(EXAM_QUESTION_INDEX.length,81);
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId).length,30);
- assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,63);
+ assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,81);
  assert.ok(EXAM_QUESTION_INDEX.slice(0,5).every(q=>q.requiresOriginalPage&&q.marks===40));
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).length,12);
- assert.ok(EXAM_QUESTION_INDEX.filter(q=>/^Question 6\(/.test(q.reference)).every(q=>q.marks===7&&q.minutes===5));
+ assert.ok(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).every(q=>q.marks===7&&q.minutes===5));
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&q.reference.startsWith('Question 13(')).reduce((n,q)=>n+q.marks,0),56);
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&q.reference.startsWith('Question 14(')).reduce((n,q)=>n+q.marks,0),112);
- assert.ok(EXAM_QUESTION_INDEX.every(q=>q.paperPage>=2&&q.paperPage<=18&&q.schemePage>=6&&q.schemePage<=25&&q.minutes>=5&&q.minutes<=120));
+ assert.ok(EXAM_QUESTION_INDEX.filter(q=>q.paperId.includes('/physics/')).every(q=>q.paperPage>=2&&q.paperPage<=18&&q.schemePage>=6&&q.schemePage<=25&&q.minutes>=5&&q.minutes<=120));
  assert.equal(findIndexedQuestions([paper,scheme],'physics','2025 capacitance')[0].entry.reference,'Question 6(g)');
  const selected=EXAM_QUESTION_INDEX.find(q=>q.reference==='Question 6(g)');
  const draft=indexedQuestionDraft(selected,[paper,scheme]);
@@ -78,4 +78,21 @@ test('2024 physics experiment index resolves against its own paper and scheme',(
  assert.equal(findIndexedQuestions([paper,scheme],'physics','2024 galvanometer')[0].entry.id,'lc-physics-2024-h-q6l-applied');
  assert.equal(findIndexedQuestions([paper,scheme],'physics','2025').length,0);
  assert.equal(indexedQuestionDraft(entries[0],[paper,scheme]).archive.paperPage,2);
+});
+
+test('Applied Mathematics 2025 index covers all written marks with contiguous question page ranges',()=>{
+ const entries=EXAM_QUESTION_INDEX.filter(q=>q.id.startsWith('lc-applied-maths-2025-'));
+ assert.equal(entries.length,18);
+ assert.equal(entries.reduce((n,q)=>n+q.marks,0),500);
+ for(let i=1;i<=10;i++)assert.equal(entries.filter(q=>new RegExp('^Question '+i+'(?:\\(|$)').test(q.reference)).reduce((n,q)=>n+q.marks,0),50);
+ assert.ok(entries.every(q=>q.paperPage>=3&&(q.paperEndPage??q.paperPage)<=40&&q.schemePage>=6&&q.schemePage<=15));
+ const paper={id:entries[0].paperId,cycle:'lc',subjectId:'applied-maths',subjectName:'Applied Mathematics',year:2025,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
+ const scheme={...paper,id:entries[0].schemeId,kind:'scheme',label:'Higher Level Marking Scheme'};
+ const result=findIndexedQuestions([paper,scheme],'applied-maths','conical pendulum');
+ assert.equal(result.length,1);
+ const draft=indexedQuestionDraft(result[0].entry,[paper,scheme]);
+ assert.equal(draft.archive.paperPage,4);assert.equal(draft.archive.paperEndPage,5);
+ assert.equal(draft.row.maxMarks,30);
+ assert.equal(indexedQuestionDraft(entries[0],[paper,scheme]).archive.paperEndPage,undefined);
+ assert.equal(findIndexedQuestions([paper,scheme],'physics','').length,0);
 });
