@@ -43,6 +43,20 @@ try{
       })));
       return route.fulfill({headers:{'access-control-allow-origin':origin,'content-type':'application/json'},json:archive});
     }
+    // Completely synthetic document and renderer, intercepted by Playwright.
+    if(url.href.startsWith('https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/')&&url.pathname.endsWith('.pdf')){
+      return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/pdf',body:'%PDF-1.7\\nSynthetic fixture'});
+    }
+    if(url.href==='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs'){
+      return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/javascript',body:`
+        export const GlobalWorkerOptions={};
+        export function getDocument(options){
+          if(options.data[0]!==37)throw Error('Missing fixture header');
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          return {promise:Promise.resolve(document),async destroy(){}};
+        }`
+      });
+    }
     if(url.origin!==project)return route.abort();
     const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
     if(method==='OPTIONS')return route.fulfill({status:204,headers});
@@ -181,6 +195,11 @@ try{
   await year.getByRole('button',{name:'Open marking scheme',exact:true}).waitFor();
   await year.getByRole('button',{name:'Open Mathematics 2025 Higher Level Paper 1 english',exact:true}).click();
   const viewer=papers.getByRole('region',{name:'Selected exam document'});await viewer.waitFor();
+  const paperEditor=viewer.getByRole('region',{name:'Paper answer workspace',exact:true});
+  await paperEditor.getByText('PDF loaded · 2 pages',{exact:true}).waitFor();
+  await paperEditor.getByRole('group',{name:'Paper tool',exact:true}).waitFor();
+  assert.equal(await paperEditor.locator('.parity-paper-slot').count(),2);
+  assert.equal(await paperEditor.getByRole('button',{name:'Turn off positioned PDF editor',exact:true}).count(),1);
   await viewer.getByRole('button',{name:'Marking Scheme',exact:true}).click();
   await viewer.getByRole('region',{name:'Selected marking scheme',exact:true}).waitFor();
   await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
@@ -205,7 +224,9 @@ try{
   await chat.getByRole('button',{name:'+ New room',exact:true}).click();
   const roomDialog=account.page.getByRole('dialog',{name:'New room',exact:true});await roomDialog.getByLabel('New room name').fill('Unsaved synthetic room');
   await roomDialog.getByRole('button',{name:'Cancel',exact:true}).click();
-  await chat.getByRole('region',{name:'Direct Messages',exact:true}).getByRole('button',{name:'+ New message',exact:true}).click();
+  const newDirect=chat.locator('#chat-new-direct-message');
+  assert.equal(await newDirect.count(),1,'One direct-message composer action must be rendered');
+  await newDirect.click();
   const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
   await dm.getByRole('button',{name:'Cancel',exact:true}).click();
   await nav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
