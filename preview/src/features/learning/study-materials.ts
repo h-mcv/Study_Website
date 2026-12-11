@@ -1,6 +1,8 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readClassCoverage,type ClassCoverage} from './class-coverage.ts';
 import {type MistakeCategory} from './saved-practice.ts';
+import {readSubjectProfile} from '../../data/subject-profile.ts';
+import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {readArchive,type ArchiveSelection} from './exam-evidence.ts';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
 
@@ -78,6 +80,13 @@ export function materialQuestionEligible(q:SourceQuestion,m:Material,coverage:Cl
  const sections=coverage.chapters.filter(c=>c.subjectId===m.subjectId).flatMap(c=>c.sections);
  return q.sectionIds.every(id=>sections.some(s=>s.id===id&&s.status==='covered'));
 }
+function archiveMatchesSubject(snapshot:LegacyStudySnapshot,subjectId:string,archive:ArchiveSelection|undefined){
+ if(!archive)return true;
+ const row=Array.isArray(snapshot.subjects)?snapshot.subjects.find(s=>isRecord(s)&&s.id===subjectId):undefined;
+ if(!isRecord(row)||typeof row.id!=='string')return false;
+ const profile=readSubjectProfile({...row,id:row.id});
+ return archiveSubjectCompatible(archive.subjectKey,profile.name,profile);
+}
 export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:MaterialCommand,now=Date.now()):{snapshot:LegacyStudySnapshot}|{error:string}{
  const prior=readStudyMaterials(snapshot);
  if(!prior)return {error:'Saved study materials need recovery.'};
@@ -101,6 +110,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const coverage=readClassCoverage(snapshot);
   const sections=coverage?.chapters.filter(c=>c.subjectId===material?.subjectId).flatMap(c=>c.sections)??[];
   if(!material||!active(material.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!sections.some(s=>s.id===id)))return {error:'Review the original question and choose only sections in the source subject.'};
+  if(!archiveMatchesSubject(snapshot,material.subjectId,command.archive))return {error:'The examination archive does not match the selected material subject.'};
   const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),...(command.archive?{archive:command.archive}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
   if(typeof q.reference!=='string'||typeof q.prompt!=='string'||prior.questions.some(old=>questionKey(old)===questionKey(q)))return {error:'This question is already in your reviewed library, or its wording/reference is invalid.'};
   next={...prior,questions:[...prior.questions,q]};
@@ -112,7 +122,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   next={...prior,questions:prior.questions.map(row=>row.id===q.id?{...row,sectionIds:[...command.sectionIds]}:row)};
  }else if(command.kind==='record-material-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
-  if(!q||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||command.expectedSections!==undefined&&(!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds))||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode)||command.assistance!==undefined&&command.assistance!=='none'&&command.assistance!=='cue')return {error:'This question or attempt is unavailable or changed.'};
+  if(!q||!m||!active(m.subjectId)||!archiveMatchesSubject(snapshot,m.subjectId,q.archive)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||command.expectedSections!==undefined&&(!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds))||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode)||command.assistance!==undefined&&command.assistance!=='none'&&command.assistance!=='cue')return {error:'This question or attempt is unavailable or changed.'};
   const result=decodeMarkResponse(command.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||command.feedback.earned!==result.feedback.earned)return {error:'Estimated mark breakdown is inconsistent.'};
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
