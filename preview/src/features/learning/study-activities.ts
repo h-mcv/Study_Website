@@ -2,6 +2,7 @@ import type {PlannerData} from '../planner/planner-model.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
+import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 import {recommendPracticeMethod,subjectPracticeMethods,rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
@@ -16,11 +17,14 @@ export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,
  return chapter&&section?{chapter,section}:undefined;
 }
 /** Resolve an active material question against current exact source and covered scope. */
+function compatibleArchive(data:PlannerData,subjectId:string,archiveKey:string|undefined){
+ return !archiveKey||archiveSubjectCompatible(archiveKey,data.subjects.find(s=>s.id===subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===subjectId));
+}
 export function materialQuestionForActivity(data:PlannerData,activity:StudyActivity){
  if(activity.kind!=='material-question')return undefined;
  const q=data.studyMaterials?.questions.find(q=>q.id===activity.materialQuestionId);
  const m=q&&data.studyMaterials?.materials.find(m=>m.id===q.materialId);
- if(!q||!m||m.subjectId!==activity.subjectId||!data.subjects.some(s=>s.id===m.subjectId)||q.reviewedAt!==activity.materialReviewedAt||materialSectionKey(q.sectionIds)!==activity.materialScopeKey||!materialQuestionEligible(q,m,data.learningCoverage))return undefined;
+ if(!q||!m||m.subjectId!==activity.subjectId||!data.subjects.some(s=>s.id===m.subjectId)||q.reviewedAt!==activity.materialReviewedAt||materialSectionKey(q.sectionIds)!==activity.materialScopeKey||!compatibleArchive(data,m.subjectId,q.archive?.subjectKey)||!materialQuestionEligible(q,m,data.learningCoverage))return undefined;
  return q;
 }
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
@@ -81,7 +85,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
  const materials=data.studyMaterials?.materials??[],attempts=data.studyMaterials?.attempts??[];
  const eligibleQuestions=(data.studyMaterials?.questions??[]).filter(q=>{
   const m=materials.find(m=>m.id===q.materialId);
-  return !!m&&materialQuestionEligible(q,m,coverage);
+  return !!m&&compatibleArchive(data,m.subjectId,q.archive?.subjectKey)&&materialQuestionEligible(q,m,coverage);
  });
  for(const q of eligibleQuestions){
   const m=materials.find(m=>m.id===q.materialId);
