@@ -133,3 +133,13 @@ test('covered-section practice requires exact current subject, chapter and fully
  assert.equal(coveredSectionForActivity(scope(),'p',chapter.id,first),undefined);
  assert.ok(!studyActivityCandidates(readPlannerData(state),readReviewSummary(state,now),{date}).some(a=>a.kind==='chapter-review'&&a.sectionId===first));
 });
+
+test('urgent homework deadlines take precedence over variety and other preferences',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:15,minimum:5,priority:100,essential:true,reason:'Test',instructions:'Test',kind:'homework'};
+ const tomorrow={...base,id:'a',dueDate:'2026-12-11',subjectId:'m',priority:130};
+ const today={...base,id:'b',dueDate:date};
+ const overdue={...base,id:'c',dueDate:'2026-12-09',priority:90};
+ const previous={kind:'homework',subjectId:'p'};
+ assert.equal(chooseStudyActivity([tomorrow,today,overdue],30,new Set(),previous).id,'c');
+ assert.equal(chooseStudyActivity([tomorrow,today,overdue],30,new Set(['c']),previous).id,'b');
+});
