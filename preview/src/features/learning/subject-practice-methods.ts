@@ -47,3 +47,15 @@ export function subjectPracticeMethods(name:string,profile?:Pick<SubjectProfile,
 export function recommendPracticeMethod(methods:readonly PracticeMethod[],availableMinutes:number){
  return methods.find(m=>m.minimum<=availableMinutes)??methods.find(m=>m.id==='exercise')??exercise;
 }
+
+const knownMethods=new Set([exercise,recall,explain,problem,diagram,practical,essay,source,timeline,languageWriting,speaking,listening,musicListening,composition,performance,accounting,economics,code,design].map(m=>m.id));
+export function isPracticeMethodId(value:unknown):value is string{
+ return typeof value==='string'&&knownMethods.has(value);
+}
+/** Rotate away from the latest self-checked method when it remains relevant.
+ * Only one step of variety, not a mastery model or efficacy prediction. */
+export function rotatePracticeMethods(methods:readonly PracticeMethod[],lastMethod:string|undefined){
+ const index=methods.findIndex(m=>m.id===lastMethod);
+ if(index<0)return [...methods];
+ return [...methods.slice(index+1),...methods.slice(0,index+1)];
+}
