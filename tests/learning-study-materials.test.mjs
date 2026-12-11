@@ -7,7 +7,7 @@ import test from 'node:test';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {readClassCoverage} from '../preview/src/features/learning/class-coverage.ts';
-import {readStudyMaterials,materialQuestionEligible,applyMaterialCommand} from '../preview/src/features/learning/study-materials.ts';
+import {readStudyMaterials,materialQuestionEligible,applyMaterialCommand,referenceOnlyPrompt} from '../preview/src/features/learning/study-materials.ts';
 import {decodeMaterialExtraction} from '../preview/src/features/learning/material-extraction.ts';
 import {studyActivityCandidates,chooseStudyActivity,materialQuestionForActivity} from '../preview/src/features/learning/study-activities.ts';
 const today='2026-12-10',now=Date.parse(today+'T12:00:00Z');
@@ -224,4 +224,28 @@ test('known-subject SEC imports cannot attach another subject paper or practise 
  assert.ok(readStudyMaterials(mismatched));
  assert.equal(studyActivityCandidates(readPlannerData(mismatched),undefined,{date:today}).some(a=>a.materialQuestionId===q.id),false);
  assert.equal(materialQuestionForActivity(readPlannerData(mismatched),active),undefined);
+});
+
+test('reviewed original PDF references enter study mode only for covered sections and cannot produce marked evidence',()=>{
+ const {s,c}=setup();
+ let state=write(s,{kind:'add-study-material',subjectId:'p',title:'SEC papers',materialKind:'sec-paper',edition:'',authorised:true});
+ const source=readStudyMaterials(state).materials.find(m=>m.kind==='sec-paper'),section=c.sections[0].id;
+ const archive={paperId:'lc/physics/2024/paper.pdf',schemeId:'lc/physics/2024/marking-scheme.pdf',paperPage:4,paperEndPage:5,schemePage:8,schemeEndPage:9,subjectKey:'physics',paperYear:2024};
+ const reference='Question 1',prompt=referenceOnlyPrompt(reference);
+ const command={kind:'add-material-question',materialId:source.id,reference,prompt,solution:'',archive,referenceOnly:true,sectionIds:[section],minutes:15,maxMarks:40,teacherMarks:null,losses:[],reviewed:true};
+ for(const change of [{archive:undefined},{prompt:'Unverified wording'},{solution:'Solution'},{originalWorkings:'Previous answer'},{referenceOnly:false},{reviewed:false}])assert.ok(applyPlannerCommand(state,{...command,...change},today).error);
+ state=write(state,command);
+ const q=readStudyMaterials(state).questions[0];
+ assert.equal(q.referenceOnly,true);assert.equal(q.archive.schemeEndPage,9);
+ assert.equal(materialQuestionEligible(q,source,readClassCoverage(state)),true);
+ assert.ok(applyPlannerCommand(state,{...command,referenceOnly:undefined,prompt:'Edited question text',solution:'Reviewed answer'},today).error);
+ const candidates=(s=state)=>studyActivityCandidates(readPlannerData(s),undefined,{date:today});
+ const activity=candidates().find(a=>a.materialQuestionId===q.id);
+ assert.ok(activity);
+ const recent={...state,studySessionLog:[{id:'recent',date:today,durationMinutes:15,learningActivitiesV1:[{id:activity.id,kind:'material-question',subjectId:'p',plannedMinutes:15,observedMs:600000,outcome:'finished'}]}]};
+ assert.equal(candidates(recent).find(a=>a.id===activity.id).priority,activity.priority-15);
+ assert.equal(readStudyMaterials(recent).attempts.length,0);
+ assert.ok(applyMaterialCommand(state,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,expectedSections:[section],attemptId:'a1',sessionId:'s1',mode:'online',assistance:'none',feedback:{earned:40,max:40,points:[{criterion:'Calculation',available:40,awarded:40,feedback:'Correct'}],workedAnswer:'Correct',next:'Next',mistakeType:'other'}},Math.max(now,q.reviewedAt)+1000).error);
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:section,status:'unseen'});
+ assert.equal(candidates(state).some(a=>a.id===activity.id),false);
 });
