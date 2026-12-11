@@ -42,9 +42,9 @@ test('indexed questions resolve only exact compatible archive document pairs and
  assert.equal(resolveIndexedQuestion(entry,[paper]),null);
  assert.equal(findIndexedQuestions([paper,scheme],'physics','moments').length,1);
  assert.equal(findIndexedQuestions([paper,scheme],'maths','').length,0);
- assert.equal(EXAM_QUESTION_INDEX.length,81);
+ assert.equal(EXAM_QUESTION_INDEX.length,104);
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId).length,30);
- assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,81);
+ assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,104);
  assert.ok(EXAM_QUESTION_INDEX.slice(0,5).every(q=>q.requiresOriginalPage&&q.marks===40));
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).length,12);
  assert.ok(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).every(q=>q.marks===7&&q.minutes===5));
@@ -95,4 +95,24 @@ test('Applied Mathematics 2025 index covers all written marks with contiguous qu
  assert.equal(draft.row.maxMarks,30);
  assert.equal(indexedQuestionDraft(entries[0],[paper,scheme]).archive.paperEndPage,undefined);
  assert.equal(findIndexedQuestions([paper,scheme],'physics','').length,0);
+});
+
+test('2024 Applied Mathematics includes all ten complete questions and 500 available marks',()=>{
+ const rows=EXAM_QUESTION_INDEX.filter(q=>q.id.startsWith('lc-applied-maths-2024-'));
+ assert.equal(rows.length,10);assert.equal(rows.reduce((n,q)=>n+q.marks,0),500);
+ assert.deepEqual(rows.map(q=>q.paperPage),[3,7,10,14,18,22,26,30,34,38]);
+ assert.deepEqual(rows.map(q=>q.paperEndPage),[6,9,13,17,21,25,29,33,37,40]);
+ assert.deepEqual(rows.map(q=>q.schemePage),[6,7,8,9,10,11,12,13,14,15]);
+});
+test('2025 Junior Cycle Maths covers 270 marks and preserves multi-page scheme scope',()=>{
+ const rows=EXAM_QUESTION_INDEX.filter(q=>q.id.startsWith('jc-maths-2025-'));
+ assert.equal(rows.length,13);assert.equal(rows.reduce((n,q)=>n+q.marks,0),270);
+ assert.deepEqual(rows.map(q=>q.paperPage),[3,4,6,8,10,12,14,17,18,20,21,22,24]);
+ const paper={id:rows[0].paperId,cycle:'jc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
+ const scheme={...paper,id:rows[0].schemeId,kind:'scheme',label:'Higher Level Marking Scheme'};
+ const draft=indexedQuestionDraft(rows[6],[paper,scheme]);
+ assert.equal(draft.archive.paperPage,14);assert.equal(draft.archive.paperEndPage,16);
+ assert.equal(draft.archive.schemePage,14);assert.equal(draft.archive.schemeEndPage,16);assert.equal(draft.row.maxMarks,60);
+ assert.equal(findIndexedQuestions([paper,scheme],'maths','Venn diagrams')[0].entry.reference,'Question 10');
+ assert.equal(findIndexedQuestions([paper,scheme],'applied-maths','').length,0);
 });
