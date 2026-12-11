@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createStudyMode,advanceStudyMode,studyModeTime} from '../preview/src/features/planner/study-mode.ts';
-import {decodeStudyCheckpoint,restoreStudyCheckpoint,studyCheckpointKey,readCheckpoint,writeCheckpoint,clearCheckpoint} from '../preview/src/features/learning/study-checkpoint.ts';
+import {decodeStudyCheckpoint,restoreStudyCheckpoint,studyCheckpointKey,readCheckpoint,writeCheckpoint,clearCheckpoint,checkpointActivityMatches} from '../preview/src/features/learning/study-checkpoint.ts';
 const day='2026-12-10',wall=Date.parse(day+'T19:00:00Z');
 function fixture(scheduled=false){
  const session=advanceStudyMode(createStudyMode('session',1000,60,[],scheduled,true),'tick',601000);
@@ -36,4 +36,17 @@ test('reject malformed or oversized checkpoints; owner and brand partition stora
  assert.equal(readCheckpoint(storage,b),null);assert.equal(readCheckpoint(storage,c),null);
  clearCheckpoint(storage,a);assert.equal(readCheckpoint(storage,a),null);
  assert.equal(studyCheckpointKey('owner','invalid'),null);
+});
+
+test('recovered material questions require the same reviewed version and exact section mapping',()=>{
+ const old={...fixture(),activityId:'material:q',materialIdentity:{reviewedAt:wall,scopeKey:'["a","b"]'}};
+ const a={id:'material:q',kind:'material-question',materialReviewedAt:wall,materialScopeKey:'["a","b"]'};
+ assert.ok(decodeStudyCheckpoint(old));
+ assert.equal(checkpointActivityMatches(old,a),true);
+ assert.equal(checkpointActivityMatches(old,{...a,materialReviewedAt:wall+1}),false);
+ assert.equal(checkpointActivityMatches(old,{...a,materialScopeKey:'["a"]'}),false);
+ assert.equal(checkpointActivityMatches({...old,materialIdentity:undefined},a),false);
+ assert.equal(checkpointActivityMatches(fixture(),{id:'deck:d',kind:'flashcard-review'}),true);
+ for(const scopeKey of ['["b","a"]','["a","a"]','[]','bad','[null]'])assert.equal(decodeStudyCheckpoint({...old,materialIdentity:{reviewedAt:wall,scopeKey}}),null);
+ assert.equal(decodeStudyCheckpoint({...old,activityId:'deck:d'}),null);
 });
