@@ -1,4 +1,5 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {readDate} from '../planner/planner-model.ts';
 import {type ActivityKind} from './study-activities.ts';
 const kinds:readonly ActivityKind[]=['homework','coursework','flashcard-review','flashcard-create','flashcard-audit','chapter-review','saved-practice','material-question','topic-review','exam-prep','manual'];
 const measuredKinds:readonly ActivityKind[]=['flashcard-create','flashcard-audit','chapter-review','topic-review','exam-prep'];
@@ -51,4 +52,25 @@ export function readActivityTiming(snapshot:LegacyStudySnapshot):ActivityTiming[
   timing.push({kind,samples:sorted.length,sessions:g.sessions.size,factor:Math.max(.75,Math.min(1.5,1+(median-1)*weight))});
  }
  return timing;
+}
+
+export type ActivityRecency={id:string;subjectId:string;kind:ActivityKind;date:string};
+/** Project only explicit finished activities from valid saved sessions. This
+ * indicates recent work, not recall accuracy, mastery or completion of homework. */
+export function readActivityRecency(snapshot:LegacyStudySnapshot):ActivityRecency[]{
+ if(!Array.isArray(snapshot.studySessionLog))return [];
+ const recent=snapshot.studySessionLog.slice(-100);
+ const counts=new Map<string,number>(),latest=new Map<string,ActivityRecency>();
+ for(const row of recent)if(isRecord(row)&&typeof row.id==='string')counts.set(row.id,(counts.get(row.id)??0)+1);
+ for(const row of recent){
+  if(!isRecord(row)||typeof row.id!=='string'||counts.get(row.id)!==1||!readDate(row.date)||typeof row.date!=='string'||typeof row.durationMinutes!=='number'||!Number.isFinite(row.durationMinutes)||row.durationMinutes<0||row.durationMinutes>1440)continue;
+  const activities=decodeActivityMeasurements(row.learningActivitiesV1,row.durationMinutes*60000+30000);
+  if(!activities)continue;
+  for(const a of activities){
+   if(a.outcome!=='finished'||!['chapter-review','topic-review'].includes(a.kind)||a.observedMs<60000)continue;
+   const key=JSON.stringify([a.id,a.subjectId,a.kind]),old=latest.get(key);
+   if(!old||row.date>old.date)latest.set(key,{id:a.id,subjectId:a.subjectId,kind:a.kind,date:row.date});
+  }
+ }
+ return [...latest.values()];
 }
