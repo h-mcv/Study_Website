@@ -1,26 +1,28 @@
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {ArchiveQuestionPage} from './ArchiveQuestionPage';
 import {type SourceQuestion} from './study-materials';
 import {escalateAssistance,type Assistance} from './saved-practice';
-import {type createStudyAiJson,type StudyAiImage} from '../../data/study-ai-json';
+import {MAX_STUDY_AI_IMAGE_BASE64,type createStudyAiJson,type StudyAiImage} from '../../data/study-ai-json';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,type MarkFeedback} from '../papers/practice-marking';
 export function MaterialQuestionActivity({question,request,save,sessionId}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string}){
  const [mode,setMode]=useState<'paper'|'online'>('paper'),[response,setResponse]=useState(''),[paperReady,setPaperReady]=useState(false),[submitted,setSubmitted]=useState(false),[assistance,setAssistance]=useState<Assistance>('none');
  const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[attemptId,setAttemptId]=useState(''),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
- const [archiveReady,setArchiveReady]=useState(false),[archiveContext,setArchiveContext]=useState(false);
+ const [archiveReady,setArchiveReady]=useState(false),[archiveContext,setArchiveContext]=useState(false),[questionImage,setQuestionImage]=useState<StudyAiImage|null>(null);
+ const changeReference=useCallback((value:StudyAiImage|null)=>{setQuestionImage(value);setArchiveContext(false);},[]);
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
  useEffect(()=>()=>{pending.current?.abort();generation.current++;},[]);
  const markSupported=!!request&&!!question?.solution.trim()&&question.prompt.length<=2200&&question.solution.length<=3500&&question.maxMarks!==null&&question.maxMarks<=400;
- const canMark=markSupported&&(!question?.archive||archiveReady&&archiveContext);
+ const imagesFit=(questionImage?.data.length??0)+(image?.data.length??0)<=MAX_STUDY_AI_IMAGE_BASE64;
+ const canMark=markSupported&&(!question?.archive||archiveReady&&archiveContext)&&(mode==='online'||imagesFit);
  const ready=mode==='paper'?paperReady:!!response.trim();
  function reveal(){setAssistance(old=>escalateAssistance(old,'revealed'));setSubmitted(true);}
  async function choose(file:File){
   const current=++generation.current;setBusy(true);setMessage('');setImage(null);
-  try{const photo=await compressMathsPhoto(file);if(current===generation.current)setImage(photo);}
+  try{const photo=await compressMathsPhoto(file,questionImage?MAX_STUDY_AI_IMAGE_BASE64-questionImage.data.length:MAX_STUDY_AI_IMAGE_BASE64);if(current===generation.current)setImage(photo);}
   catch(e){if(current===generation.current)setMessage(e instanceof Error?e.message:'Could not prepare answer photo.');}
   finally{if(current===generation.current)setBusy(false);}
  }
@@ -28,7 +30,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
   if(!question||!request||!canMark||question.maxMarks===null||busy||submitted||assistance!=='none'||!ready||mode==='paper'&&!image||pending.current)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
   try{
-   const result=await requestPracticeMark({question:question.prompt,scheme:question.solution,answer:mode==='online'?response:'',max:question.maxMarks,...(mode==='paper'&&image?{image}:{})},request,controller.signal);
+   const result=await requestPracticeMark({question:question.prompt,scheme:question.solution,answer:mode==='online'?response:'',max:question.maxMarks,...(questionImage?{questionImage}:{}),...(mode==='paper'&&image?{image}:{})},request,controller.signal);
    if(pending.current!==controller||controller.signal.aborted)return;
    if(result.status==='ready'&&'feedback' in result&&result.feedback){setFeedback(result.feedback);setAttemptId(crypto.randomUUID());setSubmitted(true);}
    else setMessage('message' in result?String(result.message):'Marking unavailable. Try again or use self-check.');
@@ -46,13 +48,14 @@ export function MaterialQuestionActivity({question,request,save,sessionId}:{ques
  return <section className="sl-card sl-stack" aria-label="Reviewed material question">
   <h4>Question</h4><p style={{whiteSpace:'pre-wrap'}}>{question.prompt}</p>
   {question.maxMarks!==null&&<p>{question.maxMarks} marks</p>}
-  {question.archive&&<ArchiveQuestionPage key={question.archive.paperId+':'+question.archive.paperPage} archive={question.archive} onReady={setArchiveReady}/>}
+  {question.archive&&<ArchiveQuestionPage key={question.archive.paperId+':'+question.archive.paperPage} archive={question.archive} onReady={setArchiveReady} questionImage={questionImage} onQuestionImage={changeReference} disabled={busy||submitted}/>}
   {!submitted?<><RadioGroup label="Answer method" options={[{id:'paper',label:'On paper'},{id:'online',label:'Type your answer'}]} value={mode} disabled={busy} onChange={v=>{if(v==='paper'||v==='online')setMode(v);}}/>
    {mode==='paper'?<><Checkbox label="I finished my attempt on paper" checked={paperReady} disabled={busy} onChange={setPaperReady}/>
     {markSupported&&<><label className="sl-field"><span className="sl-label">Photograph your completed answer</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void choose(file);}}/></label>{image&&<><img src={'data:image/jpeg;base64,'+image.data} alt="Prepared answer" style={{maxWidth:'100%',maxHeight:280,objectFit:'contain'}}/><Button variant="outline" disabled={busy} onClick={()=>setImage(null)}>Remove photo</Button></>}</>}
    </>:<TextArea label="Answer and workings" rows={6} maxLength={markSupported?3000:10000} disabled={busy} value={response} onChange={e=>setResponse(e.target.value)}/>}
-   {markSupported&&question.archive&&<><p className="sl-help">Compare the saved question text with the original page. AI marking receives the reviewed text and solution, not the original page image. If a necessary diagram or table is not represented in the reviewed text, use self-check rather than an estimated mark.</p><Checkbox label="The reviewed question text contains the data needed to mark my answer" checked={archiveContext} disabled={busy||!archiveReady} onChange={setArchiveContext}/></>}
-   {markSupported&&<><p className="sl-help">AI marking sends the selected response and reviewed marking guidance to the existing AI service. Crop names and personal details. Marks are estimates, not teacher-awarded marks.</p><Button disabled={!canMark||busy||!ready||mode==='paper'&&!image} onClick={()=>void mark()}>Mark my attempt</Button></>}
+   {markSupported&&question.archive&&<><p className="sl-help">Compare the saved question text with the original page. Optionally include the original page as visual context using the control above. If a necessary diagram or table is missing or illegible in the supplied text and selected image, use self-check rather than estimated marking.</p><Checkbox label="The reviewed question text and any selected reference image contain all the data needed to mark my answer" checked={archiveContext} disabled={busy||!archiveReady} onChange={setArchiveContext}/></>}
+   {mode==='paper'&&!imagesFit&&<p role="status">The two images exceed the combined budget. Re-select your answer photo to compress it with the reference, or remove the reference if the text is sufficient.</p>}
+   {markSupported&&<><p className="sl-help">AI marking sends the selected response, any selected original question page and reviewed marking guidance to the existing AI service. Crop names and personal details. Marks are estimates, not teacher-awarded marks.</p><Button disabled={!canMark||busy||!ready||mode==='paper'&&!image} onClick={()=>void mark()}>Mark my attempt</Button></>}
    <Button variant="outline" disabled={busy||!ready} onClick={()=>setSubmitted(true)}>Submit for self-check</Button>
    {question.solution&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Reveal the solution for guided learning instead of an independent attempt?'))reveal();}}>Show solution for help</Button>}
    {busy&&pending.current&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);}}>Cancel marking</Button>}
