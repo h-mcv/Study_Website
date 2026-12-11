@@ -2,18 +2,26 @@ import type {PlannerData} from '../planner/planner-model.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
-import {materialQuestionEligible} from './study-materials.ts';
+import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 import {recommendPracticeMethod,subjectPracticeMethods,rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod};
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
  const chapter=coverage?.chapters.find(c=>c.id===chapterId&&c.subjectId===subjectId);
  const section=chapter?.sections.find(s=>s.id===sectionId&&s.status==='covered');
  return chapter&&section?{chapter,section}:undefined;
+}
+/** Resolve an active material question against current exact source and covered scope. */
+export function materialQuestionForActivity(data:PlannerData,activity:StudyActivity){
+ if(activity.kind!=='material-question')return undefined;
+ const q=data.studyMaterials?.questions.find(q=>q.id===activity.materialQuestionId);
+ const m=q&&data.studyMaterials?.materials.find(m=>m.id===q.materialId);
+ if(!q||!m||m.subjectId!==activity.subjectId||!data.subjects.some(s=>s.id===m.subjectId)||q.reviewedAt!==activity.materialReviewedAt||materialSectionKey(q.sectionIds)!==activity.materialScopeKey||!materialQuestionEligible(q,m,data.learningCoverage))return undefined;
+ return q;
 }
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
@@ -81,7 +89,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const policy=materialPracticePolicy(q,m,attempts,context.date);
   if(!policy.eligible)continue;
   const priority=policy.priority+materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
-  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id});
+  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds)});
  }
  const examSubjects=new Set<string>();
  const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
