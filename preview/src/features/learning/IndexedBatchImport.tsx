@@ -50,7 +50,9 @@ export function IndexedBatchImport({material,data,save,request}:{material:Materi
    const texts:string[]=[];
    for(let p=d.entry.paperPage;p<=(d.entry.paperEndPage??d.entry.paperPage);p++){const page=await readArchiveMaterialPage(paper,p,controller.signal);texts.push(page.text);if(controller.signal.aborted)return;}
    const question={text:texts.join('\n\n')};
-   const marking=await readArchiveMaterialPage(scheme,d.entry.schemePage,controller.signal);
+   const markingTexts:string[]=[];
+   for(let p=d.entry.schemePage;p<=(d.entry.schemeEndPage??d.entry.schemePage);p++){const page=await readArchiveMaterialPage(scheme,p,controller.signal);markingTexts.push(page.text);if(controller.signal.aborted)return;}
+   const marking={text:markingTexts.join('\n\n')};
    if(pending.current===controller&&!controller.signal.aborted)setPageText({id:d.entry.id,paper:question.text,scheme:marking.text});
   }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Page text could not be read. Use the original PDF links instead.');}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
@@ -92,7 +94,7 @@ export function IndexedBatchImport({material,data,save,request}:{material:Materi
  return <details key={d.entry.id} className="sl-disclosure"><summary>{d.reviewed?'Reviewed':'Needs review'} · {d.source.archive.paperYear} · {d.entry.reference}</summary><div className="sl-stack">
  <p>{d.entry.topics.join(' · ')} · {d.entry.marks} indexed marks</p>
  {paper&&<a href={documentUrl(paper)+'#page='+d.entry.paperPage} target="_blank" rel="noreferrer">Open original question PDF page{d.entry.paperEndPage?'s':''} {d.entry.paperPage}{d.entry.paperEndPage?'–'+d.entry.paperEndPage:''}</a>}
- {scheme&&<a href={documentUrl(scheme)+'#page='+d.entry.schemePage} target="_blank" rel="noreferrer">Open marking scheme PDF page {d.entry.schemePage}</a>}
+ {scheme&&<a href={documentUrl(scheme)+'#page='+d.entry.schemePage} target="_blank" rel="noreferrer">Open marking scheme PDF page{d.entry.schemeEndPage?'s':''} {d.entry.schemePage}{d.entry.schemeEndPage?'–'+d.entry.schemeEndPage:''}</a>}
  <p className="sl-help">Use only {d.entry.reference}. Check all diagrams, equations and neighbouring parts in the original PDFs.</p>
  <Button variant="outline" disabled={locked||!paper||!scheme} onClick={()=>void readPages(d)}>Read selected pages locally</Button>
  {pageText?.id===d.entry.id&&<><details><summary>Question page text (may include other questions)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.paper}</p></details><details><summary>Scheme page text (select relevant marking guidance only)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.scheme}</p></details></>}
