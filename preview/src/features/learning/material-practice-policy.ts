@@ -16,14 +16,14 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
   const previous=byDay.get(key);
   if(!previous||a.at<previous.at)byDay.set(key,a);
  }
- const spaced=[...byDay.values()].filter(a=>a.firstInSession&&a.assistance!=='cue').sort((a,b)=>b.at-a.at),previous=spaced[0];
+ const spaced=[...byDay.values()].filter(a=>a.firstInSession&&a.assistance==='none').sort((a,b)=>b.at-a.at),previous=spaced[0];
  let good=0;
  for(const a of spaced){if(a.feedback.earned/a.feedback.max<.85)break;good++;}
  const score=previous?previous.feedback.earned/previous.feedback.max:null;
  const teacherScore=q.teacherMarks!==null&&q.maxMarks!==null?q.teacherMarks/q.maxMarks:null;
  const lossRatio=teacherScore===null?0:1-teacherScore;
  const basePriority=score!==null?62+24*(1-score):m.kind==='school-exam'&&teacherScore===1?35:62+18*lossRatio;
- const interval=last?(last.assistance==='cue'||score===null?1:score<.5?1:score<.85?2:good>=3?28:good===2?14:7):null;
+ const interval=last?(last.assistance!=='none'||score===null?1:score<.5?1:score<.85?2:good>=3?28:good===2?14:7):null;
  const elapsed=lastDay?daysTo(date,lastDay):Infinity;
  // Even coached or same-session work postpones another prompt until tomorrow.
  const eligible=interval===null||elapsed>=interval;
