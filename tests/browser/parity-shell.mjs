@@ -208,11 +208,26 @@ try{
   await chat.getByRole('button',{name:'+ New message',exact:true}).click();
   const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
   await dm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await nav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
+  const closet=account.page.getByRole('region',{name:'Sparky’s Closet',exact:true});
+  await closet.getByRole('heading',{name:'Expressions',exact:true}).waitFor();
+  await closet.getByRole('heading',{name:'Subject Expressions',exact:true}).waitFor();
+  await closet.getByRole('heading',{name:'Colours',exact:true}).waitFor();
+  await closet.getByRole('img',{name:'Current Sparky preview'}).waitFor();
+  assert.ok(await closet.locator('.closet-grid .closet-tile').count()>20);
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
   await account.page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
   await account.page.getByRole('button',{name:'Sign out of staging'}).waitFor();
+  const preferences=account.page.getByRole('region',{name:'Saved appearance and accessibility preferences'});
+  await preferences.getByRole('button',{name:'Edit appearance and accessibility'}).click();
+  const theme=preferences.getByRole('group',{name:'Appearance',exact:true});
+  await theme.getByRole('button',{name:/Dark/}).click();
+  assert.equal(await theme.getByRole('button',{name:/Dark/}).getAttribute('aria-pressed'),'true');
+  await preferences.getByRole('group',{name:'Sidebar',exact:true}).getByRole('button',{name:'Always collapsed'}).click();
+  await preferences.getByRole('button',{name:'Close appearance editor'}).click();
+
   await account.ctx.close();
   const phone=await context(true);await phone.page.setViewportSize({width:390,height:844});
   await phone.page.goto(origin+'/mobile/');
