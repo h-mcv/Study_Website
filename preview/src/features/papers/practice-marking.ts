@@ -1,5 +1,5 @@
 import {isRecord} from '../../data/legacy-snapshot.ts';
-import {MAX_STUDY_AI_IMAGE_BASE64,type StudyAiImage,type createStudyAiJson} from '../../data/study-ai-json.ts';
+import {MAX_STUDY_AI_IMAGE_BASE64,validImage,type StudyAiImage,type createStudyAiJson} from '../../data/study-ai-json.ts';
 
 export const mistakeTypes=['recall','formula','calculation','reading','analysis','timing','other'] as const;
 type MistakeType=typeof mistakeTypes[number];
@@ -12,6 +12,7 @@ export function validateMarkInput(input:MarkInput):string|null{
  if(!bounded(input.question,2200)||!bounded(input.scheme,3500))return 'Enter the question and relevant marking scheme excerpt.';
  if(!Number.isInteger(input.max)||input.max<1||input.max>400)return 'Enter a whole number of available marks from 1 to 400.';
  if(typeof input.answer!=='string'||input.answer.length>3000||(!input.answer.trim()&&!input.image))return 'Type your answer or add a photo.';
+ if(input.image!==undefined&&!validImage(input.image)||input.questionImage!==undefined&&!validImage(input.questionImage))return 'The prepared answer or reference image is invalid.';
  if(input.questionImage&&input.questionImage.data.length+(input.image?.data.length??0)>MAX_STUDY_AI_IMAGE_BASE64)return 'The combined reference and answer images exceed the image budget. Prepare a smaller answer photo or use a text answer.';
  return null;
 }
