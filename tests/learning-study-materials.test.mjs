@@ -1,3 +1,4 @@
+import {selectExamPractice} from '../preview/src/features/learning/exam-scope-practice.ts';
 import {readMaterialProgress} from '../preview/src/features/learning/material-progress.ts';
 import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
 import {decodeScopeSuggestions,decodeLossSuggestions} from '../preview/src/features/learning/material-classification.ts';
@@ -185,4 +186,24 @@ test('active material question must still match current subject, reviewed versio
  assert.ok(applyMaterialCommand(state,{...command,expectedSections:[c.sections[1].id]},at).snapshot);
  const fresh=studyActivityCandidates(readPlannerData(state),undefined,{date:today}).find(a=>a.materialQuestionId===q.id);
  assert.equal(materialQuestionForActivity(readPlannerData(state),fresh).id,q.id);
+});
+
+test('exam preparation selects only due reviewed questions wholly within confirmed assessment scope and remaining budget',()=>{
+ const {s,c,m}=setup();
+ let state=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(state).questions[0],section=c.sections[0].id,other=c.sections[1].id;
+ const select=(ids=[section],budget=25,excluded=new Set(),subject='p',date=today)=>selectExamPractice(readPlannerData(state),subject,ids,date,budget,excluded);
+ assert.equal(select().materialQuestionId,q.id);
+ assert.equal(select([section],14),null);
+ assert.equal(select([section],25,new Set(['material:'+q.id])),null);
+ assert.equal(select([]),null);
+ assert.equal(select([section,other]),null);
+ assert.equal(select([section,section]),null);
+ assert.equal(select([section],25,new Set(),'m'),null);
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:other,status:'covered'});
+ state=write(state,{kind:'remap-material-question',questionId:q.id,sectionIds:[section,other],reviewed:true});
+ assert.equal(select(),null);
+ assert.equal(select([section,other]).materialQuestionId,q.id);
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:other,status:'in-progress'});
+ assert.equal(select([section,other]),null);
 });
