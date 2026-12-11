@@ -113,9 +113,9 @@ class StudyHexFace extends WatchUi.WatchFace {
             }
         }catch(e){}
         art.cloud();
-        art.text(temp,47,208,65,17,0xFFFFFF);
+        art.text(temp,44,208,52,17,0xFFFFFF);
         art.drop();
-        art.text(hum,343,208,65,17,0xFFFFFF);
+        art.text(hum,346,208,52,17,0xFFFFFF);
         art.stairs();
         art.text(number(info.floorsClimbed),65,255,65,19,0xFFFFFF);
         art.heart();
