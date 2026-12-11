@@ -4,7 +4,7 @@ import {type createStudyAiJson} from '../../data/study-ai-json';
 import {type PlannerData} from '../planner/planner-model';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {documentUrl,type PaperDocument,type ExamCycle} from '../papers/paper-catalogue';
-import {loadMaterialArchive,readArchiveMaterialPage} from './archive-material';
+import {loadMaterialArchive,readArchiveMaterialRange} from './archive-material';
 import {archiveSubjectKeys} from './archive-subject-scope';
 import {findIndexedQuestions} from './exam-question-index';
 import {indexedSectionSuggestions} from './indexed-section-suggestions';
@@ -52,13 +52,9 @@ export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerK
   if(!paper||!scheme||locked||pending.current)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setPageText(null);setExcerpt(null);setMessage('');
   try{
-   const texts:string[]=[];
-   for(let p=d.entry.paperPage;p<=(d.entry.paperEndPage??d.entry.paperPage);p++){const page=await readArchiveMaterialPage(paper,p,controller.signal);texts.push(page.text);if(controller.signal.aborted)return;}
-   const question={text:texts.join('\n\n')};
-   const markingTexts:string[]=[];
-   for(let p=d.entry.schemePage;p<=(d.entry.schemeEndPage??d.entry.schemePage);p++){const page=await readArchiveMaterialPage(scheme,p,controller.signal);markingTexts.push(page.text);if(controller.signal.aborted)return;}
-   const marking={text:markingTexts.join('\n\n')};
-   if(pending.current===controller&&!controller.signal.aborted)setPageText({id:d.entry.id,paper:question.text,scheme:marking.text});
+   const question=await readArchiveMaterialRange(paper,d.entry.paperPage,d.entry.paperEndPage??d.entry.paperPage,controller.signal);
+   const marking=await readArchiveMaterialRange(scheme,d.entry.schemePage,d.entry.schemeEndPage??d.entry.schemePage,controller.signal);
+   if(pending.current===controller&&!controller.signal.aborted)setPageText({id:d.entry.id,paper:question.map(p=>p.text).join('\n\n'),scheme:marking.map(p=>p.text).join('\n\n')});
   }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Page text could not be read. Use the original PDF links instead.');}
   finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
  }
