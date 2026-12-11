@@ -165,7 +165,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
     if(!next)break;
     const index=remaining.findIndex(c=>c.learningActivityId===next.id);if(index<0)break;
     const candidate=remaining.splice(index,1)[0]!;
-    append(block,candidate,next.minutes);available-=next.minutes;previous=next;
+    append(block,next.practiceMethod?{...candidate,label:candidate.label+' · '+next.practiceMethod.label}:candidate,next.minutes);available-=next.minutes;previous=next;
    }
    continue;
   }
