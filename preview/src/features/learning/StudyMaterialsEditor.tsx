@@ -5,6 +5,8 @@ import type {ArchiveSelection} from './exam-evidence';
 import {MaterialBatchImport} from './MaterialBatchImport';
 import {QuestionScopeAssistant} from './QuestionScopeAssistant';
 import {scopeOptions} from './material-classification';
+import {EXAM_QUESTION_INDEX} from './exam-question-index';
+import {indexedSectionSuggestions} from './indexed-section-suggestions';
 import {MarkLossAssistant} from './MarkLossAssistant';
 import {MaterialImport} from './MaterialImport';
 import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
@@ -26,6 +28,8 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
  const material=library?.materials.find(m=>m.id===materialId);
  const batchMaterial=library?.materials.find(m=>m.id===batchMaterialId&&m.kind!=='sec-paper');
  const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
+ const indexEntry=archive&&material?.kind==='sec-paper'?EXAM_QUESTION_INDEX.find(q=>q.paperId===archive.paperId&&q.schemeId===archive.schemeId&&q.paperPage===archive.paperPage&&q.schemePage===archive.schemePage&&q.reference===reference):undefined;
+ const indexScope=indexEntry&&material?indexedSectionSuggestions(indexEntry,data.learningCoverage,material.subjectId):undefined;
  async function commit(command:MaterialCommand){
   if(!save||busy)return false;
   setBusy(true);setMessage('');
@@ -71,10 +75,11 @@ export function StudyMaterialsEditor({data,save,request}:{data:PlannerData;save:
      {material.kind==='sec-paper'&&<ArchiveMaterialImport key={material.id} request={request} onUse={draft=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected archive reference or extraction?'))return;resetQuestion();setArchive(draft.archive);setReference(draft.row.reference);setPrompt(draft.row.prompt);setMax(draft.row.maxMarks===null?'':String(draft.row.maxMarks));setMinutes(String(draft.minutes??15));}}/>}
      {archive&&<p className="sl-help">Archive: {archive.paperYear} · {archive.subjectKey} · paper page {archive.paperPage}, scheme page {archive.schemePage}. Copy only the relevant marking guidance from the selected scheme and review against the original.</p>}
      {request&&material.kind!=='sec-paper'&&<MaterialImport key={material.id} kind={material.kind} request={request} onUse={row=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setReference(row.reference);setPrompt(row.prompt);setSolution(row.solution);setWorkings(row.workings);setMax(row.maxMarks===null?'':String(row.maxMarks));setEarned(material.kind==='school-exam'&&row.teacherMarks!==null?String(row.teacherMarks):'');}}/>}
-     <TextInput label="Page, question and subpart reference" value={reference} maxLength={200} required onChange={e=>setReference(e.target.value)}/>
+     <TextInput label="Page, question and subpart reference" value={reference} maxLength={200} required onChange={e=>{setReference(e.target.value);setReviewed(false);}}/>
      <TextArea label="Original question wording" rows={5} value={prompt} maxLength={6000} required onChange={e=>{setPrompt(e.target.value);setReviewed(false);}}/>
      <TextArea label="Reviewed solution or marking guidance (optional)" rows={4} value={solution} maxLength={6000} onChange={e=>{setSolution(e.target.value);setReviewed(false);}}/>
      <p>Required sections — select every section the question depends on.</p>
+     {indexScope&&<details className="sl-disclosure" open><summary>Topic matches from the indexed question</summary><p className="sl-help">Exact section-title matches only. These are editorial search tags, not an exhaustive prerequisite list. Check the original question and add or remove every required section yourself.</p>{indexScope.matches.map(match=><p key={match.topic}>{match.topic}: {match.candidates.length===0?'No exact section title':match.candidates.length>1?'Ambiguous — choose the correct section below':match.candidates.map(s=>s.chapter+' · '+s.title+' ('+s.status+')').join(' · ')}</p>)}{indexScope.uniqueSectionIds.length>0&&<Button variant="outline" disabled={busy||new Set([...sections,...indexScope.uniqueSectionIds]).size>20} onClick={()=>{setSections(old=>[...new Set([...old,...indexScope.uniqueSectionIds])]);setReviewed(false);}}>Add exact matches to selection for review</Button>}</details>}
      {request&&scope.length>0&&<QuestionScopeAssistant key={JSON.stringify([material.id,prompt,reference,max,scope.map(c=>[c.id,c.sections.map(s=>[s.id,s.title])])])} prompt={prompt} reference={reference} maxMarks={max.trim()?Number(max):null} options={scopeOptions(data.learningCoverage,material.subjectId)} request={request} onUse={suggestion=>{if(!sections.length||window.confirm('Replace current section selections with the proposed scope?')){setSections(suggestion.sectionIds);setMinutes(String(suggestion.minutes));setReviewed(false);}}}/> }
      {scope.flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title+' ('+s.status+')'} checked={sections.includes(s.id)} onChange={checked=>{setSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>))}
      {!scope.length&&<p className="sl-help">No chapter outline yet. You can save the question, but automatic practice will exclude it.</p>}
