@@ -54,3 +54,16 @@ test('recently completed section activity reduces repeat priority without inferr
  assert.equal(readActivityRecency({...state,studySessionLog:[{...log,learningActivitiesV1:[row(first,'chapter-review','finished',1000)]}]}).length,0);
  assert.equal(readActivityRecency({...state,studySessionLog:[{...log,durationMinutes:1}]}).length,0);
 });
+
+test('optional method history is compatible with older sessions and excludes skipped or invalid methods',()=>{
+ const first={...row('section:s'),practiceMethod:'problem'};
+ assert.equal(decodeActivityMeasurements([first],30*ms)[0].practiceMethod,'problem');
+ assert.equal(decodeActivityMeasurements([{...first,kind:'homework'}],30*ms),null);
+ assert.equal(decodeActivityMeasurements([{...first,outcome:'skipped'}],30*ms),null);
+ assert.equal(decodeActivityMeasurements([{...first,practiceMethod:'unknown'}],30*ms),null);
+ const state={settings:{},studySessionLog:[
+  {id:'1',date:'2026-12-09',durationMinutes:30,learningActivitiesV1:[first]},
+  {id:'2',date:'2026-12-10',durationMinutes:30,learningActivitiesV1:[row('section:s')]}
+ ]};
+ assert.deepEqual(readActivityRecency(state),[{id:'section:s',subjectId:'p',kind:'chapter-review',date:'2026-12-10',practiceMethod:'problem',methodDate:'2026-12-09'}]);
+});
