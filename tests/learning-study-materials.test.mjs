@@ -207,3 +207,21 @@ test('exam preparation selects only due reviewed questions wholly within confirm
  state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:other,status:'in-progress'});
  assert.equal(select([section,other]),null);
 });
+
+test('known-subject SEC imports cannot attach another subject paper or practise a legacy mismatch',()=>{
+ const {s,c}=setup();
+ let state=write(s,{kind:'add-study-material',subjectId:'p',title:'SEC papers',materialKind:'sec-paper',edition:'',authorised:true});
+ const source=readStudyMaterials(state).materials.find(m=>m.kind==='sec-paper');
+ const archive={paperId:'lc/physics/2024/paper.pdf',schemeId:'lc/physics/2024/marking-scheme.pdf',paperPage:4,schemePage:8,subjectKey:'physics',paperYear:2024};
+ const command={...question(source,[c.sections[0].id]),teacherMarks:null,losses:[],archive};
+ const wrong={...archive,subjectKey:'maths',paperId:'lc/maths/2024/paper.pdf',schemeId:'lc/maths/2024/marking-scheme.pdf'};
+ assert.ok(applyPlannerCommand(state,{...command,archive:wrong},today).error);
+ state=write(state,command);
+ const q=readStudyMaterials(state).questions[0];
+ const active=studyActivityCandidates(readPlannerData(state),undefined,{date:today}).find(a=>a.materialQuestionId===q.id);
+ assert.equal(active.materialQuestionId,q.id);
+ const mismatched={...state,settings:{...state.settings,studyMaterialsV1:{...readStudyMaterials(state),questions:[{...q,archive:wrong}]}}};
+ assert.ok(readStudyMaterials(mismatched));
+ assert.equal(studyActivityCandidates(readPlannerData(mismatched),undefined,{date:today}).some(a=>a.materialQuestionId===q.id),false);
+ assert.equal(materialQuestionForActivity(readPlannerData(mismatched),active),undefined);
+});
