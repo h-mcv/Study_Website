@@ -2,8 +2,8 @@ import {useContext,useEffect,useRef,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
-import {Button,TextInput,TextArea} from '../../ui/controls';
-import type {StudyChat,ChatRoom,ChatMessage,ChatInvite,ChatPerson} from '../../data/study-chat';
+import {Button,TextInput,TextArea,Segmented} from '../../ui/controls';
+import type {StudyChat,ChatRoom,ChatMessage,ChatInvite,ChatPerson,ChatRoomScore} from '../../data/study-chat';
 
 function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;roomId:string;path:string}){
  const [url,setUrl]=useState(''),[status,setStatus]=useState('');
@@ -22,6 +22,7 @@ function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;
 
 export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{service:StudyChat;owner:string;onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
  const parity=!!useContext(ParityContext);const [composer,setComposer]=useState<'room'|'direct'|null>(null);
+ const [roomTab,setRoomTab]=useState('chat'),[leaderboard,setLeaderboard]=useState<ChatRoomScore[]|null>(null);
  const [rooms,setRooms]=useState<ChatRoom[]>([]),[invites,setInvites]=useState<ChatInvite[]>([]),[selected,setSelected]=useState<ChatRoom|null>(null);
  useEffect(()=>{onRoomChange?.(selected?.id??null);return()=>onRoomChange?.(null);},[selected?.id,onRoomChange]);
  const [messages,setMessages]=useState<ChatMessage[]>([]),[next,setNext]=useState<string|null>(null),[members,setMembers]=useState<ChatPerson[]>([]);
@@ -72,7 +73,7 @@ export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{serv
  }
  function clearFile(){setFile(null);if(fileInput.current)fileInput.current.value='';}
  function clearRoom(){
-  clearFile();setComposer(null);
+  clearFile();setComposer(null);setRoomTab('chat');setLeaderboard(null);
   setSelected(null);setMessages([]);setNext(null);setMembers([]);setPeople([]);setQuery('');setDraft('');setUncertain(false);
  }
  async function loadRoom(room:ChatRoom,signal:AbortSignal,before:string|null=null){
@@ -96,29 +97,45 @@ export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{serv
    else{failure(result.status,'Sending');if(result.status==='unconfirmed')setUncertain(true);}
   });
  }
+ function openRoomTab(value:string){
+  if(!selected||busy)return;
+  setRoomTab(value);
+  if(value==='leaderboard'&&(selected.kind==='group'||selected.kind==='school')){
+   setLeaderboard(null);
+   void run(async signal=>{const result=await service.leaderboard(owner,selected,signal);if(signal.aborted)return;if(result.status==='ready')setLeaderboard(result.value);else{setLeaderboard([]);setNotice('Room leaderboard could not be verified.');}});
+  }
+  if(value==='settings'&&(selected.kind==='group'||selected.kind==='school')){
+   void run(async signal=>{const result=await service.members(owner,selected.id,signal);if(signal.aborted)return;if(result.status==='ready')setMembers(result.value);else setNotice('Room members could not be verified.');});
+  }
+ }
  function closeComposer(){if(busy)return;setComposer(null);setName('');setQuery('');setPeople([]);}
  const roomForm=<form className="sl-stack" onSubmit={event=>{event.preventDefault();void run(async signal=>{const result=await service.createRoom(owner,name,signal);if(signal.aborted)return;if(result.status==='ready'){setName('');setComposer(null);await refreshLobby(signal);}else failure(result.status,'Room creation');});}}><TextInput label="New room name" value={name} onChange={event=>setName(event.target.value)} maxLength={60} disabled={busy}/><div className="study-actions"><Button type="submit" disabled={busy||!name.trim()}>Create room</Button>{name&&<Button variant="outline" disabled={busy} onClick={()=>setName('')}>Clear name</Button>}</div></form>;
  const personForm=<div className="sl-stack"><h3>{selected?'Invite someone':'Start a direct message'}</h3><form className="sl-stack" onSubmit={event=>{event.preventDefault();void run(async signal=>{const result=await service.search(owner,query,signal);if(signal.aborted)return;setPeople(result.status==='ready'?result.value:[]);if(result.status!=='ready')setNotice('Private account search is unavailable.');});}}><TextInput label="Exact name or email" value={query} maxLength={254} onChange={event=>{setQuery(event.target.value);setPeople([]);}} disabled={busy}/><Button type="submit" disabled={busy||query.trim().length<3}>Find account</Button></form>
-  {people.map(person=><div key={person.id} className="study-actions"><span>{person.name}</span><Button variant="outline" disabled={busy} onClick={()=>void run(async signal=>{if(selected){const result=await service.invite(owner,selected,person,signal);if(signal.aborted)return;if(result.status==='ready'){setPeople([]);setQuery('');setNotice('Invitation sent.');}else failure(result.status,'Invitation');}else{const result=await service.startDirect(owner,person,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();setSelected(result.value);await loadRoom(result.value,signal);await refreshLobby(signal);}else failure(result.status,'Direct message');}})}>{selected?'Invite':'Open conversation'}</Button></div>)}</div>;
+  {people.map(person=><div key={person.id} className="study-actions"><span>{person.name}</span><Button variant="outline" disabled={busy} onClick={()=>void run(async signal=>{if(selected){const result=await service.invite(owner,selected,person,signal);if(signal.aborted)return;if(result.status==='ready'){setPeople([]);setQuery('');setComposer(null);setNotice('Invitation sent.');}else failure(result.status,'Invitation');}else{const result=await service.startDirect(owner,person,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();setSelected(result.value);await loadRoom(result.value,signal);await refreshLobby(signal);}else failure(result.status,'Direct message');}})}>{selected?'Invite':'Open conversation'}</Button></div>)}</div>;
  const groupCard=(direct:boolean)=>{const list=rooms.filter(room=>(room.kind==='direct')===direct);return <section className="card section parity-chat-group" aria-label={direct?'Direct Messages':'Rooms'}><div className="section-title"><h2>{direct?'Direct Messages':'Rooms'}</h2>{direct&&<NativeButton id="chat-new-direct-message" type="button" className="button ghost" disabled={busy} onClick={()=>setComposer('direct')}>+ New message</NativeButton>}</div>{list.length?<div className="list">{list.map(room=><NativeButton type="button" className="topic-row" key={room.id} aria-label={'Open '+room.name} disabled={busy} onClick={()=>openRoom(room)}><span><span aria-hidden="true">{room.kind==='direct'?'👤':room.kind==='global'?'🌐':room.kind==='school'?'🎓':'💬'} </span><strong>{room.name}</strong>{room.kind==='global'&&<span className="pill neutral">Everyone</span>}</span><span className="small">{room.kind==='direct'?'Direct message':room.kind==='global'?'Built in':room.kind==='school'?'School room':'Group room'}</span></NativeButton>)}</div>:<p className="empty">{direct?'No direct messages yet.':'No rooms yet.'}</p>}</section>;};
  return <section className={parity?'parity-landing parity-chat sl-stack':'study-panel sl-stack'} aria-label="Chat rooms">
   {parity?<div className="page-header"><p className="muted">Message a friend directly, or chat with everyone in a room.</p>{!selected&&<NativeButton type="button" className="button primary" disabled={busy} onClick={()=>setComposer('room')}>+ New room</NativeButton>}</div>:<h2>Chat rooms</h2>}<p className="sl-help">Keep messages respectful. Do not share private contact details or account information.</p>
   {notice&&<p role="status">{notice}</p>}
   {selected?<><div className="study-actions"><Button variant="outline" disabled={busy} onClick={()=>{if((!draft.trim()&&!file)||window.confirm('Discard the unsent message?'))clearRoom();}}>{parity?"← All chats":"All chats"}</Button><Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal))}>Refresh messages</Button></div>
    <div className={parity?'card section parity-chat-detail sl-stack':'sl-stack'}><h3>{parity?(selected.kind==='direct'?'👤 ':selected.kind==='global'?'🌐 ':selected.kind==='school'?'🎓 ':'💬 '):''}{selected.name}</h3>
+   {parity&&selected.kind!=='direct'&&<Segmented label="Room section" options={[{id:"chat",label:"💬 Chat"},...(selected.kind==='global'?[]:[{id:"leaderboard",label:"🏆 Leaderboard"}]),{id:"settings",label:"⚙ Settings"}].map(option=>({...option,disabled:busy}))} value={roomTab} onChange={openRoomTab}/>}
+   <div hidden={parity&&roomTab!=='chat'} className="sl-stack">
    {next&&<Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal,next))}>Load older messages</Button>}
    <div className={parity?"sl-stack parity-chat-messages":"sl-stack"} aria-label="Messages">{messages.length===0?<p>No messages loaded.</p>:messages.map(row=><article className={parity?"parity-chat-message sl-stack":"flashcard-face sl-stack"} data-mine={row.mine} key={row.id}><strong>{row.mine?'You':row.author}</strong><small>{new Date(row.sentAt).toLocaleString()}</small>{row.body&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{row.body}</p>}{row.imagePath&&<Attachment service={service} owner={owner} roomId={selected.id} path={row.imagePath}/>}</article>)}</div>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();send();}}><TextArea label="Message" value={draft} maxLength={4000} showCount disabled={busy} onChange={event=>setDraft(event.target.value)}/><label className="sl-stack">Attach a picture (up to 8 MB)<NativeInput ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={busy||uncertain} onChange={event=>{const chosen=event.currentTarget.files?.[0];if(chosen&&chosen.size<=8388608&&['image/png','image/jpeg','image/gif','image/webp'].includes(chosen.type)){setFile(chosen);setNotice('');}else{clearFile();if(chosen)setNotice('Choose a supported image no larger than 8 MB.');}}}/></label>{file&&<p>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}<div className="study-actions"><Button type="submit" disabled={busy||(!draft.trim()&&!file)||uncertain}>Send message</Button><Button variant="outline" disabled={busy||(!draft.trim()&&!file)} onClick={()=>{setDraft('');clearFile();setUncertain(false);}}>Discard message</Button></div></form>
    {uncertain&&<p role="alert">Delivery was not confirmed. Refresh to check whether the message arrived. The draft is retained. An uploaded attachment may exist even if its message was not confirmed; nothing is retried automatically.</p>}
-   {members.length>0&&<details><summary>Members</summary><ul>{members.map(member=><li key={member.id}>{member.name}</li>)}</ul></details>}
-   {selected.canLeave&&<Button variant="outline" disabled={busy||Boolean(draft.trim()||file)} onClick={()=>{if(window.confirm('Leave this chat room?'))void run(async signal=>{const result=await service.leave(owner,selected,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();await refreshLobby(signal);}else failure(result.status,'Leaving the room');});}}>Leave room</Button>}
+   </div>
+   {parity&&roomTab==='leaderboard'&&<section aria-label="Room leaderboard"><h3>Leaderboard</h3><p className="small">Ranked by memory points, earned by studying flashcards. Visible to members of this room.</p>{leaderboard===null?<p role="status">Loading stats…</p>:leaderboard.length?<div className="list">{leaderboard.map((row,index)=><div className="parity-room-score" key={row.id}><strong>#{index+1} {row.name}</strong><span className="small">🔥 {row.streak}d streak · {row.points} pts · {row.reviewed} cards reviewed</span></div>)}</div>:<p>No verified member stats available.</p>}<Button variant="outline" disabled={busy} onClick={()=>openRoomTab('leaderboard')}>Refresh leaderboard</Button></section>}
+   {parity&&roomTab==='settings'&&<section className="sl-stack" aria-label="Room settings"><h3>Members</h3>{selected.kind==='global'?<p className="small">Everyone at StudyLC or StudyJC can use this room.</p>:members.length?<div className="list">{members.map(member=><div className="parity-room-score" key={member.id}>{member.name}</div>)}</div>:<p>No verified member list available.</p>}{selected.kind==='group'&&<Button variant="outline" disabled={busy} onClick={()=>setComposer('direct')}>+ Invite someone</Button>}</section>}
+   {!parity&&members.length>0&&<details><summary>Members</summary><ul>{members.map(member=><li key={member.id}>{member.name}</li>)}</ul></details>}
+   {selected.canLeave&&(!parity||roomTab==='settings')&&<Button variant="outline" disabled={busy||Boolean(draft.trim()||file)} onClick={()=>{if(window.confirm('Leave this chat room?'))void run(async signal=>{const result=await service.leave(owner,selected,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();await refreshLobby(signal);}else failure(result.status,'Leaving the room');});}}>Leave room</Button>}
   </div></>:<>
    <Button variant="outline" disabled={busy} onClick={()=>void run(refreshLobby)}>Refresh chats</Button>
    {invites.length>0&&<div className={parity?"card section sl-stack":"sl-stack"}><h3>{parity?"Invites waiting for you":"Invitations"}</h3>{invites.map(invite=><article key={invite.id}><p>{invite.from} invited you to {invite.room}.</p><div className="study-actions">{[true,false].map(accept=><Button key={String(accept)} disabled={busy} variant={accept?'primary':'outline'} onClick={()=>void run(async signal=>{const result=await service.respond(owner,invite,accept,signal);if(signal.aborted)return;if(result.status==='ready')await refreshLobby(signal);else failure(result.status,'Invitation response');})}>{accept?'Accept':'Decline'}</Button>)}</div></article>)}</div>}
    {parity?<>{groupCard(true)}{groupCard(false)}</>:['global','school','group','direct'].map(kind=>{const list=rooms.filter(room=>room.kind===kind);return list.length>0?<div key={kind} className="sl-stack"><h3>{kind==='direct'?'Direct messages':kind==='group'?'Your rooms':kind==='school'?'School rooms':'Everyone'}</h3>{list.map(room=><Button key={room.id} variant="outline" disabled={busy} onClick={()=>openRoom(room)}>{room.name}</Button>)}</div>:null;})}
    {!parity&&roomForm}
   </>}
-  {(!selected||selected.kind==='group')&&(!parity||selected)&&personForm}
-  {parity&&composer&&<LegacyDialog label={composer==='room'?'New room':'New message'} close={closeComposer}>{composer==='room'?roomForm:personForm}<NativeButton type="button" className="button ghost" disabled={busy} onClick={closeComposer}>Cancel</NativeButton></LegacyDialog>}
+  {(!selected||selected.kind==='group')&&!parity&&personForm}
+  {parity&&composer&&<LegacyDialog label={composer==='room'?'New room':selected?'Invite someone':'New message'} close={closeComposer}>{composer==='room'?roomForm:personForm}<NativeButton type="button" className="button ghost" disabled={busy} onClick={closeComposer}>Cancel</NativeButton></LegacyDialog>}
  </section>;
 }
