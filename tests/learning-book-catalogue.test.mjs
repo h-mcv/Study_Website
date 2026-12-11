@@ -42,14 +42,14 @@ test('indexed questions resolve only exact compatible archive document pairs and
  assert.equal(resolveIndexedQuestion(entry,[paper]),null);
  assert.equal(findIndexedQuestions([paper,scheme],'physics','moments').length,1);
  assert.equal(findIndexedQuestions([paper,scheme],'maths','').length,0);
- assert.equal(EXAM_QUESTION_INDEX.length,35);
+ assert.equal(EXAM_QUESTION_INDEX.length,63);
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId).length,30);
- assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,35);
+ assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,63);
  assert.ok(EXAM_QUESTION_INDEX.slice(0,5).every(q=>q.requiresOriginalPage&&q.marks===40));
- assert.equal(EXAM_QUESTION_INDEX.filter(q=>/^Question 6\(/.test(q.reference)).length,12);
+ assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).length,12);
  assert.ok(EXAM_QUESTION_INDEX.filter(q=>/^Question 6\(/.test(q.reference)).every(q=>q.marks===7&&q.minutes===5));
- assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.reference.startsWith('Question 13(')).reduce((n,q)=>n+q.marks,0),56);
- assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.reference.startsWith('Question 14(')).reduce((n,q)=>n+q.marks,0),112);
+ assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&q.reference.startsWith('Question 13(')).reduce((n,q)=>n+q.marks,0),56);
+ assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&q.reference.startsWith('Question 14(')).reduce((n,q)=>n+q.marks,0),112);
  assert.ok(EXAM_QUESTION_INDEX.every(q=>q.paperPage>=2&&q.paperPage<=18&&q.schemePage>=6&&q.schemePage<=25&&q.minutes>=5&&q.minutes<=120));
  assert.equal(findIndexedQuestions([paper,scheme],'physics','2025 capacitance')[0].entry.reference,'Question 6(g)');
  const selected=EXAM_QUESTION_INDEX.find(q=>q.reference==='Question 6(g)');
@@ -62,13 +62,20 @@ test('indexed questions resolve only exact compatible archive document pairs and
 
 test('2024 physics experiment index resolves against its own paper and scheme',()=>{
  const entries=EXAM_QUESTION_INDEX.filter(q=>q.id.startsWith('lc-physics-2024-'));
- assert.equal(entries.length,5);
- assert.deepEqual(entries.map(q=>q.paperPage),[2,3,3,4,4]);
- assert.deepEqual(entries.map(q=>q.schemePage),[6,7,8,9,10]);
- assert.ok(entries.every(q=>q.marks===40&&q.requiresOriginalPage));
+ assert.equal(entries.length,33);
+ const experiments=entries.slice(0,5);
+ assert.deepEqual(experiments.map(q=>q.paperPage),[2,3,3,4,4]);
+ assert.deepEqual(experiments.map(q=>q.schemePage),[6,7,8,9,10]);
+ assert.ok(experiments.every(q=>q.marks===40&&q.requiresOriginalPage));
+ assert.equal(entries.filter(q=>/^Question 6\(/.test(q.reference)).length,13);
+ assert.equal(entries.filter(q=>q.reference.startsWith('Question 9(')).reduce((n,q)=>n+q.marks,0),56);
+ assert.equal(entries.filter(q=>q.reference.startsWith('Question 10(')).reduce((n,q)=>n+q.marks,0),56);
+ assert.equal(entries.filter(q=>q.reference.startsWith('Question 14(')).reduce((n,q)=>n+q.marks,0),112);
+ assert.ok(entries.every(q=>q.paperPage<=15&&q.schemePage<=22));
  const paper={id:entries[0].paperId,cycle:'lc',subjectId:'physics',subjectName:'Physics',year:2024,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
  const scheme={...paper,id:entries[0].schemeId,kind:'scheme',label:'Higher Level Marking Scheme'};
  assert.equal(findIndexedQuestions([paper,scheme],'physics','2024 resonance')[0].entry.id,entries[3].id);
+ assert.equal(findIndexedQuestions([paper,scheme],'physics','2024 galvanometer')[0].entry.id,'lc-physics-2024-h-q6l-applied');
  assert.equal(findIndexedQuestions([paper,scheme],'physics','2025').length,0);
  assert.equal(indexedQuestionDraft(entries[0],[paper,scheme]).archive.paperPage,2);
 });
