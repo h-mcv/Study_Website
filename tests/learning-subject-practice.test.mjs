@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {subjectPracticeMethods,recommendPracticeMethod} from '../preview/src/features/learning/subject-practice-methods.ts';
+import {subjectPracticeMethods,recommendPracticeMethod,rotatePracticeMethods,isPracticeMethodId} from '../preview/src/features/learning/subject-practice-methods.ts';
 import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
 const ids=(name,profile)=>subjectPracticeMethods(name,profile).map(m=>m.id);
 test('subject methods follow exact taxonomy identity and preserve general retrieval alternatives',()=>{
@@ -51,4 +51,22 @@ test('shortened blocks recalculate the suggested method instead of retaining a l
  assert.equal(chooseStudyActivity([a],20,new Set()).practiceMethod.id,'essay');
  const short=chooseStudyActivity([a],10,new Set());
  assert.equal(short.minutes,10);assert.equal(short.practiceMethod.id,'source');
+});
+
+test('rotate from the last self-checked method but keep suitable time constraints',()=>{
+ const methods=subjectPracticeMethods('Spanish');
+ assert.equal(recommendPracticeMethod(rotatePracticeMethods(methods,'language-writing'),20).id,'speaking');
+ assert.equal(recommendPracticeMethod(rotatePracticeMethods(methods,'speaking'),20).id,'listening');
+ assert.equal(recommendPracticeMethod(rotatePracticeMethods(methods,'invalid'),20).id,'language-writing');
+ assert.equal(isPracticeMethodId('listening'),true);
+ assert.equal(isPracticeMethodId('fictional-method'),false);
+});
+test('only saved, non-future method history affects the next recommendation',()=>{
+ const data={subjects:[{id:'p',name:'Physics'}],tasks:[],exams:[],learningCoverage:{version:1,links:[],chapters:[{id:'c',subjectId:'p',book:'Notes',edition:'',title:'Motion',sections:[{id:'s',title:'Speed',status:'covered'}]}]}};
+ const candidate=(recency)=>studyActivityCandidates({...data,activityRecency:recency},undefined,{date:'2026-12-11'})[0];
+ assert.equal(candidate([]).practiceMethod.id,'problem');
+ const history={id:'section:s',subjectId:'p',kind:'chapter-review',date:'2026-12-10',methodDate:'2026-12-10',practiceMethod:'problem'};
+ assert.equal(candidate([history]).practiceMethod.id,'diagram');
+ assert.equal(candidate([{...history,methodDate:'2026-12-12'}]).practiceMethod.id,'problem');
+ assert.equal(candidate([{...history,subjectId:'m'}]).practiceMethod.id,'problem');
 });
