@@ -68,6 +68,17 @@ try{
     if(url.pathname==='/rest/v1/rpc/study_game_leaderboard'&&method==='POST'&&signedIn){
       return route.fulfill({headers,json:{ownerId:user.id,gameId:'tictactoe',visible:true,revision:'synthetic-revision',entries:[],ownRank:null,ownScore:null}});
     }
+    // All room and score data below are fabricated browser fixtures.
+    const demoRoom='33333333-3333-4333-8333-333333333333',demoMember='22222222-2222-4222-8222-222222222222';
+    if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/chat_rooms')return route.fulfill({headers,json:[{id:demoRoom,name:'Synthetic study room',is_global:false,is_dm:false,auto_key:null,created_by:demoMember}]});
+    if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/chat_room_members'){
+      assert.equal(url.searchParams.get('room_id'),'eq.'+demoRoom);
+      return route.fulfill({headers,json:url.searchParams.has('user_id')?[{room_id:demoRoom,user_id:user.id}]:[{room_id:demoRoom,user_id:user.id,member_name:'Fixture student'},{room_id:demoRoom,user_id:demoMember,member_name:'Fixture classmate'}]});
+    }
+    if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/user_public_stats'){
+      assert.equal(url.searchParams.get('user_id'),'in.('+user.id+','+demoMember+')');
+      return route.fulfill({headers,json:[{user_id:demoMember,memory_points:42,streak_days:3,cards_reviewed_total:7}]});
+    }
     if(url.pathname.startsWith('/rest/v1/')&&method==='GET')return route.fulfill({headers,json:[]});
     writes.push(url.pathname);return route.fulfill({status:400,headers,json:{message:'Blocked synthetic request'}});
    });
@@ -101,6 +112,8 @@ try{
   await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('region',{name:'This week',exact:true}).waitFor();
   const nav=account.page.getByRole('navigation',{name:'Main navigation'});
+  const oneAccount=async()=>assert.equal(await account.page.getByRole('region',{name:'Study account',exact:true}).count(),1,'One persistent account workspace');
+  await oneAccount();
   const labels=await nav.getByRole('link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
   assert.deepEqual(labels,['Dashboard','Tasks','Study','Classes','Flashcards','Tests & Exams','Past Papers',"Sparky's Closet",...(variant==='lc'?['CAO Planning']:[]),'Insights','Timetable','Tools','Games','Chat']);
   const range=account.page.getByRole('region',{name:'This week',exact:true}).locator('.view-range');const before=await range.textContent();
@@ -195,6 +208,7 @@ try{
   await year.getByRole('button',{name:'Open marking scheme',exact:true}).waitFor();
   await year.getByRole('button',{name:'Open Mathematics 2025 Higher Level Paper 1 english',exact:true}).click();
   const viewer=papers.getByRole('region',{name:'Selected exam document'});await viewer.waitFor();
+  await oneAccount();
   const paperEditor=viewer.getByRole('region',{name:'Paper answer workspace',exact:true});
   await paperEditor.getByText('PDF loaded · 2 pages',{exact:true}).waitFor();
   await paperEditor.getByRole('group',{name:'Paper tool',exact:true}).waitFor();
@@ -219,6 +233,7 @@ try{
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();await games.locator('.class-grid').waitFor();
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
   const chat=account.page.getByRole('region',{name:'Chat rooms',exact:true});
+  await oneAccount();
   await chat.getByRole('region',{name:'Direct Messages',exact:true}).waitFor();
   await chat.getByRole('region',{name:'Rooms',exact:true}).waitFor();
   await chat.getByRole('button',{name:'+ New room',exact:true}).click();
@@ -234,6 +249,19 @@ try{
   await newDirect.click();
   const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
   await dm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await chat.getByRole('button',{name:'Open Synthetic study room',exact:true}).click();
+  const tabs=chat.getByRole('group',{name:'Room section',exact:true});
+  await tabs.getByRole('button',{name:/Leaderboard/}).click();
+  const scores=chat.getByRole('region',{name:'Room leaderboard',exact:true});
+  await scores.getByText('#1 Fixture classmate',{exact:true}).waitFor();
+  await tabs.getByRole('button',{name:/Settings/}).click();
+  const settings=chat.getByRole('region',{name:'Room settings',exact:true});
+  await settings.getByText('Fixture classmate',{exact:true}).waitFor();
+  await settings.getByRole('button',{name:'+ Invite someone',exact:true}).click();
+  await account.page.getByRole('dialog',{name:'Invite someone',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
+  await chat.getByRole('button',{name:'← All chats',exact:true}).click();
+  await oneAccount();
+
   await nav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
   const closet=account.page.getByRole('region',{name:'Sparky’s Closet',exact:true});
   await closet.getByRole('heading',{name:'Expressions',exact:true}).waitFor();
