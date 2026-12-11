@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {archiveSubjectKeys,archiveSubjectCompatible} from '../preview/src/features/learning/archive-subject-scope.ts';
 import {indexedSectionSuggestions} from '../preview/src/features/learning/indexed-section-suggestions.ts';
 const chapter=(id,subjectId,sections)=>({id,subjectId,title:id,book:'book',edition:'2025',sections});
 const section=(id,title,status='covered')=>({id,title,status});
@@ -15,4 +16,17 @@ test('index suggestions stay within subject, match exact normalized section titl
  assert.deepEqual(indexedSectionSuggestions({topics:['Sound']},null,'p').uniqueSectionIds,[]);
  assert.deepEqual(indexedSectionSuggestions({topics:['Sound waves']},coverage,'p').uniqueSectionIds,['d']);
  assert.equal(coverage.chapters[0].sections[0].status,'unseen');
+});
+
+test('archive taxonomy compatibility uses explicit known aliases and preserves custom subjects',()=>{
+ assert.deepEqual(archiveSubjectKeys('Physics'),['physics']);
+ assert.deepEqual(archiveSubjectKeys('Maths'),['maths']);
+ assert.equal(archiveSubjectCompatible('maths','Physics'),false);
+ assert.equal(archiveSubjectCompatible('physics','My course',{taxonomyId:'physics'}),true);
+ assert.equal(archiveSubjectCompatible('history----later-modern','History'),true);
+ assert.equal(archiveSubjectCompatible('history--early-modern','History'),true);
+ assert.equal(archiveSubjectCompatible('mandarin-chinese','Mandarin Chinese'),true);
+ assert.equal(archiveSubjectCompatible('link-modules','LCVP'),true);
+ assert.equal(archiveSubjectKeys('Physics',{taxonomyId:''}),undefined);
+ assert.equal(archiveSubjectKeys('Physics extension'),undefined);
 });
