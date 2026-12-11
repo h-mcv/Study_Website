@@ -9,7 +9,7 @@ import {loadMaterialArchive} from './archive-material';
 import {resolveArchiveQuestionPaper} from './archive-question-paper';
 import {type ArchiveSelection} from './exam-evidence';
 
-export function ArchiveQuestionPage({archive,onReady,questionImage,onQuestionImage,disabled=false}:{archive:ArchiveSelection;onReady:(ready:boolean)=>void;questionImage:StudyAiImage|null;onQuestionImage:(image:StudyAiImage|null)=>void;disabled?:boolean}){
+export function ArchiveQuestionPage({archive,onReady,questionImage,onQuestionImage,disabled=false,allowReferenceImage=true}:{archive:ArchiveSelection;onReady:(ready:boolean)=>void;questionImage:StudyAiImage|null;onQuestionImage:(image:StudyAiImage|null)=>void;disabled?:boolean;allowReferenceImage?:boolean}){
  const [paper,setPaper]=useState<PaperDocument|null>(null),[pdf,setPdf]=useState<RenderedPdf|null>(null),[state,setState]=useState<PageRenderState>({status:'loading'}),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const canvas=useRef<HTMLCanvasElement|null>(null),generation=useRef(0);
  const [preparing,setPreparing]=useState(false),[imageError,setImageError]=useState('');
@@ -40,7 +40,7 @@ export function ArchiveQuestionPage({archive,onReady,questionImage,onQuestionIma
   return()=>{active=false;generation.current++;canvas.current=null;controller.abort();if(document)void document.destroy().catch(()=>{});};
  },[paperId,schemeId,paperPage,paperEndPage,schemePage,subjectKey,paperYear,retry,onReady,onQuestionImage]);
  async function prepareImage(){
-  if(multi||disabled||preparing||state.status!=='ready'||!canvas.current)return;
+  if(!allowReferenceImage||multi||disabled||preparing||state.status!=='ready'||!canvas.current)return;
   const current=++generation.current,source=canvas.current;
   setPreparing(true);setImageError('');onQuestionImage(null);
   try{
@@ -56,7 +56,7 @@ export function ArchiveQuestionPage({archive,onReady,questionImage,onQuestionIma
   {paper&&<a href={documentUrl(paper)+'#page='+paperPage} target="_blank" rel="noreferrer">Open verified original paper</a>}
   {multi&&paperPage!==undefined&&<><p>Question spans PDF pages {paperPage}–{paperEndPage}. Review every page. Multi-page questions currently use self-check rather than AI marking.</p>{pdf&&<div className="sl-row"><Button type="button" variant="outline" disabled={visiblePage<=paperPage} onClick={()=>{setState({status:'loading'});setVisiblePage(n=>n-1);}}>Previous question page</Button><span>Page {visiblePage} of {paperEndPage}</span><Button type="button" variant="outline" disabled={visiblePage>=paperEndPage!} onClick={()=>{setState({status:'loading'});setVisiblePage(n=>n+1);}}>Next question page</Button></div>}</>}
   {pdf&&paperPage!==undefined&&<PositionedPdfPage key={visiblePage} pdf={pdf} number={visiblePage} onState={onState} onRendered={rememberCanvas}/>}
-  {!multi&&state.status==='ready'&&<><Button type="button" variant="outline" disabled={disabled||preparing} onClick={()=>void prepareImage()}>{preparing?'Preparing page…':questionImage?'Prepare reference again':'Include original page in AI marking'}</Button>{questionImage&&<><p className="sl-help">Check that the compressed reference remains legible. This page will be sent only if you request AI marking.</p><img src={'data:image/jpeg;base64,'+questionImage.data} alt="Prepared original examination reference" style={{maxWidth:'100%',maxHeight:400,objectFit:'contain'}}/><Button type="button" variant="outline" disabled={disabled||preparing} onClick={()=>onQuestionImage(null)}>Remove reference image</Button></>}{imageError&&<p role="status">{imageError}</p>}</>}
+  {allowReferenceImage&&!multi&&state.status==='ready'&&<><Button type="button" variant="outline" disabled={disabled||preparing} onClick={()=>void prepareImage()}>{preparing?'Preparing page…':questionImage?'Prepare reference again':'Include original page in AI marking'}</Button>{questionImage&&<><p className="sl-help">Check that the compressed reference remains legible. This page will be sent only if you request AI marking.</p><img src={'data:image/jpeg;base64,'+questionImage.data} alt="Prepared original examination reference" style={{maxWidth:'100%',maxHeight:400,objectFit:'contain'}}/><Button type="button" variant="outline" disabled={disabled||preparing} onClick={()=>onQuestionImage(null)}>Remove reference image</Button></>}{imageError&&<p role="status">{imageError}</p>}</>}
   {!error&&state.status==='loading'&&<p role="status">Loading original paper page…</p>}
   {(error||state.status==='error')&&<><p role="status">{error||(state.status==='error'?state.message:'')}</p><Button variant="outline" type="button" disabled={disabled||preparing} onClick={()=>setRetry(n=>n+1)}>Retry original page</Button></>}
  </section>;
