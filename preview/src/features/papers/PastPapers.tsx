@@ -4,7 +4,7 @@ import {ParityContext} from '../../parity/presentation';
 import {NativeButton} from '../../ui/native-controls';
 import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
 import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
-import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
+import {createGuestPaperService,type LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { QuestionFinder } from './QuestionFinder';
 import { PaperAnswers } from './PaperAnswers';
@@ -17,7 +17,7 @@ import type {MockSave,MockCommand} from './mock-commands.ts';
 import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 import type {PaperResultSave} from './paper-results.ts';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import { site, variant } from '../../site';
+import { site, variant, liveRelease } from '../../site';
 
 type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
 const PAGE_SIZE=24;
@@ -32,6 +32,8 @@ function PdfPanel({document,title,page}:{document:PaperDocument;title:string;pag
 }
 export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange,savePracticeResult,saveMock,onMockPendingChange,legacyDeviceRead}:{account?:PaperAnswerService;legacyDeviceRead?:LegacyPaperReadPort;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined;savePracticeResult?:ExamPrepSave;saveMock?:(command:MockCommand,documents:readonly PaperDocument[])=>Promise<boolean>;onMockPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const parity=!!useContext(ParityContext);
+ const guestAnswers=useMemo(()=>parity&&!account?createGuestPaperService({getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)},(liveRelease?'live:':'preview:')+variant,typeof navigator.locks==='undefined'?undefined:(key,action)=>navigator.locks.request(key,action)):undefined,[parity,account]);
+ const answerStore=account??guestAnswers;
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [browseCycle,setBrowseCycle]=useState<ExamCycle|null>(null),[subjectSearch,setSubjectSearch]=useState('');
  const [state,setState]=useState<State>({status:'loading'});
@@ -41,7 +43,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const recentKey='studylc-react-preview:'+cycle+':paper-recents';
  const [recents,setRecents]=useState<RecentPaper[]>(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(recentKey)??'[]');return Array.isArray(raw)&&raw.length<=100?raw:[];}catch{return [];}});
  const [dirty,updateDirty]=useState(false);
- const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
+ const setDirty=useCallback((value:boolean)=>{updateDirty(value);onDirtyChange?.(value);},[onDirtyChange]);
  const [gradePending,setGradePending]=useState(false);
  const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
  const [markingPending,setMarkingPending]=useState(false);
@@ -141,13 +143,13 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
    {paper&&<section className="sl-card sl-stack" aria-label="Selected exam document">
     <div className="sl-row">{parity&&<NativeButton type="button" className="subject-page-back" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>← Back to Past Papers</NativeButton>}<h2>{heading??'Selected document'}</h2><span className="sl-grow"/>{!parity&&<Button variant="outline" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>Close document viewer</Button>}</div>
     {paper.kind==='paper'&&<>{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}<SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.explicit?'archive-linked':match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p></>}
-    {parity&&paper.kind==='paper'?<><div className="sl-row"><a href={documentUrl(paper)+(pdfPage?'#page='+pdfPage:'')} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab</a><Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button></div><div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})} {...(legacyDeviceRead?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><PdfPanel document={scheme} title="Selected marking scheme"/></aside>}</div></>:<>
+    {parity&&paper.kind==='paper'?<><div className="sl-row"><a href={documentUrl(paper)+(pdfPage?'#page='+pdfPage:'')} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab</a><Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button></div><div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><PdfPanel document={scheme} title="Selected marking scheme"/></aside>}</div></>:<>
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme"/>}</div>
     {paper.kind==='paper'&&<Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button>}
-    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})} {...(legacyDeviceRead?{legacyDeviceRead}:{})}/>}
+    {paper.kind==='paper'&&<PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead?{legacyDeviceRead}:{})}/>}
     </>}
    </section>}
   </>}
-  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Use the official marking scheme to calculate and record your grade.':'Sign in to synchronise answers and record manually marked results. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Use the official marking scheme to calculate and record your grade.':parity?'Guest answers are saved in this browser only. Sign in to synchronise account work and record results.':'Sign in to synchronise answers and record manually marked results. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }
