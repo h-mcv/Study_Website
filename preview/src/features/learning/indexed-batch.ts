@@ -1,9 +1,9 @@
 import {EXAM_QUESTION_INDEX,indexedQuestionDraft,type IndexedExamQuestion} from './exam-question-index.ts';
 import {type PaperDocument} from '../papers/paper-catalogue.ts';
 import type {ArchiveImportDraft} from './archive-material.ts';
-import type {ReviewedQuestionInput,SourceQuestion} from './study-materials.ts';
+import {referenceOnlyPrompt,type ReviewedQuestionInput,type SourceQuestion} from './study-materials.ts';
 export const MAX_INDEXED_BATCH=24;
-export type IndexedBatchDraft={entry:IndexedExamQuestion;source:ArchiveImportDraft;sectionIds:string[];reviewed:boolean};
+export type IndexedBatchDraft={entry:IndexedExamQuestion;source:ArchiveImportDraft;sectionIds:string[];reviewed:boolean;referenceOnly?:true|undefined};
 const norm=(s:string)=>s.trim().replace(/\s+/g,' ').toLowerCase();
 export function indexedAlreadySaved(entry:IndexedExamQuestion,questions:readonly SourceQuestion[]){
  return questions.some(q=>q.archive?.paperId===entry.paperId&&norm(q.reference)===norm(entry.reference));
@@ -28,8 +28,8 @@ export function reviewedIndexedBatch(drafts:readonly IndexedBatchDraft[],materia
  const available=new Set(availableIds),result:ReviewedQuestionInput[]=[];
  for(const d of selected){
   const {row,archive,minutes}=d.source,e=d.entry;
-  if(indexedAlreadySaved(e,existing)||archive.paperId!==e.paperId||archive.schemeId!==e.schemeId||archive.paperPage!==e.paperPage||archive.paperEndPage!==e.paperEndPage||archive.schemePage!==e.schemePage||archive.schemeEndPage!==e.schemeEndPage||row.reference!==e.reference||!row.prompt.trim()||row.prompt.length>6000||row.solution.length>6000||!Number.isInteger(minutes)||minutes!<5||minutes!>120||!Number.isInteger(row.maxMarks)||row.maxMarks!<1||row.maxMarks!>1000||row.teacherMarks!==null||d.sectionIds.length>20||new Set(d.sectionIds).size!==d.sectionIds.length||!d.sectionIds.every(id=>available.has(id)))return null;
-  result.push({materialId,reference:row.reference,prompt:row.prompt,solution:row.solution,archive,sectionIds:[...d.sectionIds],minutes:minutes!,maxMarks:row.maxMarks,teacherMarks:null,losses:[],reviewed:true});
+  if(d.referenceOnly&&(row.prompt!==referenceOnlyPrompt(row.reference)||row.solution!=='')||indexedAlreadySaved(e,existing)||archive.paperId!==e.paperId||archive.schemeId!==e.schemeId||archive.paperPage!==e.paperPage||archive.paperEndPage!==e.paperEndPage||archive.schemePage!==e.schemePage||archive.schemeEndPage!==e.schemeEndPage||row.reference!==e.reference||!row.prompt.trim()||row.prompt.length>6000||row.solution.length>6000||!Number.isInteger(minutes)||minutes!<5||minutes!>120||!Number.isInteger(row.maxMarks)||row.maxMarks!<1||row.maxMarks!>1000||row.teacherMarks!==null||d.sectionIds.length>20||new Set(d.sectionIds).size!==d.sectionIds.length||!d.sectionIds.every(id=>available.has(id)))return null;
+  result.push({materialId,reference:row.reference,prompt:row.prompt,solution:row.solution,archive,...(d.referenceOnly?{referenceOnly:true as const}:{}),sectionIds:[...d.sectionIds],minutes:minutes!,maxMarks:row.maxMarks,teacherMarks:null,losses:[],reviewed:true});
  }
  return result;
 }
