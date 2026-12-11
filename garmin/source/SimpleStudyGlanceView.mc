@@ -15,10 +15,9 @@ class SimpleStudyGlanceView extends WatchUi.GlanceView {
     }
     function onUpdate(dc as Graphics.Dc) as Void {
         var label="Open to sync";var detail="StudyLC";
-        var cache=Storage.getValue("classCache");
+        var cache=Storage.getValue(WatchCache.isDemo()?"demoClassCache":"classCache");
         var now=Gregorian.info(Time.now(),Time.FORMAT_SHORT);
         if(now.day_of_week==1||now.day_of_week==7){label="No class";detail="Weekend";}
-        else if(WatchCache.isDemo()){label="StudyLC demo";detail="Tap for timetable";}
         else if(WatchCache.activeToken()==null){label="Not paired";detail="Tap to set up";}
         else if(cache instanceof Dictionary&&WatchCache.todayString().equals(cache.get("date"))&&cache.get("items") instanceof Array){
             var rows=cache.get("items") as Array;

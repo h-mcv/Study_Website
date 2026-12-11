@@ -12,6 +12,7 @@ class StudyHexFace extends WatchUi.WatchFace {
     private var _sleep=false;
     private var _slots as Array=[null,null,null,null];
     private var _scanMinute=-1;
+    private var _scanDate="";
     private const NAVY=0x081C26;
     private const PANEL=0x102C40;
     private const AMBER=0xFFA21A;
@@ -21,16 +22,16 @@ class StudyHexFace extends WatchUi.WatchFace {
     function onExitSleep() as Void {_sleep=false;}
     private function val(v as Lang.Object?) as String {return v==null?"--":v.toString();}
     private function dateKey(d as Gregorian.Info) as String {return d.year.format("%04d")+"-"+(d.month as Number).format("%02d")+"-"+d.day.format("%02d");}
-    private function scan(minute as Number) as Void {
-        if(minute==_scanMinute){return;}
-        _scanMinute=minute;
+    private function scan(minute as Number,date as String) as Void {
+        if(minute==_scanMinute&&date.equals(_scanDate)){return;}
+        _scanMinute=minute;_scanDate=date;
         _slots=[null,null,null,null];
         try{
             var iter=Complications.getComplications();
             var c=iter.next();
             while(c!=null){
                 var label=c.longLabel;
-                if(label!=null){
+                if(label!=null && c.getType()==Complications.COMPLICATION_TYPE_INVALID){
                     if(label.equals("StudyLC class 1")){_slots[0]=c.value;}
                     else if(label.equals("StudyLC class 2")){_slots[1]=c.value;}
                     else if(label.equals("StudyLC class 3")){_slots[2]=c.value;}
@@ -49,8 +50,8 @@ class StudyHexFace extends WatchUi.WatchFace {
     private function nextClass(d as Gregorian.Info) as Array {
         if(d.day_of_week==1||d.day_of_week==7){return ["No class",""];}
         var minute=d.hour*60+d.min;
-        scan(minute);
         var date=dateKey(d);
+        scan(minute,date);
         var best=1440;var name="";var room="";
         for(var i=0;i<3;i+=1){
             if(!(_slots[i] instanceof String)){continue;}
@@ -113,7 +114,8 @@ class StudyHexFace extends WatchUi.WatchFace {
         var info=ActivityMonitor.getInfo();
         txt(dc,cx,h*19/100,"MOVE "+val(info.moveBarLevel),Graphics.FONT_XTINY,w*45/100,AMBER);
         txt(dc,cx,h*32/100,named.month.toString()+" "+now.day,Graphics.FONT_TINY,w*42/100,Graphics.COLOR_WHITE);
-        txt(dc,cx,h*50/100,time,Graphics.FONT_NUMBER_HOT,w*64/100,Graphics.COLOR_WHITE);
+        txt(dc,cx,h*50/100,time,Graphics.FONT_LARGE,w*60/100,Graphics.COLOR_WHITE);
+        txt(dc,cx,h*59/100,now.sec.format("%02d"),Graphics.FONT_XTINY,w*20/100,BLUE);
         txt(dc,cx,h*65/100,named.day_of_week.toString(),Graphics.FONT_TINY,w*38/100,Graphics.COLOR_WHITE);
         metric(dc,w*19/100,h*33/100,"STEPS",val(info.steps),w*26/100);
         metric(dc,w*81/100,h*33/100,"CAL",val(info.calories),w*26/100);

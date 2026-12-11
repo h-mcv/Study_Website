@@ -25,12 +25,18 @@ module ScheduleStore {
         Storage.setValue("demoMode",true);
         DemoData.reset();
         ClassPublisher.clear();
-        ClassPublisher.publish(DemoData.classData());
+        publishDemo();
         status="Demo account";
         WatchUi.requestUpdate();
     }
+    function publishDemo() as Void {
+        var data=DemoData.classData();
+        Storage.setValue("demoClassCache",{"date"=>data.get("date"),"items"=>data.get("classSchedule"),"truncated"=>false});
+        ClassPublisher.publish(data);
+    }
     function leaveDemo() as Void {
         Storage.deleteValue("demoMode");
+        Storage.deleteValue("demoClassCache");
         ClassPublisher.clear();
         status="";
         requestRefresh();
@@ -96,7 +102,7 @@ module ScheduleStore {
     }
 
     function requestRefresh() as Void {
-        if(WatchCache.isDemo()){ClassPublisher.publish(DemoData.classData());status="Demo account";WatchUi.requestUpdate();return;}
+        if(WatchCache.isDemo()){publishDemo();status="Demo account";WatchUi.requestUpdate();return;}
         var token = Storage.getValue("watchToken");
         if (token == null || requestToken != null || pairingCodeInFlight != null) { return; }
         requestToken = token;
