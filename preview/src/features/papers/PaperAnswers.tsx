@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useContext,useEffect, useRef, useState, type PointerEvent } from 'react';
+import {ParityContext} from '../../parity/presentation';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, resizePaperAnswerHeight, paperAnswerLayout, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
@@ -98,12 +99,13 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate}:{draft:PaperDraf
 }
 
 export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legacyDeviceRead}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;requestedPage?:number}){
+ const parity=!!useContext(ParityContext);
  const [draft,setDraft]=useState<PaperDraft|null>(null),[pages,setPages]=useState('1'),[page,setPage]=useState(''),[message,setMessage]=useState('');
  const request=useRef(0);
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
  const accountPending=useRef(false);
  const latest=useRef(draft);latest.current=draft;
- const [positioned,setPositioned]=useState(false),[pdf,setPdf]=useState<RenderedPdf|null>(null),[pdfMessage,setPdfMessage]=useState('');
+ const [positioned,setPositioned]=useState(parity),[pdf,setPdf]=useState<RenderedPdf|null>(null),[pdfMessage,setPdfMessage]=useState('');
  useEffect(()=>{
   if(!positioned){setPdf(null);setPdfMessage('');return;}
   let active=true;let opened:RenderedPdf|null=null;const controller=new AbortController();setPdf(null);setPdfMessage('Loading PDF renderer…');
@@ -111,6 +113,25 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
   return()=>{active=false;controller.abort();if(opened)void opened.destroy().catch(()=>{});};
  },[document,positioned]);
  useEffect(()=>()=>{request.current++;},[]);
+ // Opening a paper in the original UI displayed its positioned pages and saved
+ // answers. Automatically read the verified per-paper row, but never overwrite
+ // a local draft or send an automatic write during initialization.
+ useEffect(()=>{
+  if(!parity||!account||latest.current||accountPending.current)return;
+  let active=true;const version=++request.current;
+  accountPending.current=true;setAccountBusy(true);setAccountMessage('Checking saved account answers…');
+  void account.read(document).then(result=>{
+   if(!active||request.current!==version||latest.current)return;
+   if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
+   setBaseline(result.baseline);
+   if(result.baseline.status==='ready'){setDraft(result.baseline.draft);setPage('');setAccountMessage('Saved account answers opened.');}
+   else setAccountMessage('No saved account answers for this paper. You can start a new draft.');
+  }).catch(()=>{if(active&&request.current===version)setAccountMessage('Saved account answers could not be verified.');}).finally(()=>{
+   if(active&&request.current===version){accountPending.current=false;setAccountBusy(false);}
+  });
+  return()=>{active=false;accountPending.current=false;};
+ },[parity,account,document]);
+
  useEffect(()=>{
   if(!dirty)return;
   const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
@@ -192,16 +213,16 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
  function update(id:string,value:string|boolean){if(!draft)return;setDraft(changePaperAnswer(draft,id,value,time()));onDirty(true);}
  return <section className="sl-card sl-stack" aria-label="Paper answer workspace">
   <h3>Paper answers</h3>
-  <p>Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.</p>
+  <p>{parity?'Add answer boxes, tick boxes and ink to the actual exam page. Saved account answers open automatically when verified.':'Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.'}</p>
   <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
   {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
   {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4><Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {legacyDeviceRead&&<section className="sl-card sl-stack" aria-label="Original browser answers"><p>Recover a draft saved by the original paper viewer on this device. These old keys do not identify their author. Nothing is imported or synced automatically.</p><Button variant="outline" disabled={accountBusy} onClick={openLegacyDevice}>Open my original device answers</Button></section>}
   {!draft&&<>
-   <label>Import answer JSON <NativeInput type="file" accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
+   <label>Import answer JSON <NativeInput type="file" disabled={accountBusy} accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
     <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} readOnly={!!pdf} required description={pdf?'Page count verified by the renderer.':'Check the page count shown in your PDF viewer.'}/>
-    <Button type="submit">Start new answer draft</Button>
+    <Button type="submit" disabled={accountBusy}>Start new answer draft</Button>
    </form>
   </>}
   {draft&&<>
