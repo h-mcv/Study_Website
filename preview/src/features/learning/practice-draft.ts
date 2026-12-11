@@ -3,7 +3,7 @@ import {readDate} from '../planner/planner-model.ts';
 import {isPracticeMethodId} from './subject-practice-methods.ts';
 
 export type DraftIdentity={date:string;sessionId:string;reviewId:string;activityId:string;scope:string;kind:'chapter'|'material'};
-export type PracticeDraft={mode:'paper'|'online';response:string;method:string;assistance:'none'|'cue'|'revealed';submitted:boolean};
+export type PracticeDraft={mode:'paper'|'online';response:string;method:string;assistance:'none'|'cue'|'revealed'|'unknown';submitted:boolean};
 export const initialPracticeDraft=(method=''):PracticeDraft=>({mode:'paper',response:'',method,assistance:'none',submitted:false});
 const bound=(v:unknown,n:number):v is string=>typeof v==='string'&&v.length<=n;
 export function practiceDraftKey(checkpointKey:string){return checkpointKey+':answer-draft-v1';}
@@ -15,7 +15,7 @@ export function decodePracticeDraft(raw:unknown,expected:DraftIdentity):Practice
  const i=raw.identity;
  if(i.date!==expected.date||i.sessionId!==expected.sessionId||i.reviewId!==expected.reviewId||i.activityId!==expected.activityId||i.scope!==expected.scope||i.kind!==expected.kind)return null;
  const d=raw.draft;
- if(!isRecord(d)||!(d.mode==='paper'||d.mode==='online')||!bound(d.response,10000)||!bound(d.method,100)||!(d.assistance==='none'||d.assistance==='cue'||d.assistance==='revealed')||typeof d.submitted!=='boolean')return null;
+ if(!isRecord(d)||!(d.mode==='paper'||d.mode==='online')||!bound(d.response,10000)||!bound(d.method,100)||!(d.assistance==='none'||d.assistance==='cue'||d.assistance==='revealed'||d.assistance==='unknown')||typeof d.submitted!=='boolean')return null;
  if(i.kind==='chapter'&&(!isPracticeMethodId(d.method)||d.assistance!=='none')||i.kind==='material'&&d.method!==''||d.assistance==='revealed'&&!d.submitted)return null;
  return {mode:d.mode,response:d.response,method:d.method,assistance:d.assistance,submitted:d.submitted};
 }
