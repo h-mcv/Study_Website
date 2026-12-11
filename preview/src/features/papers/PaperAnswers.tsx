@@ -1,4 +1,4 @@
-import { useContext,useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback,useContext,useEffect, useRef, useState, type PointerEvent } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { NativeInput, NativeTextArea } from '../../ui/native-controls';
@@ -104,6 +104,7 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
  const request=useRef(0);
  const [baseline,setBaseline]=useState<PaperAnswerBaseline|null>(null),[accountBusy,setAccountBusy]=useState(false),[accountMessage,setAccountMessage]=useState('');
  const accountPending=useRef(false);
+ const [autoSaveAllowed,setAutoSaveAllowed]=useState(false);
  const latest=useRef(draft);latest.current=draft;
  const [positioned,setPositioned]=useState(parity),[pdf,setPdf]=useState<RenderedPdf|null>(null),[pdfMessage,setPdfMessage]=useState('');
  useEffect(()=>{
@@ -122,8 +123,8 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
   accountPending.current=true;setAccountBusy(true);setAccountMessage('Checking saved account answers…');
   void account.read(document).then(result=>{
    if(!active||request.current!==version||latest.current)return;
-   if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
-   setBaseline(result.baseline);
+   if(result.status!=='ready'){setBaseline(null);setAutoSaveAllowed(false);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
+   setBaseline(result.baseline);setAutoSaveAllowed(true);
    if(result.baseline.status==='ready'){setDraft(result.baseline.draft);setPage('');setAccountMessage('Saved account answers opened.');}
    else setAccountMessage('No saved account answers for this paper. You can start a new draft.');
   }).catch(()=>{if(active&&request.current===version)setAccountMessage('Saved account answers could not be verified.');}).finally(()=>{
@@ -148,13 +149,13 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
    if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved account answers could not be verified. Your draft is unchanged.');return;}
    if(result.baseline.status==='ready'){
     if(latest.current&&!window.confirm('Replace the open draft with the saved account version? Export the open draft first if you need it.'))return;
-    setDraft(result.baseline.draft);setPage('');onDirty(false);
+    setDraft(result.baseline.draft);setPage('');onDirty(false);setAutoSaveAllowed(true);
     setAccountMessage('Saved account answers opened.');
    }else setAccountMessage('No saved account answers for this paper. You can save a new draft.');
    setBaseline(result.baseline);
   }finally{accountPending.current=false;setAccountBusy(false);}
  }
- async function saveAccount(){
+ const saveAccount=useCallback(async()=>{
   if(!account||!baseline||!draft||accountPending.current)return;
   const submitted=draft,version=request.current;
   accountPending.current=true;setAccountBusy(true);setAccountMessage('');
@@ -162,15 +163,23 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
    const result=await account.save(document,baseline,submitted);
    if(request.current!==version)return;
    if(result.status==='saved'){
-    setBaseline(result.baseline);
+    setBaseline(result.baseline);setAutoSaveAllowed(true);
     if(latest.current===submitted)onDirty(false);
     setAccountMessage(latest.current===submitted?'Answers saved to your account.':'Earlier draft saved. Your latest changes are still unsaved.');
    }else{
-    setBaseline(null);
+    setBaseline(null);setAutoSaveAllowed(false);
     setAccountMessage(result.status==='conflict'?'Another device changed these answers. Export your draft and review the account copy before saving again.':'The save could not be confirmed. Export your draft and review the account copy before trying again.');
    }
   }finally{accountPending.current=false;setAccountBusy(false);}
- }
+ },[account,baseline,document,draft,onDirty]);
+ // Debounce actual edits only. Every write still consumes an owner/file/revision
+ // scoped baseline and requires an exact receipt. A conflict disarms autosave
+ // until the student reviews the account copy; imports never arm it themselves.
+ useEffect(()=>{
+  if(!parity||!account||!autoSaveAllowed||!baseline||!draft||!dirty||accountBusy)return;
+  const timer=window.setTimeout(()=>void saveAccount(),1200);
+  return()=>window.clearTimeout(timer);
+ },[parity,account,autoSaveAllowed,baseline,draft,dirty,accountBusy,saveAccount]);
  useEffect(()=>{setPage('');},[requestedPage]);
  const currentPage=draft?(draft.data.pageOrder.includes(page)?page:requestedAnswerPage(draft,requestedPage)):'';
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
@@ -191,7 +200,7 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
    }else if(!window.confirm('This legacy answer file does not identify its paper. Import it into the currently selected paper?'))return;
    const parsed=readPaperDraft(candidate);
    if(!parsed)throw Error('Unrecognised or ambiguous legacy answer data. The file has not been changed.');
-   setDraft(parsed);setPage('');onDirty(true);setMessage('Imported into this tab. The original file is unchanged.');
+   setAutoSaveAllowed(false);setDraft(parsed);setPage('');onDirty(true);setMessage('Imported into this tab. The original file is unchanged.');
   }catch(error){if(request.current===version)setMessage(error instanceof Error?error.message:'Unable to import the answer file.');}
  }
  function openLegacyDevice(){
@@ -200,14 +209,14 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
   const result=legacyDeviceRead(document);
   if(result.status!=='ready'){setMessage(result.status==='absent'?'No original device answers were found for this exact paper.':result.status==='foreign-cache'?'This browser has a different account marker. The paper draft was not read.':'The original device answers could not be verified. No data was changed.');return;}
   if(latest.current&&!window.confirm('Replace the open tab draft with the original device copy? Export the open draft first if you need it.'))return;
-  request.current++;setDraft(result.draft);setPage('');onDirty(true);setMessage('Original device answers opened as an unsaved draft. The original browser copy is unchanged. Review account answers before saving.');
+  request.current++;setAutoSaveAllowed(false);setDraft(result.draft);setPage('');onDirty(true);setMessage('Original device answers opened as an unsaved draft. The original browser copy is unchanged. Review account answers before saving.');
  }
  function download(){
   if(!draft)return;
   try{
    const url=URL.createObjectURL(new Blob([JSON.stringify({file:document.id,draft},null,2)],{type:'application/json'}));
    const link=window.document.createElement('a');link.href=url;link.download=document.id.split('/').at(-1)?.replace(/\.pdf$/i,'-answers.json')??'paper-answers.json';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-   onDirty(false);setMessage('Export requested. Check that the download completed before leaving.');
+   if(!parity||!account)onDirty(false);setMessage('Export requested. Check that the download completed before leaving.');
   }catch{setMessage('Export failed. Your answers remain in this tab.');}
  }
  function update(id:string,value:string|boolean){if(!draft)return;setDraft(changePaperAnswer(draft,id,value,time()));onDirty(true);}
@@ -216,7 +225,7 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
   <p>{parity?'Add answer boxes, tick boxes and ink to the actual exam page. Saved account answers open automatically when verified.':'Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.'}</p>
   <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
   {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
-  {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4><Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
+  {account&&<section className="sl-stack" aria-label="Saved account answers"><h4>Account answers</h4>{parity&&<p role="status">{accountBusy?'Checking or saving answers…':dirty?(autoSaveAllowed&&baseline?'Unsaved changes — autosave pending.':'Unsaved changes — review and save manually.'):'No unsaved changes.'}</p>}<Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>Open or check saved account answers</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>Save answers to account</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {legacyDeviceRead&&<section className="sl-card sl-stack" aria-label="Original browser answers"><p>Recover a draft saved by the original paper viewer on this device. These old keys do not identify their author. Nothing is imported or synced automatically.</p><Button variant="outline" disabled={accountBusy} onClick={openLegacyDevice}>Open my original device answers</Button></section>}
   {!draft&&<>
    <label>Import answer JSON <NativeInput type="file" disabled={accountBusy} accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label>
@@ -243,6 +252,6 @@ export function PaperAnswers({document,dirty,onDirty,account,requestedPage,legac
    <Button onClick={download}>Download answer JSON</Button>
   </>}
   {message&&<p role="status">{message}</p>}
-  <p className="sl-help">{account?'Account saves require an explicit review of the saved version. Export any unsaved work before leaving.':'Answers are held in this tab only. No account data, original local-storage records or grading history is modified.'}</p>
+  <p className="sl-help">{account?'Account saves use the verified saved version. Conflicts pause saving; export and review your draft before retrying.':'Answers are held in this tab only. No account data, original local-storage records or grading history is modified.'}</p>
  </section>;
 }
