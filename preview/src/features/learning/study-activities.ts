@@ -26,7 +26,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const days=task.due?daysTo(task.due,context.date):null;
   const essential=days!==null&&days<=1;
   const estimate=task.minutes===null||!Number.isFinite(task.minutes)||task.minutes<=0?25:Math.ceil(task.minutes);
-  add({id:'task:'+task.id,kind:task.type==='project'?'coursework':'homework',subjectId:task.subjectId,title:task.title,minutes:cap(estimate,5,480),minimum:5,priority:essential?100:60+(days===null?0:Math.max(0,20-3*Math.max(0,days)))+(task.important?5:0),essential,reason:days===null?'Outstanding assigned work':days<=0?'Assigned work due or overdue':days===1?'Assigned work due tomorrow':'Assigned work due in '+days+' days',instructions:'Complete the assigned work using the required materials. Confirm it is finished only if you really completed it. A study timer does not complete a task.',taskId:task.id});
+  add({id:'task:'+task.id,kind:task.type==='project'?'coursework':'homework',subjectId:task.subjectId,title:task.title,minutes:cap(estimate,5,480),minimum:5,priority:essential?100+Math.max(0,Math.min(14,1-days!))*2+(task.important?1:0):60+(days===null?0:Math.max(0,20-3*Math.max(0,days)))+(task.important?5:0),essential,reason:days===null?'Outstanding assigned work':days<=0?'Assigned work due or overdue':days===1?'Assigned work due tomorrow':'Assigned work due in '+days+' days',instructions:'Complete the assigned work using the required materials. Confirm it is finished only if you really completed it. A study timer does not complete a task.',taskId:task.id});
  }
  const decks=review?.status==='ready'?review.decks:[];
  const tracked=new Set(coverage?.chapters.map(c=>c.subjectId)??[]);
@@ -87,9 +87,14 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
  const timings=new Map((data.activityTiming??[]).map(t=>[t.kind,t]));
+ const recency=new Map((data.activityRecency??[]).map(t=>[JSON.stringify([t.id,t.subjectId,t.kind]),t.date]));
  return [...new Map(candidates.map(a=>[a.id,a])).values()].map(a=>{
   const timing=timings.get(a.kind);
-  return timing?{...a,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:a.reason+' · duration adjusted from previous study timers'}:a;
+  const prior=recency.get(JSON.stringify([a.id,a.subjectId,a.kind]));
+  const elapsed=prior?daysTo(context.date,prior):Infinity;
+  const recent=(a.kind==='chapter-review'||a.kind==='topic-review')&&elapsed>=0&&elapsed<=2;
+  const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
+  return timing?{...adjusted,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:adjusted.reason+' · duration adjusted from previous study timers'}:adjusted;
  });
 }
 /** Recalculate after each activity. Protect urgent assignments, alternate
