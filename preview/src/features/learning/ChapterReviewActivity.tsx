@@ -19,10 +19,11 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  const clearAttempt=()=>{setResponse('');setPaperReady(false);onSelfCheck(undefined);};
  return <section className="sl-card sl-stack" aria-label="Covered section practice">
  <h4>{chapter.title} · {section.title}</h4>
- {audioPracticeMethod(chosen.id)&&<LocalPracticeAudio key={chosen.id} locked={submitted||response.trim().length>0||paperReady} review={submitted} onChange={()=>{setPaperReady(false);onSelfCheck(undefined);}}/>}
  {!submitted?<><p>Suggested method: {recommended.label}. Choose another method if it better suits this section or the materials available.</p>
  <RadioGroup label="Study method" value={chosen.id} options={methods.map(m=>({id:m.id,label:m.label}))} onChange={value=>{if(value===chosen.id)return;if(response.trim()||paperReady){if(!window.confirm('Change method and clear the current attempt?'))return;}setMethod(value);clearAttempt();}}/>
- <p>{chosen.attempt}</p>
+ <p>{chosen.attempt}</p></>:null}
+ {audioPracticeMethod(chosen.id)&&<LocalPracticeAudio key={chosen.id} locked={submitted||response.trim().length>0||paperReady} review={submitted} onChange={()=>{setPaperReady(false);onSelfCheck(undefined);}}/>}
+ {!submitted?<>
  {!offline&&<RadioGroup label="How will you work?" value={medium} options={[{id:'paper',label:'On paper'},{id:'online',label:'Type my response'}]} onChange={value=>{if(value===medium)return;if(response.trim()||paperReady){if(!window.confirm('Change answer method and clear the current attempt?'))return;}setMedium(value);clearAttempt();}}/>}
  {paper?<Checkbox label={offline?'I have finished my attempt using my own materials without viewing the answer':'I have finished my attempt without looking at the solution or notes'} checked={paperReady} onChange={setPaperReady}/>:<TextArea label="My first attempt" rows={8} maxLength={10000} value={response} onChange={event=>setResponse(event.target.value)}/>}
  <Button disabled={paper?!paperReady:!response.trim()} onClick={()=>{onSelfCheck(undefined);setSubmitted(true);}}>Finish attempt and self-check</Button></>:<>
