@@ -11,7 +11,7 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
-const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]}],tasks:[],holidays:[],exams:[
+const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]}],tasks:[],holidays:[],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
  {id:'future-test',assessmentType:'test',name:'Synthetic upcoming test',start:'2099-01-15',end:'2099-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-01-15',time:'09:00',end:'10:00'}]},
  {id:'past-test',assessmentType:'test',name:'Synthetic waiting test',start:'2020-01-15',end:'2020-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-15',time:'09:00',end:'10:00'}]},
  {id:'graded-test',assessmentType:'test',name:'Synthetic completed test',start:'2020-01-12',end:'2020-01-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-12',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90}}]},
@@ -138,6 +138,30 @@ try{
   await account.page.setViewportSize({width:700,height:900});
   assert.equal((await assessment.locator('.tests-exams-columns').evaluate(e=>getComputedStyle(e).gridTemplateColumns)).split(' ').length,1);
   await account.page.setViewportSize({width:1280,height:900});
+  if(variant==='lc'){
+   await nav.getByRole('link',{name:'CAO Planning',exact:true}).click();
+   const cao=account.page.getByRole('region',{name:'Saved CAO planner'});await cao.getByRole('region',{name:'Your CAO trajectory'}).waitFor();
+   await cao.getByRole('region',{name:'Deadlines',exact:true}).waitFor();
+   const shortlist=cao.getByRole('region',{name:'Course shortlist',exact:true});
+   assert.equal(await shortlist.locator('.cao-course-row').count(),2);
+   assert.equal(await shortlist.getByRole('button',{name:'Move Synthetic engineering choice up'}).isDisabled(),true);
+   await shortlist.getByRole('button',{name:'Edit Synthetic engineering choice'}).click();
+   const edit=account.page.getByRole('dialog',{name:'Edit course',exact:true});await edit.waitFor();
+   assert.equal(await edit.getByLabel('CAO code').inputValue(),'TR032');
+   await edit.getByLabel('Course name').fill('Unsaved edit');await edit.getByRole('button',{name:'Cancel',exact:true}).click();
+   await shortlist.getByText('1. Synthetic engineering choice',{exact:true}).waitFor();
+   await shortlist.getByRole('button',{name:'+ Add a course',exact:true}).click();
+   const add=account.page.getByRole('dialog',{name:'Add a course',exact:true});await add.waitFor();
+   assert.equal(await add.getByLabel('CAO code').inputValue(),'');await add.getByRole('button',{name:'Cancel',exact:true}).click();
+  }
+  await nav.getByRole('link',{name:'Insights',exact:true}).click();
+  const insights=account.page.getByRole('region',{name:'Saved study insights'});await insights.getByRole('heading',{name:'Subject results over time',exact:true}).waitFor();
+  await insights.getByRole('heading',{name:'Study time vs results',exact:true}).waitFor();
+  if(variant==='lc')await insights.getByRole('heading',{name:'CAO trajectory over time',exact:true}).waitFor();
+  await insights.getByRole('link',{name:'Exam readiness',exact:true}).waitFor();
+  assert.equal(await insights.getByRole('link',{name:'Exam readiness',exact:true}).getAttribute('href'),'/insights?section=readiness');
+  await insights.getByText(/View recorded results \(/).click();
+  await insights.getByRole('table',{name:/Recorded results/}).waitFor();
   await nav.getByRole('link',{name:'Games',exact:true}).click();
   const games=account.page.getByRole('region',{name:'Games workspace'});
   await games.locator('.class-grid').waitFor();
