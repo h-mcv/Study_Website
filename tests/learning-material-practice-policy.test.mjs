@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {materialPracticePolicy} from '../preview/src/features/learning/material-practice-policy.ts';
+import {materialPracticePolicy,materialTransferBonus} from '../preview/src/features/learning/material-practice-policy.ts';
 const material={kind:'school-exam'};
 const q={id:'q',reviewedAt:0,teacherMarks:4,maxMarks:10};
 const row=(date,score,extras={})=>({id:date+JSON.stringify(extras),questionId:'q',sessionId:date,at:new Date(date+'T12:00:00').getTime(),firstInSession:true,assistance:'none',feedback:{earned:score,max:10},...extras});
@@ -37,4 +37,24 @@ test('historical unknown assistance is not independent evidence and never extend
  assert.equal(policy([unknown],'2026-12-09').intervalDays,1);
  assert.equal(policy([unknown],'2026-12-08').eligible,false);
  assert.equal(policy([unknown,row('2026-12-08',10,{at:unknown.at+1000,sessionId:'second'})],'2026-12-09').intervalDays,1);
+});
+
+test('prefer a different covered question after independently repairing a weakness without disclosing cues',()=>{
+ const source={id:'m',subjectId:'p',kind:'school-exam'};
+ const freshSource={id:'n',subjectId:'p',kind:'worksheet'};
+ const old={...q,materialId:'m',prompt:'Calculate the acceleration of a car',reference:'1',sectionIds:['motion','forces']};
+ const candidate={...q,id:'new',materialId:'n',prompt:'Find the acceleration of a trolley',reference:'2',teacherMarks:null,sectionIds:['forces','motion']};
+ const weak=row('2026-12-01',4),good=row('2026-12-02',9);
+ const bonus=(c=candidate,rows=[weak,good],questions=[old,candidate],m=freshSource)=>materialTransferBonus(c,m,questions,[source,freshSource],rows,'2026-12-03');
+ assert.equal(bonus(),12);
+ assert.equal(bonus(candidate,[weak]),0);
+ assert.equal(bonus(candidate,[weak,{...good,assistance:'cue'}]),0);
+ assert.equal(bonus(candidate,[weak,{...good,assistance:undefined}]),0);
+ assert.equal(bonus({...candidate,sectionIds:['motion']}),0);
+ assert.equal(bonus({...candidate,prompt:'  CALCULATE the acceleration of a car '}),0);
+ assert.equal(bonus(candidate,[weak,good,{...good,questionId:'new'}]),0);
+ assert.equal(bonus(candidate,[weak,good],[candidate]),0);
+ assert.equal(bonus({...candidate,teacherMarks:8}),0);
+ assert.equal(bonus(candidate,[weak,good],[old,candidate],{...freshSource,subjectId:'maths'}),0);
+ assert.equal(bonus({...candidate,materialId:'m',reference:'1'},[weak,good],[old,candidate],source),0);
 });
