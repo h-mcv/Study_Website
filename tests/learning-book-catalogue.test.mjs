@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {BOOK_CATALOGUE,decodeOutlineTemplate,exportOutlineTemplate,parseOutlineTemplate} from '../preview/src/features/learning/book-catalogue.ts';
+import {applyClassCoverage,readClassCoverage} from '../preview/src/features/learning/class-coverage.ts';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
+import {EXAM_QUESTION_INDEX,resolveIndexedQuestion,findIndexedQuestions} from '../preview/src/features/learning/exam-question-index.ts';
+const state={settings:{},subjects:[{id:'p',name:'Physics',active:true}]};
+const template={version:1,book:'My Physics',edition:'2025',chapters:[{title:'Motion',sections:['Speed','Velocity']},{title:'Forces',sections:['Mass','Weight']}]};
+test('reviewed outline import creates unseen chapters, preserves current progress and ignores extra private fields',()=>{
+ const source={...template,progress:'covered',notes:'private',chapters:template.chapters.map(c=>({...c,studentId:'private'}))};
+ assert.deepEqual(decodeOutlineTemplate(source),template);
+ assert.ok(applyClassCoverage(state,{kind:'import-learning-outline',subjectId:'p',template,reviewed:false}).error);
+ const r=applyPlannerCommand(state,{kind:'import-learning-outline',subjectId:'p',template:source,reviewed:true},'2026-12-10');
+ assert.ok(r.snapshot,r.error);
+ const coverage=readClassCoverage(r.snapshot),chapter=coverage.chapters[0];
+ assert.equal(coverage.chapters.length,2);
+ assert.ok(coverage.chapters.every(c=>c.sections.every(s=>s.status==='unseen')));
+ const covered=applyClassCoverage(r.snapshot,{kind:'set-learning-section',chapterId:chapter.id,sectionId:chapter.sections[0].id,status:'covered'}).snapshot;
+ const expanded={...template,chapters:[...template.chapters,{title:'Waves',sections:['Frequency']}]};
+ const result=applyClassCoverage(covered,{kind:'import-learning-outline',subjectId:'p',template:expanded,reviewed:true});
+ assert.equal(readClassCoverage(result.snapshot).chapters[0].id,chapter.id);
+ assert.equal(readClassCoverage(result.snapshot).chapters[0].sections[0].status,'covered');
+ assert.equal(readClassCoverage(result.snapshot).chapters.length,3);
+ assert.deepEqual(exportOutlineTemplate(readClassCoverage(covered),'p','My Physics','2025'),template);
+ assert.equal(readClassCoverage(state).chapters.length,0);
+ assert.ok(applyClassCoverage(covered,{kind:'import-learning-outline',subjectId:'p',template,reviewed:true}).error);
+});
+test('outline catalogue requires a specific edition, distinct chapters and sections, bounded JSON',()=>{
+ assert.equal(parseOutlineTemplate(JSON.stringify(template)).book,'My Physics');
+ assert.equal(decodeOutlineTemplate({...template,edition:''}),null);
+ assert.equal(decodeOutlineTemplate({...template,chapters:[template.chapters[0],{...template.chapters[0],title:' motion '}]}),null);
+ assert.equal(decodeOutlineTemplate({...template,chapters:[{title:'Test',sections:['Same',' same ']}]}),null);
+ assert.equal(parseOutlineTemplate('x'.repeat(85001)),null);
+ assert.equal(new Set(BOOK_CATALOGUE.map(b=>b.id)).size,BOOK_CATALOGUE.length);
+});
+test('indexed questions resolve only exact compatible archive document pairs and search by editorial topic',()=>{
+ const entry=EXAM_QUESTION_INDEX[0];
+ const paper={id:entry.paperId,cycle:'lc',subjectId:'physics',subjectName:'Physics',year:2025,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
+ const scheme={...paper,id:entry.schemeId,kind:'scheme',label:'Higher Level Marking Scheme'};
+ assert.equal(resolveIndexedQuestion(entry,[paper,scheme]).entry.id,entry.id);
+ assert.equal(resolveIndexedQuestion(entry,[paper,{...scheme,level:'ordinary'}]),null);
+ assert.equal(resolveIndexedQuestion(entry,[paper]),null);
+ assert.equal(findIndexedQuestions([paper,scheme],'physics','moments').length,1);
+ assert.equal(findIndexedQuestions([paper,scheme],'maths','').length,0);
+ assert.ok(EXAM_QUESTION_INDEX.every(q=>q.requiresOriginalPage&&q.marks===40));
+});

@@ -6,6 +6,7 @@ import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,validateMarkInput,type MarkFeedback} from './practice-marking.ts';
 import {readSchemePage,type MarkingSource} from './marking-source.ts';
 import {documentUrl} from './paper-catalogue.ts';
+import {archiveSelection,type ArchiveSelection,type MarkCapture} from '../learning/exam-evidence.ts';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {defaultPrepYear,prepSubjects,type ExamPrepSave} from '../exam-prep/exam-prep-history.ts';
 
@@ -13,6 +14,8 @@ export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{
  const [question,setQuestion]=useState(''),[scheme,setScheme]=useState(''),[answer,setAnswer]=useState(''),[maximum,setMaximum]=useState('20');
  const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[message,setMessage]=useState('');
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
+ const [capture,setCapture]=useState<MarkCapture|null>(null);
+ const loadedArchive=useRef<ArchiveSelection|null>(null),hasFeedback=useRef(false);
  const subjects=snapshot?prepSubjects(snapshot):[];
  const [subjectId,setSubjectId]=useState(subjects.find(row=>row.key===source?.paper.subjectId)?.id??''),[topic,setTopic]=useState(''),[year,setYear]=useState(String(snapshot?defaultPrepYear(snapshot):2027));
  const [saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[saveMessage,setSaveMessage]=useState('');const savePending=useRef(false);
@@ -37,6 +40,7 @@ export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{
   try{
    const result=await readSchemePage(chosenScheme,Number(schemePage),controller.signal);
    if(reader.current!==controller||controller.signal.aborted)return;
+   loadedArchive.current=source?archiveSelection(source.paper,chosenScheme,Number(schemePage),source.page):null;
    setScheme(result.text);setLoadedExcerpt(true);setReviewed(false);
    setMessage(result.truncated?'Page text truncated to 3,500 characters. Edit or replace it with the relevant complete excerpt.':'Scheme page loaded. Check and edit the excerpt for the question before requesting feedback.');
   }catch(error){if(!controller.signal.aborted)setMessage(error instanceof Error?error.message:'Could not read the scheme page.');}
@@ -45,11 +49,14 @@ export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{
  async function mark(){
   if(!request||pending.current||locked||loadedExcerpt&&!reviewed)return;
   const invalid=validateMarkInput(input);if(invalid){setMessage(invalid);return;}
+  const archive=loadedArchive.current;
+  const linked=reviewed&&archive&&source?.paper.id===archive.paperId&&chosenScheme?.id===archive.schemeId&&Number(schemePage)===archive.schemePage?archive:null;
+  const markCapture:MarkCapture={attemptId:crypto.randomUUID(),repeated:hasFeedback.current,...(linked?{archive:linked}:{})};
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
   try{
    const result=await requestPracticeMark(input,request,controller.signal);
    if(pending.current!==controller||controller.signal.aborted)return;
-   if(result.status==='ready')setFeedback(result.feedback);
+   if(result.status==='ready'){setCapture(markCapture);hasFeedback.current=true;setFeedback(result.feedback);}
    else if(result.status==='invalid')setMessage(result.message);
    else setMessage(result.status==='invalid-response'?'The AI returned an inconsistent mark breakdown. Check the scheme excerpt and try again.':result.status==='rate-limited'?'The AI service is busy. Try again later.':'Feedback could not be completed.');
   }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Feedback could not be completed.');}
@@ -58,10 +65,11 @@ export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{
  async function record(){
   if(!save||!feedback||saved||savePending.current||!subjects.some(row=>row.id===subjectId)||!topic.trim())return;
   savePending.current=true;setSaving(true);setSaveMessage('');
-  try{if(await save({kind:'record-mark',subjectId,topic,year:Number(year),question,feedback})){setSaved(true);setSaveMessage('Practice result saved to your history.');}else setSaveMessage('Save not confirmed. Review account status before retrying.');}
+  const savedCapture=capture?{attemptId:capture.attemptId,repeated:capture.repeated,...(capture.archive&&subjects.find(row=>row.id===subjectId)?.key===capture.archive.subjectKey?{archive:capture.archive}:{})}:null;
+  try{if(await save({kind:'record-mark',subjectId,topic,year:Number(year),question,feedback,...(savedCapture?{capture:savedCapture}:{})})){setSaved(true);setSaveMessage('Practice result saved to your history.');}else setSaveMessage('Save not confirmed. Review account status before retrying.');}
   catch{setSaveMessage('Practice result could not be saved.');}finally{savePending.current=false;setSaving(false);}
  }
- function reset(){if(savePending.current)return;setYear(String(snapshot?defaultPrepYear(snapshot):2027));setSaved(false);setSaveMessage('');setTopic('');setSubjectId(subjects.find(row=>row.key===source?.paper.subjectId)?.id??'');pending.current?.abort();pending.current=null;reader.current?.abort();reader.current=null;setReading(false);setLoadedExcerpt(false);setReviewed(false);generation.current++;setBusy(false);setPreparing(false);setQuestion('');setScheme('');setAnswer('');setMaximum('20');setImage(null);setFeedback(null);setMessage('');}
+ function reset(){if(savePending.current)return;setCapture(null);loadedArchive.current=null;hasFeedback.current=false;setYear(String(snapshot?defaultPrepYear(snapshot):2027));setSaved(false);setSaveMessage('');setTopic('');setSubjectId(subjects.find(row=>row.key===source?.paper.subjectId)?.id??'');pending.current?.abort();pending.current=null;reader.current?.abort();reader.current=null;setReading(false);setLoadedExcerpt(false);setReviewed(false);generation.current++;setBusy(false);setPreparing(false);setQuestion('');setScheme('');setAnswer('');setMaximum('20');setImage(null);setFeedback(null);setMessage('');}
  return <section className="sl-card sl-stack" aria-label="AI practice marking">
   <h3>AI answer correction</h3><p>Get an estimated practice mark against the relevant official marking scheme. Results are formative feedback, not official grades, and are not automatically saved.</p>
   {!request?<p>Sign in to a verified account to request AI marking.</p>:<>
@@ -81,6 +89,7 @@ export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{
    {message&&<p role="status">{message}</p>}
    {feedback&&<section className="sl-stack" aria-label="Estimated marking feedback"><h4>Estimated mark: {feedback.earned} / {feedback.max} ({Math.round(100*feedback.earned/feedback.max)}%)</h4>
     {feedback.points.map(point=><article className="sl-card sl-stack" key={point.criterion}><strong>{point.criterion} · {point.awarded} / {point.available}</strong><p>{point.feedback}</p></article>)}
+    {capture?.archive&&<p className="sl-help">Archive context recorded from the selected, reviewed marking scheme page. The typed question and excerpt are not independently verified, and this result will not establish unaided exam mastery.</p>}
     <h4>Worked answer</h4><p style={{whiteSpace:'pre-wrap'}}>{feedback.workedAnswer}</p><h4>What to practise next</h4><p>{feedback.next}</p><p className="sl-help">Check each award against the original scheme. This estimate is not an official grade.</p>
     {save&&snapshot&&<section className="sl-card sl-stack" aria-label="Record practice result"><h4>Save reviewed practice result</h4><p>Record the estimated mark in the original practice history. If marks were lost, also add or update the matching mistake in your notebook. Your official grade records will not change.</p><SelectField label="Practice result subject" options={[{id:'',label:'Choose an active subject'},...subjects.map(row=>({id:row.id,label:row.name}))]} value={subjectId} onChange={setSubjectId} disabled={saving||saved}/><TextInput label="Practice topic" value={topic} maxLength={150} onChange={event=>setTopic(event.target.value)} disabled={saving||saved}/><SelectField label="Practice result exam year" options={Array.from({length:10},(_,i)=>({id:String(2026+i),label:String(2026+i)}))} value={year} onChange={setYear} disabled={saving||saved}/><Button disabled={saving||saved||!subjectId||!topic.trim()} onClick={()=>void record()}>{saved?'Practice result saved':'Save practice result'}</Button>{saveMessage&&<p role="status">{saveMessage}</p>}</section>}
     <Button variant="outline" disabled={saving||saved} onClick={()=>setFeedback(null)}>Edit answer and try again</Button>

@@ -1,3 +1,5 @@
+import { createReviewEvidence, type MarkingOrigin } from '../learning/evidence-contract.ts';
+import { type CurriculumBinding } from '../learning/curriculum-binding.ts';
 import { passingReviewScore, scheduleFlashcardReview, type ReviewSchedule, type ReviewAttempt } from './review-scheduling.ts';
 
 type QuestionSource = Readonly<{ deckId: string; cardId: string }>;
@@ -31,10 +33,13 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
   question: Q,
   session: S,
   history: readonly unknown[],
-  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string }
+  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding; responseMs?:number }
 ) {
+  const reviewSessionId = session.reviewSessionId || session.id;
+  const firstAttempt = question.lastSessionId !== reviewSessionId || (!question.failedThisSession && !question.correctThisSession);
+  const evidence = attempt.markingOrigin ? createReviewEvidence(question, attempt.markingOrigin, firstAttempt, reviewSessionId, attempt.responseMs) : null;
   const updatedQuestion = scheduleFlashcardReview(question, {
-    ...attempt, reviewSessionId: session.reviewSessionId || session.id
+    ...attempt, reviewSessionId
   });
   const score = updatedQuestion.lastScore;
   const correct = score >= passingReviewScore;
@@ -51,10 +56,12 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     at: attempt.now,
     score,
     correct,
+    ...(attempt.markingOrigin?{learningNewQuestion:question.dueAt==null&&question.lastReviewed==null&&(question.attempts==null||question.attempts===0)}:{}),
     type: question.type || 'short',
     dimension: questionDimension(question),
     sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
     ...(Array.isArray(question.curriculumRefs)&&question.curriculumRefs.every(id=>typeof id==='string'&&id.trim())?{curriculumRefs:[...new Set(question.curriculumRefs)]}:{}),
+    ...(evidence ? { learningEvidence: evidence, ...(attempt.curriculumBinding ? { learningCurriculum: attempt.curriculumBinding } : {}) } : {}),
     scopeKind: session.scopeKind || 'all',
     scopeLabel: session.scopeLabel || 'Flashcards',
     missing

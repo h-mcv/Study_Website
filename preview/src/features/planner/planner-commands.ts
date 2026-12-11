@@ -1,4 +1,8 @@
 import {makeSubject,linkClassSubject,editSubjectProfile,type SubjectChanges} from '../../data/subject-profile.ts';
+import {changeGuidedReviewBudget} from '../learning/guided-admission.ts';
+import {changeRecallPilot} from '../learning/recall-pilot.ts';
+import {applyMaterialCommand,type MaterialCommand} from '../learning/study-materials.ts';
+import {applyClassCoverage,type ClassCoverageCommand} from '../learning/class-coverage.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from './backup-planner.ts';
 import { invalidatePlans } from '../classes/class-topic-commands.ts';
@@ -26,7 +30,7 @@ export type EventDraft = {
 };
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
-export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand | DailyStudyBooking
+export type PlannerCommand = MaterialCommand | ClassCoverageCommand | StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand | DailyStudyBooking
   | {kind:'save-timetable-appearance';style:TimetableStyle;accent:string}
   | {kind:'sync-school-schedule';fingerprint:string}
   | {kind:'save-managed-event-details';eventId:string;location:string;notes:string}
@@ -41,6 +45,8 @@ export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolP
   | {kind:'update-custom-template';action:'fill-empty'|'clear'}
   | {kind:'save-custom-template';key:string;entries:TemplateEntry[]}
   | {kind:'set-planning-mode';mode:PlanningMode}
+  | {kind:'set-recall-pilot';enabled:boolean}
+  | {kind:'set-guided-review-budget';minutes:number}
   | { kind: 'save-event'; event: EventDraft; yieldAutomatic?:boolean }
   | { kind: 'skip-event'; id: string; date: string; skipped: boolean }
   | { kind: 'delete-event'; id:string; slotId?:string }
@@ -248,12 +254,28 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       for(const id of result.changedEventIds){const clash=findEventClash(result.snapshot,id);if(clash)return {error:'The school timetable would overlap with '+clash+'. Review conflicting events first.'};}
       return {snapshot:result.snapshot};
     }
+    case 'add-study-material':
+    case 'add-material-batch':
+    case 'add-material-question':
+    case 'remap-material-question':
+    case 'record-material-attempt':
+    case 'remove-material-question':
+    case 'remove-study-material': return applyMaterialCommand(snapshot,command);
+    case 'import-learning-outline':
+    case 'add-learning-chapter':
+    case 'set-learning-section':
+    case 'set-learning-frontier':
+    case 'split-learning-section':
+    case 'link-learning-deck':
+    case 'unlink-learning-deck': return applyClassCoverage(snapshot,command);
     case 'save-study-session': return saveStudySession(snapshot,command,today,(state,id)=>applyPlannerCommand(state,{kind:'complete-task',id,done:true},today,nowMinute));
     case 'save-custom-template': return saveCustomStudyTemplate(snapshot,command.key,command.entries);
     case 'update-custom-template': return updateCustomStudyTemplate(snapshot,command.action);
     case 'generate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today);
     case 'regenerate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today,true);
     case 'apply-self-study-preview': return applySelfStudyPreview(snapshot,readPlannerData(snapshot),command,today,nowMinute);
+    case 'set-guided-review-budget': return changeGuidedReviewBudget(snapshot,command.minutes);
+    case 'set-recall-pilot': return changeRecallPilot(snapshot,command.enabled);
     case 'set-planning-mode': {
       if(!['topics','subject','custom','none'].includes(command.mode)||!readPlanningMode(snapshot.settings))return {error:'Choose a valid planning mode.'};
       return {snapshot:{...snapshot,settings:{...snapshot.settings,studyPlanningMode:command.mode,studyEngineDisabled:command.mode==='none'}}};

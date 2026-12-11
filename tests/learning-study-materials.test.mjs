@@ -1,0 +1,132 @@
+import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
+import {decodeScopeSuggestions,decodeLossSuggestions} from '../preview/src/features/learning/material-classification.ts';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
+import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {readClassCoverage} from '../preview/src/features/learning/class-coverage.ts';
+import {readStudyMaterials,materialQuestionEligible,applyMaterialCommand} from '../preview/src/features/learning/study-materials.ts';
+import {decodeMaterialExtraction} from '../preview/src/features/learning/material-extraction.ts';
+import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
+const today='2026-12-10',now=Date.parse(today+'T12:00:00Z');
+const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}],tasks:[{id:'hw',subjectId:'m',title:'Homework',type:'homework',due:today,minutes:20,done:false}]});
+const write=(state,command)=>{const r=applyPlannerCommand(state,command,today);assert.ok(r.snapshot,r.error);return r.snapshot;};
+function setup(){
+ let s=write(fixture(),{kind:'add-learning-chapter',subjectId:'p',book:'Physics',edition:'2025',title:'Motion',sections:['Speed','Acceleration']});
+ const c=readClassCoverage(s).chapters[0];
+ s=write(s,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[0].id,status:'covered'});
+ s=write(s,{kind:'add-study-material',subjectId:'p',title:'Previous exam',materialKind:'school-exam',edition:'2026',authorised:true});
+ const m=readStudyMaterials(s).materials[0];
+ return {s,c,m};
+}
+const question=(m,sections)=>({kind:'add-material-question',materialId:m.id,reference:'Page 2, Q1',prompt:'Calculate the speed.',solution:'Divide distance by time; award 4 marks for correct result and units.',originalWorkings:'Previous working',sectionIds:sections,minutes:15,maxMarks:4,teacherMarks:2,losses:[{category:'slip',marks:1,description:'Sign error'},{category:'forgotten',marks:1,description:'Units omitted'}],reviewed:true});
+test('reviewed questions require authorised source, consistent marks, and valid class scope',()=>{
+ const {s,c,m}=setup();
+ assert.ok(applyPlannerCommand(fixture(),{kind:'add-study-material',subjectId:'p',title:'Book',materialKind:'textbook',edition:'',authorised:false},today).error);
+ const command=question(m,[c.sections[0].id]);
+ assert.ok(applyPlannerCommand(s,{...command,reviewed:false},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,sectionIds:['foreign']},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,losses:[{category:'slip',marks:3,description:'Overcounts'}]},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,teacherMarks:5},today).error);
+ const saved=write(s,command),q=readStudyMaterials(saved).questions[0];
+ assert.equal(q.originalWorkings,'Previous working');
+ assert.equal(materialQuestionEligible(q,m,readClassCoverage(saved)),true);
+ assert.equal(materialQuestionEligible({...q,sectionIds:[]},m,readClassCoverage(saved)),false);
+ assert.equal(materialQuestionEligible({...q,sectionIds:c.sections.map(s=>s.id)},m,readClassCoverage(saved)),false);
+ const rows=studyActivityCandidates(readPlannerData(saved),undefined,{date:today});
+ assert.ok(rows.some(a=>a.materialQuestionId===q.id));
+ assert.equal(chooseStudyActivity(rows,40,new Set()).taskId,'hw');
+ assert.equal(readStudyMaterials(s).questions.length,0);
+});
+test('recorded practice marks preserve original exam marks, reject duplicates and remain estimated',()=>{
+ const {s,c,m}=setup(),saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0];
+ const feedback={earned:3,max:4,points:[{criterion:'Calculation',available:4,awarded:3,feedback:'Units missing'}],workedAnswer:'Calculate speed',next:'Check units',mistakeType:'calculation'};
+ const command={kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,attemptId:'a1',sessionId:'s1',mode:'paper',feedback};
+ const at=Math.max(now,q.reviewedAt)+1000;
+ const r=applyMaterialCommand(saved,command,at);
+ assert.ok(r.snapshot,r.error);
+ const lib=readStudyMaterials(r.snapshot);
+ assert.equal(lib.questions[0].teacherMarks,2);
+ assert.equal(lib.attempts[0].marking,'estimated-ai');
+ assert.equal(lib.attempts[0].firstInSession,true);
+ assert.ok(applyMaterialCommand(r.snapshot,command,at).error);
+ assert.ok(applyMaterialCommand(saved,{...command,feedback:{...feedback,earned:4}},at).error);
+ assert.ok(applyMaterialCommand(saved,{...command,questionReviewedAt:0},at).error);
+ const repeated=applyMaterialCommand(r.snapshot,{...command,attemptId:'a2'},at+1000);
+ assert.equal(readStudyMaterials(repeated.snapshot).attempts[1].firstInSession,false);
+ const removed=write(r.snapshot,{kind:'remove-material-question',questionId:q.id});
+ assert.deepEqual(readStudyMaterials(removed).attempts,[]);
+ assert.equal(readStudyMaterials(saved).attempts.length,0);
+});
+test('extraction keeps uncertainty, missing prompts and null teacher marks, rejects impossible marks',()=>{
+ const row={reference:'Q2',prompt:'',workings:'Visible working',solution:'Given solution',maxMarks:null,teacherMarks:null,uncertain:true,notes:'Missing question'};
+ assert.deepEqual(decodeMaterialExtraction({questions:[row]}),[row]);
+ assert.equal(decodeMaterialExtraction({questions:[{...row,maxMarks:2,teacherMarks:3}]}),undefined);
+ assert.equal(decodeMaterialExtraction({questions:[{...row,uncertain:'yes'}]}),undefined);
+ assert.equal(decodeMaterialExtraction({questions:Array(13).fill(row)}),undefined);
+});
+
+test('split and frontier progress withdraw obsolete scope and allow reviewed remapping',()=>{
+ const {s,c,m}=setup();
+ let saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0];
+ saved=write(saved,{kind:'split-learning-section',chapterId:c.id,sectionId:c.sections[0].id,sections:['Average speed','Instantaneous speed']});
+ const parts=readClassCoverage(saved).chapters[0].sections;
+ assert.deepEqual(parts.map(p=>p.status),['unseen','unseen','unseen']);
+ assert.equal(materialQuestionEligible(q,m,readClassCoverage(saved)),false);
+ saved=write(saved,{kind:'set-learning-frontier',chapterId:c.id,sectionId:parts[1].id,complete:false});
+ assert.deepEqual(readClassCoverage(saved).chapters[0].sections.map(p=>p.status),['covered','in-progress','unseen']);
+ saved=write(saved,{kind:'remap-material-question',questionId:q.id,sectionIds:[parts[0].id],reviewed:true});
+ const remapped=readStudyMaterials(saved).questions[0];
+ assert.equal(remapped.reviewedAt,q.reviewedAt);
+ assert.equal(materialQuestionEligible(remapped,m,readClassCoverage(saved)),true);
+ assert.ok(applyPlannerCommand(saved,{kind:'remap-material-question',questionId:q.id,sectionIds:['missing'],reviewed:true},today).error);
+});
+
+test('SEC material provenance requires matching archive prefixes and real page references',()=>{
+ const {s,c}=setup();
+ let state=write(s,{kind:'add-study-material',subjectId:'p',title:'SEC papers',materialKind:'sec-paper',edition:'',authorised:true});
+ const source=readStudyMaterials(state).materials.find(m=>m.kind==='sec-paper');
+ const archive={paperId:'lc/physics/2024/paper.pdf',schemeId:'lc/physics/2024/marking-scheme.pdf',paperPage:4,schemePage:8,subjectKey:'physics',paperYear:2024};
+ const command={...question(source,[c.sections[0].id]),teacherMarks:null,losses:[],archive};
+ assert.ok(applyPlannerCommand(state,{...command,archive:undefined},today).error);
+ assert.ok(applyPlannerCommand(state,{...command,archive:{...archive,schemeId:'lc/maths/2024/marking-scheme.pdf'}},today).error);
+ assert.ok(applyPlannerCommand(state,{...command,archive:{...archive,paperPage:undefined}},today).error);
+ state=write(state,command);
+ assert.deepEqual(readStudyMaterials(state).questions[0].archive,archive);
+});
+
+test('reviewed batch saves atomically and rejects duplicates and invalid scope without partial writes',()=>{
+ const {s,c,m}=setup(),base=question(m,[c.sections[0].id]);
+ const first={...base,reference:'Page 2, Q1',prompt:'Calculate the speed.'};
+ const second={...base,reference:'Page 2, Q2',prompt:'Calculate the average speed.'};
+ const command={kind:'add-material-batch',questions:[first,second]};
+ const r=applyPlannerCommand(s,command,today);
+ assert.ok(r.snapshot,r.error);assert.equal(readStudyMaterials(r.snapshot).questions.length,2);
+ assert.equal(readStudyMaterials(s).questions.length,0);
+ assert.ok(applyPlannerCommand(s,{...command,questions:[first,{...second,reviewed:false}]},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,questions:[first,{...second,sectionIds:['foreign']}]},today).error);
+ assert.ok(applyPlannerCommand(s,{...command,questions:[first,{...first,prompt:' CALCULATE  THE SPEED. '}]},today).error);
+ assert.ok(applyPlannerCommand(r.snapshot,command,today).error);
+ assert.ok(applyPlannerCommand(s,{...command,questions:Array(25).fill(first)},today).error);
+ assert.equal(readStudyMaterials(s).questions.length,0);
+});
+test('bounded page range and automatic scope suggestions cannot invent section IDs or duplicate rows',()=>{
+ assert.deepEqual(materialPageRange(2,7),[2,3,4,5,6,7]);
+ for(const [a,b] of [[0,2],[5,4],[1,7],[999,1001],[1.5,2]])assert.equal(materialPageRange(a,b),null);
+ const row={index:0,sectionIds:['known'],complete:true,reason:'Requires speed',minutes:15};
+ assert.deepEqual(decodeScopeSuggestions({rows:[row]},['known'],1),[{sectionIds:['known'],complete:true,reason:'Requires speed',minutes:15}]);
+ assert.equal(decodeScopeSuggestions({rows:[{...row,sectionIds:['unknown']}]},['known'],1),undefined);
+ assert.equal(decodeScopeSuggestions({rows:[{...row,sectionIds:[]}]},['known'],1),undefined);
+ assert.equal(decodeScopeSuggestions({rows:[row,row]},['known'],2),undefined);
+ assert.equal(decodeScopeSuggestions({rows:[{...row,minutes:121}]},['known'],1),undefined);
+});
+test('suggested mistake classifications preserve total lost marks and permit unknown causes',()=>{
+ const l={category:'unknown',marks:2,description:'Unclear original workings'};
+ assert.deepEqual(decodeLossSuggestions({losses:[l]},2),[l]);
+ assert.deepEqual(decodeLossSuggestions({losses:[]},2),[]);
+ assert.equal(decodeLossSuggestions({losses:[{...l,marks:3}]},2),undefined);
+ assert.equal(decodeLossSuggestions({losses:[l,l]},4),undefined);
+ assert.equal(decodeLossSuggestions({losses:[{...l,category:'lazy'}]},2),undefined);
+});

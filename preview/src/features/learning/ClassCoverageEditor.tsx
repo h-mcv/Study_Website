@@ -1,0 +1,63 @@
+import {useState,type FormEvent} from 'react';
+import type {createStudyAiJson} from '../../data/study-ai-json';
+import {BookOutlineLibrary} from './BookOutlineLibrary';
+import {ChapterOutlineAssistant} from './ChapterOutlineAssistant';
+import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls';
+import {type PlannerData} from '../planner/planner-model';
+import {type SavePlanner} from '../planner/PlannerWorkspace';
+import {type ReviewSummary} from '../flashcards/review-summary';
+import {type ClassCoverageCommand,type CoverageStatus} from './class-coverage';
+
+const statuses=[{id:'unseen',label:'Not covered'},{id:'in-progress',label:'Partly covered'},{id:'covered',label:'Covered in class'}];
+export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData;request?:ReturnType<typeof createStudyAiJson>|undefined;review:ReviewSummary|undefined;save:SavePlanner|undefined}){
+ const [subject,setSubject]=useState(''),[book,setBook]=useState(''),[edition,setEdition]=useState(''),[title,setTitle]=useState(''),[sections,setSections]=useState('');
+ const [chapterId,setChapterId]=useState(''),[deckId,setDeckId]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [frontier,setFrontier]=useState<Record<string,string>>({}),[split,setSplit]=useState<{chapterId:string;sectionId:string}|null>(null),[parts,setParts]=useState('');
+ const coverage=data.learningCoverage;
+ const chapters=coverage?.chapters??[];
+ const chapter=chapters.find(c=>c.id===chapterId);
+ const decks=review?.status==='ready'?review.decks.filter(d=>d.planning?.subjectId===chapter?.subjectId):[];
+ async function commit(command:ClassCoverageCommand){
+  if(!save||busy)return false;
+  setBusy(true);setMessage('');
+  try{const ok=await save(command);if(!ok)setMessage('Change was not confirmed saved. Review the planner status.');return ok;}
+  catch{setMessage('Change was not confirmed saved.');return false;}finally{setBusy(false);}
+ }
+ async function add(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(await commit({kind:'add-learning-chapter',subjectId:subject,book,edition,title,sections:sections.split('\n').map(s=>s.trim()).filter(Boolean)})){setTitle('');setSections('');}
+ }
+ return <section className="sl-card sl-stack" aria-label="What we covered in class">
+  <h4>What we covered in class</h4>
+  <p>Track chapters and smaller sections in the edition you actually use. Mark only what has been taught. A partly covered section does not authorise testing the rest of it.</p>
+  {coverage===null?<p role="status">Saved chapter progress needs recovery.</p>:<>
+   {chapters.map(c=><details key={c.id} className="sl-disclosure"><summary>{data.subjects.find(s=>s.id===c.subjectId)?.name??'Previous subject'} · {c.title} · {c.sections.filter(s=>s.status==='covered').length}/{c.sections.length} covered</summary>
+    <p>{c.book}{c.edition?' · '+c.edition:''}</p>
+    {save&&<><SelectField label={'Current or last completed section of '+c.title} options={[{id:'',label:'Choose a section'},...c.sections.map(s=>({id:s.id,label:s.title}))]} value={frontier[c.id]??''} onChange={v=>setFrontier(old=>({...old,[c.id]:v}))}/><div className="sl-row"><Button variant="outline" disabled={busy||!frontier[c.id]} onClick={()=>{if(window.confirm('Confirm every earlier section is covered, this section is partly covered and later sections are unseen?'))void commit({kind:'set-learning-frontier',chapterId:c.id,sectionId:frontier[c.id]!,complete:false});}}>Currently learning this section</Button><Button variant="outline" disabled={busy||!frontier[c.id]} onClick={()=>{if(window.confirm('Confirm every section through this point is covered and later sections are unseen?'))void commit({kind:'set-learning-frontier',chapterId:c.id,sectionId:frontier[c.id]!,complete:true});}}>Covered through this section</Button></div></>}
+    {c.sections.map(s=><div key={s.id} className="sl-row"><span>{s.title}</span><SelectField label={'Class progress for '+s.title} options={statuses} value={s.status} disabled={!save||busy} onChange={v=>{if(statuses.some(option=>option.id===v))void commit({kind:'set-learning-section',chapterId:c.id,sectionId:s.id,status:v as CoverageStatus});}}/>{save&&<Button variant="outline" size="sm" disabled={busy} onClick={()=>{setSplit({chapterId:c.id,sectionId:s.id});setParts('');}}>Split section</Button>}</div>)}
+    {split?.chapterId===c.id&&<div className="sl-card sl-stack"><p>Break a partly covered section into smaller headings. New headings start as unseen; existing deck confirmations and question mappings for the replaced section need review.</p><TextArea label="Smaller sections, one per line" rows={4} value={parts} onChange={e=>setParts(e.target.value)}/><div className="sl-row"><Button disabled={busy||parts.split('\n').filter(p=>p.trim()).length<2} onClick={()=>{if(window.confirm('Replace this section and withdraw its existing scope confirmations?'))void commit({kind:'split-learning-section',chapterId:split.chapterId,sectionId:split.sectionId,sections:parts.split('\n').map(p=>p.trim()).filter(Boolean)}).then(ok=>{if(ok)setSplit(null);});}}>Split and review coverage</Button><Button variant="outline" onClick={()=>setSplit(null)}>Cancel</Button></div></div>}
+   </details>)}
+   {save&&<BookOutlineLibrary data={data} save={save} onChooseBook={(name,version)=>{if((book||edition||title||sections)&&!window.confirm('Set the book identity for the chapter editor? Existing chapter headings will be kept.'))return;setBook(name);setEdition(version);}}/>}
+   {save&&<details className="sl-disclosure"><summary>Add chapter or textbook section outline</summary><form onSubmit={add} className="sl-stack">
+    <SelectField label="Subject" value={subject} options={[{id:'',label:'Choose a subject'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} onChange={setSubject}/>
+    <TextInput label="Book or source name" maxLength={200} required value={book} onChange={e=>setBook(e.target.value)}/>
+    <TextInput label="Edition / year / ISBN (optional)" maxLength={100} value={edition} onChange={e=>setEdition(e.target.value)}/>
+    <TextInput label="Chapter title or number" maxLength={200} required value={title} onChange={e=>setTitle(e.target.value)}/>
+    {request&&<ChapterOutlineAssistant key={JSON.stringify([book,edition,title])} book={book} edition={edition} chapter={title} request={request} onUse={headings=>{if(!sections.trim()||window.confirm('Replace the current unsaved outline?'))setSections(headings.join('\n'));}}/>}
+    <TextArea label="Section headings, one per line" rows={5} value={sections} onChange={e=>setSections(e.target.value)} placeholder={'4.1 Definitions\n4.2 Worked examples\n4.3 Applications'} maxLength={16000} required/>
+    <Button type="submit" disabled={busy||!subject||!book.trim()||!title.trim()||!sections.trim()}>Add chapter outline</Button>
+   </form></details>}
+   {save&&chapters.length>0&&review?.status==='ready'&&<details className="sl-disclosure"><summary>Confirm which sections a flashcard deck covers</summary>
+    <p className="sl-help">Choose all sections represented in the entire deck. Automatic Study Mode excludes unlinked decks for subjects with chapter tracking, and excludes linked decks until every linked section is covered. Split a mixed deck if needed. Manual flashcard access remains available.</p>
+    <SelectField label="Chapter" options={[{id:'',label:'Choose chapter'},...chapters.map(c=>({id:c.id,label:c.title+' · '+(data.subjects.find(s=>s.id===c.subjectId)?.name??'Subject')}))]} value={chapterId} onChange={v=>{setChapterId(v);setDeckId('');setSelected([]);}}/>
+    {chapter&&<><SelectField label="Deck" options={[{id:'',label:'Choose deck'},...decks.map(d=>({id:d.deckId,label:d.topic}))]} value={deckId} onChange={v=>{setDeckId(v);const link=coverage?.links.find(l=>l.deckId===v&&l.chapterId===chapter.id);setSelected(link?.sectionIds??[]);}}/>
+     {deckId&&<>{chapter.sections.map(s=><Checkbox key={s.id} label={s.title} checked={selected.includes(s.id)} onChange={checked=>setSelected(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id))}/>)}
+     <Button disabled={busy||!selected.length} onClick={()=>void commit({kind:'link-learning-deck',deckId,chapterId,sectionIds:selected})}>Confirm deck scope</Button></>}
+    </>}
+    {coverage?.links.map(l=><div className="sl-row" key={l.deckId}><span>{review.decks.find(d=>d.deckId===l.deckId)?.topic??'Unavailable deck'} · {chapters.find(c=>c.id===l.chapterId)?.title}</span><Button variant="outline" disabled={busy} onClick={()=>void commit({kind:'unlink-learning-deck',deckId:l.deckId})}>Remove scope link</Button></div>)}
+   </details>}
+  </>}
+  {message&&<p role="status">{message}</p>}
+  <p className="sl-help">This stores chapter headings and your progress only; no textbook content is uploaded or shared.</p>
+ </section>;
+}

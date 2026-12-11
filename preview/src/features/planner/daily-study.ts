@@ -1,4 +1,5 @@
 import type { ReviewSummary } from '../flashcards/review-summary.ts';
+import { workloadEstimate } from '../learning/review-workload.ts';
 import { daysTo } from '../exam-prep/prep-model.ts';
 import { planStudy, type StudyCandidate } from '../../../design-system/subject-models/study-plan.ts';
 import { freeIntervals } from './planner-availability.ts';
@@ -46,11 +47,11 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
  if(options.includeDueReview&&review?.status==='ready'){
   for(const deck of review.decks.filter(d=>d.due>0)){
    const subjectIds=data.subjects.filter(s=>s.name===deck.subject);
-   const subjectId=subjectIds.length===1?subjectIds[0]!.id:'';
-   const allowance=Math.min(25,Math.max(5,deck.due*2));
+   const subjectId=deck.planning?.subjectId&&data.subjects.some(s=>s.id===deck.planning?.subjectId)?deck.planning.subjectId:subjectIds.length===1?subjectIds[0]!.id:'';
+   const allowance=deck.planning?Math.max(1,Math.ceil(deck.planning.dueMinutes)):Math.min(25,Math.max(5,deck.due*2));
    candidates.push({id:'review:'+deck.deckId,subjectId,title:'Review '+deck.topic,subject:deck.subject||'Flashcards',kind:'recall',
-    minutes:allowance,actualMinutes:allowance,source:'review',date:null,dueCount:deck.due,
-    priority:Math.max(.7,priority(subjectId)),essential:false,daysUntilDeadline:null,evidenceNeed:0});
+    minutes:Math.min(720,allowance),actualMinutes:allowance,source:'review',date:null,dueCount:deck.due,
+    priority:Math.max(.7,priority(subjectId)),essential:false,daysUntilDeadline:null,evidenceNeed:deck.planning?.evidenceNeed??0});
   }
  }
  if(candidates.length>1000)throw Error('Too many activities for this preview. Review the open tasks first.');
@@ -65,7 +66,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
   if(!candidate)continue;
   const length=Math.min(item.minutes,start+limit-cursor);
   if(length<=0)break;
-  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' known due questions in the saved schedule; suggested '+candidate.actualMinutes+'-minute review block':'Upcoming personal exam; suggested 25-minute revision allowance'];
+  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' known due questions in the saved schedule; '+candidate.actualMinutes+' minutes of estimated review work':'Upcoming personal exam; suggested 25-minute revision allowance'];
   blocks.push({id:item.activityId,title:candidate.title,subjectId:candidate.subjectId,subject:item.subject,source:candidate.source,start:cursor,end:cursor+length,minutes:length,reasons});
   allocated.set(item.activityId,(allocated.get(item.activityId)??0)+length);
   cursor+=length+breakMinutes;
@@ -73,7 +74,9 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
  const unfinished=candidates.map(c=>({id:c.id,title:c.title,minutes:c.actualMinutes-(allocated.get(c.id)??0),essential:c.essential,source:c.source})).filter(c=>c.minutes>0);
  const studyMinutes=blocks.reduce((sum,b)=>sum+b.minutes,0);
  const elapsed=blocks.length?blocks[blocks.length-1]!.end-start:0;
- return {blocks,unfinished,unestimated,studyMinutes,breakMinutes:elapsed-studyMinutes,availableMinutes:limit,unusedMinutes:limit-elapsed,essentialMinutesUnscheduled:unfinished.filter(c=>c.essential).reduce((sum,c)=>sum+c.minutes,0)};
+ const reviewMinutes=blocks.filter(b=>b.source==='review').reduce((n,b)=>n+b.minutes,0);
+ const reviewWorkload=options.includeDueReview&&review?.status==='ready'?workloadEstimate(review.decks,Math.max(1,reviewMinutes)):null;
+ return {blocks,unfinished,unestimated,studyMinutes,breakMinutes:elapsed-studyMinutes,availableMinutes:limit,unusedMinutes:limit-elapsed,essentialMinutesUnscheduled:unfinished.filter(c=>c.essential).reduce((sum,c)=>sum+c.minutes,0),reviewMinutes,reviewWorkload};
 }
 
 export function dailyStudyFingerprint(plan:ReturnType<typeof recommendDailyStudy>){

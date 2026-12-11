@@ -1,3 +1,4 @@
+import type {createStudyAiJson} from '../../data/study-ai-json';
 import { NativeButton } from '../../ui/native-controls';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type PlannerCommand } from './planner-commands.ts';
@@ -9,7 +10,7 @@ import { PrintableTimetable } from './PrintableTimetable';
 import { SavedStudyPlan } from './SavedStudyPlan';
 import { DailyStudy } from './DailyStudy';
 import { FocusTimer } from './FocusTimer';
-import {StudyMode} from './StudyMode';
+import {StudyMode,type StudyReviewRenderer} from './StudyMode';
 import { PlannerOverview } from './PlannerOverview.tsx';
 
 export type SavePlanner = (command: PlannerCommand) => Promise<boolean>;
@@ -18,10 +19,12 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,request,renderReview,checkpointKey,retainOnRevision=false,onViewActivity }: { repository: PlannerRepository;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;retainOnRevision?:boolean;request?:ReturnType<typeof createStudyAiJson>|undefined; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
-  const read = loaded?.source === source && loaded.repository === repository ? loaded.result : null;
+  const currentSource=loaded?.source===source&&loaded?.repository===repository;
+  const refreshing=retainOnRevision&&!currentSource&&loaded?.repository===repository&&loaded.result.status==='ready';
+  const read = loaded?.repository === repository&&(currentSource||refreshing) ? loaded.result : null;
   const [view, setView] = useState<(typeof views)[number]>(initialView);
   const [calendarDate,setCalendarDate]=useState<string|undefined>(undefined);
   useEffect(()=>setView(initialView),[initialView,viewRequest]);
@@ -49,7 +52,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   }
 
   const save: SavePlanner = async command => {
-    if (read?.status !== 'ready' || !repository.writable || inFlight.current || conflict) return false;
+    if (!currentSource||read?.status !== 'ready' || !repository.writable || inFlight.current || conflict) return false;
     inFlight.current = true;
     setBusy(true);
     setFeedback('');
@@ -80,7 +83,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
 
   const revision=read?.status==='ready'?read.revision:undefined;
   const refreshProposal=useCallback(async()=>{
-    if(revision===undefined||conflict||inFlight.current)return false;
+    if(!currentSource||revision===undefined||conflict||inFlight.current)return false;
     try{
       const latest=await repository.load();
       if(inFlight.current||latest.status!=='ready'||latest.revision!==revision||repository.getSource&&repository.getSource()!==source)return false;
@@ -88,7 +91,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
        ?{source,repository,result:latest}:current);
       return true;
     }catch{return false;}
-  },[repository,source,revision,conflict]);
+  },[repository,source,revision,conflict,currentSource]);
 
   if (!read) return <p role="status">Loading planner…</p>;
   if (read.status !== 'ready') return (
@@ -110,11 +113,12 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
           }}>{item}</NativeButton>
         ))}
       </nav>
+      {refreshing&&<p role="status">Refreshing saved study data…</p>}
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
-      <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
+      <fieldset className="planner-workspace" disabled={busy || conflict || refreshing} aria-label={view}>
         {view === 'Overview' && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
-        {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} />}
+        {view === 'Study plan' && <SavedStudyPlan data={data} review={read.review} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
@@ -123,7 +127,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         <FocusTimer data={data} visible={view === 'Focus timer'} />
-        <StudyMode data={data} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>
+        <StudyMode data={data} checkpointKey={checkpointKey} review={read.review} request={request} renderReview={renderReview} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>
       </fieldset>
     </>
   );

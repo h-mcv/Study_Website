@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {decodeActivityMeasurements,readActivityTiming} from '../preview/src/features/learning/activity-history.ts';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
+import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {studyActivityCandidates} from '../preview/src/features/learning/study-activities.ts';
+const date='2026-12-10',ms=60000;
+const row=(id,kind='chapter-review',outcome='finished',observedMs=30*ms)=>({id,kind,subjectId:'p',plannedMinutes:20,observedMs,outcome});
+test('guarded study log stores validated activity measurements without double-counting time',()=>{
+ const s={settings:{},subjects:[{id:'p',name:'Physics',active:true}],coins:0};
+ const command={kind:'save-study-session',sessionId:'s',date,taskMs:40*ms,rating:null,taskIds:[],topicIds:[],activities:[row('a')]};
+ assert.equal(decodeActivityMeasurements([row('a'),row('a')],100*ms),null);
+ assert.equal(decodeActivityMeasurements([row('a')],10*ms),null);
+ assert.ok(applyPlannerCommand(s,{...command,activities:[row('a'),row('b')]},date).error);
+ const r=applyPlannerCommand(s,command,date);
+ assert.ok(r.snapshot,r.error);
+ assert.deepEqual(r.snapshot.studySessionLog[0].learningActivitiesV1,command.activities);
+ assert.equal(r.snapshot.studySessionLog[0].durationMinutes,40);
+ assert.ok(applyPlannerCommand(r.snapshot,command,date).error);
+ assert.equal(s.studySessionLog,undefined);
+});
+test('timing estimates use finished activities across sessions and leave homework and reviewed questions alone',()=>{
+ const history=Array.from({length:3},(_,i)=>({id:'s'+i,durationMinutes:120,learningActivitiesV1:[row('a'+i),row('b'+i),row('h'+i,'homework'),row('skip'+i,'chapter-review','skipped')]}));
+ const s={settings:{},studySessionLog:history,subjects:[{id:'p',name:'Physics',active:true}]};
+ const timing=readActivityTiming(s);
+ assert.equal(timing.length,1);assert.equal(timing[0].kind,'chapter-review');assert.equal(timing[0].samples,6);
+ assert.ok(timing[0].factor>1&&timing[0].factor<=1.5);
+ assert.deepEqual(readActivityTiming({...s,studySessionLog:history.slice(0,2)}),[]);
+ let state=applyPlannerCommand(s,{kind:'add-learning-chapter',subjectId:'p',book:'Physics',edition:'2025',title:'Motion',sections:['Speed']},date).snapshot;
+ const c=readPlannerData(state).learningCoverage.chapters[0];
+ state=applyPlannerCommand(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[0].id,status:'covered'},date).snapshot;
+ const activity=studyActivityCandidates(readPlannerData(state),undefined,{date}).find(a=>a.kind==='chapter-review');
+ assert.ok(activity.minutes>20);
+});

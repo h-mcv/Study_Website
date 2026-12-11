@@ -1,0 +1,65 @@
+import {useEffect,useRef,useState} from 'react';
+import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
+import {NativeInput} from '../../ui/native-controls';
+import {type SourceQuestion} from './study-materials';
+import {escalateAssistance,type Assistance} from './saved-practice';
+import {type createStudyAiJson,type StudyAiImage} from '../../data/study-ai-json';
+import {type SavePlanner} from '../planner/PlannerWorkspace';
+import {compressMathsPhoto} from '../assistant/maths-photo';
+import {requestPracticeMark,type MarkFeedback} from '../papers/practice-marking';
+export function MaterialQuestionActivity({question,request,save,sessionId}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string}){
+ const [mode,setMode]=useState<'paper'|'online'>('paper'),[response,setResponse]=useState(''),[paperReady,setPaperReady]=useState(false),[submitted,setSubmitted]=useState(false),[assistance,setAssistance]=useState<Assistance>('none');
+ const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[attemptId,setAttemptId]=useState(''),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
+ const pending=useRef<AbortController|null>(null),generation=useRef(0);
+ useEffect(()=>()=>{pending.current?.abort();generation.current++;},[]);
+ const canMark=!!request&&!!question?.solution.trim()&&question.prompt.length<=2200&&question.solution.length<=3500&&question.maxMarks!==null&&question.maxMarks<=400;
+ const ready=mode==='paper'?paperReady:!!response.trim();
+ function reveal(){setAssistance(old=>escalateAssistance(old,'revealed'));setSubmitted(true);}
+ async function choose(file:File){
+  const current=++generation.current;setBusy(true);setMessage('');setImage(null);
+  try{const photo=await compressMathsPhoto(file);if(current===generation.current)setImage(photo);}
+  catch(e){if(current===generation.current)setMessage(e instanceof Error?e.message:'Could not prepare answer photo.');}
+  finally{if(current===generation.current)setBusy(false);}
+ }
+ async function mark(){
+  if(!question||!request||!canMark||question.maxMarks===null||busy||submitted||assistance!=='none'||!ready||mode==='paper'&&!image||pending.current)return;
+  const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
+  try{
+   const result=await requestPracticeMark({question:question.prompt,scheme:question.solution,answer:mode==='online'?response:'',max:question.maxMarks,...(mode==='paper'&&image?{image}:{})},request,controller.signal);
+   if(pending.current!==controller||controller.signal.aborted)return;
+   if(result.status==='ready'&&'feedback' in result&&result.feedback){setFeedback(result.feedback);setAttemptId(crypto.randomUUID());setSubmitted(true);}
+   else setMessage('message' in result?String(result.message):'Marking unavailable. Try again or use self-check.');
+  }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Marking unavailable. Your original question is unchanged.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
+ async function record(){
+  if(!question||!save||!feedback||!attemptId||saved||busy||assistance!=='none')return;
+  setBusy(true);setMessage('');
+  try{if(await save({kind:'record-material-attempt',questionId:question.id,questionReviewedAt:question.reviewedAt,attemptId,sessionId,mode,feedback}))setSaved(true);else setMessage('Save not confirmed. Check the planner status before continuing.');}
+  finally{setBusy(false);}
+ }
+ if(!question)return <p role="status">This question is no longer available. Skip this activity.</p>;
+ return <section className="sl-card sl-stack" aria-label="Reviewed material question">
+  <h4>Question</h4><p style={{whiteSpace:'pre-wrap'}}>{question.prompt}</p>
+  {question.maxMarks!==null&&<p>{question.maxMarks} marks</p>}
+  {!submitted?<><RadioGroup label="Answer method" options={[{id:'paper',label:'On paper'},{id:'online',label:'Type your answer'}]} value={mode} disabled={busy} onChange={v=>{if(v==='paper'||v==='online')setMode(v);}}/>
+   {mode==='paper'?<><Checkbox label="I finished my attempt on paper" checked={paperReady} disabled={busy} onChange={setPaperReady}/>
+    {canMark&&<><label className="sl-field"><span className="sl-label">Photograph your completed answer</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void choose(file);}}/></label>{image&&<><img src={'data:image/jpeg;base64,'+image.data} alt="Prepared answer" style={{maxWidth:'100%',maxHeight:280,objectFit:'contain'}}/><Button variant="outline" disabled={busy} onClick={()=>setImage(null)}>Remove photo</Button></>}</>}
+   </>:<TextArea label="Answer and workings" rows={6} maxLength={canMark?3000:10000} disabled={busy} value={response} onChange={e=>setResponse(e.target.value)}/>}
+   {canMark&&<><p className="sl-help">AI marking sends the selected response and reviewed marking guidance to the existing AI service. Crop names and personal details. Marks are estimates, not teacher-awarded marks.</p><Button disabled={busy||!ready||mode==='paper'&&!image} onClick={()=>void mark()}>Mark my attempt</Button></>}
+   <Button variant="outline" disabled={busy||!ready} onClick={()=>setSubmitted(true)}>Submit for self-check</Button>
+   {question.solution&&<Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Reveal the solution for guided learning instead of an independent attempt?'))reveal();}}>Show solution for help</Button>}
+   {busy&&pending.current&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);}}>Cancel marking</Button>}
+  </>:<>
+   {assistance==='revealed'?<p>Guided learning — solution revealed before submission.</p>:feedback?<p>Estimated practice mark: {feedback.earned}/{feedback.max}</p>:<p>Attempt submitted for self-check.</p>}
+   {mode==='online'&&response&&<><h5>Your response</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
+   {feedback&&<><ul>{feedback.points.map(p=><li key={p.criterion}>{p.criterion}: {p.awarded}/{p.available} · {p.feedback}</li>)}</ul><p>{feedback.next}</p>{save&&<Button disabled={busy||saved} onClick={()=>void record()}>{saved?'Practice result saved':'Save estimated practice result'}</Button>}</>}
+   <h5>Reviewed solution</h5><p style={{whiteSpace:'pre-wrap'}}>{question.solution||'No solution saved. Check your original resource or ask your teacher.'}</p>
+   <p>Source reference: {question.reference}</p>
+   {question.teacherMarks!==null&&<p>Original teacher-awarded marks: {question.teacherMarks}/{question.maxMarks}</p>}
+   {question.losses.length>0&&<><h5>Previous lost marking points</h5><ul>{question.losses.map((l,i)=><li key={i}>{l.marks} marks · {l.category} · {l.description}</li>)}</ul></>}
+   <p className="sl-help">Self-checks and guided attempts are not saved as marked evidence. An AI-marked repeat does not establish independent mastery of a new question.</p>
+  </>}
+  {busy&&<p role="status">Processing your attempt…</p>}{message&&<p role="status">{message}</p>}
+ </section>;
+}

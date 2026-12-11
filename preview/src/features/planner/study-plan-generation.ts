@@ -3,6 +3,8 @@ import {distinctRecords,readPlannerData} from './backup-planner.ts';
 import {calendarSegments} from './planner-calendar.ts';
 import {addDays,readDate,weekday} from './planner-model.ts';
 import {readSavedStudyPlans} from './saved-study-plans.ts';
+import {readReviewSummary} from '../flashcards/review-summary.ts';
+import {studyActivityCandidates,chooseStudyActivity,type StudyActivity} from '../learning/study-activities.ts';
 
 type Row=Readonly<Record<string,unknown>>;
 export type PlanningMode='topics'|'subject'|'custom'|'none';
@@ -15,8 +17,8 @@ const str=(v:unknown)=>typeof v==='string'?v:'';
 const dayGap=(from:string,to:string)=>Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000);
 const rows=(v:unknown)=>Array.isArray(v)?v.filter(isRecord):[];
 const bounded=(v:unknown,lo:number,hi:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):lo;
-type Candidate={subjectId:string;label:string;minutes:number;kind:string;taskId:string;topicId:string;classTopicId:string;examName:string;score:number};
-const key=(r:Row)=>JSON.stringify([r.kind,r.subjectId,r.taskId||'',r.topicId||'',r.classTopicId||'']);
+type Candidate={subjectId:string;label:string;minutes:number;kind:string;taskId:string;topicId:string;classTopicId:string;examName:string;score:number;learningActivityId?:string;activity?:StudyActivity};
+const key=(r:Row)=>typeof r.learningActivityId==='string'?'learning:'+r.learningActivityId:JSON.stringify([r.kind,r.subjectId,r.taskId||'',r.topicId||'',r.classTopicId||'']);
 export function examUrgency(snapshot:LegacyStudySnapshot,subjectId:string,date:string){
  let best={score:0,name:'',ramp:1};
  for(const exam of rows(snapshot.exams)){
@@ -77,7 +79,19 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
   candidates.push({taskId:'',topicId:'',classTopicId:'',examName:'',...c});
  };
  const used=new Set(blocks.flatMap(b=>b.items.map(key)));
- if(mode!=='custom'){
+ const review=mode==='topics'?readReviewSummary(snapshot,Date.now()):undefined;
+ const adaptive=mode==='topics'&&(data.learningCoverage===null||!!data.learningCoverage?.chapters.length||!!data.savedPractice?.length||!!data.studyMaterials?.questions.length||review?.status==='ready'&&review.decks.length>0);
+ if(adaptive){
+  for(const activity of studyActivityCandidates(data,review,{date,allowUntrackedDecks:true})){
+   if(!activity.subjectId||!byId.has(activity.subjectId))continue;
+   const kind=activity.kind==='homework'?'homework':activity.kind==='coursework'?'project':activity.classTopicId?'classtopic':'balance';
+   // Preserve the established task/topic links as well as the new stable identity.
+   const taskId=activity.taskId??'',classTopicId=activity.classTopicId??'';
+   const existing=blocks.some(block=>block.items.some(item=>taskId&&item.taskId===taskId||classTopicId&&item.classTopicId===classTopicId));
+   if(existing)continue;
+   add({subjectId:activity.subjectId,label:activity.title,minutes:activity.minutes,kind,score:activity.priority,taskId,classTopicId,learningActivityId:activity.id,activity});
+  }
+ }else if(mode!=='custom'){
   for(const task of distinctRecords(snapshot.tasks)){
    const d=readDate(task.due);
    if(task.done===true||!d||d>addDays(date,5)||!str(task.title))continue;
@@ -119,7 +133,7 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  const template=isRecord(snapshot.settings.customStudyTimetable)&&isRecord(snapshot.settings.customStudyTimetable.slots)?snapshot.settings.customStudyTimetable.slots:null;
  let added=0;
  function append(block:typeof blocks[number],c:Candidate,minutes:number){
-  const {score:_score,...record}=c;void _score;
+  const {score:_score,activity:_activity,...record}=c;void _score;void _activity;
   block.items.push({...record,id:crypto.randomUUID(),minutes,logged:false,loggedLabel:''});counts.set(c.subjectId,(counts.get(c.subjectId)??0)+1);added++;
  }
  for(const block of active){
@@ -137,6 +151,21 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
     if(seen.has(subject.id)||available<5)continue;
     const minutes=Math.min(Number(e.minutes),available);
     append(block,{subjectId:subject.id,label:'Study '+subject.name,minutes,kind:'balance',taskId:'',topicId:'',classTopicId:'',examName:'',score:0},minutes);seen.add(subject.id);available-=minutes;
+   }
+   continue;
+  }
+  if(adaptive){
+   // Reserve five minutes of rest per fifty-minute block. Breaks are not
+   // recorded as subject activities or used to invent progress.
+   available=Math.max(0,available-5*Math.floor(duration/50));
+   let previous:StudyActivity|undefined;
+   while(available>=5&&remaining.length&&block.items.length<200){
+    const pool=remaining.flatMap(c=>c.activity?[c.activity]:[]);
+    const next=chooseStudyActivity(pool,available,new Set(),previous);
+    if(!next)break;
+    const index=remaining.findIndex(c=>c.learningActivityId===next.id);if(index<0)break;
+    const candidate=remaining.splice(index,1)[0]!;
+    append(block,candidate,next.minutes);available-=next.minutes;previous=next;
    }
    continue;
   }

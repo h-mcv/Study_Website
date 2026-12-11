@@ -1,5 +1,6 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import {useResponseDuration} from '../learning/use-response-duration.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { startTimeline,readStudyDecks } from './backup-decks.ts';
 import { readLegacyReviewResponse } from './legacy-review-response.ts';
@@ -13,7 +14,7 @@ import { type SaveAccountChange } from './AccountFlashcardEditor.tsx';
 import { adaptiveGradingInput,decodeAdaptiveGrade } from './adaptive-grading.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 
-import { adaptiveRefillScope } from './adaptive-bank.ts';
+import { adaptiveRefillScope,guidedGenerationAllowed } from './adaptive-bank.ts';
 import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
 
 import { readDiagramTask } from './stored-diagram-task.ts';
@@ -45,12 +46,13 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=entry.raw.nativeBankFeed===true;
+  const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
 
   async function pause(response: StudyAnswer) {
     if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
   }
   async function grade(response: StudyAnswer) {
-    await save({ kind: 'grade', ...cursor, answer: response });
+    await save({ kind: 'grade', ...cursor, answer: response, ...(!revealed?duration():{}) });
   }
 
   async function advance(){
@@ -71,12 +73,13 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   async function markWithAi(){
     const input=adaptiveGradingInput(snapshot,entry.current,answer);
     if(!input||!request||pending.current)return;
+    const measured=duration();
     const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
     try{
       const grade=await request(input,decodeAdaptiveGrade,control.signal);
       if(control.signal.aborted)return;
       if(grade.status!=='ready'){setMarkMessage(grade.status==='rate-limited'?'AI marking is rate limited. Your answer has not been graded.':'AI marking unavailable. You can compare and self-grade instead.');return;}
-      if(!await save({kind:'grade-ai',...cursor,answer:{kind:'text',value:answer},grade:grade.value}))setMarkMessage('The mark was not confirmed saved. Review the account status.');
+      if(!await save({kind:'grade-ai',...cursor,answer:{kind:'text',value:answer},grade:grade.value,...measured}))setMarkMessage('The mark was not confirmed saved. Review the account status.');
     }catch{if(!control.signal.aborted)setMarkMessage('AI marking failed. Your answer has not been graded.');}
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
@@ -87,6 +90,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
       <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
       <h3>{entry.label}</h3>
       <p>{feed?String(entry.raw.totalAnswered??0)+' answered · Adaptive review': 'Question '+(entry.index+1)+' of '+entry.queue.length}{entry.raw.stage === 'retry' ? ' · Retry' : ''}</p>
+      {feed&&!result&&<p className="sl-help">Approximate focused answer duration may be saved to improve review time estimates; grading time is excluded.</p>}
       <h4>{entry.current.question}</h4>
       {recording.kind==='ready'&&<div className="sl-card"><p>Listen to the saved extract before answering.</p><MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/></div>}
       {!model ? <p>Use the original player for this question format.</p> : result ? (
@@ -142,9 +146,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   );
 }
 
-export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader,onStudyActiveChange }: {
+export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader, embedded=false,onStudyActiveChange }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;embedded?:boolean;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -160,12 +164,14 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
       entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
       saveRefill={(plan,questions,signal)=>save(revision,state=>{
         if(signal.aborted)return {error:'Generation cancelled.'};
+        if(current.raw.nativeGuidedFeed===true&&!guidedGenerationAllowed(state,Date.now()))return {error:'Guided review budget changed. Finish the current review or continue with available due questions.'};
         const updated=applyGeneratedQuestions(state,plan,questions);
         if('error' in updated)return updated;
         return applyStoredStudyCommand(updated.snapshot,{kind:'advance',sessionId:current.id,questionId:current.current.id});
       })} close={() => select(null)} />
   );
 
+  if(embedded)return <p role="status">This review is completed or unavailable. Your saved answers remain in your account.</p>;
   return (
     <section>
       {selected && completed.some(row => isRecord(row) && row.id === selected) && <p role="status">Saved test complete.</p>}

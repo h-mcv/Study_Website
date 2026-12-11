@@ -6,6 +6,7 @@ import {readAccountAppearance,type AccountAppearance} from './account-appearance
 import {createAnnouncements,dismissAnnouncement,applyAnnouncementAction} from '../../data/announcements';
 import {Announcements} from './Announcements';
 import {AdminWorkspace} from './AdminWorkspace';
+import {studyCheckpointKey} from '../learning/study-checkpoint';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
 import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
 import { NativeButton } from '../../ui/native-controls';
@@ -47,6 +48,7 @@ import { AccountDraftRecovery } from '../flashcards/AccountDraftRecovery';
 import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx';
 import { MobileFlashcardWorkspace } from '../mobile/MobileFlashcardWorkspace';
 import { useMobileDraftGuard } from '../mobile/use-mobile-draft-guard';
+import {EmbeddedSmartReview} from '../learning/EmbeddedSmartReview';
 import { AccountStudySessions } from '../flashcards/AccountStudySessions.tsx';
 import { applyStoredStudyCommand } from '../flashcards/stored-study-commands.ts';
 import { createStudyRecovery } from '../../data/study-recovery.ts';
@@ -155,6 +157,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const courseSpecImporter=useMemo(()=>createCourseSpecImporter(client,session,courseSpecReader,mathsRequest),[client,session,courseSpecReader,mathsRequest]);
   const gameOnline=useMemo(()=>account?createStudyUltimateOnline(client.auth,session,config,recoveryFetch.fetch,account.accountId,writer):undefined,[account?.accountId,client,session,config,recoveryFetch,writer]);
   const cloud = account?.cloud.status === 'ready' && account.cloud.ownerId === account.accountId ? account.cloud : null;
+  const plannerAiRequest=useMemo(()=>cloud?createStudyAiJson(client.functions,session,cloud.ownerId):undefined,[client,session,cloud?.ownerId]);
   const lastActivity=useRef<{owner:string;event:string}|null>(null);
   const recordView=useCallback((event:string|undefined)=>{
     const current=session.getSnapshot();if(!event||adminActive.current||current.status!=='account'||current.cloud.status!=='ready')return;
@@ -499,7 +502,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             <NativeButton type="button" disabled={!cloud} aria-pressed={view === 'insights'} onClick={()=>chooseView('insights')}>Insights</NativeButton>
             <NativeButton type="button" disabled={!cloud} aria-pressed={view==='settings'} onClick={()=>chooseView('settings')}>Account settings</NativeButton><NativeButton type="button" disabled={!cloud} aria-pressed={view === 'recovery'} onClick={() => chooseView('recovery')}>Recovery copies</NativeButton></>}
           </nav>
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace key={cloud.ownerId} repository={planner} onViewActivity={recordPlannerView} checkpointKey={studyCheckpointKey(cloud.ownerId,variant??'hub')??undefined} retainOnRevision request={plannerAiRequest} renderReview={scope=><EmbeddedSmartReview key={scope.reviewId} {...scope} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={plannerAiRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;}}/>} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>

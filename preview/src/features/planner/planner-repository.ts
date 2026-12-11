@@ -137,7 +137,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         if (!entries.length || entries.some(key => !Array.isArray(source[key]))) return { status: 'invalid' };
         const snapshot: LegacyStudySnapshot = {
           ...Object.fromEntries(entries.map(key => [key, source[key]])),
-          settings: Object.fromEntries(['termStart','termEnd','schoolId','yearGroup','periodAssignments','needsScheduleSync','timetableStyle','timetableAccentColor','studyPlanningMode','studyEngineDisabled','customStudyTimetable'].filter(key => Object.hasOwn(source.settings, key))
+          settings: Object.fromEntries(['termStart','termEnd','schoolId','yearGroup','periodAssignments','needsScheduleSync','timetableStyle','timetableAccentColor','studyPlanningMode','studyEngineDisabled','customStudyTimetable','learningCoverageV1'].filter(key => Object.hasOwn(source.settings, key))
             .map(key => [key, source.settings[key]]))
         };
         const revision = crypto.randomUUID();

@@ -4,7 +4,7 @@ import {calendarSegments} from './planner-calendar.ts';
 import {addDays,readDate} from './planner-model.ts';
 
 type Row=Readonly<Record<string,unknown>>;
-export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string;linked?:boolean};
+export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string;linked?:boolean;learningActivityId?:string};
 export type SavedStudyBlock={eventId:string;slotId:string;start:number;end:number;items:SavedStudyItem[]};
 export type SavedStudyDay={date:string;blocks:SavedStudyBlock[];readable:boolean};
 export type StudyPlanCommand={kind:'log-study-item';date:string;eventId:string;slotId:string;itemId:string;actualLabel:string}|{kind:'add-study-item';date:string;eventId:string;slotId:string;subjectId:string;label:string;minutes:number}|{kind:'remove-study-item';date:string;eventId:string;slotId:string;itemId:string}|{kind:'edit-study-item';date:string;eventId:string;slotId:string;itemId:string;label:string;minutes:number};
@@ -23,7 +23,7 @@ function decodeDay(value:unknown,date:string):SavedStudyDay{
   const items:SavedStudyItem[]=[];
   for(const item of raw.items){
    if(!isRecord(item)||!str(item.id)||!str(item.subjectId)||!label(item.label)||!integer(item.minutes,1,1440)||typeof item.logged!=='boolean'||item.logged===true&&!label(item.loggedLabel)||itemKeys.has(str(item.id)))return invalid;
-   itemKeys.add(str(item.id));items.push({id:str(item.id),subjectId:str(item.subjectId),label:item.label,minutes:item.minutes,logged:item.logged,loggedLabel:str(item.loggedLabel),linked:!!(item.taskId||item.topicId||item.classTopicId)});
+   itemKeys.add(str(item.id));items.push({id:str(item.id),subjectId:str(item.subjectId),label:item.label,minutes:item.minutes,logged:item.logged,loggedLabel:str(item.loggedLabel),linked:!!(item.taskId||item.topicId||item.classTopicId),...(typeof item.learningActivityId==='string'&&item.learningActivityId.length<=500?{learningActivityId:item.learningActivityId}:{})});
   }
   blocks.push({eventId,slotId,start:raw.start,end:raw.end,items});
  }
@@ -60,7 +60,7 @@ export function applyStudyLog(snapshot:LegacyStudySnapshot,command:Extract<Study
   // Historical logs must never move a more recent review date backwards.
   const prior=readDate(ct.lastStudied);
   topicPatch={classTopics:(snapshot.classTopics as unknown[]).map(r=>r===ct?{...ct,lastStudied:prior&&prior>date?prior:date}:r)};
- }else{
+ }else if(typeof rawItem.learningActivityId!=='string'){
   if(snapshot.topics!==undefined&&!Array.isArray(snapshot.topics))return {error:'Saved review topics need recovery.'};
   const topics=Array.isArray(snapshot.topics)?snapshot.topics:[];
   const matches=topics.filter(r=>isRecord(r)&&r.subjectId===item.subjectId&&typeof r.label==='string'&&r.label.trim().toLowerCase()===actual.toLowerCase());

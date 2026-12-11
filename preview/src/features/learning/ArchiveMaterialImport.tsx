@@ -1,0 +1,48 @@
+import {useEffect,useRef,useState} from 'react';
+import {Button,SelectField,TextInput} from '../../ui/controls';
+import {type createStudyAiJson} from '../../data/study-ai-json';
+import {type ExamCycle,type PaperDocument,schemeMatches,documentUrl} from '../papers/paper-catalogue';
+import {loadMaterialArchive,extractArchiveMaterial,type ArchiveImportDraft} from './archive-material';
+import {findIndexedQuestions} from './exam-question-index';
+
+export function ArchiveMaterialImport({request,onUse}:{request:ReturnType<typeof createStudyAiJson>;onUse:(draft:ArchiveImportDraft)=>void}){
+ const [cycle,setCycle]=useState<ExamCycle>('lc'),[docs,setDocs]=useState<PaperDocument[]>([]),[subject,setSubject]=useState(''),[paperId,setPaperId]=useState(''),[schemeId,setSchemeId]=useState(''),[paperPage,setPaperPage]=useState('1'),[schemePage,setSchemePage]=useState('1'),[drafts,setDrafts]=useState<ArchiveImportDraft[]>([]),[schemeText,setSchemeText]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [topicSearch,setTopicSearch]=useState(''),[indexedId,setIndexedId]=useState('');
+ const pending=useRef<AbortController|null>(null);
+ useEffect(()=>()=>pending.current?.abort(),[]);
+ function cancel(){pending.current?.abort();pending.current=null;setBusy(false);}
+ function reset(){setDrafts([]);setSchemeText('');setMessage('');}
+ async function load(){
+  if(pending.current)return;
+  const controller=new AbortController();pending.current=controller;setBusy(true);reset();setDocs([]);setSubject('');setPaperId('');setSchemeId('');
+  try{const rows=await loadMaterialArchive(cycle,controller.signal);if(pending.current===controller&&!controller.signal.aborted)setDocs(rows);}
+  catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Archive catalogue unavailable.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
+ const papers=docs.filter(d=>d.kind==='paper'),subjects=[...new Map(papers.map(d=>[d.subjectId,d.subjectName])).entries()];
+ const indexed=findIndexedQuestions(docs,subject,topicSearch);
+ const paper=papers.find(d=>d.id===paperId),schemes=paper?schemeMatches(paper,docs).map(m=>m.document):[],scheme=schemes.find(d=>d.id===schemeId);
+ const validPage=(s:string)=>Number.isInteger(Number(s))&&Number(s)>=1&&Number(s)<=1000;
+ async function extract(){
+  if(!paper||!scheme||!validPage(paperPage)||!validPage(schemePage)||pending.current)return;
+  const controller=new AbortController();pending.current=controller;setBusy(true);reset();
+  try{const result=await extractArchiveMaterial(paper,scheme,Number(paperPage),Number(schemePage),request,controller.signal);
+   if(pending.current!==controller||controller.signal.aborted)return;
+   if(result.status==='ready'&&'drafts' in result&&result.drafts&&result.schemeText){setDrafts(result.drafts);setSchemeText(result.schemeText);if(!result.drafts.length)setMessage('No readable questions found on this page.');}
+   else setMessage('Extraction unavailable. Check the original pages or import manually.');
+  }catch(e){if(pending.current===controller&&!controller.signal.aborted)setMessage(e instanceof Error?e.message:'Archive extraction unavailable.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
+ return <div className="sl-card sl-stack" aria-label="Import from SEC archive"><h5>Import from past papers</h5><p className="sl-help">Choose the original examination and compatible marking scheme. Only the selected question page is sent for extraction. Check diagrams, missing text and the relevant scheme excerpt yourself.</p>
+  <SelectField label="Exam cycle" value={cycle} disabled={busy} options={[{id:'lc',label:'Leaving Certificate'},{id:'jc',label:'Junior Cycle'}]} onChange={v=>{if(v==='lc'||v==='jc'){setCycle(v);setIndexedId('');setDocs([]);setSubject('');setPaperId('');setSchemeId('');reset();}}}/>
+  <Button disabled={busy} variant="outline" onClick={()=>void load()}>Load exam catalogue</Button>
+  {docs.length>0&&<details className="sl-disclosure"><summary>Browse indexed questions by topic</summary><p className="sl-help">The starter index contains a small set of source-checked questions. Topic labels are for discovery, not hints during assessment. Confirm original pages and class coverage before importing.</p><TextInput label="Search indexed topics or year" value={topicSearch} disabled={busy} onChange={e=>{setTopicSearch(e.target.value);setIndexedId('');}}/><SelectField label="Indexed question" value={indexedId} disabled={busy} options={[{id:'',label:'Choose indexed question'},...indexed.map(({entry,paper})=>({id:entry.id,label:paper.subjectName+' · '+paper.year+' · '+entry.reference+' · '+entry.topics[0]}))]} onChange={v=>{const match=indexed.find(r=>r.entry.id===v);setIndexedId(v);if(match){setSubject(match.paper.subjectId);setPaperId(match.paper.id);setSchemeId(match.scheme.id);setPaperPage(String(match.entry.paperPage));setSchemePage(String(match.entry.schemePage));reset();}}}/>{indexed.length===0&&<p>No indexed questions match. Use the full archive below.</p>}{indexed.find(r=>r.entry.id===indexedId)&&<p className="sl-help">Original page contains the complete question and required tables or diagrams. Check the paper and scheme in the viewer; extraction alone is not sufficient.</p>}</details>}
+  {!!subjects.length&&<SelectField label="Archive subject" value={subject} disabled={busy} options={[{id:'',label:'Choose subject'},...subjects.map(([id,label])=>({id,label}))]} onChange={v=>{setSubject(v);setIndexedId('');setPaperId('');setSchemeId('');reset();}}/>}
+  {subject&&<SelectField label="Examination paper" value={paperId} disabled={busy} options={[{id:'',label:'Choose paper'},...papers.filter(d=>d.subjectId===subject).map(d=>({id:d.id,label:d.year+' · '+d.label+' · '+d.language}))]} onChange={v=>{setPaperId(v);setIndexedId('');setSchemeId('');reset();}}/>}
+  {paper&&<><a href={documentUrl(paper)} target="_blank" rel="noreferrer">Open original examination paper</a><TextInput label="Paper PDF page number" type="number" min={1} max={1000} value={paperPage} disabled={busy} onChange={e=>{setPaperPage(e.target.value);setIndexedId('');reset();}}/><SelectField label="Compatible marking scheme" value={schemeId} disabled={busy} options={[{id:'',label:'Choose scheme'},...schemes.map(d=>({id:d.id,label:d.label+' · '+d.language}))]} onChange={v=>{setSchemeId(v);setIndexedId('');reset();}}/></>}
+  {scheme&&<><a href={documentUrl(scheme)} target="_blank" rel="noreferrer">Open original marking scheme</a><TextInput label="Marking scheme PDF page number" type="number" min={1} max={1000} value={schemePage} disabled={busy} onChange={e=>{setSchemePage(e.target.value);setIndexedId('');reset();}}/><Button disabled={busy||!validPage(paperPage)||!validPage(schemePage)} onClick={()=>void extract()}>Extract selected question page</Button></>}
+  {busy&&<Button variant="outline" onClick={cancel}>Cancel</Button>}{message&&<p role="status">{message}</p>}
+  {schemeText&&<details><summary>Original selected scheme page text</summary><p style={{whiteSpace:'pre-wrap'}}>{schemeText}</p></details>}
+  {drafts.map((draft,i)=><div className="sl-card sl-stack" key={i}><strong>{draft.row.reference||'Reference missing'}</strong><p style={{whiteSpace:'pre-wrap'}}>{draft.row.prompt||'Missing question wording'}</p><p className="sl-help">{draft.row.notes||'Verify the complete question and required diagram.'}</p><Button variant="outline" onClick={()=>onUse(draft)}>Review in question editor</Button></div>)}
+ </div>;
+}

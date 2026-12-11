@@ -1,0 +1,54 @@
+import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {type ActivityKind} from './study-activities.ts';
+const kinds:readonly ActivityKind[]=['homework','coursework','flashcard-review','flashcard-create','flashcard-audit','chapter-review','saved-practice','material-question','topic-review','exam-prep','manual'];
+const measuredKinds:readonly ActivityKind[]=['flashcard-create','flashcard-audit','chapter-review','topic-review','exam-prep'];
+export type ActivityMeasurement={id:string;kind:ActivityKind;subjectId:string;plannedMinutes:number;observedMs:number;outcome:'finished'|'skipped'};
+export type ActivityLogRow={title:string;outcome:'finished'|'skipped';measurement?:ActivityMeasurement};
+const text=(x:unknown,max:number):x is string=>typeof x==='string'&&x.length<=max;
+export function decodeActivityMeasurement(v:unknown):ActivityMeasurement|null{
+ if(!isRecord(v)||!text(v.id,500)||!v.id.trim()||!kinds.includes(v.kind as ActivityKind)||!text(v.subjectId,200)||typeof v.plannedMinutes!=='number'||!Number.isFinite(v.plannedMinutes)||v.plannedMinutes<1||v.plannedMinutes>480||typeof v.observedMs!=='number'||!Number.isFinite(v.observedMs)||v.observedMs<0||v.observedMs>86400000||!(v.outcome==='finished'||v.outcome==='skipped'))return null;
+ return {id:v.id,kind:v.kind as ActivityKind,subjectId:v.subjectId,plannedMinutes:v.plannedMinutes,observedMs:v.observedMs,outcome:v.outcome};
+}
+export function decodeActivityMeasurements(raw:unknown,taskMs:number):ActivityMeasurement[]|null{
+ if(!Array.isArray(raw)||raw.length>200||!Number.isFinite(taskMs)||taskMs<0)return null;
+ const rows:ActivityMeasurement[]=[],ids=new Set<string>();let sum=0;
+ for(const value of raw){
+  const row=decodeActivityMeasurement(value);
+  if(!row||ids.has(row.id))return null;
+  ids.add(row.id);sum+=row.observedMs;rows.push(row);
+ }
+ return sum<=taskMs+1?rows:null;
+}
+export function activityMeasurement(activity:{id:string;kind:ActivityKind;subjectId:string;minutes:number},observedMs:number,outcome:'finished'|'skipped'){
+ return decodeActivityMeasurement({id:activity.id,kind:activity.kind,subjectId:activity.subjectId,plannedMinutes:activity.minutes,observedMs,outcome});
+}
+export type ActivityTiming={kind:ActivityKind;samples:number;sessions:number;factor:number};
+/** Conservative estimates from recent finished timer activities. Time on a
+ * timer is not observed attention or proof of success. Keep homework estimates,
+ * question-specific budgets and review scheduling under their original owners. */
+export function readActivityTiming(snapshot:LegacyStudySnapshot):ActivityTiming[]{
+ if(!Array.isArray(snapshot.studySessionLog))return [];
+ const groups=new Map<ActivityKind,{ratios:number[];sessions:Set<string>}>();
+ const recent=snapshot.studySessionLog.slice(-100);
+ const counts=new Map<string,number>();
+ for(const row of recent)if(isRecord(row)&&typeof row.id==='string')counts.set(row.id,(counts.get(row.id)??0)+1);
+ for(const row of recent){
+  if(!isRecord(row)||typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.durationMinutes!=='number'||!Number.isFinite(row.durationMinutes)||row.durationMinutes<0||row.durationMinutes>1440)continue;
+  const activities=decodeActivityMeasurements(row.learningActivitiesV1,row.durationMinutes*60000+30000);
+  if(!activities)continue;
+  for(const a of activities){
+   if(a.outcome!=='finished'||!measuredKinds.includes(a.kind)||a.observedMs<60000)continue;
+   const group=groups.get(a.kind)??{ratios:[],sessions:new Set<string>()};
+   group.ratios.push(Math.max(.5,Math.min(2,a.observedMs/60000/a.plannedMinutes)));
+   group.sessions.add(row.id);groups.set(a.kind,group);
+  }
+ }
+ const timing:ActivityTiming[]=[];
+ for(const [kind,g] of groups){
+  if(g.ratios.length<5||g.sessions.size<3)continue;
+  const sorted=g.ratios.sort((a,b)=>a-b),mid=Math.floor(sorted.length/2),median=sorted.length%2?sorted[mid]!:(sorted[mid-1]!+sorted[mid]!)/2;
+  const weight=sorted.length/(sorted.length+10);
+  timing.push({kind,samples:sorted.length,sessions:g.sessions.size,factor:Math.max(.75,Math.min(1.5,1+(median-1)*weight))});
+ }
+ return timing;
+}

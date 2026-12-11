@@ -1,13 +1,23 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks } from './backup-decks.ts';
+import { estimatedReviewMinutes, personalReviewMinutes, type DeckWorkload, REVIEW_HORIZON_DAYS } from '../learning/review-workload.ts';
+import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
+import { DAY } from '../learning/engine.ts';
+import {deckCoverageStamp} from '../learning/class-coverage.ts';
+import {readRubricRepairs} from '../learning/rubric-repair.ts';
+import {buildQuestionIndex} from './legacy-review-sessions.ts';
+import {isWritableQuestion} from './review-checkpoint.ts';
+import {studyQuestion} from './stored-study-question.ts';
+import {reviewRecording} from './music-review-source.ts';
+import {guidedAdmission,readGuidedReviewBudget,recentIntroductions,isUnseenQuestion,type GuidedAdmission} from '../learning/guided-admission.ts';
 
 export type DeckReviewSummary={
  deckId:string;topic:string;subject:string;cards:number;due:number;scheduledLater:number;noSavedDate:number;
- linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null
+ linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload;coverageStamp?:string|null;repairPoints?:string[];readyUnseen?:number
 };
 type ReadyReviewSummary={
  status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
- historyStatus:'ready'|'missing'|'unavailable'
+ historyStatus:'ready'|'missing'|'unavailable';admission?:GuidedAdmission
 };
 export type ReviewSummary=ReadyReviewSummary|{status:'missing'|'unavailable'};
 type QuestionLink={deckId:string;cards:string[]};
@@ -28,9 +38,15 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
  if(!timestamp(now))throw RangeError('Invalid review summary date.');
  const library=readStudyDecks(snapshot);
  if(library.status!=='ready')return {status:library.status==='missing'?'missing':'unavailable'};
+ const learning=snapshot.flashcardLearning;
+ const hasEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
+ const index=buildQuestionIndex(snapshot);
+ const evidence=hasEvidence?readObjectiveEvidence(snapshot,now,index):null;
+ const models=new Map(evidence?.status==='ready'?evidence.objectives.map(row=>[row.id,row] as const):[]);
+ const durations=personalReviewMinutes(evidence);
  const summaries=new Map<string,DeckReviewSummary>(library.decks.map(deck=>[deck.id,{
   deckId:deck.id,topic:deck.topic,subject:deck.subject,cards:deck.cards.length,due:0,scheduledLater:0,noSavedDate:0,
-  linkedCards:0,dueCards:0,recordedPairs:0,reviewedCards:0,lastReview:null
+  linkedCards:0,dueCards:0,recordedPairs:0,reviewedCards:0,lastReview:null,readyUnseen:0,planning:{dueMinutes:0,next14Minutes:0,classifiedDue:0,evidenceNeed:0,subjectId:deck.subjectId??null}
  } satisfies DeckReviewSummary] as const));
  const cards=new Map(library.decks.map(deck=>[deck.id,new Set(deck.cards.map(card=>card.id))]));
  const linked=new Map<string,Set<string>>(),due=new Map<string,Set<string>>(),reviewed=new Map<string,Set<string>>();
@@ -42,6 +58,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
  const questions:{owner:string|null;row:unknown}[]=[];
  let ignoredQuestions=0;
  for(const raw of rawDecks){
+  if(isRecord(raw)&&id(raw.id)&&summaries.has(raw.id))summaries.get(raw.id)!.coverageStamp=deckCoverageStamp(raw);
   if(!isRecord(raw)||!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions))continue;
   if(raw.aiQuiz.questions.length+questions.length>20000)return {status:'unavailable'};
   for(const row of raw.aiQuiz.questions)questions.push({owner:id(raw.id)?raw.id:null,row});
@@ -56,12 +73,33 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
   if(!summary||!refs){ignoredQuestions++;continue;}
   byQuestion.set(row.id,{deckId:owner,cards:refs});include(linked,owner,refs);
   if(timestamp(row.dueAt)){
-   if(row.dueAt<=now){summary.due++;include(due,owner,refs);}
-   else summary.scheduledLater++;
-  }else summary.noSavedDate++;
+   const model=models.get(row.id);
+   const minutes=estimatedReviewMinutes(row.type,row.dimension)*(model?durations.get(model.format)??1:1);
+   if(row.dueAt<=now){
+    summary.due++;include(due,owner,refs);
+    const planning=summary.planning!;
+    planning.dueMinutes+=minutes;
+    if(model&&model.observations>=2&&model.effectiveN>=.15){planning.classifiedDue++;planning.evidenceNeed+=Math.max(0,.9-model.mastery);}
+   }else{summary.scheduledLater++;if(row.dueAt<=now+REVIEW_HORIZON_DAYS*DAY)summary.planning!.next14Minutes+=minutes;}
+  }else{
+   summary.noSavedDate++;
+   // Missing or malformed schedule data is not automatically unseen. Only
+   // usable, never-reviewed questions with no due date enter this estimate.
+   const question=index.questions.get(row.id);
+   if(isUnseenQuestion(row)){
+    if(question&&isWritableQuestion(question)&&studyQuestion(question,snapshot)&&reviewRecording(question,library.decks).kind!=='unavailable')summary.readyUnseen=(summary.readyUnseen??0)+1;
+   }
+  }
+ }
+ if(evidence?.status==='ready'){
+  for(const repair of readRubricRepairs(snapshot,now,index,evidence)){
+   const link=byQuestion.get(repair.questionId),summary=link&&summaries.get(link.deckId);
+   if(!summary)continue;
+   const points=summary.repairPoints??=[];
+   if(points.length<3&&!points.includes(repair.criterion))points.push(repair.criterion);
+  }
  }
  let historyStatus:ReadyReviewSummary['historyStatus']='missing',ignoredHistory=0;
- const learning=snapshot.flashcardLearning;
  if(learning!==undefined&&!isRecord(learning))historyStatus='unavailable';
  else if(isRecord(learning)&&learning.reviewHistory!==undefined){
   const history=learning.reviewHistory;
@@ -84,8 +122,10 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
   }
  }
  for(const summary of summaries.values()){
+  if(summary.planning)summary.planning.evidenceNeed=summary.planning.classifiedDue?summary.planning.evidenceNeed/summary.planning.classifiedDue:0;
   summary.linkedCards=linked.get(summary.deckId)?.size??0;summary.dueCards=due.get(summary.deckId)?.size??0;
   summary.recordedPairs=pairs.get(summary.deckId)?.size??0;summary.reviewedCards=reviewed.get(summary.deckId)?.size??0;
  }
- return {status:'ready',decks:[...summaries.values()],asOf:now,ignoredQuestions,ignoredHistory,historyStatus};
+ const result:ReadyReviewSummary={status:'ready',decks:[...summaries.values()],asOf:now,ignoredQuestions,ignoredHistory,historyStatus};
+ return {...result,admission:guidedAdmission(result,readGuidedReviewBudget(snapshot.settings),recentIntroductions(snapshot,now))};
 }

@@ -1,0 +1,119 @@
+import {decodeChapterOutline} from '../preview/src/features/learning/chapter-outline.ts';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
+import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {coverageAllowsDeck,readClassCoverage,deckCoverageStamp,embeddedDeckAllowed} from '../preview/src/features/learning/class-coverage.ts';
+import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
+import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
+import {practicePresentation,independentAttempt,escalateAssistance} from '../preview/src/features/learning/saved-practice.ts';
+import {createStudyMode,advanceStudyMode} from '../preview/src/features/planner/study-mode.ts';
+const date='2026-12-10',now=Date.now();
+const q={id:'q',question:'Define velocity',answer:'Rate of change of displacement',type:'definition',dimension:'recall',dueAt:now-60000,sourceRefs:[{deckId:'d',cardId:'c'}]};
+const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}],tasks:[{id:'hw',subjectId:'m',type:'homework',title:'Worksheet',due:date,minutes:20,done:false}],events:[{id:'e',name:'Supervised study',type:'study',studyKind:'supervised',date,slots:[{id:'s',start:'16:00',end:'17:00',days:[]}]}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Define velocity',back:'Rate of change of displacement'}],aiQuiz:{questions:[q]}}]});
+const write=(state,command)=>{const r=applyPlannerCommand(state,command,date);assert.ok(r.snapshot,r.error);return r.snapshot;};
+const addChapter={kind:'add-learning-chapter',subjectId:'p',book:'Physics',edition:'2025 edition',title:'Motion',sections:['Speed','Velocity','Acceleration']};
+function scopeFixture(){
+ let state=write(fixture(),addChapter);
+ const c=readClassCoverage(state).chapters[0];
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[0].id,status:'covered'});
+ state=write(state,{kind:'set-learning-section',chapterId:c.id,sectionId:c.sections[1].id,status:'in-progress'});
+ return {state,chapter:c};
+}
+test('chapter selection never marks all sections covered, and deck edits invalidate confirmed scope',()=>{
+ let {state,chapter}=scopeFixture();
+ const stamp=deckCoverageStamp(state.flashcardDecks[0]);
+ assert.equal(coverageAllowsDeck(readClassCoverage(state),'p','d',stamp),false);
+ state=write(state,{kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[chapter.sections[0].id,chapter.sections[1].id]});
+ assert.equal(coverageAllowsDeck(readClassCoverage(state),'p','d',stamp),false);
+ state=write(state,{kind:'set-learning-section',chapterId:chapter.id,sectionId:chapter.sections[1].id,status:'covered'});
+ assert.equal(coverageAllowsDeck(readClassCoverage(state),'p','d',stamp),true);
+ const edited=structuredClone(state);edited.flashcardDecks[0].cards[0].back='New material';
+ assert.equal(coverageAllowsDeck(readClassCoverage(edited),'p','d',deckCoverageStamp(edited.flashcardDecks[0])),false);
+ assert.ok(applyPlannerCommand(state,{...addChapter,sections:['Same','same']},date).error);
+});
+test('adaptive activities protect homework and never automatically select unconfirmed decks or unseen chapter sections',()=>{
+ let {state,chapter}=scopeFixture();
+ const activities=()=>studyActivityCandidates(readPlannerData(state),readReviewSummary(state,now),{date});
+ let rows=activities();
+ assert.equal(chooseStudyActivity(rows,60,new Set()).taskId,'hw');
+ assert.ok(rows.some(a=>a.kind==='flashcard-create'&&a.sectionId===chapter.sections[1].id));
+ assert.ok(!rows.some(a=>a.sectionId===chapter.sections[2].id));
+ assert.ok(!rows.some(a=>a.kind==='chapter-review'&&a.sectionId===chapter.sections[1].id));
+ assert.ok(!rows.some(a=>a.kind==='flashcard-review'));
+ state=write(state,{kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[chapter.sections[0].id]});
+ rows=activities();
+ assert.ok(rows.some(a=>a.kind==='flashcard-review'));
+ assert.ok(!rows.some(a=>a.kind==='flashcard-create'&&a.sectionId===chapter.sections[0].id));
+ assert.equal(chooseStudyActivity(rows,4,new Set()),null);
+ assert.notEqual(chooseStudyActivity(rows,30,new Set(['task:hw'])).id,'task:hw');
+});
+test('existing automatic study plan uses shared activity identities and preserves homework until explicitly completed',()=>{
+ const {state,chapter}=scopeFixture();
+ const next=write(state,{kind:'generate-study-plan',date});
+ const items=next.studyPlans[date].blocks[0].items;
+ assert.equal(items[0].taskId,'hw');assert.equal(items[0].learningActivityId,'task:hw');
+ assert.ok(items.some(i=>i.learningActivityId==='create:'+chapter.sections[1].id));
+ assert.ok(!items.some(i=>i.learningActivityId?.includes(chapter.sections[2].id)));
+ assert.ok(items.reduce((n,i)=>n+i.minutes,0)<=60);
+ assert.equal(next.tasks[0].done,false);
+ assert.equal(state.studyPlans,undefined);
+});
+test('saved correction is withheld until submission and assistance cannot be downgraded',()=>{
+ const item={id:'old',subjectId:'p',prompt:'Calculate the velocity',correction:'Use displacement over time',topic:'Kinematics',priorCount:3};
+ assert.deepEqual(practicePresentation(item,false),{prompt:item.prompt});
+ assert.equal(practicePresentation(item,true).correction,item.correction);
+ assert.equal(escalateAssistance('structural','none'),'structural');
+ assert.equal(independentAttempt({assistance:'cue',firstAttempt:true,submittedBeforeFeedback:true,marking:'verified'}),false);
+ assert.equal(independentAttempt({assistance:'none',firstAttempt:true,submittedBeforeFeedback:true,marking:'self'}),false);
+ assert.equal(independentAttempt({assistance:'none',firstAttempt:true,submittedBeforeFeedback:true,marking:'estimated'}),true);
+});
+test('adaptive timer supports skipping without recording a completed task, continuing without a forced break, and exact end time',()=>{
+ let s=createStudyMode('session',0,30,[],true,true);
+ s=advanceStudyMode(s,'skip-task',10000);assert.equal(s.phase,'deciding');assert.equal(s.completedTasks,0);
+ s=advanceStudyMode(s,'next-task',12000);assert.equal(s.phase,'task');
+ s=advanceStudyMode(s,'finish-task',60000);assert.equal(s.completedTasks,1);
+ s=advanceStudyMode(s,'next-task',61000);assert.equal(s.phase,'task');
+ s=advanceStudyMode(s,'tick',2000000);assert.equal(s.observedAt,1800000);assert.equal(s.phase,'review');
+});
+
+test('embedded review guard rechecks current chapter coverage and changed deck contents',()=>{
+ let {state,chapter}=scopeFixture();
+ state=write(state,{kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[chapter.sections[0].id]});
+ assert.equal(embeddedDeckAllowed(state,'d','p'),true);
+ assert.equal(embeddedDeckAllowed(state,'d','m'),false);
+ const edited=structuredClone(state);edited.flashcardDecks[0].cards[0].back='Changed content';
+ assert.equal(embeddedDeckAllowed(edited,'d','p'),false);
+ const split=write(state,{kind:'split-learning-section',chapterId:chapter.id,sectionId:chapter.sections[0].id,sections:['Part A','Part B']});
+ assert.equal(embeddedDeckAllowed(split,'d','p'),false);
+});
+test('AI chapter outlines require exact source support, unique headings and remain only suggestions',()=>{
+ const source='Motion: speed and velocity. Acceleration and motion graphs.';
+ const rows=[{title:'Speed and velocity',sourcePhrase:'speed and velocity'},{title:'Acceleration',sourcePhrase:'Acceleration'}];
+ assert.deepEqual(decodeChapterOutline({sections:rows},source),rows);
+ assert.equal(decodeChapterOutline({sections:[...rows,{title:'Relativity',sourcePhrase:'Relativity'}]},source),undefined);
+ assert.equal(decodeChapterOutline({sections:[rows[0],rows[0]]},source),undefined);
+});
+
+test('unseen playable bank questions enter Study Mode only when deck coverage is confirmed',()=>{
+ let {state,chapter}=scopeFixture();
+ state=structuredClone(state);delete state.flashcardDecks[0].aiQuiz.questions[0].dueAt;
+ const rows=()=>studyActivityCandidates(readPlannerData(state),readReviewSummary(state,now),{date});
+ assert.equal(readReviewSummary(state,now).decks[0].readyUnseen,1);
+ assert.ok(!rows().some(a=>a.kind==='flashcard-review'));
+ state=write(state,{kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[chapter.sections[0].id]});
+ assert.ok(rows().some(a=>a.kind==='flashcard-review'));
+ state=structuredClone(state);state.flashcardDecks[0].aiQuiz.questions[0].dueAt='damaged';
+ assert.equal(readReviewSummary(state,now).decks[0].readyUnseen,0);
+ assert.ok(!rows().some(a=>a.kind==='flashcard-review'));
+});
+test('alternate substantive practice after short retrieval, but do not discard urgent homework or due-only choices',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:15,minimum:5,priority:90,essential:false,reason:'Test',instructions:'Test'};
+ const flash={...base,id:'deck:1',kind:'flashcard-review'};
+ const long={...base,id:'exercise',kind:'chapter-review',priority:30};
+ const due={...base,id:'hw',kind:'homework',essential:true};
+ assert.equal(chooseStudyActivity([flash,long],30,new Set(),flash).id,'exercise');
+ assert.equal(chooseStudyActivity([flash,long,due],30,new Set(),flash).id,'hw');
+ assert.equal(chooseStudyActivity([flash],30,new Set(),flash).id,'deck:1');
+ assert.equal(chooseStudyActivity([flash,{...long,minimum:40}],30,new Set(),flash).id,'deck:1');
+});
