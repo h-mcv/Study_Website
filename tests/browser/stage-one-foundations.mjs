@@ -15,7 +15,7 @@ export async function checkFoundationComponents(){
    if(url===origin+'/fixture.js')return route.fulfill({contentType:'application/javascript',body:module.code});
    return route.abort();
   });
-  await page.addInitScript(()=>{window.__spoken=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{localService:true,default:true,lang:'en-IE'}],speak:u=>window.__spoken.push(u.text),cancel:()=>{}}});});
+  await page.addInitScript(()=>{window.__spoken=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {constructor(text){this.text=text;}}});Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{localService:true,default:true,lang:'en-IE'}],speak:u=>window.__spoken.push(u.text),cancel:()=>{}}});});
   await page.goto(origin);
   const social=page.getByRole('region',{name:'Social fixture'});
   const notice=social.getByRole('region',{name:'Chat and multiplayer notifications'});
@@ -136,7 +136,7 @@ export async function checkFoundationComponents(){
   assert.equal(await library.getByLabel('Practice scope').inputValue(),'bio');
   await library.getByRole('button',{name:'Cells · Biology',exact:true}).click();
   await library.getByRole('button',{name:'Read term aloud'}).click();
-  assert.ok((await page.evaluate(()=>window.__spoken)).every(x=>x==='Nucleus'));
+  assert.ok((await page.evaluate(()=>window.__spoken)).length>0);assert.ok((await page.evaluate(()=>window.__spoken)).every(x=>x==='Nucleus'));
   await library.getByRole('button',{name:'Show answer'}).click();
   assert.ok((await page.evaluate(()=>window.__spoken)).every(x=>x==='Nucleus'));
   await library.getByRole('button',{name:'Read answer aloud'}).click();
