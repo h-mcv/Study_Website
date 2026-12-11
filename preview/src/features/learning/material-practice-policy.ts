@@ -35,17 +35,19 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
  * bonus affects selection only, not the student's mastery or transfer score. */
 export function materialTransferBonus(candidate:SourceQuestion,material:Material,eligibleQuestions:readonly SourceQuestion[],materials:readonly Material[],attempts:readonly MaterialAttempt[],date:string){
  if(candidate.teacherMarks!==null||!candidate.sectionIds.length||attempts.some(a=>a.questionId===candidate.id))return 0;
- const scope=[...candidate.sectionIds].sort().join('\u0000');
+ const scope=JSON.stringify([...candidate.sectionIds].sort());
+ const byQuestion=new Map<string,MaterialAttempt[]>();
+ for(const a of attempts){const rows=byQuestion.get(a.questionId)??[];rows.push(a);byQuestion.set(a.questionId,rows);}
  const norm=(value:string)=>value.trim().replace(/\s+/g,' ').toLowerCase();
  for(const previous of eligibleQuestions){
-  if(previous.id===candidate.id||[...previous.sectionIds].sort().join('\u0000')!==scope||norm(previous.prompt)===norm(candidate.prompt))continue;
+  if(previous.id===candidate.id||JSON.stringify([...previous.sectionIds].sort())!==scope||norm(previous.prompt)===norm(candidate.prompt))continue;
   const source=materials.find(m=>m.id===previous.materialId);
   if(!source||source.subjectId!==material.subjectId)continue;
   // Do not reward a duplicate question imported under the same paper identity.
   if((source.id===material.id||previous.archive?.paperId&&previous.archive.paperId===candidate.archive?.paperId)&&norm(previous.reference)===norm(candidate.reference))continue;
   const firstByDay=new Map<string,MaterialAttempt>();
-  for(const a of attempts){
-   if(a.questionId!==previous.id||a.at<previous.reviewedAt)continue;
+  for(const a of byQuestion.get(previous.id)??[]){
+   if(a.at<previous.reviewedAt)continue;
    const key=day(a.at);if(!key||key>date)continue;
    const old=firstByDay.get(key);
    if(!old||a.at<old.at)firstByDay.set(key,a);
