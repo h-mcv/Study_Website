@@ -28,7 +28,7 @@ export function reviewedIndexedBatch(drafts:readonly IndexedBatchDraft[],materia
  const available=new Set(availableIds),result:ReviewedQuestionInput[]=[];
  for(const d of selected){
   const {row,archive,minutes}=d.source,e=d.entry;
-  if(indexedAlreadySaved(e,existing)||archive.paperId!==e.paperId||archive.schemeId!==e.schemeId||archive.paperPage!==e.paperPage||archive.schemePage!==e.schemePage||row.reference!==e.reference||!row.prompt.trim()||row.prompt.length>6000||row.solution.length>6000||!Number.isInteger(minutes)||minutes!<5||minutes!>120||!Number.isInteger(row.maxMarks)||row.maxMarks!<1||row.maxMarks!>1000||row.teacherMarks!==null||d.sectionIds.length>20||new Set(d.sectionIds).size!==d.sectionIds.length||!d.sectionIds.every(id=>available.has(id)))return null;
+  if(indexedAlreadySaved(e,existing)||archive.paperId!==e.paperId||archive.schemeId!==e.schemeId||archive.paperPage!==e.paperPage||archive.paperEndPage!==e.paperEndPage||archive.schemePage!==e.schemePage||row.reference!==e.reference||!row.prompt.trim()||row.prompt.length>6000||row.solution.length>6000||!Number.isInteger(minutes)||minutes!<5||minutes!>120||!Number.isInteger(row.maxMarks)||row.maxMarks!<1||row.maxMarks!>1000||row.teacherMarks!==null||d.sectionIds.length>20||new Set(d.sectionIds).size!==d.sectionIds.length||!d.sectionIds.every(id=>available.has(id)))return null;
   result.push({materialId,reference:row.reference,prompt:row.prompt,solution:row.solution,archive,sectionIds:[...d.sectionIds],minutes:minutes!,maxMarks:row.maxMarks,teacherMarks:null,losses:[],reviewed:true});
  }
  return result;
