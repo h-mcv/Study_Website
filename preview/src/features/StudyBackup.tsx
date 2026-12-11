@@ -1,12 +1,11 @@
 import { NativeButton, NativeInput } from '../ui/native-controls';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { parseLegacyStudySnapshot, type LegacyStudySnapshot } from '../data/legacy-snapshot.ts';
-import { RevisionPlan } from './revision/RevisionPlan';
-import { ExamEvidence } from './revision/ExamEvidence';
 import { AssessmentsView } from './assessments/AssessmentsView';
 import { CaoView } from './cao/CaoView';
 import { variant } from '../site';
 import { ClassesView } from './classes/ClassesView';
+import type {PracticeSection} from '../workspace-navigation';
 import { InsightsView } from './insights/InsightsView';
 import { FlashcardStudy } from './flashcards/FlashcardStudy.tsx';
 import { SavedReviewCopy } from './flashcards/SavedReviewSessions.tsx';
@@ -25,8 +24,8 @@ const views = {
 export type BackupView = keyof typeof views;
 type View = BackupView;
 
-function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView, viewRequest }: {
-  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void; initialView:View;viewRequest:number;
+function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView, viewRequest,practiceSection }: {
+  snapshot: LegacyStudySnapshot; localPlanner: LocalPlannerRepository; openLocal: () => void; initialView:View;viewRequest:number;practiceSection?:PracticeSection|null|undefined;
 }) {
   const [view, setView] = useState<View>(initialView);
   const [opened, setOpened] = useState(() => new Set<View>(['flashcards',initialView]));
@@ -62,18 +61,18 @@ function BackupWorkspace({ snapshot, localPlanner, openLocal, initialView, viewR
       {opened.has('reviews') && <div hidden={view !== 'reviews'}><SavedReviewCopy snapshot={snapshot} practice /></div>}
       {variant==='lc'&&opened.has('cao')&&<div hidden={view!=='cao'}><CaoView snapshot={snapshot}/></div>}
       {opened.has('classes')&&<div hidden={view!=='classes'}><ClassesView snapshot={snapshot}/></div>}
-      {opened.has('insights')&&<div hidden={view!=='insights'}><InsightsView snapshot={snapshot}/></div>}
+      {opened.has('insights')&&<div hidden={view!=='insights'}><InsightsView snapshot={snapshot} practiceSection={practiceSection} viewRequest={viewRequest}/></div>}
       {opened.has('planner') && <div hidden={view !== 'planner'}>
         <p>Copy this timetable, tasks, subjects and exams into an empty local planner to edit them.</p>
         <NativeButton type="button" disabled={copying} onClick={() => void copyPlanner()}>Copy to local planner</NativeButton>
         {copyMessage && <p role="status">{copyMessage}</p>}
-        <PlannerWorkspace repository={planner} /><details><summary>Daily revision plan</summary><RevisionPlan snapshot={snapshot}/></details><details><summary>Mistake notebook</summary><ExamEvidence snapshot={snapshot} mode="mistakes"/></details>
+        <PlannerWorkspace repository={planner} />
       </div>}
     </>
   );
 }
 
-export function StudyBackup({ localPlanner, openLocal, initialView='flashcards', viewRequest=0, flashcardsOnly=false }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View;viewRequest?:number;flashcardsOnly?:boolean }) {
+export function StudyBackup({ localPlanner, openLocal, initialView='flashcards', viewRequest=0, practiceSection,flashcardsOnly=false }: { localPlanner: LocalPlannerRepository; openLocal: () => void; initialView?:View;viewRequest?:number;practiceSection?:PracticeSection|null|undefined;flashcardsOnly?:boolean }) {
   const title = useId();
   const request = useRef(0);
   const [snapshot, setSnapshot] = useState<LegacyStudySnapshot | null>(null);
@@ -122,7 +121,7 @@ export function StudyBackup({ localPlanner, openLocal, initialView='flashcards',
         {(snapshot || message) && <NativeButton type="button" onClick={clearBackup}>Clear backup</NativeButton>}
       </div>
       {message && <p role="status">{message}</p>}
-      {snapshot && (flashcardsOnly?<FlashcardStudy snapshot={snapshot} mobile/>:<BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} viewRequest={viewRequest} />)}
+      {snapshot && (flashcardsOnly?<FlashcardStudy snapshot={snapshot} mobile/>:<BackupWorkspace snapshot={snapshot} localPlanner={localPlanner} openLocal={openLocal} initialView={initialView} viewRequest={viewRequest} practiceSection={practiceSection} />)}
     </section>
   );
 }

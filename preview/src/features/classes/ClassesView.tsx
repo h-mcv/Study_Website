@@ -1,24 +1,37 @@
-import { ExamEvidence,type EvidenceSave } from '../revision/ExamEvidence';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { type createStudyAiJson } from '../../data/study-ai-json';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { Button, ButtonGroup, TextInput, SelectField, Tabs } from '../../ui/controls';
 import { readClassRecords, type ClassRecord } from './class-records.ts';
-import { findCourseSpec, courseSpecUrl } from './course-catalogue.ts';
+import { subjectTaxonomy } from '../../data/subject-profile.ts';
+import { findProfileCourseSpec } from './course-catalogue.ts';
+import { findCurriculumSubject } from '../../data/curriculum-cohorts.ts';
+import { CurriculumSummary } from './CurriculumSummary';
+import { type CourseSpecImporter } from './course-spec-importer.ts';
+import { type CheckCoverage } from './CourseSpecView';
+import { CourseSpecView } from './CourseSpecView';
+import { type CourseSpecReader } from './course-spec-reader.ts';
 import { type TopicCommand } from './class-topic-commands.ts';
 import { Notes, type NoteSave } from './Notes';
+import type {NotebookMathsHandoff} from './NotebookOutput';
 import { Wordbank, type WordbankSave } from './Wordbank';
-import { site, variant } from '../../site';
+import { EssayMarking,type EssaySave } from './EssayMarking';
+import { PaperResults } from '../papers/PaperResults';
+import type {PaperResultSave} from '../papers/paper-results.ts';
+import { variant } from '../../site';
 
-function CourseView({subject}:{subject:ClassRecord}){
- const spec=variant==='lc'?findCourseSpec(subject.name):null;
- if(!spec)return <p>No matching specification document in the existing archive for this subject and cycle.</p>;
- return <div className="sl-card sl-stack">
-  <h4>{spec.name}</h4>
-  <p>Source document from the existing curriculum catalogue. Confirm that this specification applies to your exam year; revised curricula may differ.</p>
-  <a href={courseSpecUrl(spec)} target="_blank" rel="noreferrer">Open archived specification PDF</a>
-  <p className="sl-help">Cached analysis, outcome mapping and mastery calculations still use the original workspace. The preview does not infer coverage from topic names.</p>
-  <a href={site.origin+'/classes?section=syllabus'}>Open original syllabus tracker</a>
- </div>;
+function CourseView({subject,snapshot,reader,importer,checkCoverage,onPendingChange}:{subject:ClassRecord;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
+ const spec=variant==='lc'?findProfileCourseSpec(subject.name,subject.taxonomyId):null;
+ if(!spec){
+  const cycle=variant==='jc'?'jc':'lc';
+  const tax=subjectTaxonomy.find(t=>t.id===subject.taxonomyId);
+  const official=findCurriculumSubject(cycle,tax?.name??subject.name)??findCurriculumSubject(cycle,subject.name);
+  return <section className="sl-card sl-stack" aria-label="Course specification tracker"><h4>{subject.name}</h4>
+   <CurriculumSummary cycle={cycle} subjectId={official?.id??''} examYear={cycle==='lc'?snapshot.settings.graduationYear:null} level={subject.level}/>
+   <p>No matching specification document in the existing archive for this subject and cycle. The official subject page above remains available.</p>
+  </section>;
+ }
+ return <CourseSpecView key={subject.id} onPendingChange={onPendingChange} spec={spec} subjectId={subject.id} snapshot={snapshot} {...(reader?{reader}:{})} {...(importer?{importer}:{})} {...(checkCoverage?{checkCoverage}:{})}/>;
 }
 type TopicSave=(command:TopicCommand)=>Promise<boolean>;
 function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
@@ -29,7 +42,7 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   try{const ok=await save(command);if(!ok)setMessage('The change was not confirmed. Review the account status before retrying.');return ok;}
   catch{setMessage('The change could not be saved.');return false;}finally{setBusy(false);}
  }
- return <div className="sl-stack">{save&&<><p className="sl-help">Changes save to the staging account. As on the original site, topic changes invalidate future unlogged study suggestions; completed study items are kept.</p><form className="sl-row" onSubmit={async e=>{e.preventDefault();if(await commit({kind:'add',subjectId:subject.id,label}))setLabel('');}}><div className="sl-grow"><TextInput label="New topic" value={label} maxLength={160} onChange={e=>setLabel(e.target.value)} required disabled={busy}/></div><Button type="submit" disabled={busy||!label.trim()}>Add topic</Button></form></>}
+ return <div className="sl-stack">{save&&<><p className="sl-help">Changes save through your current verified study account. As on the original site, topic changes invalidate future unlogged study suggestions; completed study items are kept.</p><form className="sl-row" onSubmit={async e=>{e.preventDefault();if(await commit({kind:'add',subjectId:subject.id,label}))setLabel('');}}><div className="sl-grow"><TextInput label="New topic" value={label} maxLength={160} onChange={e=>setLabel(e.target.value)} required disabled={busy}/></div><Button type="submit" disabled={busy||!label.trim()}>Add topic</Button></form></>}
  {message&&<p role="status">{message}</p>}
  {([['learning','Currently learning'],['paused','Paused'],['done','Completed']] as const).map(([status,label])=>{
   const topics=subject.topics.filter(t=>t.status===status);
@@ -43,15 +56,21 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   </section>;
  })}</div>;
 }
-export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveEvidence}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;saveEvidence?:EvidenceSave}){
+export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,courseSpecReader,courseSpecImporter,checkCoverage,wordbankRequest,saveEssay,savePaperResult,onPendingChange,onGradePendingChange,onCoursePendingChange,mathsHandoff}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;wordbankRequest?:ReturnType<typeof createStudyAiJson>;saveEssay?:EssaySave;savePaperResult?:PaperResultSave;onPendingChange?:((pending:boolean)=>void)|undefined;onGradePendingChange?:((pending:boolean)=>void)|undefined;onCoursePendingChange?:((pending:boolean)=>void)|undefined;mathsHandoff?:NotebookMathsHandoff|undefined}){
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState('');const [tab,setTab]=useState('topics');const [query,setQuery]=useState('');
+ const [notePending,setNotePending]=useState(false);
+ const [gradePending,setGradePending]=useState(false);
+ const [coursePending,setCoursePending]=useState(false);
+ const reportCourse=useCallback((pending:boolean)=>{setCoursePending(pending);onCoursePendingChange?.(pending);},[onCoursePendingChange]);
+ const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
+ const reportPending=useCallback((pending:boolean)=>{setNotePending(pending);onPendingChange?.(pending);},[onPendingChange]);
  const subject=classes.find(s=>s.id===selected);const filtered=classes.filter(s=>s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved classes">
-  <h3>Classes and learning records</h3><details open={new URLSearchParams(location.search).get('section')==='syllabus'||undefined}><summary>Syllabus evidence tracker</summary><ExamEvidence snapshot={snapshot} mode="syllabus" {...(saveEvidence?{save:saveEvidence}:{})}/></details><p className="sl-help">{saveTopic?'Topic, manual wordbank and supported rich notebook editing use the guarded staging writer. Unsupported notebook formats and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
-  {subject?<><Button variant="ghost" onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
-   <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},{id:'notes',label:'Notes'},{id:'specification',label:'Course specification'}]} value={tab} onChange={setTab}>
-    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject}/>}
+  <h3>Classes and learning records</h3><p className="sl-help">{saveTopic?'Topic, manual wordbank and supported rich notebook editing use the guarded staging writer. Unsupported notebook formats and AI imports remain in the original site.':'Read-only view of the opened study snapshot. Editing remains in the original site.'}</p>
+  {subject?<><Button variant="ghost" disabled={notePending||gradePending||coursePending} onClick={()=>setSelected('')}>← All subjects</Button><h3>{subject.name}</h3>
+   <Tabs label="Subject workspace" options={[{id:'topics',label:'Topics'},{id:'wordbank',label:'Wordbank'},...(subject.language?[{id:'essay',label:'Essay marking'}]:[]),{id:'notes',label:'Notes'},{id:'past-papers',label:'Past papers'},{id:'specification',label:'Course specification'}].map(option=>({...option,disabled:(notePending&&option.id!=='notes')||(gradePending&&option.id!=='past-papers')||(coursePending&&option.id!=='specification')}))} value={tab} onChange={value=>{if((!notePending||value==='notes')&&(!gradePending||value==='past-papers')&&(!coursePending||value==='specification'))setTab(value);}}>
+    {tab==='topics'?<TopicList key={subject.id} subject={subject} {...(saveTopic?{save:saveTopic}:{})}/>:tab==='wordbank'?<Wordbank key={subject.id} subject={subject} {...(saveWordbank?{save:saveWordbank}:{})} {...(wordbankRequest?{request:wordbankRequest}:{})}/>:tab==='essay'&&subject.language?<EssayMarking key={subject.id} subject={subject} snapshot={snapshot} {...(wordbankRequest?{request:wordbankRequest}:{})} {...(saveEssay?{save:saveEssay}:{})}/>:tab==='past-papers'?<PaperResults key={subject.id} subjectId={subject.id} snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:tab==='notes'?<Notes key={subject.id} subject={subject} snapshot={snapshot} onPendingChange={reportPending} {...(mathsHandoff?{mathsHandoff}:{})} {...(saveNote?{save:saveNote}:{})}/>:<CourseView subject={subject} snapshot={snapshot} onPendingChange={reportCourse} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/>}
    </Tabs></>:<>
     <TextInput label="Search subjects" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/>
     {([true,false] as const).map(exam=>{const group=filtered.filter(s=>s.exam===exam);return group.length>0&&<div className="sl-stack" key={String(exam)}><h4>{exam?'Exam subjects':'Non-exam subjects'}</h4><div className="sl-grid">{group.map(s=><Button key={s.id} variant="outline" onClick={()=>{setSelected(s.id);setTab('topics');}}>{s.name} · {s.topics.filter(t=>t.status==='learning').length} in progress</Button>)}</div></div>;})}

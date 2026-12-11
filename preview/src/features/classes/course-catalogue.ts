@@ -1,3 +1,4 @@
+import {subjectTaxonomy} from '../../data/subject-profile.ts';
 // Extracted from the legacy CURRICULUM_SPEC_CATALOG. These are archive documents, not cohort determinations.
 export const courseSpecs = [
   {
@@ -408,3 +409,16 @@ export const parserVersion=2;
 function normalize(value:string){return value.toLowerCase().replace(/&/g,' and ').replace(/\b(leaving certificate|leaving cert|higher level|ordinary level|higher|ordinary|hl|ol|lc)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
 export function findCourseSpec(name:string){const key=normalize(name);return courseSpecs.find(spec=>spec.aliases.some(alias=>normalize(alias)===key))??null;}
 export function courseSpecUrl(spec:CourseSpec){return 'https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/'+spec.file.split('/').map(encodeURIComponent).join('/');}
+
+/** Resolve explicit legacy classification first; an unknown classification may not override a recognised name. */
+export function findProfileCourseSpec(name:string,taxonomyId:unknown){
+ const taxonomy=subjectTaxonomy.find(t=>t.id===taxonomyId);
+ if(taxonomy){
+  const special:Record<string,string>={'construction-studies':'lc-construction-technology','mandarin':'lc-chinese'};
+  const id=special[taxonomy.id];
+  if(id)return courseSpecs.find(s=>s.id===id)??null;
+  for(const candidate of [taxonomy.name,...taxonomy.aliases]){const spec=findCourseSpec(candidate);if(spec)return spec;}
+  return null;
+ }
+ return findCourseSpec(name);
+}

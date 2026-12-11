@@ -220,7 +220,7 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   }
 }
 
-function isBoardAddition(value: unknown): value is BoardAddition {
+export function isBoardAddition(value: unknown): value is BoardAddition {
   if (!isRecord(value) || !nonempty(value.id) || !['line', 'pen', 'text', 'image'].includes(string(value.t))) return false;
   return readLegacyBoard({ shapes: [value] })?.shapes.length === 1;
 }

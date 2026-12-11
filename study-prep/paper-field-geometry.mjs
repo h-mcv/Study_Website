@@ -1,0 +1,821 @@
+// Reused SEC answer-area geometry algorithm, extracted from the original application.
+// This module is independent of the legacy HTML, DOM and storage. The typed React
+// adapter supplies a throwaway PDF.js document; no visible rendering page is touched.
+// PDF.js v6.5.438 packs each path with its paint operation. Translate that format
+// back into the original path vocabulary before running the proven heuristics.
+const round2 = x => Math.round(x * 100) / 100;
+function normalizeOperatorList(raw, OPS) {
+    if (!raw || !Array.isArray(raw.fnArray) || !Array.isArray(raw.argsArray) ||
+        raw.fnArray.length !== raw.argsArray.length || raw.fnArray.length > 25000) throw Error('Unsupported or overly complex PDF operator list.');
+    const fnArray = [], argsArray = [];
+    let coordinateCount = 0;
+    const push = (fn, args) => { fnArray.push(fn); argsArray.push(args); };
+    const numericArray = a => Array.isArray(a) || ArrayBuffer.isView(a) && !(a instanceof DataView);
+    const paintOps = new Set([OPS.stroke, OPS.closeStroke, OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke, OPS.endPath]);
+    for (let i = 0; i < raw.fnArray.length; i++) {
+        const fn = raw.fnArray[i], args = raw.argsArray[i];
+        if (!Number.isInteger(fn)) throw Error('Invalid PDF operator.');
+        if (fn !== OPS.constructPath) { push(fn, args); continue; }
+        if (!Array.isArray(args)) throw Error('Unsupported PDF path.');
+        if (typeof args[0] !== 'number') {
+            if (!numericArray(args[0]) || !numericArray(args[1]) || args[0].length > 12000 || args[1].length > 24000) throw Error('Unsupported PDF path.');
+            coordinateCount += args[1].length;
+            if (coordinateCount > 180000 || !Array.from(args[1]).every(Number.isFinite)) throw Error('Page path is too complex.');
+            push(fn, args); continue;
+        }
+        const paint = args[0];
+        if (!paintOps.has(paint)) throw Error('Unsupported PDF paint operation.');
+        const packed = args[1]?.[0];
+        if (packed == null) { push(paint, []); continue; }
+        if (!numericArray(packed) || packed.length > 24000) throw Error('Page path is too complex.');
+        coordinateCount += packed.length;
+        if (coordinateCount > 180000) throw Error('Page paths are too complex.');
+        const ops = [], coords = [];
+        for (let j = 0; j < packed.length;) {
+            const op = packed[j++];
+            // DrawOPS from the version-pinned PDF.js source: move/line/cubic/quadratic/close.
+            const n = op === 0 || op === 1 ? 2 : op === 2 ? 6 : op === 3 ? 4 : op === 4 ? 0 : -1;
+            if (n < 0 || j + n > packed.length) throw Error('Unsupported packed PDF path.');
+            const translated = [OPS.moveTo, OPS.lineTo, OPS.curveTo, OPS.curveTo2, OPS.closePath][op];
+            if (!Number.isInteger(translated)) throw Error('Unsupported PDF drawing vocabulary.');
+            ops.push(translated);
+            for (let k = 0; k < n; k++) { const value = packed[j++]; if (!Number.isFinite(value)) throw Error('Invalid PDF coordinate.'); coords.push(value); }
+        }
+        if (ops.length) push(fn, [ops, coords]);
+        push(paint, []);
+    }
+    return { fnArray, argsArray };
+}
+function examPaperMulMatrix(m1, m2) {
+    const [a, b, c, d, e, f] = m1;
+    const [g, h, i, j, k, l] = m2;
+    return [
+        a * g + c * h, b * g + d * h,
+        a * i + c * j, b * i + d * j,
+        a * k + c * l + e, b * k + d * l + f
+    ];
+}
+
+// =====================================================================================
+// Answer-area detection
+//
+// How the real papers are built (checked against ~45 SEC papers, JC + LC):
+//   * Boxes are NOT "rectangle" shapes with a visible border. Word/InDesign export draws
+//     each border as a separate 0.48pt-thick *filled* hairline rectangle, or as stroked
+//     line segments. At our render scale that is ~0.7px -- so any "ignore shapes <= 1px"
+//     rule throws away almost every border in the file.
+//   * Graph-paper answer areas (all of LC/JC Maths + Applied Maths) are 100+ separate
+//     light grid lines inside one darker outer frame -- the old tick-box rule read every
+//     17px grid cell as a checkbox, and the old "2+ vertical lines = table" rule rejected
+//     the grid itself.
+//   * Economics/Biology/Science/Spanish boxes are a frame with row dividers and printed
+//     labels INSIDE ("Justify:", "1.", "Reason:", "(lines 1-10)", "p = ____"). The old
+//     "any text inside = not an answer box" rule rejected all of them.
+//   * Some frames contain the question itself above the blank space. The usable answer
+//     area is the biggest text-free gap inside the frame, not the frame.
+//   * Content can sit inside Form XObjects (paintFormXObjectBegin/End) whose matrix has to
+//     be applied, and "clip" paths must never be treated as drawn shapes.
+//
+// Pipeline: (1) read ink geometry as horizontal/vertical edges in screen px,
+// (2) rebuild closed frames from those edges, (3) classify each frame using the printed
+// text/images/curves inside it, (4) fall back to open ruled lines and "____" blanks.
+// Everything is generic -- no per-paper knowledge. Every result is an ordinary,
+// movable/resizable/deletable box, so a wrong guess stays a minor inconvenience.
+// =====================================================================================
+
+async function examPaperReadPageGeometry(page, viewport, OPS) {
+    const { fnArray, argsArray } = normalizeOperatorList(await page.getOperatorList(), OPS);
+
+    let ctm = [1, 0, 0, 1, 0, 0];
+    let dashed = false;
+    let lineW = 1;
+    const stack = [];
+    const rawH = [], rawV = [], images = [], curves = [], smallShapes = [], diags = [];
+    let path = [];
+    let cur = null;
+
+    const dev = (x, y) => {
+        const ux = ctm[0] * x + ctm[2] * y + ctm[4];
+        const uy = ctm[1] * x + ctm[3] * y + ctm[5];
+        return viewport.convertToViewportPoint(ux, uy);
+    };
+    const bboxOf = pts => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+        return { x0, y0, x1, y1 };
+    };
+    const strokeW = () => Math.max(0.3, lineW * Math.hypot(ctm[0], ctm[1]) * viewport.scale);
+    const addSeg = (p, q, wd) => {
+        const dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]);
+        if (dy < 1.3 && dx >= 4) rawH.push({ a1: Math.min(p[0], q[0]), a2: Math.max(p[0], q[0]), p: (p[1] + q[1]) / 2, dashed, wd });
+        else if (dx < 1.3 && dy >= 4) rawV.push({ a1: Math.min(p[1], q[1]), a2: Math.max(p[1], q[1]), p: (p[0] + q[0]) / 2, dashed, wd });
+        else if (dx >= 6 && dy >= 6) diags.push({ x0: Math.min(p[0], q[0]), y0: Math.min(p[1], q[1]), x1: Math.max(p[0], q[0]), y1: Math.max(p[1], q[1]) });  // sloped line = graph/diagram ink
+    };
+    const addRect = (r, stroke) => {
+        const w = r.x1 - r.x0, h = r.y1 - r.y0;
+        const mid = (r.y0 + r.y1) / 2, midx = (r.x0 + r.x1) / 2;
+        if (h < 2.6 && w >= 4) { rawH.push({ a1: r.x0, a2: r.x1, p: mid, dashed, wd: Math.max(0.3, h) }); return; }   // hairline fill == a line
+        if (w < 2.6 && h >= 4) { rawV.push({ a1: r.y0, a2: r.y1, p: midx, dashed, wd: Math.max(0.3, w) }); return; }
+        if (!stroke) return;                                                                  // big filled rect = shading, not a frame
+        const wd = strokeW();
+        rawH.push({ a1: r.x0, a2: r.x1, p: r.y0, dashed, wd }); rawH.push({ a1: r.x0, a2: r.x1, p: r.y1, dashed, wd });
+        rawV.push({ a1: r.y0, a2: r.y1, p: r.x0, dashed, wd }); rawV.push({ a1: r.y0, a2: r.y1, p: r.x1, dashed, wd });
+    };
+    const paint = (fill, stroke) => {
+        // A border can be one *filled* path: an outer rectangle plus a slightly smaller inner
+        // outline (even-odd hole). Treat the outer bbox as a stroked rectangle.
+        if (path.length > 512) throw Error('Page path is too complex.');
+        const ringed = new Set();
+        if (fill && path.length >= 2) {
+            const boxes = path.map(sp => sp.rect || (sp.pts && sp.pts.length >= 3 ? bboxOf(sp.pts) : null));
+            for (let a = 0; a < path.length; a++) {
+                const A = boxes[a];
+                if (!A || A.x1 - A.x0 < 12 || A.y1 - A.y0 < 12) continue;
+                for (let b = 0; b < path.length; b++) {
+                    const B = boxes[b];
+                    if (a === b || !B || ringed.has(b)) continue;
+                    const ins = Math.min(B.x0 - A.x0, A.x1 - B.x1, B.y0 - A.y0, A.y1 - B.y1);
+                    const out = Math.max(B.x0 - A.x0, A.x1 - B.x1, B.y0 - A.y0, A.y1 - B.y1);
+                    if (ins >= -0.3 && out <= 3.2) { ringed.add(a); ringed.add(b); addRect(A, true); rawH.slice(-2).forEach(e => e.wd = 1.3); rawV.slice(-2).forEach(e => e.wd = 1.3); break; }
+                }
+            }
+        }
+        for (let si = 0; si < path.length; si++) {
+            const sp = path[si];
+            if (ringed.has(si)) continue;
+            if (sp.rect) { addRect(sp.rect, stroke); continue; }
+            const pts = sp.pts;
+            if (sp.curveBox && (sp.curveBox.x1 - sp.curveBox.x0 >= 6 || sp.curveBox.y1 - sp.curveBox.y0 >= 6)) curves.push(sp.curveBox);
+            // rounded-corner tick boxes: a small closed outline made of lines + curves
+            if (sp.curveBox && sp.closed && stroke && !fill) {
+                const bb = bboxOf(pts), bw = bb.x1 - bb.x0, bh = bb.y1 - bb.y0;
+                if (bw >= 10 && bh >= 10 && bw <= 58 && bh <= 58 && Math.max(bw, bh) / Math.min(bw, bh) <= 1.9) smallShapes.push(bb);
+            }
+            const swd = stroke ? strokeW() : 1.2;
+            for (let i = 1; i < pts.length; i++) addSeg(pts[i - 1], pts[i], swd);
+            if (sp.closed && pts.length > 2) addSeg(pts[pts.length - 1], pts[0], swd);
+            // a filled thin polygon (4-5 points) is also just a line
+            if (fill && !stroke && pts.length >= 4 && pts.length <= 5 && !sp.curveBox) {
+                const b = bboxOf(pts);
+                if (b.y1 - b.y0 < 2.6 && b.x1 - b.x0 >= 4) rawH.push({ a1: b.x0, a2: b.x1, p: (b.y0 + b.y1) / 2, dashed, wd: Math.max(0.3, b.y1 - b.y0) });
+                else if (b.x1 - b.x0 < 2.6 && b.y1 - b.y0 >= 4) rawV.push({ a1: b.y0, a2: b.y1, p: (b.x0 + b.x1) / 2, dashed, wd: Math.max(0.3, b.x1 - b.x0) });
+            }
+        }
+        path = []; cur = null;
+    };
+    const pushImage = () => {
+        const c = [dev(0, 0), dev(1, 0), dev(1, 1), dev(0, 1)];
+        const b = bboxOf(c);
+        // pictures only: very thin strips are line/shadow graphics, not artwork
+        if (b.x1 - b.x0 >= 30 && b.y1 - b.y0 >= 30) images.push(b);
+    };
+
+    for (let i = 0; i < fnArray.length; i++) {
+        const fn = fnArray[i], args = argsArray[i];
+        switch (fn) {
+            case OPS.save: stack.push({ ctm: ctm.slice(), dashed, lineW }); break;
+            case OPS.restore: { const s = stack.pop(); if (s) { ctm = s.ctm; dashed = s.dashed; lineW = s.lineW; } break; }
+            case OPS.setLineWidth: lineW = args[0]; break;
+            case OPS.transform: ctm = examPaperMulMatrix(ctm, args); break;
+            // Form XObjects carry their own matrix; pdf.js applies it as save+transform.
+            case OPS.paintFormXObjectBegin:
+                stack.push({ ctm: ctm.slice(), dashed, lineW });
+                if (args && args[0]) ctm = examPaperMulMatrix(ctm, args[0]);
+                break;
+            case OPS.paintFormXObjectEnd: { const s = stack.pop(); if (s) { ctm = s.ctm; dashed = s.dashed; lineW = s.lineW; } break; }
+            case OPS.setDash: dashed = !!(args && args[0] && args[0].length); break;
+            case OPS.paintImageXObject: case OPS.paintInlineImageXObject:
+            case OPS.paintImageMaskXObject: case OPS.paintImageXObjectRepeat:
+            case OPS.paintJpegXObject: pushImage(); break;
+            case OPS.constructPath: {
+                const [ops, coords] = args;
+                let ci = 0;
+                for (const op of ops) {
+                    if (op === OPS.moveTo) {
+                        cur = { pts: [dev(coords[ci], coords[ci + 1])], closed: false, curveBox: null };
+                        ci += 2; path.push(cur);
+                    } else if (op === OPS.lineTo) {
+                        if (!cur) { cur = { pts: [], closed: false, curveBox: null }; path.push(cur); }
+                        cur.pts.push(dev(coords[ci], coords[ci + 1])); ci += 2;
+                    } else if (op === OPS.curveTo || op === OPS.curveTo2 || op === OPS.curveTo3) {
+                        const n = op === OPS.curveTo ? 3 : 2;
+                        if (!cur) { cur = { pts: [], closed: false, curveBox: null }; path.push(cur); }
+                        const cp = [];
+                        for (let k = 0; k < n; k++) cp.push(dev(coords[ci + 2 * k], coords[ci + 2 * k + 1]));
+                        ci += 2 * n;
+                        const all = cur.pts.slice(-1).concat(cp);
+                        const b = bboxOf(all);
+                        cur.curveBox = cur.curveBox ? bboxOf([[cur.curveBox.x0, cur.curveBox.y0], [cur.curveBox.x1, cur.curveBox.y1], [b.x0, b.y0], [b.x1, b.y1]]) : b;
+                        cur.pts.push(cp[cp.length - 1]);
+                    } else if (op === OPS.closePath) {
+                        if (cur) cur.closed = true;
+                    } else if (op === OPS.rectangle) {
+                        const x = coords[ci], y = coords[ci + 1], w = coords[ci + 2], h = coords[ci + 3];
+                        ci += 4;
+                        const b = bboxOf([dev(x, y), dev(x + w, y), dev(x + w, y + h), dev(x, y + h)]);
+                        path.push({ rect: b });
+                        cur = null;
+                    }
+                }
+                break;
+            }
+            case OPS.stroke: case OPS.closeStroke: paint(false, true); break;
+            case OPS.fill: case OPS.eoFill: paint(true, false); break;
+            case OPS.fillStroke: case OPS.eoFillStroke:
+            case OPS.closeFillStroke: case OPS.closeEOFillStroke: paint(true, true); break;
+            // clip / endPath: the path was only a clipping region -- never ink.
+            case OPS.endPath: case OPS.clip: case OPS.eoClip: path = []; cur = null; break;
+            default: break;
+        }
+    }
+    return {
+        H: examPaperMergeEdges(rawH, 6),
+        V: examPaperMergeEdges(rawV, 6),
+        images, curves, smallShapes, diags
+    };
+}
+
+// Collapses duplicate / abutting hairlines (PDFs love drawing each border twice) into
+// single long edges: same position (+-1.6px) and overlapping or touching spans.
+function examPaperMergeEdges(edges, minLen) {
+    const sorted = edges.slice().sort((a, b) => a.p - b.p);
+    const out = [];
+    let i = 0;
+    while (i < sorted.length) {
+        let j = i;
+        const base = sorted[i].p;
+        while (j < sorted.length && sorted[j].p - base <= 1.6) j++;
+        const group = sorted.slice(i, j).sort((a, b) => a.a1 - b.a1);
+        let c = null;
+        for (const e of group) {
+            if (c && e.a1 <= c.a2 + 2.5) {
+                c.a2 = Math.max(c.a2, e.a2);
+                c.psum += e.p * (e.a2 - e.a1 + 1); c.pw += (e.a2 - e.a1 + 1); c.wd = Math.max(c.wd, e.wd || 1);
+            } else {
+                if (c) out.push(c);
+                c = { a1: e.a1, a2: e.a2, psum: e.p * (e.a2 - e.a1 + 1), pw: (e.a2 - e.a1 + 1), wd: e.wd || 1 };
+            }
+        }
+        if (c) out.push(c);
+        i = j;
+    }
+    return out.map(c => ({ a1: c.a1, a2: c.a2, p: c.psum / c.pw, wd: c.wd }))
+        .filter(e => e.a2 - e.a1 >= minLen)
+        .sort((a, b) => a.p - b.p || a.a1 - b.a1);
+}
+
+async function examPaperReadPageText(page, viewport) {
+    const rects = [];
+    try {
+        const tc = await page.getTextContent();
+        if (!Array.isArray(tc.items) || tc.items.length > 6000) throw Error('Page text is too complex.');
+        for (const it of tc.items || []) {
+            if (!it.str || !it.str.trim() || !it.transform) continue;
+            const m = examPaperMulMatrix(viewport.transform, it.transform);
+            const rotated = Math.abs(m[1]) > Math.abs(m[0]) * 0.5;
+            const size = Math.max(4, Math.hypot(m[2], m[3]));
+            const wid = Math.max(2, Math.abs(it.width || 0) * viewport.scale);
+            if (rotated) {
+                // 90-degree text (table headers, axis titles): box swapped
+                rects.push({ x: m[4] - size * 0.9, y: m[5] - wid, w: size * 1.1, h: wid, str: it.str });
+            } else {
+                rects.push({ x: m[4], y: m[5] - size * 0.9, w: wid, h: size * 1.15, str: it.str, size });
+            }
+        }
+    } catch (e) { throw e; }
+    // Some papers print a blank as one "_" item per character: glue neighbouring underscores into one run.
+    const merged = [];
+    for (const r of rects) {
+        const prev = merged[merged.length - 1];
+        if (prev && /^_+$/.test(r.str.trim()) && /^_+$/.test(prev.str.trim()) && Math.abs(prev.y - r.y) < 2 && r.x - (prev.x + prev.w) < 3 && r.x >= prev.x) {
+            prev.w = r.x + r.w - prev.x; prev.str += r.str.trim();
+        } else merged.push({ ...r, str: /^_+$/.test(r.str.trim()) ? r.str.trim() : r.str });
+    }
+    return merged;
+}
+
+// ---- Frames: closed axis-aligned rectangles rebuilt from the edge lists ------------
+function examPaperFindFrames(H, V, pageW, pageH) {
+    const TOL = 2.6, MINH = 9, MINW = 9;
+    const hs = H.filter(e => e.a2 - e.a1 >= MINW);
+    const vs = V.filter(e => e.a2 - e.a1 >= MINH);
+    if (hs.length * hs.length * vs.length > 12000000) throw Error('Page geometry is too complex.');
+    if (hs.length > 900 || vs.length > 1200) return [];   // map / artwork page, not a form
+    const maxH = pageH * 0.9;
+    const seen = new Set();
+    const frames = [];
+    for (let i = 0; i < hs.length; i++) {
+        const T = hs[i];
+        for (let j = i + 1; j < hs.length; j++) {
+            const B = hs[j];
+            const dh = B.p - T.p;
+            if (dh < MINH) continue;
+            if (dh > maxH) break;
+            const ox1 = Math.max(T.a1, B.a1), ox2 = Math.min(T.a2, B.a2);
+            if (ox2 - ox1 < MINW) continue;
+            let L = null, R = null;
+            for (const v of vs) {
+                if (v.p < ox1 - TOL || v.p > ox2 + TOL) continue;
+                if (v.a1 > T.p + TOL || v.a2 < B.p - TOL) continue;
+                if (L === null || v.p < L) L = v.p;
+                if (R === null || v.p > R) R = v.p;
+            }
+            if (L === null || R - L < MINW) continue;
+            const key = Math.round(L) + ',' + Math.round(T.p) + ',' + Math.round(R) + ',' + Math.round(B.p);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            frames.push({ x0: L, y0: T.p, x1: R, y1: B.p });
+            if (frames.length > 600) throw Error('Page contains too many overlapping frames.');
+        }
+    }
+    return frames;
+}
+
+// Splits a frame into its cells using edges that run all the way across it.
+function examPaperCellsOf(f, H, V) {
+    const TOL = 2.6;
+    const xs = [f.x0, f.x1], ys = [f.y0, f.y1];
+    for (const v of V) {
+        if (v.p > f.x0 + 4 && v.p < f.x1 - 4 && v.a1 <= f.y0 + TOL && v.a2 >= f.y1 - TOL) xs.push(v.p);
+    }
+    for (const h of H) {
+        if (h.p > f.y0 + 4 && h.p < f.y1 - 4 && h.a1 <= f.x0 + TOL && h.a2 >= f.x1 - TOL) ys.push(h.p);
+    }
+    const uniq = arr => arr.sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > 3);
+    const ux = uniq(xs), uy = uniq(ys);
+    const cells = [];
+    if (ux.length < 2 || uy.length < 2 || (ux.length - 1) * (uy.length - 1) > 150) return cells;
+    if (ux.length === 2 && uy.length === 2) return cells;
+    for (let r = 0; r < uy.length - 1; r++)
+        for (let c = 0; c < ux.length - 1; c++)
+            cells.push({ x0: ux[c], y0: uy[r], x1: ux[c + 1], y1: uy[r + 1] });
+    return cells;
+}
+
+// Text lines (clusters of same-row text items) whose centre lies inside the rect.
+function examPaperTextLinesIn(r, textRects) {
+    const items = textRects.filter(t => {
+        const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+        return cx > r.x0 + 1 && cx < r.x1 - 1 && cy > r.y0 + 1 && cy < r.y1 - 1;
+    }).sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2));
+    const lines = [];
+    for (const t of items) {
+        const cy = t.y + t.h / 2;
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(cy - last.cy) < Math.max(4, t.h * 0.6)) {
+            last.left = Math.min(last.left, t.x); last.right = Math.max(last.right, t.x + t.w);
+            last.top = Math.min(last.top, t.y); last.bottom = Math.max(last.bottom, t.y + t.h);
+            last.chars += t.str.trim().length; last.cy = (last.cy + cy) / 2;
+            last.text += ' ' + t.str;
+        } else {
+            lines.push({ left: t.x, right: t.x + t.w, top: t.y, bottom: t.y + t.h, cy, chars: t.str.trim().length, text: t.str });
+        }
+    }
+    return lines;
+}
+
+// Vertical dividers that split an (empty) frame into separate answer cells. Graph-paper grids have
+// dozens of light lines; real cell borders are visibly heavier, so for grid-like frames only the heavy ones count.
+function examPaperColumnSplits(f, V) {
+    const T = 2.6;
+    const inner = V.filter(v => v.p > f.x0 + 8 && v.p < f.x1 - 8 && v.a1 <= f.y0 + T && v.a2 >= f.y1 - T);
+    if (!inner.length) return [];
+    let use = inner;
+    if (inner.length > 5) {
+        const ws = inner.map(v => v.wd || 1).sort((a, b) => a - b), med = ws[Math.floor(ws.length / 2)];
+        use = inner.filter(v => (v.wd || 1) >= med * 1.3);
+    }
+    return use.map(v => v.p).sort((a, b) => a - b).filter((v, i, a) => i === 0 || v - a[i - 1] > 6);
+}
+
+// A table column whose body cells are ALL blank (e.g. the "Letter" column of a matching table) is an
+// answer column: one box per cell. Columns that are only partly blank are layout, not answers.
+function examPaperAnswerColumns(f, cells, textRects) {
+    const ys = [...new Set(cells.map(c => Math.round(c.y0)))].sort((a, b) => a - b);
+    const xs = [...new Set(cells.map(c => Math.round(c.x0)))].sort((a, b) => a - b);
+    if (ys.length < 2 || xs.length < 2) return [];
+    const rows = ys.map(y => cells.filter(c => Math.abs(c.y0 - y) < 3));
+    const out = [];
+    for (const x of xs) {
+        const col = rows.map(r => r.find(c => Math.abs(c.x0 - x) < 3)).filter(Boolean);
+        const body = col.slice(1);
+        if (!body.length) continue;
+        // a real table: the top row has printed text in every column (header), e.g. "Term | Letter"
+        if (!rows[0].every(c => examPaperTextLinesIn(c, textRects).length > 0) || rows[0].length < 2) continue;
+        const blank = body.every(c => examPaperTextLinesIn(c, textRects).length === 0);
+        if (!blank) continue;
+        // the same rows must hold text somewhere else, otherwise it's just an empty table region
+        const rowHasText = body.every(c => cells.some(o => Math.abs(o.y0 - c.y0) < 3 && Math.abs(o.x0 - c.x0) > 3 && examPaperTextLinesIn(o, textRects).length));
+        if (!rowHasText) continue;
+        if (body.length < 2 && (body[0].y1 - body[0].y0) < 24) continue;
+        for (const c of body) {
+            if (c.x1 - c.x0 < 26 || c.y1 - c.y0 < 14) continue;
+            out.push({ x0: c.x0 + 2.5, y0: c.y0 + 2, x1: c.x1 - 2.5, y1: c.y1 - 2, cell: c });
+        }
+    }
+    return out;
+}
+
+// Decides what a frame is. Returns:
+//   { kind:'check', box }      small empty square-ish box -> tick box
+//   { kind:'text',  box }      writing area (trimmed to the text-free part of the frame)
+//   { kind:'container' }       table / diagram / text-heavy -- look at its cells instead
+//   { kind:'reject' }
+function examPaperClassifyFrame(f, ctx) {
+    const { textRects, images, curves, pageW, pageH } = ctx;
+    const fw = f.x1 - f.x0, fh = f.y1 - f.y0;
+    if (fw < 9 || fh < 9) return { kind: 'reject' };
+    if (fw * fh > pageW * pageH * 0.55) return { kind: 'container' };   // page border / big layout box
+
+    // a graph's axes: rows/columns of bare numbers hugging the left or bottom edge => a draw-here area
+    const num = t => /^[-\u2212\u2013]?\d+([.,]\d+)?$/.test(t.str.trim());
+    const leftNums = textRects.filter(t => num(t) && t.x + t.w > f.x0 - 40 && t.x + t.w <= f.x0 + 2 && t.y + t.h / 2 > f.y0 - 8 && t.y + t.h / 2 < f.y1 + 8).length;
+    const botNums = textRects.filter(t => num(t) && t.y >= f.y1 - 2 && t.y < f.y1 + 30 && t.x + t.w / 2 > f.x0 - 8 && t.x + t.w / 2 < f.x1 + 8).length;
+    if (leftNums >= 3 || botNums >= 3) return { kind: 'container', drawing: true };
+
+    // "( , )" style coordinate/answer slots: brackets and commas are not text to type around
+    const lines = examPaperTextLinesIn(f, textRects).filter(l => !/^[\s()\[\]{}.,;:\-\u2212|/]+$/.test(l.text));
+
+    // tick box: small, empty, roughly square
+    if (fw <= 58 && fh <= 58 && fw >= 9 && fh >= 9 && Math.max(fw, fh) / Math.min(fw, fh) <= 1.9 && lines.length === 0) {
+        return { kind: 'check', box: { x0: f.x0, y0: f.y0, x1: f.x1, y1: f.y1 } };
+    }
+
+    // a diagram made of several separate empty fill-in boxes ("[ ] + [ ]  =  [ ]"): the boxes are the answers
+    if (fw > 120 && ctx.frames) {
+        const inside = ctx.frames.filter(k => k !== f && k.x0 >= f.x0 - 2 && k.x1 <= f.x1 + 2 && k.y0 >= f.y0 - 2 && k.y1 <= f.y1 + 2 &&
+            k.x1 - k.x0 >= 36 && k.y1 - k.y0 >= 18 && k.x1 - k.x0 <= 170 && k.y1 - k.y0 <= 70 && examPaperTextLinesIn(k, textRects).length === 0);
+        const minimal = inside.filter(k => !inside.some(o => o !== k && o.x0 >= k.x0 - 2 && o.x1 <= k.x1 + 2 && o.y0 >= k.y0 - 2 && o.y1 <= k.y1 + 2 && (o.x1 - o.x0) * (o.y1 - o.y0) < (k.x1 - k.x0) * (k.y1 - k.y0)));
+        // separate fill-in boxes have heavy borders; the cells a graph-paper grid makes between its light lines do not
+        const side = (arr, pos, a, b) => Math.max(0, ...arr.filter(e => Math.abs(e.p - pos) < 2.6 && e.a1 <= a + 3 && e.a2 >= b - 3).map(e => e.wd || 1));
+        const heavy = k => Math.min(side(ctx.H, k.y0, k.x0, k.x1), side(ctx.H, k.y1, k.x0, k.x1), side(ctx.V, k.x0, k.y0, k.y1), side(ctx.V, k.x1, k.y0, k.y1)) >= 0.95;
+        const uniq = minimal.filter((k, i) => minimal.findIndex(o => Math.abs(o.x0 - k.x0) < 3 && Math.abs(o.y0 - k.y0) < 3) === i && heavy(k));
+        if (uniq.length >= 3) return { kind: 'composite', kids: uniq };
+    }
+
+    // pre-drawn artwork inside the frame (a diagram/graph with a picture or curves)
+    const imgArea = images.reduce((s, im) => {
+        const ix = Math.min(im.x1, f.x1) - Math.max(im.x0, f.x0), iy = Math.min(im.y1, f.y1) - Math.max(im.y0, f.y0);
+        return s + (ix > 0 && iy > 0 ? ix * iy : 0);
+    }, 0);
+    if (imgArea > fw * fh * 0.12) return { kind: 'container' };
+    // Sloped lines and big curves are drawn artwork. Artwork covering much of the frame = a graph/diagram
+    // (nothing to type into); a small drawing in a corner just shrinks the writing space around it.
+    const inF = c => c.x0 >= f.x0 - 2 && c.x1 <= f.x1 + 2 && c.y0 >= f.y0 - 2 && c.y1 <= f.y1 + 2;
+    const slopeSegs = (ctx.diags || []).filter(inF);
+    const bigCurves = curves.filter(c => inF(c) && Math.max(c.x1 - c.x0, c.y1 - c.y0) >= 30);
+    const ink = slopeSegs.concat(bigCurves);
+    let drawBox = null;
+    if (ink.length && (slopeSegs.length >= 2 || bigCurves.length)) {
+        drawBox = { x0: Math.min(...ink.map(c => c.x0)) - 4, y0: Math.min(...ink.map(c => c.y0)) - 4, x1: Math.max(...ink.map(c => c.x1)) + 4, y1: Math.max(...ink.map(c => c.y1)) + 4 };
+        if ((drawBox.x1 - drawBox.x0) * (drawBox.y1 - drawBox.y0) > fw * fh * 0.35) return { kind: 'container', drawing: true };
+    }
+
+    // Short printed labels at the left/right edge ("Justify:", "1.", "Reason 2:", "(lines 1-10)")
+    // are not part of the writing area; real text is.
+    const labels = [], blocks = [];
+    for (const ln of lines) {
+        const wid = ln.right - ln.left;
+        const nearLeft = ln.left - f.x0 <= Math.max(14, fw * 0.12), nearRight = f.x1 - ln.right <= Math.max(14, fw * 0.12);
+        if (ln.chars <= 28 && wid <= fw * 0.34 && (nearLeft || nearRight) && !/_{3,}/.test(ln.text)) labels.push({ ...ln, side: nearLeft ? 'L' : 'R' });
+        else blocks.push(ln);
+    }
+    for (const im of images) {
+        if (im.x1 < f.x0 + 2 || im.x0 > f.x1 - 2 || im.y1 < f.y0 + 2 || im.y0 > f.y1 - 2) continue;
+        blocks.push({ top: Math.max(f.y0, im.y0), bottom: Math.min(f.y1, im.y1), left: im.x0, right: im.x1, chars: 99, text: '' });
+    }
+    if (drawBox) blocks.push({ top: Math.max(f.y0, drawBox.y0), bottom: Math.min(f.y1, drawBox.y1), left: drawBox.x0, right: drawBox.x1, chars: 99, text: '' });
+    if (blocks.length > 6) return { kind: 'container' };
+    const blockArea = blocks.reduce((s, b) => s + (Math.min(b.right, f.x1) - Math.max(b.left, f.x0)) * (b.bottom - b.top), 0);
+    if (blockArea > fw * fh * 0.3) return { kind: 'container' };
+
+    // biggest text-free vertical gap
+    let cursor = f.y0, best = null;
+    const consider = (top, bottom) => {
+        const h = bottom - top;
+        if (!best || h > best.h + 12 || (Math.abs(h - best.h) <= 12 && top > best.top)) best = { top, bottom, h };
+    };
+    for (const b of blocks.sort((a, c) => a.top - c.top)) {
+        consider(cursor, b.top - 1);
+        cursor = Math.max(cursor, b.bottom + 1);
+    }
+    consider(cursor, f.y1);
+    if (!best || best.h < 15) return { kind: 'container' };
+
+    const gTop = best.top <= f.y0 + 0.5 ? f.y0 + 2 : best.top + 1;
+    const gBottom = best.bottom >= f.y1 - 0.5 ? f.y1 - 2 : best.bottom - 1;
+
+    // row pitch of the printed ruling inside the writing area (lines spanning the frame)
+    const ruleYs = (ctx.H || []).filter(h => h.p > gTop + 4 && h.p < gBottom - 4 && h.a1 <= f.x0 + 4 && h.a2 >= f.x1 - 4).map(h => h.p).sort((a, b) => a - b);
+    const edgesY = [gTop - 2].concat(ruleYs, [gBottom + 2]);
+    let rowH = null;
+    if (ruleYs.length) {
+        const gaps = []; for (let i = 1; i < edgesY.length; i++) gaps.push(edgesY[i] - edgesY[i - 1]);
+        gaps.sort((a, b) => a - b); rowH = gaps[Math.floor(gaps.length / 2)];
+        if (rowH < 14 || rowH > 70) rowH = null;
+    }
+    const rowAbove = (y) => { let r = gTop; for (const ry of ruleYs) if (ry <= y + 1) r = ry + 1; return r; };
+
+    // Sections: a label at the far left starts a (sub-)answer; a label deeper in the frame
+    // ("Reason 2:" in the middle) starts another section of its own.
+    const L = labels.filter(l => l.side === 'L' && l.cy > gTop - 2 && l.cy < gBottom + 2).sort((a, b) => a.cy - b.cy);
+    const R = labels.filter(l => l.side === 'R' && l.cy > gTop - 2 && l.cy < gBottom + 2);
+    const pitch = rowH || Math.max(18, (L[0] ? (L[0].bottom - L[0].top) * 1.5 : 20));
+    const starts = [];   // {top, label}
+    if (!L.length || L[0].top > gTop + pitch * 0.9) starts.push({ top: gTop, label: null });
+    for (const lb of L) {
+        const t = lb.top > gTop + pitch * 0.9 ? Math.max(gTop, rowAbove(lb.top)) : gTop;
+        if (starts.length && Math.abs(starts[starts.length - 1].top - t) < 4 && starts[starts.length - 1].label) continue;  // two labels on one row
+        if (starts.length && Math.abs(starts[starts.length - 1].top - t) < 4 && !starts[starts.length - 1].label) { starts[starts.length - 1].label = lb; continue; }
+        starts.push({ top: t, label: lb });
+    }
+    const boxes = [];
+    for (let i = 0; i < starts.length; i++) {
+        const top = starts[i].top, bottom = i + 1 < starts.length ? starts[i + 1].top - 1 : gBottom;
+        if (bottom - top < 12) continue;
+        let x0 = f.x0 + 2.5, x1 = f.x1 - 2.5;
+        for (const rl of R) if (rl.cy > top - 2 && rl.cy < bottom + 2) x1 = Math.min(x1, rl.left - 5);
+        let indent = 0;
+        const lb = starts[i].label;
+        if (lb && lb.cy < top + pitch * 1.2) indent = Math.max(0, lb.right + 5 - x0);
+        if (x1 - x0 - indent < 40) { x1 = f.x1 - 2.5; indent = Math.min(indent, (x1 - x0) * 0.5); }
+        boxes.push({ x0, y0: top, x1, y1: bottom, indent, rowH: (rowH || (indent ? pitch : null)) });
+    }
+    const ok = boxes.filter(bx => bx.y1 - bx.y0 >= 14 && bx.x1 - bx.x0 >= 44 && (bx.y1 - bx.y0) <= (bx.x1 - bx.x0) * 6);
+    if (!ok.length) return { kind: 'reject' };
+    // "£ [      ]" / "€ [      ]": a currency sign sitting in an otherwise empty field is an input, not table layout
+    const field = blocks.length === 0 && labels.length === 1 && /^[\u20AC\u00A3$\u00A5]$/.test(labels[0].text.trim());
+    return { kind: 'text', boxes: ok, empty: blocks.length === 0, field, drawBox };
+}
+
+// A blank cell that sits beside/above/below cells holding text, inside one continuous
+// table, is a data cell -- not somewhere to type an answer.
+function examPaperIsTableCell(f, geo, textRects) {
+    const T = 2.6;
+    const hasText = (x0, y0, x1, y1) => textRects.some(t => {
+        const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+        return cx > x0 && cx < x1 && cy > y0 && cy < y1;
+    });
+    let xl = null, xr = null, ya = null, yb = null;
+    for (const v of geo.V) {
+        if (v.a1 > f.y0 + T || v.a2 < f.y1 - T) continue;
+        if (v.p < f.x0 - T && (xl === null || v.p > xl)) xl = v.p;
+        if (v.p > f.x1 + T && (xr === null || v.p < xr)) xr = v.p;
+    }
+    for (const h of geo.H) {
+        if (h.a1 > f.x0 + T || h.a2 < f.x1 - T) continue;
+        if (h.p < f.y0 - T && (ya === null || h.p > ya)) ya = h.p;
+        if (h.p > f.y1 + T && (yb === null || h.p < yb)) yb = h.p;
+    }
+    // neighbours only count when the row's top/bottom rules run on into them (shared table rules)
+    const ruleRuns = (y, xa, xb) => geo.H.some(h => Math.abs(h.p - y) < T && h.a1 <= xa + T && h.a2 >= xb - T);
+    if (xl !== null && f.x0 - xl < 420 && (ruleRuns(f.y0, xl, f.x0) || ruleRuns(f.y1, xl, f.x0)) && hasText(xl, f.y0, f.x0 - 1, f.y1)) return true;
+    if (xr !== null && xr - f.x1 < 420 && (ruleRuns(f.y0, f.x1, xr) || ruleRuns(f.y1, f.x1, xr)) && hasText(f.x1 + 1, f.y0, xr, f.y1)) return true;
+    const continuous = (x, a, b) => geo.V.some(v => Math.abs(v.p - x) < T && v.a1 <= a + T && v.a2 >= b - T);
+    if (ya !== null && f.y0 - ya <= 60 && (continuous(f.x0, ya, f.y0) || continuous(f.x1, ya, f.y0)) && hasText(f.x0, ya, f.x1, f.y0 - 1)) return true;
+    if (yb !== null && yb - f.y1 <= 60 && (continuous(f.x0, f.y1, yb) || continuous(f.x1, f.y1, yb)) && hasText(f.x0, f.y1 + 1, f.x1, yb)) return true;
+    return false;
+}
+
+// Open ruled writing lines with no surrounding frame (older layouts, answer-book pages).
+function examPaperRuledBands(H, claimed, ctx) {
+    const { pageW, pageH, textRects } = ctx;
+    const lines = H.filter(e => e.a2 - e.a1 >= pageW * 0.22 && !claimed.some(c => e.p >= c.y0 - 2 && e.p <= c.y1 + 2 && Math.min(e.a2, c.x1 + 3) - Math.max(e.a1, c.x0 - 3) >= 0.6 * (e.a2 - e.a1)));
+    const bands = [];
+    let cur = null;
+    const minGap = 12, maxGap = Math.min(80, pageH * 0.06);
+    for (const ln of lines) {
+        if (cur) {
+            const gap = ln.p - cur.lastY;
+            const overlap = Math.min(cur.x1, ln.a2) - Math.max(cur.x0, ln.a1);
+            const prev = cur.gaps.length ? cur.gaps[cur.gaps.length - 1] : null;
+            if (gap >= minGap && gap <= maxGap && overlap > 0.6 * Math.min(cur.x1 - cur.x0, ln.a2 - ln.a1) && (prev === null || Math.abs(gap - prev) <= Math.max(4, prev * 0.3))) {
+                cur.gaps.push(gap); cur.lastY = ln.p; cur.n++;
+                cur.x0 = Math.min(cur.x0, ln.a1); cur.x1 = Math.max(cur.x1, ln.a2);
+                continue;
+            }
+            bands.push(cur);
+        }
+        cur = { firstY: ln.p, lastY: ln.p, gaps: [], n: 1, x0: ln.a1, x1: ln.a2 };
+    }
+    if (cur) bands.push(cur);
+    const out = [];
+    for (const b of bands) {
+        if (b.n < 3) continue;
+        const rowGap = (b.lastY - b.firstY) / (b.n - 1);
+        let top = b.firstY - rowGap * 0.92, bottom = b.lastY + 2;
+        // never run over printed text sitting above/inside the lines
+        const inside = textRects.filter(t => {
+            const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+            return cx > b.x0 && cx < b.x1 && cy > top && cy < bottom;
+        });
+        const between = inside.filter(t => t.y + t.h / 2 > b.firstY + 2);
+        if (between.length > 1) continue;                  // text between the rules = a table, not writing lines
+        for (const t of inside) { if (t.y + t.h < b.firstY) top = Math.max(top, t.y + t.h + 1); }
+        if (bottom - top < 24) continue;
+        out.push({ x0: b.x0, y0: top, x1: b.x1, y1: bottom, rowH: rowGap });
+    }
+    return out;
+}
+
+// "x = ________" style blanks printed as underscore characters.
+function examPaperUnderscoreBlanks(textRects, claimedBoxes) {
+    const out = [];
+    for (const t of textRects) {
+        const m = /_{4,}/.exec(t.str);
+        if (!m || !t.size) continue;
+        const per = t.w / Math.max(1, t.str.length);
+        const x0 = t.x + per * m.index, w = per * m[0].length;
+        if (w < 28) continue;
+        const box = { x0, y0: t.y - t.size * 0.45, x1: x0 + w, y1: t.y + t.size * 1.2 };
+        const hit = claimedBoxes.some(c => Math.min(c.x1, box.x1) - Math.max(c.x0, box.x0) > 6 && Math.min(c.y1, box.y1) - Math.max(c.y0, box.y0) > 0.4 * (box.y1 - box.y0));
+        if (!hit) out.push(box);
+    }
+    return out;
+}
+
+// "Income tax at 20% = €______" where the blank is a drawn underline right after the printed words.
+function examPaperLineBlanks(H, textRects, existing, pageW, diags) {
+    const out = [];
+    for (const e of H) {
+        const len = e.a2 - e.a1;
+        if (len < 36 || len > pageW * 0.5) continue;
+        // lines that run into sloped ink are arrows/edges in a diagram, not underlines
+        if ((diags || []).some(d => d.x1 >= e.a1 - 20 && d.x0 <= e.a2 + 20 && d.y1 >= e.p - 20 && d.y0 <= e.p + 20)) continue;
+        const t = textRects.find(tr => tr.size && (tr.str.trim().length >= 4 || /[=:\u20AC\u00A3$]\s*$/.test(tr.str)) &&
+            tr.x + tr.w >= e.a1 - 16 && tr.x + tr.w <= e.a1 + 8 &&
+            e.p >= tr.y + tr.size * 0.9 - 3 && e.p <= tr.y + tr.size * 0.9 + 8);
+        if (!t) continue;
+        const box = { x0: e.a1, y0: t.y + t.size * 0.9 - t.size * 1.1, x1: e.a2, y1: e.p + 1 };
+        const hit = existing.some(c => Math.min(c.x1, box.x1) - Math.max(c.x0, box.x0) > 6 && Math.min(c.y1, box.y1) - Math.max(c.y0, box.y0) > 0.4 * (box.y1 - box.y0));
+        if (!hit) out.push(box);
+    }
+    return out;
+}
+
+// Whole-page analysis. Pure function of the extracted geometry/text (easy to test).
+function examPaperAnalysePage(geo, textRects, pageW, pageH) {
+    const ctx = { textRects, images: geo.images, curves: geo.curves, pageW, pageH, H: geo.H, V: geo.V, diags: geo.diags };
+    const frames = examPaperFindFrames(geo.H, geo.V, pageW, pageH)
+        .sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0));
+    ctx.frames = frames;
+    const accepted = [];        // regions already turned into boxes (children are skipped)
+    const containers = [];      // tables / diagrams: their ruling is not a writing area
+    const tables = [];          // containers that are full of text (data tables) or are graphs/diagrams
+    const drawings = [];        // graphs / diagrams (sloped ink inside)
+    const tableRegions = [];    // whole tables already examined for answer columns
+    const claimedFrames = [];   // frames claimed (text or tick)
+    const texts = [], checks = [];
+    const insideAccepted = f => {
+        const cx = (f.x0 + f.x1) / 2, cy = (f.y0 + f.y1) / 2;
+        return accepted.some(a => cx > a.x0 && cx < a.x1 && cy > a.y0 && cy < a.y1);
+    };
+    const handle = (f, isCell, containerCells) => {
+        if (insideAccepted(f)) return;
+        if (!isCell && !tableRegions.some(t => f.x0 >= t.x0 - 3 && f.x1 <= t.x1 + 3 && f.y0 >= t.y0 - 3 && f.y1 <= t.y1 + 3)) {
+            // A table with a printed header row and a column that is blank in every body row (a matching
+            // table's "Letter" column, a row of cells to fill in): box those cells and nothing else.
+            const tcells = examPaperCellsOf(f, geo.H, geo.V);
+            if (tcells.length >= 4) {
+                const acs = examPaperAnswerColumns(f, tcells, textRects);
+                if (acs.length) {
+                    for (const ac of acs) { texts.push({ x0: ac.x0, y0: ac.y0, x1: ac.x1, y1: ac.y1 }); accepted.push(ac.cell); }
+                    tableRegions.push(f);
+                    return;
+                }
+                if (examPaperTextLinesIn(f, textRects).length >= 3) tableRegions.push(f);   // a table: its slices are not tables of their own
+            }
+        }
+        const r = examPaperClassifyFrame(f, ctx);
+        if (r.kind === 'composite') {
+            containers.push(f);
+            for (const k of r.kids) { texts.push({ x0: k.x0 + 2, y0: k.y0 + 2, x1: k.x1 - 2, y1: k.y1 - 2 }); accepted.push(k); }
+            return;
+        }
+        if (r.kind === 'text') {
+            if (isCell && containerCells > 8) return;       // blank cells in a big table are not answer boxes
+            if (!r.field && examPaperIsTableCell(f, geo, textRects)) return;
+            // a blank row/cell inside a text-filled table is data layout, not an answer area
+            if (!r.field && tables.some(t => (f.x0 + f.x1) / 2 > t.x0 && (f.x0 + f.x1) / 2 < t.x1 && (f.y0 + f.y1) / 2 > t.y0 && (f.y0 + f.y1) / 2 < t.y1)) return;
+            let outBoxes = r.boxes;
+            {
+                // Real cell dividers: every EMPTY column is its own answer cell; columns that hold text
+                // are labels ("Number in the form 4^r", "Set 4"). One wide box across several cells is wrong.
+                const xs = examPaperColumnSplits(f, geo.V);
+                if (xs.length) {
+                    const edges = [f.x0].concat(xs, [f.x1]);
+                    const cols = [];
+                    for (let i = 0; i + 1 < edges.length; i++) cols.push({ x0: edges[i], x1: edges[i + 1], y0: f.y0, y1: f.y1 });
+                    const empties = cols.filter(c => c.x1 - c.x0 >= 44 && examPaperTextLinesIn(c, textRects).length === 0);
+                    if (empties.length) {
+                        const rowH = r.boxes[0] && r.boxes[0].rowH;
+                        outBoxes = empties.map(c => ({ x0: c.x0 + 2.5, y0: Math.max(f.y0 + 2, r.boxes[0].y0), x1: c.x1 - 2.5, y1: Math.min(f.y1 - 2, r.boxes[r.boxes.length - 1].y1), indent: 0, rowH }));
+                    }
+                }
+            }
+            if (r.drawBox) { tables.push(r.drawBox); drawings.push(r.drawBox); }   // nothing gets boxed on top of the drawing
+            for (const bx of outBoxes) {
+                const bw = bx.x1 - bx.x0, bh = bx.y1 - bx.y0;
+                // an empty slot this small (next to a label) is a tick-box, not somewhere to type a sentence
+                if (bw <= 60 && bh <= 60 && Math.max(bw, bh) / Math.min(bw, bh) <= 1.9) checks.push({ x0: bx.x0 - 2.5, y0: bx.y0 - 2, x1: bx.x1 + 2.5, y1: bx.y1 + 2 });
+                else texts.push(bx);
+            }
+            // claim only the vertical span the boxes use: a band of the frame left free (e.g. a "£ ____" row
+            // under the writing area) must still be able to hold its own boxes
+            accepted.push(r.drawBox ? f : { x0: f.x0, x1: f.x1, y0: Math.min(...outBoxes.map(b => b.y0)) - 2, y1: Math.max(...outBoxes.map(b => b.y1)) + 2 });
+            claimedFrames.push(f);
+        } else if (r.kind === 'check') {
+            checks.push(r.box); accepted.push(f); claimedFrames.push(f);
+        } else if (r.kind === 'container' && !isCell) {
+            if (f.x1 - f.x0 < pageW * 0.97 && (f.x1 - f.x0) * (f.y1 - f.y0) < pageW * pageH * 0.55) {
+                containers.push(f);
+                if (r.drawing) drawings.push(f);
+                if (r.drawing || examPaperTextLinesIn(f, textRects).length >= 3) tables.push(f);
+            }
+            const cells = examPaperCellsOf(f, geo.H, geo.V);
+            for (const c of cells) handle(c, true, cells.length);
+        }
+    };
+    for (const f of frames) handle(f, false, 0);
+
+    const lineBoxes = () => texts;
+    const taken = c => accepted.some(a => (c.x0 + c.x1) / 2 > a.x0 && (c.x0 + c.x1) / 2 < a.x1 && (c.y0 + c.y1) / 2 > a.y0 && (c.y0 + c.y1) / 2 < a.y1) ||
+        checks.some(k => Math.abs(k.x0 - c.x0) < 4 && Math.abs(k.y0 - c.y0) < 4);
+    for (const sh of geo.smallShapes || []) {
+        const c = { x0: sh.x0, y0: sh.y0, x1: sh.x1, y1: sh.y1 };
+        if (taken(c) || examPaperTextLinesIn(c, textRects).length) continue;
+        checks.push(c);
+    }
+    // tick boxes printed as a character (☐ □ ❏ ...)
+    for (const t of textRects) {
+        if (!/^[\s]*[\u2610\u25A1\u25A2\u274F\u2750\u2751\u2752\u2B1C\u25FB][\s]*$/.test(t.str) || !t.size) continue;
+        // measured on real papers: the visible square is ~0.75 x the glyph's advance width,
+        // centred horizontally, with its bottom edge on the text baseline
+        const side = Math.min(Math.max(t.w * 0.75, 9), 40);
+        const base = t.y + t.size * 0.9;
+        const c = { x0: t.x + (t.w - side) / 2, y0: base - side, x1: t.x + (t.w + side) / 2, y1: base };
+        if (!taken(c)) checks.push(c);
+    }
+    // grid cells that slipped through as many identical touching "tick boxes" -> not tick boxes
+    const keptChecks = checks.filter(c => {
+        const w = c.x1 - c.x0, h = c.y1 - c.y0;
+        const nb = checks.filter(o => o !== c && Math.abs((o.x1 - o.x0) - w) < 2.5 && Math.abs((o.y1 - o.y0) - h) < 2.5 &&
+            ((Math.abs(o.x0 - c.x1) < 3 || Math.abs(o.x1 - c.x0) < 3) && Math.abs(o.y0 - c.y0) < 3 ||
+             (Math.abs(o.y0 - c.y1) < 3 || Math.abs(o.y1 - c.y0) < 3) && Math.abs(o.x0 - c.x0) < 3)).length;
+        return nb < 2;
+    });
+
+    const bands = examPaperRuledBands(geo.H, accepted.concat(containers), ctx).filter(b => !texts.some(t => Math.min(t.x1, b.x1) - Math.max(t.x0, b.x0) > 10 && Math.min(t.y1, b.y1) - Math.max(t.y0, b.y0) > 6));
+    const blanks = examPaperUnderscoreBlanks(textRects, texts.concat(bands));
+    const lineBlanks = examPaperLineBlanks(geo.H.filter(e => !tables.some(t => e.p >= t.y0 - 2 && e.p <= t.y1 + 2 && e.a1 >= t.x0 - 3 && e.a2 <= t.x1 + 3)), textRects, texts.concat(bands, blanks, keptChecks.map(c => ({ x0: c.x0 - 3, y0: c.y0 - 4, x1: c.x1 + 3, y1: c.y1 + 4 }))), pageW, geo.diags);
+    // a "box" sitting on a photograph/diagram is part of the artwork, not a tick-box
+    const finalChecks = keptChecks.filter(c => !drawings.some(d => (c.x0 + c.x1) / 2 > d.x0 && (c.x0 + c.x1) / 2 < d.x1 && (c.y0 + c.y1) / 2 > d.y0 && (c.y0 + c.y1) / 2 < d.y1)).filter(c => !geo.images.some(im => (c.x0 + c.x1) / 2 > im.x0 && (c.x0 + c.x1) / 2 < im.x1 && (c.y0 + c.y1) / 2 > im.y0 && (c.y0 + c.y1) / 2 < im.y1));
+    // drop near-duplicates: when two boxes cover mostly the same area, keep the larger one
+    const all = texts.concat(bands, blanks, lineBlanks).sort((a, b) => (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0));
+    const uniqueBoxes = [];
+    for (const b of all) {
+        const area = (b.x1 - b.x0) * (b.y1 - b.y0);
+        const dup = uniqueBoxes.some(u => {
+            const ix = Math.min(u.x1, b.x1) - Math.max(u.x0, b.x0), iy = Math.min(u.y1, b.y1) - Math.max(u.y0, b.y0);
+            return ix > 0 && iy > 0 && ix * iy > 0.6 * area;
+        });
+        if (!dup) uniqueBoxes.push(b);
+    }
+    return { texts: uniqueBoxes, checks: finalChecks };
+}
+
+
+/** Return ordinary legacy-compatible field geometry, without generating IDs or
+ * modifying any draft. Any unsupported/oversized page fails independently. */
+export async function detectPageFields(page, OPS, pageNumber) {
+    if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 1000 ||
+        !page || typeof page.getViewport !== 'function' || typeof page.getOperatorList !== 'function' ||
+        typeof page.getTextContent !== 'function' || !OPS || !Number.isInteger(OPS.constructPath)) throw Error('PDF detection is unavailable.');
+    const viewport = page.getViewport({ scale: 1.4 });
+    if (!viewport || !Number.isFinite(viewport.width) || !Number.isFinite(viewport.height) ||
+        viewport.width < 1 || viewport.height < 1 || viewport.width > 20000 || viewport.height > 20000 ||
+        typeof viewport.convertToViewportPoint !== 'function') throw Error('Unsupported PDF page dimensions.');
+    const geo = await examPaperReadPageGeometry(page, viewport, OPS);
+    if ([geo.H, geo.V, geo.images, geo.curves, geo.smallShapes, geo.diags].some(a => a.length > 3000)) throw Error('Page geometry is too complex.');
+    const text = await examPaperReadPageText(page, viewport);
+    const found = examPaperAnalysePage(geo, text, viewport.width, viewport.height);
+    const fields = [];
+    const percent = (v, size) => round2(Math.max(0, Math.min(100, v / size * 100)));
+    const add = (type, rect) => {
+        if (![rect.x0, rect.x1, rect.y0, rect.y1].every(Number.isFinite)) return;
+        const x0 = Math.max(0, rect.x0), y0 = Math.max(0, rect.y0);
+        const x1 = Math.min(viewport.width, rect.x1), y1 = Math.min(viewport.height, rect.y1);
+        if (x1 - x0 < (type === 'text' ? 24 : 4) || y1 - y0 < (type === 'text' ? 12 : 4)) return;
+        const x = percent(x0, viewport.width), y = percent(y0, viewport.height);
+        const w = round2(percent(x1, viewport.width) - x), h = round2(percent(y1, viewport.height) - y);
+        if (w <= 0 || h <= 0) return;
+        const field = { type, page: 'pdf-' + pageNumber, x, y, w, h };
+        if (type === 'text' && Number.isFinite(rect.indent) && rect.indent > 2) field.ind = Math.min(100, round2(rect.indent / (x1 - x0) * 100));
+        if (type === 'text' && Number.isFinite(rect.rowH) && rect.rowH > 0) field.lh = Math.min(100, round2(rect.rowH / (y1 - y0) * 100));
+        fields.push(field);
+    };
+    for (const rect of found.checks) add('checkbox', rect);
+    for (const rect of found.texts) add('text', rect);
+    if (fields.length > 500) throw Error('Too many candidate answer fields.');
+    return fields;
+}

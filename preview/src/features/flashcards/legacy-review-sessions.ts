@@ -40,7 +40,7 @@ function isQuestion(value: unknown): value is Question {
   return isRecord(value) && isId(value.id) && typeof value.question === 'string' && value.question.trim() !== '';
 }
 
-function buildQuestionIndex(snapshot: LegacyStudySnapshot) {
+export function buildQuestionIndex(snapshot: LegacyStudySnapshot) {
   const library = readLegacyFlashcardLibrary(snapshot);
   const cardsByDeck = new Map<string, Set<string>>();
   const tombstones = snapshot.flashcardDeckTombstones;

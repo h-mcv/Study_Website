@@ -22,6 +22,7 @@
 // every user's account. Treat any change here as security-sensitive.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { decodeActionPayload } from "./announcement-actions.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -161,6 +162,26 @@ Deno.serve(async (req) => {
         if (error) return jsonResponse({ error: error.message }, 400);
         return jsonResponse({ ok: true });
       }
+      case "patch-state-verified": {
+        // Never allow an unconditional overwrite in the native client.
+        // Lock, revision comparison, backup and write occur in one SQL transaction.
+        const userId = body.userId;
+        const expectedRevision = body.expectedRevision;
+        const patch = body.patch;
+        if (typeof userId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || userId === user.id ||
+            typeof expectedRevision !== "string" || expectedRevision.length > 64 || !Number.isFinite(Date.parse(expectedRevision)) ||
+            !patch || typeof patch !== "object" || Array.isArray(patch) || Object.keys(patch).length !== 1 || JSON.stringify(patch).length > 1_000_000) {
+          return jsonResponse({ error: "Review one existing study field and its saved revision." }, 400);
+        }
+        const { data: revision, error } = await db.rpc("admin_patch_study_state", {
+          p_user_id: userId, p_expected_updated_at: expectedRevision, p_patch: patch,
+        });
+        if (error) return jsonResponse({ error: "Verified study edit was not saved." }, 400);
+        if (revision === null) return jsonResponse({ error: "The study revision changed. Reload the report." }, 409);
+        if (typeof revision !== "string" || revision === expectedRevision || !Number.isFinite(Date.parse(revision)))
+          return jsonResponse({ error: "Study edit receipt could not be verified." }, 500);
+        return jsonResponse({ ok: true, revision });
+      }
       case "analytics-overview":
         return jsonResponse(await analyticsOverview(db));
       case "export-csv":
@@ -188,7 +209,9 @@ Deno.serve(async (req) => {
       case "create-announcement": {
         const kind = String(body.kind || "");
         const message = String(body.message || "").trim();
-        if (kind !== "banner" && kind !== "popup") return jsonResponse({ error: "kind must be 'banner' or 'popup'." }, 400);
+        if (kind !== "banner" && kind !== "popup" && kind !== "action") return jsonResponse({ error: "Invalid announcement kind." }, 400);
+        const payload = kind === "action" ? decodeActionPayload(body.payload) : null;
+        if (kind === "action" && !payload) return jsonResponse({ error: "Invalid settings action buttons." }, 400);
         if (!message) return jsonResponse({ error: "Message can't be empty." }, 400);
         if (message.length > 2000) return jsonResponse({ error: "Message is too long (max 2000 characters)." }, 400);
 
@@ -205,7 +228,7 @@ Deno.serve(async (req) => {
         }
 
         const { error } = await db.from("announcements").insert({
-          kind, message, target_emails: targetEmails.length ? targetEmails : null,
+          kind, message, target_emails: targetEmails.length ? targetEmails : null, ...(payload ? { payload } : {}),
         });
         if (error) return jsonResponse({ error: error.message }, 400);
         return jsonResponse({ ok: true });

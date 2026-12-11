@@ -1,7 +1,12 @@
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
+import {DeckDiagramStudy} from './DeckDiagramStudy';
+import {speakLocalTerm,speakLocalVisible,visibleCardSpeech} from './card-speech';
+import { useMobileCardSwipe } from '../mobile/card-swipe';
+import { MobileDeckLibrary } from '../mobile/MobileDeckLibrary';
+import { mobileDeckLibrary } from '../mobile/mobile-library-model.ts';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
-import { readStudyDecks, shuffleStudyCards, type StudyCard, type StudyDeck } from './backup-decks.ts';
+import { readStudyDecks, shuffleStudyCards, mixedRecallCards, type StudyCard, type StudyDeck, type MixedRecallRef } from './backup-decks.ts';
 import { FlashcardTest, canTestCard } from './FlashcardTest.tsx';
 import { StudyCardAnswer } from './StudyCardAnswer.tsx';
 import { canStoreStudyCard } from './stored-study-question.ts';
@@ -9,14 +14,38 @@ import { ReviewOverview } from './ReviewOverview';
 import { readReviewSummary } from './review-summary';
 import { MusicRecording, type ReadRecording } from './MusicRecording.tsx';
 
-type StartMixedTest=(deckIds:string[],mode:'due'|'all')=>void;
-type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
+import {DeckTutor} from './DeckTutor';
+import {buildDeckTutorContext} from './deck-tutor';
+import type {createStudyAiJson} from '../../data/study-ai-json';
 
-function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean }) {
+import {AdaptivePracticeControls,type GenerateBank,type StartSmartReview,type StartBankReview} from './AdaptivePracticeControls';
+
+type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
+type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
+
+function FlipThrough({ cards, readRecording, mobile=false, speechEnabled=false,visible=true }: { cards: StudyCard[]; readRecording?: ReadRecording | undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[index];
-  const touch=useRef<{x:number;y:number}|null>(null);
+  const [speechStatus,setSpeechStatus]=useState('');
+  const spoke=useRef(false);
+  const visibleSpeech=card?visibleCardSpeech(card,flipped):'';
+  function readVisible(){
+    if(!speechEnabled||!visible||!visibleSpeech||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
+    const ok=speakLocalVisible(visibleSpeech,window.speechSynthesis,text=>new SpeechSynthesisUtterance(text));if(ok)spoke.current=true;return ok;
+  }
+  function readTerm(){
+    if(!speechEnabled||!visible||flipped||card?.answer.kind!=='term'||!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return false;
+    const ok=speakLocalTerm(card.front,window.speechSynthesis,text=>new SpeechSynthesisUtterance(text));
+    if(ok)spoke.current=true;
+    return ok;
+  }
+  useEffect(()=>{
+    setSpeechStatus('');
+    if(speechEnabled&&visible&&!flipped&&card?.answer.kind==='term')readTerm();
+    return ()=>{if(spoke.current){try{window.speechSynthesis.cancel();}catch{/* optional browser capability */}spoke.current=false;}};
+  },[speechEnabled,visible,flipped,card?.id,visibleSpeech]);
+  const swipe=useMobileCardSwipe(mobile,direction=>move(Math.max(0,Math.min(cards.length,index+(direction==='next'?1:-1)))));
 
   function move(to: number) {
     setIndex(to);
@@ -31,7 +60,7 @@ function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[
   );
   return (
     <>
-      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} onTouchStart={e=>{if(mobile&&e.touches[0])touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{const from=touch.current,to=e.changedTouches[0];touch.current=null;if(!mobile||!from||!to)return;const dx=to.clientX-from.x,dy=to.clientY-from.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)move(Math.max(0,Math.min(cards.length,index+(dx<0?1:-1))));}} onTouchCancel={()=>{touch.current=null;}}>
+      <div className="flashcard-face" aria-live="polite" style={mobile?{touchAction:'pan-y'}:undefined} {...swipe}>
         <p>Card {index + 1} of {cards.length} · {flipped ? 'Answer' : 'Prompt'}</p>
         {flipped ? <StudyCardAnswer key={card.id} card={card} /> : <p className="card-text">{card.front}</p>}
         {card.answer.kind === 'music' && (card.answer.extract || flipped)
@@ -39,16 +68,18 @@ function FlipThrough({ cards, readRecording, mobile=false }: { cards: StudyCard[
             path={card.answer.audioPath} start={card.answer.start} end={card.answer.end} {...(readRecording ? { read: readRecording } : {})} />}
       </div>
       <div className="study-actions">
+        {speechEnabled&&visible&&!!visibleSpeech&&<NativeButton type="button" onClick={()=>setSpeechStatus(readVisible()?'':'Speech is unavailable for this text (no local voice or text exceeds 2,000 characters). You can still read the card.')}>{flipped?'Read answer aloud':card.answer.kind==='term'?'Read term aloud':'Read prompt aloud'}</NativeButton>}
         <NativeButton type="button" disabled={index === 0} onClick={() => move(index - 1)}>Previous card</NativeButton>
         <NativeButton type="button" onClick={() => setFlipped(!flipped)}>{flipped ? 'Show prompt' : 'Show answer'}</NativeButton>
         <NativeButton type="button" onClick={() => move(index + 1)}>{index === cards.length - 1 ? 'Finish deck' : 'Next card'}</NativeButton>
       </div>
+      {speechStatus&&<p role="status">{speechStatus}</p>}
     </>
   );
 }
 
-function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }: {
-  deck: StudyDeck; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
+function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generateBank,startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true }: {
+  deck: StudyDeck;snapshot:LegacyStudySnapshot;startBankReview?:StartBankReview|undefined;generateBank?:GenerateBank|undefined;startSmartReview?:StartSmartReview|undefined; close: () => void; startSavedTest?: StartSavedTest; readRecording?: ReadRecording | undefined; tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;
 }) {
   const scopes = [{ label: 'Whole deck', sectionId: null, subId: null }, ...deck.sections.flatMap(section => [
     { label: section.name, sectionId: section.id, subId: null },
@@ -58,27 +89,31 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   const [orderIds, setOrderIds] = useState(() => shuffleStudyCards(deck.cards).map(card => card.id));
   const [shuffles, setShuffles] = useState(0);
   const [test, setTest] = useState(false);
+  const [diagramPractice,setDiagramPractice]=useState(false);
+  const [tutor,setTutor]=useState(false);
   const scope = scopes.find(entry => entry.key === scopeKey) ?? scopes[0]!;
   const byId = new Map(deck.cards.map(card => [card.id, card]));
   const order = deck.keepOrder ? deck.cards : [...new Set([...orderIds, ...byId.keys()])]
     .map(id => byId.get(id)).filter(card => card !== undefined);
   const cards = scope.sectionId === null ? order : order.filter(card => card.sectionId === scope.sectionId
     && (scope.subId === null || card.subId === scope.subId));
-  const testable = cards.filter(canTestCard);
+  const testable = cards.filter(card=>canTestCard(card,!!readRecording));
   const storable = startSavedTest ? cards.filter(canStoreStudyCard).slice(0, 80) : [];
 
+  const tutorContext=buildDeckTutorContext(deck,cards);
+  if(tutor&&tutorRequest)return <DeckTutor key={JSON.stringify(tutorContext)} context={tutorContext} request={tutorRequest} close={()=>setTutor(false)} onPendingChange={onTutorPendingChange}/>;
   return (
     <>
       <div className="study-actions">
-        <NativeButton type="button" onClick={test ? () => setTest(false) : close}>{test ? 'Back to deck' : 'Back to decks'}</NativeButton>
+        <NativeButton type="button" onClick={diagramPractice?()=>setDiagramPractice(false):test ? () => setTest(false) : close}>{test||diagramPractice ? 'Back to deck' : 'Back to decks'}</NativeButton>
       </div>
       <h3>{deck.topic}</h3>
-      {test ? (
+      {diagramPractice&&deck.diagram?<DeckDiagramStudy diagram={deck.diagram}/>:test ? (
         <>
           <h4>Card-type test · {scope.label}</h4>
           <p>Practice results stay in this tab.</p>
           {testable.length < cards.length && <p>Use the original player to test the remaining cards in this selection.</p>}
-          <FlashcardTest cards={testable} />
+          <FlashcardTest cards={testable} readRecording={readRecording} />
         </>
       ) : (
         <>
@@ -89,6 +124,8 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
                 {scopes.map(entry => <option key={entry.key} value={entry.key}>{entry.label}</option>)}
               </NativeSelect>
             </label>}
+            {!mobile&&!!deck.diagram?.points.length&&<NativeButton type="button" onClick={()=>setDiagramPractice(true)}>Study diagram labels</NativeButton>}
+            {tutorRequest&&<NativeButton type="button" disabled={!tutorContext.cards.length} onClick={()=>setTutor(true)}>Ask Sparky about this deck</NativeButton>}
             <NativeButton type="button" disabled={!testable.length} onClick={() => setTest(true)}>{mobile?'Test':'Start card-type test'}</NativeButton>
             {startSavedTest && <NativeButton type="button" disabled={!storable.length}
               onClick={() => startSavedTest(deck, storable)}>Start saved test ({storable.length} {storable.length === 1 ? 'card' : 'cards'})</NativeButton>}
@@ -97,7 +134,8 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
               setShuffles(count => count + 1);
             }}>Shuffle</NativeButton>}
           </div>
-          {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} mobile={mobile} />
+          {startBankReview&&<details className="sl-disclosure"><summary>Adaptive AI practice · whole deck</summary><AdaptivePracticeControls snapshot={snapshot} deckIds={[deck.id]} visible={visible} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview}/><p className="sl-help">AI practice uses the whole deck, as on the original site. The section selector above applies to flip-through and card-type tests.</p></details>}
+          {cards.length > 0 ? <FlipThrough key={scope.key + '/' + shuffles} cards={cards} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible} />
             : <p>This section has no readable cards.</p>}
         </>
       )}
@@ -105,42 +143,81 @@ function DeckStudy({ deck, close, startSavedTest, readRecording, mobile=false }:
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedTest, readRecording, mobile=false }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest; startMixedTest?:StartMixedTest; readRecording?: ReadRecording | undefined;mobile?:boolean;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;
 }) {
   const backup = useMemo(() => readStudyDecks(snapshot), [snapshot]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mixedSubject,setMixedSubject]=useState('');
+  const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
+  const [librarySubject,setLibrarySubject]=useState('');
   const [dueOnly,setDueOnly]=useState(false);
   const [asOf,setAsOf]=useState(()=>Date.now());
   const summary=useMemo(()=>readReviewSummary(snapshot,asOf),[snapshot,asOf]);
+  const studying=visible&&backup.status==='ready'&&(mixedRound!==null||backup.decks.some(deck=>deck.id===selectedId));
+  useLayoutEffect(()=>{onStudyActiveChange?.(studying);return ()=>onStudyActiveChange?.(false);},[studying,onStudyActiveChange]);
   if (backup.status === 'invalid') return <p role="status">This backup has an unreadable flashcard library.</p>;
   if (backup.status !== 'ready') return <p>This backup has no flashcard library.</p>;
 
-  const query = search.trim().toLowerCase();
-  const knownDue=new Set(summary.status==='ready'?summary.decks.filter(d=>d.due>0).map(d=>d.deckId):[]);
-  const matching = backup.decks.filter(deck => (deck.topic + ' ' + deck.subject).toLowerCase().includes(query)&&(!dueOnly||summary.status!=='ready'||knownDue.has(deck.id)));
-  const subjects=[...new Set(backup.decks.map(d=>d.subject).filter(Boolean))].sort();
-  const scope=backup.decks.filter(d=>!mixedSubject||d.subject===mixedSubject).map(d=>d.id);
+  const knownDue=dueOnly&&summary.status==='ready'?new Set(summary.decks.filter(d=>d.due>0).map(d=>d.deckId)):undefined;
+  const desktopLibrary=mobileDeckLibrary(snapshot,backup.decks,{subjectId:librarySubject,search,...(knownDue?{dueIds:knownDue}:{})});
   const selected = backup.decks.find(deck => deck.id === selectedId);
-  return selected ? <DeckStudy key={selected.id} deck={selected} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile}
-    {...(startSavedTest ? { startSavedTest } : {})} /> : (
+  const subjects=new Map<string,string>();
+  for(const deck of backup.decks)if(deck.subjectId&&deck.subject)subjects.set(deck.subjectId,deck.subject);
+  const scopeId=subjects.has(mixedSubject)?mixedSubject:undefined;
+  const scoped=scopeId?backup.decks.filter(deck=>deck.subjectId===scopeId):backup.decks;
+  const scopeLabel=scopeId?subjects.get(scopeId)!:'All subjects';
+  const testableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(card=>canTestCard(card,!!readRecording)).length,0);
+  const storableCount=scoped.reduce((total,deck)=>total+deck.cards.filter(canStoreStudyCard).length,0);
+  const scopeDeckIds=scoped.map(deck=>deck.id);
+  if(mixedRound)return <>
+    <NativeButton type="button" onClick={()=>setMixedRound(null)}>Back to decks</NativeButton>
+    <h3>{mixedRound.label} · mixed practice</h3><p>Practice results stay in this tab.</p>
+    <FlashcardTest cards={mixedRound.cards} readRecording={readRecording}/>
+  </>;
+
+  return selected ? <DeckStudy key={selected.id} deck={selected} snapshot={snapshot} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}
+    {...(startSavedTest ? { startSavedTest } : {})} {...(tutorRequest?{tutorRequest}:{})} onTutorPendingChange={onTutorPendingChange} /> : (
     <>
-      {startMixedTest&&backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed saved practice"><h3>Study across decks</h3><p>Interleave questions from your selected subjects. Due questions come first, then new ones. Each saved session contains up to 80 questions and keeps its progress across devices.</p><label>Practice scope<NativeSelect value={mixedSubject} onChange={event=>setMixedSubject(event.currentTarget.value)}><option value="">All subjects</option>{subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</NativeSelect></label><div className="study-actions"><NativeButton type="button" disabled={!scope.length} onClick={()=>startMixedTest(scope,'due')}>Study due and new questions</NativeButton><NativeButton type="button" disabled={!scope.length} onClick={()=>startMixedTest(scope,'all')}>Start mixed saved test</NativeButton></div></section>}
+      {backup.decks.length>0&&<section className="sl-card sl-stack" aria-label="Mixed deck practice">
+        <h3>Study across decks</h3>
+        <label>Practice scope<NativeSelect value={scopeId??''} onChange={event=>setMixedSubject(event.currentTarget.value)}>
+          <option value="">All subjects</option>
+          {[...subjects].map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        </NativeSelect></label>
+        <p>Mix cards across decks and subjects, up to 80 in one round.</p>
+        {startBankReview&&<AdaptivePracticeControls key={JSON.stringify(scopeDeckIds)} snapshot={snapshot} deckIds={scopeDeckIds} subjectId={scopeId} visible={visible} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview}/>}
+        <div className="study-actions">
+          <NativeButton type="button" disabled={!testableCount} onClick={()=>{
+            const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));
+            setMixedRound({label:scopeLabel,cards});
+          }}>Start mixed practice ({Math.min(80,testableCount)})</NativeButton>
+          {startMixedSavedTest&&<NativeButton type="button" disabled={!storableCount} onClick={()=>{
+            const refs=mixedRecallCards(scoped,canStoreStudyCard,80).map(({deck,card})=>({deckId:deck.id,cardId:card.id}));
+            startMixedSavedTest(refs,scopeId);
+          }}>Start mixed saved test ({Math.min(80,storableCount)})</NativeButton>}
+        </div>
+      </section>}
       {backup.decks.length>0&&<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}
       {backup.skipped > 0 && <p>Skipped decks: {backup.skipped}. These decks are deleted, incomplete or have no readable cards.</p>}
-      {backup.decks.length > 0 && <label>Search decks
-        <NativeInput type="search" value={search} onChange={event => setSearch(event.currentTarget.value)} />
-      </label>}
-      {matching.length ? (
-        <ul className="flashcard-decks">{matching.map(deck => (
+      {mobile?<MobileDeckLibrary snapshot={snapshot} decks={backup.decks} search={search} onSearch={setSearch} subjectId={librarySubject} onSubjectChange={setLibrarySubject} onOpen={setSelectedId} dueOnly={dueOnly} summary={summary}/>:<section className="sl-stack" aria-label="Desktop flashcard decks">
+      {backup.decks.length > 0 && <><label>Search decks
+        <NativeInput type="search" autoComplete="off" placeholder="Search decks and cards…" value={search} onChange={event => setSearch(event.currentTarget.value)} />
+      </label>{desktopLibrary.subjects.length>0&&<div className="study-actions" role="group" aria-label="Filter decks by subject">
+        <NativeButton type="button" aria-pressed={!desktopLibrary.subjectId} onClick={()=>{setLibrarySubject('');setMixedSubject('');}}>All subjects</NativeButton>
+        {desktopLibrary.subjects.map(subject=><NativeButton type="button" key={subject.id} aria-pressed={desktopLibrary.subjectId===subject.id} onClick={()=>{setLibrarySubject(subject.id);setMixedSubject(subject.id);}}>{subject.name}</NativeButton>)}
+      </div>}</>}
+      {desktopLibrary.count ? (<>
+        {desktopLibrary.folders.filter(folder=>folder.decks.length>0).map(folder=><section className="sl-card sl-stack" key={folder.id} aria-label={'Folder: '+folder.name}><h4>{folder.name}</h4><ul className="flashcard-decks">{folder.decks.map(deck=><li key={deck.id}><NativeButton type="button" onClick={()=>setSelectedId(deck.id)}>{deck.topic}{deck.subject&&' · '+deck.subject}</NativeButton><span>{deck.cards.length} {deck.cards.length===1?'card':'cards'}</span></li>)}</ul></section>)}
+        <ul className="flashcard-decks">{desktopLibrary.ungrouped.map(deck => (
           <li key={deck.id}>
             <NativeButton type="button" onClick={() => setSelectedId(deck.id)}>{deck.topic}{deck.subject && ' · ' + deck.subject}</NativeButton>
             <span>{deck.cards.length} {deck.cards.length === 1 ? 'card' : 'cards'}</span>
           </li>
-        ))}</ul>
+        ))}</ul></>
       ) : <p>{backup.decks.length ? 'No matching decks.' : 'This backup has no decks available to study.'}</p>}
+      </section>}
     </>
   );
 }

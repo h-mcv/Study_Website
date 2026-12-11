@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { applyPlannerCommand } from '../preview/src/features/planner/planner-commands.ts';
 import { createAccountPlannerRepository, createLocalPlannerRepository, createSnapshotPlannerRepository } from '../preview/src/features/planner/planner-repository.ts';
-import { calendarSegments } from '../preview/src/features/planner/planner-calendar.ts';
+import { calendarSegments, weeklyTimetable } from '../preview/src/features/planner/planner-calendar.ts';
 import { readPlannerData } from '../preview/src/features/planner/backup-planner.ts';
 import { addDays, readTime, weekday } from '../preview/src/features/planner/planner-model.ts';
 import { freeIntervals, taskCushions } from '../preview/src/features/planner/planner-availability.ts';
@@ -216,4 +216,67 @@ test('scoped planner deletions preserve other records, protect linked tasks and 
  assert.deepEqual(task.tasks,[state.tasks[1]]);assert.deepEqual(task.examTasks,state.examTasks);
  assert.deepEqual(applyPlannerCommand(state,{kind:'delete-holiday',id:'holiday'},today).snapshot.holidays,[state.holidays[1]]);
  assert.equal(state.events[0].slots.length,2);
+});
+
+
+test('series editor atomically adds multiple times, preserves slot identities and rejects partial series replacement',()=>{
+ const snapshot={settings:{},events:[{id:'class',name:'Maths',type:'class',date:'',subjectId:'',teacher:'A',details:'old',inSchool:true,custom:{keep:true},slots:[{id:'a',start:'09:00',end:'10:00',days:[0],other:42},{id:'b',start:'11:00',end:'12:00',days:[1]}]}]};
+ const original=snapshot.events[0],draft={id:'class',title:'Maths revised',type:'class',date:'',subjectId:'',location:'A',notes:'updated',inSchool:true,supervised:false,slots:[{id:'a',start:'09:30',end:'10:30',days:[0]},{id:'b',start:'11:00',end:'12:00',days:[1]},{start:'14:00',end:'15:00',days:[2]}]};
+ const result=applyPlannerCommand(snapshot,{kind:'save-event-series',event:draft},'2026-12-09');
+ assert.ok(result.snapshot,result.error);
+ const saved=result.snapshot.events[0];assert.equal(saved.id,'class');assert.equal(saved.slots[0].id,'a');assert.equal(saved.slots[0].other,42);assert.equal(saved.slots[1].id,'b');assert.ok(saved.slots[2].id);assert.deepEqual(saved.custom,original.custom);
+ assert.equal(original.slots.length,2);
+ assert.ok(applyPlannerCommand(snapshot,{kind:'save-event-series',event:{...draft,slots:[draft.slots[0]]}},'2026-12-09').error);
+ assert.ok(applyPlannerCommand(snapshot,{kind:'save-event-series',event:{...draft,slots:[draft.slots[0],draft.slots[1],{start:'10:00',end:'11:00',days:[0]}]}},'2026-12-09').error);
+ const single=applyPlannerCommand(snapshot,{kind:'save-event-slot',eventId:'class',slot:{id:'b',start:'12:00',end:'13:00',days:[3]}},'2026-12-09');
+ assert.ok(single.snapshot,single.error);assert.deepEqual(single.snapshot.events[0],{...original,slots:[original.slots[0],{...original.slots[1],start:'12:00',end:'13:00',days:[3]}]});
+ for(const flag of [{periodBased:true},{presetKey:'study'},{examPeriodId:'exam'}]){
+  const protectedState={...snapshot,events:[{...original,...flag}]};
+  assert.ok(applyPlannerCommand(protectedState,{kind:'save-event-series',event:draft}).error);
+  assert.ok(applyPlannerCommand(protectedState,{kind:'save-event-slot',eventId:'class',slot:{id:'b',start:'12:00',end:'13:00',days:[3]}}).error);
+  assert.ok(applyPlannerCommand(protectedState,{kind:'delete-event',id:'class'}).error);
+ }
+});
+
+
+test('local planner backup copy preserves managed timetable and appearance settings without importing unrelated account fields',async()=>{
+ let raw;
+ const local=createLocalPlannerRepository({async read(){return raw;},async compareAndSwap(expected,next){if((raw?.revision??null)!==expected)return 'conflict';raw=structuredClone(next);return 'saved';}});
+ const source={settings:{schoolId:'st-andrews-college',yearGroup:'5th',periodAssignments:{0:{p1:'m'}},needsScheduleSync:false,timetableStyle:'clock',timetableAccentColor:'#123456',studyPlanningMode:'custom',customStudyTimetable:{slots:{}},firstName:'Not planner data',theme:'dark'},subjects:[{id:'m',name:'Maths'}],events:[{id:'e',name:'Maths',type:'class',subjectId:'m',periodBased:true,inSchool:true,slots:[{id:'s',days:[0],start:'08:55',end:'09:35'}]}],flashcardDecks:[{id:'private'}]};
+ const result=await local.initializeFromBackup(source);assert.equal(result.status,'saved');
+ assert.equal(result.data.schoolPeriods.assignments[0].p1,'m');
+ assert.equal(result.data.timetableStyle,'clock');assert.equal(result.data.timetableAccent,'#123456');
+ assert.equal(result.data.events[0].managedSchedule,true);assert.equal(raw.snapshot.settings.firstName,undefined);assert.equal(raw.snapshot.settings.theme,undefined);assert.equal(raw.snapshot.flashcardDecks,undefined);
+ assert.ok(result.data.selfStudyPreview);
+});
+
+
+test('legacy differential: weekly templates, waking gaps and cumulative deadline cushions across mixed recurring schedules',async()=>{
+ const today='2027-01-04';
+ const page=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ const start=page.indexOf('function isHoliday(date)'),end=page.indexOf('function globalCushion()',start);
+ assert.ok(start>=0&&end>start,'legacy planner anchor not found');
+ const snapshots=Array.from({length:8},(_,i)=>({
+  settings:{termStart:'2027-01-01',termEnd:'2027-01-31'},
+  events:[
+   scheduleEvent('sleep','Sleep',i%2?'22:30':'23:15',i%2?'07:30':'06:45',{type:'sleep',skipDates:i%3===0?['2027-01-06']:[]}),
+   scheduleEvent('maths','Maths','09:00','10:00',{type:'class',subjectId:'m',slots:[{id:'m1',start:'09:00',end:'10:00',days:[0,1,3,4]}]}),
+   scheduleEvent('activity','Activity','18:15','19:45',{type:'activity',slots:[{id:'a1',start:'18:15',end:'19:45',days:[i%7]}]}),
+   scheduleEvent('study','Study','16:00','17:00',{studyKind:'supervised',inSchool:true,slots:[{id:'s1',start:'16:00',end:'17:00',days:[0,1,3]}]}),
+   scheduleEvent('one','One-off','14:00','14:30',{date:'2027-01-05',type:'activity'}),
+  ],
+  holidays:[{id:'h',name:'Away',kind:i%2?'dayoff':'holiday',start:'2027-01-07',end:'2027-01-07'}],
+  exams:[],
+  tasks:[{id:'late',title:'Late task',due:'2027-01-03',type:'homework',minutes:15},{id:'a',title:'Maths work',due:'2027-01-04',subjectId:'m',type:'homework',minutes:20+i*10},{id:'b',title:'Report',due:'2027-01-06',type:'project',minutes:70,online:true},{id:'done',title:'Done',due:'2027-01-06',minutes:10,done:true},{id:'c',title:'Other work',due:'2027-01-11',type:'homework',minutes:60}]
+ }));
+ for(const snapshot of snapshots){
+  const legacy=runInNewContext(page.slice(start,end)+'\n({freeIntervals,templateSegmentsForDate,cushions})',{state:snapshot,addDays,mins:readTime,mondayIndex:weekday,localDate:()=>today});
+  const data=readPlannerData(snapshot),template=weeklyTimetable(data);
+  for(let i=0;i<7;i++){
+   const date=addDays(today,i);
+   assert.deepEqual(freeIntervals(data,date),JSON.parse(JSON.stringify(legacy.freeIntervals(date))),date);
+   assert.deepEqual(template[i].map(s=>[s.eventId,s.start,s.end]),Array.from(legacy.templateSegmentsForDate(date),s=>[s.event.id,s.start,s.end]),date);
+  }
+  assert.deepEqual(Object.fromEntries(taskCushions(data,today)),JSON.parse(JSON.stringify(legacy.cushions())));
+ }
 });

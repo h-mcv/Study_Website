@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { referenceModels } from './preview/src/features/reference/reference-model.js';
+import {reactStartupReport} from './scripts/react-startup-report.ts';
+import {applicationScriptAudit} from './scripts/react-script-audit.ts';
 import { previewMobileAssets } from './scripts/preview-mobile-assets.ts';
 import sites from './config/site-variants.json' with { type: 'json' };
 import { isWorkspaceRoute, workspaceRoutes } from './preview/src/workspace-routes.ts';
@@ -16,6 +17,8 @@ export default defineConfig(({ command }) => {
   }
   const site = sites[variant as keyof typeof sites];
   const productionCandidate=process.env.STUDY_REACT_PRODUCTION_CANDIDATE==='1';
+  const releaseBuild=process.env.STUDY_REACT_RELEASE_BUILD==='1';
+  if(releaseBuild&&(command!=='build'||process.env.STUDY_DESIGN_PREVIEW==='1'||process.env.VITE_STUDY_STAGING_PUBLIC_KEY||variant!=='hub'&&!productionCandidate))throw Error('Release packaging requires explicit production account configuration for LC/JC, no staging key, and a compiled build.');
   const productionKey=process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY||'';
   if(productionCandidate){
     if(command!=='build'||variant==='hub'||process.env.STUDY_DESIGN_PREVIEW==='1'||process.env.VITE_STUDY_STAGING_PUBLIC_KEY||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(productionKey))
@@ -36,16 +39,16 @@ export default defineConfig(({ command }) => {
         const tool = isPreviewTool(slug) ? previewTools[slug]
           : isPreviewTool(workspaceSlug)?previewTools[workspaceSlug]
           : isWorkspaceRoute(workspaceSlug)?workspaceRoutes[workspaceSlug].label
-          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : context.filename.endsWith('/openkrillion/index.html')?'OpenKrillion':'';
-        const reference=referenceModels(variant).find(page=>context.filename.endsWith(page.path+'index.html'));
-        const title = reference?reference.title+' | '+site.brand+' Preview':tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
+          : context.filename.endsWith('/design-system/index.html') ? 'Design system' : '';
+        const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react(),previewMobileAssets(variant as keyof typeof sites,site.brand,productionCandidate)],
+    }, react(),reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
       __STUDY_PRODUCTION_CANDIDATE__: JSON.stringify(productionCandidate),
+      __STUDY_RELEASE_BUILD__: JSON.stringify(releaseBuild),
       __STUDY_PRODUCTION_PUBLIC_KEY__: JSON.stringify(productionCandidate?productionKey:'')
     },
     build: {
@@ -54,8 +57,7 @@ export default defineConfig(({ command }) => {
       rolldownOptions: {
         input: variant === 'hub'
           ? fromRoot('./preview/index.html')
-          : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'), fromRoot('./preview/openkrillion/index.html'),
-            ...referenceModels(variant).map(page=>fromRoot('./preview'+page.path+'index.html')),
+          : [fromRoot('./preview/index.html'), fromRoot('./preview/mobile/index.html'),
             ...Object.keys(previewTools).filter(tool=>toolAvailable(tool as PreviewTool,variant)).map(tool => fromRoot(`./preview${previewToolPath(tool as PreviewTool)}.html`)),
             ...Object.keys(workspaceRoutes).filter(route=>!('lcOnly' in workspaceRoutes[route as keyof typeof workspaceRoutes])||variant==='lc').map(route=>fromRoot(`./preview/${route}.html`)),
             ...(designPreview ? [fromRoot('./preview/design-system/index.html')] : [])]

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { format } from '../../../../study-prep/math.js';
-import { drawPlot } from '../../../../study-prep/plots.js';
+import { format } from './math-engine';
+import { drawPlot } from './graph-canvas';
 import { Button, TextInput } from '../../ui/controls';
 import { compileGraph, inspectGraph, transformGraphBounds, validateGraphBounds, type GraphBounds, type GraphFunction, type GraphSource, type GraphViewAction } from './graph-preview';
 import '../../ui/tokens.css';

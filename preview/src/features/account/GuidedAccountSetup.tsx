@@ -1,0 +1,100 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
+import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
+import { finishAccountOnboarding, onboardingSchools, parseSetupSubjects, type OnboardingDraft } from './account-setup.ts';
+import { applyAccountProfile, yearGroups } from './account-profile.ts';
+
+function initialDraft(snapshot: LegacyStudySnapshot): OnboardingDraft {
+  const value = (key: string) => typeof snapshot.settings[key] === 'string' ? String(snapshot.settings[key]) : '';
+  return { firstName: value('firstName'), lastName: value('lastName'), dob: value('dob'),
+    yearGroup: value('yearGroup'), schoolId: value('schoolId'), termStart: value('termStart'),
+    termEnd: value('termEnd'), subjects: [] };
+}
+
+export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSaved }: {
+  snapshot: LegacyStudySnapshot; revision: string; writer: AccountStudyWriter; disabled?: boolean; onSaved: () => void;
+}) {
+  const [base,setBase] = useState(revision);
+  const [draft,setDraft] = useState(()=>initialDraft(snapshot));
+  const [step,setStep] = useState(1);
+  const [names,setNames] = useState('');
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState('');
+  const [requiresRefresh,setRequiresRefresh] = useState(false);
+  const pending = useRef(false);
+  const stale = base !== revision;
+  if (snapshot.settings.onboarded === true) return null;
+  const hasSubjects = Array.isArray(snapshot.subjects) && snapshot.subjects.length > 0;
+  const patch = (key: keyof Omit<OnboardingDraft,'subjects'>, value: string) => {
+    setDraft(old=>({...old,[key]:value}));
+    setMessage('');
+  };
+  function restart() {
+    setBase(revision);setDraft(initialDraft(snapshot));setStep(1);setNames('');setMessage('');setRequiresRefresh(false);
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current || disabled || stale || requiresRefresh) return;
+    if (step < 6) {
+      if (step === 4 && !onboardingSchools.some(school=>school.id===draft.schoolId)) {setMessage('Choose your school.');return;}
+      if (step === 5 && (!draft.termStart || !draft.termEnd || draft.termEnd <= draft.termStart)) {
+        setMessage('Enter both term dates, with the end after the start.');return;
+      }
+      const fields = step === 1 ? {firstName:draft.firstName,lastName:draft.lastName}
+        : step === 2 ? {dob:draft.dob} : step === 3 ? {yearGroup:draft.yearGroup}
+        : step === 5 ? {termStart:draft.termStart,termEnd:draft.termEnd} : {};
+      const check=applyAccountProfile(snapshot,fields);
+      if ('error' in check) {setMessage(check.error);return;}
+      setStep(value=>value+1);setMessage('');return;
+    }
+    const reviewed={...draft,subjects:hasSubjects?[]:parseSetupSubjects(names)};
+    pending.current=true;setBusy(true);setMessage('');
+    try {
+      const result = await writer.commit(base,current=>finishAccountOnboarding(current,reviewed));
+      if (result.status==='saved') onSaved();
+      else {
+        setMessage('message' in result?result.message:'The setup could not be confirmed. Refresh account data before reviewing it again.');
+        if (result.status!=='rejected') setRequiresRefresh(true);
+      }
+    } finally {pending.current=false;setBusy(false);}
+  }
+  return <section className="planner-form" aria-label="Guided account setup">
+    <h3>Welcome · Step {step} of 6</h3>
+    <p>Set up your study workspace. Your answers are saved together when you finish.</p>
+    <form onSubmit={submit}>
+      <fieldset disabled={disabled || busy || stale || requiresRefresh}>
+        {step===1&&<>
+          <label>First name<NativeInput value={draft.firstName} onChange={event=>patch('firstName',event.currentTarget.value)} maxLength={160} required autoComplete="given-name"/></label>
+          <label>Last name<NativeInput value={draft.lastName} onChange={event=>patch('lastName',event.currentTarget.value)} maxLength={160} autoComplete="family-name"/></label>
+        </>}
+        {step===2&&<label>Date of birth (optional)<NativeInput type="date" value={draft.dob} onChange={event=>patch('dob',event.currentTarget.value)} autoComplete="bday"/></label>}
+        {step===3&&<label>School year<NativeSelect required value={draft.yearGroup} onChange={event=>patch('yearGroup',event.currentTarget.value)}>
+          <option value="">Choose your year</option>
+          {yearGroups.map(year=><option key={year} value={year}>{year} Year</option>)}
+        </NativeSelect></label>}
+        {step===4&&<><label>School<NativeSelect required value={draft.schoolId} onChange={event=>patch('schoolId',event.currentTarget.value)}>
+          <option value="">Choose your school</option>
+          {onboardingSchools.map(school=><option key={school.id} value={school.id}>{school.name}</option>)}
+        </NativeSelect></label><p>Your existing classes and timetable will not be replaced.</p></>}
+        {step===5&&<>
+          <label>Term starts<NativeInput type="date" required value={draft.termStart} onChange={event=>patch('termStart',event.currentTarget.value)}/></label>
+          <label>Term ends<NativeInput type="date" required value={draft.termEnd} onChange={event=>patch('termEnd',event.currentTarget.value)}/></label>
+        </>}
+        {step===6&&<>
+          <p>Next, build your timetable in the planner.</p>
+          {hasSubjects?<p>Your existing subjects will be kept.</p>:<label>Subject names (optional, one per line)<NativeTextArea rows={6} maxLength={4800} value={names} onChange={event=>setNames(event.currentTarget.value)}/></label>}
+          <p>{draft.firstName} · {draft.yearGroup} Year · {onboardingSchools.find(school=>school.id===draft.schoolId)?.name}</p>
+          <p>{draft.termStart} to {draft.termEnd}</p>
+        </>}
+        <div className="study-actions">
+          {step>1&&<NativeButton type="button" onClick={()=>{setStep(value=>value-1);setMessage('');}}>Back</NativeButton>}
+          {step===2&&<NativeButton type="button" onClick={()=>{patch('dob','');setStep(3);}}>Skip birthday</NativeButton>}
+          <NativeButton type="submit">{step===6?'Finish setup and open timetable':'Continue'}</NativeButton>
+        </div>
+      </fieldset>
+    </form>
+    {message&&<p role="status">{message}</p>}
+    {stale&&<><p role="status">Account data changed. Review the latest account information before continuing.</p><NativeButton type="button" disabled={busy||disabled} onClick={restart}>Restart from saved account data</NativeButton></>}
+  </section>;
+}

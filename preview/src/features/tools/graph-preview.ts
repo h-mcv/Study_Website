@@ -1,4 +1,4 @@
-import { expression } from '../../../../study-prep/math.js';
+import { expression } from './math-engine.ts';
 
 export type GraphBounds={xmin:number;xmax:number;ymin:number;ymax:number};
 export type GraphSource={label:string;lower:string;upper:string};

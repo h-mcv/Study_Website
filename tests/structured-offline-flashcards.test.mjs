@@ -100,3 +100,30 @@ test('offline drafts accept unrelated remote changes, refuse changed or deleted 
   assert.equal(reconcileOfflineDeckEdits({ ...source, flashcardDecks: [...source.flashcardDecks,
     { ...newDraft.edits[0].next, id: 'different-id' }] }, newDraft).status, 'conflict');
 });
+
+
+test('private deck deletion preserves other domains and writes a monotonic legacy tombstone',()=>{
+ const base=structuredClone(source);
+ base.flashcardDecks[0]._syncUpdatedAt=Date.now()+10000;
+ base.flashcardFolders=[{id:'folder',deckIds:['deck','other'],custom:true}];
+ base.flashcardLearning={reviewHistory:[{deckId:'deck',cardId:'first'}]};
+ const next=applyFlashcardCommand(base,{kind:'delete-deck',deckId:'deck'}).snapshot;
+ assert.deepEqual(next.flashcardDecks,[]);
+ assert.ok(next.flashcardDeckTombstones.deck>base.flashcardDecks[0]._syncUpdatedAt);
+ assert.deepEqual(next.flashcardFolders,[{id:'folder',deckIds:['other'],custom:true}]);
+ assert.equal(next.flashcardLearning,base.flashcardLearning);
+ assert.equal(base.flashcardDecks.length,1);
+ assert.ok(applyFlashcardCommand({...base,settings:{communityPublishedIds:['deck']}},{kind:'delete-deck',deckId:'deck'}).error);
+ assert.ok(applyFlashcardCommand({...base,flashcardFolders:[{id:'bad'}]},{kind:'delete-deck',deckId:'deck'}).error);
+ assert.ok(queueOfflineDeckEdit('a',revision,base,null,s=>applyFlashcardCommand(s,{kind:'delete-deck',deckId:'deck'})).error);
+});
+test('card deletion is scoped and bulk import skips exact pairs without replacing IDs',()=>{
+ const base=structuredClone(source);
+ const removed=applyFlashcardCommand(base,{kind:'delete-card',deckId:'deck',cardId:'first'}).snapshot;
+ assert.deepEqual(removed.flashcardDecks[0].cards.map(c=>c.id),['second']);
+ assert.equal(base.flashcardDecks[0].cards.length,2);
+ const result=applyFlashcardCommand(base,{kind:'import-terms',deckId:'deck',cards:[{front:' Water ',back:'H₂O'},{front:'Oxygen',back:'O₂'},{front:'Oxygen',back:'O₂'}],placement:{sectionId:'section',subId:'sub'}});
+ const cards=result.snapshot.flashcardDecks[0].cards;
+ assert.equal(cards.length,3);assert.equal(cards[0],base.flashcardDecks[0].cards[0]);assert.equal(cards[2].secId,'section');assert.equal(cards[2].subId,'sub');assert.equal(cards[2].front,'Oxygen');
+ assert.ok(applyFlashcardCommand(base,{kind:'import-terms',deckId:'deck',cards:[{front:'Water',back:''}]}).error);
+});

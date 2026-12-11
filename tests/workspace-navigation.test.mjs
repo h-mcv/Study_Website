@@ -1,20 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveCoreLocation,coreWorkspace,coreTitle} from '../preview/src/workspace-navigation.ts';
+import {resolveCoreLocation,coreWorkspace,coreTitle,practiceSectionFor,paperSectionFor} from '../preview/src/workspace-navigation.ts';
 test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/','lc'),{workspace:null});
  assert.deepEqual(resolveCoreLocation('/classes','jc'),{workspace:'classes'});
  assert.deepEqual(resolveCoreLocation('/cao-planner','lc'),{workspace:'cao-planner'});
  assert.equal(resolveCoreLocation('/cao-planner','jc'),null);
- for(const path of ['/mobile/','/tools','/games','/past-papers','/tools/matrix-calculator','/classes?anything','/unknown','//classes'])assert.equal(resolveCoreLocation(path,'lc'),null);
+ for(const path of ['/mobile/','/tools','/past-papers','/tools/matrix-calculator','/classes?anything','/unknown','//classes'])assert.equal(resolveCoreLocation(path,'lc'),null);
  assert.equal(resolveCoreLocation('/classes','hub'),null);
  assert.equal(coreWorkspace('account-preview','jc'),true);
+ assert.deepEqual(resolveCoreLocation('/games','lc'),{workspace:'games'});
+ assert.deepEqual(resolveCoreLocation('/games','jc'),{workspace:'games'});
+ assert.equal(resolveCoreLocation('/games','hub'),null);
+ assert.deepEqual(resolveCoreLocation('/formula-book','lc'),{workspace:'formula-book'});
+ assert.equal(resolveCoreLocation('/formula-book','jc'),null);
+ assert.equal(resolveCoreLocation('/formula-book','hub'),null);
  assert.deepEqual(resolveCoreLocation('/maths-helper','lc'),{workspace:'maths-helper'});
  assert.deepEqual(resolveCoreLocation('/maths-helper','jc'),{workspace:'maths-helper'});
  assert.equal(resolveCoreLocation('/maths-helper','hub'),null);
  assert.deepEqual(resolveCoreLocation('/sparky','lc'),{workspace:'sparky'});
  assert.deepEqual(resolveCoreLocation('/sparky','jc'),{workspace:'sparky'});
  assert.equal(resolveCoreLocation('/sparky','hub'),null);
+ assert.deepEqual(resolveCoreLocation('/chat-rooms','lc'),{workspace:'chat-rooms'});
+ assert.deepEqual(resolveCoreLocation('/chat-rooms','jc'),{workspace:'chat-rooms'});
+ assert.equal(resolveCoreLocation('/chat-rooms','hub'),null);
  assert.deepEqual(resolveCoreLocation('/community','lc'),{workspace:'community'});
  assert.deepEqual(resolveCoreLocation('/community','jc'),{workspace:'community'});
  assert.equal(resolveCoreLocation('/community','hub'),null);
@@ -25,3 +34,5 @@ test('core navigation is restricted to known workspace and brand routes',()=>{
  assert.deepEqual(resolveCoreLocation('/sparky-closet','jc'),{workspace:'sparky-closet'});
  assert.equal(coreTitle('classes','StudyJC'),'Classes | StudyJC Preview');
 });
+
+test('legacy query deep links resolve the restored native practice and marking workspaces',()=>{assert.equal(practiceSectionFor('study','?section=today'),'today');assert.equal(practiceSectionFor('study','?section=mistakes'),'mistakes');assert.equal(practiceSectionFor('classes','?section=syllabus'),'syllabus');assert.equal(practiceSectionFor('insights','?section=readiness'),'readiness');assert.equal(practiceSectionFor('classes','?section=today'),null);assert.equal(practiceSectionFor('study','?section=unknown'),null);assert.equal(paperSectionFor('?section=marking'),'ai-marking');assert.equal(paperSectionFor('?section=results'),'marking');assert.equal(paperSectionFor('?section=mock'),'questions');});

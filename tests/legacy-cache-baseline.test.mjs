@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readLegacyStudyStorage} from '../preview/src/data/legacy-storage.ts';
+import {createHash} from 'node:crypto';
 import {createLegacyCacheBaseline} from '../preview/src/data/legacy-cache-baseline.ts';
 import {createAccountStudyWriter} from '../preview/src/data/account-study-writer.ts';
 
@@ -60,39 +62,253 @@ test('a shared account writer can perform consecutive guarded writes without tou
  assert.equal(values.get('simple-study-v1:cloudRevision'),first);
 });
 
-test('reviewed dirty or guest copies can be retained without changing legacy bytes; changed copies require another review',async()=>{
+function reconciliationFixture({empty=false,guest=false}={}){
+ const {storage,values,cloud}=setup();
+ if(guest){values.delete('simple-study-v1:userId');values.delete('simple-study-v1:cloudRevision');}
+ values.set('simple-study-v1:dirty','1');
+ let state={status:'account',accountId:'account-a',cloud:empty?{status:'absent'}:cloud};
+ const writes=[];
+ let reply={data:next,error:null};
+ const client={async rpc(name,input){writes.push(input);return reply;}};
+ const session={getSnapshot:()=>state,refreshAccount:()=>true,acceptConfirmedWrite(baseline,snapshot,revision){
+   if(baseline!==state)return false;
+   state={...state,cloud:{status:'ready',ownerId:state.accountId,snapshot,revision}};
+   return true;
+ }};
+ const writer=createAccountStudyWriter(client,session,storage,createLegacyCacheBaseline(storage));
+ return {storage,values,writer,session,writes,change:value=>{state=value;},respond:value=>{reply=value;}};
+}
+
+test('explicit reviewed guest retention permits writes only for the reviewed owner and unchanged device data',async()=>{
+ const {writer,values,writes,session,storage}=reconciliationFixture({guest:true});
+ const legacy=new Map(values);
+ const mutate=snapshot=>({snapshot:{...snapshot,newWork:true}});
+ assert.equal((await writer.commit(first,mutate)).status,'rejected');
+ const review=writer.reviewLocalCopy();
+ assert.equal(review.kind,'guest');
+ assert.equal(review.destination,'existing');
+ assert.equal(writer.exportLocalCopy({...review}),null);
+ assert.deepEqual(JSON.parse(writer.exportLocalCopy(review)),original);
+ assert.equal((await writer.retainLocalCopy(review)).status,'retained');
+ assert.equal((await writer.commit(first,mutate)).status,'saved');
+ assert.equal(writes.length,1);
+ for(const [key,value] of legacy)assert.equal(values.get(key),value);
+ const policy=createLegacyCacheBaseline(storage);
+ assert.equal(await policy.verify(session.getSnapshot().cloud),true);
+ assert.equal(await policy.verify({...session.getSnapshot().cloud,ownerId:'account-b'}),false);
+ values.set('simple-study-v1',JSON.stringify({...original,changed:true}));
+ assert.equal(await policy.verify(session.getSnapshot().cloud),false);
+ assert.equal((await writer.commit(next,mutate)).status,'rejected');
+ assert.equal(writes.length,1);
+});
+
+test('reviewed guest import is insert-only, preserves the device copy and supports a later CAS write',async()=>{
+ const {writer,values,writes,session,respond}=reconciliationFixture({empty:true,guest:true});
+ const legacy=new Map(values);
+ assert.equal((await writer.initialize()).status,'rejected');
+ const review=writer.reviewLocalCopy();
+ assert.equal(review.destination,'empty');
+ assert.equal((await writer.importLocalCopy(review)).status,'saved');
+ assert.equal(writes[0].p_expected_updated_at,null);
+ assert.equal(writes[0].p_user_id,'account-a');
+ assert.deepEqual(writes[0].p_state,original);
+ assert.equal(session.getSnapshot().cloud.revision,next);
+ for(const [key,value] of legacy)assert.equal(values.get(key),value);
+ assert.equal((await writer.importLocalCopy(review)).status,'superseded');
+ respond({data:later,error:null});
+ assert.equal((await writer.commit(next,snapshot=>({snapshot:{...snapshot,afterImport:true}}))).status,'saved');
+ assert.equal(writes[1].p_expected_updated_at,next);
+ assert.equal(session.getSnapshot().cloud.snapshot.afterImport,true);
+});
+
+test('review handles cannot survive local data changes, foreign ownership or session switches',async()=>{
+ const {writer,values,session,change,writes}=reconciliationFixture({empty:true,guest:true});
+ const review=writer.reviewLocalCopy();
+ values.set('simple-study-v1',JSON.stringify({...original,changed:true}));
+ assert.equal(writer.exportLocalCopy(review),null);
+ assert.equal((await writer.importLocalCopy(review)).status,'superseded');
+ const fresh=writer.reviewLocalCopy();
+ values.set('simple-study-v1:userId','account-b');
+ assert.equal(writer.reviewLocalCopy(),null);
+ assert.equal((await writer.importLocalCopy(fresh)).status,'superseded');
+ values.delete('simple-study-v1:userId');
+ const latest=writer.reviewLocalCopy();
+ change({...session.getSnapshot(),accountId:'account-b'});
+ assert.equal(writer.exportLocalCopy(latest),null);
+ assert.equal((await writer.importLocalCopy(latest)).status,'superseded');
+ assert.equal(writes.length,0);
+});
+
+test('existing account data is never replaced by a reviewed browser copy and uncertain inserts do not retry',async()=>{
+ const owned=reconciliationFixture();
+ const review=owned.writer.reviewLocalCopy();
+ assert.equal(review.kind,'account');
+ assert.equal((await owned.writer.importLocalCopy(review)).status,'unavailable');
+ assert.equal(owned.writes.length,0);
+ const empty=reconciliationFixture({empty:true,guest:true});
+ const guest=empty.writer.reviewLocalCopy();
+ empty.respond({data:null,error:'receipt unavailable'});
+ assert.equal((await empty.writer.importLocalCopy(guest)).status,'unconfirmed');
+ assert.equal((await empty.writer.importLocalCopy(guest)).status,'reload');
+ assert.equal(empty.writes.length,1);
+});
+
+test('a changing device copy during explicit retention fingerprinting is never approved',async()=>{
  const {storage,values,cloud}=setup();
  values.set('simple-study-v1:dirty','1');
- const originalValues=new Map(values),policy=createLegacyCacheBaseline(storage);
- assert.equal(await policy.verify(cloud),false);
- const review=policy.review(cloud);
- assert.equal(review.kind,'owned');
- assert.equal(await policy.retain(review,cloud,()=>true),false);
- assert.equal(policy.export({...review},cloud),null);
- assert.equal(policy.export(review,cloud),JSON.stringify(original));
- assert.equal(await policy.retain(review,cloud,()=>false),false);
- assert.equal(await policy.retain(review,cloud,()=>true),true);
- assert.equal(await createLegacyCacheBaseline(storage).verify({...cloud,revision:next}),true);
- for(const [key,value] of originalValues)assert.equal(values.get(key),value);
+ let release;
+ const policy=createLegacyCacheBaseline(storage,()=>new Promise(resolve=>{release=resolve;}));
+ const state={status:'account',accountId:'account-a',cloud};
+ const writer=createAccountStudyWriter({rpc(){throw Error('must not dispatch');}},
+  {getSnapshot:()=>state,refreshAccount:()=>true,acceptConfirmedWrite:()=>false},storage,policy);
+ const review=writer.reviewLocalCopy();
+ const pending=writer.retainLocalCopy(review);
  values.set('simple-study-v1',JSON.stringify({...original,changed:true}));
- assert.equal(await policy.verify({...cloud,revision:next}),false);
- values.delete('simple-study-v1:userId');values.delete('simple-study-v1:cloudRevision');
- const guest=policy.review(cloud);
- assert.equal(guest.kind,'guest');
- assert.ok(policy.export(guest,cloud));
- assert.equal(await policy.retain(guest,cloud,()=>true),true);
- assert.equal(await policy.verify(cloud),true);
+ release('a'.repeat(64));
+ assert.equal((await pending).status,'superseded');
+ assert.equal([...values.keys()].some(key=>key.startsWith('studylc-react:retained-')),false);
 });
-test('foreign cache review never reads its study contents',async()=>{
- const {values,cloud}=setup();values.set('simple-study-v1:userId','other-owner');
- const storage={getItem(key){assert.notEqual(key,'simple-study-v1');return values.get(key)??null;},setItem:(key,value)=>values.set(key,value)};
- const policy=createLegacyCacheBaseline(storage);
- const review=policy.review(cloud);
- assert.equal(review.kind,'foreign');
- assert.equal(review.deckCount,null);
- assert.equal(policy.export(review,cloud),null);
- assert.equal(await policy.retain(review,cloud,()=>true),true);
+
+const existingDeck={id:'cloud-deck',subjectId:'maths',topic:'Keep current',cards:[{id:'cloud-card',front:'Current',back:'Answer'}]};
+const missingDeck={id:'local-deck',subjectId:'maths',topic:'Missing deck',cards:[{id:'local-card',front:'Local',back:'Answer',unknown:42}]};
+function deckReconciliationFixture(guest=false){
+ const env=reconciliationFixture({guest});
+ const snapshot={...original,subjects:[{id:'maths',name:'Maths'}],flashcardDecks:[existingDeck],flashcardDeckTombstones:{removed:1}};
+ env.change({...env.session.getSnapshot(),cloud:{...env.session.getSnapshot().cloud,snapshot}});
+ const local={...snapshot,flashcardDecks:[{...existingDeck,topic:'Conflicting edit'},missingDeck,
+   {...missingDeck,id:'removed',topic:'Previously removed',cards:[{id:'removed-card',front:'Old',back:'Old'}]},
+   {...missingDeck,id:'different-subject',subjectId:'other',topic:'Other subject',cards:[{id:'other-card',front:'Other',back:'Other'}]}],
+   settings:{theme:'dark'},localOnly:true};
+ env.values.set('simple-study-v1',JSON.stringify(local));
+ return {...env,snapshot,local};
+}
+test('recover selected browser decks through exact revision CAS without replacing existing account records',async()=>{
+ for(const guest of [false,true]){
+  const env=deckReconciliationFixture(guest);
+  const review=env.writer.reviewLocalCopy();
+  assert.deepEqual(review.independentDecks,[{id:missingDeck.id,topic:missingDeck.topic}]);
+  assert.equal((await env.writer.recoverLocalDecks(review,['removed'])).status,'rejected');
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id,missingDeck.id])).status,'rejected');
+  assert.equal(env.writes.length,0);
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'saved');
+  assert.equal(env.writes[0].p_expected_updated_at,first);
+  assert.deepEqual(env.writes[0].p_state,{...env.snapshot,flashcardDecks:[existingDeck,{...missingDeck,isPrivate:true}]});
+  assert.equal(env.values.get('simple-study-v1'),JSON.stringify(env.local));
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'superseded');
+  env.respond({data:later,error:null});
+  assert.equal((await env.writer.commit(next,snapshot=>({snapshot:{...snapshot,newWork:true}}))).status,'saved');
+ }
+});
+test('browser recovery never accepts an altered review or changed device copy',async()=>{
+ const env=deckReconciliationFixture();
+ const review=env.writer.reviewLocalCopy();
+ assert.equal((await env.writer.recoverLocalDecks({...review},[missingDeck.id])).status,'superseded');
+ env.values.set('simple-study-v1',JSON.stringify({...env.local,changed:true}));
+ assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'superseded');
+ assert.equal(env.writes.length,0);
+});
+test('conflicted or uncertain browser deck recovery does not approve the local baseline or retry',async()=>{
+ for(const response of [{data:null,error:null},{data:null,error:'Lost receipt'}]){
+  const env=deckReconciliationFixture();
+  const review=env.writer.reviewLocalCopy();
+  env.respond(response);
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,response.error?'unconfirmed':'conflict');
+  assert.equal((await env.writer.recoverLocalDecks(review,[missingDeck.id])).status,'reload');
+  assert.equal(env.writes.length,1);
+  assert.deepEqual(env.session.getSnapshot().cloud.snapshot,env.snapshot);
+  assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),false);
+  assert.equal(env.values.get('simple-study-v1'),JSON.stringify(env.local));
+ }
+});
+
+function foreignFixture(empty=false){
+ const env=reconciliationFixture({empty});
+ env.values.set('simple-study-v1:userId','other-owner');
+ env.values.set('simple-study-v1','unreadable private data');
+ const reads=[];
+ const storage={getItem(key){reads.push(key);if(key==='simple-study-v1')throw Error('Foreign snapshot must never be read');return env.values.get(key)??null;},setItem:(key,value)=>env.values.set(key,value)};
+ const writer=createAccountStudyWriter({async rpc(name,input){env.writes.push(input);return {data:next,error:null};}},env.session,storage,createLegacyCacheBaseline(storage));
+ return {...env,storage,writer,reads};
+}
+test('reviewing a foreign cache exposes no data or owner identity and permits only explicitly approved cloud edits',async()=>{
+ const env=foreignFixture();
+ const before=new Map(env.values);
+ const mutate=snapshot=>({snapshot:{...snapshot,myWork:true}});
+ assert.equal((await env.writer.commit(first,mutate)).status,'rejected');
+ assert.equal(env.writer.reviewLocalCopy(),null);
+ const review=env.writer.reviewForeignCache();
+ assert.deepEqual(review,{destination:'existing'});
+ assert.equal((await env.writer.retainForeignCache({...review})).status,'superseded');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'retained');
+ assert.equal((await env.writer.commit(first,mutate)).status,'saved');
+ assert.deepEqual(env.writes[0].p_state,{...original,myWork:true});
+ for(const [key,value] of before)assert.equal(env.values.get(key),value);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+ const baseline=createLegacyCacheBaseline(env.storage);
+ assert.equal(await baseline.verify(env.session.getSnapshot().cloud),true);
+ assert.equal(await baseline.verify({...env.session.getSnapshot().cloud,ownerId:'another-target'}),false);
+ env.values.set('simple-study-v1:userId','changed-owner');
+ assert.equal(await baseline.verify(env.session.getSnapshot().cloud),false);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+});
+test('a reviewed separate empty account is created insert-only and cannot skip a same-owner recovery backup',async()=>{
+ const env=foreignFixture(true);
+ assert.equal((await env.writer.initialize()).status,'rejected');
+ const review=env.writer.reviewForeignCache();
+ assert.deepEqual(review,{destination:'empty'});
+ env.values.set('simple-study-v1:recovery:account-a','{}');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'rejected');
+ assert.equal(env.writes.length,0);
+ env.values.delete('simple-study-v1:recovery:account-a');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'saved');
+ assert.equal(env.writes.length,1);
+ assert.equal(env.writes[0].p_expected_updated_at,null);
+ assert.deepEqual(env.writes[0].p_state,{settings:{},subjects:[],events:[],tasks:[],holidays:[],exams:[],reminders:[],flashcardDecks:[]});
+ assert.equal(env.values.get('simple-study-v1'),'unreadable private data');
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+ assert.equal(await createLegacyCacheBaseline(env.storage).verify(env.session.getSnapshot().cloud),true);
+});
+test('foreign retention approval fails on ownership and account changes before use',async()=>{
+ const env=foreignFixture();
+ const review=env.writer.reviewForeignCache();
+ env.values.set('simple-study-v1:userId','changed-owner');
+ assert.equal((await env.writer.retainForeignCache(review)).status,'superseded');
+ const changed=env.writer.reviewForeignCache();
+ env.change({...env.session.getSnapshot(),accountId:'other-target'});
+ assert.equal((await env.writer.retainForeignCache(changed)).status,'superseded');
+ assert.equal(env.writes.length,0);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
+});
+
+const oldDigest=value=>createHash('sha256').update(value).digest('hex');
+test('earlier reviewed owner and guest approval fingerprints remain valid only for the exact unchanged source',async()=>{
+ for(const guest of [false,true]){
+  const {storage,values,cloud}=setup();
+  values.set('simple-study-v1:dirty','1');
+  if(guest){values.delete('simple-study-v1:userId');values.delete('simple-study-v1:cloudRevision');}
+  const local=readLegacyStudyStorage(storage,guest?null:cloud.ownerId);assert.equal(local.status,'ready');
+  const key='studylc-react:retained-legacy-copy:'+cloud.ownerId;
+  const proof=JSON.stringify({owner:cloud.ownerId,revision:first,digest:oldDigest(JSON.stringify([guest?'guest':'owned',JSON.stringify([local.sync,local.snapshot])]))});
+  values.set(key,proof);
+  const policy=createLegacyCacheBaseline(storage);
+  assert.equal(await policy.verify({...cloud,revision:next}),true);
+  assert.equal(values.get(key),proof);
+  values.set('simple-study-v1',JSON.stringify({...original,changed:true}));
+  assert.equal(await policy.verify({...cloud,revision:next}),false);
+  values.set('simple-study-v1',JSON.stringify(original));
+  values.set('simple-study-v1:userId','other-owner');
+  assert.equal(await policy.verify({...cloud,revision:next}),false);
+ }
+});
+test('earlier foreign approval checks only the exact owner marker and never reads private content',async()=>{
+ const env=foreignFixture();
+ const key='studylc-react:retained-legacy-copy:account-a';
+ const proof=JSON.stringify({owner:'account-a',revision:first,digest:oldDigest(JSON.stringify(['foreign','other-owner']))});
+ env.values.set(key,proof);
+ const cloud=env.session.getSnapshot().cloud,policy=createLegacyCacheBaseline(env.storage);
  assert.equal(await policy.verify({...cloud,revision:next}),true);
- values.set('simple-study-v1:userId','different-owner');
- assert.equal(await policy.verify(cloud),false);
+ assert.equal(env.values.get(key),proof);
+ env.values.set('simple-study-v1:userId','changed-owner');
+ assert.equal(await policy.verify({...cloud,revision:next}),false);
+ assert.equal(env.reads.includes('simple-study-v1'),false);
 });

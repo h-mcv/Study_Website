@@ -2,12 +2,14 @@ import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.t
 import { readLearnedTenses, tenseCatalogue } from './learned-tenses.ts';
 import { readDate } from '../planner/planner-model.ts';
 
+import { applyVerbConjugations,type ConjugationCommand } from './wordbank-conjugation.ts';
+
 type Identity={subjectId:string;id?:string};
 export type WordbankCommand=Identity&(
  {kind:'vocab';phrase:string;english:string}|
  {kind:'verb';infinitive:string;english:string}|
  {kind:'synonyms';word:string;synonyms:string[]}
-)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'}|{kind:'learned-tense';subjectId:string;tenseId:string;learned:boolean};
+)|{kind:'delete';subjectId:string;id:string;entryKind:'vocab'|'verb'|'synonyms'}|{kind:'learned-tense';subjectId:string;tenseId:string;learned:boolean}|ConjugationCommand|{kind:'photo-vocab';subjectId:string;items:{phrase:string;english:string}[]};
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 const fields={vocab:'wordbankVocab',verb:'wordbankVerbs',synonyms:'wordbankSynonyms'} as const;
 const valid=(value:unknown,max=500):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
@@ -16,10 +18,27 @@ export function parseSynonyms(value:string){
  return [...new Map(value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).map(s=>[normalized(s),s])).values()];
 }
 export function applyWordbankCommand(snapshot:LegacyStudySnapshot,command:WordbankCommand,today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())):Result{
+ if(command.kind==='conjugations')return applyVerbConjugations(snapshot,command);
  if(!readDate(today)||!Array.isArray(snapshot.subjects))return {error:'Choose an available language subject.'};
  const subjects=snapshot.subjects.filter(s=>isRecord(s)&&s.id===command.subjectId);
  const subject=subjects.length===1&&isRecord(subjects[0])?subjects[0]:null;
  if(!subject||subject.active===false||subject.category!=='language'||subject.taxonomyId==='english')return {error:'Choose an available language subject.'};
+ if(command.kind==='photo-vocab'){
+  if(!Array.isArray(command.items)||!command.items.length||command.items.length>80||command.items.some(item=>!isRecord(item)||!valid(item.phrase)||!valid(item.english)))return {error:'Review all selected vocabulary pairs before saving.'};
+  const stored=snapshot.wordbankVocab;
+  if(stored!==undefined&&!Array.isArray(stored))return {error:'Vocabulary needs recovery before importing.'};
+  const rows:unknown[]=Array.isArray(stored)?stored:[];
+  const key=(phrase:string,english:string)=>JSON.stringify([normalized(phrase),normalized(english)]);
+  const seen=new Set(rows.filter(isRecord).filter(row=>row.subjectId===command.subjectId&&typeof row.phrase==='string'&&typeof row.english==='string').map(row=>key(String(row.phrase),String(row.english))));
+  const additions=[];
+  for(const item of command.items){
+   const identity=key(item.phrase,item.english);
+   if(seen.has(identity))continue;
+   seen.add(identity);additions.push({id:crypto.randomUUID(),subjectId:command.subjectId,addedDate:today,source:'photo',phrase:item.phrase.trim(),english:item.english.trim()});
+  }
+  if(!additions.length)return {error:'All selected vocabulary pairs are already saved.'};
+  return {snapshot:{...snapshot,wordbankVocab:[...rows,...additions]}};
+ }
  if(command.kind==='learned-tense'){
   if(typeof command.learned!=='boolean'||!tenseCatalogue(subject.taxonomyId).some(t=>t.id===command.tenseId))return {error:'Choose a valid tense for this language.'};
   const learned=readLearnedTenses(snapshot.wordbankLearnedTenses,command.subjectId);

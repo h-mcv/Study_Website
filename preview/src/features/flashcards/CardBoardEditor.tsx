@@ -17,8 +17,8 @@ function boardPoint(event: PointerEvent, canvas: HTMLCanvasElement, size:typeof 
     axis(event.clientY, rect.top, rect.height, size.height)];
 }
 
-export function CardBoardEditor({ board, additions, change, size=boardSize, grid=0 }: {
-  board: unknown; additions: BoardAddition[]; change: Dispatch<SetStateAction<BoardAddition[]>>; size?:typeof boardSize; grid?:number;
+export function CardBoardEditor({ board, additions, change, size=boardSize, grid=0, legend='Model drawing', allowImages=true }: {
+  board: unknown; additions: BoardAddition[]; change: Dispatch<SetStateAction<BoardAddition[]>>; size?:typeof boardSize; grid?:number; legend?:string; allowImages?:boolean;
 }) {
   const stroke = useRef<Stroke | null>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -70,7 +70,7 @@ export function CardBoardEditor({ board, additions, change, size=boardSize, grid
   const preview = { shapes: [...stored, ...additions, ...(ink.length ? [{ id: 'preview-ink', t: 'pen', pts: ink, color, sw: 4 }] : [])] };
   return (
     <fieldset className="card-board-editor">
-      <legend>Model drawing</legend>
+      <legend>{legend}</legend>
       <div className="editable-drawing" ref={surface}
         onPointerDown={event => {
           if (!(event.target instanceof HTMLCanvasElement) || event.button !== 0 || !event.isPrimary) return;
@@ -105,11 +105,11 @@ export function CardBoardEditor({ board, additions, change, size=boardSize, grid
         }}>Add label</NativeButton>
         <NativeButton type="button" disabled={!additions.length} onClick={() => change(additions.slice(0, -1))}>Undo addition</NativeButton>
       </div>
-      <label>Add drawing image<NativeInput type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={event => {
+      {allowImages&&<label>Add drawing image<NativeInput type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={event => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = '';
         if (file) void addImage(file);
-      }} /></label>
+      }} /></label>}
       {message && <p role="status">{message}</p>}
     </fieldset>
   );

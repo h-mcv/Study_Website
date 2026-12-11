@@ -1,10 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import {paperSectionFor} from '../../workspace-navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, SelectField, TextInput, Segmented } from '../../ui/controls';
-import { documentUrl, manifestUrl, readPaperCatalogue, schemeCandidates, matchingScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import { documentUrl, manifestUrl, readPaperCatalogue, schemeMatches, suggestedScheme, type ExamCycle, type PaperDocument } from './paper-catalogue';
+import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService } from '../../data/paper-answer-service';
 import { QuestionFinder } from './QuestionFinder';
 import { PaperAnswers } from './PaperAnswers';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
+import {PaperResults} from './PaperResults';
+import {PracticeMarking} from './PracticeMarking';
+import {buildMarkingSource,type MarkingSource} from './marking-source.ts';
+import type {ExamPrepSave} from '../exam-prep/exam-prep-history.ts';
+import type {MockSave,MockCommand} from './mock-commands.ts';
+import type {createStudyAiJson} from '../../data/study-ai-json.ts';
+import type {PaperResultSave} from './paper-results.ts';
+import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import { site, variant } from '../../site';
 
 type State={status:'loading'}|{status:'error'}|{status:'ready';documents:PaperDocument[];skipped:number};
@@ -18,7 +28,7 @@ function PdfPanel({document,title,page}:{document:PaperDocument;title:string;pag
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;onDirtyChange?:(dirty:boolean)=>void}={}){
+export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange,savePracticeResult,saveMock,onMockPendingChange,legacyDeviceRead}:{account?:PaperAnswerService;legacyDeviceRead?:LegacyPaperReadPort;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined;savePracticeResult?:ExamPrepSave;saveMock?:(command:MockCommand,documents:readonly PaperDocument[])=>Promise<boolean>;onMockPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const cycle:ExamCycle=variant==='jc'?'jc':'lc';
  const [state,setState]=useState<State>({status:'loading'});
  const [loadVersion,setLoadVersion]=useState(0);
@@ -28,8 +38,13 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
  const [recents,setRecents]=useState<RecentPaper[]>(()=>{try{const raw:unknown=JSON.parse(localStorage.getItem(recentKey)??'[]');return Array.isArray(raw)&&raw.length<=100?raw:[];}catch{return [];}});
  const [dirty,updateDirty]=useState(false);
  const setDirty=(value:boolean)=>{updateDirty(value);onDirtyChange?.(value);};
+ const [gradePending,setGradePending]=useState(false);
+ const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
+ const [markingPending,setMarkingPending]=useState(false);
+ const reportMarking=useCallback((pending:boolean)=>{setMarkingPending(pending);onMarkingPendingChange?.(pending);},[onMarkingPendingChange]);
  const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
- const [workspace,setWorkspace]=useState(new URLSearchParams(location.search).get('section')==='mock'?'questions':new URLSearchParams(location.search).get('section')==='questions'?'questions':'papers');
+ const [workspace,setWorkspace]=useState<string>(()=>paperSectionFor(location.search));
+ const [markingSource,setMarkingSource]=useState<MarkingSource|undefined>(undefined);
  const [paper,setPaper]=useState<PaperDocument|null>(null),[scheme,setScheme]=useState<PaperDocument|null>(null);
  useEffect(()=>{
   let active=true;const abort=new AbortController();
@@ -51,8 +66,14 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
  const languages=[...new Set(docs.map(doc=>doc.language))].sort();
  const q=query.trim().toLowerCase();
  const results=docs.filter(doc=>(!subject||doc.subjectId===subject)&&(!year||String(doc.year)===year)&&(!level||doc.level===level)&&(!language||doc.language===language)&&(!kind||doc.kind===kind)&&(!q||(doc.subjectName+' '+doc.year+' '+doc.label+' '+doc.language).toLowerCase().includes(q)));
- const candidates=paper?schemeCandidates(paper,docs):[];
- const match=paper?matchingScheme(paper,docs):null;
+ const matches=paper?schemeMatches(paper,docs):[];
+ const candidates=matches.map(match=>match.document);
+ const suggestion=paper?suggestedScheme(paper,docs):null;
+ function markFrom(doc:PaperDocument,pageNumber?:number,preferred?:string){
+  if(gradePending||markingPending)return;
+  const source=buildMarkingSource(doc,docs,preferred??suggestedScheme(doc,docs)?.id,pageNumber);
+  if(source){setMarkingSource(source);setWorkspace('ai-marking');}
+ }
  const clearPage=()=>setPage(0);
  const visibleRecents=recentPapers(recents,docs);
  const canLeave=()=>!dirty||window.confirm('Leave this paper? Unexported answers will be lost.');
@@ -68,10 +89,12 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
  const section=new URLSearchParams(location.search).get('section');
  return <section className="study-panel sl-stack" aria-label="Past papers">
   <p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>
-  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
+  {section&&section!=='papers'&&section!=='questions'&&section!=='mock'&&section!=='marking'&&section!=='ai-marking'&&section!=='results'&&<div className="sl-notice" data-tone="info">The original {section==='questions'?'question finder':section==='mock'?'mock builder':section==='marking'?'marking workspace':'past-papers section'} is still available on the original website. This React view currently browses documents. <a href={site.origin+'/past-papers?section='+encodeURIComponent(section)}>Open original section</a></div>}
+   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'},{id:'marking',label:'Record results'},{id:'ai-marking',label:'AI answer correction'}].map(option=>({...option,disabled:(gradePending&&option.id!=='marking')||(markingPending&&option.id!=='ai-marking')}))} value={workspace} onChange={value=>{if(!gradePending&&!markingPending){if(value==='ai-marking')setMarkingSource(undefined);setWorkspace(value);}}}/>
+   {workspace==='marking'&&(snapshot?<PaperResults snapshot={snapshot} onPendingChange={reportGrade} {...(savePaperResult?{save:savePaperResult}:{})}/>:<p>Sign in to record your past paper results. Use the marking schemes in Browse papers to calculate your grade.</p>)}
+   {workspace==='ai-marking'&&<PracticeMarking key={markingSource?.paper.id+':'+markingSource?.page+':'+markingSource?.preferred} onPendingChange={reportMarking} {...(markingSource?{source:markingSource}:{})} {...(markingRequest?{request:markingRequest}:{})} {...(snapshot?{snapshot}:{})} {...(savePracticeResult?{save:savePracticeResult}:{})}/>}
   {state.status==='loading'?<p role="status">Loading exam archive…</p>:state.status==='error'?<div className="sl-stack"><p role="alert">The exam archive could not be loaded. No saved data has changed.</p><Button variant="outline" onClick={()=>{setState({status:'loading'});setLoadVersion(n=>n+1);}}>Retry archive</Button><a href={site.origin+'/past-papers'}>Open original past papers</a></div>:<>
-   <Segmented label="Past paper workspace" options={[{id:'papers',label:'Browse papers'},{id:'questions',label:'Find questions & practice sets'}]} value={workspace} onChange={setWorkspace}/>
-   <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open}/></div>
+   <div hidden={workspace!=='questions'}><QuestionFinder documents={docs} initialSection={section??'questions'} onOpen={open} onMark={(doc,pageNumber)=>markFrom(doc,pageNumber)} markingDisabled={gradePending||markingPending} onMockPendingChange={onMockPendingChange} {...(snapshot?{snapshot}:{})} {...(saveMock?{saveMock:(command:Parameters<MockSave>[0])=>saveMock(command,docs)}:{})}/></div>
    <div hidden={workspace!=='papers'} className="sl-stack">
    {visibleRecents.length>0&&<section className="sl-card sl-stack" aria-label="Recently opened documents"><h2>Continue where you left off</h2>{visibleRecents.slice(0,5).map(recent=>{const doc=docs.find(d=>d.id===recent.file)!;return <Button key={doc.id} variant="outline" onClick={()=>open(doc)}>{doc.subjectName} · {doc.year} · {doc.label}</Button>;})}<p className="sl-help">Recent documents are stored separately for this preview and cycle.</p></section>}
    <div className="planner-fields">
@@ -92,11 +115,12 @@ export function PastPapers({account,onDirtyChange}:{account?:PaperAnswerService;
    </div>
    {paper&&<section className="sl-card sl-stack" aria-label="Selected exam document">
     <div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}}}>Close document viewer</Button></div>
-    {paper.kind==='paper'&&<>{match&&<Button variant="outline" onClick={()=>setScheme(current=>current?.id===match.id?null:match)}>{scheme?.id===match.id?'Hide matching marking scheme':'Show matching marking scheme'}</Button>}<SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...candidates.map(doc=>({id:doc.id,label:doc.label+' · '+doc.language+' · '+doc.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?'Matches use subject, year, level, language and paper part. A unique labelled match is offered when available. Verify the original paper number and SEC code before marking.':'No same-edition scheme is identified. Browse marking schemes separately or open the original SEC archive.'}</p></>}
+    {paper.kind==='paper'&&<>{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme'}</Button>}<SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.explicit?'archive-linked':match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p></>}
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme"/>}</div>
-    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})}/>}
+    {paper.kind==='paper'&&<Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button>}
+    {paper.kind==='paper'&&<PaperAnswers key={paper.id} document={paper} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(account?{account}:{})} {...(legacyDeviceRead?{legacyDeviceRead}:{})}/>}
    </section>}
   </>}
-  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Automatic box detection and automatic marking remain on the original site.':'Account-synchronised answers, automatic box detection and automatic marking remain on the original site. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
+  <p className="sl-help">{account?'Save answers to your verified account after checking the saved version. Use the official marking scheme to calculate and record your grade.':'Sign in to synchronise answers and record manually marked results. Positioned editing is optional in this preview.'}</p><a href="https://www.examinations.ie/" target="_blank" rel="noopener noreferrer">State Examinations Commission</a>
  </section>;
 }

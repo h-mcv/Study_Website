@@ -1,0 +1,114 @@
+/* Mobile-only layout overrides for the existing shared design system.
+ * Import from the mobile HTML entry after lead review. No web route styling.
+ */
+html[data-surface="mobile"] .app-body {
+  /* There is no sidebar on this surface, even on a wide installed tablet. */
+  display: block;
+  min-width: 0;
+}
+html[data-surface="mobile"] .app-shell .preview-header {
+  padding-block-start: max(10px, env(safe-area-inset-top));
+  padding-inline-start: max(12px, env(safe-area-inset-left));
+  padding-inline-end: max(12px, env(safe-area-inset-right));
+}
+html[data-surface="mobile"] .app-shell .preview-content {
+  width: 100%;
+  max-width: 48rem;
+  padding-block-start: clamp(12px, 3vw, 24px);
+  padding-block-end: max(20px, env(safe-area-inset-bottom));
+  padding-inline-start: max(12px, env(safe-area-inset-left));
+  padding-inline-end: max(12px, env(safe-area-inset-right));
+}
+html[data-surface="mobile"] .app-shell .preview-content h1 {
+  font-size: clamp(22px, 5vw, 28px);
+}
+html[data-surface="mobile"] :is(.study-panel, .sl-card, .flashcard-face, fieldset, .card-test) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-surface="mobile"] .study-actions {
+  align-items: center;
+  gap: 8px;
+}
+html[data-surface="mobile"] .study-actions > * {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-surface="mobile"] :is(.study-panel, .sl-card) .sl-button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-surface="mobile"] .flashcard-decks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+html[data-surface="mobile"] .flashcard-decks li .sl-button {
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: start;
+}
+html[data-surface="mobile"] .flashcard-face {
+  touch-action: pan-y;
+  min-height: 10rem;
+}
+html[data-surface="mobile"] .flashcard-face :is(audio, video, img),
+html[data-surface="mobile"] .card-test :is(audio, video, img) {
+  max-width: 100%;
+}
+html[data-surface="mobile"] .study-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  /* Avoid involuntary Safari focus zoom without disabling user zoom. */
+  font-size: max(16px, 1rem);
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-surface="mobile"] :is(.flashcard-face, .card-test) [data-no-card-swipe] {
+  touch-action: auto;
+}
+html[data-surface="mobile"] .editable-drawing canvas {
+  touch-action: none;
+}
+@media (max-width: 350px) {
+  html[data-surface="mobile"] .flashcard-decks li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+html[data-surface="mobile"] .mobile-subject-chips {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+}
+html[data-surface="mobile"] .mobile-subject-chips .sl-button {
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+}
+html[data-surface="mobile"] .mobile-deck-folder {
+  padding:12px;
+}
+html[data-surface="mobile"] .mobile-deck-folder h4 {
+  margin-block:0 6px;
+}
+
+html[data-surface="mobile"] .mobile-workspace-switch {
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+}
+html[data-surface="mobile"] .mobile-workspace-switch .sl-button {
+ flex:1 1 6rem;
+ min-height:44px;
+ white-space:normal;
+}
+html[data-surface="mobile"] .mobile-workspace-panels,
+html[data-surface="mobile"] .mobile-workspace-panels > section {
+ min-width:0;
+}
+html[data-surface="mobile"] .mobile-workspace-panels > section[hidden] {
+ display:none!important;
+}

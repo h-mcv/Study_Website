@@ -96,3 +96,7 @@ Static source baseline at `2d0b1f5`. Entries are derived from `vercel.json`, bot
 Other static entry points and resources include `/hub.html`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, both manifests and workers, favicon/icon files, `/formula-book/pages/`, `/sprite-files/`, `/openkrillion/assets/` and `/study-prep/`. Auth uses the current origin and may carry callback parameters, share tokens, or fragments on an existing path. Verify actual query routing and external aliases independently.
 
 The build now emits the brand domain as the homepage canonical in initial HTML. Remaining risks include the SPA's script-generated tool canonicals, the historical build's root Google verification tag when no variant override is set, and redirect destinations whose Study Prep assignments differ in the pre-existing working-tree diff. Actual Vercel rewrite ordering, site aliases, auth callback allowlists and rejected JC direct requests still require verification.
+
+## Current native route applicability
+
+The historical baseline above remains intact. Run `node scripts/react-surface-matrix.mjs` for the current candidate's generated canonical route/brand/PWA/guest/account/index matrix. `tests/react-surface-matrix.test.mjs` checks all current tool/workspace routes and every concrete baseline HTML path except documented aliases. Index eligibility is distinct from authentication; actual previews remain noindex. See [master comparison](stage-one-master-comparison.md) for capability-level applicability and remaining live verification.

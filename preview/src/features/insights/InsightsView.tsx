@@ -1,20 +1,36 @@
-import {CourseSpecPanel} from './CourseSpecPanel';
-import {type createStudyAiJson} from '../../data/study-ai-json';
-import {type CourseSpecService} from './course-spec-service';
-import { ExamEvidence } from '../revision/ExamEvidence';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect,useMemo, useState } from 'react';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
-import { SelectField } from '../../ui/controls';
+import { SelectField,Segmented } from '../../ui/controls';
 import { LineChart } from '../../../design-system/react-ui/charts';
 import { ScatterChart } from '../../../design-system/react-ui/scatter';
 import { readLegacyInsights } from './legacy-insights';
 import { variant } from '../../site';
+import {ExamPrepHistory} from '../exam-prep/ExamPrepHistory';
+import type {PracticeSection} from '../../workspace-navigation';
+import type {ExamPrepSave} from '../exam-prep/exam-prep-history.ts';
 
-export function InsightsView({snapshot,courseSpec,courseSpecAi}:{snapshot:LegacyStudySnapshot;courseSpec?:CourseSpecService;courseSpecAi?:ReturnType<typeof createStudyAiJson>}){
+import { findCourseSpec } from '../classes/course-catalogue';
+import { readClassRecords } from '../classes/class-records';
+import { CourseSpecView,type CheckCoverage } from '../classes/CourseSpecView';
+import { type CourseSpecReader } from '../classes/course-spec-reader';
+import { type CourseSpecImporter } from '../classes/course-spec-importer';
+
+export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,checkCoverage,saveExamPrep,onPracticePendingChange,onCoursePendingChange,practiceSection,viewRequest=0}:{snapshot:LegacyStudySnapshot;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;saveExamPrep?:ExamPrepSave;onPracticePendingChange?:((pending:boolean)=>void)|undefined;onCoursePendingChange?:((pending:boolean)=>void)|undefined;practiceSection?:PracticeSection|null|undefined;viewRequest?:number}){
+ const [tab,setTab]=useState(practiceSection?'practice':'results'),[curriculumSubject,setCurriculumSubject]=useState('');
+ const [practicePending,setPracticePending]=useState(false);
+ const [coursePending,setCoursePending]=useState(false);
+ const reportCourse=useCallback((pending:boolean)=>{setCoursePending(pending);onCoursePendingChange?.(pending);},[onCoursePendingChange]);
+ useEffect(()=>{setTab(practiceSection?'practice':'results');},[practiceSection,viewRequest]);
+ const reportPending=useCallback((pending:boolean)=>{setPracticePending(pending);onPracticePendingChange?.(pending);},[onPracticePendingChange]);
+ const specs=useMemo(()=>readClassRecords(snapshot).flatMap(subject=>{const spec=findCourseSpec(subject.name);return spec?[{subject,spec}]:[];}),[snapshot]);
+ const current=specs.find(item=>item.subject.id===curriculumSubject)??specs[0];
  const result=useMemo(()=>{try{return readLegacyInsights(snapshot);}catch{return null;}},[snapshot]);
  const [selected,setSelected]=useState('');
  const [source,setSource]=useState('');
- if(!result)return <p role="status">Saved results could not be read safely.</p>;
+ const tabs=<Segmented label="Insights workspace" options={[{id:'results',label:'Results'},{id:'practice',label:'Practice & mistakes'},...(variant==='lc'?[{id:'curriculum',label:'Course spec'}]:[])].map(option=>({...option,disabled:(practicePending&&option.id!=='practice')||(coursePending&&option.id!=='curriculum')}))} value={tab} onChange={value=>{if(!practicePending&&!coursePending)setTab(value);}}/>;
+ if(tab==='practice')return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights">{tabs}<ExamPrepHistory snapshot={snapshot} onPendingChange={reportPending} {...(saveExamPrep?{save:saveExamPrep}:{})}/></section>;
+ if(variant==='lc'&&tab==='curriculum')return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights"><h3>Course specification insights</h3>{tabs}{current?<><SelectField label="Curriculum subject" options={specs.map(({subject})=>({id:subject.id,label:subject.name}))} value={current.subject.id} disabled={coursePending} onChange={setCurriculumSubject}/><CourseSpecView onPendingChange={reportCourse} key={current.subject.id} spec={current.spec} subjectId={current.subject.id} snapshot={snapshot} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/></>:<p>No archived specification matches your active subjects.</p>}</section>;
+ if(!result)return <section>{tabs}<p role="status">Saved results could not be read safely.</p></section>;
  const subjects=[...new Map(result.observations.map(row=>[row.subjectId,row.subject]))];
  const subject=subjects.some(([id])=>id===selected)?selected:'';
  const filtered=result.observations.filter(row=>(!subject||row.subjectId===subject)&&(!source||row.source===source));
@@ -22,9 +38,8 @@ export function InsightsView({snapshot,courseSpec,courseSpecAi}:{snapshot:Legacy
  const trend=[...new Map(recent.map(row=>[row.subjectId,row.subject]))].map(([id,label])=>({id,label,markers:true,points:recent.flatMap((row,i)=>row.subjectId===id?[{x:i+1,y:row.percent}]:[])}));
  const pairs=filtered.filter(row=>row.source==='exam'&&row.loggedMinutes!==null).slice(-1000);
  return <section className="sl-ui sl-tool sl-stack" aria-label="Saved study insights">
-  <h3>Insights from your saved results</h3><details open={new URLSearchParams(location.search).get('section')==='readiness'||undefined}><summary>Exam readiness</summary><ExamEvidence snapshot={snapshot} mode="readiness"/></details>
+  <h3>Insights from your saved results</h3>{tabs}
   <p>Read-only projection of the opened study snapshot. Results are not predictions; grade-band midpoints are labelled as estimates.</p>
-  {variant==='lc'&&<details open={new URLSearchParams(location.search).get('section')==='course-spec'||undefined}><summary>Course specification</summary><CourseSpecPanel snapshot={snapshot} {...(courseSpec?{service:courseSpec}:{})} {...(courseSpecAi?{request:courseSpecAi}:{})}/></details>}
   {variant==='lc'&&<div className="sl-card sl-stack">
    <h4>CAO trajectory over time</h4>
    {result.cao.length>=2?<LineChart title="Recorded mock and LC points" series={[{id:'cao',label:'Recorded points',markers:true,points:result.cao.slice(-500).map((row,i)=>({x:i+1,y:row.points}))}]}/>:<p>Log complete results from at least two eligible exams to see a trajectory.</p>}

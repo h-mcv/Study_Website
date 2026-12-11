@@ -1,4 +1,5 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import {readDeckDiagram,type DeckDiagram} from './deck-diagram.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
 import { readInfoSections, type InfoSection } from './structured-card-editor.ts';
 
@@ -17,8 +18,8 @@ export type StudyCard = {
   answer: StructuredAnswer | { kind: 'term' | 'fallback' };
 };
 export type StudyDeck = {
-  id: string; topic: string; subject: string; cards: StudyCard[];
-  sections: Section[]; keepOrder: boolean; skipped: number;
+  id: string; topic: string; subject: string; subjectId?:string; cards: StudyCard[];
+  sections: Section[]; keepOrder: boolean; skipped: number; diagram?:DeckDiagram;
 };
 
 function text(value: unknown): value is string {
@@ -119,12 +120,14 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
       cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,
         sectionId: section?.id ?? null, subId: sub?.id ?? null });
     }
-    if (!cards.length) continue;
+    const diagram=readDeckDiagram(deck.raw.diagram);
+    if (!cards.length&&!diagram?.imageDataUrl) continue;
     const { id, topic, subjectId, keepOrder } = deck.raw;
     decks.push({
       id, topic: text(topic) ? topic : 'Untitled deck',
       subject: typeof subjectId === 'string' ? subjects.get(subjectId) ?? '' : '',
-      cards, sections, keepOrder: !!keepOrder, skipped: deck.cards.length - cards.length
+      ...(typeof subjectId==='string'?{subjectId}:{}),
+      cards, sections, keepOrder: !!keepOrder, skipped: deck.cards.length - cards.length,...(diagram?.imageDataUrl?{diagram}:{})
     });
   }
   return { status: 'ready', decks, skipped: library.decks.length - decks.length } as const;
@@ -142,4 +145,46 @@ export function shuffleStudyCards<T>(items: readonly T[], random = Math.random):
 export function startTimeline(items: readonly string[]): number[] {
   const order = shuffleStudyCards(items.map((_, index) => index));
   return order.every((value, index) => value === index) ? order.reverse() : order;
+}
+
+
+export type MixedRecallRef={deckId:string;cardId:string};
+export type MixedRecallCard={deck:StudyDeck;card:StudyCard};
+
+/** A bounded round-robin across subjects and their decks; never mutates the source.
+ * Respect ordered decks, shuffle others. Card identity stays deck-scoped. */
+export function mixedRecallCards(decks:readonly StudyDeck[],accept:(card:StudyCard)=>boolean,limit:number,random=Math.random):MixedRecallCard[]{
+ if(!Number.isSafeInteger(limit)||limit<1)return [];
+ const groups=new Map<string,{deck:StudyDeck;cards:StudyCard[];index:number}[]>();
+ const seenDecks=new Set<string>();
+ for(const deck of decks){
+  if(seenDecks.has(deck.id))continue;
+  seenDecks.add(deck.id);
+  const eligible=deck.cards.filter(accept);
+  if(!eligible.length)continue;
+  const key=deck.subjectId??'';
+  const group=groups.get(key)??[];
+  group.push({deck,cards:deck.keepOrder?eligible:shuffleStudyCards(eligible,random),index:0});
+  groups.set(key,group);
+ }
+ const queues=[...groups.values()].map(decks=>({decks,next:0}));
+ const selected:MixedRecallCard[]=[];
+ let added=true;
+ while(added&&selected.length<limit){
+  added=false;
+  for(const group of queues){
+   if(selected.length>=limit)break;
+   for(let attempt=0;attempt<group.decks.length;attempt++){
+    const current=group.decks[group.next]!;
+    group.next=(group.next+1)%group.decks.length;
+    const card=current.cards[current.index];
+    if(!card)continue;
+    current.index++;
+    selected.push({deck:current.deck,card});
+    added=true;
+    break;
+   }
+  }
+ }
+ return selected;
 }

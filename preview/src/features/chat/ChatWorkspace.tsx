@@ -1,0 +1,116 @@
+import {useEffect,useRef,useState} from 'react';
+import {NativeInput} from '../../ui/native-controls';
+import {Button,TextInput,TextArea} from '../../ui/controls';
+import type {StudyChat,ChatRoom,ChatMessage,ChatInvite,ChatPerson} from '../../data/study-chat';
+
+function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;roomId:string;path:string}){
+ const [url,setUrl]=useState(''),[status,setStatus]=useState('');
+ const request=useRef<AbortController|null>(null),objectUrl=useRef('');
+ useEffect(()=>()=>{request.current?.abort();if(objectUrl.current)URL.revokeObjectURL(objectUrl.current);},[]);
+ async function load(){
+  request.current?.abort();const controller=new AbortController();request.current=controller;setStatus('Loading attachment…');
+  const result=await service.attachment(owner,roomId,path,controller.signal);
+  if(controller.signal.aborted)return;
+  if(result.status!=='ready'){setStatus('Attachment unavailable.');return;}
+  if(objectUrl.current)URL.revokeObjectURL(objectUrl.current);
+  objectUrl.current=URL.createObjectURL(result.value);setUrl(objectUrl.current);setStatus('');
+ }
+ return url?<img src={url} alt="Shared chat attachment" style={{maxWidth:'100%',maxHeight:420,objectFit:'contain'}}/>:<><Button variant="outline" disabled={status==='Loading attachment…'} onClick={()=>void load()}>View attachment</Button>{status&&<p role="status">{status}</p>}</>;
+}
+
+export function ChatWorkspace({service,owner,onPendingChange,onRoomChange}:{service:StudyChat;owner:string;onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
+ const [rooms,setRooms]=useState<ChatRoom[]>([]),[invites,setInvites]=useState<ChatInvite[]>([]),[selected,setSelected]=useState<ChatRoom|null>(null);
+ useEffect(()=>{onRoomChange?.(selected?.id??null);return()=>onRoomChange?.(null);},[selected?.id,onRoomChange]);
+ const [messages,setMessages]=useState<ChatMessage[]>([]),[next,setNext]=useState<string|null>(null),[members,setMembers]=useState<ChatPerson[]>([]);
+ const [draft,setDraft]=useState(''),[name,setName]=useState(''),[query,setQuery]=useState(''),[people,setPeople]=useState<ChatPerson[]>([]);
+ const [file,setFile]=useState<File|null>(null),fileInput=useRef<HTMLInputElement|null>(null);
+ const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[uncertain,setUncertain]=useState(false);
+ const lifetime=useRef<AbortController|null>(null),lock=useRef(false);
+ useEffect(()=>{onPendingChange(busy||Boolean(draft.trim()||name.trim()||file));return()=>onPendingChange(false);},[busy,draft,name,file,onPendingChange]);
+ useEffect(()=>{
+  const controller=new AbortController();lifetime.current=controller;
+  void refreshLobby(controller.signal);
+  return()=>controller.abort();
+  // The account workspace is keyed by owner and service.
+ },[owner,service]);
+ useEffect(()=>{
+  if(!selected)return;
+  const controller=new AbortController();
+  const refresh=async()=>{
+   if(lock.current||document.hidden||controller.signal.aborted)return;
+   lock.current=true;
+   try{
+    const result=await service.messages(owner,selected.id,null,controller.signal);
+    if(controller.signal.aborted)return;
+    if(result.status!=='ready'){setMessages([]);setMembers([]);setNext(null);return;}
+    const latest=result.value.messages;
+    setMessages(old=>{
+     if(!latest.length)return [];
+     const first=BigInt(latest[0]!.id);
+     return [...old.filter(row=>BigInt(row.id)<first),...latest].slice(-1000);
+    });
+    if(!latest.length)setNext(null);
+   }finally{lock.current=false;}
+  };
+  const timer=window.setInterval(()=>void refresh(),8000);
+  return()=>{window.clearInterval(timer);controller.abort();};
+ },[owner,service,selected]);
+ async function refreshLobby(signal:AbortSignal){
+  const [r,i]=await Promise.all([service.listRooms(owner,signal),service.listInvites(owner,signal)]);
+  if(signal.aborted)return;
+  if(r.status==='ready')setRooms(r.value);else{setRooms([]);setNotice('Chat rooms could not be verified.');}
+  if(i.status==='ready')setInvites(i.value);else setInvites([]);
+ }
+ async function run(action:(signal:AbortSignal)=>Promise<void>){
+  const signal=lifetime.current?.signal;if(!signal||signal.aborted||lock.current)return;
+  lock.current=true;setBusy(true);setNotice('');
+  try{await action(signal);}catch{if(!signal.aborted)setNotice('Chat could not be refreshed.');}
+  finally{lock.current=false;if(!signal.aborted)setBusy(false);}
+ }
+ function clearFile(){setFile(null);if(fileInput.current)fileInput.current.value='';}
+ function clearRoom(){
+  clearFile();
+  setSelected(null);setMessages([]);setNext(null);setMembers([]);setPeople([]);setQuery('');setDraft('');setUncertain(false);
+ }
+ async function loadRoom(room:ChatRoom,signal:AbortSignal,before:string|null=null){
+  const result=await service.messages(owner,room.id,before,signal);
+  if(signal.aborted)return;
+  if(result.status!=='ready'){setNotice('Messages could not be verified.');return;}
+  setMessages(old=>before?[...result.value.messages,...old.filter(row=>!result.value.messages.some(item=>item.id===row.id))]:result.value.messages);
+  setNext(result.value.next);
+ }
+ function openRoom(room:ChatRoom){
+  if((draft.trim()||file)&&!window.confirm('Discard the unsent message?'))return;
+  clearRoom();setSelected(room);
+  void run(async signal=>{await loadRoom(room,signal);if(room.kind==='group'||room.kind==='school'){const result=await service.members(owner,room.id,signal);if(!signal.aborted&&result.status==='ready')setMembers(result.value);}});
+ }
+ function failure(status:string,action:string){setNotice(status==='unconfirmed'?action+' was not confirmed. Refresh and check before retrying.':action+' is unavailable.');}
+ function send(){
+  if(!selected||(!draft.trim()&&!file)||uncertain)return;
+  void run(async signal=>{
+   const result=file?await service.sendAttachment(owner,selected.id,file,draft,signal):await service.send(owner,selected.id,draft,signal);if(signal.aborted)return;
+   if(result.status==='ready'){setDraft('');clearFile();setMessages(old=>[...old.filter(row=>row.id!==result.value.id),result.value]);setNotice('Message sent.');}
+   else{failure(result.status,'Sending');if(result.status==='unconfirmed')setUncertain(true);}
+  });
+ }
+ return <section className="study-panel sl-stack" aria-label="Chat rooms">
+  <h2>Chat rooms</h2><p className="sl-help">Keep messages respectful. Do not share private contact details or account information.</p>
+  {notice&&<p role="status">{notice}</p>}
+  {selected?<><div className="study-actions"><Button variant="outline" disabled={busy} onClick={()=>{if((!draft.trim()&&!file)||window.confirm('Discard the unsent message?'))clearRoom();}}>All chats</Button><Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal))}>Refresh messages</Button></div>
+   <h3>{selected.name}</h3>
+   {next&&<Button variant="outline" disabled={busy} onClick={()=>void run(signal=>loadRoom(selected,signal,next))}>Load older messages</Button>}
+   <div className="sl-stack" aria-label="Messages">{messages.length===0?<p>No messages loaded.</p>:messages.map(row=><article className="flashcard-face sl-stack" key={row.id}><strong>{row.mine?'You':row.author}</strong><small>{new Date(row.sentAt).toLocaleString()}</small>{row.body&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{row.body}</p>}{row.imagePath&&<Attachment service={service} owner={owner} roomId={selected.id} path={row.imagePath}/>}</article>)}</div>
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();send();}}><TextArea label="Message" value={draft} maxLength={4000} showCount disabled={busy} onChange={event=>setDraft(event.target.value)}/><label className="sl-stack">Attach a picture (up to 8 MB)<NativeInput ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={busy||uncertain} onChange={event=>{const chosen=event.currentTarget.files?.[0];if(chosen&&chosen.size<=8388608&&['image/png','image/jpeg','image/gif','image/webp'].includes(chosen.type)){setFile(chosen);setNotice('');}else{clearFile();if(chosen)setNotice('Choose a supported image no larger than 8 MB.');}}}/></label>{file&&<p>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}<div className="study-actions"><Button type="submit" disabled={busy||(!draft.trim()&&!file)||uncertain}>Send message</Button><Button variant="outline" disabled={busy||(!draft.trim()&&!file)} onClick={()=>{setDraft('');clearFile();setUncertain(false);}}>Discard message</Button></div></form>
+   {uncertain&&<p role="alert">Delivery was not confirmed. Refresh to check whether the message arrived. The draft is retained. An uploaded attachment may exist even if its message was not confirmed; nothing is retried automatically.</p>}
+   {members.length>0&&<details><summary>Members</summary><ul>{members.map(member=><li key={member.id}>{member.name}</li>)}</ul></details>}
+   {selected.canLeave&&<Button variant="outline" disabled={busy||Boolean(draft.trim()||file)} onClick={()=>{if(window.confirm('Leave this chat room?'))void run(async signal=>{const result=await service.leave(owner,selected,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();await refreshLobby(signal);}else failure(result.status,'Leaving the room');});}}>Leave room</Button>}
+  </>:<>
+   <Button variant="outline" disabled={busy} onClick={()=>void run(refreshLobby)}>Refresh chats</Button>
+   {invites.length>0&&<div className="sl-stack"><h3>Invitations</h3>{invites.map(invite=><article key={invite.id}><p>{invite.from} invited you to {invite.room}.</p><div className="study-actions">{[true,false].map(accept=><Button key={String(accept)} disabled={busy} variant={accept?'primary':'outline'} onClick={()=>void run(async signal=>{const result=await service.respond(owner,invite,accept,signal);if(signal.aborted)return;if(result.status==='ready')await refreshLobby(signal);else failure(result.status,'Invitation response');})}>{accept?'Accept':'Decline'}</Button>)}</div></article>)}</div>}
+   {['global','school','group','direct'].map(kind=>{const list=rooms.filter(room=>room.kind===kind);return list.length>0?<div key={kind} className="sl-stack"><h3>{kind==='direct'?'Direct messages':kind==='group'?'Your rooms':kind==='school'?'School rooms':'Everyone'}</h3>{list.map(room=><Button key={room.id} variant="outline" disabled={busy} onClick={()=>openRoom(room)}>{room.name}</Button>)}</div>:null;})}
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();void run(async signal=>{const result=await service.createRoom(owner,name,signal);if(signal.aborted)return;if(result.status==='ready'){setName('');await refreshLobby(signal);}else failure(result.status,'Room creation');});}}><TextInput label="New room name" value={name} onChange={event=>setName(event.target.value)} maxLength={60} disabled={busy}/><div className="study-actions"><Button type="submit" disabled={busy||!name.trim()}>Create room</Button>{name&&<Button variant="outline" disabled={busy} onClick={()=>setName('')}>Clear name</Button>}</div></form>
+  </>}
+  {(!selected||selected.kind==='group')&&<div className="sl-stack"><h3>{selected?'Invite someone':'Start a direct message'}</h3><form className="sl-stack" onSubmit={event=>{event.preventDefault();void run(async signal=>{const result=await service.search(owner,query,signal);if(signal.aborted)return;setPeople(result.status==='ready'?result.value:[]);if(result.status!=='ready')setNotice('Private account search is unavailable.');});}}><TextInput label="Exact name or email" value={query} maxLength={254} onChange={event=>{setQuery(event.target.value);setPeople([]);}} disabled={busy}/><Button type="submit" disabled={busy||query.trim().length<3}>Find account</Button></form>
+  {people.map(person=><div key={person.id} className="study-actions"><span>{person.name}</span><Button variant="outline" disabled={busy} onClick={()=>void run(async signal=>{if(selected){const result=await service.invite(owner,selected,person,signal);if(signal.aborted)return;if(result.status==='ready'){setPeople([]);setQuery('');setNotice('Invitation sent.');}else failure(result.status,'Invitation');}else{const result=await service.startDirect(owner,person,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();setSelected(result.value);await loadRoom(result.value,signal);await refreshLobby(signal);}else failure(result.status,'Direct message');}})}>{selected?'Invite':'Open conversation'}</Button></div>)}</div>}
+ </section>;
+}

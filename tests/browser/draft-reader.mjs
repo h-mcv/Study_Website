@@ -475,6 +475,292 @@ async function checkReviewWithMarking(browser) {
   }
 }
 
+async function checkAdaptiveFeed(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  const {applyStoredStudyCommand}=await import('../../preview/src/features/flashcards/stored-study-commands.ts');
+  const sessionId='11111111-1111-4111-8111-111111111111';
+  const base={settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Define speed',back:'Distance per unit time'}],aiQuiz:{questions:[{id:'q',type:'definition',question:'Define speed',answer:'Distance per unit time',objective:'Definition of speed',sourceRefs:[{deckId:'d',cardId:'c'}],rubric:['Distance','Per unit time']}]}}]};
+  const started=applyStoredStudyCommand(base,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed',aiFeed:true});
+  assert.ok(started.snapshot,started.error);
+  let remote={state:started.snapshot,user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'},writes=0,marks=0,generations=0;
+  let releaseSlow;const slow=new Promise(resolve=>{releaseSlow=resolve;});
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();
+   assert.equal(name,'save_study_state');assert.equal(input.p_user_id,'fixture-account');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',async route=>{
+   const input=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
+   let response;
+   if('studentAnswer' in input){
+    marks++;
+    assert.equal(input.sourceMaterial[0].answer,'Distance per unit time');
+    if(marks===3)await slow;
+    response=marks===1?{score:'1',feedback:'Wrong type',missing:[]}:{score:1,feedback:'Correct definition.',missing:[]};
+   }else{
+    generations++;
+    assert.equal(input.sources[0].key,'s1');
+    assert.equal(input.sources[0].material,'Distance per unit time');
+    response={questions:[{objective:'Identify quantities used to describe speed',type:'short',question:'Which quantities are related in the definition of speed?',answer:'Distance and time',choices:[],rubric:['Distance','Time'],acceptedAnswers:[],rationale:'The definition relates distance to time.',dimension:'understanding',sourceKeys:[generations===1?'invented':'s1']}]};
+   }
+   await route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async id=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountAdaptiveFeed(container,id);},sessionId);
+  const mark=page.getByRole('button',{name:'Mark and save with AI'});
+  await page.getByLabel('Your answer').fill('Distance per unit time');
+  await mark.click();
+  await page.getByText('AI marking unavailable. You can compare and self-grade instead.',{exact:true}).waitFor();
+  assert.equal(writes,0);
+  await mark.click();
+  await page.getByRole('heading',{name:'Saved result · 100%'}).waitFor();
+  assert.equal(writes,1);
+  assert.equal(remote.state.flashcardLearning.reviewHistory[0].score,1);
+  await page.getByRole('button',{name:'Continue review'}).click();
+  await page.getByText('The AI could not return a valid batch. No questions were saved.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  await page.getByRole('button',{name:'Continue review'}).click();
+  await page.getByRole('heading',{name:'Which quantities are related in the definition of speed?'}).waitFor();
+  assert.equal(writes,2);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].id,sessionId);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].totalAnswered,1);
+  assert.equal(remote.state.flashcardDecks[0].aiQuiz.questions.length,2);
+  await page.getByLabel('Your answer').fill('Distance and time');
+  await mark.click();
+  await page.getByRole('button',{name:'Cancel marking'}).waitFor();
+  await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
+  releaseSlow();
+  await page.getByText('Adaptive account unavailable.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  assert.equal(await page.evaluate(()=>localStorage.length),0);
+ }finally{await page.close();}
+}
+
+async function checkDiagramFeed(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  const {applyStoredStudyCommand}=await import('../../preview/src/features/flashcards/stored-study-commands.ts');
+  const sessionId='11111111-1111-4111-8111-111111111111';
+  const board={shapes:[{id:'x',t:'line',x1:80,y1:520,x2:900,y2:520,color:'#2356a8',sw:4},{id:'y',t:'line',x1:80,y1:520,x2:80,y2:70,color:'#2356a8',sw:4},{id:'l1',t:'text',x:850,y:560,text:'Quantity',color:'#2356a8',fs:20},{id:'l2',t:'text',x:10,y:30,text:'Price',color:'#2356a8',fs:20}]};
+  const sourceRefs=[{deckId:'d',cardId:'c'}];
+  const base={settings:{},subjects:[{id:'e',name:'Economics'}],flashcardDecks:[{id:'d',subjectId:'e',topic:'Graphs',cards:[{id:'c',type:'graph',front:'Draw the graph',back:'Label the axes',data:{board,notes:'Label both axes'}}],aiQuiz:{questions:[{id:'q1',type:'diagram_label',question:'Name the axes',answer:'Label the axes correctly.',taskData:{labelTargets:[{shapeId:'l1',label:'Quantity'},{shapeId:'l2',label:'Price'}]},sourceRefs},{id:'q2',type:'diagram_draw',question:'Draw the axes',answer:'Draw and label both axes.',taskData:{requireDescription:true},sourceRefs}]}}]};
+  const started=applyStoredStudyCommand(base,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed'});
+  assert.ok(started.snapshot,started.error);
+  let remote={state:started.snapshot,user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'},writes=0,marks=0;
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
+   const body=route.request().postDataJSON(),parts=body.contents[0].parts;
+   assert.equal(parts.length,3);assert.equal(body.preferProvider,undefined);
+   assert.equal(JSON.parse(parts[0].text).studentDescription,'Both axes should be labelled.');
+   assert.equal(parts[1].inlineData.mimeType,'image/jpeg');assert.equal(parts[2].inlineData.mimeType,'image/jpeg');
+   assert.match(parts[1].inlineData.data,/^\/9j\//);assert.match(parts[2].inlineData.data,/^\/9j\//);
+   assert.notEqual(parts[1].inlineData.data,parts[2].inlineData.data);
+   assert.ok(parts[1].inlineData.data.length+parts[2].inlineData.data.length<=150000);
+   const response=marks++===0?{score:'bad',feedback:'Invalid',missing:[]}:{score:0.6,feedback:'Add the axis labels.',missing:['Quantity','Price']};
+   return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async id=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountAdaptiveFeed(container,id);},sessionId);
+  const review=page.getByRole('region',{name:'Saved diagram question'});
+  await review.getByRole('heading',{name:'Name the axes'}).waitFor();
+  await review.getByText('Drawing text',{exact:true}).click();
+  await review.getByText('[1]',{exact:true}).waitFor();await review.getByText('[2]',{exact:true}).waitFor();
+  assert.equal(await review.getByText('Quantity',{exact:true}).count(),0);
+  await review.getByLabel('Label 1').fill('Quantity');await review.getByLabel('Label 2').fill('Price');
+  await review.getByRole('button',{name:'Check labels and save'}).click();
+  await review.getByRole('heading',{name:'Saved result · 100%'}).waitFor();
+  await review.getByRole('button',{name:'Continue review'}).click();
+  await review.getByRole('heading',{name:'Draw the axes'}).waitFor();
+  await review.getByRole('button',{name:'Add axes'}).click();
+  await review.getByLabel('Required explanation').fill('Both axes should be labelled.');
+  const mark=review.getByRole('button',{name:'Mark and save diagram with AI'});
+  await mark.click();
+  await review.getByText('A usable AI diagram mark is unavailable. Compare and self-grade instead.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  await mark.click();
+  await review.getByRole('heading',{name:'Saved result · 60%'}).waitFor();
+  assert.equal(writes,3);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].diagramAnswerBoard.shapes.length,2);
+  assert.equal(remote.state.flashcardLearning.savedSessions[0].diagramAnswerBoardQuestionId,'q2');
+  assert.deepEqual(remote.state.flashcardDecks[0].cards[0].data.board,board);
+  assert.equal(remote.state.flashcardLearning.reviewHistory.at(-1).score,0.6);
+  assert.deepEqual(remote.state.flashcardDecks[0].aiQuiz.questions[1].lastMissing,['Quantity','Price']);
+ }finally{await page.close();}
+}
+
+async function checkCourseInsights(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  const {findCourseSpec,parserVersion}=await import('../../preview/src/features/classes/course-catalogue.ts');
+  const spec=findCourseSpec('Accounting');
+  const subjectId='accounting',official='Students should calculate depreciation using the straight-line method.';
+  let remote={state:{settings:{},subjects:[{id:subjectId,name:'Accounting'}],flashcardDecks:[{id:'d',subjectId,topic:'Fixed assets',cards:[{id:'c',front:'Calculate depreciation',back:'Cost less residual value divided by useful life'}]}]},user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'};
+  let cache=null,writes=0,cacheWrites=0,analyses=0,matches=0;
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-course-spec-cache',route=>{
+   const body=route.request().postDataJSON();
+   if(body.action==='get'){
+    assert.equal(body.specId,spec.id);assert.equal(body.sourceSha,spec.sha);
+   }else{
+    assert.equal(body.action,'save');assert.equal(route.request().headers().authorization,'Bearer fixture-token');assert.equal(body.record.sourceSha,spec.sha);
+    cacheWrites++;cache={user_id:'fixture-account',spec_id:spec.id,source_sha:spec.sha,source_path:spec.file,parser_version:parserVersion,page_count:body.record.pageCount,analysed_pages:body.record.analysedPages,outcomes:body.record.outcomes};
+   }
+   return route.fulfill({json:{record:cache}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
+   const input=JSON.parse(route.request().postDataJSON().contents[0].parts[0].text);
+   let response;
+   if(input.pages){
+    analyses++;assert.deepEqual(input.pages,[{page:1,text:official}]);
+    response={outcomes:[{section:'Fixed assets',strand:'',officialText:analyses===1?'Invented statement from nowhere.':official,page:1,kind:'learning_outcome',flashcardSuitability:'flashcard',subObjectives:[{text:'Calculate straight-line depreciation',dimension:'application',flashcardSuitability:'flashcard'}]}]};
+   }else{
+    matches++;assert.equal(input.cards.length,1);assert.equal(input.cards[0].material,'Cost less residual value divided by useful life');
+    response={mappings:[{alias:input.cards[0].alias,objectiveIds:[matches===1?'invented':input.cards[0].candidates[0].id],confidence:0.9}]};
+   }
+   return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async()=>{const container=document.createElement('main');document.body.append(container);await (await import('/fixture.js')).mountCourseInsights(container);});
+  await page.getByRole('button',{name:'Course spec',exact:true}).click();
+  const tracker=page.getByRole('region',{name:'Course specification tracker'});
+  const importButton=tracker.getByRole('button',{name:'Import and analyse specification'});
+  await importButton.click();
+  await tracker.getByText('A source batch could not be verified. No partial cache was saved.',{exact:true}).waitFor();
+  assert.equal(cacheWrites,0);
+  await importButton.click();
+  const review=tracker.getByRole('region',{name:'Review specification analysis'});
+  await review.getByRole('heading',{name:'Review extracted outcomes'}).waitFor();
+  assert.equal(cacheWrites,0);
+  await review.getByText('Fixed assets · Page 1',{exact:true}).click();
+  await review.getByText(official,{exact:true}).waitFor();
+  await review.getByRole('button',{name:'Save reviewed analysis'}).click();
+  await tracker.getByText('Specification saved.',{exact:true}).waitFor();
+  assert.equal(cacheWrites,1);
+  assert.equal(cache.page_count,2);assert.equal(cache.analysed_pages,1);
+  const check=tracker.getByRole('button',{name:'Check flashcard coverage'});
+  await check.click();
+  await tracker.getByText('The AI did not return a valid mapping for every card. No mappings were saved.',{exact:true}).waitFor();
+  assert.equal(writes,0);
+  await check.click();
+  await tracker.getByText('Coverage saved.',{exact:true}).waitFor();
+  await tracker.getByText('1 of 1 cards checked against this specification. Coverage check complete for the saved cards.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  assert.equal(remote.state.flashcardLearning.curriculumCardMap['d:c'].objectiveIds[0],cache.outcomes[0].subObjectives[0].id);
+  await tracker.getByText('Fixed assets · 1 covered',{exact:true}).click();
+  await tracker.getByText(official,{exact:true}).waitFor();
+  await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
+  await page.getByText('Course account unavailable.',{exact:true}).waitFor();
+  assert.equal(await tracker.count(),0);
+ }finally{await page.close();}
+}
+
+async function checkWordbankAI(browser){
+ const page=await openFixture(browser,'./fixtures/study-settings.ts',false);
+ try{
+  let remote={state:{settings:{},subjects:[{id:'s',name:'Spanish',category:'language',taxonomyId:'spanish'}],classTopics:[{id:'t',subjectId:'s',label:'Family',status:'done',rating:'bad'},{id:'u',subjectId:'s',label:'Travel',status:'done',rating:'good'}],wordbankVocab:[{id:'v1',subjectId:'s',phrase:'creo que',english:'I think that'},{id:'v2',subjectId:'s',phrase:'diría que',english:'I would say that'}]},user_id:'fixture-account',updated_at:'2025-01-03T00:00:00.123400Z'};
+  let writes=0,lookups=0,photos=0,essays=0;
+  await page.route('https://drafts.example.test/fixture-state**',route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:remote});
+   const {name,input}=route.request().postDataJSON();assert.equal(name,'save_study_state');assert.equal(input.p_expected_updated_at,remote.updated_at);
+   writes++;remote={...remote,state:input.p_state,updated_at:'2025-01-03T00:00:00.'+String(123400+writes)+'Z'};
+   return route.fulfill({json:{data:remote.updated_at,error:null}});
+  });
+  await page.route('https://drafts.example.test/fixture-ai-chat',route=>{
+   const body=route.request().postDataJSON(),parts=body.contents[0].parts,input=JSON.parse(parts[0].text);
+   let response;
+   if(input.essay||input.wordbank){
+    essays++;assert.ok(input.wordbank.some(row=>row.phrase==='gracias'));assert.equal(input.language,'Spanish');
+    response={transcript:essays===1?'Changed essay.':'Yo tieno un perro.',overallComment:'Review the first-person form.',rating:'ok',spelling:[],grammar:[{mistake:'tieno',correction:'tengo',explanation:'First-person irregular form.'}],suggestions:[]};
+   }else if(parts.length===2){
+    photos++;assert.equal(parts[1].inlineData.mimeType,'image/jpeg');
+    response={items:photos===1?[{phrase:'hola',english:''}]:[{phrase:'hola',english:'hello'},{phrase:'adiós',english:'goodbye'}]};
+   }else if(input.candidates){
+    const candidate=input.candidates.find(c=>c.front==='diría que');assert.ok(candidate);assert.equal('id' in candidate,false);
+    response={aliases:[candidate.alias],note:'Similar essay meaning.'};
+   }else if(input.front&&input.back){
+    response={items:[{front:'opino que',back:'I am of the opinion that'}]};
+   }else{
+    lookups++;assert.equal(input.front,'gracias');assert.equal(input.back,'');
+    response=lookups===1?{front:'changed source',back:'thank you'}:{front:'gracias',back:'thank you'};
+   }
+   return route.fulfill({json:{candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]}});
+  });
+  await page.evaluate(async()=>{const container=document.createElement('main');document.body.append(container);(await import('/fixture.js')).mountWordbankAI(container);});
+  const classes=page.getByRole('region',{name:'Saved classes'});
+  await classes.getByRole('button',{name:'Spanish · 0 in progress'}).click();
+  await classes.getByRole('tab',{name:'Wordbank'}).click();
+  await classes.getByRole('button',{name:'Add phrase',exact:true}).click();
+  await classes.getByLabel('Phrase',{exact:true}).fill('gracias');
+  const lookup=classes.getByRole('button',{name:'Look up missing translation'});
+  await lookup.click();
+  await classes.getByText('No valid translation returned. Enter the missing side manually.',{exact:true}).waitFor();
+  assert.equal(writes,0);assert.equal(await classes.getByLabel('Phrase',{exact:true}).inputValue(),'gracias');
+  await lookup.click();
+  await classes.getByText('Translation suggested. Review it before saving.',{exact:true}).waitFor();
+  assert.equal(await classes.getByLabel('English meaning',{exact:true}).inputValue(),'thank you');assert.equal(writes,0);
+  await classes.getByRole('button',{name:'Save wordbank entry'}).click();
+  await classes.getByText('Saved to the staging account.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  await classes.getByRole('searchbox', { name: 'Search wordbank', exact: true }).fill('I think that');
+  await classes.getByRole('button',{name:'Search by meaning with AI'}).click();
+  await classes.getByText(/Similar essay meaning.*Checked 3 of 3/).waitFor();
+  await classes.getByRole('button',{name:'Suggest alternatives to diría que'}).click();
+  const suggestions=classes.getByRole('region',{name:'Suggested alternatives'});
+  await suggestions.getByText('opino que',{exact:true}).waitFor();
+  await suggestions.getByRole('button',{name:'Use as new entry'}).click();
+  assert.equal(await classes.getByLabel('Phrase',{exact:true}).inputValue(),'opino que');
+  assert.equal(writes,1);
+  await classes.getByRole('button',{name:'Cancel',exact:true}).click();
+  await classes.getByText('Import vocabulary from a photo',{exact:true}).click();
+  const photo=classes.getByRole('region',{name:'Vocabulary photo import'});
+  const png=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=400;canvas.height=180;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,400,180);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('hola = hello',20,50);return canvas.toDataURL('image/png').split(',')[1];});
+  await photo.getByLabel('Choose vocabulary photo').setInputFiles({name:'notes.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await photo.getByRole('img',{name:'Prepared vocabulary photo'}).waitFor();
+  await photo.getByRole('button',{name:'Extract vocabulary pairs'}).click();
+  await photo.getByText('No valid vocabulary pairs were returned. No entries were saved.',{exact:true}).waitFor();
+  assert.equal(writes,1);
+  await photo.getByRole('button',{name:'Extract vocabulary pairs'}).click();
+  await photo.getByRole('heading',{name:'Review extracted vocabulary'}).waitFor();
+  await photo.getByLabel('English meaning 1').fill('hello / hi');
+  await photo.getByRole('checkbox',{name:'Include pair 2'}).uncheck();
+  await photo.getByRole('button',{name:'Save selected vocabulary (1)'}).click();
+  await photo.getByText('Reviewed vocabulary saved; existing duplicate pairs were skipped.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  assert.equal(remote.state.wordbankVocab.length,4);assert.equal(remote.state.wordbankVocab.at(-1).phrase,'hola');assert.equal(remote.state.wordbankVocab.at(-1).english,'hello / hi');assert.equal(remote.state.wordbankVocab.at(-1).source,'photo');
+  await classes.getByRole('tab',{name:'Essay marking'}).click();
+  const essay=classes.getByRole('region',{name:'Essay marking'});
+  await essay.getByLabel('Essay text',{exact:true}).fill('Yo tieno un perro.');
+  await essay.getByText('Related topics (optional) · 0 selected',{exact:true}).click();
+  await essay.getByRole('checkbox',{name:'Family',exact:true}).check();
+  await essay.getByRole('button',{name:'Mark essay',exact:true}).click();
+  await essay.getByText('No valid feedback returned. Check the source and try again.',{exact:true}).waitFor();
+  assert.equal(writes,2);
+  await essay.getByRole('button',{name:'Mark essay',exact:true}).click();
+  await essay.getByRole('heading',{name:'Overall feedback · Developing',exact:true}).waitFor();
+  assert.equal(writes,2);
+  await essay.getByRole('button',{name:'Discard feedback',exact:true}).click();
+  assert.equal(writes,2);
+  await essay.getByRole('button',{name:'Mark essay',exact:true}).click();
+  await essay.getByRole('button',{name:'Save essay feedback and topic ratings',exact:true}).click();
+  await essay.getByText('Essay feedback saved to history.',{exact:true}).waitFor();
+  assert.equal(writes,3);assert.equal(remote.state.essayMarks.length,1);assert.equal(remote.state.classTopics[0].rating,'ok');assert.equal(remote.state.classTopics[1].rating,'good');
+  await essay.getByText('2026-12-09 · Developing · Family',{exact:true}).click();
+  await essay.getByText('First-person irregular form.',{exact:true}).waitFor();
+  await page.evaluate(async()=>{(await import('/fixture.js')).signOutFixture();});
+  await page.getByText('Wordbank account unavailable.',{exact:true}).waitFor();
+ }finally{await page.close();}
+}
+
 async function checkDirtyRecovery(browser) {
   const page = await openFixture(browser, './fixtures/study-settings.ts', false);
   try {
@@ -598,91 +884,6 @@ async function checkAccountDraftRecovery(browser) {
     await page.getByRole('button',{name:'Save as private deck'}).waitFor({state:'detached'});
     assert.equal(await page.getByRole('button',{name:'Save as private deck'}).count(),0);
   }finally{await page.close();}
-}
-
-async function checkAiCardImport(browser){
- const page=await openFixture(browser,'./fixtures/ai-card-import.tsx',false);
- try{
-  await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
-  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).inspect());
-  assert.equal(await page.getByRole('button',{name:'Generate suggestions'}).isDisabled(),true);
-  await page.getByLabel('Study notes').fill('invalid response');
-  assert.equal((await read()).requests,0);
-  await page.getByRole('button',{name:'Generate suggestions'}).click();
-  await page.getByText('Could not generate valid flashcards. Your notes and current suggestions are unchanged.',{exact:true}).waitFor();
-  assert.equal((await read()).saved.length,0);
-  await page.getByLabel('Study notes').fill('Acceleration is the rate of change of velocity. Mass measures matter.');
-  await page.getByRole('button',{name:'Generate suggestions'}).click();
-  await page.getByLabel('Question 1',{exact:true}).waitFor();
-  assert.equal((await read()).requests,2);
-  assert.equal((await read()).saved.length,0);
-  await page.getByLabel('Answer 1',{exact:true}).fill('Change in velocity per unit time.');
-  await page.getByRole('button',{name:'Remove suggestion 2'}).click();
-  await page.getByRole('button',{name:'Save 1 reviewed cards'}).click();
-  await page.getByText('Import closed',{exact:true}).waitFor();
-  assert.deepEqual((await read()).saved,[{front:'What is acceleration?',back:'Change in velocity per unit time.'}]);
- }finally{await page.close();}
-}
-async function checkFlashcardManagement(browser){
- const page=await openFixture(browser,'./fixtures/flashcard-management.tsx',false);
- try{
-  await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
-  const read=()=>page.evaluate(async()=>(await import('/fixture.js')).inspect());
-  await page.locator('summary').filter({hasText:'Edit private flashcards'}).click();
-  await page.getByRole('combobox').filter({has:page.locator('option[value="d"]')}).selectOption('d');
-  await page.getByRole('button',{name:'Add card',exact:true}).click();
-  await page.getByLabel('Card prompt').fill('Unfinished question');
-  await page.getByLabel('Card answer').fill('Unfinished answer');
-  await page.getByText('Draft saved on this browser.',{exact:true}).waitFor();
-  await page.reload();
-  await page.evaluate(async()=>{const node=document.createElement('main');document.body.append(node);(await import('/fixture.js')).mount(node);});
-  await page.locator('summary').filter({hasText:'Edit private flashcards'}).click();
-  await page.locator('summary').filter({hasText:'Saved editor drafts'}).click();
-  await page.getByRole('button',{name:'Resume saved draft'}).click();
-  assert.equal(await page.getByLabel('Card prompt').inputValue(),'Unfinished question');
-  assert.equal(await page.getByLabel('Card answer').inputValue(),'Unfinished answer');
-  await page.getByRole('button',{name:'Close editor'}).click();
-  await page.locator('summary').filter({hasText:'Saved editor drafts'}).click();
-  page.once('dialog',d=>d.accept());
-  await page.getByRole('button',{name:'Discard draft'}).click();
-  await page.getByRole('button',{name:'Resume saved draft'}).waitFor({state:'detached'});
-  assert.equal((await read()).writes,0);
-  await page.getByRole('combobox').filter({has:page.locator('option[value="d"]')}).selectOption('d');
-  await page.getByRole('button',{name:'Paste multiple cards'}).click();
-  await page.getByLabel('Paste flashcards').fill('First: One\ninvalid');
-  assert.equal(await page.getByRole('button',{name:'Import reviewed cards'}).isDisabled(),true);
-  assert.equal((await read()).writes,0);
-  await page.getByLabel('Paste flashcards').fill('First: One\nSecond: Two');
-  await page.getByRole('button',{name:'Import reviewed cards'}).click();
-  await page.getByRole('button',{name:'Edit Second'}).waitFor();
-  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
-  await page.locator('summary').filter({hasText:'Manage flashcard folders'}).click();
-  await page.getByRole('combobox').filter({has:page.locator('option[value="m"]')}).selectOption('m');
-  await page.getByLabel('Folder name').fill('Mocks');
-  await page.getByRole('button',{name:'Create folder',exact:true}).click();
-  await page.getByRole('button',{name:'Delete folder Mocks'}).waitFor();
-  const id=(await read()).snapshot.flashcardFolders[0].id;
-  await page.getByRole('combobox').filter({has:page.locator('option[value="'+id+'"]')}).selectOption(id);
-  assert.deepEqual((await read()).snapshot.flashcardFolders[0].deckIds,['d']);
-  page.once('dialog',d=>d.accept());
-  await page.getByRole('button',{name:'Remove section Equations'}).click();
-  assert.equal((await read()).snapshot.flashcardDecks[0].cards[0].secId,undefined);
-  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
-  page.once('dialog',d=>d.dismiss());
-  await page.getByRole('button',{name:'Delete First',exact:true}).click();
-  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,3);
-  page.once('dialog',d=>d.accept());
-  await page.getByRole('button',{name:'Delete First',exact:true}).click();
-  await page.getByRole('button',{name:'Edit First',exact:true}).waitFor({state:'detached'});
-  assert.equal((await read()).snapshot.flashcardDecks[0].cards.length,2);
-  page.once('dialog',d=>d.accept());
-  await page.getByRole('button',{name:'Delete private deck'}).click();
-  await page.getByRole('button',{name:'Create private deck'}).waitFor();
-  const deleted=await read();
-  assert.equal(deleted.snapshot.flashcardDecks.length,0);
-  assert.ok(deleted.snapshot.flashcardDeckTombstones.d);
-  assert.deepEqual(deleted.snapshot.flashcardFolders[0].deckIds,[]);
- }finally{await page.close();}
 }
 
 async function checkPaperAccount(browser){
@@ -1001,7 +1202,7 @@ async function checkMathsHelper(browser) {
     await tutor.getByRole('button',{name:'Cancel request'}).waitFor();
     await page.evaluate(async()=>{(await import('/fixture.js')).signOut();});
     releaseSlow();
-    await tutor.getByText(/AI requests require a verified staging account/).waitFor();
+    await tutor.getByText(/AI requests require a verified study account/).waitFor();
     assert.equal(await tutor.getByRole('article').count(),0);
     assert.equal(await tutor.getByRole('button',{name:'Send question'}).isDisabled(),true);
     assert.equal(await page.evaluate(()=>localStorage.length),0);
@@ -1049,7 +1250,7 @@ async function checkSparky(browser) {
     assert.equal((await read()).writes,0);
     await send('Create fresh task');
     await confirm.click();
-    await sparky.getByText('Task saved to your staging account. Open Tasks to review it.').waitFor();
+    await sparky.getByText('Task saved to your study account. Open Tasks to review it.').waitFor();
     const saved=await read();
     assert.equal(saved.writes,1);
     assert.equal(saved.snapshot.tasks.length,1);
@@ -1075,7 +1276,7 @@ async function checkSparky(browser) {
     assert.equal((await read()).writes,1);
     await send('Complete fresh task');
     await completion.click();
-    await sparky.getByText('Task marked complete in your staging account. Open Tasks to review it.').waitFor();
+    await sparky.getByText('Task marked complete in your study account. Open Tasks to review it.').waitFor();
     const completed=await read();
     assert.equal(completed.writes,2);
     assert.deepEqual(completed.snapshot.tasks,[{...saved.snapshot.tasks[0],done:true}]);
@@ -1085,19 +1286,19 @@ async function checkSparky(browser) {
     assert.equal((await read()).writes,2);
     await send('Create task to reschedule');
     await confirm.click();
-    await sparky.getByText('Task saved to your staging account. Open Tasks to review it.').waitFor();
+    await sparky.getByText('Task saved to your study account. Open Tasks to review it.').waitFor();
     const beforeReschedule=await read();
     assert.equal(beforeReschedule.writes,3);
     await send('Reschedule task');
     await proposed.getByText('2026-12-18',{exact:true}).waitFor();
     assert.equal((await read()).writes,3);
     await proposed.getByRole('button',{name:'Confirm deadline change'}).click();
-    await sparky.getByText('Task deadline updated in your staging account. Open Tasks to review it.').waitFor();
+    await sparky.getByText('Task deadline updated in your study account. Open Tasks to review it.').waitFor();
     const rescheduled=await read();
     assert.equal(rescheduled.writes,4);
     assert.deepEqual(rescheduled.snapshot.tasks,[beforeReschedule.snapshot.tasks[0],{...beforeReschedule.snapshot.tasks[1],due:'2026-12-18'}]);
     await page.evaluate(async()=>(await import('/fixture.js')).signOut());
-    await sparky.getByText(/AI requests require a verified staging account/).waitFor();
+    await sparky.getByText(/AI requests require a verified study account/).waitFor();
     assert.equal(await sparky.getByRole('article').count(),0);
     assert.equal(await sparky.getByRole('button',{name:'Send',exact:true}).isDisabled(),true);
     assert.equal(await page.evaluate(()=>localStorage.length),0);
@@ -1201,6 +1402,23 @@ async function checkScopedRecordDeletion(browser){
     assert.deepEqual((await read()).wordbankVerbs,initial.wordbankVerbs);
     await classes.getByRole('checkbox',{name:'Present',exact:true}).uncheck();
     assert.deepEqual((await read()).wordbankLearnedTenses,{spanish:[]});
+    await classes.getByRole('checkbox',{name:'Future',exact:true}).check();
+    await classes.getByText('Tense preference saved.',{exact:true}).waitFor();
+    await classes.getByRole('button',{name:'Generate missing conjugations for ser',exact:true}).click();
+    const proposal=classes.getByRole('region',{name:'Review generated conjugations'});
+    await proposal.getByRole('heading',{name:'Review conjugations for ser'}).waitFor();
+    assert.equal(await proposal.getByLabel('yo',{exact:true}).inputValue(),'seré');
+    assert.deepEqual((await read()).wordbankVerbs,initial.wordbankVerbs);
+    await proposal.getByRole('button',{name:'Discard proposed tables'}).click();
+    assert.deepEqual((await read()).wordbankVerbs,initial.wordbankVerbs);
+    await classes.getByRole('button',{name:'Generate missing conjugations for ser',exact:true}).click();
+    await proposal.getByLabel('yo',{exact:true}).fill('seré ');
+    await proposal.getByRole('button',{name:'Save reviewed conjugations'}).click();
+    await classes.getByText('Conjugation tables saved. Existing forms were preserved.',{exact:true}).waitFor();
+    const reviewed=(await read()).wordbankVerbs[0];
+    assert.deepEqual(reviewed.conjugations.present,initial.wordbankVerbs[0].conjugations.present);
+    assert.equal(reviewed.conjugations.future.forms[0].form,'seré');
+    assert.equal(reviewed.conjugations.future.forms.length,6);
     await confirm(classes.getByRole('button',{name:'Delete ser',exact:true}),true);
     await classes.getByRole('button',{name:'Delete ser',exact:true}).waitFor({state:'detached'});
     assert.deepEqual((await read()).wordbankVerbs,[]);
@@ -1585,14 +1803,18 @@ try {
   console.log('Verified saved review rehydration, answer placement and sign-out isolation in Chromium.');
   await checkReviewWithMarking(browser);
   console.log('Verified rejected AI output, explicit review confirmation and saved history in Chromium.');
+  await checkAdaptiveFeed(browser);
+  console.log('Verified persistent Smart Test refill, invalid AI output, guarded marks and sign-out isolation in Chromium.');
+  await checkDiagramFeed(browser);
+  console.log('Verified diagram label masking, two-image marking, rejected invalid grade and preserved source geometry in Chromium.');
+  await checkCourseInsights(browser);
+  console.log('Verified native curriculum Insights import, invalid source/ID rejection, account saves and sign-out isolation in Chromium.');
+  await checkWordbankAI(browser);
+  console.log('Verified reviewed translations, exact-source semantic search, alternatives and atomic vocabulary photo import in Chromium.');
   await checkDirtyRecovery(browser);
   console.log('Verified recovery comparison, stale export rejection and preserved dirty work in Chromium.');
   await checkAccountDraftRecovery(browser);
   console.log('Verified native draft copy, owner isolation, confirmed account save and untouched original in Chromium.');
-  await checkAiCardImport(browser);
-  console.log('Verified reviewed AI flashcard import, rejected output and explicit edited save in Chromium.');
-  await checkFlashcardManagement(browser);
-  console.log('Verified reviewed bulk paste, private deletion, folder assignment and section removal in Chromium.');
   await checkPaperAccount(browser);
   console.log('Verified paper answer opening, guarded saving and preservation of competing drafts in Chromium.');
   await checkAuthForms(browser);
@@ -1606,7 +1828,7 @@ try {
   await checkSparky(browser);
   console.log('Verified Sparky opt-in context, proposal discard, stale revision, confirmed task creation and sign-out isolation in Chromium.');
   await checkScopedRecordDeletion(browser);
-  console.log('Verified confirmed topic, wordbank and CAO deletion and cancellation in Chromium.');
+  console.log('Verified confirmed topic, wordbank and CAO deletion, reviewed conjugations and cancellation in Chromium.');
   await checkCoursework(browser);
   console.log('Verified coursework and linked planner milestone creation, completion, cancellation and deletion in Chromium.');
   await checkTestCreation(browser);

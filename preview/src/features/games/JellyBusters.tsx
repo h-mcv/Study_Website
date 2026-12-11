@@ -1,12 +1,15 @@
+import {useGameProgress,useReportScore} from './GameProgress';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '../../ui/controls';
 import {jellyLevels,jellyPosition,jellyCellCenter,jellyCellSize,startJelly,launchJelly,relaunchJelly,stepJelly} from './jelly-model';
 
 export function JellyBusters(){
- const [game,setGame]=useState(()=>startJelly()),[running,setRunning]=useState(false),[best,setBest]=useState(0);
+ const progress=useGameProgress();
+ const [game,setGame]=useState(()=>startJelly(typeof progress?.preferences.levelIndex==='number'&&Number.isInteger(progress.preferences.levelIndex)?progress.preferences.levelIndex:0)),[running,setRunning]=useState(false),[best,setBest]=useState(0);
  const ref=useRef<HTMLCanvasElement>(null);
  const level=jellyLevels[game.level]!;
  const active=running&&game.status==='playing';
+ useReportScore(game.status==='playing'?best:Math.max(best,game.score));
  useEffect(()=>{
   if(!active)return;
   let frame=0,last=0;
@@ -23,7 +26,7 @@ export function JellyBusters(){
   for(const u of game.units){if(u.slot!==null)continue;const p=jellyPosition(u.distance);ctx.fillStyle=level.colors[u.color]??'#888';ctx.beginPath();ctx.arc(p.x,p.y,13,0,2*Math.PI);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(String(u.points),p.x,p.y+4);}
   for(const s of game.shots){const p=jellyCellCenter(s.target),t=1-s.remaining/.13;ctx.fillStyle=level.colors[s.color]??'#fff';ctx.beginPath();ctx.arc(s.x+(p.x-s.x)*t,s.y+(p.y-s.y)*t,4,0,Math.PI*2);ctx.fill();}
  },[game,level]);
- function reset(next:number){setBest(v=>Math.max(v,game.score));setGame(startJelly(next));setRunning(true);}
+ function reset(next:number){setBest(v=>Math.max(v,game.score));const fresh=startJelly(next);setGame(fresh);progress?.setPreference('levelIndex',fresh.level);setRunning(true);}
  return <div className="sl-stack">
   <h3>{level.title}</h3>
   <p>Score: {game.score} · Remaining pixels: {Object.values(game.counts).reduce((a,b)=>a+b,0)} · Best this visit: {Math.max(best,game.score)}</p>

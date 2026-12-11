@@ -1,0 +1,40 @@
+import {FlashcardStudy} from '../../../preview/src/features/flashcards/FlashcardStudy';
+import {GeneratedCards} from '../../../preview/src/features/flashcards/GeneratedCards';
+import {AccountFlashcardEditor} from '../../../preview/src/features/flashcards/AccountFlashcardEditor';
+import type {createStudyAiJson} from '../../../preview/src/data/study-ai-json';
+import {QuizletImport} from '../../../preview/src/features/flashcards/QuizletImport';
+import {AdaptivePracticeControls} from '../../../preview/src/features/flashcards/AdaptivePracticeControls';
+import {DeckDiagramEditor} from '../../../preview/src/features/flashcards/DeckDiagramEditor';
+import type {BankMode} from '../../../preview/src/features/flashcards/adaptive-bank';
+import {useMemo,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {SocialNotifications} from '../../../preview/src/features/account/SocialNotifications';
+import {CurriculumSummary} from '../../../preview/src/features/classes/CurriculumSummary';
+import type {SocialActivity,AccountActivity} from '../../../preview/src/data/account-activity';
+import type {StudySessionState} from '../../../preview/src/data/study-session';
+import {NativeButton} from '../../../preview/src/ui/native-controls';
+const batchSnapshot={settings:{},subjects:[{id:'bio',name:'Biology'}],flashcardDecks:[]};
+const mockAi:ReturnType<typeof createStudyAiJson>=async(input,decode)=>{const value=decode(input.system.startsWith('Proofread')?{results:[{index:0,verdict:'keep'}]}:{outline:'Fixture outline',cards:[{format:'term',front:'Fixture question',back:'Fixture answer'}]});return value===undefined?{status:'invalid-response'}:{status:'ready',value};};
+function Fixture(){
+ const [batchMounted,setBatchMounted]=useState(true),[batchSave,setBatchSave]=useState('');
+ const [generatorMounted,setGeneratorMounted]=useState(true),[generatorOwner,setGeneratorOwner]=useState('first'),[generatorRevision,setGeneratorRevision]=useState('rev-1'),[generatorSaves,setGeneratorSaves]=useState(0);
+ const [quizletDraft,setQuizletDraft]=useState<Record<string,string>>({}),[quizletMounted,setQuizletMounted]=useState(true),[quizletSave,setQuizletSave]=useState('');
+ const [mode,setMode]=useState<BankMode|null>(null);
+ const [diagramDraft,setDiagramDraft]=useState<Record<string,string>>({});
+ const [diagramMounted,setDiagramMounted]=useState(true);
+ const [diagramSaves,setDiagramSaves]=useState(0);
+ const [owner,setOwner]=useState('first'),[room,setRoom]=useState<string|null>(null),[view,setView]=useState('dashboard');
+ const [polls,setPolls]=useState(0),[opens,setOpens]=useState(0);
+ const activity=useRef<SocialActivity>({messages:[{roomId:'a',id:'9007199254740992'},{roomId:'b',id:'9007199254740993'}],chatInvites:['invite'],gameInvites:[],turns:[]});
+ const account=useMemo<StudySessionState>(()=>({status:'account',accountId:owner,local:{status:'absent'},cloud:{status:'absent'},guestReview:null}),[owner]);
+ const session=useMemo(()=>({getSnapshot:()=>account,subscribe:()=>()=>{}}),[account]);
+ const service=useMemo<AccountActivity>(()=>({record:async()=>true,social:async(_owner,signal)=>{if(signal.aborted)return null;setPolls(n=>n+1);return _owner==='first'?activity.current:{messages:[],chatInvites:[],gameInvites:[],turns:[]};}}),[]);
+ return <><section aria-label="Social fixture"><p>Polls: {polls}</p><p>Navigation attempts: {opens}</p>
+ <NativeButton type="button" onClick={()=>{activity.current={...activity.current,messages:[{roomId:'a',id:'9007199254740993'},{roomId:'b',id:'9007199254740994'}]};window.dispatchEvent(new Event('focus'));}}>Receive activity</NativeButton>
+ <NativeButton type="button" onClick={()=>{setView('chat');setRoom('a');}}>Open room A</NativeButton>
+ <NativeButton type="button" onClick={()=>{setView('chat');setRoom('b');}}>Open room B</NativeButton>
+ <NativeButton type="button" onClick={()=>{setOwner('second');setRoom(null);setView('dashboard');}}>Switch social owner</NativeButton>
+ <SocialNotifications key={owner} owner={owner} session={session} service={service} activeRoom={room} view={view} blocked={false} showPermission={false} openChat={()=>setOpens(n=>n+1)} openGames={()=>setOpens(n=>n+1)}/>
+ </section><div aria-label="Physics cohort"><CurriculumSummary cycle="lc" subjectId="lc-physics" examYear={2027} level="H"/></div><div aria-label="Maths cohort"><CurriculumSummary cycle="lc" subjectId="lc-mathematics" examYear={2029} level="H"/></div><div aria-label="Junior cycle"><CurriculumSummary cycle="jc" subjectId="jc-mathematics" examYear={2027}/></div><section aria-label="Adaptive modes fixture"><AdaptivePracticeControls snapshot={{settings:{}}} deckIds={['fixture-deck']} startBankReview={()=>{}} generateBank={async(ids,kind)=>{if(ids[0]==='fixture-deck')setMode(kind);return 'Generated fixture';}}/><p>Mode: {mode??'none'}</p></section><section aria-label="Diagram fixture"><NativeButton type="button" onClick={()=>setDiagramMounted(!diagramMounted)}>Toggle diagram editor</NativeButton><p>Diagram saves: {diagramSaves}</p>{diagramMounted&&<DeckDiagramEditor original={undefined} restored={diagramDraft} persist={(diagram,fields)=>setDiagramDraft({...fields,diagram:JSON.stringify(diagram)})} busy={false} save={async()=>{setDiagramSaves(n=>n+1);return false;}} cancel={()=>setDiagramMounted(false)}/>}</section><section aria-label="Quizlet fixture"><NativeButton type="button" onClick={()=>setQuizletMounted(!quizletMounted)}>Toggle Quizlet</NativeButton>{quizletMounted&&<QuizletImport restored={quizletDraft} persist={setQuizletDraft} sections={[{label:'No section',sectionId:'',subId:''}]} newDeck={{subjects:[{id:'bio',name:'Biology'}]}} busy={false} save={async(cards,_section,destination)=>{setQuizletSave(JSON.stringify({cards,destination}));return false;}} cancel={()=>setQuizletMounted(false)}/>}<p data-testid="quizlet-save">{quizletSave}</p></section><section aria-label="Manual batch fixture"><NativeButton type="button" onClick={()=>setBatchMounted(v=>!v)}>Toggle batch editor</NativeButton>{batchMounted&&<AccountFlashcardEditor snapshot={batchSnapshot} revision="rev-1" draftOwner="batch-owner" draftBrand="lc" save={async(_revision,change)=>{setBatchSave(JSON.stringify(change(batchSnapshot)));return false;}}/>}<p data-testid="batch-save">{batchSave}</p></section><section aria-label="AI draft fixture"><NativeButton type="button" onClick={()=>setGeneratorMounted(v=>!v)}>Toggle AI editor</NativeButton><NativeButton type="button" onClick={()=>setGeneratorOwner(v=>v==='first'?'second':'first')}>Switch AI owner</NativeButton><NativeButton type="button" onClick={()=>setGeneratorRevision('rev-2')}>Advance AI revision</NativeButton><p>AI saves: {generatorSaves}</p>{generatorMounted&&<GeneratedCards key={generatorOwner} snapshot={batchSnapshot} revision={generatorRevision} draftOwner={generatorOwner} draftBrand="lc" request={mockAi} save={async()=>{setGeneratorSaves(n=>n+1);return false;}}/>}</section><section aria-label="Desktop library fixture"><FlashcardStudy speechEnabled snapshot={{settings:{},subjects:[{id:'bio',name:'Biology'},{id:'chem',name:'Chemistry'}],flashcardDecks:[{id:'bio-deck',subjectId:'bio',topic:'Cells',cards:[{id:'b1',front:'Nucleus',back:'Genetic material'}]},{id:'chem-deck',subjectId:'chem',topic:'Rates',cards:[{id:'c1',front:'Catalyst',back:'Activation energy'}]}]}}/></section></>;
+}
+const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);

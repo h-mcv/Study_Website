@@ -3,7 +3,7 @@ import {Button,SelectField,TextInput} from '../../ui/controls';
 import {ProjectileExplorer,type ProjectileParameters} from '../../../design-system/react-ui/education';
 import {LineChart} from '../../../design-system/react-ui/charts';
 import {accountingPractice,checkDiagram,collision,diagrams,eulerDecay,pulley,transactions,type DiagramId} from './subject-practice-model';
-import {drawBiology} from '../../../../study-prep/simulations.js';
+import {drawBiology} from './biology-diagram';
 const fmt=(n:number)=>String(Number(n.toPrecision(7)));
 function Metric({label,value}:{label:string;value:string}){return <div className="sl-card sl-stack"><span className="sl-help">{label}</span><strong className="sl-metric">{value}</strong></div>;}
 export function AppliedMathsSimulator(){

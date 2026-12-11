@@ -1,13 +1,17 @@
-import { isRecord } from '../../data/legacy-snapshot.ts';
+import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
 import { type ReadySavedReview } from './legacy-review-sessions.ts';
+
+import { readDiagramTask,scoreDiagramLabels,scoreDiagramDrawing } from './stored-diagram-task.ts';
 
 export type StoredQuestion = ReadySavedReview['current'];
 export type StudyAnswer =
   | { kind: 'choice'; selected: string }
   | { kind: 'timeline'; order: string[] }
-  | { kind: 'text'; value: string; selfScore?: 0 | 0.5 | 1 };
+  | { kind: 'text'; value: string; selfScore?: 0 | 0.5 | 1 }
+  | {kind:'labels';values:string[]}
+  | {kind:'diagram';board:unknown;description:string;selfScore?:0|0.5|1};
 
 export function canStoreStudyCard(card: StudyCard) {
   const { answer } = card;
@@ -22,8 +26,9 @@ function strings(items: unknown): items is string[] {
     && items.every(item => typeof item === 'string' && item.trim());
 }
 
-export function studyQuestion(question: StoredQuestion) {
+export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnapshot) {
   const { answer, choices, taskData } = question;
+  if(typeof question.type==='string'&&question.type.startsWith('diagram_'))return snapshot?readDiagramTask(snapshot,question):null;
   if (question.type === 'timeline' && isRecord(taskData) && strings(taskData.timelineItems)
     && new Set(taskData.timelineItems).size === taskData.timelineItems.length) {
     return { kind: 'timeline', items: taskData.timelineItems } as const;
@@ -40,9 +45,11 @@ export function studyQuestion(question: StoredQuestion) {
   return null;
 }
 
-export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswer) {
-  const model = studyQuestion(question);
+export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswer,snapshot?:LegacyStudySnapshot) {
+  const model = studyQuestion(question,snapshot);
   if (!model) return null;
+  if(model.kind==='labels'&&answer.kind==='labels')return scoreDiagramLabels(model,answer.values);
+  if((model.kind==='draw'||model.kind==='complete')&&answer.kind==='diagram')return scoreDiagramDrawing(model,answer.board,answer.description,answer.selfScore);
   if (model.kind === 'choice' && answer.kind === 'choice' && model.choices.includes(answer.selected)) {
     return { score: Number(answer.selected === model.answer), value: answer.selected, missing: [], selected: answer.selected };
   }
@@ -57,7 +64,7 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
     value: answer.value, missing: []
   };
-  if (model.kind === 'text' && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
+  if ((model.kind === 'text'||model.kind==='identify'||model.kind==='describe') && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
     return { score: answer.selfScore, value: answer.value, missing: [] };
   }
   return null;

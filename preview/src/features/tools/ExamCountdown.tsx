@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { dateKey } from '../../../../study-prep/model.js';
+import { dateKey } from '../exam-prep/prep-model.ts';
 import { Button, Checkbox, TextInput } from '../../ui/controls';
 import { countdown, revisionMilestones } from '../planner/exam-countdown';
 import { dayLabel } from '../planner/planner-model';

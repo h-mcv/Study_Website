@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readStudyDecks} from '../preview/src/features/flashcards/backup-decks.ts';
+import {reviewRecording} from '../preview/src/features/flashcards/music-review-source.ts';
+import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
+import {adaptiveGradingInput} from '../preview/src/features/flashcards/adaptive-grading.ts';
+import {bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
+const path='private-owner/recording.mp3';
+const make=()=>({settings:{},subjects:[{id:'m',name:'Music'}],flashcardDecks:[{id:'d',subjectId:'m',topic:'Extracts',cards:[{id:'c',type:'music-extract',front:'Listen to the extract',back:'Musical analysis',data:{pieceTitle:'Example',audioPath:path,startSeconds:10,endSeconds:25,analysis:[{heading:'Rhythm',points:['Syncopated rhythm']}],acceptedAnswers:['Syncopation'],uncertainties:['Exact instrumentation']}}]}]});
+test('music extraction preserves clip identity and does not transmit the recording location in AI prompts',()=>{
+ const snapshot=make(),plan=prepareAdaptiveGeneration(snapshot,['d'],'mixed');
+ assert.ok(plan);
+ assert.equal(plan.sources[0].musicKind,'extract');
+ assert.equal(JSON.stringify(plan).includes(path),false);
+ const raw={questions:[{objective:'Identify rhythm',type:'short',question:'Describe the rhythm in this extract.',answer:'Syncopated rhythm',choices:[],rubric:['Syncopation'],acceptedAnswers:['Syncopation'],rationale:'The analysis notes syncopation.',dimension:'recall',sourceKeys:['s1']}]};
+ const batch=decodeAdaptiveQuestions(raw,plan),saved=applyGeneratedQuestions(snapshot,plan,batch);
+ assert.ok(saved.snapshot,saved.error);
+ const q=saved.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.deepEqual(reviewRecording(q,readStudyDecks(saved.snapshot).decks),{kind:'ready',path,start:10,end:25});
+ const input=adaptiveGradingInput(saved.snapshot,q,'Syncopation');
+ assert.ok(input);
+ assert.equal(input.text.includes(path),false);
+ assert.equal(bankSelection(saved.snapshot,{deckIds:['d'],mode:'mixed'},Date.now()).length,1);
+ const broken=structuredClone(saved.snapshot);broken.flashcardDecks[0].cards[0].data.endSeconds=1;
+ assert.equal(reviewRecording(q,readStudyDecks(broken).decks).kind,'unavailable');
+ assert.equal(bankSelection(broken,{deckIds:['d'],mode:'mixed'},Date.now()).length,0);
+ assert.equal(prepareAdaptiveGeneration(broken,['d'],'mixed'),null);
+});

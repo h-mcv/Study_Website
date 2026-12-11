@@ -24,48 +24,59 @@ export function readPaperCatalogue(raw:unknown,cycle:ExamCycle){
   const level=label.includes('higher level')?'higher':label.includes('ordinary level')?'ordinary':label.includes('foundation level')?'foundation':label.includes('common level')?'common':'unknown';
   const kind=/marking.?scheme/i.test(item.label)||/marking.?scheme/i.test(item.file)?'scheme':'paper';
   const explicit=typeof item.markingSchemeFile==='string'?item.markingSchemeFile:typeof item.markingSchemeUrl==='string'&&item.markingSchemeUrl.startsWith(archiveRoot)?item.markingSchemeUrl.slice(archiveRoot.length):null;
-  papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:item.label,language:item.language,kind,level,bytes:item.bytes,...(explicit&&validPath(explicit)?{schemeFile:explicit}:{})});
+  const schemeFile=kind==='paper'&&explicit&&validPath(explicit)&&explicit.startsWith(cycle+'/'+item.subjectId+'/'+item.year+'/')&&explicit!==item.file?explicit:null;
+  papers.push({id:item.file,cycle,subjectId:item.subjectId,subjectName:item.subjectName,year:item.year,label:item.label,language:item.language,kind,level,bytes:item.bytes,...(schemeFile?{schemeFile}:{})});
  }
  return {documents:papers.sort((a,b)=>a.subjectName.localeCompare(b.subjectName)||b.year-a.year||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)),skipped};
 }
-function part(label:string){
- const text=label.toLowerCase();
- const paper=/\bpaper\s+(one|two|[12])\b/.exec(text)?.[1];
- if(paper)return 'paper-'+(paper==='one'||paper==='1'?'1':'2');
- const section=/\bsection\s+([a-c1-3](?:\s*&\s*[a-c1-3])?)\b/.exec(text)?.[1];
- if(section)return 'section-'+section.replace(/\s+/g,'');
- const portion=/\bpart\s+([12])\b/.exec(text)?.[1];
- if(portion)return 'part-'+portion;
- const practical=/\bpractical\s+test\s+day\s+(\d+)\b/.exec(text)?.[1];
- if(practical)return 'practical-'+practical;
- if(/\baural\b/.test(text))return 'aural';
- if(/\bsource paper\b/.test(text))return 'source';
- if(/\bmap\b/.test(text))return 'map';
- if(/\bcomposing\b/.test(text))return 'composing';
- if(/\bpicture\/illustration\b/.test(text))return 'illustration';
- return '';
+// The archive uses both "Paper One" and "Paper 1", as well as shared,
+// unnumbered schemes. Never treat a known different paper as a match.
+function component(label:string):string|null {
+ const value=label.toLowerCase();
+ const paper=/\bpaper\s+(one|two|three|[123])\b/.exec(value)?.[1];
+ if(paper)return 'paper-'+(({one:'1',two:'2',three:'3'} as Record<string,string>)[paper]??paper);
+ const part=/\bpart\s+([123])\b/.exec(value)?.[1];
+ if(part)return 'part-'+part;
+ const section=/\bsection\s+([a-c1-3](?:\s*&\s*[a-c])?)(?![a-z0-9])/i.exec(value)?.[1];
+ if(section)return 'section-'+section.replaceAll(' ','');
+ if(/\baural\b/.test(value))return 'aural';
+ const day=/\bpractical\s+test\s+day\s+([123])\b/.exec(value)?.[1];
+ if(day)return 'practical-'+day;
+ if(/\bsource\s+paper\b/.test(value))return 'source';
+ if(/\bmap\b/.test(value))return 'map';
+ if(/\bcomposing\b/.test(value))return 'composing';
+ if(/\bpicture\/illustration\b/.test(value))return 'illustration';
+ return null;
 }
-function sameEdition(a:PaperDocument,b:PaperDocument){
- return a.cycle===b.cycle&&a.subjectId===b.subjectId&&a.year===b.year&&a.level===b.level&&a.language===b.language;
+export type SchemeMatch={document:PaperDocument;part:'same-component'|'unnumbered'|'unconfirmed-component';sameLanguage:boolean;specialCode:boolean;explicit:boolean};
+export function schemeMatches(document:PaperDocument,catalogue:readonly PaperDocument[]):SchemeMatch[]{
+ if(document.kind!=='paper'||document.level==='unknown')return [];
+ const part=component(document.label);
+ const matches:SchemeMatch[]=[];
+ for(const item of catalogue){
+  if(item.kind!=='scheme'||item.cycle!==document.cycle||item.subjectId!==document.subjectId||item.year!==document.year||item.level!==document.level)continue;
+  const schemePart=component(item.label);
+  if(part&&schemePart&&part!==schemePart)continue;
+  matches.push({document:item,part:schemePart?(part?'same-component':'unconfirmed-component'):'unnumbered',sameLanguage:item.language===document.language,explicit:item.id===document.schemeFile,specialCode:/\bsec code\s+(?!000\b)\d+\b/i.test(item.label)});
+ }
+ // Preserve the original language preference, but allow another edition
+ // when the catalogue has no compatible scheme in the paper's language.
+ const preferred=matches.some(m=>m.sameLanguage)?matches.filter(m=>m.sameLanguage):matches;
+ const rank=(m:SchemeMatch)=>m.part==='same-component'?0:m.part==='unnumbered'?1:2;
+ return preferred.sort((a,b)=>Number(b.explicit)-Number(a.explicit)||rank(a)-rank(b)||Number(a.specialCode)-Number(b.specialCode)||a.document.label.localeCompare(b.document.label)||a.document.id.localeCompare(b.document.id));
 }
 export function schemeCandidates(document:PaperDocument,catalogue:readonly PaperDocument[]){
- if(document.kind!=='paper'||document.level==='unknown')return [];
- const expected=part(document.label);
- return catalogue.filter(item=>item.kind==='scheme'&&sameEdition(document,item)&&(!part(item.label)||!expected||part(item.label)===expected||item.id===document.schemeFile))
- .sort((a,b)=>Number(b.id===document.schemeFile)-Number(a.id===document.schemeFile)||Number(part(b.label)===expected)-Number(part(a.label)===expected)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id));
+ return schemeMatches(document,catalogue).map(match=>match.document);
 }
-/** Only offer a one-click match when explicit archive metadata or a unique
- * same-edition, same-part label resolves it. Generic schemes for multi-part
- * papers stay selectable candidates rather than asserted exact matches. */
-export function matchingScheme(document:PaperDocument,catalogue:readonly PaperDocument[]){
- const candidates=schemeCandidates(document,catalogue);
- if(document.schemeFile){
-  const explicit=candidates.find(s=>s.id===document.schemeFile);
-  if(explicit)return explicit;
- }
- const expected=part(document.label);
- const matching=candidates.filter(s=>part(s.label)===expected);
- if(matching.length!==1)return null;
- if(!expected&&catalogue.filter(item=>item.kind==='paper'&&sameEdition(document,item)).length!==1)return null;
- return matching[0]??null;
+export function suggestedScheme(document:PaperDocument,catalogue:readonly PaperDocument[]):PaperDocument|null{
+ const matches=schemeMatches(document,catalogue);
+ const exact=matches.find(m=>m.explicit&&m.sameLanguage);
+ if(exact)return exact.document;
+ const first=matches[0];
+ if(!first||!first.sameLanguage||first.specialCode||first.part==='unconfirmed-component')return null;
+ // Only suggest a unique best metadata match; duplicate archives and
+ // ambiguous SEC codes must remain an explicit student choice.
+ if(matches.filter(m=>m.part===first.part).length!==1)return null;
+ if(first.part==='unnumbered'&&catalogue.filter(item=>item.kind==='paper'&&item.cycle===document.cycle&&item.subjectId===document.subjectId&&item.year===document.year&&item.level===document.level&&item.language===document.language).length!==1)return null;
+ return first.document;
 }

@@ -47,6 +47,47 @@ export function movePaperAnswer(draft:PaperDraft,id:string,x:number,y:number,now
  if(!box||!['text','checkbox'].includes(String(box.type)))throw Error('Choose an editable answer box.');
  return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?{...b,x,y,auto:false}:b)}};
 }
+/** Choose a requested source page only when it exists in the current draft. */
+export function requestedAnswerPage(draft:PaperDraft,requested?:number):string{
+ const id=typeof requested==='number'&&Number.isInteger(requested)&&requested>=1?'pdf-'+requested:'';
+ return draft.data.pageOrder.includes(id)?id:draft.data.pageOrder[0]??'';
+}
+export function resizePaperAnswer(draft:PaperDraft,id:string,width:number,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt||!Number.isFinite(width)||width<3||width>100)throw Error('Choose a width from 3 to 100%.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||box.type!=='text')throw Error('Choose a text answer box.');
+ const x=typeof box.x==='number'&&Number.isFinite(box.x)?Math.min(97,Math.max(0,box.x)):10;
+ if(width>100-x)throw Error('The answer box must fit within the page.');
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?{...b,w:width,auto:false}:b)}};
+}
+/** Render imported fitting geometry without modifying the saved record. */
+export function paperAnswerLayout(box:Row){
+ const number=(v:unknown,fallback:number,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.min(max,Math.max(min,v)):fallback;
+ const x=number(box.x,10,0,97),y=number(box.y,10,0,97);
+ const dimension=(v:unknown,max:number)=>typeof v==='number'&&Number.isFinite(v)&&v>0?Math.min(max,v):null;
+ const fitted=box.fit===true;
+ const width=box.type==='text'?number(box.w,Math.min(26,100-x),3,100-x):dimension(box.w,100-x);
+ const height=dimension(box.h,100-y);
+ const lineHeight=fitted&&height!==null&&typeof box.lh==='number'&&Number.isFinite(box.lh)&&box.lh>0&&box.lh<=100?box.lh:null;
+ const indent=lineHeight!==null?number(box.ind,0,0,100):0;
+ return {x,y,width,height,fitted,lineHeight,indent};
+}
+export function resizePaperAnswerHeight(draft:PaperDraft,id:string,height:number|null,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt)throw Error('Invalid edit timestamp.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||box.type!=='text')throw Error('Choose a text answer box.');
+ const {y}=paperAnswerLayout(box);
+ if(height!==null&&(!Number.isFinite(height)||height<1||height>100-y))throw Error('The answer box must fit within the page.');
+ const next={...box,auto:false} as Record<string,unknown>;
+ if(height===null){delete next.h;delete next.lh;delete next.ind;delete next.fit;}else next.h=height;
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(b=>b===box?next:b)}};
+}
+export function removePaperAnswer(draft:PaperDraft,id:string,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt)throw Error('Invalid edit timestamp.');
+ const box=draft.data.boxes.find(b=>b.id===id);
+ if(!box||!['text','checkbox'].includes(String(box.type)))throw Error('Choose an editable answer box.');
+ return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.filter(b=>b!==box)}};
+}
 export function insertBlankPaperPage(draft:PaperDraft,after:string,now:number):{draft:PaperDraft;pageId:string}{
  const index=draft.data.pageOrder.indexOf(after);
  if(index<0||draft.data.pageOrder.length>=1000||!date(now)||now<draft.updatedAt)throw Error('Cannot insert a blank page here.');

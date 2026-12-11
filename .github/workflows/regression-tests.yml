@@ -8,7 +8,7 @@ permissions:
 jobs:
   legacy:
     name: Node and legacy builds
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +26,7 @@ jobs:
           done
   preview:
     name: React preview and design system
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,14 +39,34 @@ jobs:
         run: npm run typecheck
       - name: Lint application and playground
         run: npm run lint
+      - name: Enforce native TypeScript module graph for all three brands
+        env:
+          STUDY_REQUIRE_NATIVE_SCRIPTS: '1'
+        run: |
+          for variant in lc jc hub; do
+            SITE_VARIANT="$variant" npm run build:preview || exit 1
+          done
       - name: Subject models, design TypeScript and catalogue
         run: sh contributions/react-ui/check-ui.sh
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
+          done
+          exit 1
       - name: Build and verify StudyLC, StudyJC and hub previews
         run: npm run test:preview
       - name: Verify isolated production account candidate (synthetic only)
         run: node tests/browser/production-account-candidate.mjs
+      - name: Practice marking and history browser fixture
+        run: node tests/browser/practice-history.mjs
+      - name: Assistant and deck organisation browser fixture
+        run: node tests/browser/assistant-folders.mjs
+      - name: Community restore and report browser fixture
+        run: node tests/browser/community-recovery.mjs
+      - name: Canonical guest and isolated-preview fallback fixture
+        run: node tests/browser/guest-fallbacks.mjs
       - name: Browser draft recovery and account isolation
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
@@ -83,6 +103,8 @@ jobs:
           path: dist-release-candidate/
           if-no-files-found: error
           retention-days: 7
+      - name: Verify explicit production packaging (synthetic only, never published)
+        run: node tests/browser/react-production-package.mjs
       - name: Package development preview builds
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
         env:
@@ -102,3 +124,25 @@ jobs:
             dist-preview/jc/
           if-no-files-found: error
           retention-days: 7
+
+  worker-browser:
+    name: Worker browser (${{ matrix.suite }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
+          done
+          exit 1
+      - run: node tests/browser/${{ matrix.suite }}.mjs

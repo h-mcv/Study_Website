@@ -1,3 +1,4 @@
+import {useReportScore} from './GameProgress';
 import {useEffect,useRef,useState} from 'react';
 import {crossyHop,crossySize,startCrossy,stepCrossy} from './crossy-model';
 import type {Direction} from './game-model';
@@ -17,6 +18,7 @@ export function FlappyBird(){
  const [game,setGame]=useState(startFlap),[running,setRunning]=useState(false),[started,setStarted]=useState(false),[best,setBest]=useState(0);
  const ref=useRef<HTMLDivElement>(null);
  const active=running&&game.status==='playing';
+ useReportScore(Math.max(best,game.score));
  useFrames(active,()=>{const r=Math.random();setGame(s=>stepFlap(s,()=>r));});
  function start(){setBest(v=>Math.max(v,game.score));setGame(startFlap());setStarted(true);setRunning(true);ref.current?.focus();}
  function jump(){if(active)setGame(flap);else if(!started||game.status==='lost')start();else setRunning(true);}
@@ -37,6 +39,7 @@ export function Breakout(){
  const [game,setGame]=useState(startBreakout),[running,setRunning]=useState(false),[started,setStarted]=useState(false),[best,setBest]=useState(0);
  const target=useRef(220),keys=useRef(new Set<string>()),ref=useRef<HTMLDivElement>(null);
  const active=running&&game.status==='playing';
+ useReportScore(game.status==='lost'?Math.max(best,game.score):best);
  useFrames(active,()=>{if(keys.current.has('ArrowLeft'))target.current-=6;if(keys.current.has('ArrowRight'))target.current+=6;target.current=Math.max(0,Math.min(440,target.current));const next=target.current;const r=Math.random();setGame(s=>stepBreakout(s,next,()=>r));});
  function start(){setBest(v=>Math.max(v,game.score));target.current=220;keys.current.clear();setGame(startBreakout());setStarted(true);setRunning(true);ref.current?.focus();}
  function move(amount:number){target.current=Math.max(0,Math.min(440,target.current+amount));if(!active)setGame(s=>({...s,paddle:Math.max(paddleWidth(s)/2,Math.min(440-paddleWidth(s)/2,target.current))}));}
@@ -60,6 +63,7 @@ export function CrossyRoad(){
  const [game,setGame]=useState(startCrossy),[running,setRunning]=useState(false),[started,setStarted]=useState(false),[best,setBest]=useState(0);
  const ref=useRef<HTMLDivElement>(null),touch=useRef<{x:number;y:number}|null>(null);
  const active=running&&game.status==='playing';
+ useReportScore(Math.max(best,game.score));
  useFrames(active,()=>setGame(s=>stepCrossy(s,1/60)));
  function hop(direction:Direction){if(active)setGame(s=>crossyHop(s,direction));}
  function start(){setBest(v=>Math.max(v,game.score));setGame(startCrossy());setStarted(true);setRunning(true);ref.current?.focus();}

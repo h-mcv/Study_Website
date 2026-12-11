@@ -1,6 +1,17 @@
+import {readSubjectProfile} from '../../data/subject-profile.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { eventKinds, readDate, readTime, type ExamPeriod, type Holiday, type PlannerData,
   type PlannerEvent, type PlannerReminder, type PlannerTask, type Sitting, type Slot } from './planner-model.ts';
+
+import { readSavedStudyPlans } from './saved-study-plans.ts';
+
+import { readPlanningMode } from './study-plan-generation.ts';
+
+import { readCustomStudyTemplate } from './custom-study-template.ts';
+import {readSchoolPeriods} from './school-periods.ts';
+import {readSchoolPresets} from './school-presets.ts';
+import {schoolSyncPreview} from './school-schedule-sync.ts';
+import {validTimetableStyle,validTimetableColor,defaultTimetableAccent} from './timetable-layout.ts';
 
 type Row = Readonly<Record<string, unknown>> & { id: string };
 
@@ -37,10 +48,10 @@ function plannerEvents(value: unknown): PlannerEvent[] {
     });
     if (!slots.length) return [];
     return [{
-      id: event.id, title, type, location: string(event.teacher), notes: string(event.details), date,
+      id: event.id, title, type, ...(validTimetableColor(event.color)?{color:event.color}:{}), location: string(event.teacher), notes: string(event.details), date,
       kind: supervised ? 'Supervised study' : Object.hasOwn(eventKinds, type) ? eventKinds[type as keyof typeof eventKinds] : 'Event',
       subjectId: string(event.subjectId), examPeriodId: string(event.examPeriodId), inSchool: event.inSchool === true,
-      supervised, skipDates: dates(event.skipDates), slots
+      supervised, ...(string(event.presetKey)?{schoolPresetKey:string(event.presetKey)}:{}), ...(string(event.replacesEventId)&&readDate(event.replacesDate)?{replacementOf:{eventId:string(event.replacesEventId),date:readDate(event.replacesDate)!}}:{}), managedSchedule: event.periodBased===true||!!event.presetKey||!!event.examPeriodId, skipDates: dates(event.skipDates), slots
     }];
   });
 }
@@ -65,7 +76,9 @@ function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod
 }
 
 export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
-  const subjects = new Map(distinctRecords(snapshot.subjects).flatMap(subject =>
+  const subjectRows=distinctRecords(snapshot.subjects);
+  const activeSubjectIds=new Set(subjectRows.filter(s=>s.active!==false).map(s=>s.id));
+  const subjects = new Map(subjectRows.flatMap(subject =>
     typeof subject.name === 'string' && subject.name.trim() ? [[subject.id, subject.name] as const] : []));
   const tasks = distinctRecords(snapshot.tasks).flatMap((task): PlannerTask[] => {
     if (typeof task.title !== 'string' || !task.title.trim()) return [];
@@ -74,7 +87,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     return [{
       id: task.id, title: task.title, subject: subjects.get(subjectId) ?? '', subjectId,
       due: readDate(task.due), minutes: typeof task.minutes === 'number' && Number.isFinite(task.minutes) && task.minutes > 0
-        ? task.minutes : null, done: task.done === true, notes: string(task.details), type, online: task.online === true,
+        ? task.minutes : null, done: task.done === true, notes: string(task.details), type, online: task.online === true, important:task.important===true,
       kind: type === 'homework' ? 'Homework' : type === 'project' ? 'Project' : type === 'test' ? 'Test' : 'Task'
     }];
   }).sort((left, right) => (left.due ?? '9999-12-31').localeCompare(right.due ?? '9999-12-31'));
@@ -86,10 +99,20 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
   });
   const start = readDate(snapshot.settings.termStart);
   const end = readDate(snapshot.settings.termEnd);
+  const events=plannerEvents(snapshot.events);
   return {
-    subjects: [...subjects].map(([id, name]) => ({ id, name })), tasks, holidays,
+    customTemplate:readCustomStudyTemplate(snapshot.settings,{events}),
+    timetableStyle:validTimetableStyle(snapshot.settings.timetableStyle)?snapshot.settings.timetableStyle:'boxes',
+    timetableAccent:validTimetableColor(snapshot.settings.timetableAccentColor)?snapshot.settings.timetableAccentColor:defaultTimetableAccent,
+    ...(typeof snapshot.longestStudyStreak==='number'&&Number.isSafeInteger(snapshot.longestStudyStreak)&&snapshot.longestStudyStreak>=0?{bestStudyStreak:snapshot.longestStudyStreak}:{}),
+    schoolPeriods:readSchoolPeriods(snapshot),
+    schoolPresets:readSchoolPresets(snapshot),
+    schoolSync:schoolSyncPreview(snapshot),
+    reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
+    studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
+    subjects: [...subjects].map(([id, name]) => ({ id, name })), subjectProfiles:subjectRows.filter(s=>subjects.has(s.id)).map(readSubjectProfile), tasks, holidays,
     reminders: distinctRecords(snapshot.reminders).flatMap((r):PlannerReminder[]=>{const date=readDate(r.targetDate);return date&&string(r.eventId)&&string(r.text).trim()?[{id:r.id,eventId:string(r.eventId),date,text:string(r.text),important:r.importance===true,taskId:string(r.taskId),dismissed:r.dismissed===true}]:[];}),
-    events: plannerEvents(snapshot.events), exams: plannerExams(snapshot.exams, subjects),
+    events, exams: plannerExams(snapshot.exams, subjects),
     term: start && end && start <= end ? { start, end } : null
   };
 }

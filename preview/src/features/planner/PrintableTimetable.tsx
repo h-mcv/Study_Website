@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { dateKey } from '../../../../study-prep/model.js';
+import { dateKey } from '../exam-prep/prep-model.ts';
 import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
 import { addDays, dayLabel, readTime, timeLabel, weekday, weekdays, type PlannerData } from './planner-model';
 import { printablePlan, type FixedBlock, type StudyTarget } from './printable-plan';

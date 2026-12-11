@@ -1,0 +1,69 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
+import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
+import { accountPreferenceChoices, accountPreferenceFlags, accountPreferenceColors, applyAccountPreferences, readAccountPreferences, type AccountPreferences, type AccountPreferencePatch, type PreferenceKey } from './account-preferences.ts';
+
+const choiceLabels={theme:'Appearance',sidebarMode:'Sidebar',timetableStyle:'Timetable style'};
+const optionLabels:Record<string,string>={light:'Light',dark:'Dark',color:'Custom colour',hover:'Expand on hover',expanded:'Always expanded',collapsed:'Always collapsed',boxes:'Boxes',outline:'Outline',monochrome:'Monochrome',table:'Table',periods:'Periods',agenda:'Agenda',day:'Day view',subject:'By subject',gantt:'Timeline',clock:'Clock'};
+const flagLabels={
+ notificationsEnabled:'Study notifications',chatNotificationsEnabled:'Chat and multiplayer notifications',dyslexiaMode:'Slower guided tours',
+ flashcardTtsEnabled:'Speak flashcard terms aloud',flashcardFocusMode:'Hide navigation during flashcard sessions'
+};
+const colorLabels={themeAccentColor:'Site colour',timetableAccentColor:'Timetable colour'};
+
+export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false}:{
+ snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;
+}){
+ const [edit,setEdit]=useState<{revision:string;original:AccountPreferences;draft:AccountPreferences;changed:PreferenceKey[]}|null>(null);
+ const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const pending=useRef(false);
+ function open(){
+  const original=readAccountPreferences(snapshot.settings);
+  setEdit({revision,original,draft:{...original},changed:[]});setMessage('');
+ }
+ function change<K extends PreferenceKey>(key:K,value:AccountPreferences[K]){
+  setEdit(current=>{
+   if(!current)return null;
+   const draft={...current.draft,[key]:value};
+   const changed=new Set([...current.changed,key]);
+   if(key==='theme'&&value==='color'){
+    draft.timetableStyle='monochrome';draft.timetableAccentColor=draft.themeAccentColor;
+    changed.add('timetableStyle');changed.add('timetableAccentColor');
+   }
+   if(key==='themeAccentColor'&&draft.theme==='color'){
+    draft.timetableAccentColor=draft.themeAccentColor;changed.add('timetableAccentColor');
+   }
+   return {...current,draft,changed:[...changed]};
+  });
+ }
+ async function save(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(!edit||pending.current||disabled||edit.revision!==revision)return;
+  const patch=Object.fromEntries(edit.changed.filter(key=>edit.draft[key]!==edit.original[key]||snapshot.settings[key]!==edit.draft[key]).map(key=>[key,edit.draft[key]])) as AccountPreferencePatch;
+  if(!Object.keys(patch).length){setEdit(null);return;}
+  pending.current=true;setBusy(true);setMessage('');
+  try{
+   const result=await writer.commit(edit.revision,current=>applyAccountPreferences(current,patch));
+   if(result.status==='saved'){setEdit(null);setMessage('Account preferences saved.');}
+   else setMessage('message' in result?result.message:'The save could not be confirmed. Refresh and review your preferences.');
+  }finally{pending.current=false;setBusy(false);}
+ }
+ return <section className="planner-form" aria-label="Saved appearance and accessibility preferences">
+  <h3>Appearance and accessibility preferences</h3>
+  <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Study reminders and replayable walkthroughs are available. Chat and multiplayer alerts require an enabled preference. Signed-in activity reports use a limited set of generic feature names, not your study content or messages.</p>
+  {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>Edit appearance and accessibility</NativeButton>:<form onSubmit={save}>
+   <fieldset disabled={disabled||busy||edit.revision!==revision}>
+    {(Object.keys(accountPreferenceChoices) as (keyof typeof accountPreferenceChoices)[]).map(key=><label key={key}>{choiceLabels[key]}<NativeSelect value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value as AccountPreferences[typeof key])}>
+     {accountPreferenceChoices[key].map(value=><option key={value} value={value}>{optionLabels[value]}</option>)}
+    </NativeSelect></label>)}
+    {accountPreferenceColors.map(key=><label key={key}>{colorLabels[key]}<NativeInput type="color" value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value)}/></label>)}
+    {accountPreferenceFlags.map(key=><label key={key}><NativeInput type="checkbox" checked={edit.draft[key]} onChange={event=>change(key,event.currentTarget.checked)}/>{flagLabels[key]}</label>)}
+    <NativeButton type="submit">Save appearance preferences</NativeButton>
+   </fieldset>
+   {edit.revision!==revision&&<p role="status">Account data changed. Reopen this form before saving.</p>}
+   <NativeButton type="button" disabled={busy} onClick={()=>{setEdit(null);setMessage('');}}>Close appearance editor</NativeButton>
+  </form>}
+  {message&&<p role="status">{message}</p>}
+ </section>;
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {evaluateWord,startWordGame,submitWord,candidateWords,wordSuggestions,startConnections,connectionGroups,submitConnections,generateCrossword,crossCells} from '../preview/src/features/games/word-puzzle-model.ts';
+import {evaluateWord,startWordGame,submitWord,candidateWords,wordSuggestions,wordEntropy,wordGuessRating,wordleBotAnalysis,startConnections,connectionGroups,submitConnections,generateCrossword,crossCells} from '../preview/src/features/games/word-puzzle-model.ts';
 test('Wordle accounts for repeated letters and validates guesses',()=>{
  assert.deepEqual(evaluateWord('ALLEY','APPLE'),['correct','present','absent','present','absent']);
  const start=startWordGame(()=>0);
@@ -37,4 +37,24 @@ test('crossword generates a bounded connected grid with consistent intersections
   while(progress){progress=false;for(const w of remaining){if(crossCells(w).some(k=>connected.has(k))){crossCells(w).forEach(k=>connected.add(k));remaining.delete(w);progress=true;}}}
   assert.equal(remaining.size,0);
  }
+});
+
+test('Wordle Bot restores original guess ratings using candidates before each guess',()=>{
+ const answers=['APPLE','AMPLE','ALLEY','ANGLE'],pool=[...answers,'CRANE'];
+ const first={word:'ALLEY',result:evaluateWord('ALLEY','APPLE')};
+ const second={word:'APPLE',result:evaluateWord('APPLE','APPLE')};
+ const result=wordleBotAnalysis([first,second],answers,pool);
+ assert.equal(result.reviews[0].before,4);
+ assert.equal(result.reviews[0].bits,wordEntropy('ALLEY',answers));
+ assert.equal(result.reviews[0].bestBits,wordSuggestions(answers,pool)[0].bits);
+ assert.equal(result.reviews[1].before,result.reviews[0].after);
+ assert.equal(result.reviews[1].rating,'Correct!');
+ assert.deepEqual(result.candidates,['APPLE']);
+ assert.equal(wordGuessRating(0,0,false),'Forced');
+ assert.equal(wordGuessRating(9.8,10,false),'Best');
+ assert.equal(wordGuessRating(8,10,false),'Great');
+ assert.equal(wordGuessRating(5.5,10,false),'Good');
+ assert.equal(wordGuessRating(3,10,false),'OK');
+ assert.equal(wordGuessRating(2,10,false),'Weak');
+ assert.equal(wordEntropy('ALLEY',['APPLE']),0);
 });

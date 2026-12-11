@@ -1,7 +1,7 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readDate,readTime} from '../planner/planner-model.ts';
-import {officialExams,courseworkSource,examSources} from '../../../../study-prep/content.js';
-import {examCalendar} from '../../../../study-prep/model.js';
+import {officialExams,courseworkSource,examSources} from '../exam-prep/reference-content.ts';
+import {examCalendar} from '../exam-prep/calendar-export.ts';
 export type Cycle='lc'|'jc';
 export type CalendarExam={id:string;subject:string;title:string;date:string;start:string;end:string;level?:string;custom?:boolean;cycle?:Cycle};
 export type ExamFilter={subjects:string[];level:string};
@@ -34,8 +34,9 @@ export function readExamCalendar(snapshot:LegacyStudySnapshot,cycle:Cycle,year:n
  const prep=isRecord(snapshot.examPrep)?snapshot.examPrep:{};
  const raw=Array.isArray(prep.exams)?prep.exams:[];
  const custom=raw.map(customRow).filter((row):row is CalendarExam=>!!row);
- const ids=new Set<string>();
- const valid=custom.filter(row=>{if(ids.has(row.id))return false;ids.add(row.id);return true;});
+ const ids=new Map<string,number>();
+ for(const row of raw)if(isRecord(row)&&typeof row.id==='string')ids.set(row.id,(ids.get(row.id)??0)+1);
+ const valid=custom.filter(row=>ids.get(row.id)===1);
  const rows:CalendarExam[]=[...officialRows(cycle,year),...valid.filter(row=>row.cycle===cycle&&row.date.startsWith(String(year)))].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
  const filters=isRecord(prep.examFilters)?prep.examFilters:{},value=filters[cycle+year];
  const filter:ExamFilter=isRecord(value)&&Array.isArray(value.subjects)&&value.subjects.every(v=>typeof v==='string')&&typeof value.level==='string'&&validLevel(value.level)?{subjects:[...new Set(value.subjects)],level:value.level}:{subjects:[],level:''};
@@ -50,19 +51,19 @@ export function applyCalendarCommand(snapshot:LegacyStudySnapshot,command:Calend
  const prep=isRecord(snapshot.examPrep)?snapshot.examPrep:{};
  if(prep.exams!==undefined&&!Array.isArray(prep.exams)||prep.examFilters!==undefined&&!isRecord(prep.examFilters))return {error:'Saved exam calendar needs review.'};
  const exams=Array.isArray(prep.exams)?prep.exams:[];
- let next:Record<string,unknown>={...prep,year:command.year};
+ let next:Record<string,unknown>={...prep};
  if(command.kind==='filter'){
   const filter=command.filter;
   if(!filter||!Array.isArray(filter.subjects)||filter.subjects.length>200||filter.subjects.some(s=>!validSubject(s))||!validLevel(filter.level))return {error:'Choose a valid subject filter.'};
   next={...next,examFilters:{...(isRecord(prep.examFilters)?prep.examFilters:{}),[command.cycle+command.year]:{subjects:[...new Set(filter.subjects)],level:filter.level}}};
  }else if(command.kind==='add'){
-  if(!validSubject(command.subject)||typeof command.title!=='string'||!command.title.trim()||command.title.length>100||!readDate(command.date)||!command.date.startsWith(String(command.year))||typeof command.start!=='string'||typeof command.end!=='string'||!timeValid(command.start,command.end))return {error:'Enter a valid exam date, title and times.'};
+  if(!calendarSubjects(snapshot,[],command.cycle).options.some(row=>row.id===command.subject)||typeof command.title!=='string'||!command.title.trim()||command.title.length>100||!readDate(command.date)||!command.date.startsWith(String(command.year))||typeof command.start!=='string'||typeof command.end!=='string'||!timeValid(command.start,command.end))return {error:'Enter a valid exam date, title and times.'};
   next={...next,exams:[...exams,{id:crypto.randomUUID(),cycle:command.cycle,subject:command.subject,title:command.title.trim(),date:command.date,start:command.start,end:command.end,custom:true}]};
- }else{
+ }else if(command.kind==='remove'){
   const found=exams.filter(row=>isRecord(row)&&row.id===command.id);
   const row=found.length===1?customRow(found[0]):null;
   if(!row||row.cycle!==command.cycle||!row.date.startsWith(String(command.year)))return {error:'Choose one existing personal exam.'};
   next={...next,exams:exams.filter(row=>row!==found[0])};
- }
+ }else return {error:'Unknown calendar command.'};
  return {snapshot:{...snapshot,examPrep:next}};
 }

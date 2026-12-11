@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { balanceEquation } from '../../../../study-prep/math.js';
+import { balanceEquation } from './math-engine';
 import { Button, TextInput } from '../../ui/controls';
 import '../../ui/tokens.css';
 

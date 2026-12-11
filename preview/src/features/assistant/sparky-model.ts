@@ -1,13 +1,14 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from '../planner/backup-planner.ts';
 import { calendarSegments } from '../planner/planner-calendar.ts';
-import { addDays, readDate, timeLabel } from '../planner/planner-model.ts';
+import { addDays, readDate, readTime, timeLabel } from '../planner/planner-model.ts';
 import { type PlannerCommand } from '../planner/planner-commands.ts';
 
 export type SparkyTaskProposal={kind:'create-task';title:string;category:'homework'|'project';subject:string;due:string;minutes:number;notes:string;online:boolean};
 export type SparkyCompletionProposal={kind:'complete-task';title:string;subject:string;due:string|null};
 export type SparkyRescheduleProposal={kind:'reschedule-task';title:string;subject:string;due:string|null;newDue:string};
-export type SparkyProposal=SparkyTaskProposal|SparkyCompletionProposal|SparkyRescheduleProposal;
+export type SparkyStudyProposal={kind:'schedule-study';title:string;subject:string;date:string;start:string;end:string;notes:string};
+export type SparkyProposal=SparkyTaskProposal|SparkyCompletionProposal|SparkyRescheduleProposal|SparkyStudyProposal;
 export type SparkyAnswer={reply:string;proposal:SparkyProposal|null};
 export type SparkyExchange={question:string;answer:SparkyAnswer;sharedContext?:boolean};
 export function localStudyDate(now=new Date()){
@@ -33,6 +34,11 @@ export function decodeSparkyAnswer(value:unknown):SparkyAnswer|undefined{
  if(!isRecord(value)||typeof value.reply!=='string'||!value.reply.trim()||value.reply.length>4500)return;
  if(value.proposal===null)return {reply:value.reply.trim(),proposal:null};
  const p=value.proposal;
+ if(isRecord(p)&&p.kind==='schedule-study'){
+  const start=readTime(p.start),end=readTime(p.end);
+  if(typeof p.title!=='string'||!p.title.trim()||p.title.length>160||typeof p.subject!=='string'||p.subject.length>160||typeof p.date!=='string'||!readDate(p.date)||typeof p.notes!=='string'||p.notes.length>1000||start===null||end===null||end<=start||end-start>360)return;
+  return {reply:value.reply.trim(),proposal:{kind:'schedule-study',title:p.title.trim(),subject:p.subject.trim(),date:p.date,start:timeLabel(start),end:timeLabel(end),notes:p.notes}};
+ }
  if(isRecord(p)&&(p.kind==='complete-task'||p.kind==='reschedule-task')){
   if(typeof p.title!=='string'||!p.title.trim()||p.title.length>160||typeof p.subject!=='string'||p.subject.length>160||(p.due!==null&&(typeof p.due!=='string'||!readDate(p.due))))return;
   const reference={title:p.title.trim(),subject:p.subject.trim(),due:p.due};
@@ -76,6 +82,19 @@ export function sparkyRescheduleCommand(proposal:SparkyRescheduleProposal,snapsh
  const task=resolveOpenTask(decoded,snapshot);
  return task?{kind:'reschedule-task',id:task.id,due:decoded.newDue}:null;
 }
+/** Only a new, dated, non-overlapping self-study block. No replacement or yield permission. */
+export function sparkyStudyCommand(proposal:SparkyStudyProposal,snapshot:LegacyStudySnapshot,today=localStudyDate(),now=new Date()):Extract<PlannerCommand,{kind:'save-event'}>|null{
+ const decoded=decodeSparkyAnswer({reply:'Study proposal',proposal})?.proposal;
+ if(!decoded||decoded.kind!=='schedule-study'||!readDate(today)||decoded.date<today||decoded.date>addDays(today,90))return null;
+ const start=readTime(decoded.start)!,end=readTime(decoded.end)!;
+ if(decoded.date===today&&start<now.getHours()*60+now.getMinutes())return null;
+ if(snapshot.events!==undefined&&!Array.isArray(snapshot.events))return null;
+ const data=readPlannerData(snapshot);
+ const matches=data.subjects.filter(subject=>subject.name.trim().toLocaleLowerCase()===decoded.subject.toLocaleLowerCase());
+ if(decoded.subject&&matches.length!==1)return null;
+ if(calendarSegments(data,decoded.date).some(event=>!event.skipped&&start<event.end&&event.start<end)||data.exams.some(exam=>exam.sittings.some(sitting=>sitting.date===decoded.date&&sitting.start!==null&&sitting.end!==null&&start<sitting.end&&sitting.start<end)))return null;
+ return {kind:'save-event',event:{slotIndex:0,title:decoded.title,type:'study',date:decoded.date,days:[],start:decoded.start,end:decoded.end,subjectId:decoded.subject?matches[0]!.id:'',location:'',notes:decoded.notes,inSchool:false,supervised:false}};
+}
 export function buildSparkyRequest(question:string,today:string,history:readonly SparkyExchange[],context?:ReturnType<typeof sparkyContext>,allowTaskProposal=false){
  if(!question.trim()||question.length>5000||!readDate(today))throw Error('Enter a valid question up to 5,000 characters.');
  const recent=history.filter(exchange=>!!context||!exchange.sharedContext).slice(-2).map(exchange=>({question:limited(exchange.question,1800),reply:limited(exchange.answer.reply,1800)}));
@@ -86,8 +105,9 @@ export function buildSparkyRequest(question:string,today:string,history:readonly
   allowTaskProposal?'If and only if the student explicitly asks to create a new homework or project task and supplies the needed details, you may propose one task. Do not claim it was saved. Ask for clarification if details such as deadline are missing. Use an exact subject name from context if available or an empty string for no subject. A separate user confirmation is mandatory.':'This is read-only. Do not propose any account changes.',
   allowTaskProposal&&context?'If the student explicitly asks to mark an existing homework or project completed, you may propose completion of exactly one task from the supplied open-task list. Copy its full title, subject and due date exactly (null if unknown); ask for clarification if there is any ambiguity. Never invent or supply a record ID. A separate confirmation is mandatory.':'Do not propose completing existing tasks without selected study context.',
   allowTaskProposal&&context?'If the student explicitly asks to change a deadline of one existing unfinished homework or project, propose reschedule-task using its exact original title, subject and due date (null if unknown), plus the explicitly requested newDue. Ask about ambiguous tasks or new dates. No record ID and no other field edits; user confirmation is mandatory.':'Do not propose deadline changes without selected study context.',
-  'Do not propose deleting, reopening, editing other task fields, editing or completing tests, changing a timetable, creating exams, altering flashcards, or applying arbitrary patches. Tests and exams belong on Tests & Exams, not the homework list.',
-  'Return exactly one JSON object with reply (string) and proposal (null, or an object with kind=create-task, title, category=homework or project, subject, due=YYYY-MM-DD, minutes=integer (0 if unknown), notes, online=boolean; or kind=complete-task, title, subject, due=YYYY-MM-DD or null, only when completion is permitted; or kind=reschedule-task, title, subject, due=original YYYY-MM-DD or null, newDue=YYYY-MM-DD, only when deadline changes are permitted). No Markdown fences.'
+  allowTaskProposal&&context?'If the student explicitly requests a new one-off self-study session with a specific date and start and end time, propose schedule-study. Only dates today through 90 days ahead, same-day sessions of at most six hours. Use the exact subject name or an empty string. Ask for missing times rather than inventing them. Do not propose replacing an existing block, recurring events or supervised study. The app checks conflicts and requires explicit confirmation.':'Do not propose scheduling study without selected study context.',
+  'Do not propose deleting, reopening, editing other task fields, editing or completing tests, other timetable changes, creating exams, altering flashcards, or applying arbitrary patches. Tests and exams belong on Tests & Exams, not the homework list.',
+  'Return exactly one JSON object with reply (string) and proposal (null, or an object with kind=create-task, title, category=homework or project, subject, due=YYYY-MM-DD, minutes=integer (0 if unknown), notes, online=boolean; or kind=complete-task, title, subject, due=YYYY-MM-DD or null, only when completion is permitted; or kind=reschedule-task, title, subject, due=original YYYY-MM-DD or null, newDue=YYYY-MM-DD, only when deadline changes are permitted; or kind=schedule-study, title, subject, date=YYYY-MM-DD, start=HH:MM, end=HH:MM, notes, only when scheduling is permitted). No Markdown fences.'
  ].join('\n');
  const payload={question:question.trim(),recent,...(context?{studyContext:context}:{})};
  let text=JSON.stringify(payload);

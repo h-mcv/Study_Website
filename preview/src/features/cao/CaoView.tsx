@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { Button, TextInput, TextArea } from '../../ui/controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readCaoPlan, type Course, type CourseCommand } from './cao-records.ts';
-import { site } from '../../site';
+import {upcomingCaoDeadlines,caoDeadlineSource} from './cao-deadlines';
+import {todayInIreland} from '../assessments/assessment-model';
 
 const blank={code:'',name:'',points:'',notes:''};
 export function CaoView({snapshot,saveCourse}:{snapshot:LegacyStudySnapshot;saveCourse?:(command:CourseCommand)=>Promise<boolean>}){
  const plan=useMemo(()=>readCaoPlan(snapshot),[snapshot]);const [draft,setDraft]=useState(blank);const [editing,setEditing]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
+ const deadlines=upcomingCaoDeadlines(todayInIreland());
  const result=plan.result;const comparable=result&&result.eligible>=6?result.points:null;
  function edit(course:Course){setDraft({code:course.code,name:course.name,points:course.lastYearPoints===null?'':String(course.lastYearPoints),notes:course.notes});setEditing(course.id);}
  async function commit(command:CourseCommand){
@@ -32,6 +34,6 @@ export function CaoView({snapshot,saveCourse}:{snapshot:LegacyStudySnapshot;save
     <div className="sl-row"><Button type="submit" disabled={busy||!draft.code.trim()||!draft.name.trim()}>Save choice</Button>{editing&&<Button variant="ghost" onClick={()=>{setDraft(blank);setEditing(null);}}>Cancel edit</Button>}</div>
   </form>}
   {message&&<p role="status">{message}</p>}
-  <div className="sl-card sl-stack"><h4>Application deadlines</h4><p>Verify the dates for your application cycle against the official handbook rather than relying on recurring dates from an old application cycle.</p><a href="https://www.cao.ie/" target="_blank" rel="noreferrer">Official CAO information</a><a href={site.origin+'/cao-planner'}>Open original CAO planner for remaining features</a></div>
+  <div className="sl-card sl-stack"><h4>Application deadlines</h4>{deadlines.length?<><p>2027 application cycle · deadlines at 17:00 Irish time.</p><ul>{deadlines.map(d=><li key={d.date}><strong>{d.date}</strong> · {d.label}</li>)}</ul></>:<p>No verified upcoming dates in the current catalogue.</p>}<p>Dates and restrictions can change. Confirm the deadlines for your own application cycle.</p><a href={caoDeadlineSource} target="_blank" rel="noreferrer">Official CAO deadline and fee table</a></div>
  </section>;
 }

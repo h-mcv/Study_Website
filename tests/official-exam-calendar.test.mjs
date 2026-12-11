@@ -23,3 +23,5 @@ test('calendar edits preserve unrelated examPrep records and personal dates in t
  assert.deepEqual(filtered.examPrep.examFilters.jc2026,snapshot.examPrep.examFilters.jc2026);
  assert.equal(applyCalendarCommand(filtered,{kind:'remove',cycle:'lc',year:2027,id}).snapshot.examPrep.exams.length,0);
 });
+
+test('ambiguous records are not presented as editable and calendar filtering leaves selected exam cohort unchanged',()=>{const snapshot={settings:{},examPrep:{year:2028,exams:[]}};const command={kind:'add',cycle:'lc',year:2027,subject:'maths',title:'Mock',date:'2027-01-20',start:'09:00',end:'11:00'};const saved=applyCalendarCommand(snapshot,command).snapshot;assert.equal(saved.examPrep.year,2028);const row=saved.examPrep.exams[0];const damaged={...saved,examPrep:{...saved.examPrep,exams:[row,row]}};assert.equal(readExamCalendar(damaged,'lc',2027).rows.filter(r=>r.custom).length,0);assert.ok(applyCalendarCommand(damaged,{kind:'remove',cycle:'lc',year:2027,id:row.id}).error);assert.ok(applyCalendarCommand(snapshot,{...command,subject:'not-a-subject'}).error);});

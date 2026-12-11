@@ -193,10 +193,10 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | EDU-D.11 | [Overall design requirements](master-spec.md#L3016) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-D.12 | [Reusable interactive elements](master-spec.md#L3035) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-D.13 | [Navigation and feature organisation](master-spec.md#L3073) | 05, 09, 16 | All | NOT_STARTED | NOT_STARTED | — |
-| UI-E.07 | [Build a secure structured interactive rendering system](master-spec.md#L3144) | 08 | By use | NOT_STARTED | NOT_STARTED | — |
-| UI-E.08 | [Advanced custom simulations](master-spec.md#L3292) | 08 | By use | NOT_STARTED | NOT_STARTED | — |
+| UI-E.07 | [Build a secure structured interactive rendering system](master-spec.md#L3144) | 08 | By use | IN_PROGRESS | PARTIALLY_VERIFIED | Website-authored experience registry only; initial versioned projectile/quadratic/market examples exist. Sparky chat integration excluded by owner. Full registry and binding checks remain open. |
+| UI-E.08 | [Advanced custom simulations](master-spec.md#L3292) | 08 | By use | NOT_STARTED | NOT_STARTED | Website-authored declarative simulations only; AI-generated chat/custom code excluded. |
 | EDU-S.76 | [Shared AI capability access](master-spec.md#L3325) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
-| EDU-S.77 | [AI-generated interactive responses](master-spec.md#L3347) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
+| EDU-S.77 | [AI-generated interactive responses](master-spec.md#L3347) | 08, 16 | Web | NOT_APPLICABLE_WITH_REASON | NOT_APPLICABLE_WITH_REASON | Owner removed Sparky-generated interactive chat responses, 2026-12-10. Ordinary chat retained. |
 | EDU-S.78 | [AI action permissions](master-spec.md#L3365) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
 | EDU-S.79 | [AI performance and cost controls](master-spec.md#L3384) | 08, 16 | Web | NOT_STARTED | NOT_STARTED | — |
 | UI-F.09 | [Existing application integration plan](master-spec.md#L3404) | 16 | By use | NOT_STARTED | NOT_STARTED | — |
@@ -312,7 +312,17 @@ Surface labels are applicability, not test results. **All** covers LC, JC, both 
 | ARCH-20.68 | [Make reasonable engineering decisions independently](master-spec.md#L6246) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
 | UI-I.15 | [Work in carefully controlled phases](master-spec.md#L6271) | 05–08, 16 | By use | NOT_STARTED | NOT_STARTED | — |
 | EDU-Y.101 | [Work in a safe sequence](master-spec.md#L6333) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
-| EDU-Y.102 | [Stage 1 — Foundations](master-spec.md#L6347) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
+| EDU-Y.102 | [Stage 1 — Foundations](master-spec.md#L6347) | 00–17 | All | IN_PROGRESS | PARTIALLY_VERIFIED | [Master-plan comparison](../migration/stage-one-master-comparison.md); [user acceptance](../migration/stage-one-user-acceptance.md); see child criteria below |
+| EDU-Y.102.01 | Repository audit | 00–17 | By use | AUDITED | PARTIALLY_VERIFIED | Feature, data, route inventories; three-way reconciliation ledger; final release compatibility review still due; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.02 | Existing feature inventory | 00–17 | By use | AUDITED | PARTIALLY_VERIFIED | Feature/data/route inventories, legacy and native test baselines; semantic parity acceptance remains; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.03 | Shared data models | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | Typed saved-state codecs, subject-profile.ts, planner-model.ts; synthetic browser edit/preservation and hosted persistence still due; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.04 | Curriculum versioning | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | curriculum-cohorts.ts, curriculum-cohorts.test.mjs, CurriculumSummary.tsx; reviewed cohort/component records, unknown source coverage not fabricated; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.05 | Assessment result infrastructure | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | Shared result codec and fractional boundaries at 498c4e4, subject level and cohort selection; real saved-result acceptance; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.06 | Shared service interfaces | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | Typed owner/revision-guarded data and planner commands; verify hosted backend behavior; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.07 | Existing design system integration | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | Shared controls, both-brand design/playground checks; real-device accessibility acceptance; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.08 | Public routing investigation | 00–17 | By use | AUDITED | PARTIALLY_VERIFIED | Route inventory and direct clean-path/canonical fixtures; actual deployed target and redirect verification; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.09 | Data protection improvements | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | Owner fencing, CAS recovery, staging SQL checks, reviewed release-only grant SQL; real auth tests and approved preflight; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
+| EDU-Y.102.10 | Testing infrastructure | 00–17 | By use | PARTIALLY_VERIFIED | PARTIALLY_VERIFIED | Six-job CI, Node/legacy/React/browser worker suites; hosted and physical-device acceptance remains; [acceptance checklist](../migration/stage-one-user-acceptance.md) |
 | EDU-Y.103 | [Stage 2 — High-value public and integrated tools](master-spec.md#L6360) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-Y.104 | [Stage 3 — Examination practice infrastructure](master-spec.md#L6375) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |
 | EDU-Y.105 | [Stage 4 — Intelligent personalised learning](master-spec.md#L6389) | 00–17 | All | NOT_STARTED | NOT_STARTED | — |

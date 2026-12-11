@@ -37,7 +37,11 @@ try {
     if (url.origin === origin) return route.continue();
     if (isStagingSmokeRequest(config.origin, url, request.method())) return route.continue();
     if (url.origin === config.origin && ['/rest/v1/study_state_history', '/rest/v1/shared_flashcard_sets',
-      '/rest/v1/community_decks'].includes(url.pathname) && ['GET', 'OPTIONS'].includes(request.method())) return route.continue();
+      '/rest/v1/community_decks', '/rest/v1/announcements'].includes(url.pathname) && ['GET', 'OPTIONS'].includes(request.method())) return route.continue();
+    // Analytics are intentionally intercepted in the hosted smoke; never add persistent activity rows during a read-only smoke.
+    if(url.origin===config.origin&&url.pathname==='/rest/v1/feature_events'&&request.method()==='POST'){
+      const body=request.postDataJSON();assert.deepEqual(Object.keys(body).sort(),['event','meta','user_id']);assert.equal(body.meta,null);return route.fulfill({status:201,body:''});
+    }
     if (writes && url.origin === config.origin && url.pathname === '/rest/v1/rpc/save_study_state'
       && ['POST', 'OPTIONS'].includes(request.method())) return route.continue();
     const audio = /^\/storage\/v1\/object\/music-audio\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.mp3$/.exec(url.pathname);

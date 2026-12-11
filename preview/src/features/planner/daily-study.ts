@@ -1,11 +1,11 @@
 import type { ReviewSummary } from '../flashcards/review-summary.ts';
-import { daysTo } from '../../../../study-prep/model.js';
+import { daysTo } from '../exam-prep/prep-model.ts';
 import { planStudy, type StudyCandidate } from '../../../design-system/subject-models/study-plan.ts';
 import { freeIntervals } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';
 import { readDate, type PlannerData } from './planner-model.ts';
 
-type Candidate = StudyCandidate & { title:string; actualMinutes:number; source:'task'|'exam'|'review'; date:string|null; dueCount?:number };
+type Candidate = StudyCandidate & { title:string; subjectId:string; actualMinutes:number; source:'task'|'exam'|'review'; date:string|null; dueCount?:number };
 export type DailyStudyOptions={date:string;nowMinute:number;start:number;end:number;minutes:number;blockMinutes:number;breakMinutes:number;prioritySubject:string;includeExamRevision:boolean;includeDueReview?:boolean};
 function integer(n:number,min:number,max:number){return Number.isSafeInteger(n)&&n>=min&&n<=max;}
 export function dailyStudyWindows(data:PlannerData,date:string,nowMinute:number){
@@ -29,7 +29,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
   const actualMinutes=Math.ceil(task.minutes);
   const deadline=task.due?daysTo(task.due,date):null;
   const daysUntilDeadline=deadline===null?null:Math.max(-3650,Math.min(3650,deadline));
-  candidates.push({id:'task:'+task.id,title:task.title,subject:task.subject||'Unassigned subject',kind:task.type==='project'?'coursework':'assigned-task',minutes:Math.min(720,actualMinutes),actualMinutes,source:'task',date:task.due,priority:priority(task.subjectId),essential:deadline!==null&&deadline<=1,daysUntilDeadline,evidenceNeed:0});
+  candidates.push({id:'task:'+task.id,title:task.title,subjectId:task.subjectId,subject:task.subject||'Unassigned subject',kind:task.type==='project'?'coursework':'assigned-task',minutes:Math.min(720,actualMinutes),actualMinutes,source:'task',date:task.due,priority:priority(task.subjectId),essential:deadline!==null&&deadline<=1,daysUntilDeadline,evidenceNeed:0});
  }
  if(includeExamRevision){
   const upcoming=data.exams.flatMap(period=>period.sittings.map(sitting=>({period,sitting})))
@@ -40,7 +40,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
    const key=sitting.subjectId||sitting.subject;
    if(!key||subjects.has(key))continue;
    subjects.add(key);
-   candidates.push({id:'exam:'+JSON.stringify([period.id,sitting.id]),title:'Revise for '+sitting.subject+' · '+period.name,subject:sitting.subject||'Exam revision',kind:'exam-practice',minutes:25,actualMinutes:25,source:'exam',date:sitting.date,priority:priority(sitting.subjectId??''),essential:false,daysUntilDeadline:daysTo(sitting.date,date),evidenceNeed:0});
+   candidates.push({id:'exam:'+JSON.stringify([period.id,sitting.id]),subjectId:sitting.subjectId??'',title:'Revise for '+sitting.subject+' · '+period.name,subject:sitting.subject||'Exam revision',kind:'exam-practice',minutes:25,actualMinutes:25,source:'exam',date:sitting.date,priority:priority(sitting.subjectId??''),essential:false,daysUntilDeadline:daysTo(sitting.date,date),evidenceNeed:0});
   }
  }
  if(options.includeDueReview&&review?.status==='ready'){
@@ -48,7 +48,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
    const subjectIds=data.subjects.filter(s=>s.name===deck.subject);
    const subjectId=subjectIds.length===1?subjectIds[0]!.id:'';
    const allowance=Math.min(25,Math.max(5,deck.due*2));
-   candidates.push({id:'review:'+deck.deckId,title:'Review '+deck.topic,subject:deck.subject||'Flashcards',kind:'recall',
+   candidates.push({id:'review:'+deck.deckId,subjectId,title:'Review '+deck.topic,subject:deck.subject||'Flashcards',kind:'recall',
     minutes:allowance,actualMinutes:allowance,source:'review',date:null,dueCount:deck.due,
     priority:Math.max(.7,priority(subjectId)),essential:false,daysUntilDeadline:null,evidenceNeed:0});
   }
@@ -58,7 +58,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
  const ranked=planStudy({minutes:limit,candidates,maxBlockMinutes:blockMinutes});
  const byId=new Map(candidates.map(c=>[c.id,c]));
  const allocated=new Map<string,number>();
- const blocks:{id:string;title:string;subject:string;source:Candidate['source'];start:number;end:number;minutes:number;reasons:string[]}[]=[];
+ const blocks:{id:string;title:string;subjectId:string;subject:string;source:Candidate['source'];start:number;end:number;minutes:number;reasons:string[]}[]=[];
  let cursor=start;
  for(const item of ranked.blocks){
   const candidate=byId.get(item.activityId);
@@ -66,7 +66,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
   const length=Math.min(item.minutes,start+limit-cursor);
   if(length<=0)break;
   const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' known due questions in the saved schedule; suggested '+candidate.actualMinutes+'-minute review block':'Upcoming personal exam; suggested 25-minute revision allowance'];
-  blocks.push({id:item.activityId,title:candidate.title,subject:item.subject,source:candidate.source,start:cursor,end:cursor+length,minutes:length,reasons});
+  blocks.push({id:item.activityId,title:candidate.title,subjectId:candidate.subjectId,subject:item.subject,source:candidate.source,start:cursor,end:cursor+length,minutes:length,reasons});
   allocated.set(item.activityId,(allocated.get(item.activityId)??0)+length);
   cursor+=length+breakMinutes;
  }
@@ -74,4 +74,8 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
  const studyMinutes=blocks.reduce((sum,b)=>sum+b.minutes,0);
  const elapsed=blocks.length?blocks[blocks.length-1]!.end-start:0;
  return {blocks,unfinished,unestimated,studyMinutes,breakMinutes:elapsed-studyMinutes,availableMinutes:limit,unusedMinutes:limit-elapsed,essentialMinutesUnscheduled:unfinished.filter(c=>c.essential).reduce((sum,c)=>sum+c.minutes,0)};
+}
+
+export function dailyStudyFingerprint(plan:ReturnType<typeof recommendDailyStudy>){
+ return JSON.stringify([plan.blocks,plan.unfinished,plan.unestimated,plan.availableMinutes,plan.essentialMinutesUnscheduled]);
 }

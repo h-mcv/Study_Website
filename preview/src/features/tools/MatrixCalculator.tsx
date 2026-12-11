@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { format } from '../../../../study-prep/math.js';
+import { format } from './math-engine';
 import { Button, SelectField, TextArea, TextInput } from '../../ui/controls';
 import '../../ui/tokens.css';
 

@@ -3,6 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import type { Plugin } from 'vite';
+import {createMobileManifest} from '../preview/mobile/manifest-contract.ts';
+import {createMobileWorkerSource,mobileWorkerVersion} from '../preview/mobile/worker-source.ts';
 
 function crc32(data:Buffer){
  let c=0xffffffff;
@@ -27,41 +29,24 @@ function icon(size:number,brand:'lc'|'jc'){
  const header=Buffer.alloc(13);header.writeUInt32BE(size,0);header.writeUInt32BE(size,4);header[8]=8;header[9]=2;
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),pngChunk('IHDR',header),pngChunk('IDAT',deflateSync(rows)),pngChunk('IEND',Buffer.alloc(0))]);
 }
-export function previewMobileAssets(variant:'lc'|'jc'|'hub',brand:string,productionCandidate=false):Plugin{
+export function previewMobileAssets(variant:'lc'|'jc'|'hub',brand:string,installedRelease=false):Plugin{
  return {name:'study-preview-mobile-assets',apply:'build',async writeBundle(options,bundle){
   if(variant==='hub'||!options.dir)return;
   const dir=options.dir,mobile=join(dir,'mobile');await mkdir(mobile,{recursive:true});
   const shell=await readFile(join(mobile,'index.html'),'utf8');
   const assets=Object.keys(bundle).filter(file=>/^assets\/[A-Za-z0-9._-]+\.(?:js|css|woff2?|ttf)$/.test(file)).sort().map(file=>'/'+file);
-  const manifest={id:productionCandidate?'/mobile/':'/mobile/react-preview',name:brand+(productionCandidate?' Flashcards':' Flashcards Preview'),short_name:brand,start_url:'/mobile/',scope:'/mobile/',display:'standalone',background_color:'#ffffff',theme_color:variant==='lc'?'#2e63f6':'#107e71',icons:[192,512].map(size=>({src:'/mobile/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png',purpose:'any'}))};
+  const mode=installedRelease?'installed':'preview';
+  const manifest=createMobileManifest(variant,mode);
+  if(manifest.short_name!==brand)throw Error('Mobile brand mismatch');
   await writeFile(join(mobile,'manifest.json'),JSON.stringify(manifest,null,2));
   for(const size of [192,512])await writeFile(join(mobile,'icon-'+size+'.png'),icon(size,variant));
   const files=['/mobile/','/mobile/manifest.json','/mobile/icon-192.png','/mobile/icon-512.png',...assets];
-  const prefix='studylc-react-mobile-'+(productionCandidate?'production-':'')+variant+'-';
-  const version=createHash('sha256').update(shell).update(JSON.stringify(files)).update(prefix).update('worker-v2').digest('hex').slice(0,20);
-  const cache=prefix+version;
-  const worker=`const CACHE=${JSON.stringify(cache)};
-const PREFIX=${JSON.stringify(prefix)};
-const FILES=${JSON.stringify(files)};
-const ALLOWED=new Set(FILES);
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{credentials:'omit',cache:'reload'}))))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{
- const request=event.request,url=new URL(request.url);
- if(request.method!=='GET'||url.origin!==self.location.origin||url.search||request.headers.has('authorization'))return;
- const key=request.mode==='navigate'&&(url.pathname==='/mobile/'||url.pathname==='/mobile/index.html')?'/mobile/':url.pathname;
- if(!ALLOWED.has(key))return;
- event.respondWith(caches.open(CACHE).then(async cache=>{
-  const hit=await cache.match(key);
-  if(hit)return hit;
-  return fetch(request);
- }));
-});\n`;
-  await writeFile(join(mobile,productionCandidate?'sw.js':'react-preview-sw.js'),worker);
-  if(productionCandidate){
-   // Retire the root legacy worker at its existing URL. No private cache reads,
-   // deletes or fetch interception; old caches are retained for rollback.
-   await writeFile(join(dir,'sw.js'),"self.addEventListener('install',()=>{});\nself.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));\n");
-  }
+  const version=createHash('sha256').update(shell).update(JSON.stringify(files)).update(mobileWorkerVersion).update(mode).digest('hex').slice(0,20);
+  const cache='studylc-react-mobile-'+variant+'-'+version;
+  const worker=createMobileWorkerSource(cache,'studylc-react-mobile-'+variant+'-',files,mode);
+  await writeFile(join(mobile,installedRelease?'sw.js':'react-preview-sw.js'),worker);
+  // Retire the root legacy worker only in an explicitly built installed release.
+  // Keep old caches and wait for existing tabs to close; no force activation.
+  if(installedRelease)await writeFile(join(dir,'sw.js'),"self.addEventListener('install',()=>{});\nself.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));\n");
  }};
 }

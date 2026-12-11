@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { dateKey } from '../../../../study-prep/model.js';
+import { dateKey } from '../exam-prep/prep-model.ts';
 import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
 import type { ReviewSummary } from '../flashcards/review-summary';
-import { dailyStudyWindows, recommendDailyStudy } from './daily-study';
+import { dailyStudyFingerprint,dailyStudyWindows, recommendDailyStudy,type DailyStudyOptions } from './daily-study';
 import { dayLabel, readTime, timeLabel, type PlannerData } from './planner-model';
 import '../../ui/tokens.css';
+import type {SavePlanner} from './PlannerWorkspace';
 
 const dublinClock=new Intl.DateTimeFormat('sv-SE',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Dublin'});
 const minuteNow=(now:Date)=>readTime(dublinClock.format(now))??1440;
 type Result=ReturnType<typeof recommendDailyStudy>;
-export function DailyStudy({data,review,open}:{data:PlannerData;review:ReviewSummary|undefined;open:(view:'Tasks and study plan'|'Focus timer')=>void}){
+export function DailyStudy({data,review,open,save}:{data:PlannerData;review:ReviewSummary|undefined;open:(view:'Tasks and study plan'|'Focus timer')=>void;save?:SavePlanner}){
  const now=new Date(),date=dateKey(now),nowMinute=minuteNow(now);
  const windows=dailyStudyWindows(data,date,nowMinute);
  const [windowKey,setWindowKey]=useState('');
@@ -18,7 +19,7 @@ export function DailyStudy({data,review,open}:{data:PlannerData;review:ReviewSum
  const [examRevision,setExamRevision]=useState(true);
  const [dueReview,setDueReview]=useState(true);
  const knownDue=review?.status==='ready'?review.decks.reduce((n,d)=>n+d.due,0):null;
- const [result,setResult]=useState<{data:PlannerData;review:ReviewSummary|undefined;date:string;plan:Result}|null>(null);
+ const [result,setResult]=useState<{data:PlannerData;review:ReviewSummary|undefined;date:string;plan:Result;options:DailyStudyOptions}|null>(null);
  const [error,setError]=useState('');
  const clear=()=>{setResult(null);setError('');};
  function build(event:FormEvent<HTMLFormElement>){
@@ -27,8 +28,9 @@ export function DailyStudy({data,review,open}:{data:PlannerData;review:ReviewSum
   const current=new Date(),currentDate=dateKey(current),minute=minuteNow(current);
   try{
    if(!selected||date!==currentDate)throw Error('The date or available window changed. Review your availability.');
-   const plan=recommendDailyStudy(data,{date,nowMinute:minute,start:Math.max(minute,selected.start),end:selected.end,minutes:Number(fields.get('minutes')),blockMinutes:Number(fields.get('block')),breakMinutes:Number(fields.get('break')),prioritySubject:priority,includeExamRevision:examRevision,includeDueReview:dueReview},review);
-   setResult({data,review,date,plan});setError('');
+   const options={date,nowMinute:minute,start:Math.max(minute,selected.start),end:selected.end,minutes:Number(fields.get('minutes')),blockMinutes:Number(fields.get('block')),breakMinutes:Number(fields.get('break')),prioritySubject:priority,includeExamRevision:examRevision,includeDueReview:dueReview};
+   const plan=recommendDailyStudy(data,options,review);
+   setResult({data,review,date,plan,options});setError('');
   }catch(reason){setResult(null);setError(reason instanceof Error?reason.message:'Unable to recommend a session.');}
  }
  const plan=result?.data===data&&result.review===review&&result.date===date?result.plan:null;
@@ -64,8 +66,8 @@ export function DailyStudy({data,review,open}:{data:PlannerData;review:ReviewSum
    {plan.essentialMinutesUnscheduled>0&&<p>Due or overdue work still needs {plan.essentialMinutesUnscheduled} minutes. Consider reviewing deadlines and asking for support rather than cutting rest.</p>}
    {plan.unfinished.length>0&&<details><summary>Work not included in this session ({plan.unfinished.length})</summary><ul>{plan.unfinished.map(item=><li key={item.id}>{item.title} · {item.minutes} min remaining{item.source!=='task'?' (remaining suggested revision allowance)':''}</li>)}</ul></details>}
    {plan.unestimated.length>0&&<details><summary>Tasks missing a positive time estimate ({plan.unestimated.length})</summary><ul>{plan.unestimated.map((title,i)=><li key={i}>{title}</li>)}</ul></details>}
-   <p className="sl-help">Suggestions are not booked automatically. Fixed and supervised sessions remain untouched; only one currently free window is used. Exam and flashcard revision time allowances are heuristics, not mastery judgements. Open the existing flashcard library to practise; no question has been marked complete by this plan.</p>
-   <div className="sl-row"><Button variant="outline" onClick={()=>open('Tasks and study plan')}>Review tasks</Button><Button variant="outline" onClick={()=>open('Focus timer')}>Open focus timer</Button></div>
+   <p className="sl-help">Suggestions are not booked automatically. If you choose to book them, each study block is saved as a manual self-study event and breaks remain free. Fixed and supervised sessions remain untouched; only one currently free window is used. Exam and flashcard revision time allowances are heuristics, not mastery judgements. Open the existing flashcard library to practise; no question has been marked complete by this plan.</p>
+   <div className="sl-row">{save&&result&&plan.blocks.length>0&&<Button onClick={async()=>{if(window.confirm('Book these exact study blocks? Tasks will remain unfinished until you complete them.')&&await save({kind:'book-daily-study',options:result.options,fingerprint:dailyStudyFingerprint(plan)}))clear();}}>Book reviewed study blocks</Button>}<Button variant="outline" onClick={()=>open('Tasks and study plan')}>Review tasks</Button><Button variant="outline" onClick={()=>open('Focus timer')}>Open focus timer</Button></div>
   </section>}
  </section>;
 }

@@ -1,7 +1,3 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { referenceModels } from '../preview/src/features/reference/reference-model.js';
-import { ReferencePage } from '../preview/src/features/reference/ReferencePage.js';
 import sites from '../config/site-variants.json' with {type:'json'};
 import { nativeTools } from '../study-prep/routes.js';
 import { previewTools,previewToolPath,toolAvailable } from '../preview/src/tools.ts';
@@ -17,7 +13,8 @@ export function releaseCatalogue(variant){
  add('/',brand,`Free study planning, flashcards, past papers and revision tools for ${cycle} students in Ireland.`,brand+' | Free '+cycle+' Study Planner, Flashcards & Exam Tools');
  add('/tools','Free study tools',`Explore calculators, interactive simulations and revision tools for ${cycle} study.`);
  add('/past-papers',cycle+' Past Papers & Marking Schemes',`Find ${cycle} exam papers and marking schemes by subject, year, level and language.`);
- add('/openkrillion/','OpenKrillion daily trivia','Play seven daily trivia prompts and review your answers.');
+ add('/exam-prep','Exam preparation',`Explore exam timetable references, past questions and revision tools for ${cycle} students.`);
+ add('/openkrillion/','OpenKrillion','Play the independent daily and practice trivia game. Seven prompts, 25 seconds each, with local scores and answer review.');
  add('/games','Free study games','Practise maths, language and other study skills with interactive revision games.');
  add('/maths-helper','AI Maths Helper',`Work through ${cycle} maths problems with the account-based Maths Helper.`);
  if(variant==='lc')add('/formula-book','Leaving Certificate Formulae & Tables','Browse the Formulae and Tables reference for Leaving Certificate mathematics and science.');
@@ -47,12 +44,11 @@ export function releaseCatalogue(variant){
  const privateRoutes=new Map(Object.entries(workspaceRoutes).filter(([,item])=>!('lcOnly' in item)||variant==='lc')
   .filter(([slug])=>!publicRoutes.has('/'+slug)).map(([slug,item])=>['/'+slug,item.label]));
  privateRoutes.set('/mobile/','Mobile flashcards');
- const referenceRoutes=new Map(referenceModels(variant).map(model=>[model.path,{route:model.path,label:model.title,title:model.title+' | '+brand,description:model.description,canonical:origin+model.path,model}]));
- return {brand,origin,cycle,publicRoutes,privateRoutes,referenceRoutes};
+ return {brand,origin,cycle,publicRoutes,privateRoutes};
 }
 
 export function candidateMetadata(html,route,catalogue,verification=''){
- const {brand,origin,publicRoutes,privateRoutes,referenceRoutes}=catalogue,item=publicRoutes.get(route)??referenceRoutes.get(route),label=item?.label??privateRoutes.get(route);
+ const {brand,origin,publicRoutes,privateRoutes}=catalogue,item=publicRoutes.get(route),label=item?.label??privateRoutes.get(route);
  if(!label)throw Error('Unknown release route: '+route);
  if(!/<meta name="robots" content="noindex, nofollow">/.test(html))throw Error('Candidate input must already prohibit indexing.');
  const title=item?.title??label+' | '+brand,description=item?.description??'Account workspace for '+brand+'.';
@@ -74,9 +70,9 @@ export function candidateMetadata(html,route,catalogue,verification=''){
  }
  let next=html.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(title)+'</title>').replace('</head>',meta.join('\n')+'\n</head>');
  if(item){
-  const links=[...publicRoutes.values(),...referenceRoutes.values()].filter(entry=>entry.route!==route&&(route==='/'||route==='/tools'||['/','/tools','/past-papers'].includes(entry.route)));
+  const links=[...publicRoutes.values()].filter(entry=>entry.route!==route&&(route==='/'||route==='/tools'||['/','/tools','/past-papers'].includes(entry.route)));
   // A crawlable initial shell; React replaces it after its bundle mounts.
-  const content=item.model?renderToStaticMarkup(createElement(ReferencePage,{model:item.model,brand})):'<main><h1>'+esc(label)+'</h1><p>'+esc(description)+'</p><nav aria-label="Study resources">'+links.map(entry=>'<a href="'+esc(entry.route)+'">'+esc(entry.label)+'</a>').join(' · ')+'</nav></main>';
+  const content='<main><h1>'+esc(label)+'</h1><p>'+esc(description)+'</p><nav aria-label="Study resources">'+links.map(entry=>'<a href="'+esc(entry.route)+'">'+esc(entry.label)+'</a>').join(' · ')+'</nav></main>';
   next=next.replace('<div id="app"></div>','<div id="app">'+content+'</div>');
  }
  return next;
@@ -85,4 +81,21 @@ export function candidateSitemap(catalogue,references){
  const routes=[...catalogue.publicRoutes.keys(),...references.map(page=>page.path)];
  if(new Set(routes).size!==routes.length)throw Error('Duplicate public canonical route.');
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.map(route=>'  <url><loc>'+esc(catalogue.origin+route)+'</loc></url>').join('\n')+'\n</urlset>\n';
+}
+
+/** Keep the original crawlable reference content and canonical metadata while
+ * mounting the same compiled React application on the existing nested URL. */
+export function reactReferenceHtml(shell,reference){
+ if(!shell.includes('<div id="app"></div>')||!/<meta name="robots" content="noindex, nofollow">/.test(shell)||!/<script[^>]+type="module"[^>]+src="\/assets\//.test(shell))throw Error('Invalid compiled reference shell.');
+ const title=reference.html.match(/<title>[^<]*<\/title>/)?.[0];
+ const description=reference.html.match(/<meta name="description" content="[^"]*">/)?.[0];
+ const canonical=reference.html.match(/<link rel="canonical" href="[^"]*">/)?.[0];
+ const main=reference.html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+ if(!title||!description||!canonical||!main)throw Error('Invalid original reference content: '+reference.path);
+ return shell.replace(/<html(?=\s|>)/,'<html data-reference="true"').replace(/<title>[\s\S]*?<\/title>/,title).replace('</head>',description+'\n'+canonical+'\n<link rel="icon" href="/favicon.svg">\n</head>').replace('<div id="app"></div>',()=>'<div id="app">'+main+'</div>');
+}
+
+export function reactOpenKrillionHtml(shell,catalogue){
+ if(!shell.includes('<div id="app"></div>')||!/<script[^>]+type="module"[^>]+src="\/assets\//.test(shell))throw Error('Invalid compiled game shell.');
+ return candidateMetadata(shell.replace(/<html(?=\s|>)/,'<html data-game="openkrillion"'),'/openkrillion/',catalogue);
 }

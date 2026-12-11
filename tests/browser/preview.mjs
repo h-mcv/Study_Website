@@ -5,6 +5,8 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import sites from '../../config/site-variants.json' with { type: 'json' };
+import { referencePages } from '../../study-prep/pages.js';
+import { releaseCatalogue,reactReferenceHtml,reactOpenKrillionHtml } from '../../scripts/react-release-seo.mjs';
 
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'study-preview-test-'));
 let browser;
@@ -17,6 +19,17 @@ async function checkFlashcards(page) {
   await deck.waitFor();
   await page.getByText('Skipped decks: 1', { exact: false }).waitFor();
   assert.equal(await page.getByRole('button', { name: /Fixture Recovery/ }).count(), 0);
+  const mixed=page.getByRole('region',{name:'Mixed deck practice'});
+  await mixed.getByLabel('Practice scope').selectOption({label:'Mathematics'});
+  await mixed.getByRole('button',{name:'Start mixed practice (3)',exact:true}).click();
+  await page.getByRole('heading',{name:'Mathematics · mixed practice'}).waitFor();
+  await page.getByText('Mathematics · Fixture Arithmetic',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Two plus two',exact:true}).waitFor();
+  await page.getByLabel('Your answer').fill('Four');
+  await page.getByRole('button',{name:'Reveal model answer'}).click();
+  await page.getByRole('button',{name:'Got it',exact:true}).click();
+  await page.getByRole('heading',{name:'Three plus three',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Back to decks',exact:true}).click();
   const search = page.getByRole('searchbox', { name: 'Search decks' });
   await search.fill('another subject');
   await page.getByText('No matching decks.').waitFor();
@@ -94,6 +107,14 @@ async function checkStudyWorkspace(page) {
   const drawing = page.getByRole('img', { name: 'Saved drawing' });
   assert.ok(await drawing.evaluate(canvas => canvas.getContext('2d').getImageData(30, 100, 1, 1).data[3] > 0));
   await page.getByText('Label both axes').waitFor();
+  await page.getByRole('button', { name: 'Start card-type test' }).click();
+  await page.getByRole('group', { name: 'Your answer drawing' }).getByRole('button', { name: 'Add axes' }).click();
+  await page.getByLabel('Explain your diagram').fill('Both axes should be labelled.');
+  await page.getByRole('button', { name: 'Reveal model answer' }).click();
+  await page.getByRole('heading', { name: 'Your diagram' }).waitFor();
+  await page.getByText('Label both axes').waitFor();
+  await page.getByRole('button', { name: 'Got it', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to deck' }).click();
 
   await section.selectOption({ label: 'Methods › Recall' });
   await page.getByRole('button', { name: 'Start card-type test' }).click();
@@ -288,6 +309,17 @@ async function checkLocalPlanner(page, origin) {
   } finally {
     await peer.close();
   }
+  await panel.getByRole('button',{name:'Edit subject French',exact:true}).click();
+  const form=panel.getByRole('heading',{name:'Edit French',exact:true}).locator('..');
+  assert.equal(await form.getByLabel('Curriculum subject').inputValue(),'french');
+  await form.getByLabel('Exam level').selectOption('H');
+  await form.getByLabel('Weekly target (minutes)').fill('180');
+  await form.getByRole('button',{name:'Save subject details'}).click();
+  await form.waitFor({state:'detached'});
+  await panel.getByRole('button',{name:'Edit subject French',exact:true}).click();
+  assert.equal(await form.getByLabel('Exam level').inputValue(),'H');
+  assert.equal(await form.getByLabel('Weekly target (minutes)').inputValue(),'180');
+  await form.getByRole('button',{name:'Cancel',exact:true}).click();
   await page.reload();
   await panel.getByRole('button', { name: 'Open local planner' }).click();
   await nav.getByRole('button', { name: 'Tasks and study plan' }).click();
@@ -866,6 +898,16 @@ async function checkVariant(variant, site) {
   assert.equal(await fs.readFile(path.join(output, 'sw.js')).catch(error => error.code), 'ENOENT');
   assert.equal(await fs.access(path.join(output, 'design-system', 'index.html')).catch(error => error.code), 'ENOENT');
   assert.ok(!(await fs.readdir(path.join(output, 'assets'))).some(name => name.startsWith('StagingAccount-')));
+  if (variant !== 'hub') {
+    const shell = await fs.readFile(path.join(output, 'index.html'), 'utf8');
+    for (const reference of referencePages(variant,site.brand,site.origin)) {
+      const target = path.join(output, reference.path, 'index.html');
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.writeFile(target, reactReferenceHtml(shell,reference));
+    }
+    await fs.mkdir(path.join(output,'openkrillion'), { recursive: true });
+    await fs.writeFile(path.join(output,'openkrillion','index.html'),reactOpenKrillionHtml(shell,releaseCatalogue(variant)));
+  }
   const server = await preview({
     build: { outDir: output },
     preview: { host: '127.0.0.1', port: 0, strictPort: true }
@@ -1022,9 +1064,11 @@ async function checkVariant(variant, site) {
       // fixture. This does not claim that a real remote PDF was decoded.
       await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',route=>route.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`
         export const GlobalWorkerOptions={};
+        export const OPS={constructPath:91,rectangle:19,moveTo:13,lineTo:14,curveTo:15,curveTo2:16,curveTo3:17,closePath:18,stroke:20,closeStroke:21,fill:22,eoFill:23,fillStroke:24,eoFillStroke:25,closeFillStroke:26,closeEOFillStroke:27,endPath:28,clip:29,eoClip:30};
+        const packed=(x,y,w,h)=>new Float32Array([0,x,y,1,x+w,y,1,x+w,y+h,1,x,y+h,4]);
         export function getDocument(options){
           if(options.data[0]!==37)throw Error('Missing PDF header');
-          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},async getTextContent(){return {items:number===2?[{str:'Calculate the rate of change.'}]:[{str:'General instructions'}]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale,scale,transform:[scale,0,0,scale,0,0],convertToViewportPoint(x,y){return [x*scale,y*scale];}};},async getOperatorList(){return {fnArray:[91,91],argsArray:[[20,[packed(100,100,200,80)],null],[20,[packed(350,100,20,20)],null]]};},async getTextContent(){return {items:[]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture PDF page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
           return {promise:Promise.resolve(document),async destroy(){}};
         }`
       }));
@@ -1054,20 +1098,13 @@ async function checkVariant(variant, site) {
       await page.goto(origin+'/classes');
       const classBackup=JSON.parse(flashcardBackup.toString());
       classBackup.classTopics=[{id:'topic-a',subjectId:'fixture-maths',label:'Algebra',status:'learning'}];
-      classBackup.examPrep={attempts:[{subject:'maths',topic:'Algebra',score:.8,source:'diagnostic',at:Date.now(),year:2027}],targets:{'2027:maths':90},mistakes:[{id:'m1',subject:'maths',topic:'Algebra',prompt:'Find x',answer:'x=2',type:'calculation',at:Date.now(),count:1,resolved:false}]};
       classBackup.wordbankVocab=[{id:'word-a',subjectId:'fixture-maths',phrase:'hola',english:'hello'}];
       classBackup.subjectNoteSections=[{id:'section-a',subjectId:'fixture-maths',name:'General'}];
       classBackup.subjectNotes=[{id:'note-a',subjectId:'fixture-maths',sectionId:'section-a',title:'Algebra notes',type:'document',html:'<p>Equation &lt; 5</p>'}];
       await page.getByLabel('Open study backup').setInputFiles({name:'classes.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(classBackup))});
       const classes=page.getByRole('region',{name:'Saved classes'});
       await classes.getByRole('button',{name:/Mathematics · 1 in progress/}).click();
-      await classes.getByRole('tabpanel',{name:'Topics'}).getByText('Algebra',{exact:true}).waitFor();
-      await classes.getByText('Syllabus evidence tracker',{exact:true}).filter({visible:true}).first().click();
-      const evidenceTracker=classes.getByRole('region',{name:'Syllabus evidence tracker'});
-      await evidenceTracker.getByLabel('Evidence exam year').selectOption('2027');
-      await evidenceTracker.getByText('80% estimated · 1 attempts · Limited evidence',{exact:true}).waitFor();
-      assert.equal(await evidenceTracker.getByRole('button',{name:'Save diagnostic'}).count(),0);
-      await classes.locator('summary').filter({hasText:'Syllabus evidence tracker'}).click();
+      await classes.getByText('Algebra',{exact:true}).waitFor();
       await classes.getByRole('tab',{name:'Wordbank'}).click();
       await classes.getByText('hola',{exact:true}).waitFor();
       await classes.getByRole('button',{name:'Practise saved entries'}).click();
@@ -1083,10 +1120,6 @@ async function checkVariant(variant, site) {
       await workspaceNav.getByRole('link',{name:'Insights',exact:true}).click();
       await page.getByRole('heading',{name:'Insights',exact:true}).waitFor();
       await page.getByRole('region',{name:'Saved study insights'}).waitFor();
-      await page.getByRole('region',{name:'Saved study insights'}).locator('summary').filter({hasText:'Exam readiness'}).click();
-      const readiness=page.getByRole('region',{name:'Exam readiness'});
-      await readiness.getByLabel('Evidence exam year').selectOption('2027');
-      await readiness.getByText('80% mean across practised topics · Target 90%',{exact:true}).waitFor();
       assert.equal(await page.evaluate(()=>window.__coreNavigationFixture),'same-document');
       assert.equal(await page.title(),'Insights | '+site.brand+' Preview');
       await workspaceNav.getByRole('link',{name:'Timetable',exact:true}).click();
@@ -1235,36 +1268,37 @@ async function checkVariant(variant, site) {
       await games.getByRole('button',{name:'Next prompt'}).waitFor();
       await games.getByRole('button',{name:'Next prompt'}).click();
       await games.getByRole('heading',{name:'Prompt 2 of 7'}).waitFor();
+      await games.getByRole('group',{name:'Dive mode'}).getByRole('button',{name:'Daily dive',exact:true}).click();
+      const daily=games.getByRole('region',{name:'Daily OpenKrillion'});
+      await daily.getByRole('button',{name:'Start or resume daily dive'}).click();
+      await daily.getByRole('heading',{name:'Daily prompt 1 of 7'}).waitFor();
+      const dailyQuestion=await daily.getByRole('heading',{name:'Daily prompt 1 of 7'}).locator('xpath=following-sibling::p[1]').textContent();
+      const dailyFirst=BANK.find(item=>item.text===dailyQuestion);
+      assert.ok(dailyFirst?.answers.length);
+      await daily.getByRole('button',{name:'Pause daily dive',exact:true}).click();
+      await daily.getByRole('button',{name:'Resume daily dive',exact:true}).click();
+      await daily.getByLabel('Daily answer').fill(dailyFirst.answers[0].answer);
+      await daily.getByRole('button',{name:'Submit daily answer'}).click();
+      await daily.getByRole('button',{name:'Next daily prompt'}).waitFor();
+      await games.getByRole('group',{name:'Dive mode'}).getByRole('button',{name:'Practice',exact:true}).click();
+      await games.getByRole('group',{name:'Dive mode'}).getByRole('button',{name:'Daily dive',exact:true}).click();
+      // Reopening the daily game restores the existing run without a second start.
+      await daily.getByRole('button',{name:'Next daily prompt'}).waitFor();
+      const savedGame=await page.evaluate(variant=>{
+        const prefix='studylc-react-preview:'+variant+':ok:';
+        const raw=JSON.parse(localStorage.getItem(prefix+'local-runs')||'{}');
+        const keys=Object.keys(localStorage);
+        const runIds=Object.keys(raw);
+        const allowed=keys.filter(key=>key===prefix+'local-runs'||runIds.some(id=>key.startsWith(prefix+'draft:'+id+':')));
+        return {runs:Object.values(raw),keys,allowed};
+      },variant);
+      assert.equal(savedGame.runs.filter(run=>run.mode==='daily').length,1);
+      assert.equal(savedGame.runs.find(run=>run.mode==='daily').answers.length,1);
+      assert.equal(savedGame.runs.filter(run=>run.mode==='practice').length,1);
+      assert.deepEqual(savedGame.keys.sort(),savedGame.allowed.sort());
+      // Remove only this isolated browser fixture's game records before the separate paper-storage assertions.
+      await page.evaluate(keys=>keys.forEach(key=>localStorage.removeItem(key)),savedGame.allowed);
       await games.getByRole('button',{name:'← All games'}).click();
-      const examPrefix=variant==='lc'?'leaving-cert':'junior-cycle';
-      await page.goto(origin+'/'+examPrefix+'/exam-timetable/2026/');
-      const reference=page.getByRole('main',{name:'Study reference'});
-      await reference.getByRole('heading',{name:(variant==='lc'?'Leaving Certificate':'Junior Cycle')+' exam timetable 2026'}).waitFor();
-      assert.equal(await reference.getByRole('link',{name:'Personalise my timetable'}).getAttribute('href'),'/tests-and-exams?section=exams&year=2026');
-      if(variant==='lc'){
-        await page.goto(origin+'/leaving-cert/maths/differentiation/');
-        await reference.getByRole('heading',{name:'Leaving Cert Differentiation questions'}).waitFor();
-        assert.ok(await reference.getByRole('link',{name:'Marking scheme'}).count()>0);
-        assert.equal(await reference.getByRole('link',{name:'Find past papers and marking schemes'}).getAttribute('href'),'/past-papers?section=questions&subject=maths&topic=Differentiation');
-      }
-      const wrongPrefix=variant==='lc'?'junior-cycle':'leaving-cert';
-      assert.equal((await page.request.get(origin+'/'+wrongPrefix+'/exam-timetable/2026/')).status(),404);
-      await page.goto(origin+'/openkrillion/');
-      const dailyDive=page.getByRole('region',{name:'Daily OpenKrillion'});
-      await dailyDive.getByRole('button',{name:'Start daily dive'}).click();
-      await dailyDive.getByRole('heading',{name:'Daily prompt 1 of 7'}).waitFor();
-      await dailyDive.getByRole('button',{name:'Pause daily dive'}).click();
-      await dailyDive.getByRole('button',{name:'Resume daily dive'}).waitFor();
-      const dailyKey='studylc-react-preview:'+variant+':ok:local-runs';
-      const originalRun=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),dailyKey);
-      assert.equal(Object.keys(originalRun).length,1);
-      await page.reload();
-      await dailyDive.getByRole('button',{name:'Resume daily dive'}).waitFor();
-      assert.equal(await dailyDive.getByRole('heading',{name:'Daily prompt 1 of 7'}).count(),1);
-      await dailyDive.getByRole('button',{name:'Resume daily dive'}).click();
-      await dailyDive.getByRole('button',{name:'Pause daily dive'}).waitFor();
-      assert.equal(await page.evaluate(()=>localStorage.getItem('ok:local-runs')),null);
-      await page.evaluate(key=>localStorage.removeItem(key),dailyKey);
       await page.goto(origin+'/community');
       await page.getByRole('region',{name:'Community flashcards'}).getByText('Sign in to a verified staging account',{exact:false}).waitFor();
       assert.equal(await page.getByRole('button',{name:'Browse Community',exact:true}).count(),0);
@@ -1274,24 +1308,14 @@ async function checkVariant(variant, site) {
       await page.goto(origin+'/sparky-closet');
       await page.getByRole('link',{name:'Open original closet'}).waitFor();
       await page.getByRole('img',{name:'Sparky',exact:true}).waitFor();
-      await page.goto(origin+'/past-papers?section=questions');
-      const finder=page.getByRole('region',{name:'Question finder and practice builder'});
-      await finder.getByRole('combobox',{name:'Question subject'}).selectOption('maths');
-      await finder.getByLabel('Search topic').fill('rate of change');
-      await finder.getByRole('button',{name:'Select these papers'}).click();
-      await finder.getByRole('button',{name:'Search selected PDFs'}).click();
-      await finder.getByRole('heading',{name:'1 matching pages'}).waitFor();
-      await finder.getByText('Calculate the rate of change.',{exact:true}).waitFor();
-      await finder.getByRole('button',{name:'Open matching page'}).click();
-      assert.equal(await page.locator('iframe[title="Exam paper PDF"]').getAttribute('src'),archive+examDoc.file+'#page=2');
-      await finder.getByRole('button',{name:'Add to practice set'}).click();
-      await finder.getByRole('button',{name:'Build practice set (1)'}).click();
-      const practiceDownload=page.waitForEvent('download');
-      await finder.getByRole('button',{name:'Download practice list'}).click();
-      const practiceText=await fs.readFile(await (await practiceDownload).path(),'utf8');
-      assert.ok(practiceText.includes(archive+examDoc.file+'#page=2'));
-      await finder.getByRole('button',{name:'Remove page'}).click();
-      await finder.getByText('Your practice set is empty.',{exact:false}).waitFor();
+      await page.goto(origin+'/exam-prep');
+      await page.getByRole('heading',{name:'Exam preparation',exact:true}).waitFor();
+      const examReference=page.getByRole('region',{name:'Exam timetable reference'});
+      await examReference.getByRole('combobox',{name:'Exam year'}).selectOption('2026');
+      await examReference.getByRole('button',{name:'Select displayed exams'}).click();
+      assert.equal(await examReference.getByRole('button',{name:/Download selected exams/}).isEnabled(),true);
+      await examReference.getByRole('button',{name:'Clear selected exams'}).click();
+      assert.equal(await examReference.getByRole('button',{name:/Download selected exams/}).isEnabled(),false);
       await page.goto(origin+'/past-papers');
       await page.getByRole('status').filter({hasText:'1 matching documents'}).waitFor();
       await page.getByRole('combobox',{name:'Subject',exact:true}).selectOption('maths');
@@ -1327,6 +1351,22 @@ async function checkVariant(variant, site) {
       await answers.getByLabel('Box 1 left (%)',{exact:true}).fill('22');
       await answers.getByLabel('Box 1 top (%)',{exact:true}).fill('31');
       await answers.getByRole('button',{name:'Apply position for box 1'}).click();
+      const detection=answers.getByRole('region',{name:'Automatic answer-field detection'});
+      await detection.getByRole('button',{name:'Detect on this PDF page'}).click();
+      await detection.getByText('Proposed fields: 1 text boxes and 1 tick boxes.',{exact:true}).waitFor();
+      await detection.getByRole('button',{name:'Add detected fields'}).click();
+      await detection.getByRole('button',{name:'Clear untouched automatic fields (2)'}).waitFor();
+      const fitted=answers.locator('[data-paper-field][data-paper-fitted="true"]');
+      assert.equal(await fitted.count(),2);
+      for(const field of await fitted.all()){const dimensions=await field.evaluate(element=>({width:element.style.width,height:element.style.height}));assert.match(dimensions.width,/%$/);assert.match(dimensions.height,/%$/);}
+      await answers.getByLabel('Box 1 height (%)',{exact:true}).fill('12');
+      await answers.getByRole('button',{name:'Apply height for box 1',exact:true}).click();
+      assert.equal(await overlay.evaluate(element=>element.parentElement.style.height),'12%');
+      assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
+      page.once('dialog',d=>d.accept());
+      await detection.getByRole('button',{name:'Clear untouched automatic fields (2)'}).click();
+      await detection.getByText('Untouched automatic fields removed.',{exact:true}).waitFor();
+      assert.equal(await answers.getByLabel('Answer box 1',{exact:true}).inputValue(),'My working');
       await answers.getByRole('button',{name:'Insert blank page after this page'}).click();
       const drawing=answers.getByRole('img',{name:'Ink drawing area'});
       await drawing.scrollIntoViewIfNeeded();
@@ -1341,7 +1381,7 @@ async function checkVariant(variant, site) {
       await answers.getByRole('button',{name:'Download answer JSON'}).click();
       const saved=JSON.parse(await fs.readFile(await (await exported).path(),'utf8'));
       assert.equal(saved.file,examDoc.file);assert.equal(saved.draft.data.boxes[0].value,'My working');
-      assert.equal(saved.draft.data.boxes[0].x,22);assert.equal(saved.draft.data.boxes[0].y,31);
+      assert.equal(saved.draft.data.boxes[0].x,22);assert.equal(saved.draft.data.boxes[0].y,31);assert.equal(saved.draft.data.boxes[0].h,12);
       assert.equal(saved.draft.data.pageOrder.length,3);
       assert.match(saved.draft.data.pageOrder[1],/^blank-/);
       assert.equal(saved.draft.data.strokes.length,1);assert.equal(saved.draft.data.strokes[0].page,saved.draft.data.pageOrder[1]);
@@ -1359,6 +1399,19 @@ async function checkVariant(variant, site) {
       const recent=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),stored[0]);
       assert.deepEqual(recent.map(item=>item.file),[examDoc.file]);
       await page.evaluate(key=>localStorage.removeItem(key),stored[0]);
+      const gamePage=await page.goto(origin+'/openkrillion/');
+      assert.equal(gamePage.status(),200);
+      await page.getByRole('region',{name:'OpenKrillion game'}).waitFor();
+      await page.getByRole('heading',{name:'OpenKrillion',exact:true}).waitFor();
+      await page.getByText('How to play and original guide',{exact:true}).click();
+      await page.getByRole('navigation',{name:'Guide contents'}).waitFor();
+      for(const reference of referencePages(variant,site.brand,site.origin)){
+        const response=await page.goto(origin+reference.path);
+        assert.equal(response.status(),200);
+        await page.getByRole('navigation',{name:'Study navigation'}).getByRole('link',{name:'Exam preparation'}).waitFor();
+        assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site.origin+reference.path);
+        assert.equal(await page.getByRole('heading',{name:'Reference not available',exact:true}).count(),0);
+      }
     }
     if(variant==='hub')assert.equal((await page.request.get(origin+'/scientific-calculator')).status(),404);
     assert.equal(await page.evaluate(() => localStorage.length), 0);

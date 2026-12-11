@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseCatalogue,candidateMetadata,candidateSitemap } from '../scripts/react-release-seo.mjs';
+import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,reactOpenKrillionHtml } from '../scripts/react-release-seo.mjs';
 import { referencePages } from '../study-prep/pages.js';
 const input='<html><head><title>Preview</title><meta name="robots" content="noindex, nofollow"></head><body><div id="app"></div></body></html>';
 test('release metadata has one route-specific canonical, correct brand, public crawlable content and noindex safety',()=>{
@@ -17,6 +17,8 @@ test('release metadata has one route-specific canonical, correct brand, public c
   assert.match(home,/fixture-verification/);
   assert.ok(home.includes('href="/scientific-calculator"'));
   assert.equal(catalogue.publicRoutes.has('/cao-points-calculator'),variant==='lc');
+  assert.ok(catalogue.publicRoutes.has('/exam-prep'));
+  assert.match(candidateMetadata(input,'/exam-prep',catalogue),/<h1>Exam preparation<\/h1>/);
   const privatePage=candidateMetadata(input,'/flashcards',catalogue);
   assert.ok(privatePage.includes('noindex, nofollow'));
   assert.ok(!privatePage.includes('<h1>'));
@@ -32,4 +34,32 @@ test('release metadata has one route-specific canonical, correct brand, public c
  assert.throws(()=>candidateMetadata(input.replace('noindex, nofollow','index, follow'),'/',releaseCatalogue('lc')));
 });
 
-test('all seven former static reference pages now have React-rendered initial content and matching routes',()=>{for(const variant of ['lc','jc']){const catalogue=releaseCatalogue(variant);assert.equal(catalogue.referenceRoutes.size,variant==='lc'?5:2);for(const [route,page] of catalogue.referenceRoutes){const html=candidateMetadata(input,route,catalogue);assert.ok(html.includes('aria-label="Study reference"'));assert.ok(html.includes(page.label));assert.ok(html.includes(catalogue.origin+route));assert.match(html,/noindex, nofollow/);}}});
+test('all existing reference URLs retain their original crawlable content and mount React',()=>{
+ const shell=input.replace('</head>','<script type="module" crossorigin src="/assets/index.js"></script></head>');
+ for(const variant of ['lc','jc']){
+  const catalogue=releaseCatalogue(variant);
+  for(const reference of referencePages(variant,catalogue.brand,catalogue.origin)){
+   const html=reactReferenceHtml(shell,reference);
+   assert.match(html,/data-reference="true"/);
+   assert.match(html,/src="\/assets\/index.js"/);
+   assert.match(html,/noindex, nofollow/);
+   assert.ok(html.includes('href="'+catalogue.origin+reference.path+'"'));
+   assert.match(html,/<div id="app"><main/);
+   assert.match(html,/<h1>/);
+  }
+ }
+ assert.throws(()=>reactReferenceHtml(input,referencePages('lc','StudyLC','https://studylc.vercel.app')[0]));
+});
+
+test('native standalone game retains a canonical noindex React entry',()=>{
+ const shell=input.replace('</head>','<script type="module" crossorigin src="/assets/index.js"></script></head>');
+ for(const variant of ['lc','jc']){
+  const catalogue=releaseCatalogue(variant);
+  const html=reactOpenKrillionHtml(shell,catalogue);
+  assert.match(html,/data-game="openkrillion"/);
+  assert.match(html,/<h1>OpenKrillion<\/h1>/);
+  assert.ok(html.includes('href="'+catalogue.origin+'/openkrillion/"'));
+  assert.match(html,/noindex, nofollow/);
+  assert.match(html,/src="\/assets\/index.js"/);
+ }
+});

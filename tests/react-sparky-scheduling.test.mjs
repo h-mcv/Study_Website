@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {decodeSparkyAnswer,sparkyStudyCommand,buildSparkyRequest,sparkyContext} from '../preview/src/features/assistant/sparky-model.ts';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
+const today='2027-01-01',now=new Date(2027,0,1,9,0);
+const proposal={kind:'schedule-study',title:'Physics revision',subject:'Physics',date:'2027-01-02',start:'15:00',end:'16:00',notes:'Mechanics'};
+const base={settings:{},subjects:[{id:'p',name:'Physics',active:true}],events:[],tasks:[],exams:[],holidays:[]};
+test('specific dated self-study maps only to a new ordinary planner event',()=>{const command=sparkyStudyCommand(proposal,base,today,now);assert.equal(command.kind,'save-event');assert.equal(command.event.subjectId,'p');assert.equal(command.event.supervised,false);assert.equal(command.event.id,undefined);assert.equal(command.yieldAutomatic,undefined);const result=applyPlannerCommand(base,command,today,540);assert.ok(result.snapshot,result.error);assert.equal(result.snapshot.events[0].studyKind,'self');assert.equal(result.snapshot.events[0].skippable,true);});
+test('reject invalid times, past dates, unknown subjects and conflicts',()=>{for(const patch of [{date:'2026-12-31'},{date:'2027-07-01'},{start:'16:00'},{end:'23:00'},{subject:'Unknown'},{date:today,start:'08:00',end:'09:00'}])assert.equal(sparkyStudyCommand({...proposal,...patch},base,today,now),null);const booked=applyPlannerCommand(base,sparkyStudyCommand(proposal,base,today,now),today,540).snapshot;assert.equal(sparkyStudyCommand(proposal,booked,today,now),null);assert.equal(decodeSparkyAnswer({reply:'ok',proposal:{...proposal,end:'wrong'}}),undefined);});
+test('scheduling instruction requires shared context and a review',()=>{assert.match(buildSparkyRequest('Schedule physics',today,[],sparkyContext(base,today),true).system,/requires explicit confirmation/);assert.match(buildSparkyRequest('Schedule physics',today,[],undefined,true).system,/Do not propose scheduling study without selected study context/);});

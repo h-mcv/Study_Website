@@ -3,13 +3,14 @@ export const workspaceRoutes = {
   'study-planner': {label:'Study planner',kind:'planner',view:'Overview'},
   'timetable': {label:'Timetable',kind:'planner',view:'Timetable'},
   'tasks': {label:'Tasks',kind:'planner',view:'Tasks and study plan'},
-  'study': {label:'Recommended study',kind:'planner',view:'Recommended study'},
+  'study': {label:'Study plan',kind:'planner',view:'Study plan'},
   'flashcards': {label:'Flashcards',kind:'backup',view:'flashcards'},
   'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'assessments'},
   'cao-planner': {label:'CAO planner',kind:'backup',view:'cao',lcOnly:true},
   'formula-book': {label:'Formula book',kind:'formula',view:null,lcOnly:true},
   'classes': {label:'Classes',kind:'backup',view:'classes'},
   'insights': {label:'Insights',kind:'backup',view:'insights'},
+  'exam-prep': {label:'Exam preparation',kind:'exam-prep',view:null},
   'past-papers': {label:'Past papers',kind:'papers',view:null},
   'games': {label:'Games',kind:'games',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
@@ -17,6 +18,7 @@ export const workspaceRoutes = {
   'maths-helper': {label:'Maths Helper',kind:'assistant',view:'maths'},
   'sparky-closet': {label:'Sparky’s Closet',kind:'account',view:'closet'},
   'feature-requests': {label:'Feature requests',kind:'account',view:'requests'},
+  'chat-rooms': {label:'Chat rooms',kind:'account',view:'chat'},
   'community': {label:'Community',kind:'account',view:'community'},
   'account-preview': {label:'Account and recovery',kind:'account',view:null}
 } as const;

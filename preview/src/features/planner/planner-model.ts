@@ -1,3 +1,15 @@
+import type {SubjectProfile} from '../../data/subject-profile.ts';
+import type { SavedStudyDay } from './saved-study-plans.ts';
+
+import type { PlanningMode } from './study-plan-generation.ts';
+
+import type { TemplateSlot } from './custom-study-template.ts';
+import type { SelfStudyPreview } from './self-study-automation.ts';
+import type {SchoolPeriodView} from './school-periods.ts';
+import type {SchoolPresetView} from './school-presets.ts';
+import type {SchoolSyncView} from './school-schedule-sync.ts';
+import type {TimetableStyle} from './timetable-layout.ts';
+
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const eventKinds = {
   class: 'Class', activity: 'Activity', sleep: 'Sleep', meal: 'Meal', travel: 'Travel',
@@ -8,11 +20,11 @@ export type Slot = { id: string | null; index: number; start: number; end: numbe
 export type PlannerEvent = {
   id: string; title: string; type: string; kind: string; location: string; notes: string;
   subjectId: string; date: string | null; examPeriodId: string; inSchool: boolean; supervised: boolean;
-  skipDates: string[]; slots: Slot[];
+  skipDates: string[]; slots: Slot[]; color?:string; schoolPresetKey?:string; managedSchedule?:boolean; replacementOf?:{eventId:string;date:string};
 };
 export type PlannerTask = {
   id: string; title: string; subjectId: string; subject: string; due: string | null; minutes: number | null;
-  done: boolean; type: 'homework' | 'project' | 'test' | 'other'; kind: string; notes: string; online: boolean;
+  done: boolean; type: 'homework' | 'project' | 'test' | 'other'; kind: string; notes: string; online: boolean; important?: boolean;
 };
 export type Holiday = { id: string; name: string; start: string; end: string; kind: 'holiday' | 'dayoff' };
 export type Sitting = { id: string; subjectId?: string; editable?: boolean; subject: string; date: string; start: number | null; end: number | null; notes: string };
@@ -20,8 +32,19 @@ export type ExamPeriod = { id: string; name: string; start: string | null; end: 
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
   reminders?: PlannerReminder[];
+  timetableStyle?:TimetableStyle;
+  timetableAccent?:string;
+  bestStudyStreak?:number;
+  schoolPeriods?: SchoolPeriodView|null;
+  schoolPresets?: SchoolPresetView[];
+  schoolSync?:SchoolSyncView|null;
+  reviewTopics?: {id:string;subjectId:string;label:string}[];
+  selfStudyPreview?: SelfStudyPreview;
+  studyDays?: SavedStudyDay[]|null;
+  planningMode?: PlanningMode|null;
+  customTemplate?: TemplateSlot[]|null;
   events: PlannerEvent[]; tasks: PlannerTask[]; holidays: Holiday[]; exams: ExamPeriod[];
-  subjects: { id: string; name: string }[]; term: { start: string; end: string } | null;
+  subjects: { id: string; name: string }[]; subjectProfiles?:SubjectProfile[]; term: { start: string; end: string } | null;
 };
 export type Segment = {
   eventId: string; slotIndex: number; start: number; end: number; title: string; kind: string; location: string;
