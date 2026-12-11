@@ -93,3 +93,8 @@ Candidate b1d41cf: all six CI jobs passed ([48660607656](https://github.com/h-mc
 - Next source gaps to reconcile: original multi-row manual deck editor / single atomic save, durable AI-generated source/review drafts, richer legacy speech modes and remaining semantic differences. No automatic upload, unsafe shared-deck editing or production data changes were introduced. Hosted current-code Vercel deployment remains unavailable and installed-device acceptance cannot be claimed.
 
 Final verified checkpoint `105e79b`: [48664338954](https://github.com/h-mcv/Study_Website/actions/runs/48664338954) all six jobs successful, 685 Node tests, both brands, hub, strict TypeScript/lint/native graph, four browser worker suites and synthetic production packaging. Three-way audit: 21 same changes, 37 main-only paths, 410 migration-only paths, 51 divergent paths. These are paths, not missing feature counts. Manual acceptance and remaining semantic reconciliation still open. No production changes.
+
+
+## 11 December development checkpoint
+
+See [development closure candidate](stage-one-closure-2026-12-11.md) for restored manual batch/durable AI drafts/local speech, route splitting and the due-plus-new review reconciliation; the final code checkpoint passed 694 Node tests and all six CI jobs. Formal Stage 1 remains partially verified pending actual hosted account/device/security/release acceptance.
