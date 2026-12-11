@@ -1,14 +1,15 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App,accountConfig } from './App';
-import { StandaloneOpenKrillion } from './features/games/StandaloneOpenKrillion';
-import { ReferencePage } from './features/exam-prep/ReferencePage';
+
 import {readSpotifyReturn,clearSpotifyReturn} from './data/spotify-auth';
 import { ErrorBoundary } from './ErrorBoundary';
 import { variant } from './site';
 import { isWorkspaceRoute } from './workspace-routes';
 import { isPreviewTool, toolAvailable } from './tools';
 import './styles.css';
+const StandaloneOpenKrillion=lazy(()=>import('./features/games/StandaloneOpenKrillion').then(module=>({default:module.StandaloneOpenKrillion})));
+const ReferencePage=lazy(()=>import('./features/exam-prep/ReferencePage').then(module=>({default:module.ReferencePage})));
 
 const mount = document.getElementById('app');
 if (!mount) throw new Error('Missing preview mount.');
@@ -25,6 +26,6 @@ if(spotifyReturn){try{window.history.replaceState(null,'',clearSpotifyReturn(win
 
 createRoot(mount).render(
   <StrictMode>
-    <ErrorBoundary>{document.documentElement.dataset.game==='openkrillion'&&variant!=='hub'?<StandaloneOpenKrillion noticeConfig={accountConfig}/>:document.documentElement.dataset.reference==='true'&&variant!=='hub'?<ReferencePage noticeConfig={accountConfig}/>:<App surface={surface} tool={tool} workspace={workspace} spotifyReturn={spotifyReturn}/>}</ErrorBoundary>
+    <ErrorBoundary>{document.documentElement.dataset.game==='openkrillion'&&variant!=='hub'?<Suspense fallback={<p role="status">Loading game…</p>}><StandaloneOpenKrillion noticeConfig={accountConfig}/></Suspense>:document.documentElement.dataset.reference==='true'&&variant!=='hub'?<Suspense fallback={<p role="status">Loading reference…</p>}><ReferencePage noticeConfig={accountConfig}/></Suspense>:<App surface={surface} tool={tool} workspace={workspace} spotifyReturn={spotifyReturn}/>}</ErrorBoundary>
   </StrictMode>
 );

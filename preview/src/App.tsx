@@ -1,11 +1,11 @@
 import type {SpotifyReturn} from './data/spotify-auth';
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent,type CSSProperties } from 'react';
 import {useRetireLegacyRootWorker} from './mobile-install';
-import { MobileInstallPanel } from './features/mobile/MobileInstallPanel';
-import { Games } from './features/games/Games';
-import {OfficialExamCalendar} from './features/assessments/OfficialExamCalendar';
-import { ExamPrep } from './features/exam-prep/ExamPrep';
-import { PastPapers } from './features/papers/PastPapers';
+
+
+const OfficialExamCalendar=lazy(()=>import('./features/assessments/OfficialExamCalendar').then(module=>({default:module.OfficialExamCalendar})));
+
+
 import { ApplicationNavigation, SidebarFrame, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
 import { coreWorkspace, coreTitle, resolveCoreLocation, practiceSectionFor,type PracticeSection } from './workspace-navigation';
@@ -13,38 +13,95 @@ import type { PlannerView } from './features/planner/PlannerWorkspace';
 import type { BackupView } from './features/StudyBackup';
 import { workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
 import './ui/tokens.css';
-import { FeatureRequestsGuest } from './features/feedback/FeatureRequests';
-import { CommunityGuest } from './features/flashcards/Community';
-import { StudyBackup } from './features/StudyBackup';
-import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
+
+
+
+
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
-import { MatrixCalculator } from './features/tools/MatrixCalculator';
-import { GraphPlotter } from './features/tools/GraphPlotter';
-import { ProbabilityCalculator } from './features/tools/ProbabilityCalculator';
-import { DifferentiationCalculator, IntegrationCalculator } from './features/tools/CalculusCalculator';
-import { ExamCountdown } from './features/tools/ExamCountdown';
-import { ExamTimeAllocation } from './features/tools/ExamTimeAllocation';
-import { IrishVerbConjugator, SpanishVerbConjugator } from './features/tools/ConjugationCalculator';
-import { ReferencingGenerator } from './features/tools/ReferencingGenerator';
-import { PrintableTimetableTool } from './features/planner/PrintableTimetable';
-import { CircuitSimulator, RayDiagramSimulator } from './features/tools/PhysicsSimulators';
-import { EconomicsSimulator, EconomicsGraphGenerator } from './features/tools/EconomicsSimulator';
-import { VirtualLabTool } from './features/tools/VirtualLabTool';
-import { QuadraticSolver, SimultaneousSolver, SuvatCalculator, TrigonometrySolver, ChemistryCalculator, SignificantFiguresCalculator, UnitConverter, WordCounter, StatisticsCalculator, PeriodicTable } from './features/tools/LegacyCalculators';
-import { ScientificCalculator } from './features/tools/ScientificCalculator';
-import { CaoPointsCalculator } from './features/tools/CaoPointsCalculator';
-import { GradeBoundaries, StudyCatchUp, EssayPlanner, PomodoroTimer, CourseworkDeadlines, SubjectChoice, CaoEligibility, SraithRandomiser, MarksNeeded } from './features/tools/OrganisationTools';
-import { AppliedMathsSimulator, AccountingWorksheet, BiologyDiagrams } from './features/tools/SubjectPracticeTools';
-import { MusicIntervals, MusicChords, MusicTheory } from './features/tools/MusicPracticeTools';
-import { OralPractice, ListeningPractice } from './features/tools/LanguagePracticeTools';
-import { TranslationTool } from './features/tools/TranslationTool';
-import { GradeExplorer } from './features/tools/GradeExplorer';
-import { EquationBalancer } from './features/tools/EquationBalancer';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { site, studySites, variant, liveRelease, type Surface } from './site';
 import {accountColourTokens,type AccountAppearance} from './features/account/account-appearance';
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
+// Route families are loaded on demand; persistent planner and backup panels retain their mounted state.
+const MobileInstallPanel=lazy(()=>import('./features/mobile/MobileInstallPanel').then(module=>({default:module.MobileInstallPanel})));
+const Games=lazy(()=>import('./features/games/Games').then(module=>({default:module.Games})));
+const ExamPrep=lazy(()=>import('./features/exam-prep/ExamPrep').then(module=>({default:module.ExamPrep})));
+const PastPapers=lazy(()=>import('./features/papers/PastPapers').then(module=>({default:module.PastPapers})));
+const FeatureRequestsGuest=lazy(()=>import('./features/feedback/FeatureRequests').then(module=>({default:module.FeatureRequestsGuest})));
+const CommunityGuest=lazy(()=>import('./features/flashcards/Community').then(module=>({default:module.CommunityGuest})));
+const StudyBackup=lazy(()=>import('./features/StudyBackup').then(module=>({default:module.StudyBackup})));
+const PlannerWorkspace=lazy(()=>import('./features/planner/PlannerWorkspace.tsx').then(module=>({default:module.PlannerWorkspace})));
+const MatrixCalculator=lazy(()=>import('./features/tools/MatrixCalculator').then(module=>({default:module.MatrixCalculator})));
+const GraphPlotter=lazy(()=>import('./features/tools/GraphPlotter').then(module=>({default:module.GraphPlotter})));
+const ProbabilityCalculator=lazy(()=>import('./features/tools/ProbabilityCalculator').then(module=>({default:module.ProbabilityCalculator})));
+const DifferentiationCalculator=lazy(()=>import('./features/tools/CalculusCalculator').then(module=>({default:module.DifferentiationCalculator})));
+const IntegrationCalculator=lazy(()=>import('./features/tools/CalculusCalculator').then(module=>({default:module.IntegrationCalculator})));
+const ExamCountdown=lazy(()=>import('./features/tools/ExamCountdown').then(module=>({default:module.ExamCountdown})));
+const ExamTimeAllocation=lazy(()=>import('./features/tools/ExamTimeAllocation').then(module=>({default:module.ExamTimeAllocation})));
+const IrishVerbConjugator=lazy(()=>import('./features/tools/ConjugationCalculator').then(module=>({default:module.IrishVerbConjugator})));
+const SpanishVerbConjugator=lazy(()=>import('./features/tools/ConjugationCalculator').then(module=>({default:module.SpanishVerbConjugator})));
+const ReferencingGenerator=lazy(()=>import('./features/tools/ReferencingGenerator').then(module=>({default:module.ReferencingGenerator})));
+const PrintableTimetableTool=lazy(()=>import('./features/planner/PrintableTimetable').then(module=>({default:module.PrintableTimetableTool})));
+const CircuitSimulator=lazy(()=>import('./features/tools/PhysicsSimulators').then(module=>({default:module.CircuitSimulator})));
+const RayDiagramSimulator=lazy(()=>import('./features/tools/PhysicsSimulators').then(module=>({default:module.RayDiagramSimulator})));
+const EconomicsSimulator=lazy(()=>import('./features/tools/EconomicsSimulator').then(module=>({default:module.EconomicsSimulator})));
+const EconomicsGraphGenerator=lazy(()=>import('./features/tools/EconomicsSimulator').then(module=>({default:module.EconomicsGraphGenerator})));
+const VirtualLabTool=lazy(()=>import('./features/tools/VirtualLabTool').then(module=>({default:module.VirtualLabTool})));
+const QuadraticSolver=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.QuadraticSolver})));
+const SimultaneousSolver=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.SimultaneousSolver})));
+const SuvatCalculator=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.SuvatCalculator})));
+const TrigonometrySolver=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.TrigonometrySolver})));
+const ChemistryCalculator=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.ChemistryCalculator})));
+const SignificantFiguresCalculator=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.SignificantFiguresCalculator})));
+const UnitConverter=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.UnitConverter})));
+const WordCounter=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.WordCounter})));
+const StatisticsCalculator=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.StatisticsCalculator})));
+const PeriodicTable=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.PeriodicTable})));
+const ScientificCalculator=lazy(()=>import('./features/tools/ScientificCalculator').then(module=>({default:module.ScientificCalculator})));
+const CaoPointsCalculator=lazy(()=>import('./features/tools/CaoPointsCalculator').then(module=>({default:module.CaoPointsCalculator})));
+const GradeBoundaries=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.GradeBoundaries})));
+const StudyCatchUp=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.StudyCatchUp})));
+const EssayPlanner=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.EssayPlanner})));
+const PomodoroTimer=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.PomodoroTimer})));
+const CourseworkDeadlines=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.CourseworkDeadlines})));
+const SubjectChoice=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.SubjectChoice})));
+const CaoEligibility=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.CaoEligibility})));
+const SraithRandomiser=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.SraithRandomiser})));
+const MarksNeeded=lazy(()=>import('./features/tools/OrganisationTools').then(module=>({default:module.MarksNeeded})));
+const AppliedMathsSimulator=lazy(()=>import('./features/tools/SubjectPracticeTools').then(module=>({default:module.AppliedMathsSimulator})));
+const AccountingWorksheet=lazy(()=>import('./features/tools/SubjectPracticeTools').then(module=>({default:module.AccountingWorksheet})));
+const BiologyDiagrams=lazy(()=>import('./features/tools/SubjectPracticeTools').then(module=>({default:module.BiologyDiagrams})));
+const MusicIntervals=lazy(()=>import('./features/tools/MusicPracticeTools').then(module=>({default:module.MusicIntervals})));
+const MusicChords=lazy(()=>import('./features/tools/MusicPracticeTools').then(module=>({default:module.MusicChords})));
+const MusicTheory=lazy(()=>import('./features/tools/MusicPracticeTools').then(module=>({default:module.MusicTheory})));
+const OralPractice=lazy(()=>import('./features/tools/LanguagePracticeTools').then(module=>({default:module.OralPractice})));
+const ListeningPractice=lazy(()=>import('./features/tools/LanguagePracticeTools').then(module=>({default:module.ListeningPractice})));
+const TranslationTool=lazy(()=>import('./features/tools/TranslationTool').then(module=>({default:module.TranslationTool})));
+const GradeExplorer=lazy(()=>import('./features/tools/GradeExplorer').then(module=>({default:module.GradeExplorer})));
+const EquationBalancer=lazy(()=>import('./features/tools/EquationBalancer').then(module=>({default:module.EquationBalancer})));
 const ClosetGuest=lazy(()=>import('./features/rewards/Closet').then(module=>({default:module.ClosetGuest})));
 const Sparky=lazy(()=>import('./features/assistant/Sparky'));
 const MathsHelper=lazy(()=>import('./features/assistant/MathsHelper'));
@@ -107,7 +164,7 @@ const calculators = {
   "listening-practice": ListeningPractice,
   "translate": TranslationTool,
   "leaving-cert-grade-explorer": GradeExplorer
-} satisfies Record<PreviewTool, () => React.JSX.Element>;
+} satisfies Record<PreviewTool, React.ElementType>;
 
 
 type NavigationState={
@@ -219,9 +276,9 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
-    {navigation.plannerOpened?<PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
+    {navigation.plannerOpened?<Suspense fallback={<p role="status">Loading planner…</p>}><PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/></Suspense>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const backup=planner&&<Suspense fallback={<p role="status">Loading study workspace…</p>}><StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/></Suspense>;
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
   const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
   return (
@@ -236,25 +293,25 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
        {!core&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
-       {Calculator?<Calculator/>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
+       {Calculator?<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense>:route&&!hub?<><div className="app-page-heading"><span className="app-nav-caption">Study workspace</span><h1>{navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
-        {route.kind==='exam-prep'&&<ExamPrep/>}
-        {workspace==='tests-and-exams'&&!staging&&<OfficialExamCalendar/>}
-        {route.kind==='papers'&&(staging??<PastPapers/>)}
-        {route.kind==='games'&&!staging&&<Games/>}
+        {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
+        {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}
+        {route.kind==='papers'&&(staging??<Suspense fallback={<p role="status">Loading past papers…</p>}><PastPapers/></Suspense>)}
+        {route.kind==='games'&&!staging&&<Suspense fallback={<p role="status">Loading games…</p>}><Games/></Suspense>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
         {route.kind==='formula'&&FormulaBook&&!staging&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}
-        {route.kind==='account'&&route.view==='community'&&!staging&&<CommunityGuest originalUrl={site.origin}/>}
+        {route.kind==='account'&&route.view==='community'&&!staging&&<Suspense fallback={<p role="status">Loading community…</p>}><CommunityGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view==='closet'&&!staging&&<Suspense fallback={<p role="status">Loading closet…</p>}><ClosetGuest originalUrl={site.origin}/></Suspense>}
-        {route.kind==='account'&&route.view==='requests'&&!staging&&<FeatureRequestsGuest originalUrl={site.origin}/>}
+        {route.kind==='account'&&route.view==='requests'&&!staging&&<Suspense fallback={<p role="status">Loading requests…</p>}><FeatureRequestsGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view!== 'community'&&route.view!=='requests'&&route.view!=='closet'&&!staging&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
        </>:<>
         <h1>{site.brand}{mobile?' Mobile':''}{liveRelease?'':' Preview'}</h1>
         <div className="preview-actions">
          {hub?studySites.map(({brand,origin})=><a key={brand} href={origin+'/'}>Open {brand}</a>):!liveRelease?<a href={site.origin+livePath}>Open {site.brand}{mobile?' Mobile':''}</a>:null}
         </div>
-        {mobile&&<MobileInstallPanel/>}
+        {mobile&&<Suspense fallback={<p role="status">Loading mobile installation…</p>}><MobileInstallPanel/></Suspense>}
         {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
         {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>{liveRelease?'Plan your study, practise flashcards and explore the tools.':'Explore the new workspace. Your original site remains separate while migration is in progress.'}</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
        </>}

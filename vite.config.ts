@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import {reactStartupReport} from './scripts/react-startup-report.ts';
 import {applicationScriptAudit} from './scripts/react-script-audit.ts';
 import { previewMobileAssets } from './scripts/preview-mobile-assets.ts';
 import sites from './config/site-variants.json' with { type: 'json' };
@@ -42,7 +43,7 @@ export default defineConfig(({ command }) => {
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
         return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
       }
-    }, react(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
+    }, react(),reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
