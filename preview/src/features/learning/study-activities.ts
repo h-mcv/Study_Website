@@ -3,7 +3,7 @@ import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {materialQuestionEligible} from './study-materials.ts';
-import {materialPracticePolicy} from './material-practice-policy.ts';
+import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
 export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string};
@@ -65,12 +65,17 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(coverage===null||tracked.has(item.subjectId)||context.allowUntrackedDecks===false)continue;
   add({id:'practice:'+item.id,kind:'saved-practice',subjectId:item.subjectId,title:'Reattempt a saved question',minutes:15,minimum:10,priority:66+Math.min(10,item.priorCount),essential:false,reason:'Selected from your saved practice history',instructions:'Try independently before revealing the previous correction. Skip if it contains material you have not covered.',practiceId:item.id});
  }
- for(const q of data.studyMaterials?.questions??[]){
-  const m=data.studyMaterials?.materials.find(m=>m.id===q.materialId);
-  if(!m||!materialQuestionEligible(q,m,coverage))continue;
-  const policy=materialPracticePolicy(q,m,data.studyMaterials?.attempts??[],context.date);
+ const materials=data.studyMaterials?.materials??[],attempts=data.studyMaterials?.attempts??[];
+ const eligibleQuestions=(data.studyMaterials?.questions??[]).filter(q=>{
+  const m=materials.find(m=>m.id===q.materialId);
+  return !!m&&materialQuestionEligible(q,m,coverage);
+ });
+ for(const q of eligibleQuestions){
+  const m=materials.find(m=>m.id===q.materialId);
+  if(!m)continue;
+  const policy=materialPracticePolicy(q,m,attempts,context.date);
   if(!policy.eligible)continue;
-  const priority=policy.priority;
+  const priority=policy.priority+materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
   add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id});
  }
  const examSubjects=new Set<string>();
