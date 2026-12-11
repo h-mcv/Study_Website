@@ -69,7 +69,7 @@ export function readActivityRecency(snapshot:LegacyStudySnapshot):ActivityRecenc
   const activities=decodeActivityMeasurements(row.learningActivitiesV1,row.durationMinutes*60000+30000);
   if(!activities)continue;
   for(const a of activities){
-   if(a.outcome!=='finished'||!['chapter-review','topic-review'].includes(a.kind)||a.observedMs<60000)continue;
+   if(a.outcome!=='finished'||!['chapter-review','topic-review','material-question'].includes(a.kind)||a.observedMs<60000)continue;
    const key=JSON.stringify([a.id,a.subjectId,a.kind]),old=latest.get(key);
    const date=!old||row.date>old.date?row.date:old.date;
    const newerMethod=a.practiceMethod&&(!old?.methodDate||row.date>=old.methodDate);
