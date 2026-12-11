@@ -15,6 +15,8 @@ import {parsePastedCards} from './paste-cards.ts';
 import { downloadStudyBackup } from '../account/download-study-backup';
 import {folderSubjects} from './folder-commands.ts';
 import {FolderManager} from './FolderManager';
+import {ManualBatchEditor} from './ManualBatchEditor';
+import {applyManualBatch,manualFormats,type ManualFormat} from './manual-batch.ts';
 import {QuizletImport} from './QuizletImport';
 import {DeckDiagramEditor} from './DeckDiagramEditor';
 import {readDeckDiagram} from './deck-diagram.ts';
@@ -240,7 +242,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   function openEditor(next:Editor){
     if(generatedPending||submission.busy||guard?.getSnapshot().saving)return;
     guard?.markEdited();setImportText('');setImportError('');setRestored(undefined);setDraftNotice('');
-    activeForm.current=draftOwner&&draftBrand?{draft:{version:1,id:crypto.randomUUID(),owner:draftOwner,brand:draftBrand,deckId:next.kind==='new'||next.kind==='quizlet-new'?'':deckId,deckStamp:next.kind==='new'||next.kind==='quizlet-new'?null:editorDeckStamp(deck?.raw),editor:next,values:emptyEditorValues(),savedAt:Date.now()},raw:null}:null;
+    activeForm.current=draftOwner&&draftBrand?{draft:{version:1,id:crypto.randomUUID(),owner:draftOwner,brand:draftBrand,deckId:next.kind==='new'||next.kind==='quizlet-new'||next.kind==='manual-new'?'':deckId,deckStamp:next.kind==='new'||next.kind==='quizlet-new'||next.kind==='manual-new'?null:editorDeckStamp(deck?.raw),editor:next,values:emptyEditorValues(),savedAt:Date.now()},raw:null}:null;
     setEditor(next);
   }
   function cancelEditor(){
@@ -266,10 +268,10 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   function resumable(draft:SavedEditorDraft){
     if(draft.editor.revision!==revision)return false;
     if(draft.editor.kind==='new')return true;
-    if(draft.editor.kind==='quizlet-new')return !offline&&!guard;
+    if(draft.editor.kind==='quizlet-new'||draft.editor.kind==='manual-new')return !offline&&!guard;
     const target=decks.find(item=>item.raw.id===draft.deckId);
     if(!target||editorDeckStamp(target.raw)!==draft.deckStamp)return false;
-    if((draft.editor.kind==='quizlet'||draft.editor.kind==='move-deck')&&(offline||guard||target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))return false;
+    if((draft.editor.kind==='quizlet'||draft.editor.kind==='move-deck'||draft.editor.kind==='manual')&&(offline||guard||target.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(target.raw.id)))return false;
     if(draft.editor.kind==='diagram'&&(guard||offline||!readDeckDiagram(target.raw.diagram)))return false;
     if(draft.editor.beforeCardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.beforeCardId))return false;
     if(draft.editor.cardId&&!target.cards.some(card=>card.status==='identified'&&card.raw.id===draft.editor.cardId&&!!readCardFields(card.raw)))return false;
@@ -312,6 +314,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
         <fieldset className="sl-stack" disabled={generatedPending}>
         {!offline&&<FolderManager snapshot={snapshot} revision={revision} save={save}/>}
         <NativeButton type="button" onClick={() => openEditor({ kind: 'new', revision })}>Create private deck</NativeButton>
+        {!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'manual-new',revision})}>Create deck with multiple cards</NativeButton>}
         {!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'quizlet-new',revision})}>Import Quizlet as new deck</NativeButton>}
         {decks.length > 0 && <label>Private deck<NativeSelect value={deckId} onChange={event => setDeckId(event.currentTarget.value)}>
           <option value="">Choose a deck</option>
@@ -322,6 +325,7 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
             <NativeButton type="button" onClick={() => openEditor({ kind: 'rename', revision })}>Rename deck</NativeButton>
             {unpublished&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'move-deck',revision})}>Change deck subject</NativeButton>}
             <NativeButton type="button" onClick={() => openEditor({ kind: 'card', revision })}>Add card</NativeButton>
+            {unpublished&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'manual',revision})}>Edit multiple cards</NativeButton>}
             <NativeButton type="button" onClick={() => openEditor({ kind: 'section', revision })}>Add section</NativeButton>
             <NativeButton type="button" onClick={() => openEditor({kind:'import',revision})}>Import text pairs</NativeButton>
             {unpublished&&!offline&&!guard&&<NativeButton type="button" onClick={()=>openEditor({kind:'quizlet',revision})}>Import from Quizlet</NativeButton>}
@@ -395,10 +399,11 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
         if(!window.confirm('Move this deck to the selected subject? Its cards and history stay unchanged; old folder memberships are removed.'))return;
         if(await submission.run(()=>submit(editor.revision,{kind:'move-deck-subject',deckId,subjectId})))closeEditor();
       }}><fieldset className="sl-stack" disabled={submission.busy}><label>New deck subject<NativeSelect name="subject" required defaultValue={restored?.fields.subject??''}><option value="">Choose a different subject</option>{folderSubjects(snapshot).filter(s=>s.id!==deck.raw.subjectId).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><NativeButton type="submit">Move deck</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton>{submission.failure&&<p role="status">{submission.failure}</p>}</fieldset></form>}
+      {(editor?.kind==='manual-new'||editor?.kind==='manual'&&deck)&&<ManualBatchEditor restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} existing={editor.kind==='manual'?cards.flatMap(c=>c.fields&&manualFormats.includes(c.fields.format as ManualFormat)?[{cardId:c.raw.id,format:c.fields.format as ManualFormat,front:c.fields.front,back:c.fields.back,ordered:c.fields.ordered}]:[]):[]} newDeck={editor.kind==='manual-new'?{subjects:folderSubjects(snapshot)}:undefined} busy={submission.busy} stale={editor.revision!==revision} save={async(rows,destination)=>{if(await submission.run(()=>save(editor.revision,current=>applyManualBatch(current,destination??{deckId},rows)))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet-new'&&<QuizletImport restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices.slice(0,1)} newDeck={{subjects:folderSubjects(snapshot)}} busy={submission.busy} save={async(cards,_index,destination)=>{if(!destination)return false;if(await submission.run(()=>submit(editor.revision,{kind:'create-deck-terms',...destination,cards}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet'&&deck&&<QuizletImport key={deckId} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices} busy={submission.busy} save={async(cards,index)=>{const selected=choices[index];if(!selected)return false;if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards,placement:{sectionId:selected.sectionId,subId:selected.subId}}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='diagram'&&deck&&<DeckDiagramEditor key={deckId} original={deck.raw.diagram} restored={restored?.fields} persist={(diagram,fields)=>persist({...emptyEditorValues(),fields:{...fields,diagram:JSON.stringify(diagram)}})} busy={submission.busy} save={async diagram=>{if(await submission.run(()=>submit(editor.revision,{kind:'save-diagram',deckId,diagram})))closeEditor();else return false;return true;}} cancel={cancelEditor}/>}
-      {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='diagram' && editor.kind!=='quizlet' && editor.kind!=='quizlet-new' && editor.kind!=='move-deck' && (
+      {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='diagram' && editor.kind!=='quizlet' && editor.kind!=='quizlet-new' && editor.kind!=='move-deck' && editor.kind!=='manual' && editor.kind!=='manual-new' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
           placement={placement} uploadRecording={uploadRecording} guard={guard} restored={restored} persist={persist} close={closeEditor} cancel={cancelEditor} save={(form, fields) => {
