@@ -89,17 +89,18 @@ Deno.serve(async (req) => {
       return jsonResponse(LIVE_TASK_COMPLETION ? subject : {...subject, tasks:subject.tasks.map(t=>({...t,canComplete:false}))},200);
     }
     const items = buildItemsForDate(state, date);
+    const classInfo = classSchedule(state,date);
     const reminders=watchReminders(state,date);
     if(view==="background"){
       const minute=Number(url.searchParams.get("minute"));
       if(!Number.isInteger(minute)||minute<0||minute>1439)return jsonResponse({error:"Invalid minute."},400);
       // Strict small response for the 64 KiB process. Do not send task/grade data.
-      return jsonResponse({date,compact:true,items:items.filter(i=>i.end>minute).slice(0,6).map(i=>({name:String(i.name).slice(0,48),end:i.end})),reminders:reminders.filter(r=>r.minute<=minute&&minute-r.minute<=20).slice(0,6)},200);
+      return jsonResponse({date,compact:true,...classInfo,items:items.filter(i=>i.end>minute).slice(0,6).map(i=>({name:String(i.name).slice(0,48),end:i.end})),reminders:reminders.filter(r=>r.minute<=minute&&minute-r.minute<=20).slice(0,6)},200);
     }
     // Bound serialized storage size conservatively below Garmin's 32 KiB/value.
     const compactItems=items.slice(0,100).map(i=>({...i,name:String(i.name).slice(0,80),subjectId:i.subjectId.slice(0,200),color:/^#[0-9a-f]{6}$/i.test(i.color)?i.color:"#5B5BD6"}));
     while(new TextEncoder().encode(JSON.stringify({date,items:compactItems})).length>12000){compactItems.pop();}
-    return jsonResponse({date,generatedAt:new Date().toISOString(),items:compactItems,truncated:compactItems.length<items.length,reminders},200);
+    return jsonResponse({date,...classInfo,generatedAt:new Date().toISOString(),items:compactItems,truncated:compactItems.length<items.length,reminders},200);
   } catch (err) {
     return jsonResponse({ error: "Watch service unavailable." }, 500);
   }
@@ -215,6 +216,23 @@ function buildItemsForDate(state: any, date: string) {
   });
 
   return items.sort((a, b) => a.start - b.start || a.end - b.end);
+}
+
+// Use the existing timetable resolver, including holidays and skip dates.
+// The legacy teacher field is also used as location by the React adapter;
+// only treat recognisable room values as a room, not teacher names.
+function classSchedule(state: any,date: string) {
+  const holiday=isHoliday(state,date);
+  if(mondayIndex(date)>=5 || holiday?.kind==="holiday" || holiday?.kind==="dayoff")return {classSchedule:[],classTruncated:false};
+  const all=segmentsForDate(state,date).filter(s=>s.event.type==="class" && Number.isInteger(s.start) && s.start>=0 && s.start<1440).map(s=>{
+    const ev=s.event;
+    const subj=(state.subjects||[]).find((x:any)=>x.id===ev.subjectId);
+    const explicit=[ev.room,ev.roomNumber,ev.location].find(x=>(typeof x==="string"&&x.trim())||typeof x==="number");
+    const legacy=typeof ev.teacher==="string"?ev.teacher.trim():"";
+    const room=explicit!==undefined?String(explicit):(/^(?:room\\s*|lab\\s*)[a-z0-9 -]+$/i.test(legacy)||/^[a-z]?\\d{1,4}[a-z]?$/i.test(legacy)?legacy:"");
+    return {start:s.start,name:String(subj?.name||ev.name||"Class").slice(0,40),room:room.trim().slice(0,24)};
+  });
+  return {classSchedule:all.slice(0,24),classTruncated:all.length>24};
 }
 
 async function sha256Hex(input: string): Promise<string> {

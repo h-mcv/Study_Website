@@ -1,4 +1,9 @@
 <strings>
     <string id="AppName">StudyLC / StudyJC</string>
     <string id="PairingCodeTitle">Pairing code</string>
+    <string id="ClassSlot0">StudyLC class 1</string>
+    <string id="ClassSlot1">StudyLC class 2</string>
+    <string id="ClassSlot2">StudyLC class 3</string>
+    <string id="ClassStatus">StudyLC class status</string>
+    <string id="ClassShort">Class</string>
 </strings>

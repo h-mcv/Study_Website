@@ -24,11 +24,14 @@ module ScheduleStore {
     function enterDemo() as Void {
         Storage.setValue("demoMode",true);
         DemoData.reset();
+        ClassPublisher.clear();
+        ClassPublisher.publish(DemoData.classData());
         status="Demo account";
         WatchUi.requestUpdate();
     }
     function leaveDemo() as Void {
         Storage.deleteValue("demoMode");
+        ClassPublisher.clear();
         status="";
         requestRefresh();
         WatchUi.requestUpdate();
@@ -65,6 +68,8 @@ module ScheduleStore {
         var code = pairingCodeInFlight;
         pairingCodeInFlight = null;
         if (responseCode == 200 && data != null && data.get("token") instanceof String) {
+            ClassPublisher.clear();
+            Storage.deleteValue("classCache");
             Storage.deleteValue("scheduleCache");
             Storage.deleteValue("glanceCache");
             Storage.deleteValue("watchReminderSeen");
@@ -91,7 +96,7 @@ module ScheduleStore {
     }
 
     function requestRefresh() as Void {
-        if(WatchCache.isDemo()){status="Demo account";WatchUi.requestUpdate();return;}
+        if(WatchCache.isDemo()){ClassPublisher.publish(DemoData.classData());status="Demo account";WatchUi.requestUpdate();return;}
         var token = Storage.getValue("watchToken");
         if (token == null || requestToken != null || pairingCodeInFlight != null) { return; }
         requestToken = token;
@@ -114,11 +119,13 @@ module ScheduleStore {
                 // Foreground schedule only; reminder payload is not persisted.
                 Storage.setValue("scheduleCache", {"date"=>data.get("date"),"items"=>data.get("items")});
                 WatchCache.saveGlance(data);
+                ClassPublisher.publish(data);
                 status = data.get("truncated")==true ? "More events on website" : "";
             } catch(e) { status="Schedule too large"; }
             ReminderAlerts.deliver(data);
         } else if (responseCode == 401) {
             WatchCache.clearPairing();
+            ClassPublisher.clear();
             status = "Pair again";
         } else {
             status = "Offline - tap to retry";

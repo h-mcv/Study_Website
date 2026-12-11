@@ -52,3 +52,6 @@ Tools includes a four-function decimal calculator (immediate left-to-right opera
 
 ## Physical-watch subject loading and compact timetable
 Demo subject data renders directly. Live reads have a 15-second timeout and generation-checked callback. Timetable cards are 60px with 4px gaps and compact header; four fit at 390x390. Long names may be ellipsized. Live subject read rollout is read-only until revision-safe task writes have passed staging tests; demo task completion remains independent.
+
+## StudyLC Hex and Glance
+The same app now publishes protected next-class complications for the separate garmin-watchface project. Build both with the same developer key. Glance shows next class and room (or No class) from a date-checked compact cache. Read garmin-watchface/README.md for installation and testing. Real-class projection needs the updated watch-schedule backend; no real task write permissions are changed. Verify protected complication publishing from foreground and background on actual device.

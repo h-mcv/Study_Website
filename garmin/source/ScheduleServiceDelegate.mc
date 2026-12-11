@@ -18,10 +18,10 @@ class ScheduleServiceDelegate extends System.ServiceDelegate {
         if (!WatchCache.isDemo() && _token != null && _token.equals(Storage.getValue("watchToken"))) {
             if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
                 try {
-                    if(data.get("compact") == true){WatchCache.saveGlance(data); ReminderAlerts.deliver(data);}
+                    if(data.get("compact") == true){WatchCache.saveGlance(data); ClassPublisher.publish(data); ReminderAlerts.deliver(data);}
                 } catch(e) { /* keep previous cache and always exit */ }
             } else if (responseCode == 401) {
-                WatchCache.clearPairing();
+                WatchCache.clearPairing(); ClassPublisher.clear();
             }
         }
         Background.exit(null);

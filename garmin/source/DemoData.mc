@@ -7,6 +7,19 @@ import Toybox.Time.Gregorian;
 // Never sends a request or writes real account data.
 module DemoData {
     function fixture() as Dictionary { return {"subjects"=>[{"id"=>"maths","name"=>"Mathematics","color"=>"#5279BD","grade"=>"H1 / 92%","previous"=>"H2 / 85%","average"=>88.5,"best"=>92,"change"=>7,"weak"=>["Logarithms","Integration"],"tasks"=>[{"id"=>"m1","title"=>"Differentiation exercises","notes"=>"Exercise 4, questions 1-10","minutes"=>30},{"id"=>"m2","title"=>"Algebra revision","notes"=>"Complete worksheet","minutes"=>20}]},{"id"=>"physics","name"=>"Physics","color"=>"#488D72","grade"=>"H2 / 84%","previous"=>"H3 / 76%","average"=>80,"best"=>84,"change"=>8,"weak"=>["Electric circuits"],"tasks"=>[{"id"=>"p1","title"=>"Electricity experiment","notes"=>"Write up the results","minutes"=>25}]},{"id"=>"economics","name"=>"Economics","color"=>"#B18143","grade"=>"H1 / 91%","previous"=>"H2 / 83%","average"=>87,"best"=>91,"change"=>8,"weak"=>["Elasticity"],"tasks"=>[{"id"=>"e1","title"=>"Supply and demand diagrams","notes"=>"Draw and label two diagrams","minutes"=>20}]},{"id"=>"spanish","name"=>"Spanish","color"=>"#B36A75","grade"=>"H2 / 86%","previous"=>"H3 / 78%","average"=>82,"best"=>86,"change"=>8,"weak"=>["Subjunctive"],"tasks"=>[{"id"=>"s1","title"=>"Learn ten new verbs","notes"=>"Vocabulary revision","minutes"=>15}]},{"id"=>"english","name"=>"English","color"=>"#8066B2","grade"=>"H2 / 82%","previous"=>"H3 / 75%","average"=>78.5,"best"=>82,"change"=>7,"weak"=>["Essay structure"],"tasks"=>[]}],"reminders"=>[{"id"=>"demo-reminder-1","time"=>"16:00","minute"=>960,"text"=>"Bring calculator tomorrow"},{"id"=>"demo-reminder-2","time"=>"19:00","minute"=>1140,"text"=>"Pack school bag"}]}; }
+    function classData() as Dictionary {
+        var date=WatchCache.todayString();
+        var day=Gregorian.info(Time.now(),Time.FORMAT_SHORT).day_of_week;
+        var rows=[];
+        if(day!=1&&day!=7){
+            var subjects=fixture().get("subjects") as Array;
+            for(var i=0;i<subjects.size();i+=1){
+                var s=subjects[i] as Dictionary;
+                rows.add({"start"=>540+i*65,"name"=>s.get("name"),"room"=>"Room "+(12+i)});
+            }
+        }
+        return {"date"=>date,"classSchedule"=>rows,"classTruncated"=>false};
+    }
     function reset() as Void { Storage.deleteValue("demoCompleted"); }
     function schedule(date as String) as Dictionary {
         var subjects=fixture().get("subjects") as Array;

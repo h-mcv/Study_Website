@@ -42,9 +42,11 @@ module WatchCache {
             }
         }
         Storage.setValue("glanceCache",{"date"=>data.get("date"),"items"=>items});
+        if(data.get("classSchedule") instanceof Array){Storage.setValue("classCache",{"date"=>data.get("date"),"items"=>data.get("classSchedule"),"truncated"=>data.get("classTruncated")});}
     }
     function clearPairing() as Void {
         Storage.deleteValue("watchToken");
+        Storage.deleteValue("classCache");
         Storage.deleteValue("watchReminderSeen");
         Storage.deleteValue("scheduleCache");
         Storage.deleteValue("glanceCache");

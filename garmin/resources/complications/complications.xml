@@ -1,0 +1,6 @@
+<complications>
+    <complication id="0" access="protected" longLabel="@Strings.ClassSlot0" shortLabel="@Strings.ClassShort" icon="@Drawables.LauncherIcon"/>
+    <complication id="1" access="protected" longLabel="@Strings.ClassSlot1" shortLabel="@Strings.ClassShort" icon="@Drawables.LauncherIcon"/>
+    <complication id="2" access="protected" longLabel="@Strings.ClassSlot2" shortLabel="@Strings.ClassShort" icon="@Drawables.LauncherIcon"/>
+    <complication id="3" access="protected" longLabel="@Strings.ClassStatus" shortLabel="@Strings.ClassShort" icon="@Drawables.LauncherIcon"/>
+</complications>
