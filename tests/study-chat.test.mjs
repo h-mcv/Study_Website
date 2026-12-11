@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createStudyChat} from '../preview/src/data/study-chat.ts';
+import {createStudyChat,chatMentionQuery,chatMentionChoices,insertChatMention,chatMessageParts} from '../preview/src/data/study-chat.ts';
 const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',roomId='33333333-3333-4333-8333-333333333333';
 const config={projectUrl:'https://staging.example.test',publicKey:'public-test'};
 function fixture(){
@@ -107,4 +107,20 @@ test('chat room leaderboard uses verified room membership, bounded metrics and n
  assert.equal(f.calls.length,before+1);
  assert.equal((await f.service.leaderboard(owner,{...selected,kind:'global'},signal())).status,'unavailable');
  assert.equal(f.calls.length,before+1);
+});
+
+test('legacy mentions support cursor-aware selection without matching self or malformed names',()=>{
+ const text='Hello @Fia, later',cursor=10;
+ const query=chatMentionQuery(text,cursor);
+ assert.deepEqual(query,{start:6,end:10,query:'Fia'});
+ const members=[{id:owner,name:'Fia Owner'},{id:other,name:'Fiachra Test'},{id:roomId,name:'Fia <unsafe>'}];
+ assert.deepEqual(chatMentionChoices(query,members,owner),[members[1]]);
+ const inserted=insertChatMention(text,query,members[1].name);
+ assert.equal(inserted.body,'Hello @[Fiachra Test] , later');assert.equal(inserted.cursor,'Hello @[Fiachra Test] '.length);
+ assert.equal(insertChatMention('Changed text',query,'Fiachra Test'),null);
+ assert.equal(insertChatMention(text,query,'Bad]name'),null);
+ assert.equal(chatMentionQuery('user@example.test',12),null);
+ assert.equal(chatMentionQuery('Hi @Áo',6).query,'Áo');
+ assert.deepEqual(chatMessageParts('Hi @[Fiachra Test] <script>','fiachra test'),[{text:'Hi ',mention:false,mine:false},{text:'@Fiachra Test',mention:true,mine:true},{text:' <script>',mention:false,mine:false}]);
+ assert.deepEqual(chatMessageParts('@[<script>]',''),[{text:'@[<script>]',mention:false,mine:false}]);
 });
