@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {subjectPracticeMethods,recommendPracticeMethod} from '../preview/src/features/learning/subject-practice-methods.ts';
-import {studyActivityCandidates} from '../preview/src/features/learning/study-activities.ts';
+import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
 const ids=(name,profile)=>subjectPracticeMethods(name,profile).map(m=>m.id);
 test('subject methods follow exact taxonomy identity and preserve general retrieval alternatives',()=>{
  const expected={
@@ -40,7 +40,15 @@ test('only covered sections receive subject-aware recommendations, with generic 
  ]}};
  const rows=studyActivityCandidates(data,undefined,{date:'2026-12-11'});
  assert.equal(rows.length,2);
- assert.match(rows.find(a=>a.sectionId==='s').instructions,/Suggested method: Write in the target language/);
- assert.match(rows.find(a=>a.sectionId==='v').instructions,/Suggested method: Apply knowledge in an exercise/);
+ assert.equal(rows.find(a=>a.sectionId==='s').practiceMethod.id,'language-writing');
+ assert.equal(rows.find(a=>a.sectionId==='v').practiceMethod.id,'exercise');
  assert.ok(!rows.some(a=>a.sectionId==='u'||a.sectionId==='p'));
+});
+
+test('shortened blocks recalculate the suggested method instead of retaining a long exercise',()=>{
+ const methods=subjectPracticeMethods('English');
+ const a={id:'section:s',kind:'chapter-review',subjectId:'en',title:'Practise: Text',minutes:20,minimum:10,priority:45,essential:false,reason:'Covered',instructions:'Practise',practiceMethods:methods,practiceMethod:recommendPracticeMethod(methods,20)};
+ assert.equal(chooseStudyActivity([a],20,new Set()).practiceMethod.id,'essay');
+ const short=chooseStudyActivity([a],10,new Set());
+ assert.equal(short.minutes,10);assert.equal(short.practiceMethod.id,'source');
 });
