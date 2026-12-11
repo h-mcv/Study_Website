@@ -42,8 +42,9 @@ test('indexed questions resolve only exact compatible archive document pairs and
  assert.equal(resolveIndexedQuestion(entry,[paper]),null);
  assert.equal(findIndexedQuestions([paper,scheme],'physics','moments').length,1);
  assert.equal(findIndexedQuestions([paper,scheme],'maths','').length,0);
- assert.equal(EXAM_QUESTION_INDEX.length,30);
- assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,30);
+ assert.equal(EXAM_QUESTION_INDEX.length,35);
+ assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId).length,30);
+ assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,35);
  assert.ok(EXAM_QUESTION_INDEX.slice(0,5).every(q=>q.requiresOriginalPage&&q.marks===40));
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>/^Question 6\(/.test(q.reference)).length,12);
  assert.ok(EXAM_QUESTION_INDEX.filter(q=>/^Question 6\(/.test(q.reference)).every(q=>q.marks===7&&q.minutes===5));
@@ -57,4 +58,17 @@ test('indexed questions resolve only exact compatible archive document pairs and
  assert.equal(draft.row.prompt,'');assert.equal(draft.row.solution,'');assert.equal(draft.row.teacherMarks,null);assert.equal(draft.row.uncertain,true);
  assert.equal(draft.archive.paperPage,8);assert.equal(draft.archive.schemePage,12);
  assert.equal(indexedQuestionDraft(selected,[paper]),null);
+});
+
+test('2024 physics experiment index resolves against its own paper and scheme',()=>{
+ const entries=EXAM_QUESTION_INDEX.filter(q=>q.id.startsWith('lc-physics-2024-'));
+ assert.equal(entries.length,5);
+ assert.deepEqual(entries.map(q=>q.paperPage),[2,3,3,4,4]);
+ assert.deepEqual(entries.map(q=>q.schemePage),[6,7,8,9,10]);
+ assert.ok(entries.every(q=>q.marks===40&&q.requiresOriginalPage));
+ const paper={id:entries[0].paperId,cycle:'lc',subjectId:'physics',subjectName:'Physics',year:2024,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
+ const scheme={...paper,id:entries[0].schemeId,kind:'scheme',label:'Higher Level Marking Scheme'};
+ assert.equal(findIndexedQuestions([paper,scheme],'physics','2024 resonance')[0].entry.id,entries[3].id);
+ assert.equal(findIndexedQuestions([paper,scheme],'physics','2025').length,0);
+ assert.equal(indexedQuestionDraft(entries[0],[paper,scheme]).archive.paperPage,2);
 });
