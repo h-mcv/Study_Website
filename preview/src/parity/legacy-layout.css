@@ -1581,3 +1581,66 @@
 .parity-surface .parity-study .study-block-head{flex-wrap:wrap;gap:10px;}
 .parity-surface .parity-study .subject-dot{flex:0 0 11px;width:11px;height:11px;border-radius:50%;}
 @media(max-width:620px){.parity-surface .parity-study .study-item{flex-wrap:wrap;}}
+
+/* Tests and exams: mirror the legacy two-column grouped assessment screen. */
+.parity-surface .parity-assessments .tests-exams-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.parity-surface .parity-assessments .tests-exams-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.parity-surface .parity-assessments .parity-assessment-group {
+  padding: 18px;
+  min-width: 0;
+}
+.parity-surface .parity-assessment-group .section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.parity-surface .parity-assessment-group .section-title h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.parity-surface .parity-assessment-row {
+  border-top: 1px solid var(--border);
+}
+.parity-surface .parity-assessment-row > summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.parity-surface .parity-assessment-row > summary::-webkit-details-marker { display: none; }
+.parity-surface .parity-assessment-row > summary::after {
+  content: '›';
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+.parity-surface .parity-assessment-row[open] > summary::after { transform: rotate(90deg); }
+.parity-surface .parity-assessment-row > summary > span:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.parity-surface .parity-assessment-detail { padding-bottom: 12px; }
+.parity-surface .parity-assessments .parity-assessment-group .empty {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 850px) {
+  .parity-surface .parity-assessments .tests-exams-columns { grid-template-columns: minmax(0, 1fr); }
+}
