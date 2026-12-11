@@ -1690,3 +1690,36 @@
   .parity-surface .parity-cao .cao-course-row { flex-wrap: wrap; }
   .parity-surface .parity-cao .topic-row { align-items: flex-start; }
 }
+
+/* Original past-paper level, subject and year directory. */
+.parity-surface .parity-papers .exam-level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap: 16px;
+}
+.parity-surface .parity-papers .exam-level-grid .class-tile:first-child { --subject: var(--primary); }
+.parity-surface .parity-papers .exam-level-grid .class-tile:last-child { --subject: var(--success); }
+.parity-surface .parity-papers .exam-year-list { display: grid; gap: 16px; }
+.parity-surface .parity-papers .exam-year-group {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.parity-surface .parity-papers .exam-year-group h3 { margin: 0 0 8px; }
+.parity-surface .parity-papers .exam-paper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.parity-surface .parity-papers .exam-paper-row:last-child { border-bottom: 0; }
+.parity-surface .parity-papers .paper-scheme-button {
+  background: #089e35;
+  border-color: #089e35;
+  color: #fff;
+}
+.parity-surface .parity-papers .prep-secondary-search > summary { cursor: pointer; margin-bottom: 8px; }
