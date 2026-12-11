@@ -134,6 +134,16 @@ try{
   await account.page.setViewportSize({width:700,height:900});
   assert.equal((await assessment.locator('.tests-exams-columns').evaluate(e=>getComputedStyle(e).gridTemplateColumns)).split(' ').length,1);
   await account.page.setViewportSize({width:1280,height:900});
+  await nav.getByRole('link',{name:'Games',exact:true}).click();
+  const games=account.page.getByRole('region',{name:'Games workspace'});
+  await games.locator('.class-grid').waitFor();
+  assert.equal(await games.locator('.class-tile').count(),20);
+  await games.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).getByText(/Classic 3x3/).waitFor();
+  await games.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).click();
+  await games.getByRole('group',{name:'Tic-Tac-Toe board',exact:true}).waitFor();
+  await games.getByRole('complementary',{name:'Leaderboard',exact:true}).waitFor();
+  assert.equal(await games.locator('.parity-game-layout').evaluate(e=>getComputedStyle(e).display),'grid');
+  await games.getByRole('button',{name:'← Back to Games',exact:true}).click();await games.locator('.class-grid').waitFor();
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
