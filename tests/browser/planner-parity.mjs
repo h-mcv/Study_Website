@@ -295,7 +295,7 @@ export async function checkPlannerParity(page,origin,variant){
  await batch.getByLabel('2025 · Question 7 · Area · 60 marks',{exact:true}).check();
  await batch.getByRole('button',{name:'Prepare 1 question drafts',exact:true}).click();
  await batch.getByRole('button',{name:'Prepare blank drafts for original-PDF self-check',exact:true}).click();
- await batch.getByRole('button',{name:'Add exact section matches across unreviewed drafts',exact:true}).click();
+ await batch.getByRole('button',{name:'Add exact section and topic-label matches across unreviewed drafts',exact:true}).click();
  await batch.getByText('Needs review · 2025 · Question 7',{exact:true}).click();
  assert.equal(await batch.getByLabel('Original question',{exact:true}).count(),0);
  await batch.getByLabel('I verified the question, source, marks and complete required scope against the original',{exact:true}).check();
