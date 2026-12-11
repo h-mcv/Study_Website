@@ -1,0 +1,101 @@
+import {useEffect,useRef,useState} from 'react';
+import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls';
+import {type createStudyAiJson} from '../../data/study-ai-json';
+import {type PlannerData} from '../planner/planner-model';
+import {type SavePlanner} from '../planner/PlannerWorkspace';
+import {documentUrl,type PaperDocument,type ExamCycle} from '../papers/paper-catalogue';
+import {loadMaterialArchive,readArchiveMaterialPage} from './archive-material';
+import {archiveSubjectKeys} from './archive-subject-scope';
+import {findIndexedQuestions} from './exam-question-index';
+import {indexedSectionSuggestions} from './indexed-section-suggestions';
+import {scopeOptions} from './material-classification';
+import {indexedAlreadySaved,prepareIndexedBatch,reviewedIndexedBatch,MAX_INDEXED_BATCH,type IndexedBatchDraft} from './indexed-batch';
+import {type Material} from './study-materials';
+
+export function IndexedBatchImport({material,data,save,request: _request}:{material:Material;data:PlannerData;save:SavePlanner;request?:ReturnType<typeof createStudyAiJson>|undefined}){
+ const [cycle,setCycle]=useState<ExamCycle>('lc'),[docs,setDocs]=useState<PaperDocument[]>([]),[query,setQuery]=useState(''),[selected,setSelected]=useState<string[]>([]),[drafts,setDrafts]=useState<IndexedBatchDraft[]>([]),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState('');
+ const [pageText,setPageText]=useState<{id:string;paper:string;scheme:string}|null>(null);
+ const pending=useRef<AbortController|null>(null);
+ useEffect(()=>()=>pending.current?.abort(),[]);
+ const locked=busy||saving,existing=data.studyMaterials?.questions??[];
+ const subjectKeys=archiveSubjectKeys(data.subjects.find(s=>s.id===material.subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===material.subjectId));
+ const options=scopeOptions(data.learningCoverage,material.subjectId);
+ const results=findIndexedQuestions(docs,'',query).filter(r=>!subjectKeys||subjectKeys.includes(r.paper.subjectId));
+ const candidates=results.filter(r=>!indexedAlreadySaved(r.entry,existing)&&!drafts.some(d=>d.entry.id===r.entry.id));
+ const reviewed=drafts.filter(d=>d.reviewed);
+ const validBatch=reviewedIndexedBatch(drafts,material.id,options.map(o=>o.id),existing);
+ function patch(id:string,change:Partial<IndexedBatchDraft>){setDrafts(old=>old.map(d=>d.entry.id===id?{...d,...change}:d));}
+ function edit(id:string,change:Partial<IndexedBatchDraft['source']['row']>){setDrafts(old=>old.map(d=>d.entry.id===id?{...d,source:{...d.source,row:{...d.source.row,...change}},reviewed:false}:d));}
+ function cancel(){pending.current?.abort();pending.current=null;setBusy(false);setMessage('Cancelled. Existing drafts are retained.');}
+ async function load(){
+  if(locked||pending.current)return;
+  const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
+  try{const rows=await loadMaterialArchive(cycle,controller.signal);if(pending.current===controller&&!controller.signal.aborted){setDocs(rows);setSelected([]);}}
+  catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('The archive catalogue is unavailable. Existing drafts are retained.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
+ function prepare(){
+  if(locked||drafts.length+selected.length>MAX_INDEXED_BATCH)return;
+  const additions=prepareIndexedBatch(selected,docs,existing,subjectKeys);
+  if(!additions||additions.some(d=>drafts.some(old=>old.entry.id===d.entry.id))){setMessage('Selection changed or contains an existing question. Refresh the selection.');return;}
+  setDrafts(old=>[...old,...additions]);setSelected([]);setMessage('Metadata drafts prepared. Check the original question and marking guidance before saving.');
+ }
+ async function readPages(d:IndexedBatchDraft){
+  const paper=docs.find(p=>p.id===d.entry.paperId),scheme=docs.find(p=>p.id===d.entry.schemeId);
+  if(!paper||!scheme||locked||pending.current)return;
+  const controller=new AbortController();pending.current=controller;setBusy(true);setPageText(null);setMessage('');
+  try{
+   const question=await readArchiveMaterialPage(paper,d.entry.paperPage,controller.signal);
+   const marking=await readArchiveMaterialPage(scheme,d.entry.schemePage,controller.signal);
+   if(pending.current===controller&&!controller.signal.aborted)setPageText({id:d.entry.id,paper:question.text,scheme:marking.text});
+  }catch{if(pending.current===controller&&!controller.signal.aborted)setMessage('Page text could not be read. Use the original PDF links instead.');}
+  finally{if(pending.current===controller){pending.current=null;setBusy(false);}}
+ }
+ async function commit(){
+  if(locked||!validBatch)return;
+  setSaving(true);setMessage('');
+  try{if(await save({kind:'add-material-batch',questions:validBatch})){const ids=new Set(reviewed.map(d=>d.entry.id));setDrafts(old=>old.filter(d=>!ids.has(d.entry.id)));setPageText(null);setMessage('Reviewed questions saved. Unreviewed drafts remain.');}else setMessage('Batch save was not confirmed. All drafts are retained.');}
+  catch{setMessage('Batch save was not confirmed. All drafts are retained.');}
+  finally{setSaving(false);}
+ }
+ return <section className="sl-card sl-stack" aria-label="Indexed exam question batch">
+ <h5>Prepare indexed exam questions together</h5><p>Choose up to {MAX_INDEXED_BATCH} questions, then review each one against the original paper and scheme. No question is saved automatically. Source text stays in this browser until you explicitly save reviewed questions. Drafts are temporary.</p>
+ <SelectField label="Indexed exam cycle" value={cycle} disabled={locked||drafts.length>0} options={[{id:'lc',label:'Leaving Certificate'},{id:'jc',label:'Junior Cycle'}]} onChange={v=>{if(v==='lc'||v==='jc'){setCycle(v);setDocs([]);setSelected([]);}}}/>
+ <Button variant="outline" disabled={locked} onClick={()=>void load()}>Load indexed exam catalogue</Button>
+ {docs.length>0&&<><TextInput label="Search indexed questions" value={query} disabled={locked} onChange={e=>setQuery(e.target.value)}/>
+ <p>{candidates.length} available matches · {results.length-candidates.length} already imported or drafted · {selected.length} selected</p>
+ <Button variant="outline" disabled={locked||!candidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={()=>setSelected(old=>[...new Set([...old,...candidates.map(r=>r.entry.id)])].slice(0,MAX_INDEXED_BATCH-drafts.length))}>Select matching questions up to limit</Button>
+ <Button variant="outline" disabled={locked||!selected.length} onClick={()=>setSelected([])}>Clear selection</Button>
+ {candidates.map(({entry,paper})=><Checkbox key={entry.id} label={paper.year+' · '+entry.reference+' · '+entry.topics[0]+' · '+entry.marks+' marks'} checked={selected.includes(entry.id)} disabled={locked||!selected.includes(entry.id)&&selected.length+drafts.length>=MAX_INDEXED_BATCH} onChange={checked=>setSelected(old=>checked?[...new Set([...old,entry.id])]:old.filter(id=>id!==entry.id))}/>)}
+ <Button disabled={locked||!selected.length||selected.length+drafts.length>MAX_INDEXED_BATCH} onClick={prepare}>Prepare {selected.length} question drafts</Button></>}
+ {busy&&<Button variant="outline" onClick={cancel}>Cancel</Button>}
+ {message&&<p role="status">{message}</p>}
+ {drafts.length>0&&<><p>{drafts.length} drafts · {reviewed.length} individually reviewed</p>
+ {drafts.map(d=>{
+ const paper=docs.find(p=>p.id===d.entry.paperId),scheme=docs.find(p=>p.id===d.entry.schemeId),row=d.source.row;
+ const suggestions=indexedSectionSuggestions(d.entry,data.learningCoverage,material.subjectId);
+ return <details key={d.entry.id} className="sl-disclosure"><summary>{d.reviewed?'Reviewed':'Needs review'} · {d.source.archive.paperYear} · {d.entry.reference}</summary><div className="sl-stack">
+ <p>{d.entry.topics.join(' · ')} · {d.entry.marks} indexed marks</p>
+ {paper&&<a href={documentUrl(paper)+'#page='+d.entry.paperPage} target="_blank" rel="noreferrer">Open original question PDF page {d.entry.paperPage}</a>}
+ {scheme&&<a href={documentUrl(scheme)+'#page='+d.entry.schemePage} target="_blank" rel="noreferrer">Open marking scheme PDF page {d.entry.schemePage}</a>}
+ <p className="sl-help">Use only {d.entry.reference}. Check all diagrams, equations and neighbouring parts in the original PDFs.</p>
+ <Button variant="outline" disabled={locked||!paper||!scheme} onClick={()=>void readPages(d)}>Read selected pages locally</Button>
+ {pageText?.id===d.entry.id&&<><details><summary>Question page text (may include other questions)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.paper}</p></details><details><summary>Scheme page text (select relevant marking guidance only)</summary><p style={{whiteSpace:'pre-wrap'}}>{pageText.scheme}</p></details></>}
+ <TextArea label="Original question" value={row.prompt} rows={4} maxLength={6000} disabled={locked} onChange={e=>edit(d.entry.id,{prompt:e.target.value})}/>
+ <TextArea label="Reviewed marking guidance or solution" value={row.solution} rows={3} maxLength={6000} disabled={locked} onChange={e=>edit(d.entry.id,{solution:e.target.value})}/>
+ <TextInput label="Maximum marks" type="number" min={1} max={1000} value={row.maxMarks===null?'':String(row.maxMarks)} disabled={locked} onChange={e=>edit(d.entry.id,{maxMarks:e.target.value===''?null:Number(e.target.value)})}/>
+ <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={String(d.source.minutes??15)} disabled={locked} onChange={e=>patch(d.entry.id,{source:{...d.source,minutes:Number(e.target.value)},reviewed:false})}/>
+ {suggestions.uniqueSectionIds.length>0&&<Button variant="outline" disabled={locked||new Set([...d.sectionIds,...suggestions.uniqueSectionIds]).size>20} onClick={()=>patch(d.entry.id,{sectionIds:[...new Set([...d.sectionIds,...suggestions.uniqueSectionIds])],reviewed:false})}>Add exact section matches for review</Button>}
+ {suggestions.unmatched.length>0&&<p className="sl-help">Unmatched topics: {suggestions.unmatched.join(', ')}</p>}
+ {suggestions.ambiguous.length>0&&<p className="sl-help">Ambiguous topics: {suggestions.ambiguous.join(', ')}</p>}
+ <SelectField label="Add required section" value="" options={[{id:'',label:'Choose section'},...options.filter(o=>!d.sectionIds.includes(o.id)).map(o=>({id:o.id,label:o.title}))]} disabled={locked||d.sectionIds.length>=20} onChange={v=>{if(options.some(o=>o.id===v))patch(d.entry.id,{sectionIds:[...new Set([...d.sectionIds,v])],reviewed:false});}}/>
+ {d.sectionIds.map(id=><div className="sl-row" key={id}><span>{options.find(o=>o.id===id)?.title??'Unavailable section'}</span><Button variant="outline" disabled={locked} onClick={()=>patch(d.entry.id,{sectionIds:d.sectionIds.filter(s=>s!==id),reviewed:false})}>Remove</Button></div>)}
+ {!d.sectionIds.length&&<p className="sl-help">No mapped sections: not eligible for automatic practice.</p>}
+ <Checkbox label="I verified the question, source, marks and complete required scope against the original" checked={d.reviewed} disabled={locked||!reviewedIndexedBatch([{...d,reviewed:true}],material.id,options.map(o=>o.id),existing)} onChange={checked=>patch(d.entry.id,{reviewed:checked})}/>
+ <Button variant="outline" disabled={locked} onClick={()=>{setDrafts(old=>old.filter(x=>x.entry.id!==d.entry.id));if(pageText?.id===d.entry.id)setPageText(null);}}>Discard draft</Button>
+ </div></details>;
+ })}
+ <Button disabled={locked||!validBatch} onClick={()=>void commit()}>Save {reviewed.length} reviewed question{reviewed.length===1?'':'s'} together</Button>
+ </>}
+ </section>;
+}
