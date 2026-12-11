@@ -88,6 +88,12 @@ try{
   const eventDialog=account.page.getByRole('dialog',{name:'Event details'});await eventDialog.getByRole('button',{name:'Edit Maths class',exact:true}).waitFor();await eventDialog.getByRole('button',{name:'Close',exact:true}).click();
   await account.page.getByRole('button',{name:'＋ Add event',exact:true}).click();await account.page.getByRole('dialog',{name:'Edit timetable event'}).getByRole('button',{name:'Cancel',exact:true}).click();
   await account.page.getByRole('button',{name:'Add holiday or day off',exact:true}).click();await account.page.getByRole('dialog',{name:'Add dates away'}).getByRole('button',{name:'Cancel',exact:true}).click();
+  await nav.getByRole('link',{name:'Study',exact:true}).click();
+  const study=account.page.getByRole('region',{name:'Dated study plan',exact:true});await study.waitFor();
+  await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).waitFor();await study.getByRole('button',{name:'Previous day',exact:true}).click();
+  assert.equal(await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).count(),0);
+  await study.getByRole('button',{name:'Today',exact:true}).click();await study.getByRole('button',{name:'Planning options',exact:true}).click();
+  await study.getByText('Study planning mode',{exact:true}).waitFor();
   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
   await account.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();
   await account.page.getByRole('button',{name:/Flip through/}).click();
