@@ -11,7 +11,12 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
-const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]}],tasks:[],holidays:[],exams:[]};
+const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]}],tasks:[],holidays:[],exams:[
+ {id:'future-test',assessmentType:'test',name:'Synthetic upcoming test',start:'2099-01-15',end:'2099-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-01-15',time:'09:00',end:'10:00'}]},
+ {id:'past-test',assessmentType:'test',name:'Synthetic waiting test',start:'2020-01-15',end:'2020-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-15',time:'09:00',end:'10:00'}]},
+ {id:'graded-test',assessmentType:'test',name:'Synthetic completed test',start:'2020-01-12',end:'2020-01-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-12',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90}}]},
+ {id:'exam-schedule',assessmentType:'exam',name:'Synthetic exam schedule',start:'2099-06-01',end:'2099-06-05',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-06-01',time:'09:30',end:'11:30'}]}
+ ]};
 let browser,server;
 try{
  browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
@@ -112,6 +117,23 @@ try{
   await account.page.getByRole('region',{name:'Overdue tasks',exact:true}).waitFor();await account.page.getByRole('region',{name:'This week tasks',exact:true}).waitFor();
   await account.page.getByRole('button',{name:'+ Add task',exact:true}).click();const taskForm=account.page.getByRole('dialog',{name:'Add task'});await taskForm.getByLabel('Task name').fill('Synthetic unsaved task');await taskForm.getByRole('button',{name:'Cancel',exact:true}).click();
   await nav.getByRole('link',{name:'Classes',exact:true}).click();await account.page.getByRole('button',{name:'Mathematics',exact:true}).click();await account.page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();await account.page.getByRole('button',{name:'← All subjects'}).click();
+  await nav.getByRole('link',{name:'Tests & Exams',exact:true}).click();
+  const assessment=account.page.getByRole('region',{name:'Saved assessments'});await assessment.waitFor();
+  assert.equal(await assessment.locator('.tests-exams-columns').evaluate(e=>getComputedStyle(e).display),'grid');
+  for(const [group,title] of [['Upcoming tests','Synthetic upcoming test'],['Waiting for results','Synthetic waiting test'],['Completed tests','Synthetic completed test'],['Exams','Synthetic exam schedule']]){
+    const section=assessment.getByRole('region',{name:group,exact:true});
+    await section.locator('summary').getByText(title,{exact:true}).waitFor();
+    assert.equal(await section.locator('.count').textContent(),'1');
+  }
+  const waiting=assessment.getByRole('region',{name:'Waiting for results',exact:true});
+  await waiting.locator('summary').click();await waiting.getByRole('button',{name:'Edit Mathematics result',exact:true}).click();
+  await waiting.getByRole('heading',{name:'Edit Mathematics result',exact:true}).waitFor();await waiting.getByRole('button',{name:'Cancel',exact:true}).click();
+  const manage=assessment.getByRole('button',{name:'＋ Add a test or exam',exact:true});
+  await manage.click();await assessment.getByRole('button',{name:'Add test',exact:true}).waitFor();await assessment.getByRole('button',{name:'New exam schedule',exact:true}).waitFor();
+  await manage.click();assert.equal(await assessment.getByRole('button',{name:'Add test',exact:true}).isVisible(),false);
+  await account.page.setViewportSize({width:700,height:900});
+  assert.equal((await assessment.locator('.tests-exams-columns').evaluate(e=>getComputedStyle(e).gridTemplateColumns)).split(' ').length,1);
+  await account.page.setViewportSize({width:1280,height:900});
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
