@@ -30,3 +30,31 @@ test('archive taxonomy compatibility uses explicit known aliases and preserves c
  assert.equal(archiveSubjectKeys('Physics',{taxonomyId:''}),undefined);
  assert.equal(archiveSubjectKeys('Physics extension'),undefined);
 });
+
+test('reviewed topic labels are reusable suggestions, do not confer coverage, and remain ambiguous when shared',async()=>{
+ const {applyClassCoverage,readClassCoverage}=await import('../preview/src/features/learning/class-coverage.ts');
+ const {applyPlannerCommand}=await import('../preview/src/features/planner/planner-commands.ts');
+ let state={settings:{},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}]};
+ const add=applyClassCoverage(state,{kind:'add-learning-chapter',subjectId:'p',book:'My book',edition:'2025',title:'Motion',sections:['First chapter heading','Speed']});
+ state=add.snapshot;
+ const c=readClassCoverage(state).chapters[0],s=c.sections[0];
+ const cmd={kind:'set-learning-topic-tags',chapterId:c.id,sectionId:s.id,tags:['Linear motion','Speed'],reviewed:true};
+ assert.ok(applyClassCoverage(state,{...cmd,reviewed:false}).error);
+ assert.ok(applyClassCoverage(state,{...cmd,tags:['Linear motion','linear-motion']}).error);
+ assert.ok(applyClassCoverage(state,{...cmd,tags:Array(21).fill('tag')}).error);
+ assert.ok(applyClassCoverage(state,{...cmd,sectionId:'wrong'}).error);
+ state=applyPlannerCommand(state,cmd,'2026-12-11').snapshot;
+ const covered=readClassCoverage(state);
+ assert.equal(covered.chapters[0].sections[0].status,'unseen');
+ assert.deepEqual(covered.chapters[0].sections[0].topicTags,['Linear motion','Speed']);
+ const result=indexedSectionSuggestions({topics:['Linear-motion','Speed','motion']},covered,'p');
+ assert.deepEqual(result.uniqueSectionIds,[s.id]);
+ assert.deepEqual(result.ambiguous,['Speed']);
+ assert.deepEqual(result.unmatched,['motion']);
+ assert.equal(result.matches[0].candidates[0].status,'unseen');
+ assert.deepEqual(indexedSectionSuggestions({topics:['Linear motion']},covered,'m').uniqueSectionIds,[]);
+ const cleared=applyClassCoverage(state,{...cmd,tags:[]}).snapshot;
+ assert.equal(readClassCoverage(cleared).chapters[0].sections[0].topicTags,undefined);
+ const split=applyClassCoverage(state,{kind:'split-learning-section',chapterId:c.id,sectionId:s.id,sections:['Part one','Part two']}).snapshot;
+ assert.deepEqual(indexedSectionSuggestions({topics:['Linear motion']},readClassCoverage(split),'p').uniqueSectionIds,[]);
+});
