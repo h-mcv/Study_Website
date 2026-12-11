@@ -130,3 +130,16 @@ test('suggested mistake classifications preserve total lost marks and permit unk
  assert.equal(decodeLossSuggestions({losses:[l,l]},4),undefined);
  assert.equal(decodeLossSuggestions({losses:[{...l,category:'lazy'}]},2),undefined);
 });
+
+test('guided reminders persist explicit assistance without altering original teacher marks',()=>{
+ const {s,c,m}=setup(),saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0];
+ const feedback={earned:4,max:4,points:[{criterion:'Calculation',available:4,awarded:4,feedback:'Correct'}],workedAnswer:'Calculate speed',next:'Try independently',mistakeType:'other'};
+ const command={kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,attemptId:'guided',sessionId:'s1',mode:'online',assistance:'cue',feedback};
+ const at=Math.max(now,q.reviewedAt)+1000;
+ const r=applyMaterialCommand(saved,command,at);
+ assert.ok(r.snapshot,r.error);
+ assert.equal(readStudyMaterials(r.snapshot).attempts[0].assistance,'cue');
+ assert.equal(readStudyMaterials(r.snapshot).questions[0].teacherMarks,2);
+ assert.ok(applyMaterialCommand(saved,{...command,assistance:'revealed'},at).error);
+});
