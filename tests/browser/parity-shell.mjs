@@ -198,6 +198,16 @@ try{
   await games.getByRole('checkbox',{name:'Show me on leaderboards'}).waitFor();
   assert.equal(await games.locator('.parity-game-layout').evaluate(e=>getComputedStyle(e).display),'grid');
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();await games.locator('.class-grid').waitFor();
+  await nav.getByRole('link',{name:'Chat',exact:true}).click();
+  const chat=account.page.getByRole('region',{name:'Chat rooms',exact:true});
+  await chat.getByRole('region',{name:'Direct Messages',exact:true}).waitFor();
+  await chat.getByRole('region',{name:'Rooms',exact:true}).waitFor();
+  await chat.getByRole('button',{name:'+ New room',exact:true}).click();
+  const roomDialog=account.page.getByRole('dialog',{name:'New room',exact:true});await roomDialog.getByLabel('New room name').fill('Unsaved synthetic room');
+  await roomDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await chat.getByRole('button',{name:'+ New message',exact:true}).click();
+  const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
+  await dm.getByRole('button',{name:'Cancel',exact:true}).click();
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
