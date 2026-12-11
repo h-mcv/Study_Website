@@ -1,8 +1,8 @@
 import type {Material,MaterialAttempt,SourceQuestion} from './study-materials.ts';
-import {daysTo} from '../exam-prep/prep-model.ts';
+import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 const day=(at:number)=>{
  const d=new Date(at);if(!Number.isFinite(d.getTime()))return null;
- return [String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ return dateKey(d);
 };
 /** Calendar-day practice spacing, not a memory estimate. Repeated questions
  * and AI-estimated marks are not evidence of unseen examination transfer. */
