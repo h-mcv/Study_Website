@@ -27,6 +27,6 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  <h5>Compare and correct</h5><p>{chosen.check}</p>
  <Checkbox label="I have compared my attempt with my materials and corrected any gaps" checked={checked} onChange={value=>{setChecked(value);onSelfCheck(value?chosen.id:undefined);}}/>
  {checked&&<p role="status">Self-check complete. You can finish the activity or keep practising.</p>}</>}
- <p className="sl-help">Use your own suitable material; this activity does not supply recordings, questions or model answers. Your response is a temporary scratchpad, not saved or automatically graded. This activity records study time only; self-checking does not establish mastery or change review dates.</p>
+ <p className="sl-help">Use your own suitable material; this activity does not supply recordings, questions or model answers. Your response is a temporary scratchpad, not saved or automatically graded. Saving the study session records your study time and explicitly self-checked method, not the response itself. Self-checking does not establish mastery or change review dates.</p>
  </section>;
 }
