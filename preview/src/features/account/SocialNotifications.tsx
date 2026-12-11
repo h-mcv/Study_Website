@@ -17,7 +17,12 @@ export function SocialNotifications({owner,session,service,activeRoom,view,block
  const notification=useRef<Notification|null>(null);
  function reconcile(next:SocialActivity,openRoom:string|null){
   const account=session.getSnapshot();if(account.status!=='account'||account.accountId!==owner)return;
-  if(!loaded.current){loaded.current=true;if(storageKey)try{const raw=window.localStorage.getItem(storageKey);seen.current=raw?readChatSeen(JSON.parse(raw)):{};}catch{/* Storage is optional. */}}
+  if(!loaded.current){
+   loaded.current=true;
+   // Standalone/non-persistent consumers retain the old first-poll baseline.
+   if(!storageKey)seen.current=Object.fromEntries(next.messages.map(row=>[row.roomId,row.id]));
+   else try{const raw=window.localStorage.getItem(storageKey);seen.current=raw?readChatSeen(JSON.parse(raw)):{};}catch{/* Storage is optional. */}
+  }
   // Merge browser read cursors before writing so two tabs never move a cursor backwards.
   if(storageKey)try{const raw=window.localStorage.getItem(storageKey),stored=raw?readChatSeen(JSON.parse(raw)):{};for(const [id,value] of Object.entries(stored))if(!seen.current[id]||BigInt(value)>BigInt(seen.current[id]!))seen.current[id]=value;}catch{/* In-memory reads remain available. */}
   const value=updateChatSeen(seen.current,next.messages,openRoom);
