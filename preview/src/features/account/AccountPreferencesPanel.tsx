@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useContext,useRef, useState, type FormEvent } from 'react';
+import {ParityContext} from '../../parity/presentation';
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
@@ -15,6 +16,7 @@ const colorLabels={themeAccentColor:'Site colour',timetableAccentColor:'Timetabl
 export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false}:{
  snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;
 }){
+ const parity=!!useContext(ParityContext);
  const [edit,setEdit]=useState<{revision:string;original:AccountPreferences;draft:AccountPreferences;changed:PreferenceKey[]}|null>(null);
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const pending=useRef(false);
@@ -49,16 +51,16 @@ export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false
    else setMessage('message' in result?result.message:'The save could not be confirmed. Refresh and review your preferences.');
   }finally{pending.current=false;setBusy(false);}
  }
- return <section className="planner-form" aria-label="Saved appearance and accessibility preferences">
+ return <section className={parity?"planner-form card parity-settings-section":"planner-form"} aria-label="Saved appearance and accessibility preferences">
   <h3>Appearance and accessibility preferences</h3>
   <p>Appearance, sidebar and timetable preferences are saved in the original account format and apply to the verified account. Flashcard focus hides navigation during study; term speech uses a local browser voice when available. Study reminders and replayable walkthroughs are available. Chat and multiplayer alerts require an enabled preference. Signed-in activity reports use a limited set of generic feature names, not your study content or messages.</p>
   {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>Edit appearance and accessibility</NativeButton>:<form onSubmit={save}>
    <fieldset disabled={disabled||busy||edit.revision!==revision}>
-    {(Object.keys(accountPreferenceChoices) as (keyof typeof accountPreferenceChoices)[]).map(key=><label key={key}>{choiceLabels[key]}<NativeSelect value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value as AccountPreferences[typeof key])}>
+    {(Object.keys(accountPreferenceChoices) as (keyof typeof accountPreferenceChoices)[]).map(key=>parity?<div className="settings-row parity-settings-choice" key={key}><strong>{choiceLabels[key]}</strong><div className={key==='timetableStyle'?'type-picker':'sl-row'} role="group" aria-label={choiceLabels[key]}>{accountPreferenceChoices[key].map(value=><NativeButton type="button" className={(key==='timetableStyle'?'type-option':'button')+(edit.draft[key]===value?' selected primary':' ghost')} key={value} aria-pressed={edit.draft[key]===value} onClick={()=>change(key,value as AccountPreferences[typeof key])}>{key==='theme'?(value==='light'?'☀ ':value==='dark'?'☾ ':'🎨 '):''}{optionLabels[value]}</NativeButton>)}</div></div>:<label key={key}>{choiceLabels[key]}<NativeSelect value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value as AccountPreferences[typeof key])}>
      {accountPreferenceChoices[key].map(value=><option key={value} value={value}>{optionLabels[value]}</option>)}
     </NativeSelect></label>)}
-    {accountPreferenceColors.map(key=><label key={key}>{colorLabels[key]}<NativeInput type="color" value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value)}/></label>)}
-    {accountPreferenceFlags.map(key=><label key={key}><NativeInput type="checkbox" checked={edit.draft[key]} onChange={event=>change(key,event.currentTarget.checked)}/>{flagLabels[key]}</label>)}
+    {accountPreferenceColors.filter(key=>!parity||(key==='themeAccentColor'?edit.draft.theme==='color':edit.draft.timetableStyle==='monochrome')).map(key=><label className={parity?"settings-row":undefined} key={key}>{colorLabels[key]}<NativeInput type="color" value={edit.draft[key]} onChange={event=>change(key,event.currentTarget.value)}/></label>)}
+    {accountPreferenceFlags.map(key=><label className={parity?"settings-row parity-settings-toggle":undefined} key={key}><NativeInput type="checkbox" checked={edit.draft[key]} onChange={event=>change(key,event.currentTarget.checked)}/>{flagLabels[key]}</label>)}
     <NativeButton type="submit">Save appearance preferences</NativeButton>
    </fieldset>
    {edit.revision!==revision&&<p role="status">Account data changed. Reopen this form before saving.</p>}
