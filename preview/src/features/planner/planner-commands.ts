@@ -264,6 +264,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'import-learning-outline':
     case 'add-learning-chapter':
     case 'set-learning-section':
+    case 'set-learning-topic-tags':
     case 'set-learning-frontier':
     case 'split-learning-section':
     case 'link-learning-deck':
