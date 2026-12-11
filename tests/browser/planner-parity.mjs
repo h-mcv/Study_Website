@@ -173,6 +173,39 @@ export async function checkPlannerParity(page,origin,variant){
  await panel.getByLabel('Show tasks').selectOption('done');
  await panel.getByText('Algebra worksheet',{exact:false}).first().waitFor();
  assert.equal((await stored(page,variant)).snapshot.studySessionLog.length,1);
+
+ // Use a reviewed chapter in the same local-only planner. The exercise
+ // player must not expose a self-check before the first attempt.
+ await view('Focus timer');
+ const coverage=guided.getByRole('region',{name:'What we covered in class'});
+ await coverage.getByText('Add chapter or textbook section outline',{exact:true}).click();
+ await coverage.getByLabel('Subject',{exact:true}).selectOption('p');
+ await coverage.getByLabel('Book or source name',{exact:true}).fill('Test textbook');
+ await coverage.getByLabel('Chapter title or number',{exact:true}).fill('Motion');
+ await coverage.getByLabel('Section headings, one per line',{exact:true}).fill('Speed\nAcceleration');
+ await coverage.getByRole('button',{name:'Add chapter outline',exact:true}).click();await saved();
+ await coverage.getByText('Physics · Motion · 0/2 covered',{exact:true}).click();
+ await coverage.getByLabel('Class progress for Speed',{exact:true}).selectOption('covered');await saved();
+ await guided.getByLabel('Subjects for this session',{exact:true}).selectOption('p');
+ await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+ await guided.getByRole('button',{name:'Skip activity',exact:true}).click();
+ await guided.getByRole('button',{name:'Choose next activity',exact:true}).click();
+ const practice=guided.getByRole('region',{name:'Covered section practice',exact:true});
+ await practice.getByRole('heading',{name:'Motion · Speed',exact:true}).waitFor();
+ await practice.getByRole('radio',{name:'Recall from memory (blurting)',exact:true}).check();
+ await practice.getByRole('radio',{name:'Type my response',exact:true}).check();
+ const submit=practice.getByRole('button',{name:'Finish attempt and self-check',exact:true});
+ assert.equal(await submit.isEnabled(),false);
+ assert.equal(await practice.getByText('Compare and correct',{exact:true}).count(),0);
+ await practice.getByLabel('My first attempt',{exact:true}).fill('Speed is distance divided by time.');
+ await submit.click();
+ await practice.getByText('Compare and correct',{exact:true}).waitFor();
+ await practice.getByLabel('I have compared my attempt with my materials and corrected any gaps',{exact:true}).check();
+ await practice.getByText('Self-check complete.',{exact:false}).waitFor();
+ await guided.getByRole('button',{name:'Finish task',exact:true}).click();
+ await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+ accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
+ assert.equal((await stored(page,variant)).snapshot.studySessionLog.length,1);
 }
 
 async function main(){
