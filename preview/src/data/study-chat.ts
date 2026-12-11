@@ -7,6 +7,7 @@ export type ChatRoom={id:string;name:string;kind:'global'|'group'|'direct'|'scho
 export type ChatMessage={id:string;author:string;mine:boolean;body:string;sentAt:string;imagePath:string|null};
 export type ChatInvite={id:string;roomId:string;room:string;from:string};
 export type ChatPerson={id:string;name:string};
+export type ChatRoomScore={id:string;name:string;points:number;streak:number;reviewed:number};
 type Result<T>={status:'ready';value:T}|{status:'unavailable'|'cancelled'|'unconfirmed'|'busy'};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
@@ -155,6 +156,31 @@ export function createStudyChat(auth:Pick<SupabaseClient['auth'],'getSession'|'g
     if(!isRecord(v)||v.room_id!==roomId||!uuid(v.user_id))throw Error('Invalid member');
     return {id:v.user_id,name:display(v.member_name)};
    });
+  }),
+  leaderboard:(owner:string,selected:ChatRoom,signal:AbortSignal)=>execute(owner,signal,false,async request=>{
+   if(!uuid(selected.id)||!['group','school'].includes(selected.kind))throw Error('Choose a group room');
+   // Verify membership of this exact room, not a caller-supplied list of people.
+   const membership=array(await (await request('/rest/v1/chat_room_members',{select:'room_id,user_id',room_id:'eq.'+selected.id,user_id:'eq.'+owner,limit:'1'})).json(),1,v=>{
+    if(!isRecord(v)||v.room_id!==selected.id||v.user_id!==owner)throw Error('Invalid membership');
+    return v;
+   });
+   if(membership.length!==1)throw Error('Membership unavailable');
+   const members=array(await (await request('/rest/v1/chat_room_members',{select:'room_id,user_id,member_name',room_id:'eq.'+selected.id,limit:'100',order:'member_name.asc,user_id.asc'})).json(),100,v=>{
+    if(!isRecord(v)||v.room_id!==selected.id||!uuid(v.user_id))throw Error('Invalid room member');
+    return {id:v.user_id,name:display(v.member_name)};
+   });
+   const ids=new Set(members.map(member=>member.id));
+   if(ids.size!==members.length)throw Error('Duplicate membership');
+   if(!members.length)return [];
+   // Existing user_public_stats RLS independently checks shared membership.
+   // Request only the three leaderboard metrics and only verified room members.
+   const boundedInt=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=2147483647;
+   const stats=array(await (await request('/rest/v1/user_public_stats',{select:'user_id,memory_points,streak_days,cards_reviewed_total',user_id:'in.('+[...ids].join(',')+')',limit:String(ids.size)})).json(),ids.size,v=>{
+    if(!isRecord(v)||!uuid(v.user_id)||!ids.has(v.user_id)||!boundedInt(v.memory_points)||!boundedInt(v.streak_days)||!boundedInt(v.cards_reviewed_total))throw Error('Invalid shared stats');
+    return {id:v.user_id,points:v.memory_points,streak:v.streak_days,reviewed:v.cards_reviewed_total};
+   });
+   const byId=new Map(stats.map(row=>[row.id,row]));if(byId.size!==stats.length)throw Error('Duplicate stats');
+   return members.map(member=>{const stat=byId.get(member.id);return {id:member.id,name:member.name,points:stat?.points??0,streak:stat?.streak??0,reviewed:stat?.reviewed??0};}).sort((a,b)=>b.points-a.points||b.streak-a.streak||a.name.localeCompare(b.name));
   }),
   search:(owner:string,query:string,signal:AbortSignal)=>execute(owner,signal,false,async request=>{
    const clean=query.trim();if(!text(clean,254)||clean.length<3)throw Error('Invalid search');
