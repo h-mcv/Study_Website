@@ -1,5 +1,6 @@
 import {createContext,useCallback,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {Button} from '../../ui/controls';
+import {ParityContext} from '../../parity/presentation';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {applyGameProgressCommand,readGameProgress,scoreGames,validGamePreference,type GameProgressCommand,type GamePreferenceValue,type ProgressGameId} from './game-progress';
 
@@ -19,6 +20,7 @@ export function useReportWin(won:boolean,roundKey?:unknown){
 }
 
 export function GameProgress({gameId,snapshot,save,back,children,onPendingChange}:{gameId:ProgressGameId;snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;back:()=>void;children:ReactNode;onPendingChange?:((pending:boolean)=>void)|undefined}){
+ const parity=!!useContext(ParityContext);
  const [baseline,setBaseline]=useState(()=>readGameProgress(snapshot,gameId));
  const [pending,setPending]=useState(empty),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[message,setMessage]=useState(''),[leaving,setLeaving]=useState(false);
  const enabled=!!save&&!!baseline;
@@ -65,7 +67,7 @@ export function GameProgress({gameId,snapshot,save,back,children,onPendingChange
  }
  const context={recordScore,recordWin,recordLevel,setPreference,levels:[...new Set([...(baseline?.completedLevels??[]),...pending.levels])],preferences:{...baseline?.preferences,...pending.preferences}};
  return <Progress.Provider value={context}>
-  <div className="sl-row"><Button variant="ghost" disabled={busy} onClick={()=>dirty?setLeaving(true):back()}>← All games</Button>{baseline&&<span className="sl-help">{(scoreGames as readonly string[]).includes(gameId)?'Saved best: '+baseline.score:gameId==='wordassoc'?'Saved levels: '+baseline.completedLevels.length:'Saved wins: '+baseline.wins}</span>}</div>
+  <div className="sl-row"><Button variant="ghost" disabled={busy} onClick={()=>dirty?setLeaving(true):back()}>{parity?'← Back to Games':'← All games'}</Button>{baseline&&<span className="sl-help">{(scoreGames as readonly string[]).includes(gameId)?'Saved best: '+baseline.score:gameId==='wordassoc'?'Saved levels: '+baseline.completedLevels.length:'Saved wins: '+baseline.wins}</span>}</div>
   {children}
   {enabled&&<div className="sl-card sl-stack" aria-label="Game progress">
    <p>{dirty?'Unsaved game progress: '+[pending.score?'best '+pending.score:'',pending.wins?pending.wins+' wins':'',pending.levels.length?pending.levels.length+' completed levels':'',Object.keys(pending.preferences).length?'settings':''].filter(Boolean).join(' · '):'No unsaved game progress.'}</p>
