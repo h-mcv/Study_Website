@@ -333,7 +333,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
         {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}
-        {route.kind==='papers'&&(staging??<Suspense fallback={<p role="status">Loading past papers…</p>}><PastPapers/></Suspense>)}
+        {route.kind==='papers'&&!staging&&<Suspense fallback={<p role="status">Loading past papers…</p>}><PastPapers/></Suspense>}
         {route.kind==='games'&&!staging&&<Suspense fallback={<p role="status">Loading games…</p>}><Games/></Suspense>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
@@ -351,9 +351,9 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {mobile&&<nav aria-label="Mobile navigation" className="study-actions"><a href="/mobile/" aria-current="page">Mobile</a><a href="/">Open web workspace</a></nav>}
         {!hub&&!mobile&&<div className="app-welcome sl-stack"><p>{liveRelease?'Plan your study, practise flashcards and explore the tools.':'Explore the new workspace. Your original site remains separate while migration is in progress.'}</p><div className="app-tool-grid">{[{href:'/study',title:'Recommended study',description:'Plan your next study session'},{href:'/timetable',title:'Timetable',description:'Review and organise your week'},{href:'/flashcards',title:'Flashcards',description:'Open and study a backup'},{href:'/tools',title:'Study tools',description:'Calculators and interactive simulations'}].map(item=><a className="app-tool-tile" key={item.href} href={item.href} onClick={navigate}><strong>{item.title}</strong><span>{item.description}</span></a>)}</div></div>}
        </>:null}
-       {!core&&(parityAuth||parityShell&&route?.kind!=='papers')&&staging}
+       {/* Keep one account workspace mounted at a stable position across every SPA route. */}
+       {(core||parityAuth||parityShell||route?.kind==='papers')&&staging}
        {core&&<>
-        {staging}
         {!mobile&&(showLocal||navigation.plannerOpened)&&<div className="app-persistent-panel" hidden={!showLocal}>{localPanel}</div>}
         {navigation.backupOpened&&<div className="app-persistent-panel" hidden={!showBackup}>{backup}</div>}
        </>}
