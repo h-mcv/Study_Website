@@ -276,6 +276,13 @@ export async function checkPlannerParity(page,origin,variant){
  await coverage.getByLabel('Section headings, one per line',{exact:true}).fill('Area\nRatio\nProportion\nVolume of a cylinder\nUnit conversion');
  await coverage.getByRole('button',{name:'Add chapter outline',exact:true}).click();await saved();
  await coverage.getByText('Maths · Geometry · 0/5 covered',{exact:true}).click();
+ const geometry=coverage.locator('details').filter({has:coverage.getByText('Maths · Geometry · 0/5 covered',{exact:true})});
+ const areaRow=geometry.locator('.sl-row').filter({has:geometry.getByLabel('Class progress for Area',{exact:true})});
+ await areaRow.getByRole('button',{name:'Edit topic labels',exact:true}).click();
+ await geometry.getByLabel('Reviewed topic labels, one per line',{exact:true}).fill('Area of shapes');
+ await geometry.getByLabel('I checked these labels against this section',{exact:true}).check();
+ await geometry.getByRole('button',{name:'Save reviewed topic labels',exact:true}).click();await saved();
+ assert.deepEqual((await stored(page,variant)).snapshot.settings.learningCoverageV1.chapters.find(c=>c.title==='Geometry').sections.find(s=>s.title==='Area').topicTags,['Area of shapes']);
  for(const title of ['Area','Ratio','Proportion','Volume of a cylinder','Unit conversion']){
   await coverage.getByLabel('Class progress for '+title,{exact:true}).selectOption('covered');await saved();
  }
