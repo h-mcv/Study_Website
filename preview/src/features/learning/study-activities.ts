@@ -6,7 +6,7 @@ import {materialQuestionEligible} from './study-materials.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string};
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
@@ -26,7 +26,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const days=task.due?daysTo(task.due,context.date):null;
   const essential=days!==null&&days<=1;
   const estimate=task.minutes===null||!Number.isFinite(task.minutes)||task.minutes<=0?25:Math.ceil(task.minutes);
-  add({id:'task:'+task.id,kind:task.type==='project'?'coursework':'homework',subjectId:task.subjectId,title:task.title,minutes:cap(estimate,5,480),minimum:5,priority:essential?100+Math.max(0,Math.min(14,1-days!))*2+(task.important?1:0):60+(days===null?0:Math.max(0,20-3*Math.max(0,days)))+(task.important?5:0),essential,reason:days===null?'Outstanding assigned work':days<=0?'Assigned work due or overdue':days===1?'Assigned work due tomorrow':'Assigned work due in '+days+' days',instructions:'Complete the assigned work using the required materials. Confirm it is finished only if you really completed it. A study timer does not complete a task.',taskId:task.id});
+  add({id:'task:'+task.id,kind:task.type==='project'?'coursework':'homework',subjectId:task.subjectId,title:task.title,minutes:cap(estimate,5,480),minimum:5,priority:essential?100+Math.max(0,Math.min(14,1-days!))*2+(task.important?1:0):60+(days===null?0:Math.max(0,20-3*Math.max(0,days)))+(task.important?5:0),essential,reason:days===null?'Outstanding assigned work':days<=0?'Assigned work due or overdue':days===1?'Assigned work due tomorrow':'Assigned work due in '+days+' days',instructions:'Complete the assigned work using the required materials. Confirm it is finished only if you really completed it. A study timer does not complete a task.',taskId:task.id,...(task.due?{dueDate:task.due}:{})});
  }
  const decks=review?.status==='ready'?review.decks:[];
  const tracked=new Set(coverage?.chapters.map(c=>c.subjectId)??[]);
@@ -100,7 +100,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
 /** Recalculate after each activity. Protect urgent assignments, alternate
  * resource types and subjects when feasible, and bound short-question blocks.
  * An excluded ID is only excluded from this session, not from saved work. */
-export function chooseStudyActivity(candidates:readonly StudyActivity[],remaining:number,excluded:ReadonlySet<string>,previous?:StudyActivity){
+export function chooseStudyActivity(candidates:readonly StudyActivity[],remaining:number,excluded:ReadonlySet<string>,previous?:Pick<StudyActivity,'kind'|'subjectId'>){
  if(!Number.isFinite(remaining)||remaining<5)return null;
  const eligible=candidates.filter(a=>!excluded.has(a.id)&&a.minimum<=remaining);
  const essential=eligible.filter(a=>a.essential);
@@ -109,7 +109,10 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  const flashcards=(a:StudyActivity)=>a.kind==='flashcard-review'||a.kind==='flashcard-create'||a.kind==='flashcard-audit';
  const alternatives=previous?.kind==='flashcard-review'?eligible.filter(a=>!flashcards(a)):[];
  const pool=essential.length?essential:alternatives.length?alternatives:eligible;
- const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)})).sort((a,b)=>b.score-a.score||a.a.id.localeCompare(b.a.id));
+ const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)})).sort((a,b)=>{
+  if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
+  return b.score-a.score||a.a.id.localeCompare(b.a.id);
+ });
  const next=ranked[0]?.a;
  return next?{...next,minutes:Math.min(Math.floor(remaining),next.minutes)}:null;
 }
