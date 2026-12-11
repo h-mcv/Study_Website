@@ -9,7 +9,7 @@ export type ChatInvite={id:string;roomId:string;room:string;from:string};
 export type ChatPerson={id:string;name:string};
 export type ChatRoomScore={id:string;name:string;points:number;streak:number;reviewed:number};
 export type ChatMentionQuery={start:number;end:number;query:string};
-const mentionName=/^[^\[\]<>\r\n]{1,60}$/;
+const mentionName=/^[^[\]<>\r\n]{1,60}$/;
 export function chatMentionQuery(body:string,cursor:number):ChatMentionQuery|null{
  if(!Number.isInteger(cursor)||cursor<0||cursor>body.length)return null;
  const match=body.slice(0,cursor).match(/(?:^|\s)@([\p{L}\p{M}\p{N}_'-]{0,40})$/u);
@@ -28,7 +28,7 @@ export function insertChatMention(body:string,query:ChatMentionQuery,name:string
 }
 export function chatMessageParts(body:string,ownName:string){
  const parts:{text:string;mention:boolean;mine:boolean}[]=[];let end=0;
- for(const match of body.matchAll(/@\[([^\[\]<>\r\n]{1,60})\]/g)){
+ for(const match of body.matchAll(/@\[([^[\]<>\r\n]{1,60})\]/g)){
   const start=match.index??0;if(start>end)parts.push({text:body.slice(end,start),mention:false,mine:false});
   const name=match[1]!;parts.push({text:'@'+name,mention:true,mine:!!ownName.trim()&&name.trim().toLocaleLowerCase()===ownName.trim().toLocaleLowerCase()});end=start+match[0].length;
  }
