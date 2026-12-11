@@ -43,7 +43,7 @@ import { createBrowserPlannerStorage, createLocalPlannerRepository } from './fea
 import { site, studySites, variant, liveRelease, parityShell, type Surface } from './site';
 import {LegacyLanding,LegacyPrivacy,type LandingAuthMode} from './parity/LegacyLanding';
 import {LegacyNavigation} from './parity/LegacyNavigation';
-import {ParityContext,initialIdentity,type ParityIdentity} from './parity/presentation';
+import {ParityContext,initialIdentity,type ParityIdentity,type ParitySocialBadges} from './parity/presentation';
 import './parity/legacy-layout.css';
 import {accountColourTokens,type AccountAppearance} from './features/account/account-appearance';
 import type { AccountView } from './features/account/StagingAccount';
@@ -219,6 +219,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   useRetireLegacyRootWorker(mobile);
   const hub = variant === 'hub';
   const parityDesktop=parityShell&&!mobile;
+  const [socialBadges,setSocialBadges]=useState<ParitySocialBadges>({chat:0,games:0});
+  const reportSocialBadges=useCallback((value:ParitySocialBadges)=>setSocialBadges(previous=>previous.chat===value.chat&&previous.games===value.games?previous:value),[]);
   const [identity,reportIdentity]=useState<ParityIdentity>(()=>accountConfig?initialIdentity:{...initialIdentity,status:'guest'});
   const [authMode,setAuthMode]=useState<LandingAuthMode|null>(()=>{const mode=new URLSearchParams(window.location.search).get('auth');return mode==='signup'||mode==='signin'?mode:null;});
   const [privacy,setPrivacy]=useState(false);
@@ -311,7 +313,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner)&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   const showBackup=(!!navigation.practiceSection||!route||route.kind==='backup')&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   return (
-   <ParityContext.Provider value={parityShell?{identity,reportIdentity,authMode,authVisible:parityAuth}:null}>
+   <ParityContext.Provider value={parityShell?{identity,reportIdentity,authMode,authVisible:parityAuth,reportSocialBadges}:null}>
    <div className={'preview-shell sl-ui app-shell'+(parityShell?' parity-surface':'')} data-theme={activeTheme} data-study-focus={!!accountAppearance&&studyFocus} style={{...themeStyle,'--mascot-filter':accountAppearance?.mascotFilter??'none'} as CSSProperties}>
     <a className="skip-link" href="#content">Skip to content</a>
     {!parityShell&&<header className="preview-header">
@@ -321,7 +323,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     {parityMarketing&&(privacy?<LegacyPrivacy onBack={()=>setPrivacy(false)}/>:<LegacyLanding onAuth={openAuth} onPrivacy={()=>{setPrivacy(true);window.scrollTo(0,0);}}/>)}
     {parityLoading&&<div className="parity-landing" role="status" style={{padding:30}}>Loading your data…</div>}
     <div hidden={parityMarketing||parityLoading} className={parityShell?'app-body parity-shell-frame '+(mobile?'parity-mobile ':'')+'sidebar-mode-'+sidebarMode+(parityAuth?' parity-auth':'')+(studyFocus&&parityAccount?' focus-mode':''):hub||mobile?'app-body app-hub':'app-body'} data-sidebar-mode={accountAppearance?.sidebarMode??'expanded'}>
-      {parityDesktop&&!parityAuth&&<LegacyNavigation workspace={workspace} tool={tool} account={parityAccount} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
+      {parityDesktop&&!parityAuth&&<LegacyNavigation workspace={workspace} tool={tool} account={parityAccount} socialBadges={parityAccount?socialBadges:undefined} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
       {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
