@@ -1,6 +1,6 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {activityMeasurement,type ActivityLogRow} from '../learning/activity-history';
-import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,type StudyCheckpoint} from '../learning/study-checkpoint';
+import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,checkpointActivityMatches,type StudyCheckpoint} from '../learning/study-checkpoint';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {ReviewSummary} from '../flashcards/review-summary';
 import {studyActivityCandidates,chooseStudyActivity,coveredSectionForActivity,materialQuestionForActivity,type StudyActivity} from '../learning/study-activities';
@@ -43,7 +43,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  },[phase]);
  useEffect(()=>{
   if(!checkpointKey||!session||!sessionDate)return;
-  try{const wallSavedAt=Date.now();const value:StudyCheckpoint={version:1,date:sessionDate,session,wallSavedAt,scheduledDeadline,activityId:activity?.id??null,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog};setCheckpointFailed(!writeCheckpoint(window.sessionStorage,checkpointKey,value));}catch{setCheckpointFailed(true);}
+  try{const wallSavedAt=Date.now();const value:StudyCheckpoint={version:1,date:sessionDate,session,wallSavedAt,scheduledDeadline,activityId:activity?.id??null,...(activity?.kind==='material-question'&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{materialIdentity:{reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}}:{}),reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog};setCheckpointFailed(!writeCheckpoint(window.sessionStorage,checkpointKey,value));}catch{setCheckpointFailed(true);}
  },[checkpointKey,sessionDate,scheduledDeadline,session,activity,reviewId,handled,sinceBreak,scope,allowUntracked,taskIds,topicIds,rating,activityLog]);
  const current=plannerClock();
  const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
@@ -77,7 +77,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   const restored=restoreStudyCheckpoint(recovery,plannerClock().date,performance.now(),Date.now());
   if(!restored)return;
   const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope,restored.allowUntracked);
-  const active=fresh.find(a=>a.id===restored.activityId)??null;
+  const active=fresh.find(a=>checkpointActivityMatches(restored,a))??null;
   const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
   setSessionDate(restored.date);setScheduledDeadline(restored.scheduledDeadline);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
   setCheckedMethod(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setRating(restored.rating);
