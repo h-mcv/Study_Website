@@ -63,11 +63,48 @@ const originalTools=[
  ['significant-figures-calculator','🔬','Significant Figures','Round any number to a chosen number of sig figs, with scientific notation.'],
  ['leaving-cert-grade-explorer','📈','Grade Explorer','Compare Leaving Certificate grade distributions by subject.']
 ] as const;
+// Original study-prep tool directory, ported as data rather than importing a legacy script.
+const originalNativeTools=[
+ ['exam-countdown','Exam countdown','Organisation','Count the days until your next exam using a date from your timetable.'],
+ ['grade-boundaries','Grade boundaries','Organisation','Convert a percentage into a Leaving Certificate or Junior Cycle grade.'],
+ ['exam-time-allocation','Exam time allocation','Organisation','Divide exam time across questions in proportion to the marks available.'],
+ ['printable-study-timetable','Printable study timetable','Organisation','Lay out a week of study blocks and print your timetable.'],
+ ['study-catch-up-planner','Study catch-up planner','Organisation','Distribute topics across the study days available before an exam.'],
+ ['essay-planner','Essay planner','Organisation','Outline a thesis, supporting arguments, evidence and conclusion before writing.'],
+ ['pomodoro-timer','Pomodoro focus timer','Organisation','Set a focus interval and take a timed break.'],
+ ['bibliography-generator','Bibliography generator','Organisation','Format a book or website reference in a common Harvard author–date style.'],
+ ['coursework-deadlines','Coursework deadline calendar','Organisation','Browse selected provisional 2027 Leaving Certificate completion dates.','lc'],
+ ['subject-choice-adviser','Subject choice adviser','Organisation','Compare subject preferences, school availability and entry requirements.','lc'],
+ ['cao-eligibility-checker','CAO eligibility checker','Organisation','Compare your grades with published requirements you enter for a course.','lc'],
+ ['irish-verb-conjugator','Irish irregular verb practice','Languages','Review forms of the eleven irregular Irish verbs in the past, present and future tenses.'],
+ ['spanish-verb-conjugator','Spanish verb conjugator','Languages','Practise regular verb endings and common irregular present-tense forms.'],
+ ['sraith-pictiur-randomiser','Sraith Pictiúr randomiser','Languages','Choose a picture sequence number from your exam-year prescribed material.','lc'],
+ ['graph-plotter','Graph plotter','Maths','Plot a function of x and inspect sampled values on the graph.'],
+ ['differentiation-calculator','Differentiation calculator','Maths','Differentiate a polynomial term by term using the power rule.'],
+ ['integration-calculator','Integration calculator','Maths','Integrate a polynomial and optionally evaluate a definite integral.'],
+ ['matrix-calculator','Matrix calculator','Maths','Add, subtract, multiply, transpose and invert matrices or find their determinant.'],
+ ['probability-distribution','Probability distribution calculator','Maths','Calculate exact and cumulative binomial and Poisson probabilities.'],
+ ['chemical-equation-balancer','Chemical equation balancer','Science','Find the smallest whole-number coefficients for a neutral chemical equation.'],
+ ['circuit-simulator','Circuit simulator','Science','Compare current and voltage in series and parallel resistor circuits.'],
+ ['ray-diagram-simulator','Ray diagram simulator','Science','Explore image formation in a thin converging or diverging lens.'],
+ ['economics-graph-generator','Economics graph generator','Other subjects','Plot linear supply and demand and calculate their equilibrium.'],
+ ['accounting-worksheet','Accounting worksheet generator','Other subjects','Generate debit and credit practice transactions with a printable answer key.'],
+ ['music-interval-trainer','Music interval trainer','Other subjects','Listen to pairs of notes and practise identifying the interval.'],
+ ['economics-simulator','Economics simulator','Other subjects','Explore taxes, subsidies, elasticity and shifts in a competitive market.'],
+ ['physics-virtual-lab','Physics virtual laboratory','Science','Investigate motion and Ohm’s law, then explore circuits and ray diagrams.'],
+ ['biology-diagram-trainer','Biology diagram trainer','Science','Label cell structures, follow a DNA diagram, identify an osmosis setup and complete a genetic cross.'],
+ ['applied-maths-simulator','Applied Maths simulator','Maths','Explore projectiles, collisions, connected particles and Euler’s method.','lc'],
+ ['music-theory-trainer','Music theory and listening trainer','Other subjects','Practise melodies, rhythms and cadences, or use your own set-work audio.'],
+ ['music-chord-trainer','Music chord trainer','Other subjects','Listen to triads and practise identifying their quality.'],
+ ['marks-needed-calculator','Marks-needed calculator','Organisation','Calculate the written mark you need after other assessments.','lc'],
+ ['oral-practice','Oral practice','Languages','Practise answering Irish and modern language oral questions.'],
+ ['listening-practice','Listening practice','Languages','Replay clips, check your answers and save vocabulary.']
+] as const;
 export function ToolDirectory(){
  const parity=!!useContext(ParityContext);
  const [query,setQuery]=useState('');
  const q=query.trim().toLowerCase();
- if(parity){const existing=new Set<string>(originalTools.map(row=>row[0]));return <section className="parity-landing parity-tools" aria-label="Study tool directory"><p className="muted">Extra study tools that don't fit neatly anywhere else.</p><div className="class-grid">{originalTools.filter(([slug])=>slug==='formula-book'?variant==='lc':slug==='maths-helper'||toolAvailable(slug,variant)).map(([slug,icon,label,desc])=><a key={slug} className="class-tile" href={slug==='formula-book'||slug==='maths-helper'?'/'+slug:previewToolPath(slug)}><strong>{icon} {label}</strong><span className="small">{desc}</span></a>)}</div>{toolGroups.map(group=>{const tools=group.slugs.filter(slug=>toolAvailable(slug,variant)&&!existing.has(slug));return tools.length>0?<section className="prep-tool-group" key={group.label}><h2>{group.label}</h2><div className="class-grid">{tools.map(slug=><a className="class-tile" key={slug} href={previewToolPath(slug)}><strong>{previewTools[slug]}</strong></a>)}</div></section>:null;})}</section>;}
+ if(parity){const native=originalNativeTools.filter(([slug])=>toolAvailable(slug,variant));const groups=[...new Set(native.map(row=>row[2]))];return <section className="parity-landing parity-tools" aria-label="Study tool directory"><p className="muted">Extra study tools that don't fit neatly anywhere else.</p><div className="class-grid">{originalTools.filter(([slug])=>slug==='formula-book'?variant==='lc':slug==='maths-helper'||toolAvailable(slug,variant)).map(([slug,icon,label,desc])=><a key={slug} className="class-tile" href={slug==='formula-book'||slug==='maths-helper'?'/'+slug:previewToolPath(slug)}><strong>{icon} {label}</strong><span className="small">{desc}</span></a>)}</div>{groups.map(group=><section className="prep-tool-group" key={group}><div className="section-title"><h2>{group}</h2></div><div className="class-grid">{native.filter(row=>row[2]===group).map(([slug,title,,description])=><a className="class-tile" key={slug} href={previewToolPath(slug)}><strong>{title}</strong><span className="small">{description}</span></a>)}</div></section>)}</section>;}
  return <section className="study-panel sl-stack" aria-label="Study tool directory">
   <TextInput label="Search tool directory" value={query} onChange={event=>setQuery(event.target.value)} type="search"/>
   {toolGroups.map(group=>{
