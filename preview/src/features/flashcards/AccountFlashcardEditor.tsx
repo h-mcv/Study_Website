@@ -161,6 +161,7 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
         {format === 'graph' && <CardBoardEditor board={board} additions={additions} change={change=>{guard?.markEdited();setAdditions(change);}} />}
         {instructions && <p>{instructions}</p>}
         <label>{label}<NativeTextArea name="back" rows={4} defaultValue={restored?.fields.back??initial.back} required={format !== 'graph'} maxLength={20000} /></label>
+        {format==='term'&&<><label>Exact accepted answers (optional), one per line<NativeTextArea name="accepted" key="exact-accepted" rows={3} defaultValue={restored?.fields.accepted??initial.accepted} maxLength={3000}/></label><p className="sl-help">Only use for short factual answers with a finite set of correct forms. Enter every acceptable response including the primary answer. Case, signs and accents matter. Leave blank for normal AI or self-marking.</p></>}
         {format === 'music-extract' && <>
           <div className="planner-fields">
             <label>Start (seconds)<NativeInput name="start" type="number" step="any" min={0} required value={trimStart}
