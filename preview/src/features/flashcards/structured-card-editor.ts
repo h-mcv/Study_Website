@@ -1,3 +1,4 @@
+import {readWorkingCriterion,parseWorkingRows,workingRows} from './working-recall.ts';
 import {readAlgebraCriterion,validateAlgebraCriterion} from './algebra-recall.ts';
 import {readNumericCriterion,validateNumericCriterion} from './numeric-recall.ts';
 import {readExactRecallAnswers,validateExactAnswers} from './exact-recall.ts';
@@ -16,7 +17,7 @@ export type InfoSection = { heading: string; points: InfoPoint[] };
 export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
-  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string; algebraMode?:string;
+  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string; algebraMode?:string; workingRows?:string;
   recording?: Recording;
 };
 
@@ -101,6 +102,8 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
   switch (fields.format) {
     case 'term': {
       if(card.data==null)return fields;
+      const working=readWorkingCriterion(card.data);
+      if(working)return {...fields,workingRows:workingRows(working)};
       const algebra=readAlgebraCriterion(card.data);
       if(algebra)return {...fields,algebraExpression:algebra.expression,algebraVariable:algebra.variable,...(algebra.mode?{algebraMode:algebra.mode}:{})};
       const numeric=readNumericCriterion(card.data);
@@ -152,6 +155,12 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   switch (fields.format) {
     case 'term': {
       if(!content)return {error:'Enter an answer.'} as const;
+      if(fields.workingRows?.trim()){
+        if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()||fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression')return {error:'Choose only one reviewed answer-checking criterion.'} as const;
+        const criterion=parseWorkingRows(fields.workingRows);
+        if(!criterion)return {error:'Enter two to six valid checkpoint rows with unique labels, practice points and supported criteria.'} as const;
+        return {card:{front,back:content,data:{workingRecallV1:criterion}}} as const;
+      }
       if(fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression'){
         if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
         const criterion=validateAlgebraCriterion({version:1,variable:fields.algebraVariable?.trim(),expression:fields.algebraExpression??'',...(fields.algebraMode&&fields.algebraMode!=='expression'?{mode:fields.algebraMode}:{})});
