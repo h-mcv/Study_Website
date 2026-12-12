@@ -10,7 +10,7 @@ export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes
 export type Material={id:string;subjectId:string;title:string;kind:MaterialKind;edition:string;permission:'private-authorised';createdAt:number};
 export type MarkLoss={category:MistakeCategory;marks:number;description:string};
 export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
-export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';feedback:MarkFeedback};
+export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
@@ -18,6 +18,7 @@ export type MaterialCommand=
  | {kind:'add-material-batch';questions:ReviewedQuestionInput[]}
  | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
  | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;expectedSections?:string[];attemptId:string;sessionId:string;mode:'paper'|'online';assistance?:'none'|'cue';feedback:MarkFeedback}
+ | {kind:'set-material-attempt-disputed';questionId:string;attemptId:string;disputed:boolean}
  | {kind:'remove-material-question';questionId:string}
  | {kind:'remove-study-material';materialId:string};
 
@@ -62,7 +63,7 @@ function decode(value:unknown):StudyMaterials|null{
  const rawAttempts=value.attempts??[];
  if(!Array.isArray(rawAttempts)||rawAttempts.length>250)return null;
  for(const a of rawAttempts){
-  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online')||a.marking!=='estimated-ai'||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
+  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online')||a.marking!=='estimated-ai'||a.disputed!==undefined&&a.disputed!==true||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
   const q=byQuestion.get(a.questionId);
   if(!q||q.referenceOnly||a.at<q.reviewedAt||q.maxMarks===null||q.maxMarks>400)return null;
   const result=decodeMarkResponse(a.feedback,q.maxMarks);
@@ -71,7 +72,7 @@ function decode(value:unknown):StudyMaterials|null{
   if(characters>480000)return null;
   const sessionKey=JSON.stringify([a.questionId,a.sessionId]);
   if(a.firstInSession&&sessions.has(sessionKey))return null;
-  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),feedback:result.feedback});
+  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),feedback:result.feedback});
  }
  return {version:1,materials,questions,attempts};
 }
@@ -130,6 +131,15 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
   if(prior.attempts.length>=250)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
+ }else if(command.kind==='set-material-attempt-disputed'){
+  const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
+  const a=prior.attempts.find(a=>a.id===command.attemptId&&a.questionId===command.questionId);
+  if(!q||!m||!active(m.subjectId)||!a||typeof command.disputed!=='boolean')return {error:'This saved estimate is unavailable.'};
+  next={...prior,attempts:prior.attempts.map(row=>{
+   if(row.id!==a.id)return row;
+   const {disputed:previous,...rest}=row;void previous;
+   return command.disputed?{...rest,disputed:true}:rest;
+  })};
  }else if(command.kind==='remove-material-question'){
   if(!prior.questions.some(q=>q.id===command.questionId))return {error:'Question unavailable.'};
   next={...prior,questions:prior.questions.filter(q=>q.id!==command.questionId),attempts:prior.attempts.filter(a=>a.questionId!==command.questionId)};
@@ -140,4 +150,11 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
  const verified=decode(next);
  if(!verified)return {error:'Check the question, marks, loss categories and private library size limits.'};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,studyMaterialsV1:verified}}};
+}
+
+/** Eligibility for independent evidence, not a claim that the AI mark is correct.
+ * A disputed first response still occupies its original day/session; never
+ * promote a later, potentially cued retry into independent evidence. */
+export function independentMaterialAttempt(a:MaterialAttempt){
+ return a.firstInSession&&a.assistance==='none'&&a.disputed!==true&&Number.isFinite(a.feedback.max)&&a.feedback.max>0&&Number.isFinite(a.feedback.earned)&&a.feedback.earned>=0&&a.feedback.earned<=a.feedback.max;
 }
