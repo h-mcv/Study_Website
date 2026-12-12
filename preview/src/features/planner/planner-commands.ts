@@ -262,6 +262,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'remap-material-question':
     case 'record-material-attempt':
     case 'set-material-attempt-disputed':
+    case 'set-material-teacher-comparison':
     case 'remove-material-question':
     case 'remove-study-material': return applyMaterialCommand(snapshot,command);
     case 'import-learning-outline':
