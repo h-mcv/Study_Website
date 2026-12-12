@@ -352,6 +352,43 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(state.settings.studyMaterialsV1.attempts.length,0);
  assert.ok(state.studySessionLog.at(-1).learningActivitiesV1.some(a=>a.id==='material:'+q.id&&a.outcome==='finished'));
 
+ // Opted-in single-question recovery works without an AI provider.
+ await library.getByText('Add a private material source',{exact:true}).click();
+ await library.getByLabel('Subject',{exact:true}).selectOption('p');
+ await library.getByLabel('Source type',{exact:true}).selectOption('school-exam');
+ await library.getByLabel('Source title',{exact:true}).fill('Synthetic class test');
+ await library.getByLabel('I am authorised to use this material privately',{exact:true}).check();
+ await library.getByRole('button',{name:'Save material source',exact:true}).click();await saved();
+ await library.getByText('Add a reviewed question',{exact:true}).click();
+ await library.getByLabel('Source',{exact:true}).selectOption({label:'Synthetic class test'});
+ await library.getByLabel('Keep this unfinished question in this browser tab',{exact:true}).check();
+ await library.getByLabel('Page, question and subpart reference',{exact:true}).fill('Synthetic Q1');
+ await library.getByLabel('Original question wording',{exact:true}).fill('State the relationship between speed, distance and time.');
+ await library.getByLabel('Reviewed solution or marking guidance (optional)',{exact:true}).fill('Speed equals distance divided by time.');
+ await library.getByLabel('Original student workings (optional)',{exact:true}).fill('Synthetic previous response');
+ await library.getByLabel('Maximum marks (optional)',{exact:true}).fill('4');
+ await library.getByLabel('Teacher-awarded marks (optional)',{exact:true}).fill('2');
+ await library.getByLabel('Motion · Speed (covered)',{exact:true}).check();
+ await library.getByLabel('I checked the wording, source, required sections and any recorded marks against the original',{exact:true}).check();
+ await page.waitForFunction(()=>Object.keys(sessionStorage).some(k=>k.includes(':question-import-v1:')&&sessionStorage.getItem(k).includes('Synthetic previous response')));
+ assert.equal(JSON.stringify((await stored(page,variant)).snapshot).includes('Synthetic previous response'),false);
+ await page.reload();
+ await panel.getByRole('button',{name:'Open local planner',exact:true}).click();
+ await view('Focus timer');
+ await library.getByText('Add a reviewed question',{exact:true}).click();
+ await library.getByLabel('Source',{exact:true}).selectOption({label:'Synthetic class test'});
+ await library.getByRole('button',{name:'Recover unfinished question',exact:true}).click();
+ assert.equal(await library.getByLabel('Original student workings (optional)',{exact:true}).inputValue(),'Synthetic previous response');
+ assert.equal(await library.getByLabel('Teacher-awarded marks (optional)',{exact:true}).inputValue(),'2');
+ assert.equal(await library.getByLabel('Motion · Speed (covered)',{exact:true}).isChecked(),true);
+ assert.equal(await library.getByLabel('I checked the wording, source, required sections and any recorded marks against the original',{exact:true}).isChecked(),false);
+ await library.getByLabel('I checked the wording, source, required sections and any recorded marks against the original',{exact:true}).check();
+ await library.getByRole('button',{name:'Save reviewed question',exact:true}).click();await saved();
+ await page.waitForFunction(()=>!Object.keys(sessionStorage).some(k=>k.includes(':question-import-v1:')));
+ state=(await stored(page,variant)).snapshot;
+ const recovered=state.settings.studyMaterialsV1.questions.find(q=>q.reference==='Synthetic Q1');
+ assert.equal(recovered.teacherMarks,2);assert.equal(recovered.originalWorkings,'Synthetic previous response');
+
 }
 
 async function main(){
