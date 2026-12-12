@@ -19,6 +19,7 @@ const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_t
 const revision='2026-01-01T10:00:00.123456+00:00';
 const snapshot=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
 snapshot.settings={...snapshot.settings,theme:'dark',sidebarMode:'expanded',flashcardFocusMode:true,flashcardTtsEnabled:false};
+snapshot.tasks=[{id:'guided-checklist-task',title:'Fixture review homework',subjectId:'fixture-maths',type:'homework',done:false,due:'2099-01-01',minutes:10}];
 snapshot.subjectNoteSections=[{id:'fixture-section',subjectId:'fixture-maths',name:'General'}];
 snapshot.subjectNotes=[{id:'fixture-note',subjectId:'fixture-maths',sectionId:'fixture-section',title:'Fixture drawing',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'shape',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4}]},gridSize:28,updatedAt:10}];
 let browser,server;
@@ -51,6 +52,8 @@ try{
   const context=await browser.newContext({serviceWorkers:'block'});
   const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[],publicNotices=[],activityEvents=[];
   let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
+  let releaseStudySave=()=>{};
+  const studySaveGate=new Promise(resolve=>{releaseStudySave=resolve;});
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
    if([canonical,'https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin].includes(url.origin)){
@@ -111,6 +114,7 @@ try{
       assert.equal(log.overallRating,'good');assert.equal(log.itemCount,0);
       assert.ok(log.id&&typeof log.durationMinutes==='number');
       assert.ok(coins>=(oldCoins??0));
+      await studySaveGate;
      }
      remoteSnapshot=structuredClone(body.p_state);remoteRevision='2026-01-01T10:00:0'+(writes.length+1)+'.123456+00:00';writes.push(body);
      return route.fulfill({headers,json:remoteRevision});
@@ -329,7 +333,17 @@ try{
    const sessionRating=guided.getByRole('group',{name:'How did the session go?',exact:true});
    await sessionRating.getByRole('button',{name:'Good',exact:true}).click();
    assert.equal(await sessionRating.getByRole('button',{name:'Good',exact:true}).getAttribute('aria-pressed'),'true');
-   await guided.getByRole('button',{name:'Save study session log',exact:true}).click();
+   const reviewCheckbox=guided.getByRole('checkbox',{name:'Fixture review homework · Mathematics',exact:true});
+   await reviewCheckbox.waitFor();
+   assert.equal(await reviewCheckbox.isEnabled(),true);
+   const saveStudyButton=guided.getByRole('button',{name:'Save study session log',exact:true});
+   try{
+    await saveStudyButton.click();
+    assert.equal(await saveStudyButton.isDisabled(),true);
+    assert.equal(await reviewCheckbox.isDisabled(),true);
+    assert.equal(await reviewCheckbox.isChecked(),false);
+    assert.equal(await sessionRating.getByRole('button',{name:'Okay',exact:true}).isDisabled(),true);
+   }finally{releaseStudySave();}
    await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
    assert.equal(writes.length,3);assert.equal(remoteSnapshot.studySessionLog.at(-1).overallRating,'good');
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
