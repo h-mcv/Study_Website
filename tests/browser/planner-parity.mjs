@@ -344,6 +344,10 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(await schemeReview.getByRole('link').count(),3);
  assert.equal(await schemeReview.getByRole('link',{name:'Open marking scheme PDF page 14',exact:true}).getAttribute('href'),archiveRoot+schemePath+'#page=14');
  assert.equal(schemeReads,0);assert.ok(paperReads>0);
+ await reviewed.getByRole('radio',{name:'I compared my work and need another attempt tomorrow',exact:true}).check();
+ await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+ await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
+ assert.equal(await reviewed.getByRole('radio',{name:'I compared my work and need another attempt tomorrow',exact:true}).isChecked(),true);
  await page.clock.fastForward(60000);
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
@@ -351,6 +355,7 @@ export async function checkPlannerParity(page,origin,variant){
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.settings.studyMaterialsV1.attempts.length,0);
  assert.ok(state.studySessionLog.at(-1).learningActivitiesV1.some(a=>a.id==='material:'+q.id&&a.outcome==='finished'));
+ assert.deepEqual(state.studySessionLog.at(-1).learningActivitiesV1.find(a=>a.id==='material:'+q.id).materialCheck,{result:'retry',reviewedAt:q.reviewedAt,scopeKey:JSON.stringify([...q.sectionIds].sort())});
 
  // Opted-in single-question recovery works without an AI provider.
  await library.getByText('Add a private material source',{exact:true}).click();
