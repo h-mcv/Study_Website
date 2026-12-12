@@ -10,7 +10,7 @@ export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes
 export type Material={id:string;subjectId:string;title:string;kind:MaterialKind;edition:string;permission:'private-authorised';createdAt:number};
 export type MarkLoss={category:MistakeCategory;marks:number;description:string};
 export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
-export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;scopeKey?:string;feedback:MarkFeedback};
+export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;scopeKey?:string;teacherComparison?:{earned:number;recordedAt:number};feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
@@ -18,6 +18,7 @@ export type MaterialCommand=
  | {kind:'add-material-batch';questions:ReviewedQuestionInput[]}
  | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
  | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;expectedSections?:string[];attemptId:string;sessionId:string;mode:'paper'|'online';assistance?:'none'|'cue';feedback:MarkFeedback}
+ | {kind:'set-material-teacher-comparison';questionId:string;attemptId:string;earned:number|null;confirmedSameResponse:boolean}
  | {kind:'set-material-attempt-disputed';questionId:string;attemptId:string;disputed:boolean}
  | {kind:'remove-material-question';questionId:string}
  | {kind:'remove-study-material';materialId:string};
@@ -72,11 +73,13 @@ function decode(value:unknown):StudyMaterials|null{
   if(!q||q.referenceOnly||a.at<q.reviewedAt||q.maxMarks===null||q.maxMarks>400)return null;
   const result=decodeMarkResponse(a.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||!isRecord(a.feedback)||a.feedback.earned!==result.feedback.earned)return null;
+  const comparison=a.teacherComparison;
+  if(comparison!==undefined&&(!isRecord(comparison)||!int(comparison.earned,0,q.maxMarks)||!int(comparison.recordedAt,a.at,8640000000000000)))return null;
   characters+=JSON.stringify(result.feedback).length;
   if(characters>480000)return null;
   const sessionKey=JSON.stringify([a.questionId,a.sessionId]);
   if(a.firstInSession&&sessions.has(sessionKey))return null;
-  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),...(typeof a.scopeKey==='string'?{scopeKey:a.scopeKey}:{}),feedback:result.feedback});
+  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),...(typeof a.scopeKey==='string'?{scopeKey:a.scopeKey}:{}),...(isRecord(comparison)&&typeof comparison.earned==='number'&&typeof comparison.recordedAt==='number'?{teacherComparison:{earned:comparison.earned,recordedAt:comparison.recordedAt}}:{}),feedback:result.feedback});
  }
  return {version:1,materials,questions,attempts};
 }
@@ -139,6 +142,16 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
   if(prior.attempts.length>=250)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,scopeKey:materialSectionKey(q.sectionIds),...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
+ }else if(command.kind==='set-material-teacher-comparison'){
+  const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
+  const a=prior.attempts.find(a=>a.id===command.attemptId&&a.questionId===command.questionId);
+  if(!q||!m||!active(m.subjectId)||!a||q.maxMarks===null||command.confirmedSameResponse!==true||!int(now,a.at,8640000000000000)||!(command.earned===null||int(command.earned,0,q.maxMarks)))return {error:'Confirm a teacher-awarded mark for this exact saved response, or explicitly clear its comparison.'};
+  const earned=command.earned;
+  next={...prior,attempts:prior.attempts.map(row=>{
+   if(row.id!==a.id)return row;
+   const {teacherComparison:previous,...rest}=row;void previous;
+   return earned===null?rest:{...rest,teacherComparison:{earned,recordedAt:now}};
+  })};
  }else if(command.kind==='set-material-attempt-disputed'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   const a=prior.attempts.find(a=>a.id===command.attemptId&&a.questionId===command.questionId);
