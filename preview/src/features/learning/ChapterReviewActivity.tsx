@@ -24,6 +24,7 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  if(!scope)return <p role="status">This section is no longer confirmed covered. Skip this activity and update your class coverage.</p>;
  const {chapter,section}=scope;
  const offline=chosen.medium==='offline',paper=offline||medium==='paper';
+ const supported=chosen.supported===true;
  const clearAttempt=(patch:{method?:string;mode?:'paper'|'online'}={})=>{update({...patch,response:'',submitted:false});setPaperReady(false);setChecked(false);onSelfCheck(undefined);};
  return <section className="sl-card sl-stack" aria-label="Covered section practice">
  <h4>{chapter.title} · {section.title}</h4>
@@ -35,11 +36,12 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  {audioPracticeMethod(chosen.id)&&<LocalPracticeAudio key={chosen.id} locked={submitted||response.trim().length>0||paperReady} review={submitted} onChange={()=>{setPaperReady(false);onSelfCheck(undefined);}}/>}
  {!submitted?<>
  {!offline&&<RadioGroup label="How will you work?" value={medium} options={[{id:'paper',label:'On paper'},{id:'online',label:'Type my response'}]} onChange={value=>{if(value===medium)return;if(response.trim()||paperReady){if(!window.confirm('Change answer method and clear the current attempt?'))return;}if(value==='paper'||value==='online')clearAttempt({mode:value});}}/>}
- {paper?<Checkbox label={offline?'I have finished my attempt using my own materials without viewing the answer':'I have finished my attempt without looking at the solution or notes'} checked={paperReady} onChange={setPaperReady}/>:<TextArea label="My first attempt" rows={8} maxLength={10000} value={response} onChange={event=>update({response:event.target.value})}/>}
- <Button disabled={paper?!paperReady:!response.trim()} onClick={()=>{onSelfCheck(undefined);update({submitted:true});}}>Finish attempt and self-check</Button></>:<>
- {!paper&&<><h5>Your first attempt</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
+ {supported&&<p role="status">This is supported learning. Use a trustworthy model or explanation; your self-check records practice, not independent ability.</p>}
+ {paper?<Checkbox label={supported?'I have studied the model and tried to reconstruct the missing step':offline?'I have finished my attempt using my own materials without viewing the answer':'I have finished my attempt without looking at the solution or notes'} checked={paperReady} onChange={setPaperReady}/>:<TextArea label={supported?"My reconstructed step or explanation":"My first attempt"} rows={8} maxLength={10000} value={response} onChange={event=>update({response:event.target.value})}/>}
+ <Button disabled={paper?!paperReady:!response.trim()} onClick={()=>{onSelfCheck(undefined);update({submitted:true});}}>{supported?"Finish supported practice and self-check":"Finish attempt and self-check"}</Button></>:<>
+ {!paper&&<><h5>{supported?"Your reconstructed step or explanation":"Your first attempt"}</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
  <h5>Compare and correct</h5><p>{chosen.check}</p>
- <Checkbox label="I have compared my attempt with my materials and corrected any gaps" checked={checked} onChange={value=>{setChecked(value);onSelfCheck(value?chosen.id:undefined);}}/>
+ <Checkbox label={supported?"I have checked the step and explained the reasoning using a trusted model":"I have compared my attempt with my materials and corrected any gaps"} checked={checked} onChange={value=>{setChecked(value);onSelfCheck(value?chosen.id:undefined);}}/>
  {checked&&<p role="status">Self-check complete. You can finish the activity or keep practising.</p>}</>}
  <p className="sl-help">Use your own suitable material; you may select a local recording for listening activities, but the activity does not supply recordings, questions or model answers. Your response is a temporary scratchpad, not saved to your account or automatically graded. Saving the study session records your study time and explicitly self-checked method, not the response itself. Self-checking does not establish mastery or change review dates.</p>
  </>}
