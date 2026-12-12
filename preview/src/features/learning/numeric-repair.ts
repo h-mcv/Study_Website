@@ -23,7 +23,7 @@ export function readNumericRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
  }
  const groups=new Map<string,{at:number;session:string;id:string;result:Exclude<NumericResult,'unsupported'>}[]>();
  for(const row of rows){
-  if(typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.questionId!=='string'||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at>now||now-row.at>30*DAY||row.type!=='short'||row.dimension!=='application')continue;
+  if(typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.questionId!=='string'||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at<0||row.at>now||now-row.at>30*DAY||row.type!=='short'||row.dimension!=='application')continue;
   const evidence=readReviewEvidence(row.learningEvidence),v=row.learningNumericResultV1;
   if(!evidence||evidence.marking!=='matching'||!evidence.firstAttempt||!isRecord(v)||v.version!==1||v.result!=='correct'&&v.result!=='wrong-value'&&v.result!=='wrong-unit'||row.score!==Number(v.result==='correct'))continue;
   const source=resolve(row.questionId);
