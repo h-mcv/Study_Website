@@ -9,11 +9,12 @@ import {buildQuestionIndex} from './legacy-review-sessions.ts';
 import {isWritableQuestion} from './review-checkpoint.ts';
 import {studyQuestion} from './stored-study-question.ts';
 import {reviewRecording} from './music-review-source.ts';
+import {nextMathVariant} from '../learning/math-variant-admission.ts';
 import {guidedAdmission,readGuidedReviewBudget,recentIntroductions,isUnseenQuestion,type GuidedAdmission} from '../learning/guided-admission.ts';
 
 export type DeckReviewSummary={
  deckId:string;topic:string;subject:string;cards:number;due:number;scheduledLater:number;noSavedDate:number;
- linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload;coverageStamp?:string|null;repairPoints?:string[];readyUnseen?:number
+ linkedCards:number;dueCards:number;recordedPairs:number;reviewedCards:number;lastReview:number|null;planning?:DeckWorkload;coverageStamp?:string|null;repairPoints?:string[];readyUnseen?:number;readyMathVariant?:boolean
 };
 type ReadyReviewSummary={
  status:'ready';decks:DeckReviewSummary[];asOf:number;ignoredQuestions:number;ignoredHistory:number;
@@ -126,6 +127,10 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
   if(summary.planning)summary.planning.evidenceNeed=summary.planning.classifiedDue?summary.planning.evidenceNeed/summary.planning.classifiedDue:0;
   summary.linkedCards=linked.get(summary.deckId)?.size??0;summary.dueCards=due.get(summary.deckId)?.size??0;
   summary.recordedPairs=pairs.get(summary.deckId)?.size??0;summary.reviewedCards=reviewed.get(summary.deckId)?.size??0;
+ }
+ // Do not infer a review date or count a variant as an existing question.
+ for(const deck of library.decks){
+  if(deck.subjectId&&deck.cards.some(c=>c.mathTemplate)&&nextMathVariant(snapshot,{deckId:deck.id,subjectId:deck.subjectId},now))summaries.get(deck.id)!.readyMathVariant=true;
  }
  const result:ReadyReviewSummary={status:'ready',decks:[...summaries.values()],asOf:now,ignoredQuestions,ignoredHistory,historyStatus};
  return {...result,admission:guidedAdmission(result,readGuidedReviewBudget(snapshot.settings),recentIntroductions(snapshot,now))};
