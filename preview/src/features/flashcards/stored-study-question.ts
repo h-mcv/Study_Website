@@ -73,7 +73,7 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     const result=numericResponseResult(model.numericCriterion,answer.value);
     if(result==='unsupported')return null;
     const feedback=result==='correct'?'The final answer is within the reviewed tolerance and uses an accepted unit. Compare your working separately.':result==='wrong-unit'?'The response has a missing or unaccepted unit. Check the scale and units as well as your calculation.':'The final numerical value is outside the reviewed tolerance. Check your calculation against the worked answer.';
-    return {score:Number(result==='correct'),value:answer.value,missing:[],feedback};
+    return {score:Number(result==='correct'),value:answer.value,missing:[],feedback,numericResult:result};
   }
   if(model.kind==='text'&&model.exactAnswers&&answer.selfScore===undefined){const score=exactRecallScore(model.exactAnswers,answer.value);return score===null?null:{score,value:answer.value,missing:[]};}
   if ((model.kind === 'text'||model.kind==='identify'||model.kind==='describe') && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
