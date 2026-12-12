@@ -1,7 +1,7 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {polynomialKey,rationalSolutionSet,validateAlgebraCriterion,type AlgebraCriterion} from './algebra-recall.ts';
 import {validateWorkingCriterion,assessWorking,type WorkingCriterion} from './working-recall.ts';
-import {questionSourceVersion,sourceContentIndex} from '../learning/question-source-version.ts';
+import {questionSourceVersion,cardContentVersion} from '../learning/question-source-version.ts';
 
 export const mathTemplates={
  'linear-equation':'Linear equations with rational solutions',
@@ -23,7 +23,7 @@ export function buildMathVariant(template:MathTemplate,variant:number):MathVaria
  if(!isMathTemplate(template)||!Number.isInteger(variant)||variant<0||variant>=VARIANT_LIMIT)return null;
  if(template==='linear-equation'){
   const [a,b,r,d]=[[2,5,3,1],[3,7,-2,2],[4,-3,5,3],[5,4,-3,2]][variant]!;
-  // a*x + b = d; right-hand side is derived from the chosen rational root.
+  // The right side is derived from the chosen rational root r/d.
   const right=a!*r!+b!*d!;
   const expression=a!*d!+'x'+(b!*d!-right>=0?'+':'')+(b!*d!-right);
   // Coefficient is scaled by d so x=r/d exactly.
@@ -72,7 +72,7 @@ export function mathVariantForQuestion(q:Record<string,unknown>,snapshot:LegacyS
  if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
  const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
  if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||readMathTemplate(card.data)!==descriptor.template)return null;
- const version=questionSourceVersion(q,sourceContentIndex(snapshot));
+ const version=questionSourceVersion(q,new Map([[JSON.stringify([ref.deckId,ref.cardId]),cardContentVersion(card)]]));
  if(!version||q.learningSourceVersion!==version)return null;
  const model=buildMathVariant(descriptor.template,descriptor.variant);
  return model&&q.question===model.question&&q.answer===model.answer?model:null;
