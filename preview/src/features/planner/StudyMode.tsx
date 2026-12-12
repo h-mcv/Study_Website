@@ -1,4 +1,4 @@
-import {lazy,Suspense,useContext,useEffect,useState} from 'react';
+import {lazy,Suspense,useContext,useEffect,useRef,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
 import {Button,Checkbox,TextInput} from '../../ui/controls';
@@ -19,6 +19,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const [breakGames,setBreakGames]=useState(false);
+ const saveInFlight=useRef(false);
  const phase=session?.phase;
  useEffect(()=>{if(phase!=='break'||!visible||minimized)setBreakGames(false);},[phase,visible,minimized]);
  const activeSession=session!==null;
@@ -43,7 +44,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  },[visible,activeSession]);
  const scheduled=scheduledStudyAt(data,scheduleNow);
  function begin(mode:'open'|'timed'|'scheduled'){
-  if(session)return;
+  if(session||blocked||saveInFlight.current)return;
   const value=Number(minutes),now=performance.now(),id=crypto.randomUUID();
   if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240))return;
   const next=mode==='scheduled'?createScheduledStudyMode(id,now,data,new Date()):createStudyMode(id,now,mode==='open'?null:value);
@@ -59,11 +60,11 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
   set(old=>checked?[...new Set([...old,id])]:old.filter(value=>value!==id));
  }
  async function log(){
-  if(!session||session.phase!=='review'||!save||saving||blocked)return;
-  setSaving(true);setSaveMessage('');
+  if(!session||session.phase!=='review'||!save||saving||blocked||saveInFlight.current||unavailableTaskIds.length||unavailableTopicIds.length)return;
+  saveInFlight.current=true;setSaving(true);setSaveMessage('');
   try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))setSession(null);else setSaveMessage('Session save was not confirmed. Your review is still here. Minimise to check the account status before retrying.');}
   catch{setSaveMessage('Session save was not confirmed. Your review is still here. Minimise to check the account status before retrying.');}
-  finally{setSaving(false);}
+  finally{saveInFlight.current=false;setSaving(false);}
  }
  const time=session?studyModeTime(session):null;
  if(compact&&session&&time)return <section className="sl-ui sl-card sl-stack sl-guided-study-compact" aria-label="Active guided study">
@@ -76,20 +77,24 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  const plannedSubject=planned?data.subjects.find(subject=>subject.id===planned.subjectId):undefined;
  const outstandingTasks=data.tasks.filter(task=>!task.done&&task.type!=='test');
  const topicGroups=data.subjects.map(subject=>({...subject,topics:(data.reviewTopics??[]).filter(topic=>topic.subjectId===subject.id)})).filter(group=>group.topics.length).sort((a,b)=>a.name.localeCompare(b.name));
+ const availableTaskIds=new Set(outstandingTasks.map(task=>task.id));
+ const availableTopicIds=new Set(topicGroups.flatMap(group=>group.topics.map(topic=>topic.id)));
+ const unavailableTaskIds=taskIds.filter(id=>!availableTaskIds.has(id)),unavailableTopicIds=topicIds.filter(id=>!availableTopicIds.has(id));
  const content=<section className={'sl-ui sl-tool sl-stack'+(session&&phase!=='review'?' guided-study-screen':'')} aria-label="Guided study mode">
  <h3>Guided study mode</h3>
  {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
- {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.segment.end)}</Button>}
+ {scheduled&&<Button disabled={blocked} onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.segment.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
- <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
+ <div className="sl-row"><Button disabled={blocked||!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" disabled={blocked} onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
  <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
  {save?<><fieldset className="sl-study-rating" disabled={saving}><legend>How did the session go?</legend><div className="sl-row">{([{id:'good',label:'Good',symbol:'🟢'},{id:'ok',label:'Okay',symbol:'🟡'},{id:'bad',label:'Tough',symbol:'🔴'}] as const).map(option=><Button key={option.id} variant={rating===option.id?'primary':'outline'} aria-pressed={rating===option.id} onClick={()=>setRating(previous=>previous===option.id?'':option.id)}><span aria-hidden="true">{option.symbol}</span> {option.label}</Button>)}</div><p className="sl-help">{rating?'Select the same rating again to clear it.':'Rating is optional.'}</p></fieldset>
  <h4>Homework or projects completed</h4>
- {outstandingTasks.length?outstandingTasks.map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>):<p className="sl-help">No outstanding homework or projects to tick off.</p>}
+ {outstandingTasks.length?outstandingTasks.map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} disabled={saving} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>):<p className="sl-help">No outstanding homework or projects to tick off.</p>}
  <h4>Topics actually studied</h4>
- {topicGroups.length?topicGroups.map(group=><fieldset key={group.id} className="sl-stack"><legend>{group.name}</legend>{group.topics.map(topic=><Checkbox key={topic.id} label={topic.label} checked={topicIds.includes(topic.id)} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}</fieldset>):<p className="sl-help">No active topics tracked yet.</p>}
+ {topicGroups.length?topicGroups.map(group=><fieldset key={group.id} className="sl-stack"><legend>{group.name}</legend>{group.topics.map(topic=><Checkbox key={topic.id} label={topic.label} checked={topicIds.includes(topic.id)} disabled={saving} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}</fieldset>):<p className="sl-help">No active topics tracked yet.</p>}
  <p className="sl-help">Saving completes only the selected homework, updates only selected topic review dates, records focused duration and awards {Math.round(session.taskMs/3600000*10)} coins. It does not infer a grade.</p>
- <Button disabled={blocked||saving||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
+ {(unavailableTaskIds.length>0||unavailableTopicIds.length>0)&&<div className="sl-stack"><p role="status">Some selected homework or topics are no longer available. Review the current checklist and remove the unavailable selections before saving.</p><Button variant="outline" disabled={saving} onClick={()=>{setTaskIds(ids=>ids.filter(id=>availableTaskIds.has(id)));setTopicIds(ids=>ids.filter(id=>availableTopicIds.has(id)));}}>Remove unavailable selections</Button></div>}
+ <Button disabled={blocked||saving||unavailableTaskIds.length>0||unavailableTopicIds.length>0||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
  {saveMessage&&<p role="alert">{saveMessage}</p>}
  <div className="sl-row"><Button variant="outline" disabled={saving} onClick={()=>setMinimized(true)}>Minimise session review</Button><Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))setSession(null);}}>Discard session</Button></div>
  </>:<>
