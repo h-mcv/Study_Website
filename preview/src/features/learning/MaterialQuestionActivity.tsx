@@ -18,6 +18,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
  const setSubmitted=(value:boolean)=>update({submitted:value});
  const [image,setImage]=useState<StudyAiImage|null>(null),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState<MarkFeedback|null>(null),[attemptId,setAttemptId]=useState(''),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
  const [writtenFeedback,setWrittenFeedback]=useState<ExtendedResponseFeedback|null>(null);
+ const [disputed,setDisputed]=useState(false);
  const [archiveReady,setArchiveReady]=useState(false),[archiveContext,setArchiveContext]=useState(false),[questionImage,setQuestionImage]=useState<StudyAiImage|null>(null);
  const changeReference=useCallback((value:StudyAiImage|null)=>{setQuestionImage(value);setArchiveContext(false);},[]);
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
@@ -67,6 +68,16 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
   catch{setMessage('Save not confirmed. Your result remains available for review.');}
   finally{setBusy(false);}
  }
+ async function changeDispute(){
+  if(!question||!save||!saved||busy||!attemptId)return;
+  const desired=!disputed;
+  setBusy(true);setMessage('');
+  try{
+   if(await save({kind:'set-material-attempt-disputed',questionId:question.id,attemptId,disputed:desired})){setDisputed(desired);setMessage(desired?'Estimate retained in history but excluded from independent learning decisions.':'Estimate restored to eligible practice evidence; it remains AI-estimated.');}
+   else setMessage('Change not confirmed. Check the planner status.');
+  }catch{setMessage('Change not confirmed. Your original estimate is unchanged.');}
+  finally{setBusy(false);}
+ }
  if(!question)return <p role="status">This question is no longer available. Skip this activity.</p>;
  return <section className="sl-card sl-stack" aria-label="Reviewed material question">
   {enabled&&<p className="sl-help">{failed?'Draft storage unavailable; keep a copy before leaving.':restored?'Local answer restored. Photos, previous AI feedback and unsaved estimated marks are not restored.':'Typed answers and assistance status are kept temporarily in this browser tab until you finish or skip the activity.'}</p>}
@@ -91,7 +102,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
   </>:<>
    {assistance==='revealed'?<p>Guided learning — solution revealed before submission.</p>:feedback?<p>{assistance==='cue'?'Guided practice — estimated mark:':'Estimated practice mark:'} {feedback.earned}/{feedback.max}</p>:writtenFeedback?<p>{assistance==='cue'?'Guided written feedback':'Formative written feedback'} — no marks awarded.</p>:<p>{restored?'Recovered submitted attempt — review the solution below; any unsaved AI feedback is unavailable.':'Attempt submitted for self-check.'}</p>}
    {mode==='online'&&response&&<><h5>Your response</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
-   {feedback&&<><ul>{feedback.points.map(p=><li key={p.criterion}>{p.criterion}: {p.awarded}/{p.available} · {p.feedback}</li>)}</ul><p>{feedback.next}</p>{save&&<Button disabled={busy||saved} onClick={()=>void record()}>{saved?'Practice result saved':'Save estimated practice result'}</Button>}<p className="sl-help">Only save this estimate if it is useful. If you disagree with it, leave it unsaved or dispute a previously saved estimate in Study materials.</p></>}
+   {feedback&&<><ul>{feedback.points.map(p=><li key={p.criterion}>{p.criterion}: {p.awarded}/{p.available} · {p.feedback}</li>)}</ul><p>{feedback.next}</p>{save&&<Button disabled={busy||saved} onClick={()=>void record()}>{saved?'Practice result saved':'Save estimated practice result'}</Button>}{save&&saved&&<Button variant="outline" disabled={busy} onClick={()=>void changeDispute()}>{disputed?'Restore estimate eligibility':'Dispute saved estimate'}</Button>}{disputed&&<p role="status">Disputed estimate — not used as independent evidence.</p>}<p className="sl-help">If the estimate appears inaccurate, leave it unsaved or dispute it here after saving. Saved disputes can also be managed in Study materials. This is not a teacher-verified mark.</p></>}
    {writtenFeedback&&<section className="sl-card sl-stack" aria-label="Written feedback"><h5>Feedback on your writing</h5>{writtenFeedback.observations.map(o=><div key={o.criterion} className="sl-stack"><strong>{o.kind==='strength'?'Strength':'Improvement'} · {o.criterion}</strong><p>{o.feedback}</p><p className="sl-help">Reference: “{o.referenceExcerpt}”</p>{o.answerExcerpt&&<p className="sl-help">Your answer: “{o.answerExcerpt}”</p>}<p>{o.revision}</p></div>)}<p><strong>Next revision task:</strong> {writtenFeedback.next}</p><p className="sl-help">AI-generated feedback may be mistaken even when quotations are checked. Compare it with your reviewed materials or teacher advice. No grade or mastery result is saved.</p></section>}
    {!referenceOnly&&<><h5>Reviewed solution</h5><p style={{whiteSpace:'pre-wrap'}}>{question.solution||'No solution saved. Check your original resource or ask your teacher.'}</p></>}
    {question.archive&&<ArchiveSchemeReview archive={question.archive}/>}
