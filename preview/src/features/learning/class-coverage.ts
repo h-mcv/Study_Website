@@ -1,6 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {curriculumCardSignature} from '../classes/course-progress.ts';
-import {decodeOutlineTemplate,outlineIdentity,type OutlineTemplate} from './book-catalogue.ts';
+import {decodeOutlineTemplate,outlineIdentity,learningTopicKey,validLearningTopicTags,type OutlineTemplate} from './book-catalogue.ts';
 
 export type CoverageStatus='unseen'|'in-progress'|'covered';
 export type ChapterSection={id:string;title:string;status:CoverageStatus;topicTags?:string[]};
@@ -19,8 +19,8 @@ export type ClassCoverageCommand=
 
 const id=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
 const label=(v:unknown,max=200):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
-export const learningTopicKey=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const validTags=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=20&&v.every(s=>label(s,160)&&!!learningTopicKey(s))&&new Set(v.map(learningTopicKey)).size===v.length;
+export {learningTopicKey};
+const validTags=validLearningTopicTags;
 const status=(v:unknown):v is CoverageStatus=>v==='unseen'||v==='in-progress'||v==='covered';
 const empty=():ClassCoverage=>({version:1,chapters:[],links:[]});
 function decode(value:unknown):ClassCoverage|null{
@@ -75,7 +75,7 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
   const template=decodeOutlineTemplate(command.template);
   if(!active(command.subjectId)||!template||command.reviewed!==true)return {error:'Choose an active subject and review the edition and outline before importing.'};
   const known=new Set(coverage.chapters.map(c=>outlineIdentity(c.subjectId,c.book,c.edition,c.title)));
-  const additions:ClassChapter[]=template.chapters.filter(c=>!known.has(outlineIdentity(command.subjectId,template.book,template.edition,c.title))).map(c=>({id:crypto.randomUUID(),subjectId:command.subjectId,book:template.book,edition:template.edition,title:c.title,sections:c.sections.map(title=>({id:crypto.randomUUID(),title,status:'unseen'}))}));
+  const additions:ClassChapter[]=template.chapters.filter(c=>!known.has(outlineIdentity(command.subjectId,template.book,template.edition,c.title))).map(c=>({id:crypto.randomUUID(),subjectId:command.subjectId,book:template.book,edition:template.edition,title:c.title,sections:c.sections.map(title=>{const tags=c.topicLabels?.find(m=>m.section===title)?.tags;return {id:crypto.randomUUID(),title,status:'unseen' as const,...(tags?.length?{topicTags:[...tags]}:{})};})}));
   if(!additions.length)return {error:'Every chapter in this edition is already recorded.'};
   // Existing chapters, progress, IDs and question/deck bindings stay intact.
   next={...coverage,chapters:[...coverage.chapters,...additions]};
