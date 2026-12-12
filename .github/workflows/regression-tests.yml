@@ -218,6 +218,6 @@ jobs:
           node-version: '24'
       - run: node tests/staging/watch-pairing-fixture.mjs
         env:
-          # Intentionally public, expiring synthetic-only fixture code. It
-          # must never be assigned to a real student or the production DB.
-          STUDY_WATCH_FIXTURE_CODE: '80720641'
+          # Only seed an explicitly reviewed disposable staging account.
+          # The previous one-shot fixture has been consumed and deleted.
+          STUDY_WATCH_FIXTURE_CODE: ${{ secrets.STUDY_WATCH_FIXTURE_CODE }}
