@@ -10,7 +10,7 @@ export type AlgebraRepair=Exclude<AlgebraResult,'unsupported'|'correct'>;
 export function readAlgebraRepairs(snapshot:LegacyStudySnapshot,scope:readonly string[],now:number,index=buildQuestionIndex(snapshot)){
  const result=new Map<string,AlgebraRepair>(),learning=snapshot.flashcardLearning;
  if(!Number.isSafeInteger(now)||now<0||!isRecord(learning)||!Array.isArray(learning.reviewHistory)||learning.reviewHistory.length>20000)return result;
- const allowed=new Set(scope),rows=learning.reviewHistory.filter(isRecord),counts=new Map<string,number>(),sources=new Map<string,{key:string;version:string;refs:string;solutions:boolean}|null>();
+ const allowed=new Set(scope),rows=learning.reviewHistory.filter(isRecord),counts=new Map<string,number>(),sources=new Map<string,{key:string;version:string;refs:string;solutions:boolean;requiredForm:boolean}|null>();
  for(const row of rows)if(typeof row.id==='string')counts.set(row.id,(counts.get(row.id)??0)+1);
  function resolve(id:string){
   if(sources.has(id))return sources.get(id);
@@ -18,7 +18,7 @@ export function readAlgebraRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
   const criterion=q?algebraQuestionCriterion(q,snapshot):null;
   if(q&&criterion&&Array.isArray(q.sourceRefs)&&q.sourceRefs.length===1){
    const r=q.sourceRefs[0],version=questionVersion(q),refs=sourceRefsKey(q.sourceRefs);
-   if(isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'&&allowed.has(r.deckId)&&version&&refs)ref={key:JSON.stringify([r.deckId,r.cardId]),version,refs,solutions:criterion.mode==='solutions'};
+   if(isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'&&allowed.has(r.deckId)&&version&&refs)ref={key:JSON.stringify([r.deckId,r.cardId]),version,refs,solutions:criterion.mode==='solutions',requiredForm:criterion.mode==='expanded'||criterion.mode==='factorised'};
   }
   sources.set(id,ref);return ref;
  }
@@ -26,9 +26,9 @@ export function readAlgebraRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
  for(const row of rows){
   if(typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.questionId!=='string'||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at<0||row.at>now||now-row.at>30*DAY||row.type!=='short'||row.dimension!=='application')continue;
   const evidence=readReviewEvidence(row.learningEvidence),v=row.learningAlgebraResultV1;
-  if(!evidence||evidence.marking!=='matching'||!evidence.firstAttempt||!isRecord(v)||v.version!==1||v.result!=='correct'&&v.result!=='non-equivalent'&&v.result!=='missing-solutions'&&v.result!=='extra-solutions'&&v.result!=='mixed-solutions'||row.score!==Number(v.result==='correct'))continue;
+  if(!evidence||evidence.marking!=='matching'||!evidence.firstAttempt||!isRecord(v)||v.version!==1||v.result!=='correct'&&v.result!=='non-equivalent'&&v.result!=='missing-solutions'&&v.result!=='extra-solutions'&&v.result!=='mixed-solutions'&&v.result!=='wrong-form'||row.score!==Number(v.result==='correct'))continue;
   const source=resolve(row.questionId);
-  if(!source||v.result!=='correct'&&(source.solutions?v.result==='non-equivalent':v.result!=='non-equivalent')||evidence.questionVersion!==source.version||sourceRefsKey(row.sourceRefs)!==source.refs)continue;
+  if(!source||v.result!=='correct'&&(source.solutions?v.result==='non-equivalent'||v.result==='wrong-form':v.result!=='non-equivalent'&&!(source.requiredForm&&v.result==='wrong-form'))||evidence.questionVersion!==source.version||sourceRefsKey(row.sourceRefs)!==source.refs)continue;
   const list=groups.get(source.key)??[];list.push({at:row.at,session:evidence.reviewSessionId,id:row.id,result:v.result});groups.set(source.key,list);
  }
  for(const [key,list] of groups){
