@@ -134,11 +134,6 @@ function responseSolutions(response:string,variable:string):string[]|null{
  }
  return [...new Set(keys)].sort();
 }
-/** These are intentionally narrow school-algebra form conventions.
- * Expanded: a sum of distinct nonzero monomials with numeric coefficients.
- * Fully factorised: a nonzero constant times linear rational factors,
- * optionally raised to positive integer powers. Neither rule claims to
- * assess formatting conventions beyond the documented grammar. */
 export function polynomialForm(expression:string,variable:string,mode:'expanded'|'factorised'):boolean{
  const key=polynomialKey(expression,variable);if(!key)return false;
  const s=expression.normalize('NFC').replace(/−/g,'-').replace(/[×·]/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
@@ -154,7 +149,7 @@ export function polynomialForm(expression:string,variable:string,mode:'expanded'
    const exponent=m[2]?Number(m[3]??1):m[4]?Number(m[5]??1):0;
    if(exponent>12||exponent===0&&(m[2]||m[4])||seen.has(exponent))return false;
    const value=m[1]?parseNumericValue(m[1]):one;
-   if(!value||value.n===0n&&terms.length>1)return false;
+   if(!value||value.n===0n&&(terms.length>1||exponent!==0))return false;
    seen.add(exponent);
   }
   return true;
@@ -204,77 +199,6 @@ export function algebraResponseResult(criterion:AlgebraCriterion,response:string
  if(actual!==polynomialKey(c.expression,c.variable))return 'non-equivalent';
  if((c.mode==='expanded'||c.mode==='factorised')&&!polynomialForm(response,c.variable,c.mode))return 'wrong-form';
  return 'correct';
-}
-export function algebraResponseScore(criterion:AlgebraCriterion,response:string):number|null{
- const result=algebraResponseResult(criterion,response);return result==='unsupported'?null:Number(result==='correct');
-}
-export function algebraQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot):AlgebraCriterion|null{
- if(q.type!=='short'||q.dimension!=='application'||q.stagedCardRecall!==true||!isRecord(q.taskData)||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
- const expected=validateAlgebraCriterion(q.taskData.algebraCriterion),ref=q.sourceRefs[0];
- if(!expected||!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string')return null;
- const decks=snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===ref.deckId),deck=decks[0];
- if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
- const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
- if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==q.question||card.back!==q.answer)return null;
- const actual=readAlgebraCriterion(card.data);
- return actual&&JSON.stringify(actual)===JSON.stringify(expected)?actual:null;
-}
-);
-  const seen=new Set<number>(),terms=s.match(/[+-]?[^+-]+/g)??[];
-  if(!terms.length||terms.join('')!==s)return false;
-  for(const term of terms){
-   const m=mono.exec(term.replace(/^[+-]/,''));if(!m)return false;
-   const exponent=m[2]?Number(m[3]??1):m[4]?Number(m[5]??1):0;
-   if(exponent>12||exponent===0&&(m[2]||m[4])||seen.has(exponent))return false;
-   const value=m[1]?parseNumericValue(m[1]):one;
-   if(!value||value.n===0n&&terms.length>1)return false;
-   seen.add(exponent);
-  }
-  return true;
- }
- if(degree<2)return false;
- // Accept a leading scalar and a product of linear factors; no arbitrary
- // sums outside brackets, partial factors, or ambiguous division.
- let rest=s;const prefix=new RegExp('^[+-]?(?:'+coefficient+')?(?:\\*)?').exec(rest)?.[0]??'';
- if(prefix.endsWith('*')&&!/[0-9]/.test(prefix))return false;
- rest=rest.slice(prefix.length);
- let count=0;
- while(rest){
-  let factor:string,exponent=1;
-  if(rest.startsWith('(')){
-   const end=rest.indexOf(')');if(end<0)return false;
-   factor=rest.slice(1,end);rest=rest.slice(end+1);
-   if(!polynomialForm(factor,variable,'expanded')||JSON.parse(polynomialKey(factor,variable)!).length!==2)return false;
-  }else if(rest.startsWith(variable)){factor=variable;rest=rest.slice(1);}
-  else return false;
-  const powerMatch=/^\^(\d{1,2})/.exec(rest);
-  if(powerMatch){exponent=Number(powerMatch[1]);rest=rest.slice(powerMatch[0].length);}
-  if(exponent<1||exponent>12)return false;
-  count+=exponent;
-  if(rest.startsWith('*')){rest=rest.slice(1);if(!rest)return false;}
- }
- return count===degree;
-}
-export function algebraCriterionLabel(c:AlgebraCriterion){
- if(c.mode!=='solutions')return c.expression;
- const roots=rationalSolutionSet(c.expression,c.variable);
- return roots?roots.map(root=>{const [n,d]=root.split('/');return d==='1'?n:root;}).join(', '):'Unavailable';
-}
-export function validateAlgebraCriterion(raw:unknown):AlgebraCriterion|null{
- if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||polynomialKey(raw.expression,raw.variable)===null||raw.mode!==undefined&&raw.mode!=='solutions'||raw.mode==='solutions'&&!rationalSolutionSet(raw.expression,raw.variable))return null;
- return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'?{mode:'solutions' as const}:{})};
-}
-export function readAlgebraCriterion(data:unknown){return isRecord(data)&&Object.keys(data).length===1?validateAlgebraCriterion(data.algebraRecallV1):null;}
-export type AlgebraResult='correct'|'non-equivalent'|'missing-solutions'|'extra-solutions'|'mixed-solutions'|'unsupported';
-export function algebraResponseResult(criterion:AlgebraCriterion,response:string):AlgebraResult{
- const c=validateAlgebraCriterion(criterion);if(!c)return 'unsupported';
- if(c.mode==='solutions'){
-  const actual=responseSolutions(response,c.variable),expected=rationalSolutionSet(c.expression,c.variable);
-  if(!actual||!expected)return 'unsupported';
-  const missing=expected.some(r=>!actual.includes(r)),extra=actual.some(r=>!expected.includes(r));
-  return missing&&extra?'mixed-solutions':missing?'missing-solutions':extra?'extra-solutions':'correct';
- }
- const actual=polynomialKey(response,c.variable);return actual===null?'unsupported':actual===polynomialKey(c.expression,c.variable)?'correct':'non-equivalent';
 }
 export function algebraResponseScore(criterion:AlgebraCriterion,response:string):number|null{
  const result=algebraResponseResult(criterion,response);return result==='unsupported'?null:Number(result==='correct');
