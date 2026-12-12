@@ -9,6 +9,11 @@ try{
   execFileSync(process.execPath,['scripts/build-react-production-package.mjs'],{env:{...env,SITE_VARIANT:variant,STUDY_REACT_PRODUCTION_PUBLIC_KEY:variant==='hub'?'':'sb_publishable_synthetic_candidate'},stdio:'inherit'});
   const dir=join('dist-react-production',variant),read=file=>readFile(join(dir,file),'utf8'),policy=JSON.parse(await read('react-production-package.json'));
   assert.equal(policy.notForProduction,true);assert.equal(policy.canonicalOrigin,sites[variant].origin);
+  assert.equal(policy.presentation,variant==='hub'?'hub':'legacy-parity');
+  const startup=JSON.parse(await read('react-startup-report.json'));
+  assert.equal(startup.presentation,policy.presentation);
+  const audit=JSON.parse(await read('react-script-audit.json'));
+  assert.deepEqual(audit.firstPartyJavaScriptDependencies,[]);assert.equal(audit.complete,true);
   const home=await read('index.html');assert.match(home,/index, follow, max-image-preview:large/);assert.match(home,/src="\/assets\//);
   assert.match(await read('robots.txt'),/Sitemap:/);assert.ok((await read('sitemap.xml')).includes(sites[variant].origin+'/'));assert.match(await read('llms.txt'),/# /);
   if(variant==='hub'){assert.ok(home.includes('https://studylc.vercel.app/'));assert.ok(home.includes('https://studyjc.vercel.app/'));continue;}
