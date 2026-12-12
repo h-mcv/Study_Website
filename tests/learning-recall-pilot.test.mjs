@@ -150,7 +150,7 @@ test('audit separates current consent, actual due dates and legacy retry dates w
  const before=structuredClone(s);
  const audit=readRecallPilotAudit(s,now+DAY);
  assert.equal(audit.status,'ready');
- assert.deepEqual(audit.rows.map(r=>[r.format,r.enabled,r.currentStates,r.due,r.observations,r.retryDates]),[['list',true,1,1,1,1],['timeline',true,1,Number(sequence.dueAt<=now+DAY),1,0]]);
+ assert.deepEqual(audit.rows.map(r=>[r.format,r.enabled,r.currentStates,r.due,r.observations,r.retryDates]),[['list',true,1,1,1,1],['timeline',true,1,Number(sequence.dueAt<=now+DAY),1,0],['typed',false,0,0,0,0]]);
  assert.equal(audit.unmatched,0);
  assert.deepEqual(s,before);
  const disabled=changeRecallPilot(s,false,'timeline').snapshot;
