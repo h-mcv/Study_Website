@@ -1,16 +1,19 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {readDate} from '../planner/planner-model.ts';
 import {isPracticeMethodId} from './subject-practice-methods.ts';
+import {decodeMaterialCheck,type MaterialCheck,type DatedMaterialCheck} from './material-self-check.ts';
 import {type ActivityKind} from './study-activities.ts';
 const kinds:readonly ActivityKind[]=['homework','coursework','flashcard-review','flashcard-create','flashcard-audit','chapter-review','saved-practice','material-question','topic-review','exam-prep','manual'];
 const measuredKinds:readonly ActivityKind[]=['flashcard-create','flashcard-audit','chapter-review','topic-review','exam-prep'];
-export type ActivityMeasurement={id:string;kind:ActivityKind;subjectId:string;plannedMinutes:number;observedMs:number;outcome:'finished'|'skipped';practiceMethod?:string};
+export type ActivityMeasurement={id:string;kind:ActivityKind;subjectId:string;plannedMinutes:number;observedMs:number;outcome:'finished'|'skipped';practiceMethod?:string;materialCheck?:MaterialCheck};
 export type ActivityLogRow={title:string;outcome:'finished'|'skipped';measurement?:ActivityMeasurement};
 const text=(x:unknown,max:number):x is string=>typeof x==='string'&&x.length<=max;
 export function decodeActivityMeasurement(v:unknown):ActivityMeasurement|null{
  if(!isRecord(v)||!text(v.id,500)||!v.id.trim()||!kinds.includes(v.kind as ActivityKind)||!text(v.subjectId,200)||typeof v.plannedMinutes!=='number'||!Number.isFinite(v.plannedMinutes)||v.plannedMinutes<1||v.plannedMinutes>480||typeof v.observedMs!=='number'||!Number.isFinite(v.observedMs)||v.observedMs<0||v.observedMs>86400000||!(v.outcome==='finished'||v.outcome==='skipped'))return null;
  if(v.practiceMethod!==undefined&&(v.kind!=='chapter-review'||v.outcome!=='finished'||!isPracticeMethodId(v.practiceMethod)))return null;
- return {id:v.id,kind:v.kind as ActivityKind,subjectId:v.subjectId,plannedMinutes:v.plannedMinutes,observedMs:v.observedMs,outcome:v.outcome,...(typeof v.practiceMethod==='string'?{practiceMethod:v.practiceMethod}:{})};
+ const materialCheck=v.materialCheck===undefined?undefined:decodeMaterialCheck(v.materialCheck);
+ if(v.materialCheck!==undefined&&(!materialCheck||v.kind!=='material-question'||v.outcome!=='finished'||!v.id.startsWith('material:')))return null;
+ return {id:v.id,kind:v.kind as ActivityKind,subjectId:v.subjectId,plannedMinutes:v.plannedMinutes,observedMs:v.observedMs,outcome:v.outcome,...(typeof v.practiceMethod==='string'?{practiceMethod:v.practiceMethod}:{}),...(materialCheck?{materialCheck}:{})};
 }
 export function decodeActivityMeasurements(raw:unknown,taskMs:number):ActivityMeasurement[]|null{
  if(!Array.isArray(raw)||raw.length>200||!Number.isFinite(taskMs)||taskMs<0)return null;
@@ -22,8 +25,8 @@ export function decodeActivityMeasurements(raw:unknown,taskMs:number):ActivityMe
  }
  return sum<=taskMs+1?rows:null;
 }
-export function activityMeasurement(activity:{id:string;kind:ActivityKind;subjectId:string;minutes:number},observedMs:number,outcome:'finished'|'skipped',practiceMethod?:string){
- return decodeActivityMeasurement({id:activity.id,kind:activity.kind,subjectId:activity.subjectId,plannedMinutes:activity.minutes,observedMs,outcome,...(practiceMethod?{practiceMethod}:{})});
+export function activityMeasurement(activity:{id:string;kind:ActivityKind;subjectId:string;minutes:number},observedMs:number,outcome:'finished'|'skipped',practiceMethod?:string,materialCheck?:MaterialCheck){
+ return decodeActivityMeasurement({id:activity.id,kind:activity.kind,subjectId:activity.subjectId,plannedMinutes:activity.minutes,observedMs,outcome,...(practiceMethod?{practiceMethod}:{}),...(materialCheck?{materialCheck}:{})});
 }
 export type ActivityTiming={kind:ActivityKind;samples:number;sessions:number;factor:number};
 /** Conservative estimates from recent finished timer activities. Time on a
@@ -56,7 +59,7 @@ export function readActivityTiming(snapshot:LegacyStudySnapshot):ActivityTiming[
  return timing;
 }
 
-export type ActivityRecency={id:string;subjectId:string;kind:ActivityKind;date:string;practiceMethod?:string;methodDate?:string};
+export type ActivityRecency={id:string;subjectId:string;kind:ActivityKind;date:string;practiceMethod?:string;methodDate?:string;materialCheck?:DatedMaterialCheck};
 /** Project only explicit finished activities from valid saved sessions. This
  * indicates recent work, not recall accuracy, mastery or completion of homework. */
 export function readActivityRecency(snapshot:LegacyStudySnapshot):ActivityRecency[]{
@@ -73,7 +76,8 @@ export function readActivityRecency(snapshot:LegacyStudySnapshot):ActivityRecenc
    const key=JSON.stringify([a.id,a.subjectId,a.kind]),old=latest.get(key);
    const date=!old||row.date>old.date?row.date:old.date;
    const newerMethod=a.practiceMethod&&(!old?.methodDate||row.date>=old.methodDate);
-   latest.set(key,{id:a.id,subjectId:a.subjectId,kind:a.kind,date,...(newerMethod?{practiceMethod:a.practiceMethod!,methodDate:row.date}:old?.practiceMethod&&old.methodDate?{practiceMethod:old.practiceMethod,methodDate:old.methodDate}:{})});
+   const check=a.materialCheck&&(!old?.materialCheck||row.date>=old.materialCheck.date)?{...a.materialCheck,date:row.date}:old?.materialCheck;
+   latest.set(key,{id:a.id,subjectId:a.subjectId,kind:a.kind,date,...(check?{materialCheck:check}:{}),...(newerMethod?{practiceMethod:a.practiceMethod!,methodDate:row.date}:old?.practiceMethod&&old.methodDate?{practiceMethod:old.practiceMethod,methodDate:old.methodDate}:{})});
   }
  }
  return [...latest.values()];
