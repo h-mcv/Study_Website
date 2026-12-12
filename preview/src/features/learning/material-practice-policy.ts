@@ -1,4 +1,4 @@
-import type {Material,MaterialAttempt,SourceQuestion} from './study-materials.ts';
+import {independentMaterialAttempt,type Material,type MaterialAttempt,type SourceQuestion} from './study-materials.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 const day=(at:number)=>{
  const d=new Date(at);if(!Number.isFinite(d.getTime()))return null;
@@ -16,14 +16,14 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
   const previous=byDay.get(key);
   if(!previous||a.at<previous.at)byDay.set(key,a);
  }
- const spaced=[...byDay.values()].filter(a=>a.firstInSession&&a.assistance==='none').sort((a,b)=>b.at-a.at),previous=spaced[0];
+ const spaced=[...byDay.values()].filter(a=>independentMaterialAttempt(a)).sort((a,b)=>b.at-a.at),previous=spaced[0];
  let good=0;
  for(const a of spaced){if(a.feedback.earned/a.feedback.max<.85)break;good++;}
  const score=previous?previous.feedback.earned/previous.feedback.max:null;
  const teacherScore=q.teacherMarks!==null&&q.maxMarks!==null?q.teacherMarks/q.maxMarks:null;
  const lossRatio=teacherScore===null?0:1-teacherScore;
  const basePriority=score!==null?62+24*(1-score):m.kind==='school-exam'&&teacherScore===1?35:62+18*lossRatio;
- const interval=last?(last.assistance!=='none'||score===null?1:score<.5?1:score<.85?2:good>=3?28:good===2?14:7):null;
+ const interval=last?(last.disputed===true||last.assistance!=='none'||score===null?1:score<.5?1:score<.85?2:good>=3?28:good===2?14:7):null;
  const elapsed=lastDay?daysTo(date,lastDay):Infinity;
  // Even coached or same-session work postpones another prompt until tomorrow.
  const eligible=interval===null||elapsed>=interval;
@@ -52,7 +52,7 @@ export function materialTransferBonus(candidate:SourceQuestion,material:Material
    const old=firstByDay.get(key);
    if(!old||a.at<old.at)firstByDay.set(key,a);
   }
-  const independent=[...firstByDay.values()].filter(a=>a.firstInSession&&a.assistance==='none').sort((a,b)=>b.at-a.at);
+  const independent=[...firstByDay.values()].filter(a=>independentMaterialAttempt(a)).sort((a,b)=>b.at-a.at);
   const last=independent[0];
   if(!last||last.feedback.earned/last.feedback.max<.85)continue;
   const weak=previous.teacherMarks!==null&&previous.maxMarks!==null&&previous.teacherMarks/previous.maxMarks<.85||independent.slice(1).some(a=>a.feedback.earned/a.feedback.max<.85);
