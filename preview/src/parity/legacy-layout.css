@@ -1948,3 +1948,8 @@
 .parity-surface .grade-explorer-legend i{width:12px;height:12px;border-radius:3px;}
 .parity-surface .grade-explorer-detail{padding:12px;background:var(--surface-2);border-radius:10px;}
 @media(max-width:620px){.parity-surface .translate-panes{grid-template-columns:1fr;}.parity-surface .translate-output{min-height:130px;}}
+
+/* Original floating assistant remains ordinary chat, not generated UI. */
+.parity-surface .sparky-dock-launch .parity-sparky-launch{width:58px;height:58px;min-width:58px;padding:5px;border-radius:50%;box-shadow:0 6px 22px #0003;background:var(--surface);border:1px solid var(--line);}
+.parity-surface .sparky-dock-launch .parity-sparky-launch:hover:not(:disabled){background:var(--surface-2);}
+.parity-surface[data-study-focus="true"] .sparky-dock-launch{display:none;}
