@@ -17,7 +17,7 @@ const week=[[0,1,2,3,4,5],[0,5,1,2,3,6],[0,1,7,4,2,8],[3,0,1,5,4,6],[2,3,0,1,8,4
  * and unrelated account records, and refuse a nonempty or unreadable planner. */
 export function addSampleWeek(snapshot:LegacyStudySnapshot,cycle:'lc'|'jc',today:string,id:()=>string=()=>crypto.randomUUID()):Result{
  if(!readDate(today)||!['lc','jc'].includes(cycle))return {error:'Choose a valid sample week.'};
- if(![...scheduleKeys,'exams','classTopics','examTasks','studySessionLog'].every(key=>emptyArray(snapshot[key]))||!emptyObject(snapshot.studyPlans))
+ if(![...scheduleKeys,'exams','examTasks','studySessionLog'].every(key=>emptyArray(snapshot[key]))||!emptyObject(snapshot.studyPlans))
   return {error:'Your planner already has saved work. Sample data is only available in an empty planner.'};
  if(!emptyObject(snapshot.settings.periodAssignments)||!emptyTemplate(snapshot.settings.customStudyTimetable))
   return {error:'Review your saved school or custom timetable before adding a sample week.'};
@@ -49,7 +49,12 @@ export function addSampleWeek(snapshot:LegacyStudySnapshot,cycle:'lc'|'jc',today
  const homework=(title:string,index:number,offset:number,minutes:number,type='homework',online=false,done=false)=>({id:id(),title,type,subjectId:ids[index],due:addDays(start,offset),minutes,online,important:type==='project',details:'Sample task',done});
  const tasks=[homework('Complete algebra problem set',0,2,45),homework(names[2]+': forces & motion worksheet',2,3,40),homework('Spanish oral practice recording',4,4,30,'homework',true),homework(cycle==='lc'?'Economics case study — inflation':'History research project',3,9,90,'project'),homework('English poetry comparison essay',1,6,60),homework(cycle==='lc'?'Applied Maths: projectiles questions':'Irish vocabulary revision',5,1,35),homework('Music listening log',6,7,20),homework('Maths: completed revision sheet',0,-2,40,'homework',false,true)];
  const labels=cycle==='lc'?['Differentiation','Hamlet','Mechanics — forces','Elasticity of demand','Subjunctive mood','Projectiles','Set works analysis']:['Algebra','Poetry','Forces and motion','Historical sources','Oral practice','Vocabulary','Music listening'];
- const classTopics=labels.map((label,index)=>({id:id(),subjectId:ids[index],label,status:'learning',rating:null,createdDate:today,pausedDate:null,completedDate:null,lastStudied:null,difficultyRatings:[]}));
+ if(snapshot.classTopics!==undefined&&!Array.isArray(snapshot.classTopics))return {error:'Saved topics need review.'};
+ const existingTopics=(snapshot.classTopics??[]) as unknown[];
+ if(existingTopics.some(row=>!isRecord(row)||typeof row.id!=='string'||!row.id||typeof row.subjectId!=='string'||typeof row.label!=='string')||new Set(existingTopics.map(row=>(row as Row).id)).size!==existingTopics.length)
+  return {error:'Saved topic identities need review.'};
+ const classTopics=[...existingTopics,...labels.flatMap((label,index)=>existingTopics.some(row=>isRecord(row)&&row.subjectId===ids[index]&&typeof row.label==='string'&&subjectNameKey(row.label)===subjectNameKey(label))?[]:[{id:id(),subjectId:ids[index],label,status:'learning',rating:null,createdDate:today,pausedDate:null,completedDate:null,lastStudied:null,difficultyRatings:[]}])];
+ if(new Set(classTopics.map(row=>(row as Row).id)).size!==classTopics.length)return {error:'Sample topic identities collided.'};
  return {snapshot:{...snapshot,subjects,events:schedule,tasks,classTopics,settings:{...snapshot.settings,termStart:termStart||addDays(start,-60),termEnd:termEnd||addDays(start,240)}}};
 }
 
