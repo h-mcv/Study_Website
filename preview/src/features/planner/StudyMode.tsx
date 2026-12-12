@@ -2,10 +2,9 @@ import {lazy,Suspense,useContext,useEffect,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
 import {Button,Checkbox,TextInput} from '../../ui/controls';
-import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
 import {timeLabel,type PlannerData} from './planner-model';
-import {advanceStudyMode,canTakeBreak,createStudyMode,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
+import {advanceStudyMode,canTakeBreak,createScheduledStudyMode,createStudyMode,scheduledStudyAt,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
 import type {SavePlanner} from './PlannerWorkspace';
 import './study-mode.css';
 
@@ -33,19 +32,24 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
   const interval=window.setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
   return ()=>{window.clearInterval(interval);document.removeEventListener('visibilitychange',tick);};
  },[phase]);
- const current=plannerClock();
- const active=calendarSegments(data,current.date).filter(s=>s.sourceDate===current.date&&s.event.type==='study'&&s.start<=current.minute&&s.end>current.minute);
- const scheduled=active.length===1?active[0]:undefined;
+ const [scheduleNow,setScheduleNow]=useState(()=>new Date());
+ useEffect(()=>{
+  if(!visible||activeSession)return;
+  const refresh=()=>setScheduleNow(new Date());
+  refresh();
+  const interval=window.setInterval(refresh,1000);
+  document.addEventListener('visibilitychange',refresh);
+  return ()=>{window.clearInterval(interval);document.removeEventListener('visibilitychange',refresh);};
+ },[visible,activeSession]);
+ const scheduled=scheduledStudyAt(data,scheduleNow);
  function begin(mode:'open'|'timed'|'scheduled'){
   if(session)return;
-  const now=plannerClock(),value=Number(minutes);
-  const segment=mode==='scheduled'?calendarSegments(data,now.date).filter(s=>s.sourceDate===now.date&&s.event.type==='study'&&s.start<=now.minute&&s.end>now.minute):[];
-  if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240)||mode==='scheduled'&&segment.length!==1)return;
-  const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
-  const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
-  const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
+  const value=Number(minutes),now=performance.now(),id=crypto.randomUUID();
+  if(mode==='timed'&&(!Number.isInteger(value)||value<10||value>240))return;
+  const next=mode==='scheduled'?createScheduledStudyMode(id,now,data,new Date()):createStudyMode(id,now,mode==='open'?null:value);
+  if(!next){setScheduleNow(new Date());return;}
   setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);setSaveMessage('');
-  setSession(createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled'));
+  setSession(next);
  }
  function action(value:StudyModeAction){
   const now=performance.now();
@@ -75,7 +79,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  const content=<section className={'sl-ui sl-tool sl-stack'+(session&&phase!=='review'?' guided-study-screen':'')} aria-label="Guided study mode">
  <h3>Guided study mode</h3>
  {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
- {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
+ {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.segment.end)}</Button>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
  <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
