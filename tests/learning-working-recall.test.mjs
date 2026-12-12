@@ -88,3 +88,19 @@ test('partial checkpoint credit never advances successful-review streak merely f
  assert.equal(saved.correctThisSession,false);assert.equal(saved.successfulSessionStreak,0);
  assert.equal(result.snapshot.flashcardLearning.savedSessions[0].currentResult.correct,false);
 });
+
+test('model reveal is durably recorded and cannot be graded as independent after resume',()=>{
+ const s=fixture(),scope={deckId:'d',subjectId:'p',reviewId:'11111111-2222-4333-8444-555555555555'},start=startGuidedReview(s,scope);
+ const q=start.snapshot.flashcardDecks[0].aiQuiz.questions[0],cursor={sessionId:scope.reviewId,questionId:q.id},answer={kind:'text',value:'3 m/s²\n'};
+ const reveal=applyStoredStudyCommand(start.snapshot,{kind:'reveal',...cursor,answer});
+ assert.ok(reveal.snapshot,reveal.error);
+ assert.equal(reveal.snapshot.flashcardLearning.savedSessions[0].learningRevealedQuestionId,q.id);
+ assert.equal(reveal.snapshot.flashcardDecks[0].aiQuiz.questions[0].dueAt,undefined);
+ const resumed=structuredClone(reveal.snapshot);
+ assert.ok(applyStoredStudyCommand(resumed,{kind:'grade',...cursor,answer:{kind:'text',value:'3 m/s²\n12 m/s'}}).error);
+ assert.ok(applyStoredStudyCommand(resumed,{kind:'grade-ai',...cursor,answer,grade:{score:1,feedback:'Correct',missing:[]}}).error);
+ const self=applyStoredStudyCommand(resumed,{kind:'grade',...cursor,answer:{...answer,selfScore:.5}});
+ assert.ok(self.snapshot,self.error);
+ const last=self.snapshot.flashcardLearning.reviewHistory.at(-1);
+ assert.equal(last.learningEvidence.marking,'self');assert.equal(last.learningWorkingResultV1,undefined);
+});
