@@ -135,7 +135,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
         </>
       ) : (
         <>
-          {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='solutions'?'Enter every distinct rational solution separated by commas. Use fractions or exact decimals. Working is not assessed.':'Enter a single polynomial in '+model.algebraCriterion.variable+'. Equivalent expressions are accepted; working and required forms are not assessed.'}</p>}
+          {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='solutions'?'Enter every distinct rational solution separated by commas. Use fractions or exact decimals. Working is not assessed.':model.algebraCriterion.mode==='expanded'?'Enter an expanded polynomial with like terms collected.':model.algebraCriterion.mode==='factorised'?'Enter a fully factorised product of linear factors.':'Enter a single polynomial in '+model.algebraCriterion.variable+'. Equivalent expressions are accepted; working and required forms are not assessed.'}</p>}
           {model.kind==='text'&&model.numericCriterion&&<p className="sl-help">Work out the result independently. Enter one numerical answer, including a unit if required. Only the final answer is checked, not your working.</p>}
           <label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
             <NativeTextArea value={answer} disabled={marking} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
