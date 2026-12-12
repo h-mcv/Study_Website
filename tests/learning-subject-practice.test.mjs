@@ -96,3 +96,15 @@ test('supported instruction precedes a higher-scoring independent task in the ex
  const homework={...base,id:'hw',kind:'homework',essential:true};
  assert.equal(chooseStudyActivity([support,question,homework],30,new Set()).id,'hw');
 });
+
+test('confirmed supported practice favours an independent exact-section follow-up within an equal priority tier',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:15,minimum:10,priority:70,essential:false,reason:'Test',instructions:'Test',kind:'material-question'};
+ const other={...base,id:'a',subjectId:'m',materialScopeKey:'["other"]'};
+ const same={...base,id:'b',materialScopeKey:'["s"]'};
+ const previous={kind:'chapter-review',subjectId:'p',sectionId:'s',completedMethod:'worked-example'};
+ assert.equal(chooseStudyActivity([other,same],30,new Set(),previous).id,'b');
+ assert.match(chooseStudyActivity([other,same],30,new Set(),previous).reason,/Independent follow-up/);
+ assert.equal(chooseStudyActivity([other,same],30,new Set(['b']),previous).id,'a');
+ assert.equal(chooseStudyActivity([other,same],30,new Set(),{...previous,completedMethod:undefined}).id,'a');
+ assert.equal(chooseStudyActivity([{...other,priority:90},same],30,new Set(),previous).id,'a');
+});
