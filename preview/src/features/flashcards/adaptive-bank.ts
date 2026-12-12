@@ -32,7 +32,7 @@ const order=(a:BankRow,b:BankRow)=>b.priority-a.priority||a.due-b.due||a.questio
 /** Only compare model scores in a complete comparable legacy priority tier.
  * Preserve eligibility, due/weak tiers, and subject/deck rotation.
  */
-function orderWithinDeck(rows:BankRow[],guided=false){
+function orderWithinDeck(rows:BankRow[],guided=false,history:readonly StoredQuestion[]=[]){
  const sorted=rows.sort(order),output:BankRow[]=[];
  for(let start=0;start<sorted.length;){
   let end=start+1;
@@ -40,7 +40,16 @@ function orderWithinDeck(rows:BankRow[],guided=false){
   const tier=sorted.slice(start,end);
   if(guided)tier.sort((a,b)=>(b.intentFit??0)-(a.intentFit??0)||(b.observedNeed??0)-(a.observedNeed??0)||order(a,b));
   else if(tier.every(row=>row.modelPriority!==null))tier.sort((a,b)=>b.modelPriority!-a.modelPriority!||order(a,b));
-  output.push(...interleaveComparable(tier,row=>row.question));start=end;
+  if(guided){
+   // A variation safeguard must not displace a better-fitting pedagogical
+   // intent or a higher due/weak priority tier.
+   for(let i=0;i<tier.length;){
+    let j=i+1;while(j<tier.length&&(tier[j]!.intentFit??0)===(tier[i]!.intentFit??0))j++;
+    const prior=[...history,...output.slice(-2).map(row=>row.question)].slice(-2);
+    output.push(...interleaveComparable(tier.slice(i,j),row=>row.question,prior));i=j;
+   }
+  }else output.push(...interleaveComparable(tier,row=>row.question));
+  start=end;
  }
  return output;
 }
@@ -91,7 +100,8 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   const observedNeed=observedNeeds?.get(question.id);
   list.push({question,priority,due,modelPriority:modelPriorities.get(question.id)??null,...(intentFit===undefined?{}:{intentFit}),...(observedNeed===undefined?{}:{observedNeed})});group.set(deck.id,list);groups.set(subject,group);
  }
- const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(rows=>orderWithinDeck(rows,guided)).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
+ const recent=guided?excluded.slice(-2).flatMap(id=>{const q=questions.get(id);return q?[q]:[];}):[];
+ const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(rows=>orderWithinDeck(rows,guided,recent)).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
  subjects.sort((a,b)=>order(a.decks[0]![0]!,b.decks[0]![0]!));
  const output:StoredQuestion[]=[];
  while(output.length<limit){
