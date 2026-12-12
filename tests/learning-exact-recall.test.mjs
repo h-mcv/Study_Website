@@ -7,6 +7,7 @@ import {scoreStoredQuestion,studyQuestion} from '../preview/src/features/flashca
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {changeRecallPilot,readRecallPilot,recallPilotTransition} from '../preview/src/features/learning/recall-pilot.ts';
 import {readRecallPilotAudit} from '../preview/src/features/learning/recall-pilot-audit.ts';
+import {guidedExactCard,startGuidedReview} from '../preview/src/features/learning/start-guided-review.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const now=1800000000000;
 const fields={...readCardFields(),front:'Symbol for sodium',back:'Na',accepted:'Na\nsodium'};
@@ -75,4 +76,32 @@ test('staging a native card creates exact task metadata and grading saves the op
  assert.equal(graded.lastScore,1);
  assert.equal(graded.dueAt,graded.learningRecallPilot.dueAt);
  assert.equal(result.snapshot.flashcardLearning.reviewHistory.at(-1).learningEvidence.marking,'matching');
+});
+
+test('guided review can introduce one approved exact question without AI, respecting scope and admission',()=>{
+ const s=changeRecallPilot(fixture(),true,'typed').snapshot;
+ s.flashcardDecks[0].aiQuiz.questions=[];
+ const scope={deckId:'d',subjectId:'p',reviewId:'33333333-3333-4333-8333-333333333333'};
+ const before=structuredClone(s);
+ assert.equal(guidedExactCard(s,scope,Date.now()).id,'c');
+ assert.equal(guidedExactCard(s,{...scope,subjectId:'wrong'},Date.now()),null);
+ const start=startGuidedReview(s,scope);
+ assert.ok(start.snapshot,start.error);
+ assert.deepEqual(s,before);
+ const staged=start.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.equal(staged.dueAt,undefined);
+ assert.deepEqual(staged.taskData.exactRecallAnswers,['Na','sodium']);
+ assert.equal(start.snapshot.flashcardLearning.savedSessions[0].nativeGuidedFeed,true);
+ assert.equal(guidedExactCard(start.snapshot,scope,Date.now()),null);
+ const grade=applyStoredStudyCommand(start.snapshot,{kind:'grade',sessionId:scope.reviewId,questionId:staged.id,answer:{kind:'text',value:'Na'}});
+ assert.ok(grade.snapshot,grade.error);
+ assert.equal(grade.snapshot.flashcardDecks[0].aiQuiz.questions[0].lastScore,1);
+ assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).learningNewQuestion,true);
+ const exhausted=structuredClone(s);
+ exhausted.flashcardLearning.reviewHistory=Array.from({length:6},(_,i)=>({id:'h'+i,questionId:'other'+i,at:Date.now()-1000,learningNewQuestion:true}));
+ assert.equal(guidedExactCard(exhausted,scope,Date.now()),null);
+ assert.ok(startGuidedReview(exhausted,scope).error);
+ const future=fixture();future.flashcardDecks[0].aiQuiz.questions[0].dueAt=Date.now()+DAY;
+ assert.equal(guidedExactCard(future,scope,Date.now()),null);
+ assert.ok(startGuidedReview(future,scope).error);
 });
