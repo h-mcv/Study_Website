@@ -159,6 +159,31 @@ try{
    await guest.page.getByRole('heading',{name:'Did you do Higher Level maths?',exact:true}).waitFor();
   }
 
+  await guest.page.goto(origin+'/translate');
+  const translator=guest.page.locator('.parity-tool-page');
+  await translator.getByRole('combobox',{name:'To',exact:true}).selectOption('en');
+  await translator.getByRole('textbox',{name:'Text to translate',exact:true}).fill('Synthetic translation input');
+  assert.equal(await translator.locator('.translate-output').textContent(),'Translation');
+  await translator.getByRole('button',{name:'Translate',exact:true}).click();
+  await translator.locator('.translate-output').getByText('Synthetic translation input',{exact:true}).waitFor();
+  if(variant==='lc'){
+   await guest.page.goto(origin+'/leaving-cert-grade-explorer');
+   await guest.page.getByRole('group',{name:'Sort by grade bracket'}).getByRole('button',{name:'H1–H2',exact:true}).click();
+   await guest.page.getByRole('textbox',{name:'Search subjects'}).fill('Mathematics');
+   assert.equal(await guest.page.locator('.grade-explorer-row:not(.grade-explorer-head)').count(),1);
+   await guest.page.getByRole('button',{name:/Mathematics H1:/}).click();
+   await guest.page.getByRole('status').getByText(/Mathematics · H1:.*estimated/).waitFor();
+   await guest.page.goto(origin+'/formula-book');
+   const book=guest.page.getByRole('region',{name:'Formula book',exact:true});
+   await book.getByRole('button',{name:'✕ Hide contents list',exact:true}).click();
+   assert.equal(await book.locator('.formula-toc').count(),0);
+   await book.getByRole('button',{name:'☰ Show contents list',exact:true}).click();
+   assert.equal(await book.locator('.formula-toc').count(),1);
+  }
+  await guest.page.goto(origin+'/tools');
+  const directory=guest.page.getByRole('region',{name:'Study tool directory',exact:true});
+  await directory.getByRole('heading',{name:'Organisation',exact:true}).waitFor();
+  await directory.getByRole('link',{name:/Graph plotter/}).getByText('Plot a function of x and inspect sampled values on the graph.',{exact:true}).waitFor();
   await guest.page.goto(origin+'/past-papers');
   const openGuestPaper=async()=>{
    const papers=guest.page.getByRole('region',{name:'Past papers',exact:true});
@@ -385,6 +410,13 @@ try{
   assert.equal(await theme.getByRole('button',{name:/Dark/}).getAttribute('aria-pressed'),'true');
   await preferences.getByRole('group',{name:'Sidebar',exact:true}).getByRole('button',{name:'Always collapsed'}).click();
   await preferences.getByRole('button',{name:'Close appearance editor'}).click();
+  const planning=account.page.getByRole('region',{name:'Study planning preference',exact:true});
+  await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).click();
+  const planningChoices=planning.getByRole('group',{name:'Study planning mode',exact:true});
+  await planningChoices.getByRole('button',{name:/Subject only/}).click();
+  await planning.getByRole('button',{name:'Cancel planning edit',exact:true}).click();
+  await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).waitFor();
+
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
   await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await oneAccount();
