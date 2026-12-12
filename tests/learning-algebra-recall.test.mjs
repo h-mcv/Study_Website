@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {algebraResponseResult,rationalSolutionSet,algebraCriterionLabel,polynomialKey,validateAlgebraCriterion,readAlgebraCriterion,algebraResponseScore,algebraQuestionCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
+import {polynomialForm,algebraResponseResult,rationalSolutionSet,algebraCriterionLabel,polynomialKey,validateAlgebraCriterion,readAlgebraCriterion,algebraResponseScore,algebraQuestionCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
 import {readCardFields,buildStructuredCard} from '../preview/src/features/flashcards/structured-card-editor.ts';
 import {readStudyDecks} from '../preview/src/features/flashcards/backup-decks.ts';
 import {studyQuestion,scoreStoredQuestion} from '../preview/src/features/flashcards/stored-study-question.ts';
@@ -130,4 +130,39 @@ test('equation-result repair requires consistent current matching first attempts
  assert.equal(readAlgebraRepairs(s,['other'],now).size,0);
  s.flashcardDecks[0].cards[0].data.algebraRecallV1.expression='x-1';
  assert.equal(readAlgebraRepairs(s,['d'],now).size,0);
+});
+
+test('required polynomial forms distinguish equivalence from meeting the instruction',()=>{
+ const expanded={version:1,variable:'x',expression:'2x^2+5x+3',mode:'expanded'};
+ for(const value of ['2x^2+5x+3','3+5x+2x²','2*x^2+5*x+3'])assert.equal(algebraResponseResult(expanded,value),'correct',value);
+ for(const value of ['(2x+3)(x+1)','2x^2+2x+3x+3','2x*x+5x+3','2x^2+5x+3+0x^3'])assert.equal(algebraResponseResult(expanded,value),'wrong-form',value);
+ assert.equal(algebraResponseResult(expanded,'2x^2+5x-3'),'non-equivalent');
+ assert.equal(algebraResponseResult(expanded,'x/x'),'unsupported');
+ assert.equal(validateAlgebraCriterion({...expanded,expression:'(2x+3)(x+1)'}),null);
+ assert.equal(polynomialForm('0x','x','expanded'),false);
+ assert.equal(polynomialForm('0','x','expanded'),true);
+ assert.equal(polynomialForm('1/2*x^2-3/4*x+1','x','expanded'),true);
+ const factorised={...expanded,expression:'(2x+3)(x+1)',mode:'factorised'};
+ for(const value of ['(2x+3)(x+1)','(x+1)*(2x+3)','2(x+1)(x+1.5)'])assert.equal(algebraResponseResult(factorised,value),'correct',value);
+ assert.equal(algebraResponseResult(factorised,expanded.expression),'wrong-form');
+ assert.equal(validateAlgebraCriterion({...factorised,expression:'x(x^2-1)'}),null);
+ assert.equal(validateAlgebraCriterion({...factorised,expression:'x^2+1'}),null);
+ assert.equal(algebraResponseResult({...factorised,expression:'(x-1)^2'},'(x-1)(x-1)'),'correct');
+ assert.equal(algebraResponseResult({...factorised,expression:'x(x+1)(x-1)'},'x(x^2-1)'),'wrong-form');
+ assert.equal(algebraResponseResult({...factorised,expression:'x(x+1)'},'(x+1)(x)'),'correct');
+});
+test('wrong-form evidence drives a distinct guarded repair intent',()=>{
+ const s=fixture();s.flashcardDecks[0].cards=[{id:'c',...buildStructuredCard({...fields,algebraMode:'expanded'}).card}];
+ const q=recallQuestion(readStudyDecks(s).decks[0].cards[0],'d'),now=Date.now();
+ s.flashcardDecks[0].aiQuiz.questions=[q];
+ assert.equal(q.learningIntentV1.reason,'algebra-form-check');
+ assert.equal(scoreStoredQuestion(q,{kind:'text',value:'(2x+3)(x+1)'},s).algebraResult,'wrong-form');
+ assert.equal(readCardFields(s.flashcardDecks[0].cards[0]).algebraMode,'expanded');
+ const row=i=>({id:'h'+i,questionId:q.id,sessionId:'s'+i,at:now-(4-i*2)*DAY,score:0,type:'short',dimension:'application',sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,'matching',true,'s'+i),learningAlgebraResultV1:{version:1,result:'wrong-form'}});
+ s.flashcardLearning.reviewHistory=[row(0),row(1)];
+ assert.equal(readAlgebraRepairs(s,['d'],now).get(JSON.stringify(['d','c'])),'wrong-form');
+ assert.equal(prepareAdaptiveGeneration(s,['d'],'mixed',now,true).guidedIntents[0].intent.reason,'algebra-form-repair');
+ const changed=structuredClone(s);delete changed.flashcardDecks[0].cards[0].data.algebraRecallV1.mode;
+ assert.equal(studyQuestion(q,changed),null);
+ assert.equal(readAlgebraRepairs(changed,['d'],now).size,0);
 });
