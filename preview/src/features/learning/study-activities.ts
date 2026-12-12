@@ -4,6 +4,7 @@ import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
+import {materialSelfCheckPolicy} from './material-self-check.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 import {recommendPracticeMethod,subjectPracticeMethods,rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
@@ -82,6 +83,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(coverage===null||tracked.has(item.subjectId)||context.allowUntrackedDecks===false)continue;
   add({id:'practice:'+item.id,kind:'saved-practice',subjectId:item.subjectId,title:'Reattempt a saved question',minutes:15,minimum:10,priority:66+Math.min(10,item.priorCount),essential:false,reason:'Selected from your saved practice history',instructions:'Try independently before revealing the previous correction. Skip if it contains material you have not covered.',practiceId:item.id});
  }
+ const materialRecency=new Map((data.activityRecency??[]).filter(r=>r.kind==='material-question').map(r=>[JSON.stringify([r.id,r.subjectId]),r.materialCheck]));
  const materials=data.studyMaterials?.materials??[],attempts=data.studyMaterials?.attempts??[];
  const eligibleQuestions=(data.studyMaterials?.questions??[]).filter(q=>{
   const m=materials.find(m=>m.id===q.materialId);
@@ -92,8 +94,10 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(!m)continue;
   const policy=materialPracticePolicy(q,m,attempts,context.date);
   if(!policy.eligible)continue;
-  const priority=policy.priority+materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
-  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds)});
+  const selfCheck=q.referenceOnly?materialSelfCheckPolicy(materialRecency.get(JSON.stringify(['material:'+q.id,m.subjectId])),q.reviewedAt,materialSectionKey(q.sectionIds),context.date):undefined;
+  if(selfCheck&&!selfCheck.eligible)continue;
+  const priority=policy.priority+(selfCheck?.bonus??0)+materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
+  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:selfCheck&&selfCheck.reason!=='No current self-check'?selfCheck.reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds)});
  }
  const examSubjects=new Set<string>();
  const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
@@ -109,7 +113,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const timing=timings.get(a.kind);
   const prior=recency.get(JSON.stringify([a.id,a.subjectId,a.kind]));
   const elapsed=prior?daysTo(context.date,prior.date):Infinity;
-  const recent=(a.kind==='chapter-review'||a.kind==='topic-review'||a.kind==='material-question'&&eligibleQuestions.some(q=>q.id===a.materialQuestionId&&q.referenceOnly))&&elapsed>=0&&elapsed<=2;
+  const recent=(a.kind==='chapter-review'||a.kind==='topic-review')&&elapsed>=0&&elapsed<=2;
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
   const timed=timing?{...adjusted,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:adjusted.reason+' · duration adjusted from previous study timers'}:adjusted;
   if(a.kind!=='chapter-review')return timed;
