@@ -12,6 +12,7 @@ import {MaterialQuestionActivity} from '../learning/MaterialQuestionActivity';
 import {SavedPracticeActivity} from '../learning/SavedPracticeActivity';
 import {ChapterReviewActivity} from '../learning/ChapterReviewActivity';
 import {ClassCoverageEditor} from '../learning/ClassCoverageEditor';
+import {assessmentTargetCurrent} from '../learning/assessment-scope';
 import {ExamScopePracticePicker} from '../learning/ExamScopePracticePicker';
 import {selectExamPractice} from '../learning/exam-scope-practice';
 import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
@@ -108,7 +109,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setSession(nextSession);
  }
  function startExamQuestion(sectionIds:string[]){
-  if(!session||session.phase!=='task'||activity?.kind!=='exam-prep'||sessionDate!==plannerClock().date)return false;
+  if(!session||session.phase!=='task'||activity?.kind!=='exam-prep'||sessionDate!==plannerClock().date||activity.assessment&&!assessmentTargetCurrent(data,activity.assessment))return false;
   const now=Math.max(session.observedAt,performance.now());
   const allocated=activity.minutes*60000-Math.max(0,now-session.phaseStartedAt);
   const available=session.endAt===null?allocated:Math.min(allocated,session.endAt-now);
