@@ -84,17 +84,14 @@ export const intentDescription:Record<QuestionIntentReason,string>={
 };
 
 export type QuestionTarget={type:GuidedQuestionType;dimension:QuestionIntent['dimensions'][number]};
-/** Select the actual format locally. Within an appropriate intent, target a
- * repeatedly weak response form first; otherwise probe a form with fewer
- * spaced observations. Equal-evidence ties follow the pedagogical order,
- * never randomness. Prior observations on a different form cannot certify it. */
+/** Choose a form because it serves the current learning purpose. Lack of
+ * observations on a format is not a learning deficit. Weak form-specific
+ * evidence can guide a repair, but cannot override a recognition bridge or
+ * the deliberate transition from recall to application. */
 export function chooseQuestionTarget(intent:QuestionIntent,observations:readonly FormatObservation[]):QuestionTarget{
- const ranked=intent.types.map((type,index)=>{
-  const rows=recentIndependent(observations.filter(r=>r.type===type),['recall','mcq','trueFalse','cued','application','explanation']);
-  const priority=weak(rows)?3:!rows.length?2:strong(rows)?0:1;
-  return {type,index,priority,count:rows.length};
- }).sort((a,b)=>b.priority-a.priority||a.count-b.count||a.index-b.index);
- const type=ranked[0]!.type;
+ const repair=intent.reason==='repair'||intent.reason==='diagram-repair';
+ const preferred=repair?intent.types.find(type=>weak(recentIndependent(observations.filter(r=>r.type===type),['recall','mcq','trueFalse','cued','application','explanation']))):undefined;
+ const type=preferred??intent.types[0]!;
  const dimension=(intent.reason==='application-probe'||intent.reason==='application-repair'||intent.reason==='diagram-application')&&intent.dimensions.includes('application')?'application':intent.dimensions[0]!;
  return {type,dimension};
 }
