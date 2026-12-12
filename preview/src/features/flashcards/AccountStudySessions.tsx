@@ -42,7 +42,8 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   const [answer, setAnswer] = useState(entry.pendingAnswer);
   const working=model?.kind==='text'?model.workingCriterion:undefined;
   const workingAnswers=working?(readWorkingResponses(answer,working.steps.length)??working.steps.map(()=>'')):[];
-  const [revealed, setRevealed] = useState(false);
+  const [revealedLocally, setRevealed] = useState(false);
+  const revealed=revealedLocally||entry.raw.learningRevealedQuestionId===entry.current.id;
   const [marking,setMarking]=useState(false),[markMessage,setMarkMessage]=useState('');
   const pending=useRef<AbortController|null>(null);
   useEffect(()=>()=>pending.current?.abort(),[]);
@@ -58,6 +59,11 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
 
   async function pause(response: StudyAnswer) {
     if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
+  }
+  async function reveal(){
+    if(marking||!answer.trim())return;
+    setMarking(true);setMarkMessage('');
+    try{if(await save({kind:'reveal',...cursor,answer:{kind:'text',value:answer}}))setRevealed(true);else setMarkMessage('The reveal could not be saved. No model answer has been shown.');}catch{setMarkMessage('The reveal could not be saved. No model answer has been shown.');}finally{setMarking(false);}
   }
   async function grade(response: StudyAnswer) {
     if(working&&response.kind==='text'&&response.selfScore===undefined&&!assessWorking(working,response.value)){setMarkMessage('Use one supported result per checkpoint, or leave a checkpoint blank. Unsupported expressions require self-check. No mark has been saved.');return;}
@@ -161,8 +167,8 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           </div>}
           <div className="study-actions">
             {model.kind === 'list'||model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion)&&!revealed ? <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
-              : !revealed && <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</NativeButton>}
-            {model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion)&&!revealed&&<NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>setRevealed(true)}>Compare and self-grade instead</NativeButton>}
+              : !revealed && <NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>void reveal()}>Compare with model answer</NativeButton>}
+            {model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion)&&!revealed&&<NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>void reveal()}>Compare and self-grade instead</NativeButton>}
             {request&&model.kind==='text'&&!revealed&&!model.exactAnswers&&!model.numericCriterion&&!model.algebraCriterion&&!model.workingCriterion&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark and save with AI'}</NativeButton>}
             {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('AI marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
             {markMessage&&<p role="status">{markMessage}</p>}
