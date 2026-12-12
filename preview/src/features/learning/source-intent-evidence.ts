@@ -14,7 +14,7 @@ export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly
   const r=q.sourceRefs[0];
   return isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'&&allowed.has(r.deckId)?{key:JSON.stringify([r.deckId,r.cardId]),q}:null;
  }
- function row(key:string){
+ function row(key:string):SourceIntentEvidence{
   const entry=result.get(key)??{observations:[],repairPoints:[]};
   result.set(key,entry);return entry;
  }
