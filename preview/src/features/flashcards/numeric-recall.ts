@@ -60,6 +60,7 @@ export function numericQuestionCriterion(question:Record<string,unknown>,snapsho
  if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
  const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
  if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==question.question||card.back!==question.answer)return null;
+ if(!isRecord(card.data)||Object.hasOwn(card.data,'exactRecallV1'))return null;
  const actual=readNumericCriterion(card.data);
  return actual&&JSON.stringify(actual)===JSON.stringify(expected)?actual:null;
 }
