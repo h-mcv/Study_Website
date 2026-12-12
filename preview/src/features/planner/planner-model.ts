@@ -38,6 +38,7 @@ export type PlannerData = {
   savedPractice?:SavedPracticeItem[];
   studyMaterials?:StudyMaterials|null;
   recallPilotEnabled?:boolean;
+  timelinePilotEnabled?:boolean;
   activityTiming?:import('../learning/activity-history.ts').ActivityTiming[];
   activityRecency?:import('../learning/activity-history.ts').ActivityRecency[];
   reminders?: PlannerReminder[];
