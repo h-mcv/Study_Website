@@ -1,6 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
-import {algebraQuestionCriterion,algebraResponseScore} from './algebra-recall.ts';
+import {algebraQuestionCriterion,algebraResponseResult} from './algebra-recall.ts';
 import {numericQuestionCriterion,numericResponseResult} from './numeric-recall.ts';
 import {exactQuestionAnswers,exactRecallScore} from './exact-recall.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
@@ -73,9 +73,10 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     value: answer.value, missing: []
   };
   if(model.kind==='text'&&model.algebraCriterion&&answer.selfScore===undefined){
-    const score=algebraResponseScore(model.algebraCriterion,answer.value);
-    if(score===null)return null;
-    return {score,value:answer.value,missing:[],feedback:model.algebraCriterion.mode==='solutions'?(score===1?'The complete solution set is correct. Compare your working separately.':'The solution set is incomplete or contains an incorrect value. Check each solution and whether you found all roots.'):(score===1?'The expression is algebraically equivalent to the reviewed polynomial. Compare your working separately.':'The polynomial is not equivalent to the reviewed expression. Compare the coefficients and your working.')};
+    const result=algebraResponseResult(model.algebraCriterion,answer.value);
+    if(result==='unsupported')return null;
+    const feedback=result==='correct'?(model.algebraCriterion.mode==='solutions'?'The complete solution set is correct. Compare your working separately.':'The expression is algebraically equivalent to the reviewed polynomial. Compare your working separately.'):result==='missing-solutions'?'Your submitted solutions are valid but the set is incomplete. Check whether there is another distinct root.':result==='extra-solutions'?'The complete set is present, but at least one extra value is not a solution. Check each value by substitution.':result==='mixed-solutions'?'The set has missing and incorrect values. Check the solving method and substitute each proposed solution.':'The polynomial is not equivalent to the reviewed expression. Compare the coefficients and your working.';
+    return {score:Number(result==='correct'),value:answer.value,missing:[],feedback,algebraResult:result};
   }
   if(model.kind==='text'&&model.numericCriterion&&answer.selfScore===undefined){
     const result=numericResponseResult(model.numericCriterion,answer.value);
