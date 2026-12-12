@@ -1,3 +1,4 @@
+import type {AlgebraResult} from './algebra-recall.ts';
 import type {NumericResult} from './numeric-recall.ts';
 import { createReviewEvidence, type MarkingOrigin } from '../learning/evidence-contract.ts';
 import { type CurriculumBinding } from '../learning/curriculum-binding.ts';
@@ -34,7 +35,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
   question: Q,
   session: S,
   history: readonly unknown[],
-  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding; responseMs?:number;numericResult?:Exclude<NumericResult,'unsupported'> }
+  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding; responseMs?:number;numericResult?:Exclude<NumericResult,'unsupported'>;algebraResult?:Exclude<AlgebraResult,'unsupported'> }
 ) {
   const reviewSessionId = session.reviewSessionId || session.id;
   const firstAttempt = question.lastSessionId !== reviewSessionId || (!question.failedThisSession && !question.correctThisSession);
@@ -63,6 +64,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
     ...(Array.isArray(question.curriculumRefs)&&question.curriculumRefs.every(id=>typeof id==='string'&&id.trim())?{curriculumRefs:[...new Set(question.curriculumRefs)]}:{}),
     ...(evidence?.marking==='matching'&&attempt.numericResult&&['correct','wrong-value','wrong-unit'].includes(attempt.numericResult)&&score===Number(attempt.numericResult==='correct')?{learningNumericResultV1:{version:1,result:attempt.numericResult}}:{}),
+    ...(evidence?.marking==='matching'&&attempt.algebraResult&&['correct','non-equivalent','missing-solutions','extra-solutions','mixed-solutions'].includes(attempt.algebraResult)&&score===Number(attempt.algebraResult==='correct')?{learningAlgebraResultV1:{version:1,result:attempt.algebraResult}}:{}),
     ...(evidence ? { learningEvidence: evidence, ...(attempt.curriculumBinding ? { learningCurriculum: attempt.curriculumBinding } : {}) } : {}),
     scopeKind: session.scopeKind || 'all',
     scopeLabel: session.scopeLabel || 'Flashcards',
