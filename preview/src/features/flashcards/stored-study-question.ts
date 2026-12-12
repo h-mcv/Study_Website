@@ -1,5 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
+import {numericQuestionCriterion,numericResponseScore} from './numeric-recall.ts';
 import {exactQuestionAnswers,exactRecallScore} from './exact-recall.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
 import { type ReadySavedReview } from './legacy-review-sessions.ts';
@@ -41,8 +42,10 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
+    const numeric=snapshot?numericQuestionCriterion(question,snapshot):null;
+    if(isRecord(taskData)&&Object.hasOwn(taskData,'numericCriterion')&&!numeric)return null;
     const exactAnswers=snapshot?exactQuestionAnswers(question,snapshot):null;
-    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}) } as const;
+    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}),...(numeric?{numericCriterion:numeric}:{}) } as const;
   }
   return null;
 }
@@ -66,6 +69,7 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
     value: answer.value, missing: []
   };
+  if(model.kind==='text'&&model.numericCriterion&&answer.selfScore===undefined){const score=numericResponseScore(model.numericCriterion,answer.value);return score===null?null:{score,value:answer.value,missing:[]};}
   if(model.kind==='text'&&model.exactAnswers&&answer.selfScore===undefined){const score=exactRecallScore(model.exactAnswers,answer.value);return score===null?null:{score,value:answer.value,missing:[]};}
   if ((model.kind === 'text'||model.kind==='identify'||model.kind==='describe') && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
     return { score: answer.selfScore, value: answer.value, missing: [] };
