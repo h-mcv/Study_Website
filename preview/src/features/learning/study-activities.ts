@@ -1,4 +1,5 @@
 import type {PlannerData} from '../planner/planner-model.ts';
+import {classifySubject} from '../../data/subject-profile.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
@@ -33,6 +34,17 @@ export function materialQuestionForActivity(data:PlannerData,activity:StudyActiv
 }
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
+// Scheduling defaults, not measured learning-effect estimates. Keep deck
+// creation available for new topics without treating every chapter as a
+// memorisation task. Respect explicit subject identities, including custom ones.
+const applicationSubjects=new Set(['maths','applied-maths','accounting','english','computer-science','dcg','engineering','technology','construction-studies','art']);
+const languageSubjects=new Set(['irish','french','german','spanish','italian','japanese','mandarin','lote','latin','ancient-greek']);
+export function flashcardCreationPolicy(name:string,taxonomyId:string|undefined,inProgress:boolean){
+ const id=taxonomyId??classifySubject(name)?.id??'';
+ if(applicationSubjects.has(id))return {minutes:10,priority:35+(inProgress?4:0),reason:'Use a small deck only for useful facts, terminology or formulas; prioritise independent subject practice.'};
+ if(languageSubjects.has(id))return {minutes:15,priority:52+(inProgress?4:0),reason:'Make a focused deck if the section contains vocabulary, grammar cues or facts worth retaining; also practise using the language.'};
+ return {minutes:15,priority:44+(inProgress?4:0),reason:'Make a focused deck of retrievable knowledge where useful; do not turn every exercise into a flashcard.'};
+}
 export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|undefined,context:ActivityContext):StudyActivity[]{
  const subjectIds=new Set(data.subjects.map(s=>s.id)),coverage=data.learningCoverage;
  const candidates:StudyActivity[]=[];
@@ -56,7 +68,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
  for(const d of decks){
   const subjectId=d.planning?.subjectId??'';
   if(!subjectId||!coverageAllowsDeck(coverage,subjectId,d.deckId,d.coverageStamp)||!tracked.has(subjectId)&&context.allowUntrackedDecks===false)continue;
-  if(d.repairPoints?.length)add({id:'audit:'+d.deckId,kind:'flashcard-audit',subjectId,title:'Check flashcards: '+d.topic,minutes:10,minimum:5,priority:72,essential:false,reason:'Repeated omissions suggest the existing cards or retrieval practice may need improvement',instructions:'Review your existing cards against these recurring missed requirements: '+d.repairPoints.join('; ')+'. If a card is incomplete, ambiguous or inaccurate, edit it in the normal editor. If the requirement is already covered, leave the card unchanged and practise retrieving it. This is a learning activity, not an independent test.',deckId:d.deckId});
+  if(d.repairPoints?.length)add({id:'audit:'+d.deckId,kind:'flashcard-audit',subjectId,title:'Check flashcards: '+d.topic,minutes:10,minimum:5,priority:43,essential:false,reason:'Repeated omissions suggest checking whether the existing cards actually contain the required information; a missed answer alone is not a deck defect',instructions:'Review your existing cards against these recurring missed requirements: '+d.repairPoints.join('; ')+'. If a card is incomplete, ambiguous or inaccurate, edit it in the normal editor. If the requirement is already covered, leave the card unchanged and practise retrieving it. This is a learning activity, not an independent test.',deckId:d.deckId});
   if(!d.due){
    if((d.readyUnseen??0)>0&&(review?.status!=='ready'||review.admission===undefined||review.admission.remaining>0))add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap((d.readyUnseen??0)*2,5,15),minimum:5,priority:51,essential:false,reason:(d.readyUnseen??0)+' playable questions with no previous review',instructions:'Practise newly available questions from the confirmed deck. Work independently, review feedback, then move to another activity. This is not a claim that the material is already mastered.',deckId:d.deckId});
    if(!d.readyUnseen&&d.readyMathVariant&&review?.status==='ready'&&(review.admission?.remaining??0)>0)add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Verified mathematical practice: '+d.topic,minutes:10,minimum:5,priority:50,essential:false,reason:'A reviewed mathematical variant is eligible within the new-question allowance',instructions:'Practise the locally verified exercise independently. Review any unmatched results. The engine only introduces the next variant after spaced successful results.',deckId:d.deckId});
@@ -73,9 +85,14 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
     if(section.status==='unseen')continue;
     const linked=decks.some(d=>d.planning?.subjectId===chapter.subjectId&&coverage.links.some(l=>l.deckId===d.deckId&&l.chapterId===chapter.id&&l.sectionIds.includes(section.id)&&l.stamp===d.coverageStamp));
     const stale=decks.find(d=>coverage.links.some(l=>l.deckId===d.deckId&&l.chapterId===chapter.id&&l.sectionIds.includes(section.id)&&l.stamp!==d.coverageStamp));
-    if(stale)add({id:'scope-audit:'+stale.deckId,kind:'flashcard-audit',subjectId:chapter.subjectId,title:'Review deck scope: '+stale.topic,minutes:10,minimum:5,priority:70,essential:false,reason:'Previously linked deck changed; its covered-content scope needs review',instructions:'Check the existing deck, correct any incomplete cards and confirm which sections it covers. Do not start automatic testing until the scope is confirmed. Do not create a duplicate deck just because it has changed.',deckId:stale.deckId,chapterId:chapter.id,sectionId:section.id});
-    if(!linked&&!stale&&review?.status==='ready')add({id:'create:'+section.id,kind:'flashcard-create',subjectId:chapter.subjectId,title:'Build flashcards: '+section.title,minutes:20,minimum:10,priority:section.status==='in-progress'?68:65,essential:false,reason:'No current, confirmed deck linked to this section',instructions:'Use your normal flashcard editor to build a deck from the material actually covered so far. Summarise in your own words, check it against your notes, and confirm the deck scope afterwards. Do not copy or test untaught material.',chapterId:chapter.id,sectionId:section.id});
-    if(section.status==='covered')add({id:'section:'+section.id,kind:'chapter-review',subjectId:chapter.subjectId,title:'Practise: '+section.title,minutes:20,minimum:10,priority:45,essential:false,reason:'Confirmed covered section of '+chapter.title,instructions:'Choose an exercise, recall from memory, or explain a concept from this confirmed section. Work without notes or solutions first, then self-check and correct gaps. Do not select material involving untaught sections.',chapterId:chapter.id,sectionId:section.id});
+    if(stale)add({id:'scope-audit:'+stale.deckId,kind:'flashcard-audit',subjectId:chapter.subjectId,title:'Review deck scope: '+stale.topic,minutes:10,minimum:5,priority:52,essential:false,reason:'Previously linked deck changed; confirm scope to unlock safe automatic review',instructions:'Check the existing deck, correct any incomplete cards and confirm which sections it covers. Do not start automatic testing until the scope is confirmed. Do not create a duplicate deck just because it has changed.',deckId:stale.deckId,chapterId:chapter.id,sectionId:section.id});
+    if(!linked&&!stale&&review?.status==='ready'){
+     const subject=data.subjects.find(s=>s.id===chapter.subjectId);
+     const profile=data.subjectProfiles?.find(s=>s.id===chapter.subjectId);
+     const policy=flashcardCreationPolicy(subject?.name??'',profile?.taxonomyId,section.status==='in-progress');
+     add({id:'create:'+section.id,kind:'flashcard-create',subjectId:chapter.subjectId,title:'Build flashcards: '+section.title,minutes:policy.minutes,minimum:10,priority:policy.priority,essential:false,reason:'No current, confirmed deck linked to this section. '+policy.reason,instructions:'Use your normal flashcard editor to build a focused deck from the material actually covered so far, if there are facts, concepts, vocabulary or formulas worth retrieving. Skip if exercises or other practice are more useful. Check the cards against your notes and confirm the deck scope afterwards. Do not copy or test untaught material.',chapterId:chapter.id,sectionId:section.id});
+    }
+    if(section.status==='covered')add({id:'section:'+section.id,kind:'chapter-review',subjectId:chapter.subjectId,title:'Practise: '+section.title,minutes:20,minimum:10,priority:55,essential:false,reason:'Confirmed covered section of '+chapter.title,instructions:'Choose an exercise, recall from memory, or explain a concept from this confirmed section. Work without notes or solutions first, then self-check and correct gaps. Do not select material involving untaught sections.',chapterId:chapter.id,sectionId:section.id});
    }
   }
   for(const topic of data.reviewTopics??[]){
@@ -124,7 +141,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const prior=recency.get(JSON.stringify([a.id,a.subjectId,a.kind]));
   const elapsed=prior?daysTo(context.date,prior.date):Infinity;
   const recent=(a.kind==='chapter-review'||a.kind==='topic-review')&&elapsed>=0&&elapsed<=2;
-  const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
+  const recentMaintenance=(a.kind==='flashcard-audit'||a.kind==='flashcard-create')&&elapsed>=0&&elapsed<=7;
+  const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:recentMaintenance?{...a,priority:a.priority-15,reason:a.reason+' · recently worked on this deck or scope; prefer actual learning when possible'}:a;
   const dependency=a.kind==='chapter-review'&&a.sectionId?dependencies.get(a.sectionId):undefined;
   const prioritised=dependency?{...adjusted,priority:adjusted.priority+dependency.bonus,reason:adjusted.reason+' · recent weak independent estimated responses; prerequisite for '+dependency.dependents+' covered section(s)'}:adjusted;
   const scopeIds=a.kind==='chapter-review'&&a.sectionId?[a.sectionId]:a.kind==='material-question'?eligibleQuestions.find(q=>q.id===a.materialQuestionId)?.sectionIds??[]:a.kind==='flashcard-review'&&a.deckId?linkedScopes.get(a.deckId)??[]:[];
@@ -150,7 +168,10 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  // higher priority review merely for variety. Protect essential assignments.
  const flashcards=(a:StudyActivity)=>a.kind==='flashcard-review'||a.kind==='flashcard-create'||a.kind==='flashcard-audit';
  const pool=essential.length?essential:eligible;
- const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
+ // Subject changes are not interleaving by themselves. Prefer continuity
+ // within a meaningful task, and use only a bounded tie-break against
+ // repeated maintenance/review blocks when substantive practice fits.
+ const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind&&flashcards(a)?12:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
   if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
   return b.score-a.score||a.a.id.localeCompare(b.a.id);
  });
