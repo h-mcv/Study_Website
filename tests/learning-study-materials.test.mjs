@@ -328,3 +328,22 @@ test('supported examples use familiar reviewed same-section solutions without re
  const selected=chooseStudyActivity(rows,40,new Set(['material:'+first.id,base.id]));
  assert.ok(selected?.materialQuestionId!==first.id);
 });
+
+test('explicit exam practice prefers original SEC source only within the equal-priority eligible tier',()=>{
+ const {s,c,m}=setup(),section=c.sections[0].id;
+ let state=write(s,{...question(m,[section]),teacherMarks:null,losses:[]});
+ const school=readStudyMaterials(state).questions[0];
+ state=write(state,{kind:'add-study-material',subjectId:'p',title:'SEC papers',materialKind:'sec-paper',edition:'',authorised:true});
+ const source=readStudyMaterials(state).materials.find(m=>m.kind==='sec-paper');
+ const archive={paperId:'lc/physics/2024/paper.pdf',schemeId:'lc/physics/2024/marking-scheme.pdf',paperPage:4,schemePage:8,subjectKey:'physics',paperYear:2024};
+ const reference='Question 1';
+ state=write(state,{...question(source,[section]),reference,prompt:referenceOnlyPrompt(reference),solution:'',originalWorkings:undefined,referenceOnly:true,teacherMarks:null,losses:[],archive});
+ const official=readStudyMaterials(state).questions.find(q=>q.materialId===source.id);
+ const select=(excluded=new Set(),budget=25)=>selectExamPractice(readPlannerData(state),'p',[section],today,budget,excluded);
+ assert.equal(select().materialQuestionId,official.id);
+ assert.equal(select(new Set(['material:'+official.id])).materialQuestionId,school.id);
+ assert.equal(select(new Set(),14),null);
+ // A higher-priority teacher-marked weakness must still win.
+ const stronger=structuredClone(state);stronger.settings.studyMaterialsV1.questions.find(q=>q.id===school.id).teacherMarks=0;
+ assert.equal(selectExamPractice(readPlannerData(stronger),'p',[section],today,25,new Set()).materialQuestionId,school.id);
+});
