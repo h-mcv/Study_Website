@@ -41,10 +41,10 @@ export function recallQuestion(card: StudyCard, deckId: string): StoredQuestion 
     taskData: { timelineItems: answer.events.map(event => event.label), ordered: true }
   } : answer.kind === 'list' ? {
     type: 'list', answer: answer.items.join('\n'), taskData: { items: answer.items, ordered: answer.ordered }
-  } : card.algebraCriterion ? {type:'short',answer:card.back,taskData:{algebraCriterion:card.algebraCriterion}} : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
+  } : card.workingCriterion ? {type:'short',answer:card.back,taskData:{workingCriterion:card.workingCriterion}} : card.algebraCriterion ? {type:'short',answer:card.back,taskData:{algebraCriterion:card.algebraCriterion}} : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
   return {
-    ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion||card.algebraCriterion?'application':'recall',
-    difficulty: card.numericCriterion||card.algebraCriterion?'application':'recall', ...(card.algebraCriterion?{learningIntentV1:{version:1,reason:card.algebraCriterion.mode==='solutions'?'algebra-solutions-check':card.algebraCriterion.mode==='expanded'||card.algebraCriterion.mode==='factorised'?'algebra-form-check':'algebra-result-check',type:'short',dimension:'application'}}:card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
+    ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion||card.algebraCriterion||card.workingCriterion?'application':'recall',
+    difficulty: card.numericCriterion||card.algebraCriterion||card.workingCriterion?'application':'recall', ...(card.workingCriterion?{learningIntentV1:{version:1,reason:'working-check',type:'short',dimension:'application'}}:card.algebraCriterion?{learningIntentV1:{version:1,reason:card.algebraCriterion.mode==='solutions'?'algebra-solutions-check':card.algebraCriterion.mode==='expanded'||card.algebraCriterion.mode==='factorised'?'algebra-form-check':'algebra-result-check',type:'short',dimension:'application'}}:card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
   };
 }
 
@@ -244,7 +244,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const library=readStudyDecks(snapshot);
       const source=isRecord(first)&&library.status==='ready'?library.decks.find(deck=>deck.id===first.deckId&&deck.cards.some(card=>card.id===first.cardId)):undefined;
       const subject=source?prepSubjects(snapshot).find(row=>row.id===source.subjectId):undefined;
-      if(source&&subject&&!(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'numericCriterion')||Object.hasOwn(entry.current.taskData,'algebraCriterion')))){
+      if(source&&subject&&!(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'numericCriterion')||Object.hasOwn(entry.current.taskData,'algebraCriterion')||Object.hasOwn(entry.current.taskData,'workingCriterion')))){
         let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
         if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
         if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
