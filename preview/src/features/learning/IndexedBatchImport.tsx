@@ -7,9 +7,9 @@ import {documentUrl,type PaperDocument,type ExamCycle} from '../papers/paper-cat
 import {loadMaterialArchive,readArchiveMaterialRange} from './archive-material';
 import {archiveSubjectKeys} from './archive-subject-scope';
 import {findIndexedQuestions} from './exam-question-index';
-import {indexedSectionSuggestions} from './indexed-section-suggestions';
+import {indexedSectionSuggestions,fullyCoveredIndexedSuggestion} from './indexed-section-suggestions';
 import {scopeOptions} from './material-classification';
-import {indexedAlreadySaved,prepareIndexedBatch,reviewedIndexedBatch,MAX_INDEXED_BATCH,type IndexedBatchDraft} from './indexed-batch';
+import {indexedAlreadySaved,prepareIndexedBatch,prepareCoveredIndexedBatch,reviewedIndexedBatch,MAX_INDEXED_BATCH,type IndexedBatchDraft} from './indexed-batch';
 import {referenceOnlyPrompt,type Material} from './study-materials';
 import {inspectIndexedDraft,writeIndexedDraft,restoreIndexedDraft,indexedDraftKey,type BatchDraftIdentity,type StoredIndexedBatch,type IndexedDraftRead} from './indexed-import-draft';
 import {suggestIndexedExcerpt,type IndexedExcerpt} from './indexed-excerpt';
@@ -28,6 +28,9 @@ export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerK
  const options=scopeOptions(data.learningCoverage,material.subjectId);
  const results=findIndexedQuestions(docs,'',query).filter(r=>!subjectKeys||subjectKeys.includes(r.paper.subjectId));
  const candidates=results.filter(r=>!indexedAlreadySaved(r.entry,existing)&&!drafts.some(d=>d.entry.id===r.entry.id));
+ const [onlyCovered,setOnlyCovered]=useState(false);
+ const coveredCandidates=candidates.filter(r=>subjectKeys?.length&&fullyCoveredIndexedSuggestion(r.entry,data.learningCoverage,material.subjectId));
+ const visibleCandidates=onlyCovered?coveredCandidates:candidates;
  const reviewed=drafts.filter(d=>d.reviewed);
  const validBatch=reviewedIndexedBatch(drafts,material.id,options.map(o=>o.id),existing);
  useEffect(()=>{if(!owner||recovery||unreadable)return;try{setStorageFailed(!writeIndexedDraft(window.sessionStorage,owner,cycle,drafts));}catch{setStorageFailed(true);}},[owner,cycle,drafts,recovery,unreadable]);
@@ -46,6 +49,13 @@ export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerK
   const additions=prepareIndexedBatch(selected,docs,existing,subjectKeys);
   if(!additions||additions.some(d=>drafts.some(old=>old.entry.id===d.entry.id))){setMessage('Selection changed or contains an existing question. Refresh the selection.');return;}
   setDrafts(old=>[...old,...additions]);setSelected([]);setMessage('Metadata drafts prepared. Check the original question and marking guidance before saving.');
+ }
+ function prepareCovered(){
+  if(locked||drafts.length>=MAX_INDEXED_BATCH)return;
+  const ids=coveredCandidates.slice(0,MAX_INDEXED_BATCH-drafts.length).map(r=>r.entry.id);
+  const additions=prepareCoveredIndexedBatch(ids,docs,existing,subjectKeys,data.learningCoverage,material.subjectId);
+  if(!additions?.length||additions.some(d=>drafts.some(old=>old.entry.id===d.entry.id))){setMessage('No fully matched covered questions available. Review your section labels or select other questions manually.');return;}
+  setDrafts(old=>[...old,...additions]);setSelected([]);setMessage(additions.length+' original-paper drafts prepared with suggested section mappings. Verify each against both PDFs before saving.');
  }
  async function readPages(d:IndexedBatchDraft){
   const paper=docs.find(p=>p.id===d.entry.paperId),scheme=docs.find(p=>p.id===d.entry.schemeId);
@@ -85,9 +95,12 @@ export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerK
  <Button variant="outline" disabled={locked} onClick={()=>void load()}>Load indexed exam catalogue</Button>
  {!recovery&&docs.length>0&&<><TextInput label="Search indexed questions" value={query} disabled={locked} onChange={e=>setQuery(e.target.value)}/>
  <p>{candidates.length} available matches · {results.length-candidates.length} already imported or drafted · {selected.length} selected</p>
- <Button variant="outline" disabled={locked||!candidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={()=>setSelected(old=>[...new Set([...old,...candidates.map(r=>r.entry.id)])].slice(0,MAX_INDEXED_BATCH-drafts.length))}>Select matching questions up to limit</Button>
+ <Checkbox label="Show only questions with every indexed topic matched to covered sections" checked={onlyCovered} disabled={locked} onChange={checked=>{setOnlyCovered(checked);setSelected([]);}}/>
+ <p className="sl-help">{coveredCandidates.length} fully matched covered-scope suggestions. These are discovery matches, not reviewed question mappings. Missing or ambiguous topics remain available for manual review.</p>
+ <Button variant="outline" disabled={locked||!coveredCandidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={prepareCovered}>Prepare covered original-paper questions for review</Button>
+ <Button variant="outline" disabled={locked||!visibleCandidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={()=>setSelected(old=>[...new Set([...old,...visibleCandidates.map(r=>r.entry.id)])].slice(0,MAX_INDEXED_BATCH-drafts.length))}>Select matching questions up to limit</Button>
  <Button variant="outline" disabled={locked||!selected.length} onClick={()=>setSelected([])}>Clear selection</Button>
- {candidates.map(({entry,paper})=><Checkbox key={entry.id} label={paper.year+' · '+entry.reference+' · '+entry.topics[0]+' · '+entry.marks+' marks'} checked={selected.includes(entry.id)} disabled={locked||!selected.includes(entry.id)&&selected.length+drafts.length>=MAX_INDEXED_BATCH} onChange={checked=>setSelected(old=>checked?[...new Set([...old,entry.id])]:old.filter(id=>id!==entry.id))}/>)}
+ {visibleCandidates.map(({entry,paper})=><Checkbox key={entry.id} label={paper.year+' · '+entry.reference+' · '+entry.topics[0]+' · '+entry.marks+' marks'} checked={selected.includes(entry.id)} disabled={locked||!selected.includes(entry.id)&&selected.length+drafts.length>=MAX_INDEXED_BATCH} onChange={checked=>setSelected(old=>checked?[...new Set([...old,entry.id])]:old.filter(id=>id!==entry.id))}/>)}
  <Button disabled={locked||!selected.length||selected.length+drafts.length>MAX_INDEXED_BATCH} onClick={prepare}>Prepare {selected.length} question drafts</Button></>}
  {busy&&<Button variant="outline" onClick={cancel}>Cancel</Button>}
  {message&&<p role="status">{message}</p>}
