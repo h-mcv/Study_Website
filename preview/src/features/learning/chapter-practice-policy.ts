@@ -1,15 +1,17 @@
 import {independentMaterialAttempt,materialAttemptMatchesScope,type StudyMaterials} from './study-materials.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
-import {rotatePracticeMethods,workedExample,type PracticeMethod} from './subject-practice-methods.ts';
-type Input={subjectId:string;sectionId:string;date:string;materials:StudyMaterials|null|undefined;lastMethod?:string|undefined;lastMethodDate?:string|undefined};
+import {sectionPracticeMethods,workedExample,type PracticeMethod} from './subject-practice-methods.ts';
+type Input={subjectId:string;sectionId:string;date:string;materials:StudyMaterials|null|undefined;lastMethod?:string|undefined;lastMethodDate?:string|undefined;topicLabels?:readonly string[]|undefined};
 const dateOf=(at:number)=>{const d=new Date(at);return Number.isFinite(d.getTime())?dateKey(d):null;};
 const formats:Record<string,string[]>={recall:['recall','explain'],formula:['recall','problem','exercise'],calculation:['problem','accounting','economics','exercise'],reading:['source','exercise'],analysis:['explain','essay','economics','source'],timing:['exercise'],forgotten:['recall','explain']};
 /** Evidence-based recommendation for independent chapter practice.
  * Only exact single-section bindings; repeated estimated errors or a teacher
  * recorded forgotten requirement. A self-check is practice history, not mastery. */
 export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input){
- const baseline=rotatePracticeMethods(methods,input.lastMethodDate&&input.lastMethodDate<=input.date?input.lastMethod:undefined);
- const fallback={methods:baseline,repair:false,reason:input.lastMethod==='worked-example'&&input.lastMethodDate&&input.lastMethodDate<=input.date?'Follow supported instruction with a fresh independent task on this section. Completion of a worked example is not evidence of mastery.':input.lastMethodDate&&input.lastMethodDate<=input.date&&input.lastMethod&&methods.some(m=>m.id===input.lastMethod)?'Choose a different relevant skill after the last self-checked method; no mastery inferred.':'Use the subject-relevant starting method; no specific recent weakness has been established.'};
+ const recentMethod=input.lastMethodDate&&input.lastMethodDate<=input.date&&daysTo(input.date,input.lastMethodDate)<=30?input.lastMethod:undefined;
+ const sectionPlan=sectionPracticeMethods(methods,input.topicLabels??[],recentMethod);
+ const baseline=sectionPlan.methods;
+ const fallback={methods:baseline,repair:false,reason:recentMethod==='worked-example'?'Follow supported instruction with a fresh independent task on this section. Completion of a worked example is not evidence of mastery.':sectionPlan.matched?'Choose a method relevant to the explicit section labels. A different method is preferred only when another relevant purpose is supported.':'Use the subject-relevant starting method; no specific recent weakness or alternative method has been established.'};
  const library=input.materials;if(!library)return fallback;
  const owners=new Set(library.materials.filter(m=>m.subjectId===input.subjectId).map(m=>m.id));
  const teacherSources=new Set(library.materials.filter(m=>m.subjectId===input.subjectId&&m.kind==='school-exam').map(m=>m.id));
