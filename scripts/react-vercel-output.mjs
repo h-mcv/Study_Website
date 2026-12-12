@@ -96,7 +96,12 @@ export async function stageVercelOutput(packageDir,destination,env){
  for(const file of files){
   if(internal.has(file))continue;
   const target=path.join(staticDir,file);
-  await mkdir(path.dirname(target),{recursive:true});await cp(path.join(packageDir,file),target);
+  await mkdir(path.dirname(target),{recursive:true});
+  // Synthetic prebuilt files must remain noindex even when served without Vercel headers.
+  if(synthetic&&file.endsWith('.html')){
+   const html=await readFile(path.join(packageDir,file),'utf8');
+   await writeFile(target,html.replace('<meta name="robots" content="index, follow, max-image-preview:large">','<meta name="robots" content="noindex, nofollow">'));
+  }else await cp(path.join(packageDir,file),target);
  }
  if(synthetic)await writeFile(path.join(staticDir,'robots.txt'),'User-agent: *\nDisallow: /\n');
  await writeFile(path.join(output,'config.json'),JSON.stringify(config,null,2)+'\n');
