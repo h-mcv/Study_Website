@@ -18,6 +18,7 @@ import { CommunityGuest } from './features/flashcards/Community';
 import { StudyBackup } from './features/StudyBackup';
 import { PlannerWorkspace } from './features/planner/PlannerWorkspace.tsx';
 import {studyCheckpointKey,clearCheckpoint} from './features/learning/study-checkpoint';
+import {clearImportDrafts} from './features/learning/import-draft-cleanup';
 import {practiceDraftKey,clearPracticeDraft} from './features/learning/practice-draft';
 import { createBrowserPlannerStorage, createLocalPlannerRepository } from './features/planner/planner-repository.ts';
 import { MatrixCalculator } from './features/tools/MatrixCalculator';
@@ -224,7 +225,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
     {navigation.plannerOpened?<PlannerWorkspace repository={planner} checkpointKey={localCheckpoint} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
-  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{if(localCheckpoint){try{clearCheckpoint(window.sessionStorage,localCheckpoint);clearPracticeDraft(window.sessionStorage,practiceDraftKey(localCheckpoint));}catch{/* Local storage unavailable. */}}openLocal();setPlannerVersion(version=>version+1);}}/>;
+  const backup=planner&&<StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{if(localCheckpoint){try{clearCheckpoint(window.sessionStorage,localCheckpoint);clearPracticeDraft(window.sessionStorage,practiceDraftKey(localCheckpoint));clearImportDrafts(window.sessionStorage,localCheckpoint);}catch{/* Local storage unavailable. */}}openLocal();setPlannerVersion(version=>version+1);}}/>;
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner);
   const showBackup=!!navigation.practiceSection||!route||route.kind==='backup';
   return (
