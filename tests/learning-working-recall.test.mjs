@@ -8,7 +8,7 @@ import {recallQuestion,applyStoredStudyCommand} from '../preview/src/features/fl
 import {guidedExactCard,startGuidedReview} from '../preview/src/features/learning/start-guided-review.ts';
 import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
 import {readWorkingRepairs} from '../preview/src/features/learning/working-repair.ts';
-import {prepareAdaptiveGeneration,decodeAdaptiveQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
+import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const rows='Acceleration | 2 | number | 3 | 0 | m/s²\nFinal speed | 3 | number | 12 | 0 | m/s';
@@ -72,6 +72,9 @@ test('consistent spaced first unmatched checkpoint chooses an explicit repair ta
  assert.equal(plan.sources[0].workingRepair,'Final speed');
  const body={questions:[{objective:'Explain final speed',type:'short',question:'Which operation gives final speed from acceleration and time?',answer:'Multiply acceleration by time.',choices:[],rubric:['Multiply acceleration by time'],acceptedAnswers:[],rationale:'Explain the method.',dimension:'understanding',sourceKeys:['s1'],taskData:{workingCriterion:criterion}}]};
  const decoded=decodeAdaptiveQuestions(body,plan);assert.ok(decoded);assert.equal(decoded[0].taskData?.workingCriterion,undefined);
+ const committed=applyGeneratedQuestions(s,plan,decoded,now);assert.ok(committed.snapshot,committed.error);
+ const stale=structuredClone(s);stale.flashcardLearning.reviewHistory=[];
+ assert.ok(applyGeneratedQuestions(stale,plan,decoded,now).error);
  for(const history of [[row(0),row(1,{score:1})],[row(0),row(1,{at:now-4*DAY+1000})],[row(0),row(1,{score:1,learningWorkingResultV1:{version:1,results:['correct','correct']}})],[row(0),row(1,{score:.6,learningWorkingResultV1:{version:1,results:['incorrect','correct']}})],[row(0),row(1,{learningEvidence:createReviewEvidence(q,'self',true,'s1')})]]){s.flashcardLearning.reviewHistory=history;assert.equal(readWorkingRepairs(s,['d'],now).size,0);}
 });
 
