@@ -180,7 +180,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(a.kind!=='chapter-review')return a.assessment&&currentAssessmentScope(data,a.assessment)?{...timed,reason:timed.reason+' · reviewed assessment scope available'}:timed;
   const name=data.subjects.find(s=>s.id===a.subjectId)?.name??'';
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
-  const ranked=rankChapterMethods(subjectPracticeMethods(name,profile),{subjectId:a.subjectId,sectionId:a.sectionId!,date:context.date,materials:data.studyMaterials,lastMethod:prior?.practiceMethod,lastMethodDate:prior?.methodDate});
+  const section=coveredSectionForActivity(coverage,a.subjectId,a.chapterId,a.sectionId)?.section;
+  const ranked=rankChapterMethods(subjectPracticeMethods(name,profile),{subjectId:a.subjectId,sectionId:a.sectionId!,date:context.date,materials:data.studyMaterials,lastMethod:prior?.practiceMethod,lastMethodDate:prior?.methodDate,topicLabels:section?[section.title,...(section.topicTags??[])]:[]});
   const practiceMethods=ranked.methods;
   const practiceMethod=recommendPracticeMethod(practiceMethods,timed.minutes);
   return {...timed,priority:timed.priority+(ranked.repair&&!dependency?12:0),practiceMethods,practiceMethod,practiceReason:ranked.reason,...(practiceMethod.supported?{title:'Learn and repair: '+a.title.replace(/^Practise: /,''),instructions:'Use a reviewed worked solution or your trusted class example. Reconstruct a step before attempting a different independent question.'}:{})};
