@@ -7,6 +7,8 @@ import {scoreStoredQuestion,studyQuestion} from '../preview/src/features/flashca
 import {applyStoredStudyCommand,recallQuestion} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {guidedExactCard,startGuidedReview} from '../preview/src/features/learning/start-guided-review.ts';
 import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
+import {prepareAdaptiveGeneration,decodeAdaptiveQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
+import {chooseQuestionIntent,chooseQuestionTarget} from '../preview/src/features/learning/question-intent.ts';
 import {changeRecallPilot} from '../preview/src/features/learning/recall-pilot.ts';
 const criterion={version:1,value:'9.81',absoluteTolerance:'0.01',units:['m/s²','m s^-2']};
 test('numerical marking uses exact inclusive tolerance and same-scale explicit unit aliases',()=>{
@@ -68,4 +70,19 @@ test('guided numerical practice uses the existing admission and ordinary schedul
  assert.equal(projection.status,'ready');
  assert.equal(projection.observations.length,0);
  assert.equal(projection.objectives.find(r=>r.id===q.id).unclassified,1);
+});
+
+test('numerical source affordance is explicit and AI fallback tests method rather than inventing a numeric key',()=>{
+ const intent=chooseQuestionIntent({kind:'term',numeric:true},[]);
+ assert.equal(intent.reason,'numeric-result-check');
+ assert.deepEqual(chooseQuestionTarget(intent,[]),{type:'short',dimension:'application'});
+ const s=fixture(),plan=prepareAdaptiveGeneration(s,['d'],'mixed',Date.now(),true);
+ assert.equal(plan.guidedIntents[0].intent.reason,'explanation');
+ assert.deepEqual(plan.guidedIntents[0].target,{type:'short',dimension:'understanding'});
+ const body={questions:[{objective:'Explain the calculation',type:'short',question:'How is the acceleration found?',answer:'Divide force by mass.',choices:[],rubric:['Divide force by mass'],acceptedAnswers:[],rationale:'Recall the method.',dimension:'understanding',sourceKeys:['s1'],taskData:{numericCriterion:criterion}}]};
+ const decoded=decodeAdaptiveQuestions(body,plan);
+ assert.ok(decoded);
+ assert.equal(decoded[0].taskData?.numericCriterion,undefined);
+ const wrong=structuredClone(body);wrong.questions[0].dimension='application';
+ assert.equal(decodeAdaptiveQuestions(wrong,plan),undefined);
 });
