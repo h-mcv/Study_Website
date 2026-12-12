@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {sourceIntentEvidence} from '../preview/src/features/learning/source-intent-evidence.ts';
+import {guidedBankSelection,bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
 import {chooseQuestionIntent,chooseQuestionTarget} from '../preview/src/features/learning/question-intent.ts';
 import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
@@ -62,4 +64,17 @@ test('chapter recommendations use repeated independent exact-section mistakes ra
  assert.equal(rankChapterMethods(methods,{...input,lastMethod:'recall',lastMethodDate:'2026-12-10'}).methods[0].id,'explain');
  const teacher={...input,materials:{...input.materials,questions:[{...q,teacherMarks:4,losses:[{category:'forgotten',marks:6}]}],attempts:[]}};
  assert.equal(rankChapterMethods(methods,teacher).methods[0].id,'recall');
+});
+
+test('guided bank selects the locally preferred format within equal due tiers without removing other scheduled work',()=>{
+ const sourceRefs=[{deckId:'d',cardId:'c'}],recall={id:'a',question:'State speed',answer:'Distance per unit time',type:'definition',dimension:'recall',sourceRefs,dueAt:now-2*DAY},application={id:'b',question:'How does speed change when distance doubles in the same time?',answer:'Doubles',type:'short',dimension:'application',sourceRefs,dueAt:now-DAY};
+ const s={settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'State speed',back:'Distance per unit time'}],aiQuiz:{questions:[recall,application]}}],flashcardLearning:{reviewHistory:Array.from({length:3},(_,i)=>{const id='s'+i;return {id,sessionId:id,questionId:recall.id,at:now-(12-i*4)*DAY,score:1,type:recall.type,dimension:recall.dimension,sourceRefs,learningEvidence:createReviewEvidence(recall,'matching',true,id)};})}};
+ const scope={deckIds:['d'],mode:'mixed'};
+ assert.equal(sourceIntentEvidence(s,['d'],now).get(JSON.stringify(['d','c'])).observations.length,3);
+ assert.equal(guidedBankSelection(s,scope,now)[0].id,'b');
+ assert.deepEqual(new Set(bankSelection(s,scope,now,12,[],undefined,true).map(q=>q.id)),new Set(['a','b']));
+ const future=structuredClone(s);future.flashcardDecks[0].aiQuiz.questions[1].dueAt=now+DAY;
+ assert.equal(guidedBankSelection(future,scope,now)[0].id,'a');
+ const weak=structuredClone(s);weak.flashcardDecks[0].aiQuiz.questions[0].struggling=true;
+ assert.equal(guidedBankSelection(weak,scope,now)[0].id,'a');
 });
