@@ -416,6 +416,19 @@ try{
   await planningChoices.getByRole('button',{name:/Subject only/}).click();
   await planning.getByRole('button',{name:'Cancel planning edit',exact:true}).click();
   await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).waitFor();
+  const maintenance=account.page.getByRole('region',{name:'Sample data and planner reset',exact:true});
+  await maintenance.getByRole('button',{name:'Add sample week',exact:true}).click();
+  const sample=maintenance.getByRole('region',{name:'Review sample week',exact:true});
+  await sample.getByRole('button',{name:'Confirm sample week',exact:true}).waitFor();
+  await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
+  await account.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+  await sample.getByRole('button',{name:'Cancel',exact:true}).click();
+  const privacy=account.page.getByRole('region',{name:'Privacy settings',exact:true});
+  await privacy.getByRole('button',{name:'View privacy notice',exact:true}).click();
+  await privacy.getByRole('heading',{name:'Where it\'s stored',exact:true}).waitFor();
+  await privacy.getByRole('button',{name:'Close privacy notice',exact:true}).click();
+  assert.equal(await privacy.getByRole('heading',{name:'Privacy',exact:true}).count(),0);
+
 
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
   await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
