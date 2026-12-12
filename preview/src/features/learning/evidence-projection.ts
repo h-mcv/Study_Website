@@ -106,6 +106,10 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   if(firstPair)model.recorded++;
   const previousExposure=model.lastExposureAt;model.lastExposureAt=event.at;
   if(!evidence){if(firstPair){model.unclassified++;unclassified++;}continue;}
+  // A numerical final-answer check does not establish the method used,
+  // transfer, or independent recall. Retain the saved practice result and
+  // ordinary schedule, but do not use it to update these mastery models.
+  if(isRecord(q.taskData)&&Object.hasOwn(q.taskData,'numericCriterion')){if(firstPair){model.unclassified++;unclassified++;}continue;}
   // A retry or a self-assessed response may be useful practice but cannot prove unaided ability.
   // Limit model updates on identical questions to one in a rolling 24-hour window.
   if(!firstPair||!evidence.firstAttempt||evidence.marking==='self'||model.lastModelledAt!==null&&event.at-model.lastModelledAt<DAY)continue;
