@@ -6,7 +6,7 @@ import {activityMeasurement,type ActivityLogRow} from '../learning/activity-hist
 import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,checkpointActivityMatches,type StudyCheckpoint} from '../learning/study-checkpoint';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {ReviewSummary} from '../flashcards/review-summary';
-import {studyActivityCandidates,chooseStudyActivity,coveredSectionForActivity,materialQuestionForActivity,workedExampleForActivity,type StudyActivity} from '../learning/study-activities';
+import {studyActivityCandidates,chooseStudyActivity,coveredSectionForActivity,materialQuestionForActivity,workedExampleForActivity,type PreviousStudyActivity,type StudyActivity} from '../learning/study-activities';
 import {StudyMaterialsEditor} from '../learning/StudyMaterialsEditor';
 import {MaterialQuestionActivity} from '../learning/MaterialQuestionActivity';
 import {SavedPracticeActivity} from '../learning/SavedPracticeActivity';
@@ -30,7 +30,7 @@ export type StudyEditorRenderer=(scope:import('../learning/guided-editor-scope')
 type Rating='good'|'ok'|'bad'|'';
 export function StudyMode({data,review,visible,save,open,request,renderReview,renderEditor,checkpointKey}:{data:PlannerData;renderEditor?:StudyEditorRenderer|undefined;checkpointKey?:string|undefined;renderReview?:StudyReviewRenderer|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined;review?:ReviewSummary|undefined;visible:boolean;save:SavePlanner|undefined;open:()=>void}){
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
- const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<Pick<StudyActivity,'kind'|'subjectId'>|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
+ const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<PreviousStudyActivity|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
  const [reviewId,setReviewId]=useState(''),[returningReviewId,setReturningReviewId]=useState('');
  const [checkedMethod,setCheckedMethod]=useState<string|undefined>(undefined),[materialCheck,setMaterialCheck]=useState<MaterialSelfCheck|undefined>(undefined);
  const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
@@ -91,7 +91,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setCheckedMethod(undefined);setMaterialCheck(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setReturningReviewId(restored.reviewId);setRating(restored.rating);
   setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
   setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
-  setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.measurement;setPrevious(last?{kind:last.kind,subjectId:last.subjectId}:undefined);setMinimized(false);setRecovery(null);setSession(next);
+  setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.measurement;setPrevious(last?{kind:last.kind,subjectId:last.subjectId,...(last.kind==='chapter-review'&&last.id.startsWith('section:')?{sectionId:last.id.slice(8),completedMethod:last.practiceMethod}: {})}:undefined);setMinimized(false);setRecovery(null);setSession(next);
  }
  function begin(mode:'open'|'timed'|'scheduled'){
   if(session||recovery)return;
@@ -124,9 +124,10 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   const now=performance.now(),next=advanceStudyMode(session,value,now);
   if(session.adaptive){
    if((value==='finish-task'||value==='skip-task')&&session.phase==='task'&&next.phase==='deciding'&&activity){
-    clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);setPrevious(activity);
+    clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);
     const outcome=value==='finish-task'?'finished':'skipped';
     const method=outcome==='finished'&&activity.kind==='chapter-review'&&coveredSectionForActivity(data.learningCoverage,activity.subjectId,activity.chapterId,activity.sectionId)&&activity.practiceMethods?.some(m=>m.id===checkedMethod)?checkedMethod:undefined;
+    setPrevious({...activity,completedMethod:method});
     const checked=outcome==='finished'&&activity.kind==='material-question'&&currentMaterial?.referenceOnly&&materialCheck&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{result:materialCheck,reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}:undefined;
     const measurement=activityMeasurement(activity,Math.max(0,next.taskMs-session.taskMs),outcome,method,checked);
     setActivityLog(old=>[...old,{title:activity.title,outcome,...(measurement?{measurement}:{})}]);
