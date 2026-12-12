@@ -116,3 +116,23 @@ test('2025 Junior Cycle Maths covers 270 marks and preserves multi-page scheme s
  assert.equal(findIndexedQuestions([paper,scheme],'maths','Venn diagrams')[0].entry.reference,'Question 10');
  assert.equal(findIndexedQuestions([paper,scheme],'applied-maths','').length,0);
 });
+
+test('portable reviewed topic labels are opt-in, validated, and imported as unseen metadata only',()=>{
+ const annotated={...template,chapters:[{...template.chapters[0],topicLabels:[{section:'Speed',tags:['Linear motion','Velocity magnitude'],privateNote:'ignore'}]},template.chapters[1]]};
+ const decoded=decodeOutlineTemplate(annotated);
+ assert.deepEqual(decoded.chapters[0].topicLabels,[{section:'Speed',tags:['Linear motion','Velocity magnitude']}]);
+ const saved=applyClassCoverage(state,{kind:'import-learning-outline',subjectId:'p',template:decoded,reviewed:true}).snapshot;
+ const coverage=readClassCoverage(saved),motion=coverage.chapters[0];
+ assert.equal(motion.sections[0].status,'unseen');assert.deepEqual(motion.sections[0].topicTags,['Linear motion','Velocity magnitude']);
+ assert.equal(motion.sections[1].topicTags,undefined);
+ assert.deepEqual(exportOutlineTemplate(coverage,'p','My Physics','2025'),template);
+ assert.deepEqual(exportOutlineTemplate(coverage,'p','My Physics','2025',true),decoded);
+ const legacy=applyClassCoverage(state,{kind:'import-learning-outline',subjectId:'p',template,reviewed:true}).snapshot;
+ const expanded={...annotated,chapters:[...annotated.chapters,{title:'Waves',sections:['Frequency'],topicLabels:[{section:'Frequency',tags:['Oscillation rate']}]}]};
+ const merged=applyClassCoverage(legacy,{kind:'import-learning-outline',subjectId:'p',template:expanded,reviewed:true}).snapshot;
+ assert.equal(readClassCoverage(merged).chapters[0].sections[0].topicTags,undefined);
+ assert.deepEqual(readClassCoverage(merged).chapters[2].sections[0].topicTags,['Oscillation rate']);
+ for(const labels of [[{section:'Not present',tags:['Motion']}],[{section:'Speed',tags:['Motion','motion']}],[{section:'Speed',tags:['Motion']},{section:'speed',tags:['Forces']}],[{section:'Speed',tags:[]}]]){
+  assert.equal(decodeOutlineTemplate({...template,chapters:[{...template.chapters[0],topicLabels:labels}]}),null);
+ }
+});
