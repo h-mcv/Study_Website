@@ -1,3 +1,4 @@
+import {readMathTemplate,isMathTemplate} from './math-variants.ts';
 import {readWorkingCriterion,parseWorkingRows,workingRows} from './working-recall.ts';
 import {readAlgebraCriterion,validateAlgebraCriterion} from './algebra-recall.ts';
 import {readNumericCriterion,validateNumericCriterion} from './numeric-recall.ts';
@@ -17,7 +18,7 @@ export type InfoSection = { heading: string; points: InfoPoint[] };
 export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
-  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string; algebraMode?:string; workingRows?:string;
+  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string; algebraMode?:string; workingRows?:string; mathTemplate?:string;
   recording?: Recording;
 };
 
@@ -102,6 +103,8 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
   switch (fields.format) {
     case 'term': {
       if(card.data==null)return fields;
+      const template=readMathTemplate(card.data);
+      if(template)return {...fields,mathTemplate:template};
       const working=readWorkingCriterion(card.data);
       if(working)return {...fields,workingRows:workingRows(working)};
       const algebra=readAlgebraCriterion(card.data);
@@ -155,6 +158,11 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   switch (fields.format) {
     case 'term': {
       if(!content)return {error:'Enter an answer.'} as const;
+      if(fields.mathTemplate?.trim()){
+        if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()||fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression'||fields.workingRows?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
+        if(!isMathTemplate(fields.mathTemplate))return {error:'Choose a supported mathematical exercise family.'} as const;
+        return {card:{front,back:content,data:{mathTemplateV1:{version:1,template:fields.mathTemplate}}}} as const;
+      }
       if(fields.workingRows?.trim()){
         if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()||fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression')return {error:'Choose only one reviewed answer-checking criterion.'} as const;
         const criterion=parseWorkingRows(fields.workingRows);
