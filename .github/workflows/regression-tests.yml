@@ -260,3 +260,60 @@ jobs:
           STUDY_STAGING_FIXTURE_EMAIL: ${{ secrets.STUDY_STAGING_FIXTURE_EMAIL }}
           STUDY_STAGING_FIXTURE_PASSWORD: ${{ secrets.STUDY_STAGING_FIXTURE_PASSWORD }}
           STUDY_STAGING_PUBLIC_KEY: 'sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e'
+
+  local-staging-acceptance-package:
+    name: Downloadable original-style staging account preview
+    if: github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[local-staging-preview]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build exact parity shell with isolated public staging account access
+        env:
+          VERCEL_ENV: preview
+          VERCEL_GIT_COMMIT_REF: migration/parity-first
+          VITE_STUDY_STAGING_PUBLIC_KEY: 'sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e'
+          STUDY_REACT_PRODUCTION_PUBLIC_KEY: ''
+          STUDY_REACT_PRODUCTION_CANDIDATE: ''
+          STUDY_REACT_RELEASE_BUILD: ''
+        run: |
+          for variant in lc jc; do
+            SITE_VARIANT="$variant" node scripts/build-vercel-react.mjs || exit 1
+            mkdir -p "dist-local-staging/$variant"
+            cp -R dist-hosted/. "dist-local-staging/$variant/"
+            SITE_VARIANT="$variant" node --input-type=module -e '
+              import assert from "node:assert/strict";
+              import {readFile,writeFile,readdir,access} from "node:fs/promises";
+              import {releaseAliases} from "./scripts/react-release-seo.mjs";
+              const variant=process.env.SITE_VARIANT, root="dist-local-staging/"+variant+"/";
+              const report=JSON.parse(await readFile(root+"react-startup-report.json","utf8"));
+              assert.equal(report.presentation,"legacy-parity");
+              assert.match(await readFile(root+"index.html","utf8"),/noindex, nofollow/);
+              const assets=await readdir(root+"assets");
+              const modules=await Promise.all(assets.filter(x=>x.endsWith(".js")).map(x=>readFile(root+"assets/"+x,"utf8")));
+              assert.ok(modules.some(x=>x.includes(process.env.VITE_STUDY_STAGING_PUBLIC_KEY)),"Public staging key included");
+              assert.ok(modules.some(x=>x.includes("https://qsvttqhjbrxoqynwvqwt.supabase.co")),"Isolated staging origin included");
+              await access(root+"mobile/index.html");
+              await writeFile(root+"preview-routes.json",JSON.stringify(releaseAliases(variant)));
+              await writeFile(root+"preview-account-mode.json",JSON.stringify({mode:"staging",project:"qsvttqhjbrxoqynwvqwt",variant}));
+            ' || exit 1
+          done
+          cp scripts/serve-parity-preview.py dist-local-staging/
+          printf '%s\n' 'Original-style staging account acceptance preview — NOT PRODUCTION.' 'Use a disposable account in StudyLC Staging only; do not enter your live account or real study data.' 'Extract the whole ZIP, open Terminal in the extracted folder, and run:' '  python3 serve-parity-preview.py lc' '  python3 serve-parity-preview.py jc --port 8001' 'Open the printed localhost address. Password sign-in requires a confirmed staging account. OAuth/recovery require matching staging redirect allowlists.' 'Mobile can be inspected on desktop; physical installed-device acceptance requires an HTTPS preview.' 'Press Ctrl-C to stop.' > dist-local-staging/README.txt
+          printf '%s\n' "$GITHUB_SHA" > dist-local-staging/SOURCE-COMMIT.txt
+      - name: Attach staging-account acceptance package
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-react-local-staging-acceptance
+          path: dist-local-staging/
+          if-no-files-found: error
+          retention-days: 7
