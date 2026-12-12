@@ -415,6 +415,23 @@ export async function checkPlannerParity(page,origin,variant){
  state=(await stored(page,variant)).snapshot;
  const recovered=state.settings.studyMaterialsV1.questions.find(q=>q.reference==='Synthetic Q1');
  assert.equal(recovered.teacherMarks,2);assert.equal(recovered.originalWorkings,'Synthetic previous response');
+ // A reviewed section dependency persists without changing class coverage.
+ const dependency=coverage.getByText('Reviewed section prerequisites (0)',{exact:true});
+ await dependency.click();
+ await coverage.getByLabel('Prerequisite subject',{exact:true}).selectOption('p');
+ await coverage.getByLabel('Section needed first',{exact:true}).selectOption({label:'Motion · Speed'});
+ await coverage.getByLabel('Section that depends on it',{exact:true}).selectOption({label:'Motion · Acceleration'});
+ await coverage.getByLabel('I reviewed this prerequisite relationship',{exact:true}).check();
+ await coverage.getByRole('button',{name:'Save section prerequisite',exact:true}).click();
+ await coverage.getByText('Reviewed section prerequisites (1)',{exact:true}).waitFor();await saved();
+ state=(await stored(page,variant)).snapshot;
+ const motion=state.settings.learningCoverageV1.chapters.find(c=>c.title==='Motion');
+ assert.deepEqual(state.settings.learningCoverageV1.dependencies,[{before:motion.sections[0].id,after:motion.sections[1].id}]);
+ assert.equal(motion.sections[1].status,'unseen');
+ accept(page);await coverage.getByRole('button',{name:'Remove prerequisite',exact:true}).click();
+ await coverage.getByText('Reviewed section prerequisites (0)',{exact:true}).waitFor();await saved();
+ assert.equal((await stored(page,variant)).snapshot.settings.learningCoverageV1.dependencies,undefined);
+
 
 }
 
