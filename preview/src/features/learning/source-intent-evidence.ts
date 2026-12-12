@@ -1,11 +1,12 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
 import {readObjectiveEvidence,type EvidenceProjection} from './evidence-projection.ts';
+import {readWorkingRepairs} from './working-repair.ts';
 import {readAlgebraRepairs,type AlgebraRepair} from './algebra-repair.ts';
 import {readNumericRepairs,type NumericRepair} from './numeric-repair.ts';
 import {readRubricRepairs} from './rubric-repair.ts';
 import type {FormatObservation} from './question-intent.ts';
-export type SourceIntentEvidence={observations:FormatObservation[];repairPoints:string[];numericRepair?:NumericRepair;algebraRepair?:AlgebraRepair};
+export type SourceIntentEvidence={observations:FormatObservation[];repairPoints:string[];numericRepair?:NumericRepair;algebraRepair?:AlgebraRepair;workingRepair?:string};
 export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly string[],now:number,index=buildQuestionIndex(snapshot),projection:EvidenceProjection=readObjectiveEvidence(snapshot,now,index)){
  const allowed=new Set(scope),result=new Map<string,SourceIntentEvidence>();
  if(projection.status!=='ready'||projection.asOf!==now)return result;
@@ -31,5 +32,6 @@ export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly
  }
  for(const [key,numericRepair] of readNumericRepairs(snapshot,scope,now,index))row(key).numericRepair=numericRepair;
  for(const [key,algebraRepair] of readAlgebraRepairs(snapshot,scope,now,index))row(key).algebraRepair=algebraRepair;
+ for(const [key,workingRepair] of readWorkingRepairs(snapshot,scope,now,index))row(key).workingRepair=workingRepair;
  return result;
 }
