@@ -1,9 +1,10 @@
 import {DAY} from './engine.ts';
+import {REVIEW_HORIZON_DAYS,REVIEW_RESERVE_FRACTION} from './review-workload.ts';
 import {fsrsReview,fsrsRetrievability,fsrsProposedDue,FSRS_VERSION,type FsrsMemory,type FsrsRating} from './fsrs-memory.ts';
 import {type MemoryPreview} from './memory-preview.ts';
 export type ForecastItem={id:string;memory:FsrsMemory;dueAt:number;minutes:number};
 export type ForecastDay={day:number;expectedMinutes:number;successfulMinutes:number;expectedReviews:number;newReviews:number};
-const HORIZON=14,TRIALS=12,MAX_ITEMS=2000;
+const HORIZON=REVIEW_HORIZON_DAYS,TRIALS=12,MAX_ITEMS=2000;
 function seeded(id:string,trial:number){
  let state=2166136261;
  for(const c of id+':'+trial)state=Math.imul(state^c.charCodeAt(0),16777619)>>>0;
@@ -46,7 +47,7 @@ export function forecastReviews(items:readonly ForecastItem[],now:number,dailyBu
   simulate(item,true,0,true);for(let t=0;t<TRIALS;t++)simulate(item,false,t,true);
  }
  const total=days.reduce((n,d)=>n+d.expectedMinutes,0),budget=dailyBudget*HORIZON;
- return {days,modelled:items.length,newCount,total,budget,overBudgetDays:days.filter(d=>d.expectedMinutes>dailyBudget).length,fitsReserve:total<=.85*budget,forecastComplete:false as const};
+ return {days,modelled:items.length,newCount,total,budget,overBudgetDays:days.filter(d=>d.expectedMinutes>dailyBudget).length,fitsReserve:total<=REVIEW_RESERVE_FRACTION*budget,forecastComplete:false as const};
 }
 export function forecastFromMemory(rows:readonly MemoryPreview[],now:number,dailyBudget:number,newCount:number){
  if(rows.length>MAX_ITEMS)return null;
