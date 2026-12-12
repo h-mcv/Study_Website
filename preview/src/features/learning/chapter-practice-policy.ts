@@ -9,7 +9,7 @@ const formats:Record<string,string[]>={recall:['recall','explain'],formula:['rec
  * recorded forgotten requirement. A self-check is practice history, not mastery. */
 export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input){
  const baseline=rotatePracticeMethods(methods,input.lastMethodDate&&input.lastMethodDate<=input.date?input.lastMethod:undefined);
- const fallback={methods:baseline,repair:false,reason:input.lastMethodDate&&input.lastMethodDate<=input.date&&input.lastMethod&&methods.some(m=>m.id===input.lastMethod)?'Choose a different relevant skill after the last self-checked method; no mastery inferred.':'Use the subject-relevant starting method; no specific recent weakness has been established.'};
+ const fallback={methods:baseline,repair:false,reason:input.lastMethod==='worked-example'&&input.lastMethodDate&&input.lastMethodDate<=input.date?'Follow supported instruction with a fresh independent task on this section. Completion of a worked example is not evidence of mastery.':input.lastMethodDate&&input.lastMethodDate<=input.date&&input.lastMethod&&methods.some(m=>m.id===input.lastMethod)?'Choose a different relevant skill after the last self-checked method; no mastery inferred.':'Use the subject-relevant starting method; no specific recent weakness has been established.'};
  const library=input.materials;if(!library)return fallback;
  const owners=new Set(library.materials.filter(m=>m.subjectId===input.subjectId).map(m=>m.id));
  const teacherSources=new Set(library.materials.filter(m=>m.subjectId===input.subjectId&&m.kind==='school-exam').map(m=>m.id));
