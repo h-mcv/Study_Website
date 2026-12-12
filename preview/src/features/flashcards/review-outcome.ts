@@ -45,12 +45,12 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     ...attempt, reviewSessionId
   });
   const score = updatedQuestion.lastScore;
-  const correct = score >= passingReviewScore;
+  const correct = score >= (attempt.requireFullScore?1:passingReviewScore);
   const missing = updatedQuestion.lastMissing;
   const updatedSession = {
     ...session,
     totalAnswered: (session.totalAnswered || 0) + 1,
-    currentResult: { correct, score, feedback: attempt.feedback || (correct ? 'Correct.' : 'Review this one again.'), missing }
+    currentResult: { correct, score, feedback: attempt.feedback || (correct ? 'Correct.' : 'Review this one again.'), missing, ...(evidence?.marking==='matching'&&attempt.workingResult?{workingResults:attempt.workingResult}:{}) }
   };
   const entry = {
     id: attempt.entryId,
