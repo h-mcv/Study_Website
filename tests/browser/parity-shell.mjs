@@ -14,7 +14,7 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
-const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'fixture-exam-study',name:'Synthetic supervised study',type:'study',studyKind:'supervised',skippable:false,inSchool:true,examPeriodId:'exam-schedule',date:'2099-06-02',slots:[{id:'exam-study-slot',days:[],start:'13:00',end:'14:30'}]}],tasks:[],holidays:[],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
+const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'fixture-exam-study',name:'Synthetic supervised study',type:'study',studyKind:'supervised',skippable:false,inSchool:true,examPeriodId:'exam-schedule',date:'2099-06-02',slots:[{id:'exam-study-slot',days:[],start:'13:00',end:'14:30'}]}],tasks:[],holidays:[],classTopics:[{id:'review-topic',subjectId:'fixture-maths',label:'Fixture equations',status:'active'},{id:'paused-review-topic',subjectId:'fixture-maths',label:'Fixture paused topic',status:'paused'}],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
  {id:'future-test',assessmentType:'test',name:'Synthetic upcoming test',start:'2099-01-15',end:'2099-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-01-15',time:'09:00',end:'10:00'}]},
  {id:'past-test',assessmentType:'test',name:'Synthetic waiting test',start:'2020-01-15',end:'2020-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-15',time:'09:00',end:'10:00'}]},
  {id:'graded-test',assessmentType:'test',name:'Synthetic completed test',start:'2020-01-12',end:'2020-01-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-12',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90}}]},
@@ -359,6 +359,12 @@ try{
   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
   await guided.getByRole('button',{name:'Finish session',exact:true}).click();
   await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
+  await guided.getByText('No outstanding homework or projects to tick off.',{exact:true}).waitFor();
+  const reviewGroup=guided.getByRole('group',{name:'Mathematics',exact:true});
+  const reviewTopic=reviewGroup.getByRole('checkbox',{name:'Fixture equations',exact:true});
+  await reviewTopic.check();assert.equal(await reviewTopic.isChecked(),true);
+  assert.equal(await guided.getByRole('checkbox',{name:'Fixture paused topic',exact:true}).count(),0);
+  await reviewTopic.uncheck();
   account.page.once('dialog',dialog=>dialog.accept());
   await guided.getByRole('button',{name:'Discard session',exact:true}).click();
   await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
