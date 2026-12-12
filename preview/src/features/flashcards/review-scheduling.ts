@@ -101,8 +101,8 @@ export function scheduleFlashcardReview<T extends ReviewSchedule>(
 
 /** Guided review uses the existing interval formula only on a spaced first
  * response. A successful correction, self-grade or early restart is practice,
- * not another independent success. Preserve an earlier outstanding due date
- * for successful practice; allow a failed response to request relearning.
+ * not another independent success. Retain a previously earned longer due date; a due item corrected
+ * successfully returns tomorrow. Failure requests relearning.
  * No existing question is migrated, and manual legacy review is unchanged. */
 export function guidedReviewSchedule<T extends ReviewSchedule,U extends ReviewSchedule>(before:T,scheduled:U,attempt:ReviewAttempt,marking:'matching'|'ai'|'self'){
  const first=before.lastSessionId!==attempt.reviewSessionId||(!before.failedThisSession&&!before.correctThisSession);
@@ -114,15 +114,19 @@ export function guidedReviewSchedule<T extends ReviewSchedule,U extends ReviewSc
  // must not repeatedly count as independent lapses or reduce ease.
  const priorDue=typeof before.dueAt==='number'&&Number.isSafeInteger(before.dueAt)&&before.dueAt>=0?before.dueAt:null;
  const priorStreak=Math.max(0,before.successfulSessionStreak??0);
- const due=correct?Math.min(priorDue??attempt.now+dayMs,attempt.now+dayMs):scheduled.dueAt;
+ // Corrective practice may move a due item to tomorrow, but must not
+ // extend a previously earned longer due date. Retain the old interval
+ // parameter if that longer schedule is still outstanding.
+ const retainLonger=correct&&priorDue!==null&&priorDue>attempt.now+dayMs;
+ const due=correct?(retainLonger?priorDue:attempt.now+dayMs):scheduled.dueAt;
  return {...scheduled,
   successfulSessionStreak:correct?priorStreak:0,
   correctSessionCount:before.correctSessionCount??0,
   streak:correct?priorStreak:0,reps:correct?priorStreak:0,
-  intervalDays:correct?Math.max(0,Math.floor(((due??attempt.now)-attempt.now)/dayMs)):0,
+  intervalDays:correct?(retainLonger?before.intervalDays??1:1):0,
   ease:before.ease??2.5,lapses:before.lapses??0,
   lastSuccessfulSession:before.lastSuccessfulSession??null,
-  dueAt:due,mastered:false,
+  dueAt:due,mastered:retainLonger&&before.mastered===true,
   struggling:before.struggling===true||(!correct&&priorStreak===0)
  };
 }
