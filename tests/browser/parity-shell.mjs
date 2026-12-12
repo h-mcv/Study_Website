@@ -111,6 +111,54 @@ try{
   await guest.page.getByRole('link',{name:/Scientific calculator/}).click();
   await guest.page.getByRole('navigation',{name:'Main navigation'}).waitFor();
   assert.equal(await guest.page.getByRole('link',{name:'Web',exact:true}).count(),0);
+  await guest.page.getByRole('heading',{name:'Scientific Calculator',exact:true}).waitFor();
+  await guest.page.getByRole('group',{name:'Calculator layout'}).getByRole('button',{name:'Casio fx-85GT CW',exact:true}).click();
+  assert.equal(await guest.page.locator('.mh-calculator.fx85-gtcw').count(),1);
+  const scientific=guest.page.getByRole('textbox',{name:'Calculator expression'});
+  await scientific.fill('sin(30)');await scientific.press('Enter');
+  await guest.page.locator('.mh-calc-result').getByText('0.5',{exact:true}).waitFor();
+  await guest.page.getByRole('button',{name:'Angle mode',exact:true}).click();
+  assert.equal(await guest.page.getByRole('button',{name:'Angle mode',exact:true}).textContent(),'RAD mode');
+  await guest.page.getByRole('link',{name:'← Back to Tools',exact:true}).click();
+  await guest.page.getByRole('link',{name:/Quadratic Solver/}).click();
+  await guest.page.getByRole('heading',{name:'Quadratic Solver',exact:true}).waitFor();
+  const quadratic=guest.page.locator('.parity-tool-page');
+  assert.equal(await quadratic.getByRole('textbox',{name:'Coefficient a'}).inputValue(),'');
+  await quadratic.getByRole('textbox',{name:'Coefficient a'}).fill('2');
+  await quadratic.getByRole('textbox',{name:'Coefficient b'}).fill('0');
+  await quadratic.getByRole('textbox',{name:'Coefficient c'}).fill('-1');
+  await quadratic.locator('.stat').filter({hasText:'Solution'}).getByText(/√/).waitFor();
+  await quadratic.getByRole('group',{name:'Answer format'}).getByRole('button',{name:'Decimal',exact:true}).click();
+  await quadratic.locator('.stat').filter({hasText:'Solution'}).getByText(/0\.707/).waitFor();
+  await guest.page.goto(origin+'/unit-converter');
+  const converter=guest.page.locator('.parity-tool-page');
+  await converter.getByRole('group',{name:'Category'}).getByRole('button',{name:'Temperature',exact:true}).click();
+  await converter.getByRole('textbox',{name:'Value',exact:true}).fill('100');
+  await converter.locator('.cao-calc-total').getByText('212',{exact:true}).waitFor();
+  await converter.getByRole('button',{name:'Swap from and to units'}).click();
+  await converter.getByRole('textbox',{name:'Value',exact:true}).fill('32');
+  await converter.locator('.cao-calc-total').getByText('0',{exact:true}).waitFor();
+  await guest.page.goto(origin+'/statistics-calculator');
+  await guest.page.getByRole('textbox',{name:'Data values'}).fill('1, 2, 3, 4');
+  await guest.page.locator('.stat').filter({hasText:'Mean'}).getByText('2.5',{exact:true}).waitFor();
+  await guest.page.goto(origin+'/periodic-table');
+  const grid=guest.page.getByRole('region',{name:'Periodic table grid'});
+  await grid.getByRole('button',{name:'Oxygen (O)',exact:true}).click();
+  await guest.page.locator('.periodic-detail').getByText('Oxygen',{exact:true}).waitFor();
+  await guest.page.getByRole('textbox',{name:'Find element'}).fill('Oxygen');
+  assert.equal(await grid.locator('.dimmed').count(),117);
+  if(variant==='lc'){
+   await guest.page.goto(origin+'/cao-points-calculator');
+   await guest.page.getByRole('button',{name:'Yes',exact:true}).click();
+   await guest.page.getByRole('button',{name:'Maths grade H1',exact:true}).click();
+   for(let i=0;i<5;i++)await guest.page.getByRole('button',{name:'Add grade H1',exact:true}).click();
+   await guest.page.locator('[aria-label="Total points"]').filter({hasText:'625'}).waitFor();
+   await guest.page.getByRole('button',{name:'Add grade H2',exact:true}).click();
+   assert.equal(await guest.page.locator('[aria-label="Total points"]').textContent(),'625');
+   await guest.page.getByRole('button',{name:'Start over',exact:true}).click();
+   await guest.page.getByRole('heading',{name:'Did you do Higher Level maths?',exact:true}).waitFor();
+  }
+
   await guest.page.goto(origin+'/past-papers');
   const openGuestPaper=async()=>{
    const papers=guest.page.getByRole('region',{name:'Past papers',exact:true});
