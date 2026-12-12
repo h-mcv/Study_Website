@@ -8,6 +8,7 @@ import type {createStudyAiJson} from '../../data/study-ai-json';
 import type {ReviewSummary} from '../flashcards/review-summary';
 import {studyActivityCandidates,chooseStudyActivity,coveredSectionForActivity,materialQuestionForActivity,workedExampleForActivity,type PreviousStudyActivity,type StudyActivity} from '../learning/study-activities';
 import {StudyMaterialsEditor} from '../learning/StudyMaterialsEditor';
+import {independentMaterialAttempt,materialAttemptMatchesScope} from '../learning/study-materials';
 import {MaterialQuestionActivity} from '../learning/MaterialQuestionActivity';
 import {SavedPracticeActivity} from '../learning/SavedPracticeActivity';
 import {ChapterReviewActivity} from '../learning/ChapterReviewActivity';
@@ -127,7 +128,14 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
     clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);
     const outcome=value==='finish-task'?'finished':'skipped';
     const method=outcome==='finished'&&activity.kind==='chapter-review'&&coveredSectionForActivity(data.learningCoverage,activity.subjectId,activity.chapterId,activity.sectionId)&&activity.practiceMethods?.some(m=>m.id===checkedMethod)?checkedMethod:undefined;
-    setPrevious({...activity,completedMethod:method});
+    // Only a confirmed independent result or an explicit original-paper
+    // comparison can carry a contrast into the next selection. A timer,
+    // a skipped activity or an assisted mark is not sufficient.
+    const completedIndependent=outcome==='finished'&&currentMaterial&&(
+     currentMaterial.referenceOnly?materialCheck==='compared':
+     !!data.studyMaterials?.attempts.some(a=>a.questionId===currentMaterial.id&&a.sessionId===session.id&&independentMaterialAttempt(a)&&materialAttemptMatchesScope(a,currentMaterial)&&a.feedback.earned/a.feedback.max>=.85)
+    );
+    setPrevious({...activity,completedMethod:method,practiceContrasts:completedIndependent?activity.practiceContrasts:undefined});
     const checked=outcome==='finished'&&activity.kind==='material-question'&&currentMaterial?.referenceOnly&&materialCheck&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{result:materialCheck,reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}:undefined;
     const measurement=activityMeasurement(activity,Math.max(0,next.taskMs-session.taskMs),outcome,method,checked);
     setActivityLog(old=>[...old,{title:activity.title,outcome,...(measurement?{measurement}:{})}]);
