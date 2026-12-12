@@ -1845,3 +1845,27 @@
 .parity-surface .parity-radio-choice:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb,var(--primary) 12%,var(--surface)); font-weight: 700; }
 .parity-surface .parity-profile-summary p { margin: 4px 0 8px; }
 @media (max-width: 650px) { .parity-surface .parity-settings-section .parity-profile-fields { grid-template-columns: minmax(0,1fr); } }
+
+/* Original tool page cards, live result statistics and element tiles. */
+.parity-surface .parity-tool-page { display:grid; gap:14px; min-width:0; }
+.parity-surface .parity-tool-page .page-header { margin-bottom:0; }
+.parity-surface .parity-standalone-tool .subject-page-back { display:inline-flex; margin-bottom:14px; color:var(--primary); text-decoration:none; font-weight:700; }
+.parity-surface .parity-tool-formula { padding:18px 12px; font-size:clamp(18px,3vw,26px); text-align:center; font-weight:700; color:var(--text); background:var(--surface-2); border-radius:12px; }
+.parity-surface .parity-tool-page .parity-tool-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; }
+.parity-surface .parity-tool-page .parity-tool-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
+.parity-surface .parity-tool-page .stat .value { overflow-wrap:anywhere; }
+.parity-surface .parity-unit-fields { display:grid; grid-template-columns:minmax(100px,1fr) minmax(110px,1fr) auto minmax(110px,1fr); align-items:end; gap:8px; }
+.parity-surface .parity-periodic-legend { display:flex; flex-wrap:wrap; gap:6px; }
+.parity-surface .periodic-legend-chip { border-radius:999px; }
+.parity-surface .periodic-legend-chip.active { box-shadow:inset 0 0 0 1px currentColor; font-weight:700; }
+.parity-surface .periodic-detail { display:flex; align-items:center; gap:16px; }
+.parity-surface .periodic-detail-sym { font-size:36px; line-height:1; padding:14px; border:1px solid currentColor; border-radius:10px; }
+.parity-surface .periodic-detail p { margin:4px 0 0; }
+.parity-surface .parity-periodic-grid { grid-template-columns:repeat(18,minmax(47px,1fr)); gap:4px; min-width:940px; }
+.parity-surface .parity-periodic-grid .parity-element { display:flex; flex-direction:column; gap:1px; align-items:flex-start; min-height:59px; padding:4px; line-height:1.05; }
+.parity-surface .parity-periodic-grid .parity-element strong { font-size:17px; align-self:center; }
+.parity-surface .parity-periodic-grid .parity-element small { font-size:9px; }
+.parity-surface .parity-periodic-grid .parity-element.dimmed { opacity:.24; }
+.parity-surface .parity-periodic-grid .parity-element[aria-pressed=true] { outline:2px solid var(--primary); outline-offset:1px; opacity:1; }
+.parity-surface .parity-periodic-placeholder { align-self:stretch; display:grid; place-items:center; font-size:10px; color:var(--muted); border:1px dashed var(--border); border-radius:5px; }
+@media(max-width:620px){.parity-surface .parity-unit-fields { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }.parity-surface .parity-unit-fields > :first-child { grid-column:1/-1; }}
