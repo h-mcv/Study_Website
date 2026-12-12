@@ -182,6 +182,21 @@ export async function checkPlannerParity(page,origin,variant){
  await panel.getByLabel('Show tasks').selectOption('done');
  await panel.getByText('Algebra worksheet',{exact:false}).first().waitFor();
  assert.equal((await stored(page,variant)).snapshot.studySessionLog.length,1);
+ // Keep the focus screen open across a wall-clock change; the scheduled
+ // option must be refreshed and stop at 17:30, not one minute after starting.
+ await view('Focus timer');
+ await page.clock.setSystemTime(new Date(today+'T17:29:30Z'));
+ await page.clock.fastForward(1000);
+ const scheduled=guided.getByRole('button',{name:/^Start scheduled study/});
+ await scheduled.waitFor();
+ await scheduled.click();
+ await guided.getByRole('timer',{name:'Current task elapsed',exact:true}).waitFor();
+ await page.clock.fastForward(32000);
+ await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
+ accept(page);
+ await guided.getByRole('button',{name:'Discard session',exact:true}).click();
+ await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
+ assert.equal((await stored(page,variant)).snapshot.studySessionLog.length,1);
 }
 
 async function main(){
