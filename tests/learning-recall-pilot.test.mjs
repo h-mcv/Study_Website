@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DAY,MINUTE} from '../preview/src/features/learning/engine.ts';
-import {changeRecallPilot,readRecallPilot,recallPilotTransition} from '../preview/src/features/learning/recall-pilot.ts';
+import {changeRecallPilot,readRecallPilot,recallPilotTransition,retainRecallPilotOnRetry,strictListScore} from '../preview/src/features/learning/recall-pilot.ts';
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 const now=1800000000000;
 const question={id:'q',question:'Name two units',answer:'metre\nsecond',type:'list',dimension:'recall',difficulty:'recall',stagedCardRecall:true,sourceRefs:[{deckId:'d',cardId:'c'}],taskData:{items:['metre','second'],ordered:false},dueAt:now-DAY};
 const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics',active:true}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Units',cards:[{id:'c',front:'Name two units',back:'metre\nsecond',type:'list',data:{items:['metre','second'],ordered:false}}],aiQuiz:{questions:[structuredClone(question)]}}],flashcardLearning:{reviewHistory:[],savedSessions:[]}});
-const attempt={marking:'matching',firstAttempt:true,score:1,now,answerKind:'text',selfScored:false};
+const attempt={marking:'matching',firstAttempt:true,score:1,now,answerKind:'text',selfScored:false,answerText:'metre\nsecond'};
 test('pilot is off by default, opt-in does not rewrite existing due dates',()=>{
  const s=fixture(),before=structuredClone(s);
  assert.equal(recallPilotTransition(s,question,attempt),null);
@@ -34,7 +34,7 @@ test('memory persists only across matching versions and saved schedule, failures
  const s=changeRecallPilot(fixture(),true).snapshot;
  const first=recallPilotTransition(s,question,attempt);
  const saved={...question,lastReviewed:now,dueAt:first.dueAt,learningRecallPilot:first};
- const second=recallPilotTransition(s,saved,{...attempt,now:now+7*DAY,score:0});
+ const second=recallPilotTransition(s,saved,{...attempt,now:now+7*DAY,score:0,answerText:'wrong'});
  assert.equal(second.memory.reviews,2);
  assert.equal(second.dueAt,now+7*DAY+10*MINUTE);
  const altered=recallPilotTransition(s,{...saved,dueAt:saved.dueAt+DAY},{...attempt,now:now+7*DAY});
@@ -59,7 +59,7 @@ test('native grade stores the opt-in due date and result through the existing wr
 });
 
 const timeline={id:'timeline',question:'Order these events',answer:JSON.stringify(['Event A','Event B','Event C']),type:'timeline',dimension:'recall',difficulty:'recall',stagedCardRecall:true,sourceRefs:[{deckId:'d',cardId:'t'}],taskData:{timelineItems:['Event A','Event B','Event C'],ordered:true},dueAt:now-DAY};
-const timelineAttempt={...attempt,answerKind:'timeline'};
+const timelineAttempt={...attempt,answerKind:'timeline',answerOrder:['Event A','Event B','Event C']};
 const timelineFixture=()=>{const s=fixture();s.flashcardDecks[0].cards.push({id:'t',front:'Order these events',back:'Event A; Event B; Event C',type:'timeline',data:{events:[{when:'1900',label:'Event A'},{when:'1910',label:'Event B'},{when:'1920',label:'Event C'}]}});s.flashcardDecks[0].aiQuiz.questions.push(structuredClone(timeline));return s;};
 test('timeline scheduling requires a distinct explicit opt-in and does not migrate review dates',()=>{
  const original=timelineFixture();
@@ -92,7 +92,7 @@ test('timeline pilot rejects wrong scoring provenance, altered source, impossibl
  assert.equal(recallPilotTransition(s,{...timeline,answer:'[]'},timelineAttempt),null);
  const changed=structuredClone(s);changed.flashcardDecks[0].cards[1].data.events[0].label='New event';
  assert.equal(recallPilotTransition(changed,timeline,timelineAttempt),null);
- const partial=recallPilotTransition(s,timeline,{...timelineAttempt,score:1/3});
+ const partial=recallPilotTransition(s,timeline,{...timelineAttempt,score:1/3,answerOrder:['Event A','Event C','Event B']});
  assert.equal(partial.memory.lastRating,1);
  assert.equal(partial.dueAt,now+10*MINUTE);
 });
@@ -110,4 +110,32 @@ test('native timeline grade applies the opt-in schedule and keeps recognition/cu
  assert.equal(q.lastScore,1);
  assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).type,'timeline');
  assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).learningEvidence.marking,'matching');
+});
+
+test('FSRS only admits strict source-matching scores without altering legacy text grading',()=>{
+ const s=changeRecallPilot(fixture(),true).snapshot;
+ assert.equal(strictListScore(['metre','second'],'second\nmetre',false),1);
+ assert.equal(strictListScore(['metre','second'],'second\nmetre',true),0);
+ assert.equal(strictListScore(['+2','-2'],'-2\n-2',true),.5);
+ assert.equal(strictListScore(['CO','Co'],'Co\nCO',true),0);
+ assert.equal(strictListScore(['café','metre'],'cafe\u0301\n metre ',true),1);
+ assert.equal(recallPilotTransition(s,question,{...attempt,answerText:'metre\nseconds'}),null);
+ assert.equal(recallPilotTransition(s,question,{...attempt,answerText:'metre\nwrong',score:.5}).memory.lastRating,1);
+ assert.equal(recallPilotTransition(s,question,{...attempt,answerText:undefined}),null);
+});
+test('a deterministic retry preserves independent memory and actual legacy date, not a second modelled review',()=>{
+ const s=changeRecallPilot(fixture(),true).snapshot;
+ const first=recallPilotTransition(s,question,{...attempt,score:0,answerText:'wrong'});
+ const saved={...question,lastReviewed:now,dueAt:first.dueAt,learningRecallPilot:first};
+ const retry={...attempt,now:now+10*MINUTE,firstAttempt:false};
+ const legacyDue=retry.now+DAY;
+ assert.equal(recallPilotTransition(s,saved,retry),null);
+ const retained=retainRecallPilotOnRetry(s,saved,retry,legacyDue);
+ assert.ok(retained);assert.deepEqual(retained.memory,first.memory);
+ assert.equal(retained.lastObservedAt,retry.now);assert.equal(retained.dueAt,legacyDue);
+ const after={...saved,lastReviewed:retry.now,dueAt:legacyDue,learningRecallPilot:retained};
+ assert.equal(recallPilotTransition(s,after,{...attempt,now:retry.now+DAY}).memory.reviews,2);
+ assert.equal(retainRecallPilotOnRetry(s,saved,{...retry,marking:'ai'},legacyDue),null);
+ assert.equal(retainRecallPilotOnRetry(s,{...saved,dueAt:legacyDue},retry,legacyDue),null);
+ assert.equal(retainRecallPilotOnRetry(s,saved,{...retry,now:now-1},legacyDue),null);
 });
