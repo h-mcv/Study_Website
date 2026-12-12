@@ -1,9 +1,10 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
 import {readObjectiveEvidence,type EvidenceProjection} from './evidence-projection.ts';
+import {readNumericRepairs,type NumericRepair} from './numeric-repair.ts';
 import {readRubricRepairs} from './rubric-repair.ts';
 import type {FormatObservation} from './question-intent.ts';
-export type SourceIntentEvidence={observations:FormatObservation[];repairPoints:string[]};
+export type SourceIntentEvidence={observations:FormatObservation[];repairPoints:string[];numericRepair?:NumericRepair};
 export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly string[],now:number,index=buildQuestionIndex(snapshot),projection:EvidenceProjection=readObjectiveEvidence(snapshot,now,index)){
  const allowed=new Set(scope),result=new Map<string,SourceIntentEvidence>();
  if(projection.status!=='ready'||projection.asOf!==now)return result;
@@ -27,5 +28,6 @@ export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly
   const points=row(ref.key).repairPoints;
   if(points.length<3&&!points.includes(repair.criterion))points.push(repair.criterion);
  }
+ for(const [key,numericRepair] of readNumericRepairs(snapshot,scope,now,index))row(key).numericRepair=numericRepair;
  return result;
 }
