@@ -102,7 +102,25 @@ jobs:
               }
               if(variant==="jc")await assert.rejects(access(root+"cao-planner.html"));
             ' || exit 1
+            mkdir -p "dist-parity-preview/$variant"
+            cp -R dist-hosted/. "dist-parity-preview/$variant/"
+            SITE_VARIANT="$variant" node --input-type=module -e '
+              import {writeFile} from "node:fs/promises";
+              import {releaseAliases} from "./scripts/react-release-seo.mjs";
+              const variant=process.env.SITE_VARIANT;
+              await writeFile("dist-parity-preview/"+variant+"/preview-routes.json",JSON.stringify(releaseAliases(variant)));
+            '
           done
+          cp scripts/serve-parity-preview.py dist-parity-preview/
+          printf '%s\n' 'Original-style StudyLC, StudyJC and SpeedyStudy previews.' 'Extract the entire archive, open Terminal in the extracted folder, and run:' '  python3 serve-parity-preview.py lc' '  python3 serve-parity-preview.py jc --port 8001' '  python3 serve-parity-preview.py hub --port 8002' 'Open the printed localhost URL. These previews are account-free and not for production.' 'Press Ctrl-C in each terminal to stop.' > dist-parity-preview/README.txt
+      - name: Attach exact original-style parity previews
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-react-parity-previews
+          path: dist-parity-preview/
+          if-no-files-found: error
+          retention-days: 7
       - name: Package isolated React staging sites
         env:
           VITE_STUDY_STAGING_PUBLIC_KEY: ''

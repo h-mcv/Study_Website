@@ -42,3 +42,19 @@ All settings in the table are **production-scope only**, configured directly in 
 Before enabling the approval variables, verify the exact branch SHA and full CI, production domain assignments and rollback deployment IDs, live database/function compatibility, Vercel quota and user acceptance. A failed build must leave the previous production deployment serving. Validate the first approved deployment without alias assignment where possible and only then promote; because private account access is fenced to each canonical origin, perform a controlled post-switch account smoke and roll back promptly if necessary. Check both direct calculator aliases and private/noindex pages, public canonical metadata, the LC/JC route exclusions, real account sign-in and local/cloud draft recovery, and installed mobile identity and worker cache headers.
 
 After the reviewed release, ordinary pushes to main can use the same React build path; retain rollback sources until the installed app and data migration are accepted. Do not enable automatic production promotion or bypass the review gate simply to work around a deployment quota. No production deployment has yet been performed from this branch.
+
+
+### View the original-style parity builds locally when Vercel is unavailable
+
+Use the **study-react-parity-previews** artifact from the exact successful parity-branch Actions run, not the design-development **study-react-previews** artifact or the synthetic production candidate. It contains the tested keyless hosted build for StudyLC, StudyJC and SpeedyStudy, exact route aliases and a loopback-only Python 3 preview launcher. Extract the complete ZIP, open Terminal in that folder, then run:
+
+```sh
+python3 serve-parity-preview.py lc
+# In another terminal, for StudyJC:
+python3 serve-parity-preview.py jc --port 8001
+# Optional hub:
+python3 serve-parity-preview.py hub --port 8002
+```
+
+Open the printed localhost address. It uses the original-style presentation for LC/JC, supports clean URLs and direct aliases, and is noindex/account-free. This does not certify actual hosted routing, sign-in or installed-device upgrades. Never upload the artifact as production. The separate staging-account and production-approval gates still apply.
+
