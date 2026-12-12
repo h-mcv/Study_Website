@@ -165,7 +165,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   useEffect(()=>{
     if(!reportIdentity)return;
     const status=snapshot.status==='account'||snapshot.status==='account-offline'?'account':snapshot.status==='guest'?'guest':snapshot.status==='password-recovery'?'recovery':snapshot.status==='restoring'||snapshot.status==='account-loading'?'loading':'unavailable';
-    reportIdentity({status,yearGroup:typeof cloud?.snapshot.settings.yearGroup==='string'?cloud.snapshot.settings.yearGroup:'',firstName:typeof cloud?.snapshot.settings.firstName==='string'?cloud.snapshot.settings.firstName:''});
+    const rawSubjects=cloud?.snapshot.subjects;
+    const subjectNames=Array.isArray(rawSubjects)?rawSubjects.slice(0,200).flatMap(subject=>{
+      if(!subject||typeof subject!=='object'||Array.isArray(subject)||subject.active===false||typeof subject.name!=='string')return [];
+      return [subject.name.slice(0,160)];
+    }):[];
+    reportIdentity({status,subjectNames,yearGroup:typeof cloud?.snapshot.settings.yearGroup==='string'?cloud.snapshot.settings.yearGroup:'',firstName:typeof cloud?.snapshot.settings.firstName==='string'?cloud.snapshot.settings.firstName:''});
   },[reportIdentity,snapshot.status,cloud]);
   const lastActivity=useRef<{owner:string;event:string}|null>(null);
   const recordView=useCallback((event:string|undefined)=>{
