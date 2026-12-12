@@ -6,9 +6,8 @@ import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 import { readLegacyBoard } from './legacy-board.ts';
 import { deckSyncStamp } from './flashcard-commands.ts';
 import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
-import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource,type QuestionIntent,type QuestionTarget,type FormatObservation} from '../learning/question-intent.ts';
-import {readObjectiveEvidence} from '../learning/evidence-projection.ts';
-import {buildQuestionIndex} from './legacy-review-sessions.ts';
+import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource,type QuestionIntent,type QuestionTarget} from '../learning/question-intent.ts';
+import {sourceIntentEvidence} from '../learning/source-intent-evidence.ts';
 import { generationFocus,type GenerationGoal } from '../learning/generation-policy.ts';
 
 import { buildCurriculumGuidance,currentGuidance,type CurriculumGuidance } from '../classes/course-guidance.ts';
@@ -83,18 +82,7 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
   }
  }
  const focus=generationFocus(snapshot,deckIds,mode,now);
- const observations=new Map<string,FormatObservation[]>();
- if(guided&&mode==='mixed'){
-  const index=buildQuestionIndex(snapshot),projection=readObjectiveEvidence(snapshot,now,index);
-  if(projection.status==='ready')for(const event of projection.observations){
-   const q=index.questions.get(event.questionId);
-   if(!q||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1)continue;
-   const ref=q.sourceRefs[0];
-   if(!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string'||!deckIds.includes(ref.deckId))continue;
-   const key=JSON.stringify([ref.deckId,ref.cardId]),rows=observations.get(key)??[];
-   rows.push({...event,...(typeof q.type==='string'?{type:q.type}:{})});observations.set(key,rows);
-  }
- }
+ const evidence=guided&&mode==='mixed'?sourceIntentEvidence(snapshot,deckIds,now):null;
  const guidedIntents:NonNullable<GenerationPlan['guidedIntents']>=[];
  const value=(deckId:string,cardId:string)=>{const key=JSON.stringify([deckId,cardId]);return 1/(1+(counts.get(key)??0))+.75*(focus.get(key)?.priority??0);};
  const ordered=selected.map(deck=>({...deck,keepOrder:true,cards:deck.cards.slice().sort((a,b)=>value(deck.id,b.id)-value(deck.id,a.id))}));
@@ -112,8 +100,8 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
    const kind=card.answer.kind;
    if(kind==='fallback')continue;
    const input:IntentSource={kind,...(source.graphElements?{labelCount:source.graphElements.filter(g=>!!g.text).length,removable:source.graphElements.length>1&&source.graphElements.some(g=>g.type!=='text'&&g.type!=='image'),canDraw:true}:{}),...(source.musicKind?{extract:source.musicKind==='extract'}:{}),...(card.answer.kind==='timeline'?{sequenceLength:new Set(card.answer.events.map(e=>e.label)).size}:{})};
-   const rows=observations.get(JSON.stringify([deck.id,card.id]))??[];
-   const intent=chooseQuestionIntent(input,rows,!!goal?.repairPoints?.length);
+   const observed=evidence?.get(JSON.stringify([deck.id,card.id])),rows=observed?.observations??[];
+   const intent=chooseQuestionIntent(input,rows,!!observed?.repairPoints.length);
    guidedIntents.push({sourceKey:source.key,intent,target:chooseQuestionTarget(intent,rows)});
   }
   if(sources.length>=16)break;
