@@ -5,7 +5,7 @@ import {readMemoryPreview} from '../preview/src/features/learning/memory-preview
 import {interleaveComparable} from '../preview/src/features/learning/session-sequence.ts';
 import {readRubricRepairs} from '../preview/src/features/learning/rubric-repair.ts';
 import {generationFocus} from '../preview/src/features/learning/generation-policy.ts';
-import {bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
+import {bankSelection,guidedBankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
 import {DAY,MINUTE} from '../preview/src/features/learning/engine.ts';
 const now=1_800_000_000_000;
@@ -83,4 +83,17 @@ test('only repeated exact rubric omissions become repair targets; complete later
  s.flashcardLearning.reviewHistory.push({...events[0],id:'correct',sessionId:'correct',at:now-DAY,score:1,missing:[],learningEvidence:createReviewEvidence(q,'ai',true,'correct')});
  const later=readRubricRepairs(s,now);
  assert.ok(later.length===0||later[0].strength<prior);
+});
+
+test('one-question guided feed avoids a third same-source question without crossing due or weak tiers',()=>{
+ const s=fixture(),d=s.flashcardDecks[0];
+ s.flashcardLearning.reviewHistory=[];
+ d.cards.push({id:'other',front:'Other concept',back:'Other answer'});
+ d.aiQuiz.questions=[question('a','c'),question('b','c'),question('c','c'),question('d','other')];
+ const scope={deckIds:['d'],mode:'mixed'};
+ assert.equal(guidedBankSelection(s,scope,now,['a','b'])[0].id,'d');
+ d.aiQuiz.questions[2].struggling=true;
+ assert.equal(guidedBankSelection(s,scope,now,['a','b'])[0].id,'c');
+ d.aiQuiz.questions[2].struggling=false;d.aiQuiz.questions[3].dueAt=now+DAY;
+ assert.equal(guidedBankSelection(s,scope,now,['a','b'])[0].id,'c');
 });
