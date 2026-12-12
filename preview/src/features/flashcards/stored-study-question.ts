@@ -1,5 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
+import {algebraQuestionCriterion,algebraResponseScore} from './algebra-recall.ts';
 import {numericQuestionCriterion,numericResponseResult} from './numeric-recall.ts';
 import {exactQuestionAnswers,exactRecallScore} from './exact-recall.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
@@ -42,10 +43,12 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
+    const algebra=snapshot?algebraQuestionCriterion(question,snapshot):null;
+    if(isRecord(taskData)&&Object.hasOwn(taskData,'algebraCriterion')&&!algebra)return null;
     const numeric=snapshot?numericQuestionCriterion(question,snapshot):null;
     if(isRecord(taskData)&&Object.hasOwn(taskData,'numericCriterion')&&!numeric)return null;
     const exactAnswers=snapshot?exactQuestionAnswers(question,snapshot):null;
-    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}),...(numeric?{numericCriterion:numeric}:{}) } as const;
+    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}) } as const;
   }
   return null;
 }
@@ -69,6 +72,11 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
     value: answer.value, missing: []
   };
+  if(model.kind==='text'&&model.algebraCriterion&&answer.selfScore===undefined){
+    const score=algebraResponseScore(model.algebraCriterion,answer.value);
+    if(score===null)return null;
+    return {score,value:answer.value,missing:[],feedback:score===1?'The expression is algebraically equivalent to the reviewed polynomial. Compare your working separately.':'The polynomial is not equivalent to the reviewed expression. Compare the coefficients and your working.'};
+  }
   if(model.kind==='text'&&model.numericCriterion&&answer.selfScore===undefined){
     const result=numericResponseResult(model.numericCriterion,answer.value);
     if(result==='unsupported')return null;
