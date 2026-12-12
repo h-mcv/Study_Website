@@ -134,15 +134,15 @@ export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=
                     </div>
                     <footer className="landing-footer">{site.brand} · <button type="button" onClick={onPrivacy}>Privacy</button></footer></div>;
 }
-export function LegacyPrivacy({onBack}:{onBack:()=>void}){
+export function LegacyPrivacy({onBack,embedded=false}:{onBack:()=>void;embedded?:boolean}){
  return <div className="parity-landing">
                     <div className="privacy-page">
                         <div className="row" style={{"justifyContent":"space-between","alignItems":"center"}}>
-                            <div className="brand"><span className="brand-mark">✦</span> {site.brand}</div>
+                            {!embedded&&<div className="brand"><span className="brand-mark">✦</span> {site.brand}</div>}
                             <button type="button" className="button" onClick={onBack}>← Back</button>
                         </div>
-                        <h1 style={{"marginTop":"24px"}}>Privacy</h1>
-                        <p className="small">Last updated {new Date().toLocaleDateString('en-IE')}. This explains what {site.brand} collects, why, and how you can control it.</p>
+                        {embedded?<h3>Privacy</h3>:<h1 style={{"marginTop":"24px"}}>Privacy</h1>}
+                        <p className="small">This explains what {site.brand} collects, why, and how you can control it.</p>
 
                         <h2>What we collect</h2>
                         <ul>
@@ -150,30 +150,30 @@ export function LegacyPrivacy({onBack}:{onBack:()=>void}){
                             <li><strong>App data:</strong> everything you put into the app to make it work for you — your name, year group, and date of birth if you give it; your timetable, tasks, study preferences, exams and results; and anything you tell Sparky, the AI study assistant.</li>
                             <li><strong>Spotify connection:</strong> only if you choose to connect Spotify in Settings — a token that lets the app control playback on your behalf, so it can carry over to your other devices without you signing in to Spotify again each time. We never see your Spotify password, and this is entirely optional.</li>
                             <li><strong>Garmin watch pairing:</strong> only if you choose to pair a Garmin watch in Settings — we generate a short-lived pairing code, and once the watch uses it, an opaque access token so the watch app can fetch your schedule directly (we never see anything about your Garmin account itself, and Garmin never sees your {site.brand} data). The watch only ever receives that day's schedule — event names, times, colours, and types — nothing else from your account. Entirely optional, and you can disconnect it from Settings at any time.</li>
-                            <li><strong>Basic usage analytics:</strong> anonymised, aggregated information about how the app is used (via PostHog), and technical error reports if something breaks (via Sentry) — neither is used to identify you personally.</li>
+                            <li><strong>Basic usage analytics:</strong> basic feature-use information and technical error reports. Signed-in activity reporting can be associated with an account; it is intended to record generic feature usage, not study content or messages.</li>
                         </ul>
 
                         <h2>Where it's stored</h2>
-                        <p>Your app data lives in our database (hosted by Supabase), locked so only your signed-in account can ever read or write it, plus a local copy in your browser so the app still works offline. If you never sign in, your data only ever lives in your own browser and isn't sent anywhere.</p>
+                        <p>Private study data is stored in Supabase for signed-in accounts, with account-scoped access controls. Some work and drafts may also be retained in your browser. Publicly shared decks, chat messages and leaderboard entries have their own sharing rules. Guest planner and paper work stays in your browser; explicitly using an external service such as translation sends the submitted input to that service.</p>
 
                         <h2>Who else sees it, and why</h2>
                         <ul>
-                            <li><strong>Google</strong> — only if you choose to sign in with Google, to verify who you are.</li>
+                            <li><strong>Google sign-in</strong> — if you choose to sign in with Google, to verify who you are.</li><li><strong>Google Translate and MyMemory</strong> — receive text you explicitly submit in the translation tool.</li>
                             <li><strong>Spotify</strong> — only if you choose to connect it, to play music during Study Mode.</li>
                             <li><strong>Garmin</strong> — only if you choose to pair a watch, since requests from the watch app pass over Bluetooth through Garmin Connect Mobile on your phone to reach us. Garmin doesn't store your schedule data on its own servers as part of this.</li>
                             <li><strong>Our AI providers</strong> (Google Gemini, and occasionally Groq or OpenRouter as a backup if Gemini is unavailable) — process your messages to Sparky and the relevant parts of your app data needed to answer you, only when you use the AI assistant.</li>
                             <li><strong>Resend</strong> — sends account emails (like confirming your email address or resetting your password).</li>
-                            <li><strong>PostHog and Sentry</strong> — as above, anonymised analytics and error monitoring.</li>
+                            <li><strong>Analytics and error monitoring</strong> — generic feature-use information and technical diagnostics, when enabled.</li>
                         </ul>
                         <p>We never sell your data, and we don't use it for advertising.</p>
 
                         <h2>Your data, your control</h2>
-                        <p>You can export a full backup of your data as a file at any time from Settings. If you'd like your account and data deleted, contact us at <strong>[contact email]</strong> and we'll take care of it.</p>
+                        <p>You can export a backup of your saved study workspace from Settings. Separate services such as chat, published decks and PDF answers may not be included. Resetting the planner does not delete your account or those separate records.</p>
 
                         <h2>If you're under 16</h2>
                         <p>{site.brand} is built for secondary school students, many of whom are under 16. Under Irish and EU data protection law, if you're under 16 you should have a parent or guardian's permission before creating an account.</p>
 
                         <h2>Questions</h2>
-                        <p>Contact us at <strong>[contact email]</strong> with any questions about your data.</p>
+                        <p>A privacy contact address has not yet been configured on this page. Contact the site operator directly for account deletion or other privacy requests.</p>
                     </div></div>;
 }
