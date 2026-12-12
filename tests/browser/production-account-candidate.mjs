@@ -75,7 +75,7 @@ try{
     }
     assert.equal(request.headers().authorization,'Bearer '+token);
     if(url.pathname==='/rest/v1/feature_events'&&request.method()==='POST'){
-     const event=request.postDataJSON();assert.deepEqual(Object.keys(event).sort(),['event','meta','user_id']);assert.equal(event.user_id,user.id);assert.equal(event.meta,null);assert.match(event.event,/^(view:|tools-open:|start-study-mode|save-task|toggle-task)/);activityEvents.push(event.event);return route.fulfill({status:201,headers,body:''});
+     const event=request.postDataJSON();assert.deepEqual(Object.keys(event).sort(),['event','meta','user_id']);assert.equal(event.user_id,user.id);assert.equal(event.meta,null);assert.match(event.event,/^(view:|tools-open:|start-study-mode|save-task|toggle-task|sm-save-log)/);activityEvents.push(event.event);return route.fulfill({status:201,headers,body:''});
     }
     if(url.pathname==='/auth/v1/user'&&request.method()==='PUT'){
      const body=request.postDataJSON();
@@ -93,8 +93,7 @@ try{
      assert.equal(body.p_user_id,user.id);
      assert.equal(body.p_expected_updated_at,remoteRevision);
      if(writes.length===0)assert.deepEqual(body.p_state,{...remoteSnapshot,gameSettings:{snake:{speed:'fast'}}});
-     else {
-      assert.equal(writes.length,1);
+     else if(writes.length===1){
       const record=body.p_state.pastPapers.find(row=>row.subjectId==='fixture-maths'&&row.year===2025);
       assert.ok(record?.id);
       assert.equal(record.result.markingType,'letter');assert.equal(record.result.letter,'A');assert.equal(record.result.percent,null);
@@ -102,8 +101,18 @@ try{
       assert.deepEqual(body.p_state.subjects,remoteSnapshot.subjects);
       assert.deepEqual(body.p_state.flashcards,remoteSnapshot.flashcards);
       assert.deepEqual(body.p_state.gameSettings,remoteSnapshot.gameSettings);
+     }else{
+      assert.equal(writes.length,2);
+      const {studySessionLog,coins,...unchanged}=body.p_state;
+      const {studySessionLog:oldHistory,coins:oldCoins,...previous}=remoteSnapshot;
+      assert.deepEqual(unchanged,previous);
+      assert.equal(studySessionLog.length,(oldHistory?.length??0)+1);
+      const log=studySessionLog.at(-1);
+      assert.equal(log.overallRating,'good');assert.equal(log.itemCount,0);
+      assert.ok(log.id&&typeof log.durationMinutes==='number');
+      assert.ok(coins>=(oldCoins??0));
      }
-     remoteSnapshot=structuredClone(body.p_state);remoteRevision=writes.length===0?'2026-01-01T10:00:01.123456+00:00':'2026-01-01T10:00:02.123456+00:00';writes.push(body);
+     remoteSnapshot=structuredClone(body.p_state);remoteRevision='2026-01-01T10:00:0'+(writes.length+1)+'.123456+00:00';writes.push(body);
      return route.fulfill({headers,json:remoteRevision});
     }
     if(url.pathname==='/functions/v1/ai-chat'&&request.method()==='POST'){
@@ -302,6 +311,25 @@ try{
    page.once('dialog',dialog=>dialog.accept());
    await marking.getByRole('button',{name:'Clear marking form'}).click();
    await marking.getByRole('region',{name:'Estimated marking feedback'}).waitFor({state:'detached'});
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
+   // The account-owned timer survives a route switch; its reviewed save uses
+   // the exact current revision and retains every unrelated record.
+   await account.getByRole('button',{name:'Planner',exact:true}).click();
+   await account.getByRole('navigation',{name:'Planner views',exact:true}).getByRole('button',{name:'Focus timer',exact:true}).click();
+   const guided=account.getByRole('region',{name:'Guided study mode',exact:true});
+   await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+   await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+   await nav.getByRole('link',{name:'Classes',exact:true}).click();
+   const compact=account.getByRole('region',{name:'Active guided study',exact:true});
+   await compact.getByRole('timer',{name:'Overall guided study clock',exact:true}).waitFor();
+   await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
+   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
+   await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+   await guided.getByLabel('How did the session go?',{exact:true}).selectOption('good');
+   await guided.getByRole('button',{name:'Save study session log',exact:true}).click();
+   await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
+   assert.equal(writes.length,3);assert.equal(remoteSnapshot.studySessionLog.at(-1).overallRating,'good');
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    // A real fragment-shaped synthetic legacy callback, with all backend requests
