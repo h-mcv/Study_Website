@@ -69,6 +69,9 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <Button variant="outline" disabled={blocked||saving} onClick={()=>{if(open()!==false)setMinimized(false);}}>Return to guided study</Button></section>;
  if(!visible)return null;
  const planned=session?.plannedItems[session.completedTasks];
+ const plannedSubject=planned?data.subjects.find(subject=>subject.id===planned.subjectId):undefined;
+ const outstandingTasks=data.tasks.filter(task=>!task.done&&task.type!=='test');
+ const topicGroups=data.subjects.map(subject=>({...subject,topics:(data.reviewTopics??[]).filter(topic=>topic.subjectId===subject.id)})).filter(group=>group.topics.length).sort((a,b)=>a.name.localeCompare(b.name));
  const content=<section className={'sl-ui sl-tool sl-stack'+(session&&phase!=='review'?' guided-study-screen':'')} aria-label="Guided study mode">
  <h3>Guided study mode</h3>
  {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
@@ -78,9 +81,9 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
  {save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
  <h4>Homework or projects completed</h4>
- {data.tasks.filter(task=>!task.done&&task.type!=='test').map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>)}
+ {outstandingTasks.length?outstandingTasks.map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>):<p className="sl-help">No outstanding homework or projects to tick off.</p>}
  <h4>Topics actually studied</h4>
- {(data.reviewTopics??[]).map(topic=><Checkbox key={topic.id} label={(data.subjects.find(s=>s.id===topic.subjectId)?.name??'Subject')+' · '+topic.label} checked={topicIds.includes(topic.id)} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}
+ {topicGroups.length?topicGroups.map(group=><fieldset key={group.id} className="sl-stack"><legend>{group.name}</legend>{group.topics.map(topic=><Checkbox key={topic.id} label={topic.label} checked={topicIds.includes(topic.id)} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}</fieldset>):<p className="sl-help">No active topics tracked yet.</p>}
  <p className="sl-help">Saving completes only the selected homework, updates only selected topic review dates, records focused duration and awards {Math.round(session.taskMs/3600000*10)} coins. It does not infer a grade.</p>
  <Button disabled={blocked||saving||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
  {saveMessage&&<p role="alert">{saveMessage}</p>}
@@ -89,7 +92,9 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
  {session.phase==='task'?<>
- <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4><output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
+ <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4>
+ {planned&&<p className="sl-help">{plannedSubject?plannedSubject.name+' · ':''}Follow the activity planned for this study block.</p>}
+ <output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
  {time!.taskElapsed>=3600000&&<p>You've been working for an hour. Consider a break soon.</p>}
  <Button onClick={()=>action('finish-task')}>Finish task</Button>
  </>:session.phase==='deciding'?<>
