@@ -5,7 +5,8 @@ import { isWritableQuestion } from './review-checkpoint.ts';
 import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
-import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource,type FormatObservation} from '../learning/question-intent.ts';
+import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource} from '../learning/question-intent.ts';
+import {sourceIntentEvidence} from '../learning/source-intent-evidence.ts';
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 import { interleaveComparable } from '../learning/session-sequence.ts';
 import {readReviewSummary} from './review-summary.ts';
@@ -56,14 +57,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const hasNativeEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
  const projection=hasNativeEvidence?readObjectiveEvidence(snapshot,now,index):null;
  const modelPriorities=new Map(projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
- const sourceObservations=new Map<string,FormatObservation[]>();
- if(guided&&projection?.status==='ready')for(const observation of projection.observations){
-  const q=questions.get(observation.questionId);
-  if(!q||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1)continue;
-  const r=q.sourceRefs[0];if(!isRecord(r)||typeof r.deckId!=='string'||typeof r.cardId!=='string'||!allowed.has(r.deckId))continue;
-  const key=JSON.stringify([r.deckId,r.cardId]),list=sourceObservations.get(key)??[];
-  list.push({...observation,...(typeof q.type==='string'?{type:q.type}:{})});sourceObservations.set(key,list);
- }
+ const sourceEvidence=guided&&projection?.status==='ready'?sourceIntentEvidence(snapshot,scope.deckIds,now,index,projection):null;
  const summary=guided?readReviewSummary(snapshot,now):null;
  const allowNew=summary?.status==='ready'&&(summary.admission?.remaining??0)>0;
  const groups=new Map<string,Map<string,BankRow[]>>();
@@ -88,8 +82,8 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
    const card=deck.cards.find(c=>c.id===source.cardId),kind=card?.answer.kind;
    if(card&&kind&&kind!=='fallback'){
     const input:IntentSource={kind,...(card.answer.kind==='graph'&&isRecord(card.answer.board)&&Array.isArray(card.answer.board.shapes)?{labelCount:card.answer.board.shapes.filter(s=>isRecord(s)&&typeof s.text==='string'&&s.text.trim()).length,removable:card.answer.board.shapes.length>1&&card.answer.board.shapes.some(s=>isRecord(s)&&s.t!=='text'&&s.t!=='image'),canDraw:true}:{}),...(card.answer.kind==='music'?{extract:card.answer.extract}:{}),...(card.answer.kind==='timeline'?{sequenceLength:new Set(card.answer.events.map(e=>e.label)).size}:{})};
-    const observations=sourceObservations.get(JSON.stringify([deck.id,card.id]))??[];
-    const goal=chooseQuestionIntent(input,observations),target=chooseQuestionTarget(goal,observations);
+    const evidence=sourceEvidence?.get(JSON.stringify([deck.id,card.id])),observations=evidence?.observations??[];
+    const goal=chooseQuestionIntent(input,observations,!!evidence?.repairPoints.length),target=chooseQuestionTarget(goal,observations);
     intentFit=target.type===(question.type??'short')&&target.dimension===(question.dimension??'recall')?2:goal.types.some(t=>t===(question.type??'short'))&&goal.dimensions.some(d=>d===(question.dimension??'recall'))?1:0;
    }
   }
