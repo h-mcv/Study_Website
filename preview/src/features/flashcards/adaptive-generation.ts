@@ -86,10 +86,18 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
    }
   }
  }
- const focus=generationFocus(snapshot,deckIds,mode,now);
+ const focus=guided?new Map<string,ReturnType<typeof generationFocus> extends Map<string,infer T>?T:never>():generationFocus(snapshot,deckIds,mode,now);
  const evidence=guided&&mode==='mixed'?sourceIntentEvidence(snapshot,deckIds,now):null;
  const guidedIntents:NonNullable<GenerationPlan['guidedIntents']>=[];
- const value=(deckId:string,cardId:string)=>{const key=JSON.stringify([deckId,cardId]);return 1/(1+(counts.get(key)??0))+.75*(focus.get(key)?.priority??0)+(evidence?.get(key)?.numericRepair||evidence?.get(key)?.algebraRepair||evidence?.get(key)?.workingRepair?0.25:0);};
+ const value=(deckId:string,cardId:string)=>{
+  const key=JSON.stringify([deckId,cardId]),observed=evidence?.get(key);
+  const coverage=1/(1+(counts.get(key)??0));
+  if(!guided)return coverage+.75*(focus.get(key)?.priority??0);
+  // A concrete repeated omission or native check failure is a better
+  // reason to choose a source than an uncalibrated predicted success rate.
+  const repair=!!(observed?.numericRepair||observed?.algebraRepair||observed?.workingRepair||observed?.repairPoints.length);
+  return coverage+(repair?1:0);
+ };
  const ordered=selected.map(deck=>({...deck,keepOrder:true,cards:deck.cards.slice().sort((a,b)=>value(deck.id,b.id)-value(deck.id,a.id))}));
  const learningGoals:GenerationGoal[]=[];
  let size=0;
