@@ -197,8 +197,11 @@ export async function checkFoundationComponents(){
   const checkpoints=working.getByLabel('Reviewed checkpoint rows',{exact:true});
   await checkpoints.fill('Acceleration | 2 | number | 3 | 0 | m/s²\nFinal speed | 3 | number | 12 | 0 | m/s');
   await working.getByRole('button',{name:'Save card',exact:true}).click();
+  await working.getByRole('button',{name:'Save card',exact:true}).waitFor({state:'detached'});
   await working.getByRole('button',{name:'Edit A body starts at rest with acceleration 3 m/s² for 4 s. Give acceleration and final speed.',exact:true}).click();
-  assert.match(await checkpoints.inputValue(),/Final speed/);
+  const reopened=working.locator('textarea[name="workingRows"]');
+  try{await reopened.waitFor({state:'attached'});}catch(error){throw new Error('Checkpoint editor did not reopen: '+await working.innerText(),{cause:error});}
+  assert.match(await reopened.inputValue(),/Final speed/);
   await working.getByRole('button',{name:'Cancel',exact:true}).click();
   await working.getByRole('button',{name:'Open guided checkpoint review',exact:true}).click();
   await working.getByRole('button',{name:'Start approved answer practice',exact:true}).click();
