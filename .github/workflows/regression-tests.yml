@@ -176,3 +176,18 @@ jobs:
           done
           exit 1
       - run: node tests/browser/${{ matrix.suite }}.mjs
+
+  live-paper-archive:
+    name: Real public PDF archive and renderer
+    if: github.event_name == 'workflow_dispatch' || (github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[live-paper-smoke]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser/live-paper-archive.mjs
