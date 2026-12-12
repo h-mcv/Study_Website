@@ -100,6 +100,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
           {entry.pendingAnswer && <p className="card-text">{entry.pendingAnswer}</p>}
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
+          {model.kind==='text'&&model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
           <NativeButton type="button" disabled={marking} onClick={() => void advance()}>
             {marking?'Preparing more questions…':feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
           </NativeButton>
@@ -133,9 +134,10 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
             ))}</div>
           </div>}
           <div className="study-actions">
-            {model.kind === 'list' ? <NativeButton type="button" disabled={!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
+            {model.kind === 'list'||model.kind==='text'&&model.exactAnswers&&!revealed ? <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
               : !revealed && <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</NativeButton>}
-            {request&&model.kind==='text'&&!revealed&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark and save with AI'}</NativeButton>}
+            {model.kind==='text'&&model.exactAnswers&&!revealed&&<NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>setRevealed(true)}>Compare and self-grade instead</NativeButton>}
+            {request&&model.kind==='text'&&!revealed&&!model.exactAnswers&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark and save with AI'}</NativeButton>}
             {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('AI marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
             {markMessage&&<p role="status">{markMessage}</p>}
             <NativeButton type="button" disabled={marking} onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</NativeButton>
