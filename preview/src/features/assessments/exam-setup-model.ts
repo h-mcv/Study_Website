@@ -1,5 +1,5 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {readDate,readTime,timeLabel} from '../planner/planner-model.ts';
+import {addDays,readDate,readTime,timeLabel} from '../planner/planner-model.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 import {todayInIreland} from './assessment-model.ts';
 import {testTopics} from './test-model.ts';
@@ -10,6 +10,27 @@ export type ExamKind=typeof examKinds[number]['id'];
 export type ExamSittingDraft={priorSubjectId?:string;hasResults?:boolean;newTopicLabels?:string[];subjectId:string;customName:string;date:string;start:string;end:string;notes:string;topicIds:string[];topicsUnknown:boolean};
 export type SupervisedDraft={existingEventId?:string;date:string;start:string;end:string};
 export type ExamSetupCommand={existingId?:string;kind:ExamKind;name:string;start:string;end:string;sittings:ExamSittingDraft[];supervised:SupervisedDraft[]};
+/** The legacy setup assigned one study time to multiple selected dates. */
+export function supervisedDateChoices(start:string,end:string):string[]{
+ if(!readDate(start)||!readDate(end)||start>end)return [];
+ const result:string[]=[];
+ for(let date=start;date<=end;date=addDays(date,1)){
+  if(result.length>=400)return []; // Long periods can still use the single-date editor.
+  result.push(date);
+  if(date===end)break;
+ }
+ return result;
+}
+export function appendSupervisedDates(period:{start:string;end:string},sittings:readonly ExamSittingDraft[],existing:readonly SupervisedDraft[],dates:readonly string[],start:string,end:string):{supervised:SupervisedDraft[]}|{error:string}{
+ const available=supervisedDateChoices(period.start,period.end),s=readTime(start),e=readTime(end);
+ if(!dates.length||new Set(dates).size!==dates.length||existing.length+dates.length>120||dates.some(d=>!available.includes(d))||s===null||e===null||s>=e)return {error:'Choose dates within the period, a valid time and no more than 120 supervised blocks.'};
+ for(const date of dates)for(const slot of [...sittings,...existing]){
+  if(slot.date!==date)continue;
+  const from=readTime(slot.start),to=readTime(slot.end);
+  if(from===null||to===null||to<=from||s<to&&from<e)return {error:'The proposed study time overlaps or has an unverified time on '+date+'.'};
+ }
+ return {supervised:[...existing,...[...dates].sort().map(date=>({date,start,end}))]};
+}
 type Row=Readonly<Record<string,unknown>>;
 const rows=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
 function unique(list:unknown[],id:string,key='id'):Row|null{const matches=list.filter(r=>isRecord(r)&&r[key]===id);return id&&matches.length===1&&isRecord(matches[0])?matches[0]:null;}

@@ -17,7 +17,7 @@ export function ExamSchedule({snapshot,examId,close,onEdit,onAddStudy}:{snapshot
  // An exam schedule is its own calendar, not the ordinary weekly timetable.
  const display={...data,timetableStyle:'boxes' as const,holidays:[],tasks:[],reminders:[]};
  function move(amount:number){setSelected(null);setWeek(addDays(current,amount));}
- return <LegacyDialog label={exam?.name??'Exam timetable'} close={close}>
+ return <LegacyDialog wide label={exam?.name??'Exam timetable'} close={close}>
   <div className="sl-stack parity-dashboard">
    <h2>{exam?.name??'Exam timetable'}</h2>
    {exam&&bounds&&days.length?<><div className="weekbar"><span>{dayLabel(exam.start!)} – {dayLabel(exam.end!)}</span><div className="toolbar">

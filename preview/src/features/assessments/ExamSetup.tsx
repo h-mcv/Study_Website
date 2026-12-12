@@ -2,7 +2,8 @@ import {useEffect,useState} from 'react';
 import {Button,Checkbox,MultiSelectField,SelectField,TextArea,TextInput} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {todayInIreland} from './assessment-model';
-import {examKinds,examSubjects,readEditableExamSchedules,type ExamKind,type ExamSetupCommand,type ExamSittingDraft,type SupervisedDraft} from './exam-setup-model';
+import {dayLabel} from '../planner/planner-model';
+import {appendSupervisedDates,supervisedDateChoices,examKinds,examSubjects,readEditableExamSchedules,type ExamKind,type ExamSetupCommand,type ExamSittingDraft,type SupervisedDraft} from './exam-setup-model';
 import {testTopics} from './test-model';
 import {topicDraftLines} from './assessment-topics';
 import {type createStudyAiJson} from '../../data/study-ai-json';
@@ -17,9 +18,12 @@ export function ExamSetup({snapshot,save,photoRequest,onPendingChange,initialExa
  const [newTopicText,setNewTopicText]=useState<Record<number,string>>({});
  const [sittings,setSittings]=useState<ExamSittingDraft[]>(initial?.sittings??[]),[supervised,setSupervised]=useState<SupervisedDraft[]>(initial?.supervised??[]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [photoPending,setPhotoPending]=useState(false);
+ const [batchDates,setBatchDates]=useState<string[]>([]),[batchStart,setBatchStart]=useState('16:00'),[batchEnd,setBatchEnd]=useState('17:00'),[batchMessage,setBatchMessage]=useState('');
+ const dateChoices=supervisedDateChoices(start,end);
+ function appendBatch(){const next=appendSupervisedDates({start,end},sittings,supervised,batchDates,batchStart,batchEnd);if('error' in next){setBatchMessage(next.error);return;}setSupervised(next.supervised);setBatchMessage(batchDates.length+' supervised blocks added to this draft.');setBatchDates([]);}
  const pending=open||busy||photoPending;
  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
- function reset(){setNewTopicText({});setExistingId(null);setOpen(false);setStep(0);setKind('mock');setName('');setStart(today);setEnd(today);setSittings([]);setSupervised([]);}
+ function reset(){setBatchDates([]);setBatchStart('16:00');setBatchEnd('17:00');setBatchMessage('');setNewTopicText({});setExistingId(null);setOpen(false);setStep(0);setKind('mock');setName('');setStart(today);setEnd(today);setSittings([]);setSupervised([]);}
  function addSitting(){setSittings(rows=>[...rows,{subjectId:subjects[0]?.id??'',customName:'',date:start,start:'09:30',end:'11:30',notes:'',topicIds:[],topicsUnknown:true}]);}
  function updateSitting(i:number,patch:Partial<ExamSittingDraft>){setSittings(rows=>rows.map((r,j)=>i===j?{...r,...patch}:r));}
  function updateStudy(i:number,patch:Partial<SupervisedDraft>){setSupervised(rows=>rows.map((r,j)=>i===j?{...r,...patch}:r));}
@@ -30,8 +34,8 @@ export function ExamSetup({snapshot,save,photoRequest,onPendingChange,initialExa
  {step===0?<form className="sl-stack" onSubmit={e=>{e.preventDefault();if(!sittings.length)addSitting();setStep(1);}}>
   <SelectField label="Exam kind" options={examKinds} value={kind} onChange={v=>{const k=examKinds.find(x=>x.id===v);if(k)setKind(k.id);}}/>
   {kind==='other'&&<TextInput label="Custom exam name" value={name} onChange={e=>setName(e.target.value)} required maxLength={160}/>}
-  <TextInput label="Exam period start" type="date" value={start} onChange={e=>setStart(e.target.value)} required/>
-  <TextInput label="Exam period end" type="date" value={end} onChange={e=>setEnd(e.target.value)} min={start} required/>
+  <TextInput label="Exam period start" type="date" value={start} onChange={e=>{setStart(e.target.value);setBatchDates([]);setBatchMessage('');}} required/>
+  <TextInput label="Exam period end" type="date" value={end} onChange={e=>{setEnd(e.target.value);setBatchDates([]);setBatchMessage('');}} min={start} required/>
   <Button type="submit" disabled={!start||!end||end<start||kind==='other'&&!name.trim()}>Continue to sittings</Button>
  </form>:step===1?<form className="sl-stack" onSubmit={e=>{e.preventDefault();setStep(2);}}>
   {sittings.map((s,i)=><fieldset className="sl-card sl-stack" key={i}><legend>Sitting {i+1}</legend>
@@ -56,6 +60,11 @@ export function ExamSetup({snapshot,save,photoRequest,onPendingChange,initialExa
    {s.existingEventId?<p className="sl-help">Existing linked study block (retained unchanged).</p>:<Button variant="outline" disabled={busy} onClick={()=>setSupervised(rows=>rows.filter((_,j)=>i!==j))}>Remove supervised block {i+1}</Button>}
   </fieldset>)}
   <Button variant="outline" disabled={busy||supervised.length>=120} onClick={()=>setSupervised(rows=>[...rows,{date:start,start:'16:00',end:'17:00'}])}>Add supervised study</Button>
+  {!!dateChoices.length&&<details className="sl-disclosure"><summary>Add the same study time on multiple dates</summary><div className="sl-card sl-stack">
+   <div className="sl-row"><TextInput label="Repeated study start" type="time" value={batchStart} disabled={busy} onChange={e=>setBatchStart(e.target.value)}/><TextInput label="Repeated study end" type="time" value={batchEnd} disabled={busy} onChange={e=>setBatchEnd(e.target.value)}/></div>
+   <MultiSelectField label="Supervised study dates" options={dateChoices.map(date=>({id:date,label:dayLabel(date,'full')}))} value={batchDates} disabled={busy} maxSelected={Math.max(0,120-supervised.length)} onChange={setBatchDates}/>
+   <Button variant="outline" disabled={busy||!batchDates.length} onClick={appendBatch}>Add selected study dates</Button>{batchMessage&&<p role="status">{batchMessage}</p>}
+  </div></details>
   <div className="sl-row"><Button variant="outline" disabled={busy} onClick={()=>setStep(1)}>Back</Button><Button type="submit" disabled={busy}>Save exam schedule</Button></div>
  </form>}
  <Button variant="ghost" disabled={busy} onClick={()=>{reset();setMessage('');}}>Cancel exam setup</Button>

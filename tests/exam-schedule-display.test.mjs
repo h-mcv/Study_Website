@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {examScheduleBounds,examScheduleDays} from '../preview/src/features/assessments/exam-schedule-model.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {appendSupervisedDates,supervisedDateChoices} from '../preview/src/features/assessments/exam-setup-model.ts';
 test('exam-specific display includes only selected period blocks with true sitting durations and bounded weeks',()=>{
  const snapshot={settings:{},subjects:[{id:'m',name:'Maths',color:'#123456'}],events:[
  {id:'regular',type:'class',name:'Regular class',slots:[{id:'r',days:[0],start:'09:00',end:'10:00'}]},
@@ -19,4 +20,16 @@ test('exam-specific display includes only selected period blocks with true sitti
  assert.deepEqual(examScheduleDays(data,exam,'2027-03-09'),[]);
  assert.deepEqual(examScheduleDays(data,{...exam,end:'invalid'},'2027-03-08'),[]);
  assert.equal(JSON.stringify(snapshot),before);
+});
+
+test('bulk supervised dates are atomic, bounded and do not overlap an existing sitting or study',()=>{
+ const period={start:'2027-03-08',end:'2027-03-10'},sittings=[{date:'2027-03-08',start:'09:00',end:'11:30'}],existing=[{existingEventId:'existing',date:'2027-03-09',start:'14:00',end:'15:00'}];
+ assert.deepEqual(supervisedDateChoices(period.start,period.end),['2027-03-08','2027-03-09','2027-03-10']);
+ assert.deepEqual(supervisedDateChoices('2027-01-01','2029-01-01'),[]);
+ assert.ok('error' in appendSupervisedDates(period,sittings,existing,['2027-03-08'],'10:00','12:00'));
+ assert.ok('error' in appendSupervisedDates(period,sittings,existing,['2027-03-09'],'14:30','16:00'));
+ assert.ok('error' in appendSupervisedDates(period,sittings,existing,['2027-03-11'],'16:00','17:00'));
+ const result=appendSupervisedDates(period,sittings,existing,['2027-03-10','2027-03-08'],'16:00','17:00');
+ assert.deepEqual(result.supervised,[...existing,{date:'2027-03-08',start:'16:00',end:'17:00'},{date:'2027-03-10',start:'16:00',end:'17:00'}]);
+ assert.equal(existing.length,1);
 });

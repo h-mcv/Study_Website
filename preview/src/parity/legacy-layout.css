@@ -1492,6 +1492,7 @@
         }
 
 .parity-surface .parity-dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);padding:24px;width:min(560px,calc(100% - 32px));max-height:88dvh;overflow:auto;box-shadow:0 20px 70px #0004;}
+.parity-surface .parity-dialog.parity-dialog-wide{width:min(980px,calc(100% - 24px));max-width:calc(100% - 24px);}
 .parity-surface .parity-dialog::backdrop{background:#12122888;}
 .parity-surface .parity-dialog .planner-form{margin:0 0 12px;}
 .parity-surface .parity-tasks .task-row{grid-template-columns:auto minmax(0,1fr) auto auto;}

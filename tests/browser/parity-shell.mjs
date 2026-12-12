@@ -367,6 +367,12 @@ try{
   await examSchedule.getByRole('button',{name:'Add supervised study to this period',exact:true}).click();
   const requestedSetup=assessment.getByRole('region',{name:'Set up examinations',exact:true});
   await requestedSetup.getByText('Existing linked study block (retained unchanged).',{exact:true}).waitFor();
+  await requestedSetup.getByText('Add the same study time on multiple dates',{exact:true}).click();
+  const dates=requestedSetup.getByRole('group',{name:'Supervised study dates',exact:true});
+  await dates.getByRole('checkbox').nth(0).check();await dates.getByRole('checkbox').nth(1).check();
+  await requestedSetup.getByRole('button',{name:'Add selected study dates',exact:true}).click();
+  await requestedSetup.getByText('2 supervised blocks added to this draft.',{exact:true}).waitFor();
+  assert.equal(await requestedSetup.getByRole('button',{name:/Remove supervised block/}).count(),2);
   await requestedSetup.getByRole('button',{name:'Cancel exam setup',exact:true}).click();
   await assessment.getByRole('button',{name:'Add test',exact:true}).waitFor();await assessment.getByRole('button',{name:'New exam schedule',exact:true}).waitFor();
   const testsEditor=assessment.getByRole('region',{name:'Manage tests',exact:true});
