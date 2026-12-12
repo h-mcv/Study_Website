@@ -35,6 +35,7 @@ export type ExamPeriod = { id: string; name: string; start: string | null; end: 
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean};
 export type PlannerData = {
   learningCoverage?:ClassCoverage|null;
+  assessmentScopes?:import('../learning/assessment-scope.ts').AssessmentScope[]|null;
   savedPractice?:SavedPracticeItem[];
   studyMaterials?:StudyMaterials|null;
   recallPilotEnabled?:boolean;
