@@ -97,3 +97,32 @@ export function scheduleFlashcardReview<T extends ReviewSchedule>(
   scheduled.struggling = (scheduled.lapses || 0) >= 2 || (scheduled.attempts >= 2 && streak === 0);
   return scheduled;
 }
+
+
+/** Guided review uses the existing interval formula only on a spaced first
+ * response. A successful correction, self-grade or early restart is practice,
+ * not another independent success. Preserve an earlier outstanding due date
+ * for successful practice; allow a failed response to request relearning.
+ * No existing question is migrated, and manual legacy review is unchanged. */
+export function guidedReviewSchedule<T extends ReviewSchedule,U extends ReviewSchedule>(before:T,scheduled:U,attempt:ReviewAttempt,marking:'matching'|'ai'|'self'){
+ const first=before.lastSessionId!==attempt.reviewSessionId||(!before.failedThisSession&&!before.correctThisSession);
+ const spaced=before.lastReviewed==null||Number.isSafeInteger(before.lastReviewed)&&attempt.now-before.lastReviewed>=dayMs;
+ const independent=first&&spaced&&marking!=='self';
+ if(independent)return scheduled;
+ const correct=Number(attempt.score)>=(attempt.requireFullScore?1:passingReviewScore);
+ // A failed attempt can trigger corrective practice but repeated failures
+ // must not repeatedly count as independent lapses or reduce ease.
+ const priorDue=typeof before.dueAt==='number'&&Number.isSafeInteger(before.dueAt)&&before.dueAt>=0?before.dueAt:null;
+ const priorStreak=Math.max(0,before.successfulSessionStreak??0);
+ const due=correct?Math.min(priorDue??attempt.now+dayMs,attempt.now+dayMs):scheduled.dueAt;
+ return {...scheduled,
+  successfulSessionStreak:correct?priorStreak:0,
+  correctSessionCount:before.correctSessionCount??0,
+  streak:correct?priorStreak:0,reps:correct?priorStreak:0,
+  intervalDays:correct?Math.max(0,Math.floor(((due??attempt.now)-attempt.now)/dayMs)):0,
+  ease:before.ease??2.5,lapses:before.lapses??0,
+  lastSuccessfulSession:before.lastSuccessfulSession??null,
+  dueAt:due,mastered:false,
+  struggling:before.struggling===true||(!correct&&priorStreak===0)
+ };
+}
