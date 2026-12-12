@@ -7,6 +7,7 @@ type Row=Readonly<Record<string,unknown>>;
 const scheduleKeys=['events','tasks','holidays','reminders'] as const;
 const emptyArray=(value:unknown)=>value===undefined||Array.isArray(value)&&value.length===0;
 const emptyObject=(value:unknown)=>value===undefined||isRecord(value)&&Object.keys(value).length===0;
+const emptyTemplate=(value:unknown)=>emptyObject(value)||Array.isArray(value)&&value.length===0;
 const colors=['#335CFF','#E75866','#1E83C7','#E38A27','#D447A9','#5E45CE','#8FAA31','#4FB0A5','#C2564E'] as const;
 const periods=[['09:00','09:50'],['09:50','10:40'],['10:55','11:45'],['11:45','12:35'],['13:15','14:05'],['14:05','14:55']] as const;
 const week=[[0,1,2,3,4,5],[0,5,1,2,3,6],[0,1,7,4,2,8],[3,0,1,5,4,6],[2,3,0,1,8,4]] as const;
@@ -18,7 +19,7 @@ export function addSampleWeek(snapshot:LegacyStudySnapshot,cycle:'lc'|'jc',today
  if(!readDate(today)||!['lc','jc'].includes(cycle))return {error:'Choose a valid sample week.'};
  if(![...scheduleKeys,'exams','classTopics','examTasks','studySessionLog'].every(key=>emptyArray(snapshot[key]))||!emptyObject(snapshot.studyPlans))
   return {error:'Your planner already has saved work. Sample data is only available in an empty planner.'};
- if(!emptyObject(snapshot.settings.periodAssignments)||!emptyObject(snapshot.settings.customStudyTimetable))
+ if(!emptyObject(snapshot.settings.periodAssignments)||!emptyTemplate(snapshot.settings.customStudyTimetable))
   return {error:'Review your saved school or custom timetable before adding a sample week.'};
  if(snapshot.subjects!==undefined&&!Array.isArray(snapshot.subjects))return {error:'Saved subjects need review.'};
  const source=(snapshot.subjects??[]) as unknown[];
@@ -57,9 +58,9 @@ export function addSampleWeek(snapshot:LegacyStudySnapshot,cycle:'lc'|'jc',today
  * verified full-reset contract, reset only the explicitly reviewed planner
  * fields and never orphan linked work. */
 export function plannerResetReview(snapshot:LegacyStudySnapshot){
- const counts=Object.fromEntries(scheduleKeys.map(key=>[key,Array.isArray(snapshot[key])?snapshot[key].length:0])) as Record<typeof scheduleKeys[number],number>;
+ const counts=Object.fromEntries(scheduleKeys.map(key=>{const rows=snapshot[key];return [key,Array.isArray(rows)?rows.length:0];})) as Record<typeof scheduleKeys[number],number>;
  if(scheduleKeys.some(key=>snapshot[key]!==undefined&&!Array.isArray(snapshot[key])))return {status:'blocked' as const,reason:'Unreadable schedule data must be recovered first.',counts};
- if(!['exams','examTasks','studySessionLog'].every(key=>emptyArray(snapshot[key]))||!emptyObject(snapshot.studyPlans)||!emptyObject(snapshot.settings.periodAssignments)||!emptyObject(snapshot.settings.customStudyTimetable)||!emptyObject(snapshot.examPrep))
+ if(!['exams','examTasks','studySessionLog'].every(key=>emptyArray(snapshot[key]))||!emptyObject(snapshot.studyPlans)||!emptyObject(snapshot.settings.periodAssignments)||!emptyTemplate(snapshot.settings.customStudyTimetable)||!emptyObject(snapshot.examPrep))
   return {status:'blocked' as const,reason:'This planner has linked exams, study history, coursework or managed schedules. Remove individual records instead so linked work is retained.',counts};
  const events=Array.isArray(snapshot.events)?snapshot.events:[];
  if(events.some(row=>!isRecord(row)||row.periodBased===true||!!row.presetKey||!!row.examPeriodId||!!row.replacesEventId))return {status:'blocked' as const,reason:'Managed or replacement timetable events must be reviewed individually.',counts};
