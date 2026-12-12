@@ -80,6 +80,15 @@ class StudyHexFace extends WatchUi.WatchFace {
         if(hours!=null&&hours>=0){return hours+"H";}
         return "--";
     }
+    private function bodyBatteryLevel() as Number? {
+        // Use the device's current Body Battery, not a local estimate.
+        try{
+            var reading=Complications.getComplication(new Complications.Id(Complications.COMPLICATION_TYPE_BODY_BATTERY));
+            var value=reading.value;
+            if(value instanceof Number && value>=0 && value<=100){return value;}
+        }catch(e){}
+        return null;
+    }
     function onUpdate(dc as Graphics.Dc) as Void {
         var now=Gregorian.info(Time.now(),Time.FORMAT_SHORT);
         var named=Gregorian.info(Time.now(),Time.FORMAT_MEDIUM);
@@ -103,8 +112,7 @@ class StudyHexFace extends WatchUi.WatchFace {
         var info=ActivityMonitor.getInfo();
         art.background(stats.battery);
         art.battery(stats.battery.format("%.0f"));
-        var move=info.moveBarLevel;
-        art.move(move==null?0:move);
+        art.bodyBattery(bodyBatteryLevel());
         var date=named.month.toString()+" "+now.day;
         art.text(date,195,120,110,25,0xFFFFFF);
         art.text(named.day_of_week.toString(),195,267,95,24,0xFFFFFF);

@@ -166,13 +166,24 @@ class HexArt {
         digits(t,x,y,w,h,c,NAVY);
     }
     function battery(v as String) as Void{text("BATT. "+v+"%",195,24,112,23,Graphics.COLOR_WHITE);}
-    function move(level as Number) as Void {
-        // Segmented shallow arc, not a row of text. Colour represents move-bar level.
-        arc(195,195,144,121,91,ORANGE,6);
-        for(var i=0;i<4;i+=1){
-            var start=87-i*8;arc(195,195,144,start,start-5,i<level?ORANGE:0x81511C,6);
+    function bodyBattery(level as Number?) as Void {
+        // Five equally weighted sections. Fill partial sections rather than
+        // rounding to a whole segment. Unknown is not treated as zero.
+        var known=level!=null && level>=0 && level<=100;
+        var charge=known?(level as Number):0;
+        for(var i=0;i<5;i+=1){
+            var start=121-i*14;
+            arc(195,195,144,start,start-11,0x354957,6);
+            var remaining=charge-i*20;
+            if(remaining>20){remaining=20;}
+            if(remaining>0){
+                var sweep=remaining*11/20;
+                if(sweep<1){sweep=1;}
+                arc(195,195,144,start,start-sweep,ORANGE,6);
+            }
         }
-        text("MOVE",195,79,80,24,Graphics.COLOR_WHITE);
+        var label=known?"BODY BATTERY "+charge:"BODY BATTERY --";
+        text(label,195,80,138,22,Graphics.COLOR_WHITE);
     }
     function bluetooth(connected as Boolean) as Void {
         var bt=connected?0x8B9BA2:0x30414B;
