@@ -84,3 +84,15 @@ test('deck creation remains available but does not displace substantive mathemat
  const again=studyActivityCandidates({...data,activityRecency:[recent]},review,{date:'2026-12-11'});
  assert.ok(again.find(a=>a.kind==='flashcard-create').priority<activities.find(a=>a.kind==='flashcard-create').priority);
 });
+
+test('supported instruction precedes a higher-scoring independent task in the exact same section only',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:20,minimum:10,priority:55,essential:false,reason:'Test',instructions:'Test'};
+ const support={id:'worked',...base,kind:'chapter-review',sectionId:'s',practiceMethods:[{id:'worked-example',supported:true,minimum:10,minutes:15,medium:'either',label:'Worked example',attempt:'Study',check:'Check'}]};
+ const question={...base,id:'q',kind:'material-question',priority:90,materialScopeKey:'["s"]'};
+ assert.equal(chooseStudyActivity([support,question],30,new Set()).id,'worked');
+ assert.equal(chooseStudyActivity([support,question],30,new Set(['worked'])).id,'q');
+ assert.equal(chooseStudyActivity([support,{...question,materialScopeKey:'["different"]'}],30,new Set()).id,'q');
+ assert.equal(chooseStudyActivity([support,{...question,materialScopeKey:'["s","different"]'}],30,new Set()).id,'q');
+ const homework={...base,id:'hw',kind:'homework',essential:true};
+ assert.equal(chooseStudyActivity([support,question,homework],30,new Set()).id,'hw');
+});
