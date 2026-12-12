@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {numericResponseScore,validateNumericCriterion,readNumericCriterion,numericQuestionCriterion} from '../preview/src/features/flashcards/numeric-recall.ts';
+import {numericResponseResult,numericResponseScore,validateNumericCriterion,readNumericCriterion,numericQuestionCriterion} from '../preview/src/features/flashcards/numeric-recall.ts';
 import {buildStructuredCard,readCardFields} from '../preview/src/features/flashcards/structured-card-editor.ts';
 import {readStudyDecks} from '../preview/src/features/flashcards/backup-decks.ts';
 import {scoreStoredQuestion,studyQuestion} from '../preview/src/features/flashcards/stored-study-question.ts';
@@ -9,6 +9,9 @@ import {guidedExactCard,startGuidedReview} from '../preview/src/features/learnin
 import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
 import {prepareAdaptiveGeneration,decodeAdaptiveQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
 import {chooseQuestionIntent,chooseQuestionTarget} from '../preview/src/features/learning/question-intent.ts';
+import {readNumericRepairs} from '../preview/src/features/learning/numeric-repair.ts';
+import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
+import {DAY} from '../preview/src/features/learning/engine.ts';
 import {changeRecallPilot} from '../preview/src/features/learning/recall-pilot.ts';
 const criterion={version:1,value:'9.81',absoluteTolerance:'0.01',units:['m/s²','m s^-2']};
 test('numerical marking uses exact inclusive tolerance and same-scale explicit unit aliases',()=>{
@@ -66,6 +69,8 @@ test('guided numerical practice uses the existing admission and ordinary schedul
  assert.equal(saved.learningRecallPilot,undefined);
  const history=result.snapshot.flashcardLearning.reviewHistory.at(-1);
  assert.equal(history.learningEvidence.marking,'matching');
+ assert.deepEqual(history.learningNumericResultV1,{version:1,result:'correct'});
+ assert.match(result.snapshot.flashcardLearning.savedSessions[0].currentResult.feedback,/within the reviewed tolerance/);
  const projection=readObjectiveEvidence(result.snapshot,Date.now()+1000);
  assert.equal(projection.status,'ready');
  assert.equal(projection.observations.length,0);
@@ -85,4 +90,25 @@ test('numerical source affordance is explicit and AI fallback tests method rathe
  assert.equal(decoded[0].taskData?.numericCriterion,undefined);
  const wrong=structuredClone(body);wrong.questions[0].dimension='application';
  assert.equal(decodeAdaptiveQuestions(wrong,plan),undefined);
+});
+
+test('result-specific feedback and spaced repair require consistent current deterministic evidence',()=>{
+ assert.equal(numericResponseResult(criterion,'9.81 cm/s²'),'wrong-unit');
+ assert.equal(numericResponseResult(criterion,'9.79 m/s²'),'wrong-value');
+ assert.equal(numericResponseResult(criterion,'9.81+0 m/s²'),'unsupported');
+ const s=fixture(),q=recallQuestion(readStudyDecks(s).decks[0].cards[0],'d'),now=Date.now();
+ s.flashcardDecks[0].aiQuiz.questions=[q];
+ const row=(i,result,patch={})=>({id:'h'+i,questionId:q.id,sessionId:'s'+i,at:now-(4-i*2)*DAY,score:Number(result==='correct'),type:'short',dimension:'application',sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,'matching',true,'s'+i),learningNumericResultV1:{version:1,result},...patch});
+ const key=JSON.stringify(['d','c']);
+ s.flashcardLearning.reviewHistory=[row(0,'wrong-unit'),row(1,'wrong-unit')];
+ assert.equal(readNumericRepairs(s,['d'],now).get(key),'wrong-unit');
+ assert.equal(prepareAdaptiveGeneration(s,['d'],'mixed',now,true).guidedIntents[0].intent.reason,'numeric-unit-repair');
+ s.flashcardLearning.reviewHistory=[row(0,'wrong-value'),row(1,'wrong-value')];
+ assert.equal(readNumericRepairs(s,['d'],now).get(key),'wrong-value');
+ assert.equal(prepareAdaptiveGeneration(s,['d'],'mixed',now,true).guidedIntents[0].intent.reason,'numeric-value-repair');
+ for(const history of [[row(0,'wrong-unit'),row(1,'wrong-value')],[row(0,'wrong-unit'),row(1,'correct')],[row(0,'wrong-unit'),row(1,'wrong-unit',{at:now-4*DAY+1000})],[row(0,'wrong-unit'),row(1,'wrong-unit',{learningEvidence:createReviewEvidence(q,'self',true,'s1')})],[row(0,'wrong-unit'),row(1,'wrong-unit',{learningEvidence:createReviewEvidence(q,'matching',false,'s1')})],[row(0,'wrong-unit'),row(1,'wrong-unit',{score:1})]]){s.flashcardLearning.reviewHistory=history;assert.equal(readNumericRepairs(s,['d'],now).size,0);}
+ s.flashcardLearning.reviewHistory=[row(0,'wrong-unit'),row(1,'wrong-unit')];
+ assert.equal(readNumericRepairs(s,['other'],now).size,0);
+ s.flashcardDecks[0].cards[0].data.numericRecallV1.absoluteTolerance='1';
+ assert.equal(readNumericRepairs(s,['d'],now).size,0);
 });
