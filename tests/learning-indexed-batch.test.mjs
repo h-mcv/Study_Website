@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {EXAM_QUESTION_INDEX} from '../preview/src/features/learning/exam-question-index.ts';
-import {prepareIndexedBatch,reviewedIndexedBatch,indexedAlreadySaved,MAX_INDEXED_BATCH} from '../preview/src/features/learning/indexed-batch.ts';
+import {prepareIndexedBatch,prepareCoveredIndexedBatch,reviewedIndexedBatch,indexedAlreadySaved,MAX_INDEXED_BATCH} from '../preview/src/features/learning/indexed-batch.ts';
 const entries=EXAM_QUESTION_INDEX.filter(q=>q.paperId===EXAM_QUESTION_INDEX[0].paperId);
 const first=entries[0],second=entries[1];
 const paper={id:first.paperId,cycle:'lc',subjectId:'physics',subjectName:'Physics',year:2025,label:'Higher Level',language:'english-version',kind:'paper',level:'higher',bytes:1};
@@ -52,4 +52,23 @@ test('reference-only indexed drafts cannot smuggle solutions or unreviewed conte
  assert.equal(rows.length,1);assert.equal(rows[0].referenceOnly,true);assert.equal(rows[0].solution,'');
  assert.equal(reviewedIndexedBatch([{...good,reviewed:false}],'material',['s1'],[]),null);
  for(const row of [{...good.source.row,solution:'Hidden solution'},{...good.source.row,prompt:'Incorrect reference prompt'}])assert.equal(reviewedIndexedBatch([{...good,source:{...good.source,row}}],'material',['s1'],[]),null);
+});
+
+test('one-click covered original-paper drafts remain unapproved and preserve reviewed source identities',()=>{
+ const topics=[...new Set(first.topics)];
+ const coverage={version:1,links:[],chapters:[{id:'c',subjectId:'p',book:'Book',edition:'',title:'Topics',sections:topics.map((title,i)=>({id:'s'+i,title,status:'covered'}))}]};
+ const before=structuredClone(coverage);
+ const batch=prepareCoveredIndexedBatch([first.id],docs,[],['physics'],coverage,'p');
+ assert.equal(batch.length,1);const draft=batch[0];
+ assert.equal(draft.reviewed,false);assert.equal(draft.referenceOnly,true);
+ assert.equal(draft.source.row.solution,'');assert.equal(draft.source.row.prompt,'Complete '+first.reference+' using the original examination paper.');
+ assert.equal(draft.source.archive.paperPage,first.paperPage);
+ assert.equal(reviewedIndexedBatch(batch,'m',draft.sectionIds,[]),null);
+ assert.equal(reviewedIndexedBatch([{...draft,reviewed:true}],'m',draft.sectionIds,[])[0].referenceOnly,true);
+ assert.deepEqual(coverage,before);
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[],undefined,coverage,'p'),null);
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[saved],['physics'],coverage,'p'),null);
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[],['physics'],coverage,'other'),null);
+ coverage.chapters[0].sections[0].status='in-progress';
+ assert.equal(prepareCoveredIndexedBatch([first.id],docs,[],['physics'],coverage,'p'),null);
 });
