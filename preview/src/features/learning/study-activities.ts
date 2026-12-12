@@ -114,6 +114,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   examSubjects.add(subjectId);
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,...(assessments.has(JSON.stringify(['exam',exam.periodId,exam.id]))?{assessment:assessments.get(JSON.stringify(['exam',exam.periodId,exam.id]))!}:{}),reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
+ const linkedScopes=new Map((coverage?.links??[]).filter(l=>{const c=coverage?.chapters.find(c=>c.id===l.chapterId);const d=decks.find(d=>d.deckId===l.deckId);return !!c&&!!d&&coverageAllowsDeck(coverage,c.subjectId,l.deckId,d.coverageStamp);}).map(l=>[l.deckId,l.sectionIds]));
  const dependencies=sectionDependencyPriorities(coverage,data.studyMaterials,context.date);
  const timings=new Map((data.activityTiming??[]).map(t=>[t.kind,t]));
  const recency=new Map((data.activityRecency??[]).map(t=>[JSON.stringify([t.id,t.subjectId,t.kind]),t]));
@@ -125,7 +126,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
   const dependency=a.kind==='chapter-review'&&a.sectionId?dependencies.get(a.sectionId):undefined;
   const prioritised=dependency?{...adjusted,priority:adjusted.priority+dependency.bonus,reason:adjusted.reason+' · recent weak independent estimated responses; prerequisite for '+dependency.dependents+' covered section(s)'}:adjusted;
-  const scopeIds=a.kind==='chapter-review'&&a.sectionId?[a.sectionId]:a.kind==='material-question'?eligibleQuestions.find(q=>q.id===a.materialQuestionId)?.sectionIds??[]:[];
+  const scopeIds=a.kind==='chapter-review'&&a.sectionId?[a.sectionId]:a.kind==='material-question'?eligibleQuestions.find(q=>q.id===a.materialQuestionId)?.sectionIds??[]:a.kind==='flashcard-review'&&a.deckId?linkedScopes.get(a.deckId)??[]:[];
   const examPriority=assessmentPriority(a.subjectId,scopeIds);
   const withExam=examPriority?{...prioritised,priority:prioritised.priority+examPriority.bonus,reason:prioritised.reason+' · within reviewed scope of '+examPriority.label+' ('+examPriority.days+' day(s) away)'}:prioritised;
   const timed=timing?{...withExam,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:withExam.reason+' · duration adjusted from previous study timers'}:withExam;
