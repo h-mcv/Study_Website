@@ -74,3 +74,17 @@ test('consistent spaced first unmatched checkpoint chooses an explicit repair ta
  const decoded=decodeAdaptiveQuestions(body,plan);assert.ok(decoded);assert.equal(decoded[0].taskData?.workingCriterion,undefined);
  for(const history of [[row(0),row(1,{score:1})],[row(0),row(1,{at:now-4*DAY+1000})],[row(0),row(1,{score:1,learningWorkingResultV1:{version:1,results:['correct','correct']}})],[row(0),row(1,{score:.6,learningWorkingResultV1:{version:1,results:['incorrect','correct']}})],[row(0),row(1,{learningEvidence:createReviewEvidence(q,'self',true,'s1')})]]){s.flashcardLearning.reviewHistory=history;assert.equal(readWorkingRepairs(s,['d'],now).size,0);}
 });
+
+test('partial checkpoint credit never advances successful-review streak merely for exceeding the general passing threshold',()=>{
+ const s=fixture();
+ s.flashcardDecks[0].cards=[{id:'c',...buildStructuredCard({...fields,workingRows:'A | 5 | number | 1 | 0 |\nB | 5 | number | 2 | 0 |\nC | 1 | number | 3 | 0 |'}).card}];
+ const scope={deckId:'d',subjectId:'p',reviewId:'11111111-2222-4333-8444-555555555555'},start=startGuidedReview(s,scope);
+ assert.ok(start.snapshot,start.error);
+ const q=start.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ const result=applyStoredStudyCommand(start.snapshot,{kind:'grade',sessionId:scope.reviewId,questionId:q.id,answer:{kind:'text',value:'1\n2\n'}});
+ assert.ok(result.snapshot,result.error);
+ const saved=result.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.equal(saved.lastScore,10/11);
+ assert.equal(saved.correctThisSession,false);assert.equal(saved.successfulSessionStreak,0);
+ assert.equal(result.snapshot.flashcardLearning.savedSessions[0].currentResult.correct,false);
+});
