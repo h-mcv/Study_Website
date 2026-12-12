@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {ArchiveQuestionPage} from './ArchiveQuestionPage';
+import {type MaterialSelfCheck} from './material-self-check';
 import {ArchiveSchemeReview} from './ArchiveSchemeReview';
 import {type SourceQuestion} from './study-materials';
 import {usePracticeDraft,type PracticeDraftBinding} from './usePracticeDraft';
@@ -10,7 +11,7 @@ import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,type MarkFeedback} from '../papers/practice-marking';
 import {requestExtendedFeedback,type ExtendedResponseFeedback} from './extended-response-feedback';
-export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false}:{question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false,onSelfCheck}:{onSelfCheck?:(result:MaterialSelfCheck|undefined)=>void;question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
  const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding,'',uncertainRecovery);
  const {mode,response,submitted,assistance}=draft;
  const [paperReady,setPaperReady]=useState(false);
@@ -28,6 +29,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
  const canMark=assistance!=='unknown'&&markSupported&&(!question?.archive||archiveReady&&archiveContext)&&(mode==='online'||imagesFit);
  const writtenSupported=!referenceOnly&&!multiPage&&!!request&&!!question?.solution.trim();
  const canWritten=assistance!=='unknown'&&writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
+ useEffect(()=>{onSelfCheck?.(referenceOnly&&submitted&&assistance==='none'?draft.materialCheck:undefined);return()=>onSelfCheck?.(undefined);},[onSelfCheck,referenceOnly,submitted,assistance,draft.materialCheck]);
  const ready=mode==='paper'?paperReady:!!response.trim();
  function reveal(){update({assistance:'revealed',submitted:true});}
  async function choose(file:File){
@@ -93,6 +95,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
    {writtenFeedback&&<section className="sl-card sl-stack" aria-label="Written feedback"><h5>Feedback on your writing</h5>{writtenFeedback.observations.map(o=><div key={o.criterion} className="sl-stack"><strong>{o.kind==='strength'?'Strength':'Improvement'} · {o.criterion}</strong><p>{o.feedback}</p><p className="sl-help">Reference: “{o.referenceExcerpt}”</p>{o.answerExcerpt&&<p className="sl-help">Your answer: “{o.answerExcerpt}”</p>}<p>{o.revision}</p></div>)}<p><strong>Next revision task:</strong> {writtenFeedback.next}</p><p className="sl-help">AI-generated feedback may be mistaken even when quotations are checked. Compare it with your reviewed materials or teacher advice. No grade or mastery result is saved.</p></section>}
    {!referenceOnly&&<><h5>Reviewed solution</h5><p style={{whiteSpace:'pre-wrap'}}>{question.solution||'No solution saved. Check your original resource or ask your teacher.'}</p></>}
    {question.archive&&<ArchiveSchemeReview archive={question.archive}/>}
+   {referenceOnly&&assistance==='none'&&<div className="sl-card sl-stack"><p>After comparing your completed attempt with the full marking scheme, choose when you need to revisit this question.</p><RadioGroup label="After self-check" options={[{id:'compared',label:'I compared and corrected my work; revisit in three days'},{id:'retry',label:'I compared my work and need another attempt tomorrow'}]} value={draft.materialCheck??''} onChange={v=>{if(v==='compared'||v==='retry')update({materialCheck:v});}}/><Button variant="outline" disabled={!draft.materialCheck} onClick={()=>update({materialCheck:undefined})}>Clear self-check choice</Button><p className="sl-help">This is a self-reported next-step preference, not a score. Finish and save the study session to record it.</p></div>}
    <p>Source reference: {question.reference}</p>
    {question.teacherMarks!==null&&<p>Original teacher-awarded marks: {question.teacherMarks}/{question.maxMarks}</p>}
    {question.losses.length>0&&<><h5>Previous lost marking points</h5><ul>{question.losses.map((l,i)=><li key={i}>{l.marks} marks · {l.category} · {l.description}</li>)}</ul></>}
