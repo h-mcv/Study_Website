@@ -7,7 +7,7 @@ import {scoreStoredQuestion,studyQuestion} from '../preview/src/features/flashca
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {changeRecallPilot,readRecallPilot,recallPilotTransition} from '../preview/src/features/learning/recall-pilot.ts';
 import {readRecallPilotAudit} from '../preview/src/features/learning/recall-pilot-audit.ts';
-import {guidedExactCard,startGuidedReview} from '../preview/src/features/learning/start-guided-review.ts';
+import {guidedExactCard,startGuidedReview,advanceGuidedExact,guidedExactRefillScope} from '../preview/src/features/learning/start-guided-review.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const now=1800000000000;
 const fields={...readCardFields(),front:'Symbol for sodium',back:'Na',accepted:'Na\nsodium'};
@@ -104,4 +104,26 @@ test('guided review can introduce one approved exact question without AI, respec
  const future=fixture();future.flashcardDecks[0].aiQuiz.questions[0].dueAt=Date.now()+DAY;
  assert.equal(guidedExactCard(future,scope,Date.now()),null);
  assert.ok(startGuidedReview(future,scope).error);
+});
+
+test('guided exact refill adds a single unintroduced card after a saved result without AI',()=>{
+ const s=changeRecallPilot(fixture(),true,'typed').snapshot;
+ s.flashcardDecks[0].aiQuiz.questions=[];
+ s.flashcardDecks[0].cards.push({id:'c2',front:'Symbol for potassium',back:'K',data:{exactRecallV1:{version:1,answers:['K']}}});
+ const scope={deckId:'d',subjectId:'p',reviewId:'44444444-4444-4444-8444-444444444444'};
+ const start=startGuidedReview(s,scope);
+ assert.ok(start.snapshot,start.error);
+ const q=start.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ const cursor={sessionId:scope.reviewId,questionId:q.id};
+ assert.ok(advanceGuidedExact(start.snapshot,cursor).error);
+ const grade=applyStoredStudyCommand(start.snapshot,{kind:'grade',...cursor,answer:{kind:'text',value:'Na'}});
+ assert.ok(grade.snapshot,grade.error);
+ const next=advanceGuidedExact(grade.snapshot,cursor);
+ assert.ok(next.snapshot,next.error);
+ assert.equal(next.snapshot.flashcardDecks[0].aiQuiz.questions.length,2);
+ const second=next.snapshot.flashcardDecks[0].aiQuiz.questions[1];
+ assert.deepEqual(second.taskData.exactRecallAnswers,['K']);
+ assert.equal(second.dueAt,undefined);
+ assert.equal(next.snapshot.flashcardLearning.savedSessions[0].queueIds[0],second.id);
+ assert.ok(advanceGuidedExact(next.snapshot,cursor).error);
 });
