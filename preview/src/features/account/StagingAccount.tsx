@@ -55,7 +55,7 @@ import { GuidedAccountSetup } from './GuidedAccountSetup';
 import { AccountProfile } from './AccountProfile';
 import { SchoolChoicePanel } from './SchoolChoicePanel';
 import { SchoolYearPanel } from './SchoolYearPanel';
-import { AccountPreferencesPanel } from './AccountPreferencesPanel';
+import { AccountPreferencesPanel,AccountPlanningModePanel } from './AccountPreferencesPanel';
 import { AccountConnectionsPanel } from './AccountConnectionsPanel';
 import { createStudyUltimateOnline } from '../../data/study-game-online.ts';
 import { createStudyChat } from '../../data/study-chat.ts';
@@ -133,7 +133,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const announcementReader=useMemo(()=>createAnnouncements(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
-  const [profilePending,setProfilePending]=useState(false),[schoolPending,setSchoolPending]=useState(false),[appearancePending,setAppearancePending]=useState(false);
+  const [profilePending,setProfilePending]=useState(false),[schoolPending,setSchoolPending]=useState(false),[appearancePending,setAppearancePending]=useState(false),[planningPending,setPlanningPending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false),[communityPending,setCommunityPending]=useState(false),[tutorPending,setTutorPending]=useState(false),[prepProjectPending,setPrepProjectPending]=useState(false),[calendarPending,setCalendarPending]=useState(false),[coursePending,setCoursePending]=useState(false);
   const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
@@ -200,12 +200,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const otherPending=profilePending||schoolPending||appearancePending||mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending||tutorPending||prepProjectPending||calendarPending||coursePending;
+  const otherPending=profilePending||schoolPending||appearancePending||planningPending||mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending||tutorPending||prepProjectPending||calendarPending||coursePending;
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
   function canLeaveAccountWork(){
-    if(profilePending||schoolPending||appearancePending){setMessage('Save or cancel the open account settings before continuing.');return false;}
+    if(profilePending||schoolPending||appearancePending||planningPending){setMessage('Save or cancel the open account settings before continuing.');return false;}
     if(calendarPending){setMessage('Save or discard the personal exam date before continuing.');return false;}
     if(prepProjectPending){setMessage('Save or discard the coursework project draft before continuing.');return false;}
     if(tutorPending){setMessage('Cancel or finish the deck tutoring request before continuing.');return false;}
@@ -502,6 +502,9 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&view==='settings'&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {cloud&&!mobile&&view==='settings'&&<WorkspaceTour key={'workspacetour:' + (cloud.ownerId)} yearGroup={cloud.snapshot.settings.yearGroup} slow={cloud.snapshot.settings.dyslexiaMode===true} disabled={busy||studyBusy||protectedPending}/>}
           {cloud&&!mobile&&view==='settings'&&<AccountPreferencesPanel onPendingChange={setAppearancePending} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {presentation&&cloud&&!mobile&&view==='settings'&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {presentation&&cloud&&!mobile&&view==='settings'&&<section className="card section parity-settings-section"><h3>Feature requests</h3><p className="small">Suggest an improvement or vote for an idea.</p><a className="button ghost" href="/feature-requests">View feature requests</a></section>}
+
           {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
           {cloud&&!mobile&&<GuidedAccountSetup key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');}}/>}
           {!presentation?<nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
