@@ -18,6 +18,7 @@ test('assessment scope is explicitly reviewed, subject-bound, and invalidated by
  assert.ok(applyAssessmentScope({settings:{}},data,{kind:'set-assessment-scope',key:target.key,stamp:target.stamp,sectionIds:['a'],reviewed:false},today).error);
  const changed=structuredClone(d);changed.tasks[0].due='2026-12-16';
  assert.equal(currentAssessmentScope(changed,assessmentTargets(changed)[0]),null);
+ assert.equal(currentAssessmentScope(changed,target),null);
  const revoked=structuredClone(d);revoked.learningCoverage.chapters[0].sections[0].status='in-progress';
  assert.equal(currentAssessmentScope(revoked,target),null);
  assert.deepEqual(readAssessmentScopes(save(d,target,[],r.snapshot.settings).snapshot.settings),[]);
