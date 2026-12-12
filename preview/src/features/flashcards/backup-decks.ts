@@ -1,3 +1,4 @@
+import {readMathTemplate,type MathTemplate} from './math-variants.ts';
 import {readWorkingCriterion,type WorkingCriterion} from './working-recall.ts';
 import {readAlgebraCriterion,type AlgebraCriterion} from './algebra-recall.ts';
 import {readNumericCriterion,type NumericCriterion} from './numeric-recall.ts';
@@ -19,7 +20,7 @@ type StructuredAnswer =
 
 export type StudyCard = {
   id: string; front: string; back: string; sectionId: string | null; subId: string | null;
-  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion; algebraCriterion?:AlgebraCriterion; workingCriterion?:WorkingCriterion;
+  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion; algebraCriterion?:AlgebraCriterion; workingCriterion?:WorkingCriterion; mathTemplate?:MathTemplate;
 };
 export type StudyDeck = {
   id: string; topic: string; subject: string; subjectId?:string; cards: StudyCard[];
@@ -125,7 +126,8 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
       const numeric=answer.kind==='term'&&card.raw.backHtml==null&&!exact?readNumericCriterion(data):null;
       const algebra=answer.kind==='term'&&card.raw.backHtml==null&&!exact&&!numeric?readAlgebraCriterion(data):null;
       const working=answer.kind==='term'&&card.raw.backHtml==null&&!exact&&!numeric&&!algebra?readWorkingCriterion(data):null;
-      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),...(working?{workingCriterion:working}:{}),
+      const template=answer.kind==='term'&&card.raw.backHtml==null&&!exact&&!numeric&&!algebra&&!working?readMathTemplate(data):null;
+      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),...(working?{workingCriterion:working}:{}),...(template?{mathTemplate:template}:{}),
         sectionId: section?.id ?? null, subId: sub?.id ?? null });
     }
     const diagram=readDeckDiagram(deck.raw.diagram);
