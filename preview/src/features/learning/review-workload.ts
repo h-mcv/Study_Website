@@ -1,10 +1,17 @@
-import {DAY,workloadRatio,newContentFits} from './engine.ts';
+import {DAY,workloadRatio} from './engine.ts';
 import {validResponseMs} from './evidence-contract.ts';
 import {type EvidenceProjection} from './evidence-projection.ts';
 
 export type DeckWorkload={dueMinutes:number;next14Minutes:number;classifiedDue:number;evidenceNeed:number;subjectId:string|null};
 export type WorkloadDeck={deckId:string;due:number;noSavedDate:number;planning?:DeckWorkload};
 export const REVIEW_HORIZON_DAYS=14;
+export const REVIEW_RESERVE_FRACTION=.85;
+export const NEW_QUESTION_RESERVE_MINUTES=8;
+/** Shared conservative capacity assumption, not a future workload model. */
+export function newQuestionReserve(scheduledMinutes:number,dailyMinutes:number){
+ if(!Number.isFinite(scheduledMinutes)||scheduledMinutes<0||!Number.isFinite(dailyMinutes)||dailyMinutes<=0||dailyMinutes>480)return 0;
+ return Math.max(0,Math.floor((REVIEW_RESERVE_FRACTION*dailyMinutes*REVIEW_HORIZON_DAYS-Math.ceil(scheduledMinutes))/NEW_QUESTION_RESERVE_MINUTES));
+}
 export function estimatedReviewMinutes(type:unknown,dimension:unknown){
  if(type==='mcq')return .5;
  if(type==='definition')return 1;
@@ -51,10 +58,8 @@ export function workloadEstimate(decks:readonly WorkloadDeck[],dailyMinutes:numb
  const load=workloadRatio(due,dailyMinutes);
  const status=load<.75?'normal':load<=1.25?'balance':load<=2?'reduce-new':load<=4?'priority-review':'recovery';
  const horizonBudget=dailyMinutes*REVIEW_HORIZON_DAYS,scheduled=due+upcoming;
- // An intentionally conservative illustrative scenario: three two-minute
- // additional reviews per new question and a 15% budget reserve. This is not
- // a complete FSRS forecast or permission to admit new learning automatically.
- const extraCost=6;
- const scenarioNew=known&&unknown===0&&newContentFits(scheduled,extraCost,horizonBudget)?Math.floor(Math.max(0,.85*horizonBudget-scheduled)/extraCost):0;
+ // The illustrative allowance and guided admission share the same reserve
+ // calculation. A missing date still prevents a complete scenario.
+ const scenarioNew=known&&unknown===0?newQuestionReserve(scheduled,dailyMinutes):0;
  return {dueMinutes:Math.ceil(due),upcomingMinutes:Math.ceil(upcoming),scheduledMinutes:Math.ceil(scheduled),unknownDates:unknown,ratio:load,status,horizonBudget,scenarioNew:known&&unknown===0?scenarioNew:null,forecastComplete:false as const};
 }
