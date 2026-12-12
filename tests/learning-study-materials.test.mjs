@@ -1,5 +1,5 @@
 import {selectExamPractice} from '../preview/src/features/learning/exam-scope-practice.ts';
-import {readMaterialProgress} from '../preview/src/features/learning/material-progress.ts';
+import {readMaterialProgress,readMaterialMarkComparisons} from '../preview/src/features/learning/material-progress.ts';
 import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
 import {decodeScopeSuggestions,decodeLossSuggestions} from '../preview/src/features/learning/material-classification.ts';
 import assert from 'node:assert/strict';
@@ -346,4 +346,38 @@ test('explicit exam practice prefers original SEC source only within the equal-p
  // A higher-priority teacher-marked weakness must still win.
  const stronger=structuredClone(state);stronger.settings.studyMaterialsV1.questions.find(q=>q.id===school.id).teacherMarks=0;
  assert.equal(selectExamPractice(readPlannerData(stronger),'p',[section],today,25,new Set()).materialQuestionId,school.id);
+});
+
+test('same-response teacher comparisons preserve the AI estimate and original teacher mark, and are descriptive only',()=>{
+ const {s,c,m}=setup(),saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0],at=q.reviewedAt+1000;
+ const feedback={earned:3,max:4,points:[{criterion:'Calculation',available:4,awarded:3,feedback:'Partial'}],workedAnswer:'Calculate speed',next:'Next',mistakeType:'calculation'};
+ let state=applyMaterialCommand(saved,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,expectedSections:q.sectionIds,attemptId:'one',sessionId:'s1',mode:'online',assistance:'none',feedback},at).snapshot;
+ assert.ok(state);
+ const command={kind:'set-material-teacher-comparison',questionId:q.id,attemptId:'one',earned:2,confirmedSameResponse:true};
+ assert.equal(readMaterialMarkComparisons(state,at).overall.pairs,0);
+ assert.ok(applyMaterialCommand(state,{...command,confirmedSameResponse:false},at+1000).error);
+ assert.ok(applyMaterialCommand(state,{...command,earned:5},at+1000).error);
+ assert.ok(applyMaterialCommand(state,{...command,earned:1.5},at+1000).error);
+ assert.ok(applyMaterialCommand(state,{...command,questionId:'other'},at+1000).error);
+ assert.ok(applyMaterialCommand(state,command,at-1).error);
+ const original=structuredClone(state),withPair=applyMaterialCommand(state,command,at+1000).snapshot;
+ assert.deepEqual(state,original);
+ assert.equal(readStudyMaterials(withPair).questions[0].teacherMarks,2);
+ assert.equal(readStudyMaterials(withPair).attempts[0].feedback.earned,3);
+ assert.deepEqual(readMaterialProgress(withPair,at+1000).rows[0].latest.feedback,feedback);
+ assert.equal(readMaterialMarkComparisons(withPair,at).overall.pairs,0);
+ const report=readMaterialMarkComparisons(withPair,at+1000);
+ assert.equal(report.overall.pairs,1);assert.equal(report.overall.distinctQuestions,1);
+ assert.equal(report.overall.mae,25);assert.equal(report.overall.bias,25);assert.equal(report.overall.withinFive,0);
+ const disputed=applyMaterialCommand(withPair,{kind:'set-material-attempt-disputed',questionId:q.id,attemptId:'one',disputed:true},at+1001).snapshot;
+ assert.equal(readMaterialMarkComparisons(disputed,at+1001).overall.mae,25);
+ assert.equal(readMaterialMarkComparisons(disputed,at+1001).overall.disputed,1);
+ assert.equal(readMaterialProgress(disputed,at+1001).rows[0].latest,null);
+ const changed=applyMaterialCommand(disputed,{...command,earned:4},at+2000).snapshot;
+ assert.equal(readMaterialMarkComparisons(changed,at+2000).overall.bias,-25);
+ const cleared=applyMaterialCommand(changed,{...command,earned:null},at+3000).snapshot;
+ assert.equal(readMaterialMarkComparisons(cleared,at+3000).overall.pairs,0);
+ assert.equal(readStudyMaterials(cleared).attempts[0].disputed,true);
+ assert.equal(readStudyMaterials(cleared).attempts[0].feedback.earned,3);
 });
