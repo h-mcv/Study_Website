@@ -75,11 +75,15 @@ class HexArt {
         for(var i=0;i<6;i+=1){var a=hex[i] as Array;var b=hex[(i+1)%6] as Array;line(a[0],a[1],b[0],b[1],LINE,2);}
         line(137,137,253,137,LINE,2);poly([[189,137],[201,137],[195,143]],ORANGE);
         line(137,250,253,250,LINE,2);poly([[189,250],[201,250],[195,244]],ORANGE);
-        color(0x15344B);_dc.setPenWidth(scale(6));_dc.drawCircle(sx(195),sy(195),scale(190));_dc.setPenWidth(1);
+        // Both the empty track and filled arc span the same visible 320 degrees.
+        // Leave a 40-degree gap for the battery tab. Garmin measures angles
+        // counterclockwise from 3 o'clock; clockwise drawing decreases angles.
+        arc(195,195,190,70,110,0x15344B,6);
         var b=battery;if(b>100){b=100;}if(b<0){b=0;}
-        if(b>=100){color(ORANGE);_dc.setPenWidth(scale(6));_dc.drawCircle(sx(195),sy(195),scale(190));_dc.setPenWidth(1);}
-        else if(b>0){
-            var end=(70-(b*36/10).toNumber()+360)%360;
+        var sweep=(b*320/100).toNumber();
+        // Equal start/end angles would draw an entire circle, so never draw zero.
+        if(sweep>0){
+            var end=(70-sweep+360)%360;
             arc(195,195,190,70,end,ORANGE,6);
         }
         // The small battery tab slopes in from the circular rim.
@@ -177,25 +181,33 @@ class HexArt {
         line(89,189,100,197,bt,2);line(100,197,94,203,bt,2);
     }
     function steps() as Void{
-        circle(60,102,4,BLUE);rect(56,102,8,10,BLUE);circle(61,117,3,BLUE);
-        circle(72,106,4,BLUE);rect(68,106,8,10,BLUE);circle(69,121,3,BLUE);
+        // Upper right: footsteps.
+        circle(320,102,4,BLUE);rect(316,102,8,10,BLUE);circle(321,117,3,BLUE);
+        circle(332,106,4,BLUE);rect(328,106,8,10,BLUE);circle(329,121,3,BLUE);
     }
     function flame() as Void{
-        poly([[326,95],[335,105],[334,116],[328,121],[320,118],[317,109],[322,102],[322,110]],BLUE);
-        poly([[326,108],[329,113],[326,117],[323,114]],PANEL);
+        // Upper left: calories.
+        poly([[64,95],[73,105],[72,116],[66,121],[58,118],[55,109],[60,102],[60,110]],BLUE);
+        poly([[64,108],[67,113],[64,117],[61,114]],PANEL);
     }
     function cloud() as Void{
         circle(40,181,5,ORANGE);circle(49,184,6,ORANGE);circle(56,186,4,ORANGE);rect(37,185,23,5,ORANGE);
         line(32,173,35,176,ORANGE,2);line(40,170,40,174,ORANGE,2);line(29,181,34,181,ORANGE,2);
     }
-    function drop() as Void{
-        poly([[343,170],[335,183],[335,188],[339,192],[347,192],[351,188],[351,183]],ORANGE);
-        poly([[343,175],[338,184],[338,188],[343,190],[348,187],[348,184]],DARK);
-        line(343,181,346,185,ORANGE,2);
+    function stress() as Void{
+        // Orange pulse trace, distinct from the heart-rate icon below.
+        line(332,182,338,182,ORANGE,2);
+        line(338,182,341,174,ORANGE,2);
+        line(341,174,345,191,ORANGE,2);
+        line(345,191,349,180,ORANGE,2);
+        line(349,180,355,180,ORANGE,2);
     }
-    function stairs() as Void{
-        line(53,286,53,279,BLUE,3);line(53,279,61,279,BLUE,3);line(61,279,61,272,BLUE,3);line(61,272,69,272,BLUE,3);line(69,272,69,265,BLUE,3);line(69,265,77,265,BLUE,3);
-        line(58,288,76,270,BLUE,2);
+    function recovery() as Void{
+        // Blue recovery clock and arrow.
+        arc(65,279,10,45,330,BLUE,2);
+        poly([[73,269],[78,272],[71,276]],BLUE);
+        line(65,273,65,279,BLUE,2);
+        line(65,279,70,282,BLUE,2);
     }
     function heart() as Void{
         circle(320,274,6,BLUE);circle(330,274,6,BLUE);poly([[314,275],[336,275],[325,288]],BLUE);

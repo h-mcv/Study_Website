@@ -6,3 +6,6 @@ Active face uses a 390x390 design grid, original matrix lettering and six separa
 
 ## Smooth reference artwork
 Replaces enlarged 5×7 matrix lettering with measured system vector fonts (NanumGothicBold / YantramanavRegular) and original chamfered polygon numerals for time and seconds. Uses Venu 3S antialiasing and measured 390×390 reference geometry, corrected hexagon and full-size ring. The clock uses the device time-format preference; low-power mode draws the same vector numerals on black. No downloaded font assets or network changes. Simulator and physical-watch appearance still need confirmation.
+
+## Battery and data layout
+The outer battery track covers 320 degrees between the two edges of the battery tab; orange sweep = 320 × remaining charge / 100, with zero explicitly omitted. Upper left: calories; upper right: steps; middle left: temperature; middle right: current stress (0–100); lower left: recovery time (minutes below one hour, otherwise rounded-up hours); lower right: heart rate. Missing metrics show --. Movement bar is unchanged pending the user's choice. Recovery uses the Garmin recovery-time complication in minutes, falling back to ActivityMonitor's native hours; no estimate is invented. No additional network requests or permissions.

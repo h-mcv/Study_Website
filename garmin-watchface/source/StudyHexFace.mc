@@ -64,6 +64,22 @@ class StudyHexFace extends WatchUi.WatchFace {
         if(v==null){return "--";}
         return v.toString();
     }
+    private function recoveryText(info as ActivityMonitor.Info) as String {
+        // The complication is in minutes; ActivityMonitor's fallback is in hours.
+        try{
+            var recovery=Complications.getComplication(new Complications.Id(Complications.COMPLICATION_TYPE_RECOVERY_TIME));
+            var value=recovery.value;
+            if(value instanceof Number && value>=0){
+                if(value==0){return "0H";}
+                if(value<60){return value+"M";}
+                var hours=(value+59)/60;
+                return hours+"H";
+            }
+        }catch(e){}
+        var hours=info.timeToRecovery;
+        if(hours!=null&&hours>=0){return hours+"H";}
+        return "--";
+    }
     function onUpdate(dc as Graphics.Dc) as Void {
         var now=Gregorian.info(Time.now(),Time.FORMAT_SHORT);
         var named=Gregorian.info(Time.now(),Time.FORMAT_MEDIUM);
@@ -96,24 +112,26 @@ class StudyHexFace extends WatchUi.WatchFace {
         art.clock(now.sec.format("%02d"),270,is24?194:181,35,34,0xFFFFFF);
         if(!is24){art.text(suffix,270,215,36,27,0x00A9EA);}
         art.bluetooth(System.getDeviceSettings().phoneConnected);
-        art.steps();
-        art.text(number(info.steps),64,132,76,23,0xFFFFFF);
         art.flame();
-        art.text(number(info.calories),326,132,76,23,0xFFFFFF);
-        var temp="--";var hum="--";
+        art.text(number(info.calories),64,132,76,23,0xFFFFFF);
+        art.steps();
+        art.text(number(info.steps),326,132,76,23,0xFFFFFF);
+        var temp="--";
         try{
             var weather=Weather.getCurrentConditions();
             if(weather!=null){
                 if(weather.temperature!=null){temp=weather.temperature.format("%.0f")+"°C";}
-                if(weather.relativeHumidity!=null){hum=weather.relativeHumidity.format("%.0f")+"%";}
             }
         }catch(e){}
         art.cloud();
         art.text(temp,44,206,52,23,0xFFFFFF);
-        art.drop();
-        art.text(hum,346,206,52,23,0xFFFFFF);
-        art.stairs();
-        art.text(number(info.floorsClimbed),65,257,62,24,0xFFFFFF);
+        art.stress();
+        var stress=info.stressScore;
+        var stressText="--";
+        if(stress!=null&&stress>=0&&stress<=100){stressText=stress.toString();}
+        art.text(stressText,346,206,52,23,0xFFFFFF);
+        art.recovery();
+        art.text(recoveryText(info),65,257,62,24,0xFFFFFF);
         art.heart();
         var hr="--";
         try{var heart=Complications.getComplication(new Complications.Id(Complications.COMPLICATION_TYPE_HEART_RATE));hr=number(heart.value);}catch(e){}
