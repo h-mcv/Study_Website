@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Button,Checkbox,SelectField} from '../../ui/controls';
-import {currentAssessmentScope,type AssessmentTarget} from './assessment-scope';
+import {assessmentTargetCurrent,currentAssessmentScope,type AssessmentTarget} from './assessment-scope';
 import type {SavePlanner} from '../planner/PlannerWorkspace';
 import type {PlannerData} from '../planner/planner-model';
 export function ExamScopePracticePicker({data,subjectId,onStart,target,save}:{data:PlannerData;subjectId:string;onStart:(sectionIds:string[])=>boolean;target?:AssessmentTarget|undefined;save?:SavePlanner|undefined}){
@@ -10,6 +10,7 @@ export function ExamScopePracticePicker({data,subjectId,onStart,target,save}:{da
  const covered=chapters.flatMap(c=>c.sections.filter(s=>s.status==='covered'));
  const valid=selected.filter(id=>covered.some(s=>s.id===id));
  const chapter=chapters.find(c=>c.id===chapterId);
+ if(target&&!assessmentTargetCurrent(data,target))return <p role="status">This assessment changed during the activity. Skip it and choose a new activity to confirm its updated scope.</p>;
  if(!chapters.length)return <p className="sl-help">Confirm the chapters and sections you have covered before selecting a reviewed exam question.</p>;
  return <section className="sl-card sl-stack" aria-label="Exam scope practice">
  <h5>Find a reviewed practice question</h5>
