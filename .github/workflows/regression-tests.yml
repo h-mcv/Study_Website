@@ -239,3 +239,22 @@ jobs:
           # Only seed an explicitly reviewed disposable staging account.
           # The previous one-shot fixture has been consumed and deleted.
           STUDY_WATCH_FIXTURE_CODE: ${{ secrets.STUDY_WATCH_FIXTURE_CODE }}
+
+  staging-live-auth-acceptance:
+    name: Real isolated staging password and account acceptance
+    if: github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[staging-auth-smoke]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/staging/live-auth-acceptance.mjs
+        env:
+          # Public frontend key of the isolated staging project, not a secret.
+          # The reserved fixture password is generated inside the runner only.
+          STUDY_STAGING_PUBLIC_KEY: 'sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e'
