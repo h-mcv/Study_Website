@@ -46,7 +46,7 @@ export function numericResponseScore(criterion:NumericCriterion,response:string)
   // A parseable quantity in a missing or incorrect unit is a wrong result.
   // An unsupported expression or multiple responses require self-check.
   if(parseNumericValue(s))return 0;
-  const m=/^(.+?)\s+([\p{L}°%µΩ][\p{L}\p{N}\p{M}°%µΩ²³^·*\/ -]{0,59})$/u.exec(s);
+  const m=/^(.+?)\s+([\p{L}°%µΩ][\p{L}\p{N}\p{M}°%µΩ²³^·*/ -]{0,59})$/u.exec(s);
   return m&&parseNumericValue(m[1]!)?0:null;
  }
  const target=parseNumericValue(c.value)!,tol=parseNumericValue(c.absoluteTolerance)!;
