@@ -44,7 +44,7 @@ export function recallQuestion(card: StudyCard, deckId: string): StoredQuestion 
   } : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
   return {
     ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion?'application':'recall',
-    difficulty: card.numericCriterion?'application':'recall', sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
+    difficulty: card.numericCriterion?'application':'recall', ...(card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
   };
 }
 
