@@ -1,7 +1,7 @@
 import {lazy,Suspense,useContext,useEffect,useState} from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyDialog} from '../../parity/LegacyDialog';
-import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
+import {Button,Checkbox,TextInput} from '../../ui/controls';
 import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
 import {timeLabel,type PlannerData} from './planner-model';
@@ -79,7 +79,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
  <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
  <h4>What did you study?</h4><p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
- {save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
+ {save?<><fieldset className="sl-study-rating" disabled={saving}><legend>How did the session go?</legend><div className="sl-row">{([{id:'good',label:'Good',symbol:'🟢'},{id:'ok',label:'Okay',symbol:'🟡'},{id:'bad',label:'Tough',symbol:'🔴'}] as const).map(option=><Button key={option.id} variant={rating===option.id?'primary':'outline'} aria-pressed={rating===option.id} onClick={()=>setRating(previous=>previous===option.id?'':option.id)}><span aria-hidden="true">{option.symbol}</span> {option.label}</Button>)}</div><p className="sl-help">{rating?'Select the same rating again to clear it.':'Rating is optional.'}</p></fieldset>
  <h4>Homework or projects completed</h4>
  {outstandingTasks.length?outstandingTasks.map(task=><Checkbox key={task.id} label={task.title+(task.subject?' · '+task.subject:'')} checked={taskIds.includes(task.id)} onChange={checked=>toggle(task.id,checked,setTaskIds)}/>):<p className="sl-help">No outstanding homework or projects to tick off.</p>}
  <h4>Topics actually studied</h4>
