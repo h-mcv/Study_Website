@@ -709,7 +709,7 @@ async function checkWordbankAI(browser){
   await classes.getByText('Translation suggested. Review it before saving.',{exact:true}).waitFor();
   assert.equal(await classes.getByLabel('English meaning',{exact:true}).inputValue(),'thank you');assert.equal(writes,0);
   await classes.getByRole('button',{name:'Save wordbank entry'}).click();
-  await classes.getByText('Saved to the staging account.',{exact:true}).waitFor();
+  await classes.getByText('Saved to your account.',{exact:true}).waitFor();
   assert.equal(writes,1);
   await classes.getByRole('searchbox', { name: 'Search wordbank', exact: true }).fill('I think that');
   await classes.getByRole('button',{name:'Search by meaning with AI'}).click();
