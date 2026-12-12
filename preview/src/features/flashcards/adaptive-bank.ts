@@ -7,7 +7,7 @@ import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 import { reviewRecording } from './music-review-source.ts';
 import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource} from '../learning/question-intent.ts';
 import {sourceIntentEvidence} from '../learning/source-intent-evidence.ts';
-import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
+import { readObjectiveEvidence,recentQuestionNeed } from '../learning/evidence-projection.ts';
 import { interleaveComparable } from '../learning/session-sequence.ts';
 import {readReviewSummary} from './review-summary.ts';
 import {isUnseenQuestion} from '../learning/guided-admission.ts';
@@ -39,7 +39,6 @@ function orderWithinDeck(rows:BankRow[],guided=false){
   while(end<sorted.length&&sorted[end]!.priority===sorted[start]!.priority)end++;
   const tier=sorted.slice(start,end);
   if(guided)tier.sort((a,b)=>(b.intentFit??0)-(a.intentFit??0)||(b.observedNeed??0)-(a.observedNeed??0)||order(a,b));
-  else if(tier.some(row=>row.intentFit!==undefined))tier.sort((a,b)=>(b.intentFit??0)-(a.intentFit??0)||order(a,b));
   else if(tier.every(row=>row.modelPriority!==null))tier.sort((a,b)=>b.modelPriority!-a.modelPriority!||order(a,b));
   output.push(...interleaveComparable(tier,row=>row.question));start=end;
  }
@@ -58,12 +57,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const hasNativeEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
  const projection=hasNativeEvidence?readObjectiveEvidence(snapshot,now,index):null;
  const modelPriorities=new Map(!guided&&projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
- const scores=new Map<string,number[]>();
- if(guided&&projection?.status==='ready')for(const event of projection.observations){
-  if(event.at<now-30*86400000)continue;
-  const rows=scores.get(event.questionId)??[];
-  rows.push(event.score);if(rows.length>2)rows.shift();scores.set(event.questionId,rows);
- }
+ const observedNeeds=guided?recentQuestionNeed(projection,now):null;
  const sourceEvidence=guided&&projection?.status==='ready'?sourceIntentEvidence(snapshot,scope.deckIds,now,index,projection):null;
  const summary=guided?readReviewSummary(snapshot,now):null;
  const allowNew=summary?.status==='ready'&&(summary.admission?.remaining??0)>0;
@@ -94,8 +88,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
     intentFit=target.type===(question.type??'short')&&target.dimension===(question.dimension??'recall')?2:goal.types.some(t=>t===(question.type??'short'))&&goal.dimensions.some(d=>d===(question.dimension??'recall'))?1:0;
    }
   }
-  const recent=scores.get(question.id);
-  const observedNeed=recent?.length===2?1-(recent[0]!+recent[1]!)/2:undefined;
+  const observedNeed=observedNeeds?.get(question.id);
   list.push({question,priority,due,modelPriority:modelPriorities.get(question.id)??null,...(intentFit===undefined?{}:{intentFit}),...(observedNeed===undefined?{}:{observedNeed})});group.set(deck.id,list);groups.set(subject,group);
  }
  const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(rows=>orderWithinDeck(rows,guided)).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
