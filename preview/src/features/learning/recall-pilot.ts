@@ -8,7 +8,7 @@ import {readStudyDecks} from '../flashcards/backup-decks.ts';
 export type PilotFormat='list'|'timeline';
 export type RecallPilot={version:1;enabled:boolean;epoch:string;timelineEnabled?:boolean;timelineEpoch?:string};
 export type PilotState={version:1;epoch:string;questionVersion:string;sourceVersion:string;memory:FsrsMemory;previousDue:number|null;dueAt:number;lastObservedAt?:number};
-export type PilotAttempt={marking:MarkingOrigin;firstAttempt:boolean;score:number;now:number;answerKind:string;selfScored:boolean};
+export type PilotAttempt={marking:MarkingOrigin;firstAttempt:boolean;score:number;now:number;answerKind:string;selfScored:boolean;answerText?:string;answerOrder?:readonly string[]};
 const time=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
 const epoch=(x:unknown):x is string=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
 export function readRecallPilot(settings:unknown):RecallPilot|null{
@@ -51,6 +51,21 @@ function readMemory(raw:unknown):FsrsMemory|null{
  if(!isRecord(raw)||raw.version!==FSRS_VERSION||typeof raw.stability!=='number'||!(raw.stability>=.001&&raw.stability<=36500)||typeof raw.difficulty!=='number'||!(raw.difficulty>=1&&raw.difficulty<=10)||!time(raw.lastReviewAt)||typeof raw.reviews!=='number'||!Number.isSafeInteger(raw.reviews)||raw.reviews<1||raw.reviews>100000||![1,2,3,4].includes(raw.lastRating as number))return null;
  return {version:FSRS_VERSION,stability:raw.stability,difficulty:raw.difficulty,lastReviewAt:raw.lastReviewAt,reviews:raw.reviews,lastRating:raw.lastRating as FsrsRating};
 }
+/** The existing UI may accept fuzzy text matches, but only a score also
+ * supported by strict, case/sign/accent-preserving matching may update FSRS.
+ * Whitespace and canonically equivalent Unicode are immaterial. */
+export function strictListScore(items:readonly string[],response:string,ordered:boolean){
+ if(!items.length||typeof response!=='string'||response.length>3000)return null;
+ const normalize=(s:string)=>s.normalize('NFC').trim().replace(/\s+/gu,' ');
+ const expected=items.map(normalize),answers=response.split('\n').slice(0,items.length).map(normalize);
+ if(expected.some(s=>!s))return null;
+ const used=new Set<number>();let correct=0;
+ for(const [i,item] of expected.entries()){
+  const index=ordered?i:answers.findIndex((value,j)=>!used.has(j)&&value===item);
+  if(index>=0&&answers[index]===item){correct++;used.add(index);}
+ }
+ return correct/items.length;
+}
 /** Source/format eligibility is shared by independent reviews and retries. */
 function pilotIdentity(snapshot:LegacyStudySnapshot,question:Record<string,unknown>,attempt:PilotAttempt){
  const config=readRecallPilot(snapshot.settings),format=question.type;
@@ -59,7 +74,10 @@ function pilotIdentity(snapshot:LegacyStudySnapshot,question:Record<string,unkno
  if(format==='list'&&attempt.answerKind!=='text'||format==='timeline'&&attempt.answerKind!=='timeline')return null;
  const items=format==='list'?question.taskData.items:question.taskData.timelineItems;
  if(!Array.isArray(items)||items.length<2||items.length>50||!items.every(x=>typeof x==='string'&&x.trim()))return null;
- if(Math.abs(attempt.score*items.length-Math.round(attempt.score*items.length))>1e-8||format==='timeline'&&new Set(items).size!==items.length)return null;
+ let verified:number|null=null;
+ if(format==='list'&&typeof attempt.answerText==='string')verified=strictListScore(items,attempt.answerText,question.taskData.ordered===true);
+ if(format==='timeline'&&Array.isArray(attempt.answerOrder)&&attempt.answerOrder.length===items.length&&new Set(items).size===items.length&&new Set(attempt.answerOrder).size===items.length&&attempt.answerOrder.every(item=>items.includes(item)))verified=items.filter((item,index)=>attempt.answerOrder![index]===item).length/items.length;
+ if(verified===null||Math.abs(verified-attempt.score)>1e-8)return null;
  const qv=questionVersion(question),sv=sourceVersion(snapshot,question);
  return qv&&sv?{epoch:activeEpoch,questionVersion:qv,sourceVersion:sv}:null;
 }
