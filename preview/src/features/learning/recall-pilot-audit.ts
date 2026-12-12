@@ -12,7 +12,7 @@ export function readRecallPilotAudit(snapshot:LegacyStudySnapshot,now:number){
  for(const d of decks)if(isRecord(d)&&isRecord(d.aiQuiz)&&Array.isArray(d.aiQuiz.questions))total+=d.aiQuiz.questions.length;
  if(total>20000)return {status:'unavailable' as const};
  const config=readRecallPilot(snapshot.settings);
- const rows:PilotAuditRow[]=[{format:'list',enabled:config?.enabled===true,currentStates:0,due:0,retryDates:0,observations:0},{format:'timeline',enabled:config?.timelineEnabled===true,currentStates:0,due:0,retryDates:0,observations:0}];
+ const rows:PilotAuditRow[]=[{format:'list',enabled:config?.enabled===true,currentStates:0,due:0,retryDates:0,observations:0},{format:'timeline',enabled:config?.timelineEnabled===true,currentStates:0,due:0,retryDates:0,observations:0},{format:'typed',enabled:config?.typedEnabled===true,currentStates:0,due:0,retryDates:0,observations:0}];
  let savedStates=0,unmatched=0;
  // Count raw persisted states separately so retired, duplicate or disabled
  // records never appear as an active scheduler. Avoid changing any record.
