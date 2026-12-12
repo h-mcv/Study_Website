@@ -57,3 +57,13 @@ test('budget guidance uses the documented workload thresholds',()=>{
  assert.equal(workloadEstimate([deck],5).status,'recovery');
  assert.equal(workloadEstimate([{deckId:'d',due:10,noSavedDate:0}],15).scenarioNew,null);
 });
+
+test('observed review need is based on two recent independent results rather than inferred mastery',()=>{
+ const state=fixture(),question=state.flashcardDecks[0].aiQuiz.questions[1];
+ const history=(id,score,days)=>({id,questionId:question.id,sessionId:id,at:now-days*DAY,score,type:question.type,dimension:question.dimension,sourceRefs:question.sourceRefs,learningEvidence:createReviewEvidence(question,'matching',true,id)});
+ state.flashcardLearning.reviewHistory=[history('old',0,40),history('one',.2,4),history('two',.6,1)];
+ const result=readReviewSummary(state,now).decks[0].planning;
+ assert.equal(result.classifiedDue,1);assert.ok(Math.abs(result.evidenceNeed-.6)<1e-8);
+ state.flashcardLearning.reviewHistory=[history('old',0,40),history('only',0,1)];
+ assert.equal(readReviewSummary(state,now).decks[0].planning.classifiedDue,0);
+});
