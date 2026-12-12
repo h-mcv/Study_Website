@@ -20,7 +20,7 @@ export type ClassCoverageCommand=
 const id=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
 const label=(v:unknown,max=200):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 export {learningTopicKey};
-const validTags=validLearningTopicTags;
+function validTags(value:unknown):value is string[]{return validLearningTopicTags(value);}
 const status=(v:unknown):v is CoverageStatus=>v==='unseen'||v==='in-progress'||v==='covered';
 const empty=():ClassCoverage=>({version:1,chapters:[],links:[]});
 function decode(value:unknown):ClassCoverage|null{
