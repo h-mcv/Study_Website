@@ -1,0 +1,38 @@
+import type {StudyMaterials} from './study-materials.ts';
+import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
+import {rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
+type Input={subjectId:string;sectionId:string;date:string;materials:StudyMaterials|null|undefined;lastMethod?:string|undefined;lastMethodDate?:string|undefined};
+const dateOf=(at:number)=>{const d=new Date(at);return Number.isFinite(d.getTime())?dateKey(d):null;};
+const formats:Record<string,string[]>={recall:['recall','explain'],formula:['recall','problem','exercise'],calculation:['problem','accounting','economics','exercise'],reading:['source','exercise'],analysis:['explain','essay','economics','source'],timing:['exercise'],forgotten:['recall','explain']};
+/** Evidence-based recommendation for independent chapter practice.
+ * Only exact single-section bindings; repeated estimated errors or a teacher
+ * recorded forgotten requirement. A self-check is practice history, not mastery. */
+export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input){
+ const baseline=rotatePracticeMethods(methods,input.lastMethodDate&&input.lastMethodDate<=input.date?input.lastMethod:undefined);
+ const fallback={methods:baseline,reason:input.lastMethodDate&&input.lastMethodDate<=input.date&&input.lastMethod&&methods.some(m=>m.id===input.lastMethod)?'Choose a different relevant skill after the last self-checked method; no mastery inferred.':'Use the subject-relevant starting method; no specific recent weakness has been established.'};
+ const library=input.materials;if(!library)return fallback;
+ const owners=new Set(library.materials.filter(m=>m.subjectId===input.subjectId).map(m=>m.id));
+ const questions=new Map(library.questions.filter(q=>owners.has(q.materialId)&&q.sectionIds.length===1&&q.sectionIds[0]===input.sectionId).map(q=>[q.id,q]));
+ const observations=new Map<string,{date:string;score:number;kind:string}>();
+ const seen=new Set<string>();
+ const rows=library.attempts.filter(a=>questions.has(a.questionId)).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+ for(const a of rows){
+  const q=questions.get(a.questionId)!,d=dateOf(a.at);
+  if(!d||d>input.date||a.at<q.reviewedAt)continue;
+  const key=JSON.stringify([q.id,d]);if(seen.has(key))continue;seen.add(key);
+  if(!a.firstInSession||a.assistance!=='none'||a.feedback.max<=0)continue;
+  observations.set(q.id+':'+d,{date:d,score:a.feedback.earned/a.feedback.max,kind:a.feedback.mistakeType});
+ }
+ const recent=[...observations.values()].filter(r=>daysTo(input.date,r.date)<=30&&(!input.lastMethodDate||input.lastMethodDate>input.date||r.date>input.lastMethodDate)).sort((a,b)=>b.date.localeCompare(a.date));
+ const lastTwo=recent.filter((r,i)=>recent.findIndex(x=>x.date===r.date)===i).slice(0,2);
+ let target:string|undefined,reason:string|undefined;
+ if(lastTwo.length===2&&lastTwo.every(r=>r.score<.85&&r.kind===lastTwo[0]!.kind)&&formats[lastTwo[0]!.kind]){
+  target=lastTwo[0]!.kind;reason='Two spaced independent attempts had the same estimated '+target+' weakness in this exact section. Practise that skill; AI marks remain provisional.';
+ }else if(!recent.length){
+  const teacher=[...questions.values()].find(q=>q.teacherMarks!==null&&q.maxMarks!==null&&q.teacherMarks/q.maxMarks<.85&&q.losses.some(l=>l.category==='forgotten')&&dateOf(q.reviewedAt)&&dateOf(q.reviewedAt)!<=input.date&&daysTo(input.date,dateOf(q.reviewedAt)!)<=30&&(!input.lastMethodDate||input.lastMethodDate>input.date||dateOf(q.reviewedAt)!>input.lastMethodDate)&&!rows.some(a=>a.questionId===q.id&&a.at>=q.reviewedAt));
+  if(teacher){target='forgotten';reason='A reviewed school assessment recorded forgotten content in this exact section. Retrieve and explain it before applying it again.';}
+ }
+ const first=target&&formats[target]?.map(id=>baseline.find(m=>m.id===id)).find(Boolean);
+ if(!first||!reason)return fallback;
+ return {methods:[first,...baseline.filter(m=>m.id!==first.id)],reason};
+}
