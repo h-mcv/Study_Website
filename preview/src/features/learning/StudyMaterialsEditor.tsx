@@ -1,4 +1,4 @@
-import {useState,type FormEvent} from 'react';
+import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import {ArchiveMaterialImport} from './ArchiveMaterialImport';
 import type {ArchiveSelection} from './exam-evidence';
@@ -16,6 +16,7 @@ import {type PlannerData} from '../planner/planner-model';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {type MaterialCommand,type MaterialKind,type MarkLoss,materialQuestionEligible,referenceOnlyPrompt} from './study-materials';
 import {type MistakeCategory} from './saved-practice';
+import {questionDraftIdentity,inspectQuestionDraft,writeQuestionDraft,clearQuestionDraft,checkQuestionDraft,type QuestionDraft,type QuestionDraftRead} from './question-import-draft';
 const kinds=[{id:'textbook',label:'Textbook'},{id:'solutions',label:'Worked solutions'},{id:'worksheet',label:'Worksheet'},{id:'school-exam',label:'Previous school examination'},{id:'notes',label:'Class notes'},{id:'licensed',label:'Other permitted source'},{id:'sec-paper',label:'SEC past examination paper'}];
 const categories=[{id:'not-attempted',label:'Not attempted'},{id:'incorrect',label:'Incorrect knowledge / method'},{id:'forgotten',label:'Forgotten requirement'},{id:'slip',label:'Execution slip'},{id:'unknown',label:'Unknown'}];
 export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:string|undefined;data:PlannerData;save:SavePlanner|undefined;request?:ReturnType<typeof createStudyAiJson>|undefined}){
@@ -26,13 +27,17 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
  const [losses,setLosses]=useState<MarkLoss[]>([]),[category,setCategory]=useState<MistakeCategory>('unknown'),[lost,setLost]=useState('1'),[description,setDescription]=useState('');
  const [archive,setArchive]=useState<ArchiveSelection|null>(null),[referenceOnly,setReferenceOnly]=useState(false);
  const [remapId,setRemapId]=useState(''),[remapSections,setRemapSections]=useState<string[]>([]);
+ const [rememberQuestion,setRememberQuestion]=useState(false),[questionRecovery,setQuestionRecovery]=useState<QuestionDraftRead>({status:'empty'}),[questionStorageFailed,setQuestionStorageFailed]=useState(false);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const material=library?.materials.find(m=>m.id===materialId);
+ const questionOwner=useMemo(()=>ownerKey&&material?questionDraftIdentity(ownerKey,material):undefined,[ownerKey,material?.id,material?.subjectId,material?.kind,material?.createdAt]);
+ const questionLocked=questionRecovery.status==='ready'||questionRecovery.status==='unreadable';
  const batchMaterial=library?.materials.find(m=>m.id===batchMaterialId);
  const scope=data.learningCoverage?.chapters.filter(c=>c.subjectId===material?.subjectId)??[];
  const archiveKeys=material?archiveSubjectKeys(data.subjects.find(s=>s.id===material.subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===material.subjectId)):undefined;
  const indexEntry=archive&&material?.kind==='sec-paper'?EXAM_QUESTION_INDEX.find(q=>q.paperId===archive.paperId&&q.schemeId===archive.schemeId&&q.paperPage===archive.paperPage&&q.paperEndPage===archive.paperEndPage&&q.schemePage===archive.schemePage&&q.schemeEndPage===archive.schemeEndPage&&q.reference===reference):undefined;
  const indexScope=indexEntry&&material?indexedSectionSuggestions(indexEntry,data.learningCoverage,material.subjectId):undefined;
+ useEffect(()=>{if(!questionOwner||!rememberQuestion||questionLocked)return;try{setQuestionStorageFailed(!writeQuestionDraft(window.sessionStorage,questionOwner,{reference,prompt,solution,workings,sections,minutes,max,earned,losses,archive,referenceOnly}));}catch{setQuestionStorageFailed(true);}},[questionOwner,rememberQuestion,questionLocked,reference,prompt,solution,workings,sections,minutes,max,earned,losses,archive,referenceOnly]);
  async function commit(command:MaterialCommand){
   if(!save||busy)return false;
   setBusy(true);setMessage('');
@@ -43,9 +48,28 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
   e.preventDefault();
   if(await commit({kind:'add-study-material',subjectId:subject,title,materialKind:kind as MaterialKind,edition,authorised})){setTitle('');setAuthorised(false);}
  }
- function resetQuestion(){setArchive(null);setReferenceOnly(false);setReference('');setPrompt('');setSolution('');setWorkings('');setSections([]);setMax('');setEarned('');setLosses([]);setReviewed(false);}
+ function resetQuestion(){setArchive(null);setReferenceOnly(false);setReference('');setPrompt('');setSolution('');setWorkings('');setSections([]);setMinutes('15');setMax('');setEarned('');setLosses([]);setReviewed(false);setDescription('');setLost('1');setCategory('unknown');}
+ function selectQuestionSource(id:string){
+  if(id===materialId||busy)return;
+  if((reference||prompt||solution||workings||sections.length||archive||losses.length)&&!window.confirm('Switch question source? Opted-in drafts remain in this browser tab; otherwise unsaved edits are discarded.'))return;
+  resetQuestion();setRememberQuestion(false);setQuestionRecovery({status:'empty'});setQuestionStorageFailed(false);setMaterialId(id);
+  const target=library?.materials.find(m=>m.id===id);
+  if(target&&ownerKey){try{const found=inspectQuestionDraft(window.sessionStorage,questionDraftIdentity(ownerKey,target));setQuestionRecovery(found);setQuestionStorageFailed(found.status==='unavailable');}catch{setQuestionStorageFailed(true);}}
+ }
+ function recoverQuestion(draft:QuestionDraft){
+  if(!material||!questionOwner)return;
+  const status=checkQuestionDraft(draft,material,library?.questions??[],data.subjects.find(s=>s.id===material.subjectId)?.name??'',data.subjectProfiles?.find(s=>s.id===material.subjectId));
+  if(status==='incompatible'){setMessage('This draft no longer matches the material subject. It remains saved.');return;}
+  if(status==='already-saved'){setMessage('This question is already in your reviewed library. Discard its local draft instead of importing it again.');return;}
+  setReference(draft.reference);setPrompt(draft.prompt);setSolution(draft.solution);setWorkings(draft.workings);setSections(draft.sections);setMinutes(draft.minutes);setMax(draft.max);setEarned(draft.earned);setLosses(draft.losses);setArchive(draft.archive);setReferenceOnly(draft.referenceOnly);setReviewed(false);setRememberQuestion(true);setQuestionRecovery({status:'empty'});setMessage('Draft recovered. Review every source, mark and section again.');
+ }
+ function discardQuestionRecovery(){
+  if(!questionOwner||!window.confirm('Discard the saved local question draft?'))return;
+  try{if(!clearQuestionDraft(window.sessionStorage,questionOwner)){setQuestionStorageFailed(true);return;}setQuestionRecovery({status:'empty'});setQuestionStorageFailed(false);}catch{setQuestionStorageFailed(true);}
+ }
  async function addQuestion(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
+  if(questionLocked)return;
   if(await commit({kind:'add-material-question',materialId,reference,prompt:referenceOnly?referenceOnlyPrompt(reference):prompt,solution:referenceOnly?'':solution,...(referenceOnly?{referenceOnly:true as const}:{}),...(!referenceOnly&&workings.trim()?{originalWorkings:workings}:{}),...(archive?{archive}:{}),sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
  }
  return <section className="sl-card sl-stack" aria-label="Private study materials"><h4>Study materials</h4>
@@ -73,8 +97,13 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
    </form></details>}
    {save&&!!library?.materials.some(m=>m.kind==='sec-paper'||!!request)&&<details className="sl-disclosure"><summary>Batch question import</summary><SelectField label="Batch material source" value={batchMaterialId} options={[{id:'',label:'Choose source'},...library.materials.filter(m=>m.kind==='sec-paper'||!!request).map(m=>({id:m.id,label:m.title}))]} onChange={v=>{if(batchMaterialId&&v!==batchMaterialId&&!window.confirm('Switch batch source? Indexed drafts and opted-in private drafts can be recovered in this browser tab if storage is available. Other unsaved drafts will be discarded.'))return;setBatchMaterialId(v);}}/>{batchMaterial&&(batchMaterial.kind==='sec-paper'?<IndexedBatchImport key={batchMaterial.id} material={batchMaterial} data={data} save={save} request={request} ownerKey={ownerKey}/>:request?<MaterialBatchImport key={batchMaterial.id} material={batchMaterial} data={data} request={request} save={save} ownerKey={ownerKey}/>:null)}</details>}
    {save&&!!library?.materials.length&&<details className="sl-disclosure"><summary>Add a reviewed question</summary><form className="sl-stack" onSubmit={addQuestion}>
-    <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} onChange={v=>{setMaterialId(v);resetQuestion();}}/>
+    <SelectField label="Source" options={[{id:'',label:'Choose source'},...library.materials.map(m=>({id:m.id,label:m.title}))]} value={materialId} disabled={busy} onChange={selectQuestionSource}/>
     {material&&<>
+     {questionOwner&&!questionLocked&&<><Checkbox label="Keep this unfinished question in this browser tab" checked={rememberQuestion} disabled={busy} onChange={checked=>{if(checked){setRememberQuestion(true);return;}try{if(!clearQuestionDraft(window.sessionStorage,questionOwner)){setQuestionStorageFailed(true);return;}setRememberQuestion(false);setQuestionStorageFailed(false);}catch{setQuestionStorageFailed(true);}}}/><p className="sl-help">Optional recovery stores edited text and marks locally without encryption. Do not enable on a shared device. Original files and review approvals are not retained.</p></>}
+     {questionStorageFailed&&<p role="status">Local draft storage is unavailable or the last edit exceeded its limits. Keep a separate copy before leaving.</p>}
+     {questionRecovery.status==='ready'&&<div className="sl-card sl-stack"><p>Unfinished question found for this source. Recovery requires fresh review.</p><Button variant="outline" disabled={busy} onClick={()=>recoverQuestion(questionRecovery.value)}>Recover unfinished question</Button><Button variant="outline" disabled={busy} onClick={discardQuestionRecovery}>Discard saved question draft</Button></div>}
+     {questionRecovery.status==='unreadable'&&<div className="sl-card sl-stack"><p>Local question draft could not be decoded and has not been overwritten.</p><Button variant="outline" onClick={discardQuestionRecovery}>Discard unavailable question draft</Button></div>}
+     {!questionLocked&&<>
      {material.kind==='sec-paper'&&<ArchiveMaterialImport key={material.id} request={request} subjectKeys={archiveKeys} onUse={draft=>{if(archiveKeys&&!archiveKeys.includes(draft.archive.subjectKey))return;if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected archive reference or extraction?'))return;resetQuestion();setArchive(draft.archive);setReference(draft.row.reference);setPrompt(draft.row.prompt);setMax(draft.row.maxMarks===null?'':String(draft.row.maxMarks));setMinutes(String(draft.minutes??15));}}/>}
      {archive&&<p className="sl-help">Archive: {archive.paperYear} · {archive.subjectKey} · paper page {archive.paperPage}{archive.paperEndPage?'–'+archive.paperEndPage:''}, scheme page {archive.schemePage}{archive.schemeEndPage?'–'+archive.schemeEndPage:''}. Copy only the relevant marking guidance from the selected scheme and review against the original.</p>}
      {request&&material.kind!=='sec-paper'&&<MaterialImport key={material.id} kind={material.kind} request={request} onUse={row=>{if((prompt||solution||workings)&&!window.confirm('Replace this unsaved question draft with the selected extraction?'))return;resetQuestion();setReference(row.reference);setPrompt(row.prompt);setSolution(row.solution);setWorkings(row.workings);setMax(row.maxMarks===null?'':String(row.maxMarks));setEarned(material.kind==='school-exam'&&row.teacherMarks!==null?String(row.teacherMarks):'');}}/>}
@@ -87,9 +116,10 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
      <p>Required sections — select every section the question depends on.</p>
      {indexScope&&<details className="sl-disclosure" open><summary>Section and topic-label matches from the indexed question</summary><p className="sl-help">Exact section titles and student-reviewed topic labels only. These are editorial search tags, not an exhaustive prerequisite list. Check the original question and add or remove every required section yourself.</p>{indexScope.matches.map(match=><p key={match.topic}>{match.topic}: {match.candidates.length===0?'No exact section title or reviewed label':match.candidates.length>1?'Ambiguous — choose the correct section below':match.candidates.map(s=>s.chapter+' · '+s.title+' ('+s.status+')').join(' · ')}</p>)}{indexScope.uniqueSectionIds.length>0&&<Button variant="outline" disabled={busy||new Set([...sections,...indexScope.uniqueSectionIds]).size>20} onClick={()=>{setSections(old=>[...new Set([...old,...indexScope.uniqueSectionIds])]);setReviewed(false);}}>Add exact matches to selection for review</Button>}</details>}
      {!referenceOnly&&request&&scope.length>0&&<QuestionScopeAssistant key={JSON.stringify([material.id,prompt,reference,max,scope.map(c=>[c.id,c.sections.map(s=>[s.id,s.title])])])} prompt={prompt} reference={reference} maxMarks={max.trim()?Number(max):null} options={scopeOptions(data.learningCoverage,material.subjectId)} request={request} onUse={suggestion=>{if(!sections.length||window.confirm('Replace current section selections with the proposed scope?')){setSections(suggestion.sectionIds);setMinutes(String(suggestion.minutes));setReviewed(false);}}}/> }
-     {scope.flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title+' ('+s.status+')'} checked={sections.includes(s.id)} onChange={checked=>{setSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>))}
+     {scope.flatMap(c=>c.sections.map(s=><Checkbox key={s.id} label={c.title+' · '+s.title+' ('+s.status+')'} checked={sections.includes(s.id)} disabled={!sections.includes(s.id)&&sections.length>=20} onChange={checked=>{setSections(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>))}
+     {sections.filter(id=>!scope.some(c=>c.sections.some(s=>s.id===id))).map(id=><div key={id} className="sl-row"><p>Previously selected section unavailable. Check the original required scope before removing it.</p><Button variant="outline" onClick={()=>{setSections(old=>old.filter(s=>s!==id));setReviewed(false);}}>Remove unavailable section</Button></div>)}
      {!scope.length&&<p className="sl-help">No chapter outline yet. You can save the question, but automatic practice will exclude it.</p>}
-     <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={minutes} onChange={e=>setMinutes(e.target.value)}/>
+     <TextInput label="Estimated completion minutes" type="number" min={5} max={120} value={minutes} onChange={e=>{setMinutes(e.target.value);setReviewed(false);}}/>
      <TextInput label="Maximum marks (optional)" type="number" min={1} max={1000} value={max} onChange={e=>{setMax(e.target.value);setReviewed(false);}}/>
      {material.kind==='school-exam'&&<><TextArea label="Original student workings (optional)" value={workings} maxLength={6000} rows={4} onChange={e=>{setWorkings(e.target.value);setReviewed(false);}}/><TextInput label="Teacher-awarded marks (optional)" type="number" min={0} max={1000} value={earned} onChange={e=>{setEarned(e.target.value);setReviewed(false);}}/>
       {request&&max.trim()&&earned.trim()&&<MarkLossAssistant key={JSON.stringify([prompt,workings,solution,max,earned])} prompt={prompt} workings={workings} solution={solution} maxMarks={Number(max)} teacherMarks={Number(earned)} request={request} onUse={rows=>{if(!losses.length||window.confirm('Replace current marking-point classifications with these suggestions?')){setLosses(rows);setReviewed(false);}}}/>}
@@ -100,8 +130,9 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
       <TextArea label="What the original workings show" value={description} maxLength={500} rows={2} onChange={e=>setDescription(e.target.value)}/>
       <Button variant="outline" disabled={!description.trim()||!Number.isInteger(Number(lost))||Number(lost)<1||losses.length>=50} onClick={()=>{setLosses(old=>[...old,{category,marks:Number(lost),description:description.trim()}]);setDescription('');setReviewed(false);}}>Add marking-point loss</Button>
      </>}
-     <Checkbox label="I checked the wording, source, required sections and any recorded marks against the original" checked={reviewed} onChange={setReviewed}/>
-     <Button type="submit" disabled={busy||!reviewed||!reference.trim()||!referenceOnly&&!prompt.trim()}>Save reviewed question</Button>
+     <Checkbox label="I checked the wording, source, required sections and any recorded marks against the original" checked={reviewed} disabled={sections.some(id=>!scope.some(c=>c.sections.some(s=>s.id===id)))} onChange={setReviewed}/>
+     <Button type="submit" disabled={busy||!reviewed||!reference.trim()||!referenceOnly&&!prompt.trim()||sections.some(id=>!scope.some(c=>c.sections.some(s=>s.id===id)))}>Save reviewed question</Button>
+     </>}
     </>}
    </form></details>}
   </>}
