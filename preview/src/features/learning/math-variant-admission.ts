@@ -12,14 +12,15 @@ export function nextMathVariant(snapshot:LegacyStudySnapshot,scope:{deckId:strin
  if(library.status!=='ready')return null;
  const deck=library.decks.find(d=>d.id===scope.deckId&&d.subjectId===scope.subjectId);
  if(!deck)return null;
- const versions=sourceContentIndex(snapshot),questions:Record<string,unknown>[]=[];
+ const versions=sourceContentIndex(snapshot),questions:Record<string,unknown>[]=[];let scanned=0;
  for(const raw of snapshot.flashcardDecks){
   if(!isRecord(raw)||!isRecord(raw.aiQuiz)||!Array.isArray(raw.aiQuiz.questions))continue;
+  scanned+=raw.aiQuiz.questions.length;if(scanned>20000)return null;
   for(const q of raw.aiQuiz.questions)if(isRecord(q)&&questionSourceCurrent(q,versions)&&isRecord(q.taskData)&&Object.hasOwn(q.taskData,'mathVariantV1'))questions.push(q);
  }
  const learning=snapshot.flashcardLearning,history=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.length<=20000?learning.reviewHistory.filter(isRecord):null;
- const counts=new Map<string,number>();
- for(const h of history??[])if(typeof h.id==='string')counts.set(h.id,(counts.get(h.id)??0)+1);
+ const counts=new Map<string,number>(),historyByQuestion=new Map<string,Record<string,unknown>[]>();
+ for(const h of history??[]){if(typeof h.id==='string')counts.set(h.id,(counts.get(h.id)??0)+1);if(typeof h.questionId==='string'){const rows=historyByQuestion.get(h.questionId)??[];rows.push(h);historyByQuestion.set(h.questionId,rows);}}
  for(const card of deck.cards){
   if(!card.mathTemplate)continue;
   const rows=questions.filter(q=>Array.isArray(q.sourceRefs)&&q.sourceRefs.some(r=>isRecord(r)&&r.deckId===scope.deckId&&r.cardId===card.id));
@@ -38,7 +39,7 @@ export function nextMathVariant(snapshot:LegacyStudySnapshot,scope:{deckId:strin
   const version=questionVersion(previous),refs=sourceRefsKey(previous.sourceRefs);
   if(!version||!refs)continue;
   const attempts:{at:number;session:string;score:number;marking:string;id:string}[]=[];
-  for(const row of history){
+  for(const row of historyByQuestion.get(previous.id)??[]){
    if(row.questionId!==previous.id||typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at<0||row.at>now||now-row.at>30*DAY||typeof row.score!=='number'||!Number.isFinite(row.score)||row.score<0||row.score>1||row.type!=='short'||row.dimension!=='application')continue;
    const evidence=readReviewEvidence(row.learningEvidence);
    if(!evidence||!evidence.firstAttempt||evidence.questionVersion!==version||sourceRefsKey(row.sourceRefs)!==refs)continue;
