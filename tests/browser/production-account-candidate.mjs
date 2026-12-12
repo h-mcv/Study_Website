@@ -326,7 +326,9 @@ try{
    await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
    await guided.getByRole('button',{name:'Finish task',exact:true}).click();
    await guided.getByRole('button',{name:'Finish session',exact:true}).click();
-   await guided.getByLabel('How did the session go?',{exact:true}).selectOption('good');
+   const sessionRating=guided.getByRole('group',{name:'How did the session go?',exact:true});
+   await sessionRating.getByRole('button',{name:'Good',exact:true}).click();
+   assert.equal(await sessionRating.getByRole('button',{name:'Good',exact:true}).getAttribute('aria-pressed'),'true');
    await guided.getByRole('button',{name:'Save study session log',exact:true}).click();
    await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
    assert.equal(writes.length,3);assert.equal(remoteSnapshot.studySessionLog.at(-1).overallRating,'good');
