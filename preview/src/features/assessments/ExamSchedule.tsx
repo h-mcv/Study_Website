@@ -6,9 +6,13 @@ import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {readPlannerData} from '../planner/backup-planner';
 import {addDays,dayLabel,timeLabel,type Segment} from '../planner/planner-model';
 import {examScheduleBounds,examScheduleDays} from './exam-schedule-model';
+import {examPoints} from './exam-points-model';
+import {ExamPointsSummary} from './ExamPointsSummary';
+import {variant} from '../../site';
 
 export function ExamSchedule({snapshot,examId,close,onEdit,onAddStudy}:{snapshot:LegacyStudySnapshot;examId:string;close:()=>void;onEdit?:()=>void;onAddStudy?:()=>void}){
  const data=useMemo(()=>readPlannerData(snapshot),[snapshot]);
+ const points=variant==='lc'?examPoints(snapshot,examId):null;
  const exam=data.exams.find(item=>item.id===examId),bounds=exam&&examScheduleBounds(exam);
  const [week,setWeek]=useState(bounds?.first??'');
  const [selected,setSelected]=useState<Segment|null>(null);
@@ -20,6 +24,7 @@ export function ExamSchedule({snapshot,examId,close,onEdit,onAddStudy}:{snapshot
  return <LegacyDialog wide label={exam?.name??'Exam timetable'} close={close}>
   <div className="sl-stack parity-dashboard">
    <h2>{exam?.name??'Exam timetable'}</h2>
+   {points&&<ExamPointsSummary result={points}/>}
    {exam&&bounds&&days.length?<><div className="weekbar"><span>{dayLabel(exam.start!)} – {dayLabel(exam.end!)}</span><div className="toolbar">
     <NativeButton type="button" className="button icon" aria-label="Previous exam week" disabled={current<=bounds.first} onClick={()=>move(-7)}>‹</NativeButton>
     <span>{dayLabel(current)} – {dayLabel(addDays(current,6))}</span>

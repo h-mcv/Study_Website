@@ -18,7 +18,7 @@ const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'
  {id:'future-test',assessmentType:'test',name:'Synthetic upcoming test',start:'2099-01-15',end:'2099-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-01-15',time:'09:00',end:'10:00'}]},
  {id:'past-test',assessmentType:'test',name:'Synthetic waiting test',start:'2020-01-15',end:'2020-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-15',time:'09:00',end:'10:00'}]},
  {id:'graded-test',assessmentType:'test',name:'Synthetic completed test',start:'2020-01-12',end:'2020-01-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-12',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90}}]},
- {id:'exam-schedule',assessmentType:'exam',name:'Synthetic exam schedule',start:'2099-06-01',end:'2099-06-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-06-01',time:'09:30',end:'11:30'}]}
+ {id:'exam-schedule',assessmentType:'exam',kind:'mock',name:'Synthetic exam schedule',start:'2099-06-01',end:'2099-06-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-06-01',time:'09:30',end:'11:30'}]}
  ]};
 let browser,server;
 try{
@@ -357,6 +357,7 @@ try{
   await examGroup.locator('summary').click();
   await examGroup.getByRole('button',{name:'View exam timetable Synthetic exam schedule',exact:true}).click();
   const examSchedule=account.page.getByRole('dialog',{name:'Synthetic exam schedule',exact:true});
+  if(variant==='lc'){await examSchedule.getByRole('region',{name:'Exam CAO points summary'}).getByText('Awaiting results',{exact:true}).waitFor();}else assert.equal(await examSchedule.getByRole('region',{name:'Exam CAO points summary'}).count(),0);
   await examSchedule.getByRole('button',{name:'View timetable details: Mathematics exam · 09:30 – 11:30',exact:true}).click();
   await examSchedule.getByRole('region',{name:'Selected exam timetable block'}).getByText('Mathematics exam',{exact:true}).waitFor();
   await examSchedule.getByRole('button',{name:'View timetable details: Synthetic supervised study · 13:00 – 14:30',exact:true}).waitFor();
