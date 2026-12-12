@@ -335,7 +335,11 @@ try{
   await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).click();
   const guided=account.page.getByRole('region',{name:'Guided study mode',exact:true});
   await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
-  await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+  const focusDialog=account.page.getByRole('dialog',{name:'Study Mode',exact:true});
+  await focusDialog.waitFor();
+  assert.ok(await focusDialog.evaluate(dialog=>dialog.getBoundingClientRect().width>=innerWidth*.95&&dialog.getBoundingClientRect().height>=innerHeight*.95));
+  await account.page.keyboard.press('Escape');
+  await focusDialog.waitFor({state:'detached'});
   const compact=account.page.getByRole('region',{name:'Active guided study',exact:true});
   await compact.getByRole('timer',{name:'Overall guided study clock',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();

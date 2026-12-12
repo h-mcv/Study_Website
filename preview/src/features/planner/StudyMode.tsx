@@ -1,4 +1,6 @@
-import {lazy,Suspense,useEffect,useState} from 'react';
+import {lazy,Suspense,useContext,useEffect,useState} from 'react';
+import {ParityContext} from '../../parity/presentation';
+import {LegacyDialog} from '../../parity/LegacyDialog';
 import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
 import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
@@ -12,6 +14,8 @@ const suggestions=['Stand up and stretch or get fresh air.','Get a glass of wate
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 type Rating='good'|'ok'|'bad'|'';
 export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:{data:PlannerData;visible:boolean;save:SavePlanner|undefined;open:()=>void|boolean;onActiveChange?:((active:boolean)=>void)|undefined;blocked?:boolean}){
+ const parity=!!useContext(ParityContext);
+ const [saveMessage,setSaveMessage]=useState('');
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
@@ -40,7 +44,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
   const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
   const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
   const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
-  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
+  setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);setSaveMessage('');
   setSession(createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled'));
  }
  function action(value:StudyModeAction){
@@ -52,8 +56,9 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  }
  async function log(){
   if(!session||session.phase!=='review'||!save||saving||blocked)return;
-  setSaving(true);
-  try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))setSession(null);}
+  setSaving(true);setSaveMessage('');
+  try{if(await save({kind:'save-study-session',sessionId:session.id,date:plannerClock().date,taskMs:session.taskMs,rating:rating||null,taskIds,topicIds}))setSession(null);else setSaveMessage('Session save was not confirmed. Your review is still here. Minimise to check the account status before retrying.');}
+  catch{setSaveMessage('Session save was not confirmed. Your review is still here. Minimise to check the account status before retrying.');}
   finally{setSaving(false);}
  }
  const time=session?studyModeTime(session):null;
@@ -64,7 +69,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <Button variant="outline" disabled={blocked||saving} onClick={()=>{if(open()!==false)setMinimized(false);}}>Return to guided study</Button></section>;
  if(!visible)return null;
  const planned=session?.plannedItems[session.completedTasks];
- return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
+ const content=<section className={'sl-ui sl-tool sl-stack'+(session&&phase!=='review'?' guided-study-screen':'')} aria-label="Guided study mode">
  <h3>Guided study mode</h3>
  {!session?<><p>Work through tasks at your own pace, take optional breaks, and review what you actually completed before saving study evidence.</p>
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
@@ -78,7 +83,8 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  {(data.reviewTopics??[]).map(topic=><Checkbox key={topic.id} label={(data.subjects.find(s=>s.id===topic.subjectId)?.name??'Subject')+' · '+topic.label} checked={topicIds.includes(topic.id)} onChange={checked=>toggle(topic.id,checked,setTopicIds)}/>)}
  <p className="sl-help">Saving completes only the selected homework, updates only selected topic review dates, records focused duration and awards {Math.round(session.taskMs/3600000*10)} coins. It does not infer a grade.</p>
  <Button disabled={blocked||saving||(!session.taskMs&&!rating&&!taskIds.length&&!topicIds.length)} onClick={()=>void log()}>Save study session log</Button></>:<p className="sl-help">This source is read-only. You can use the timer, but cannot save a study log here.</p>}
- <Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))setSession(null);}}>Discard session</Button>
+ {saveMessage&&<p role="alert">{saveMessage}</p>}
+ <div className="sl-row"><Button variant="outline" disabled={saving} onClick={()=>setMinimized(true)}>Minimise session review</Button><Button variant="outline" disabled={saving} onClick={()=>{if(window.confirm('Discard this unsaved study session?'))setSession(null);}}>Discard session</Button></div>
  </>:<>
  <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
@@ -100,4 +106,5 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <p className="sl-help">Minimise while you work. Finish and review the session to save study evidence. Reloading or leaving the website can discard this unsaved session.</p>
  </>}
  </section>;
+ return parity&&session?<LegacyDialog label={phase==='review'?'Review study session':'Study Mode'} fullScreen={phase!=='review'} close={()=>{if(!saving)setMinimized(true);}}>{content}</LegacyDialog>:content;
 }
