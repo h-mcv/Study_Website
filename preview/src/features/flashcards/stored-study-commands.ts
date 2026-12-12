@@ -44,7 +44,7 @@ export function recallQuestion(card: StudyCard, deckId: string): StoredQuestion 
   } : card.algebraCriterion ? {type:'short',answer:card.back,taskData:{algebraCriterion:card.algebraCriterion}} : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
   return {
     ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion||card.algebraCriterion?'application':'recall',
-    difficulty: card.numericCriterion||card.algebraCriterion?'application':'recall', ...(card.algebraCriterion?{learningIntentV1:{version:1,reason:card.algebraCriterion.mode==='solutions'?'algebra-solutions-check':'algebra-result-check',type:'short',dimension:'application'}}:card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
+    difficulty: card.numericCriterion||card.algebraCriterion?'application':'recall', ...(card.algebraCriterion?{learningIntentV1:{version:1,reason:card.algebraCriterion.mode==='solutions'?'algebra-solutions-check':card.algebraCriterion.mode==='expanded'||card.algebraCriterion.mode==='factorised'?'algebra-form-check':'algebra-result-check',type:'short',dimension:'application'}}:card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
   };
 }
 
