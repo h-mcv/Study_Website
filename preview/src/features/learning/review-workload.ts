@@ -1,4 +1,4 @@
-import {workloadRatio,newContentFits} from './engine.ts';
+import {DAY,workloadRatio,newContentFits} from './engine.ts';
 import {validResponseMs} from './evidence-contract.ts';
 import {type EvidenceProjection} from './evidence-projection.ts';
 
@@ -19,19 +19,21 @@ export function estimatedReviewMinutes(type:unknown,dimension:unknown){
 export function personalReviewMinutes(projection:EvidenceProjection|null){
  const estimates=new Map<string,number>();
  if(projection?.status!=='ready')return estimates;
- const groups=new Map<string,{values:number[];ids:Set<string>}>();
- for(const event of projection.observations){
-  if(!validResponseMs(event.responseMs))continue;
-  const g=groups.get(event.format)??{values:[],ids:new Set<string>()};
-  g.values.push(event.responseMs/60000);g.ids.add(event.questionId);groups.set(event.format,g);
- }
+ const groups=new Map<string,{ratios:number[];ids:Set<string>}>();
  const defaults:Record<string,number>={mcq:.5,recall:1.5,cued:2,application:3,explanation:3};
+ for(const event of projection.observations){
+  if(!validResponseMs(event.responseMs)||event.at>projection.asOf||event.at<projection.asOf-30*DAY)continue;
+  const prior=event.questionType?estimatedReviewMinutes(event.questionType,event.dimension):defaults[event.format];
+  if(!prior)continue;
+  const g=groups.get(event.format)??{ratios:[],ids:new Set<string>()};
+  g.ratios.push(event.responseMs/60000/prior);g.ids.add(event.questionId);groups.set(event.format,g);
+ }
  for(const [format,g] of groups){
-  if(g.values.length<5||g.ids.size<3||defaults[format]===undefined)continue;
-  const sorted=g.values.slice().sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
+  if(g.ratios.length<5||g.ids.size<3)continue;
+  const sorted=g.ratios.slice().sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
   const median=sorted.length%2?sorted[mid]!:(sorted[mid-1]!+sorted[mid]!)/2;
-  const prior=defaults[format]!,weight=sorted.length/(sorted.length+10);
-  estimates.set(format,Math.max(.5,Math.min(3,median/prior))*weight+(1-weight));
+  const weight=sorted.length/(sorted.length+10);
+  estimates.set(format,Math.max(.5,Math.min(3,median))*weight+(1-weight));
  }
  return estimates;
 }
