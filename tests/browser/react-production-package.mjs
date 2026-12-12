@@ -28,6 +28,8 @@ try{
    const html=await readFile(join(published,mapping.dest.slice(1)),'utf8');
    assert.ok(html.includes('rel="canonical" href="'+sites[variant].origin+route+'"'));
    assert.equal(mapping.headers?.['X-Robots-Tag'],isPublic?undefined:'noindex, nofollow');
+   assert.match(html,/<meta name="robots" content="noindex, nofollow">/);
+   assert.doesNotMatch(html,/<meta name="robots" content="index, follow/);
   }
   assert.ok(config.routes.some(row=>row.src==='^/.*$'&&row.headers?.['X-Robots-Tag']==='noindex, nofollow'&&row.continue===true));
   assert.match(await readFile(join(published,'robots.txt'),'utf8'),/Disallow: \/\n/);
