@@ -78,3 +78,40 @@ test('guided bank selects the locally preferred format within equal due tiers wi
  const weak=structuredClone(s);weak.flashcardDecks[0].aiQuiz.questions[0].struggling=true;
  assert.equal(guidedBankSelection(weak,scope,now)[0].id,'a');
 });
+
+test('guided format choice does not mistake an untried format for a learning gap',()=>{
+ const term={kind:'term'};
+ const typedWeak=[{...obs('recall',.3,1),type:'definition'},{...obs('recall',.4,4),type:'definition'}];
+ const bridge=chooseQuestionIntent(term,typedWeak);
+ assert.equal(bridge.reason,'recognition-bridge');
+ assert.equal(chooseQuestionTarget(bridge,typedWeak).type,'mcq');
+ const mixed=[{...obs('recall',.7,1),type:'definition'}];
+ assert.equal(chooseQuestionTarget(chooseQuestionIntent(term,mixed),mixed).type,'definition');
+ const rec=[...typedWeak,{...obs('mcq',1,2),type:'mcq'},{...obs('mcq',1,5),type:'mcq'}];
+ assert.equal(chooseQuestionTarget(chooseQuestionIntent(term,rec),rec).type,'definition');
+});
+test('repeated substantial independent method errors favour instruction, then independent practice after self-check',()=>{
+ const methods=subjectPracticeMethods('Physics'),date='2026-12-12';
+ const at=Date.UTC(2026,11,8,12),reviewedAt=at-DAY;
+ const q={id:'q',materialId:'m',sectionIds:['s'],reviewedAt,teacherMarks:null,maxMarks:10,losses:[]};
+ const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
+ const input={subjectId:'p',sectionId:'s',date,materials:{materials:[{id:'m',subjectId:'p',kind:'school-exam'}],questions:[q],attempts:[attempt(0),attempt(1)]}};
+ const ranked=rankChapterMethods(methods,input);
+ assert.equal(ranked.methods[0].id,'worked-example');assert.equal(ranked.methods[0].supported,true);assert.equal(ranked.repair,true);
+ const next=rankChapterMethods(methods,{...input,lastMethod:'worked-example',lastMethodDate:'2026-12-10'});
+ assert.equal(next.methods[0].id,'problem');assert.equal(next.repair,false);
+ const assisted=rankChapterMethods(methods,{...input,materials:{...input.materials,attempts:[attempt(0),attempt(1,{assistance:'cue'})]}});
+ assert.equal(assisted.methods[0].id,'problem');assert.equal(assisted.repair,false);
+ assert.equal(rankChapterMethods(methods,{...input,sectionId:'other'}).methods[0].id,'problem');
+});
+test('guided generation uses recent intent without experimental difficulty goals, and stale evidence cannot establish current understanding',()=>{
+ const q={id:'q',question:'State speed',answer:'Distance per unit time',objective:'Speed',type:'definition',dimension:'recall',sourceRefs:[{deckId:'d',cardId:'c'}],dueAt:now-DAY};
+ const snapshot={settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'State speed',back:'Distance per unit time'}],aiQuiz:{questions:[q]}}],flashcardLearning:{reviewHistory:Array.from({length:3},(_,i)=>{const id='s'+i;return {id,sessionId:id,questionId:q.id,at:now-(12-i*4)*DAY,score:1,type:q.type,dimension:q.dimension,sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,'matching',true,id)};})}};
+ const guided=prepareAdaptiveGeneration(snapshot,['d'],'mixed',now,true);
+ assert.equal(guided.learningGoals,undefined);
+ assert.equal(guided.guidedIntents[0].intent.reason,'application-probe');
+ for(const row of snapshot.flashcardLearning.reviewHistory)row.at-=40*DAY;
+ const stale=prepareAdaptiveGeneration(snapshot,['d'],'mixed',now,true);
+ assert.equal(stale.guidedIntents[0].intent.reason,'initial-retrieval');
+ assert.equal(snapshot.flashcardDecks[0].aiQuiz.questions[0].dueAt,now-DAY);
+});
