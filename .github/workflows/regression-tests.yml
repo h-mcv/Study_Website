@@ -74,6 +74,29 @@ jobs:
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
         run: node tests/browser/design-system.mjs
+      - name: Verify the exact hosted parity build for all three projects
+        env:
+          VERCEL_ENV: preview
+          VERCEL_GIT_COMMIT_REF: migration/parity-first
+          VITE_STUDY_STAGING_PUBLIC_KEY: ''
+        run: |
+          for variant in lc jc hub; do
+            SITE_VARIANT="$variant" node scripts/build-hosted-react-staging.mjs || exit 1
+            SITE_VARIANT="$variant" node --input-type=module -e '
+              import assert from "node:assert/strict";
+              import {readFile,access} from "node:fs/promises";
+              const root="dist-hosted/", variant=process.env.SITE_VARIANT;
+              const report=JSON.parse(await readFile(root+"react-startup-report.json","utf8"));
+              assert.equal(report.presentation,variant==="hub"?"hub":"legacy-parity");
+              assert.match(await readFile(root+"index.html","utf8"),/noindex, nofollow/);
+              assert.match(await readFile(root+"robots.txt","utf8"),/Disallow: \/\n/);
+              if(variant!=="hub"){
+                for(const file of ["flashcards.html","past-papers.html","mobile/index.html","mobile/sw.js"]) await access(root+file);
+                await assert.rejects(access(root+"vercel.json"));
+              }
+              if(variant==="jc")await assert.rejects(access(root+"cao-planner.html"));
+            ' || exit 1
+          done
       - name: Package isolated React staging sites
         env:
           VITE_STUDY_STAGING_PUBLIC_KEY: ''
