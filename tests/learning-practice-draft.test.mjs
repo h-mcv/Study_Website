@@ -35,3 +35,11 @@ test('one slot per account and brand, explicit cleanup, corrupt or inaccessible 
  const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')},removeItem(){throw Error('blocked')}};
  assert.equal(writePracticeDraft(blocked,a,identity,draft),false);assert.equal(readPracticeDraft(blocked,a,identity),null);assert.doesNotThrow(()=>clearPracticeDraft(blocked,a));
 });
+
+test('material self-check preferences restore only after unassisted submission',()=>{
+ const draft={...initialPracticeDraft(),submitted:true,materialCheck:'retry'};
+ assert.deepEqual(decodePracticeDraft(record(draft),identity),draft);
+ for(const patch of [{submitted:false},{assistance:'revealed'},{assistance:'cue'},{assistance:'unknown'},{materialCheck:'mastered'}])assert.equal(decodePracticeDraft(record({...draft,...patch}),identity),null);
+ const chapter={...identity,kind:'chapter',activityId:'section:s'};
+ assert.equal(decodePracticeDraft(record({...draft,method:'recall'},chapter),chapter),null);
+});
