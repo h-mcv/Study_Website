@@ -41,7 +41,7 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
    let batch:Awaited<ReturnType<typeof requestAdaptiveBatch>>|undefined;
    if(!readyBank&&!nativeExact&&request){
     if(!guidedGenerationAllowed(snapshot,Date.now()))return;
-    batch=await requestAdaptiveBatch(snapshot,[deckId],'mixed',request,controller.signal,courseReader);
+    batch=await requestAdaptiveBatch(snapshot,[deckId],'mixed',request,controller.signal,courseReader,true);
     if(controller.signal.aborted)return;
     if(batch.status!=='ready'){setMessage(batch.message);return;}
    }
