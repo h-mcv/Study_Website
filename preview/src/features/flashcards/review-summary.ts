@@ -44,6 +44,16 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
  const index=buildQuestionIndex(snapshot);
  const evidence=hasEvidence?readObjectiveEvidence(snapshot,now,index):null;
  const models=new Map(evidence?.status==='ready'?evidence.objectives.map(row=>[row.id,row] as const):[]);
+ // Planning weakness is observed performance, not a predicted mastery score.
+ // Evidence projection already excludes self-marks, retries, invalid versions
+ // and same-question observations within 24 hours. Keep the two newest.
+ const recentScores=new Map<string,number[]>();
+ if(evidence?.status==='ready')for(const event of evidence.observations){
+  if(event.at<now-30*DAY)continue;
+  const scores=recentScores.get(event.questionId)??[];
+  scores.push(event.score);if(scores.length>2)scores.shift();
+  recentScores.set(event.questionId,scores);
+ }
  const durations=personalReviewMinutes(evidence);
  const summaries=new Map<string,DeckReviewSummary>(library.decks.map(deck=>[deck.id,{
   deckId:deck.id,topic:deck.topic,subject:deck.subject,cards:deck.cards.length,due:0,scheduledLater:0,noSavedDate:0,
@@ -81,7 +91,8 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
     summary.due++;include(due,owner,refs);
     const planning=summary.planning!;
     planning.dueMinutes+=minutes;
-    if(model&&model.observations>=2&&model.effectiveN>=.15){planning.classifiedDue++;planning.evidenceNeed+=Math.max(0,.9-model.mastery);}
+    const scores=recentScores.get(row.id);
+    if(scores?.length===2){planning.classifiedDue++;planning.evidenceNeed+=1-(scores[0]!+scores[1]!)/2;}
    }else{summary.scheduledLater++;if(row.dueAt<=now+REVIEW_HORIZON_DAYS*DAY)summary.planning!.next14Minutes+=minutes;}
   }else{
    summary.noSavedDate++;
