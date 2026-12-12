@@ -3,10 +3,11 @@ import {DAY} from './engine.ts';
 import {FSRS_VERSION,fsrsReview,fsrsProposedDue,scoreToFsrsRating,type FsrsMemory,type FsrsRating} from './fsrs-memory.ts';
 import {questionVersion,sourceRefsKey,type MarkingOrigin} from './evidence-contract.ts';
 import {curriculumCardSignature} from '../classes/course-progress.ts';
+import {exactQuestionAnswers,exactRecallScore} from '../flashcards/exact-recall.ts';
 import {readStudyDecks} from '../flashcards/backup-decks.ts';
 
-export type PilotFormat='list'|'timeline';
-export type RecallPilot={version:1;enabled:boolean;epoch:string;timelineEnabled?:boolean;timelineEpoch?:string};
+export type PilotFormat='list'|'timeline'|'typed';
+export type RecallPilot={version:1;enabled:boolean;epoch:string;timelineEnabled?:boolean;timelineEpoch?:string;typedEnabled?:boolean;typedEpoch?:string};
 export type PilotState={version:1;epoch:string;questionVersion:string;sourceVersion:string;memory:FsrsMemory;previousDue:number|null;dueAt:number;lastObservedAt?:number};
 export type PilotAttempt={marking:MarkingOrigin;firstAttempt:boolean;score:number;now:number;answerKind:string;selfScored:boolean;answerText?:string;answerOrder?:readonly string[]};
 const time=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
@@ -16,14 +17,14 @@ export function readRecallPilot(settings:unknown):RecallPilot|null{
  const raw=settings.recallPilotV1;
  if(raw===undefined)return null;
  if(!isRecord(raw)||raw.version!==1||typeof raw.enabled!=='boolean'||!epoch(raw.epoch))return null;
- return {version:1,enabled:raw.enabled,epoch:raw.epoch,...(typeof raw.timelineEnabled==='boolean'&&epoch(raw.timelineEpoch)?{timelineEnabled:raw.timelineEnabled,timelineEpoch:raw.timelineEpoch}:{})};
+ return {version:1,enabled:raw.enabled,epoch:raw.epoch,...(typeof raw.timelineEnabled==='boolean'&&epoch(raw.timelineEpoch)?{timelineEnabled:raw.timelineEnabled,timelineEpoch:raw.timelineEpoch}:{}),...(typeof raw.typedEnabled==='boolean'&&epoch(raw.typedEpoch)?{typedEnabled:raw.typedEnabled,typedEpoch:raw.typedEpoch}:{})};
 }
 export function changeRecallPilot(snapshot:LegacyStudySnapshot,enabled:boolean,format:PilotFormat='list'):{snapshot:LegacyStudySnapshot}|{error:string}{
- if(typeof enabled!=='boolean'||(format!=='list'&&format!=='timeline'))return {error:'Choose a valid scheduling preference.'};
+ if(typeof enabled!=='boolean'||(format!=='list'&&format!=='timeline'&&format!=='typed'))return {error:'Choose a valid scheduling preference.'};
  const prior=readRecallPilot(snapshot.settings);
- if(format==='list'&&prior?.enabled===enabled||format==='timeline'&&prior?.timelineEnabled===enabled)return {snapshot};
+ if(format==='list'&&prior?.enabled===enabled||format==='timeline'&&prior?.timelineEnabled===enabled||format==='typed'&&prior?.typedEnabled===enabled)return {snapshot};
  const base=prior??{version:1 as const,enabled:false,epoch:crypto.randomUUID()};
- const next=format==='list'?{...base,enabled,epoch:crypto.randomUUID()}:{...base,timelineEnabled:enabled,timelineEpoch:crypto.randomUUID()};
+ const next=format==='list'?{...base,enabled,epoch:crypto.randomUUID()}:format==='timeline'?{...base,timelineEnabled:enabled,timelineEpoch:crypto.randomUUID()}:{...base,typedEnabled:enabled,typedEpoch:crypto.randomUUID()};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,recallPilotV1:next}}};
 }
 function sourceVersion(snapshot:LegacyStudySnapshot,q:Record<string,unknown>,library=readStudyDecks(snapshot)){
@@ -43,6 +44,8 @@ function sourceVersion(snapshot:LegacyStudySnapshot,q:Record<string,unknown>,lib
   if(source.answer.kind!=='timeline')return null;
   const labels=source.answer.events.map(event=>event.label);
   if(new Set(labels).size!==labels.length||q.taskData.ordered!==true||JSON.stringify(q.taskData.timelineItems)!==JSON.stringify(labels)||q.answer!==JSON.stringify(labels))return null;
+ }else if(q.type==='definition'){
+  if(source.answer.kind!=='term'||!exactQuestionAnswers(q,snapshot))return null;
  }else return null;
  return JSON.stringify([ref.deckId,ref.cardId,curriculumCardSignature(deck,card)]);
 }
@@ -68,9 +71,15 @@ export function strictListScore(items:readonly string[],response:string,ordered:
 /** Source/format eligibility is shared by independent reviews and retries. */
 function pilotIdentity(snapshot:LegacyStudySnapshot,question:Record<string,unknown>,attempt:PilotAttempt){
  const config=readRecallPilot(snapshot.settings),format=question.type;
- const activeEpoch=format==='list'&&config?.enabled?config.epoch:format==='timeline'&&config?.timelineEnabled?config.timelineEpoch:null;
+ const activeEpoch=format==='list'&&config?.enabled?config.epoch:format==='timeline'&&config?.timelineEnabled?config.timelineEpoch:format==='definition'&&config?.typedEnabled?config.typedEpoch:null;
  if(!activeEpoch||attempt.marking!=='matching'||attempt.selfScored||question.dimension!=='recall'||question.stagedCardRecall!==true||!time(attempt.now)||!Number.isFinite(attempt.score)||attempt.score<0||attempt.score>1||!isRecord(question.taskData))return null;
- if(format==='list'&&attempt.answerKind!=='text'||format==='timeline'&&attempt.answerKind!=='timeline')return null;
+ if((format==='list'||format==='definition')&&attempt.answerKind!=='text'||format==='timeline'&&attempt.answerKind!=='timeline')return null;
+ if(format==='definition'){
+  const answers=exactQuestionAnswers(question,snapshot),verified=answers&&typeof attempt.answerText==='string'?exactRecallScore(answers,attempt.answerText):null;
+  if(verified===null||verified!==attempt.score)return null;
+  const qv=questionVersion(question),sv=sourceVersion(snapshot,question);
+  return qv&&sv?{epoch:activeEpoch,questionVersion:qv,sourceVersion:sv}:null;
+ }
  const items=format==='list'?question.taskData.items:question.taskData.timelineItems;
  if(!Array.isArray(items)||items.length<2||items.length>50||!items.every(x=>typeof x==='string'&&x.trim()))return null;
  let verified:number|null=null;
@@ -120,13 +129,15 @@ export function retainRecallPilotOnRetry(snapshot:LegacyStudySnapshot,question:R
  * changing due dates. The source and current consent epoch must still match. */
 export function inspectRecallPilotState(snapshot:LegacyStudySnapshot,question:Record<string,unknown>,now:number,library=readStudyDecks(snapshot)){
  const config=readRecallPilot(snapshot.settings),format=question.type;
- const activeEpoch=format==='list'&&config?.enabled?config.epoch:format==='timeline'&&config?.timelineEnabled?config.timelineEpoch:null;
+ const activeEpoch=format==='list'&&config?.enabled?config.epoch:format==='timeline'&&config?.timelineEnabled?config.timelineEpoch:format==='definition'&&config?.typedEnabled?config.typedEpoch:null;
  if(!activeEpoch||question.dimension!=='recall'||question.stagedCardRecall!==true||!time(now)||!time(question.dueAt)||!isRecord(question.taskData))return null;
- const items=format==='list'?question.taskData.items:question.taskData.timelineItems;
- if(!Array.isArray(items)||items.length<2||items.length>50||!items.every(x=>typeof x==='string'&&x.trim()))return null;
+ if(format==='definition'){if(!exactQuestionAnswers(question,snapshot))return null;}else{
+  const items=format==='list'?question.taskData.items:question.taskData.timelineItems;
+  if(!Array.isArray(items)||items.length<2||items.length>50||!items.every(x=>typeof x==='string'&&x.trim()))return null;
+ }
  const qv=questionVersion(question),sv=sourceVersion(snapshot,question,library);
  if(!qv||!sv)return null;
  const prior=matchingMemory(question,{epoch:activeEpoch,questionVersion:qv,sourceVersion:sv});
  if(!prior||prior.observed>now)return null;
- return {format:format as PilotFormat,dueAt:question.dueAt,reviews:prior.memory.reviews,lastModelledAt:prior.memory.lastReviewAt,lastObservedAt:prior.observed,usesRetryDate:prior.observed!==prior.memory.lastReviewAt};
+ return {format:format==='definition'?'typed' as const:format as PilotFormat,dueAt:question.dueAt,reviews:prior.memory.reviews,lastModelledAt:prior.memory.lastReviewAt,lastObservedAt:prior.observed,usesRetryDate:prior.observed!==prior.memory.lastReviewAt};
 }
