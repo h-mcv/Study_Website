@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fsrsInterval,fsrsRetrievability,fsrsReview,fsrsProposedDue,scoreToFsrsRating,FSRS_VERSION} from '../preview/src/features/learning/fsrs-memory.ts';
+import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
+import {guidedReviewSchedule,scheduleFlashcardReview} from '../preview/src/features/flashcards/review-scheduling.ts';
 import {readMemoryPreview} from '../preview/src/features/learning/memory-preview.ts';
 import {interleaveComparable} from '../preview/src/features/learning/session-sequence.ts';
 import {readRubricRepairs} from '../preview/src/features/learning/rubric-repair.ts';
@@ -97,4 +99,39 @@ test('one-question guided feed avoids a third same-source question without cross
  assert.equal(guidedBankSelection(s,scope,now,['a','b'])[0].id,'c');
  d.aiQuiz.questions[2].struggling=false;d.aiQuiz.questions[3].dueAt=now+DAY;
  assert.equal(guidedBankSelection(s,scope,now,['a','b'])[0].id,'c');
+});
+
+test('guided review preserves earned dates but cannot extend streaks or intervals on a new same-day session or self-grade',()=>{
+ const prior={lastReviewed:now-DAY/2,dueAt:now+8*DAY,intervalDays:9,successfulSessionStreak:3,correctSessionCount:4,streak:3,reps:3,ease:2.5,lapses:1,lastSuccessfulSession:now-DAY/2,mastered:true,lastSessionId:'old',correctThisSession:true,failedThisSession:false,attempts:5};
+ const attempt={reviewSessionId:'new',now,score:1};
+ const legacy=scheduleFlashcardReview(prior,attempt);
+ assert.ok(legacy.dueAt>prior.dueAt);
+ const guarded=guidedReviewSchedule(prior,legacy,attempt,'matching');
+ assert.equal(guarded.dueAt,prior.dueAt);assert.equal(guarded.intervalDays,prior.intervalDays);
+ assert.equal(guarded.successfulSessionStreak,3);assert.equal(guarded.correctSessionCount,4);assert.equal(guarded.lastSuccessfulSession,prior.lastSuccessfulSession);
+ assert.equal(guarded.attempts,6);assert.equal(guarded.lastReviewed,now);
+ const due={...prior,lastReviewed:now-10*DAY,dueAt:now-1000};
+ const self=guidedReviewSchedule(due,scheduleFlashcardReview(due,attempt),attempt,'self');
+ assert.equal(self.successfulSessionStreak,3);assert.equal(self.dueAt,now+DAY);assert.equal(self.mastered,false);
+ const accepted=guidedReviewSchedule(due,scheduleFlashcardReview(due,attempt),attempt,'matching');
+ assert.equal(accepted.successfulSessionStreak,4);assert.ok(accepted.dueAt>now+DAY);
+});
+test('corrective retries do not independently add successes or multiple lapse penalties',()=>{
+ const q={lastReviewed:now-MINUTE,lastSessionId:'old',failedThisSession:true,correctThisSession:false,dueAt:now+4*MINUTE,intervalDays:0,successfulSessionStreak:0,lapses:2,ease:2.1,attempts:3};
+ const attempt={reviewSessionId:'new',now,score:0};
+ const bad=guidedReviewSchedule(q,scheduleFlashcardReview(q,attempt),attempt,'matching');
+ assert.equal(bad.lapses,2);assert.equal(bad.ease,2.1);assert.equal(bad.dueAt,now+5*MINUTE);
+ const correct={...attempt,score:1};
+ const corrected=guidedReviewSchedule(q,scheduleFlashcardReview(q,correct),correct,'matching');
+ assert.equal(corrected.successfulSessionStreak,0);assert.equal(corrected.dueAt,now+DAY);
+ const initial=guidedReviewSchedule({},scheduleFlashcardReview({},correct),correct,'self');
+ assert.equal(initial.successfulSessionStreak,0);assert.equal(initial.dueAt,now+DAY);
+});
+test('recent exposure after a modelled review blocks an otherwise apparently spaced first response',()=>{
+ const s=fixture(),q=s.flashcardDecks[0].aiQuiz.questions[0];
+ const row=(id,at,marking,score=1,first=true)=>({id,sessionId:id,questionId:q.id,at,score,type:q.type,dimension:q.dimension,sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,marking,first,id)});
+ s.flashcardLearning.reviewHistory=[row('old',now-5*DAY,'matching'),row('self',now-2*DAY,'self'),row('recent',now-2*DAY+MINUTE,'matching'),row('again',now-DAY-MINUTE,'matching'),row('spaced',now,'matching')];
+ const projection=readObjectiveEvidence(s,now);
+ assert.deepEqual(projection.observations.map(r=>r.id),['old','spaced']);
+ assert.equal(readMemoryPreview(s,now).predictionCount,1);
 });
