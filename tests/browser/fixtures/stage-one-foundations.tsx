@@ -14,7 +14,7 @@ import type {SocialActivity,AccountActivity} from '../../../preview/src/data/acc
 import type {StudySessionState} from '../../../preview/src/data/study-session';
 import {NativeButton} from '../../../preview/src/ui/native-controls';
 function NumericFixture(){
- const [snapshot,setSnapshot]=useState<LegacyStudySnapshot>({settings:{},subjects:[{id:'p',name:'Physics',active:true}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Calculate the acceleration.',back:'Divide the force by the mass.'}]}],flashcardLearning:{reviewHistory:[],savedSessions:[]}});
+ const [snapshot,setSnapshot]=useState<LegacyStudySnapshot>({settings:{},subjects:[{id:'p',name:'Physics',active:true}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',isPrivate:true,cards:[{id:'c',front:'Calculate the acceleration.',back:'Divide the force by the mass.'}]}],flashcardLearning:{reviewHistory:[],savedSessions:[]}});
  const current=useRef(snapshot);
  const [message,setMessage]=useState(''),[review,setReview]=useState(false);
  const save:SaveAccountChange=async(revision,change)=>{
