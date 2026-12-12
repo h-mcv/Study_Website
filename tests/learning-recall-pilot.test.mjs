@@ -57,3 +57,57 @@ test('native grade stores the opt-in due date and result through the existing wr
  assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).learningEvidence.marking,'matching');
  assert.equal(start.snapshot.flashcardDecks[0].aiQuiz.questions[0].learningRecallPilot,undefined);
 });
+
+const timeline={id:'timeline',question:'Order these events',answer:JSON.stringify(['Event A','Event B','Event C']),type:'timeline',dimension:'recall',difficulty:'recall',stagedCardRecall:true,sourceRefs:[{deckId:'d',cardId:'t'}],taskData:{timelineItems:['Event A','Event B','Event C'],ordered:true},dueAt:now-DAY};
+const timelineAttempt={...attempt,answerKind:'timeline'};
+const timelineFixture=()=>{const s=fixture();s.flashcardDecks[0].cards.push({id:'t',front:'Order these events',back:'Event A; Event B; Event C',type:'timeline',data:{events:[{when:'1900',label:'Event A'},{when:'1910',label:'Event B'},{when:'1920',label:'Event C'}]}});s.flashcardDecks[0].aiQuiz.questions.push(structuredClone(timeline));return s;};
+test('timeline scheduling requires a distinct explicit opt-in and does not migrate review dates',()=>{
+ const original=timelineFixture();
+ const listOnly=changeRecallPilot(original,true).snapshot;
+ assert.equal(recallPilotTransition(listOnly,timeline,timelineAttempt),null);
+ const timelineOnly=applyPlannerCommand(original,{kind:'set-recall-pilot',enabled:true,format:'timeline'}).snapshot;
+ assert.equal(readRecallPilot(timelineOnly.settings).enabled,false);
+ assert.equal(readRecallPilot(timelineOnly.settings).timelineEnabled,true);
+ assert.deepEqual(timelineOnly.flashcardDecks,original.flashcardDecks);
+ assert.equal(recallPilotTransition(timelineOnly,question,attempt),null);
+ const first=recallPilotTransition(timelineOnly,timeline,timelineAttempt);
+ assert.ok(first);assert.equal(first.epoch,readRecallPilot(timelineOnly.settings).timelineEpoch);
+ const both=changeRecallPilot(timelineOnly,true,'list').snapshot;
+ assert.equal(readRecallPilot(both.settings).timelineEpoch,first.epoch);
+ const saved={...timeline,lastReviewed:now,dueAt:first.dueAt,learningRecallPilot:first};
+ assert.equal(recallPilotTransition(both,saved,{...timelineAttempt,now:now+7*DAY}).memory.reviews,2);
+ const disabled=changeRecallPilot(both,false,'timeline').snapshot;
+ assert.equal(recallPilotTransition(disabled,saved,{...timelineAttempt,now:now+7*DAY}),null);
+ assert.ok(recallPilotTransition(disabled,question,attempt));
+ const reenabled=changeRecallPilot(disabled,true,'timeline').snapshot;
+ assert.equal(recallPilotTransition(reenabled,saved,{...timelineAttempt,now:now+7*DAY}).memory.reviews,1);
+ assert.ok(changeRecallPilot(original,true,'invalid').error);
+});
+test('timeline pilot rejects wrong scoring provenance, altered source, impossible scores and repeated attempts',()=>{
+ const s=changeRecallPilot(timelineFixture(),true,'timeline').snapshot;
+ for(const patch of [{answerKind:'text'},{marking:'ai'},{selfScored:true},{firstAttempt:false},{score:.5}])assert.equal(recallPilotTransition(s,timeline,{...timelineAttempt,...patch}),null);
+ assert.equal(recallPilotTransition(s,{...timeline,lastReviewed:now-60000},timelineAttempt),null);
+ assert.equal(recallPilotTransition(s,{...timeline,stagedCardRecall:false},timelineAttempt),null);
+ assert.equal(recallPilotTransition(s,{...timeline,taskData:{timelineItems:['Event B','Event A','Event C'],ordered:true}},timelineAttempt),null);
+ assert.equal(recallPilotTransition(s,{...timeline,answer:'[]'},timelineAttempt),null);
+ const changed=structuredClone(s);changed.flashcardDecks[0].cards[1].data.events[0].label='New event';
+ assert.equal(recallPilotTransition(changed,timeline,timelineAttempt),null);
+ const partial=recallPilotTransition(s,timeline,{...timelineAttempt,score:1/3});
+ assert.equal(partial.memory.lastRating,1);
+ assert.equal(partial.dueAt,now+10*MINUTE);
+});
+test('native timeline grade applies the opt-in schedule and keeps recognition/cued evidence distinct',()=>{
+ let s=changeRecallPilot(timelineFixture(),true,'timeline').snapshot;
+ s.flashcardDecks[0].aiQuiz.questions=[{...timeline,dueAt:Date.now()-DAY}];
+ const sessionId='22222222-2222-4222-8222-222222222222';
+ const start=applyStoredStudyCommand(s,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed'});
+ assert.ok(start.snapshot,start.error);
+ const grade=applyStoredStudyCommand(start.snapshot,{kind:'grade',sessionId,questionId:timeline.id,answer:{kind:'timeline',order:['Event A','Event B','Event C']}});
+ assert.ok(grade.snapshot,grade.error);
+ const q=grade.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.equal(q.dueAt,q.learningRecallPilot.dueAt);
+ assert.equal(q.learningRecallPilot.epoch,readRecallPilot(s.settings).timelineEpoch);
+ assert.equal(q.lastScore,1);
+ assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).type,'timeline');
+ assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).learningEvidence.marking,'matching');
+});
