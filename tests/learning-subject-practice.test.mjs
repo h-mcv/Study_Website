@@ -108,3 +108,19 @@ test('confirmed supported practice favours an independent exact-section follow-u
  assert.equal(chooseStudyActivity([other,same],30,new Set(),{...previous,completedMethod:undefined}).id,'a');
  assert.equal(chooseStudyActivity([{...other,priority:90},same],30,new Set(),previous).id,'a');
 });
+
+test('contrasting methods influence equal-priority independent practice only, without pre-answer topic hints',()=>{
+ const base={subjectId:'p',title:'Independent practice',minutes:15,minimum:15,priority:70,essential:false,reason:'Reviewed question',instructions:'Work independently',kind:'material-question'};
+ const previous={kind:'material-question',subjectId:'p',practiceContrasts:[{family:'optical-process',side:'a',sections:['a']}]};
+ const contrast={...base,id:'z',practiceContrasts:[{family:'optical-process',side:'b',sections:['b']}]};
+ const other={...base,id:'a',subjectId:'m'};
+ const next=chooseStudyActivity([contrast,other],30,new Set(),previous);
+ assert.equal(next.id,'z');assert.match(next.instructions,/Identify the relevant principle/);
+ assert.doesNotMatch(next.reason+' '+next.instructions,/reflection|refraction|optical-process/i);
+ assert.equal(chooseStudyActivity([contrast,{...other,priority:71}],30,new Set(),previous).id,'a');
+ assert.equal(chooseStudyActivity([contrast,other],30,new Set(['z']),previous).id,'a');
+ assert.equal(chooseStudyActivity([contrast,other],30,new Set(),{...previous,practiceContrasts:undefined}).id,'a');
+ assert.equal(chooseStudyActivity([{...contrast,practiceContrasts:[{family:'optical-process',side:'b',sections:['a']}]},other],30,new Set(),previous).id,'a');
+ const homework={...other,kind:'homework',essential:true,priority:1};
+ assert.equal(chooseStudyActivity([contrast,homework],30,new Set(),previous).id,'a');
+});
