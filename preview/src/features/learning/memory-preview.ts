@@ -10,16 +10,23 @@ export type MemoryPreview={id:string;label:string;memory:FsrsMemory;recall:numbe
 export function readMemoryPreview(snapshot:LegacyStudySnapshot,now:number,existing?:EvidenceProjection){
  const projection=existing??readObjectiveEvidence(snapshot,now);
  if(projection.status!=='ready'||projection.asOf!==now)return {status:'unavailable' as const};
- const states=new Map<string,FsrsMemory>(),predictions:PredictionObservation[]=[];
+ const states=new Map<string,FsrsMemory>(),predictions:PredictionObservation[]=[],baselinePredictions:PredictionObservation[]=[];
+ const priorResults=new Map<string,{successes:number;count:number}>();
  for(const event of projection.observations){
   if(event.format!=='recall'||event.level!==1)continue;
   const previous=states.get(event.questionId)??null;
+  const prior=priorResults.get(event.questionId)??{successes:0,count:0};
+  const actual=Number(event.score>=.85);
   if(previous){
    const elapsed=(event.at-previous.lastReviewAt)/DAY;
    if(elapsed<1)continue;
-   predictions.push({predicted:fsrsRetrievability(previous.stability,elapsed),actual:Number(event.score>=.85)});
+   predictions.push({predicted:fsrsRetrievability(previous.stability,elapsed),actual});
+   // Smoothed previous success rate, fitted only on observations before
+   // this prediction. Compare both models on exactly the same events.
+   baselinePredictions.push({predicted:(prior.successes+1)/(prior.count+2),actual});
   }
   states.set(event.questionId,fsrsReview(previous,scoreToFsrsRating(event.score),event.at));
+  priorResults.set(event.questionId,{successes:prior.successes+actual,count:prior.count+1});
  }
  const rows:MemoryPreview[]=[];
  for(const objective of projection.objectives){
@@ -28,5 +35,5 @@ export function readMemoryPreview(snapshot:LegacyStudySnapshot,now:number,existi
   rows.push({id:objective.id,label:objective.label,memory,recall:fsrsRetrievability(memory.stability,(now-memory.lastReviewAt)/DAY),proposedDue:fsrsProposedDue(memory),existingDue:objective.dueAt,observations:memory.reviews});
  }
  rows.sort((a,b)=>a.proposedDue-b.proposedDue||a.id.localeCompare(b.id));
- return {status:'ready' as const,rows,predictionCount:predictions.length,brier:brier(predictions),crossEntropy:crossEntropy(predictions),existingDue:rows.filter(r=>r.existingDue!==null&&r.existingDue<=now).length,proposedDue:rows.filter(r=>r.proposedDue<=now).length};
+ return {status:'ready' as const,rows,predictionCount:predictions.length,brier:brier(predictions),crossEntropy:crossEntropy(predictions),baselineBrier:brier(baselinePredictions),baselineCrossEntropy:crossEntropy(baselinePredictions),existingDue:rows.filter(r=>r.existingDue!==null&&r.existingDue<=now).length,proposedDue:rows.filter(r=>r.proposedDue<=now).length};
 }
