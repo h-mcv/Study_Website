@@ -46,6 +46,7 @@ test('shadow scheduler only replays accepted recall observations and never mutat
  assert.equal(r.status,'ready');assert.equal(r.rows.length,1);assert.equal(r.rows[0].id,'a');assert.equal(r.rows[0].observations,2);
  assert.equal(r.rows[0].memory.lastRating,1);assert.equal(r.predictionCount,1);
  near(r.brier,fsrsRetrievability(2.3065,4)**2);
+ near(r.baselineBrier,(2/3)**2);assert.ok(r.baselineCrossEntropy>0);
  assert.deepEqual(s,before);
 });
 test('interleaving retains every question and changes only consecutive same-source clusters',()=>{
