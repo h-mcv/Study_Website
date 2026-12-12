@@ -9,12 +9,13 @@ import {type createStudyAiJson} from '../../data/study-ai-json';
 import {ExamPhotoImport} from './ExamPhotoImport';
 import {examPhotoDraft} from './exam-photo-model';
 
-export function ExamSetup({snapshot,save,photoRequest,onPendingChange}:{snapshot:LegacyStudySnapshot;save:(command:ExamSetupCommand)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onPendingChange?:((pending:boolean)=>void)|undefined}){
+export function ExamSetup({snapshot,save,photoRequest,onPendingChange,initialExamId,initialStep=0}:{snapshot:LegacyStudySnapshot;save:(command:ExamSetupCommand)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onPendingChange?:((pending:boolean)=>void)|undefined;initialExamId?:string|undefined;initialStep?:0|2|undefined}){
  const subjects=examSubjects(snapshot),today=todayInIreland(),existing=readEditableExamSchedules(snapshot);
- const [existingId,setExistingId]=useState<string|null>(null);
- const [open,setOpen]=useState(false),[step,setStep]=useState(0),[kind,setKind]=useState<ExamKind>('mock'),[name,setName]=useState(''),[start,setStart]=useState(today),[end,setEnd]=useState(today);
+ const initial=existing.find(item=>item.existingId===initialExamId);
+ const [existingId,setExistingId]=useState<string|null>(initial?.existingId??null);
+ const [open,setOpen]=useState(!!initial),[step,setStep]=useState<number>(initial?initialStep:0),[kind,setKind]=useState<ExamKind>(initial?.kind??'mock'),[name,setName]=useState(initial?.name??''),[start,setStart]=useState(initial?.start??today),[end,setEnd]=useState(initial?.end??today);
  const [newTopicText,setNewTopicText]=useState<Record<number,string>>({});
- const [sittings,setSittings]=useState<ExamSittingDraft[]>([]),[supervised,setSupervised]=useState<SupervisedDraft[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [sittings,setSittings]=useState<ExamSittingDraft[]>(initial?.sittings??[]),[supervised,setSupervised]=useState<SupervisedDraft[]>(initial?.supervised??[]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [photoPending,setPhotoPending]=useState(false);
  const pending=open||busy||photoPending;
  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);

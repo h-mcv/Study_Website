@@ -14,11 +14,11 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
-const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]}],tasks:[],holidays:[],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
+const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'fixture-exam-study',name:'Synthetic supervised study',type:'study',studyKind:'supervised',skippable:false,inSchool:true,examPeriodId:'exam-schedule',date:'2099-06-02',slots:[{id:'exam-study-slot',days:[],start:'13:00',end:'14:30'}]}],tasks:[],holidays:[],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
  {id:'future-test',assessmentType:'test',name:'Synthetic upcoming test',start:'2099-01-15',end:'2099-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-01-15',time:'09:00',end:'10:00'}]},
  {id:'past-test',assessmentType:'test',name:'Synthetic waiting test',start:'2020-01-15',end:'2020-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-15',time:'09:00',end:'10:00'}]},
  {id:'graded-test',assessmentType:'test',name:'Synthetic completed test',start:'2020-01-12',end:'2020-01-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-12',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90}}]},
- {id:'exam-schedule',assessmentType:'exam',name:'Synthetic exam schedule',start:'2099-06-01',end:'2099-06-05',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-06-01',time:'09:30',end:'11:30'}]}
+ {id:'exam-schedule',assessmentType:'exam',name:'Synthetic exam schedule',start:'2099-06-01',end:'2099-06-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-06-01',time:'09:30',end:'11:30'}]}
  ]};
 let browser,server;
 try{
@@ -353,7 +353,22 @@ try{
   await waiting.locator('summary').click();await waiting.getByRole('button',{name:'Edit Mathematics result',exact:true}).click();
   await waiting.getByRole('heading',{name:'Edit Mathematics result',exact:true}).waitFor();await waiting.getByRole('button',{name:'Cancel',exact:true}).click();
   const manage=assessment.getByRole('button',{name:'＋ Add a test or exam',exact:true});
-  await manage.click();await assessment.getByRole('button',{name:'Add test',exact:true}).waitFor();await assessment.getByRole('button',{name:'New exam schedule',exact:true}).waitFor();
+  const examGroup=assessment.getByRole('region',{name:'Exams',exact:true});
+  await examGroup.locator('summary').click();
+  await examGroup.getByRole('button',{name:'View exam timetable Synthetic exam schedule',exact:true}).click();
+  const examSchedule=account.page.getByRole('dialog',{name:'Synthetic exam schedule',exact:true});
+  await examSchedule.getByRole('button',{name:'View timetable details: Mathematics exam · 09:30 – 11:30',exact:true}).click();
+  await examSchedule.getByRole('region',{name:'Selected exam timetable block'}).getByText('Mathematics exam',{exact:true}).waitFor();
+  await examSchedule.getByRole('button',{name:'View timetable details: Synthetic supervised study · 13:00 – 14:30',exact:true}).waitFor();
+  assert.equal(await examSchedule.getByRole('button',{name:/View timetable details: Maths class/}).count(),0);
+  await examSchedule.getByRole('button',{name:'Next exam week',exact:true}).click();
+  assert.equal(await examSchedule.getByRole('button',{name:/View timetable details: Mathematics exam/}).count(),0);
+  await examSchedule.getByRole('button',{name:'Previous exam week',exact:true}).click();
+  await examSchedule.getByRole('button',{name:'Add supervised study to this period',exact:true}).click();
+  const requestedSetup=assessment.getByRole('region',{name:'Set up examinations',exact:true});
+  await requestedSetup.getByText('Existing linked study block (retained unchanged).',{exact:true}).waitFor();
+  await requestedSetup.getByRole('button',{name:'Cancel exam setup',exact:true}).click();
+  await assessment.getByRole('button',{name:'Add test',exact:true}).waitFor();await assessment.getByRole('button',{name:'New exam schedule',exact:true}).waitFor();
   const testsEditor=assessment.getByRole('region',{name:'Manage tests',exact:true});
   await testsEditor.getByRole('button',{name:'Add test',exact:true}).click();
   await testsEditor.getByLabel('Test name',{exact:true}).fill('Unsaved test fixture');
