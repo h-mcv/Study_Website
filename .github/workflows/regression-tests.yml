@@ -91,8 +91,12 @@ jobs:
               assert.match(await readFile(root+"index.html","utf8"),/noindex, nofollow/);
               assert.match(await readFile(root+"robots.txt","utf8"),/Disallow: \/\n/);
               if(variant!=="hub"){
-                for(const file of ["flashcards.html","past-papers.html","mobile/index.html","mobile/sw.js"]) await access(root+file);
-                await assert.rejects(access(root+"vercel.json"));
+                for(const file of ["flashcards.html","past-papers.html","mobile/index.html","mobile/react-preview-sw.js","mobile/manifest.json"]) await access(root+file);
+                const manifest=JSON.parse(await readFile(root+"mobile/manifest.json","utf8"));
+                assert.equal(manifest.id,"/mobile/react-preview");
+                assert.equal(manifest.scope,"/mobile/");
+                assert.match(await readFile(root+"mobile/react-preview-sw.js","utf8"),/const INSTALLED_MODE=false/);
+                for(const file of ["vercel.json","sw.js","mobile/sw.js"]) await assert.rejects(access(root+file));
               }
               if(variant==="jc")await assert.rejects(access(root+"cao-planner.html"));
             ' || exit 1
