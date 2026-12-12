@@ -10,3 +10,11 @@
 .sl-study-rating .sl-row{flex-wrap:wrap;gap:8px;}
 .sl-study-rating .sl-button span{font-size:1.25em;}
 .sl-study-rating .sl-help{margin-block:8px 0;}
+
+/* Legacy stage cues, using the active theme's colors. */
+.parity-surface .guided-study-screen .sl-study-stage-kind{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin:16px 0 -12px}
+.sl-study-progress-dots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.sl-study-progress-dots span{width:8px;height:8px;border-radius:50%;background:var(--primary,var(--sl-text))}
+.sl-study-progress-dots span[data-current="true"]{transform:scale(1.4)}
+.sl-study-break-suggestion{padding:16px 20px;border-radius:14px;background:var(--surface-2,var(--sl-raised));font-size:14px}
+.parity-surface .guided-study-screen output.sl-study-overtime{color:var(--muted)}
