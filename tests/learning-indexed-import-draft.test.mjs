@@ -23,7 +23,7 @@ test('draft recovery retains editable fields but never restores a review approva
  assert.equal(restored.drafts[0].source.row.solution,'Edited marking guidance');
  assert.equal(restored.drafts[0].source.row.maxMarks,38);
  assert.equal(restored.drafts[0].source.minutes,19);
- assert.deepEqual(restored.drafts[0].sectionIds,['s1']);
+ assert.deepEqual(restored.drafts[0].sectionIds,['s1','s2']);
  assert.equal(restored.drafts[0].source.archive.paperId,e.paperId);
  const already={reference:e.reference,archive:{paperId:e.paperId}};
  const saved=restoreIndexedDraft(stored,docs,[already],['physics'],['s1']);
