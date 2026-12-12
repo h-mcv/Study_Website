@@ -27,18 +27,19 @@ export function bankModeAllows(mode:BankMode,type:unknown):boolean{
  return ['short','definition','list','timeline','diagram_identify','diagram_describe','diagram_label'].includes(String(t));
 }
 export type BankScope={deckIds:readonly string[];mode:BankMode};
-type BankRow={question:StoredQuestion;priority:number;due:number;modelPriority:number|null;intentFit?:number};
+type BankRow={question:StoredQuestion;priority:number;due:number;modelPriority:number|null;intentFit?:number;observedNeed?:number};
 const order=(a:BankRow,b:BankRow)=>b.priority-a.priority||a.due-b.due||a.question.id.localeCompare(b.question.id);
 /** Only compare model scores in a complete comparable legacy priority tier.
  * Preserve eligibility, due/weak tiers, and subject/deck rotation.
  */
-function orderWithinDeck(rows:BankRow[]){
+function orderWithinDeck(rows:BankRow[],guided=false){
  const sorted=rows.sort(order),output:BankRow[]=[];
  for(let start=0;start<sorted.length;){
   let end=start+1;
   while(end<sorted.length&&sorted[end]!.priority===sorted[start]!.priority)end++;
   const tier=sorted.slice(start,end);
-  if(tier.some(row=>row.intentFit!==undefined))tier.sort((a,b)=>(b.intentFit??0)-(a.intentFit??0)||(a.modelPriority!==null&&b.modelPriority!==null?b.modelPriority-a.modelPriority:0)||order(a,b));
+  if(guided)tier.sort((a,b)=>(b.intentFit??0)-(a.intentFit??0)||(b.observedNeed??0)-(a.observedNeed??0)||order(a,b));
+  else if(tier.some(row=>row.intentFit!==undefined))tier.sort((a,b)=>(b.intentFit??0)-(a.intentFit??0)||order(a,b));
   else if(tier.every(row=>row.modelPriority!==null))tier.sort((a,b)=>b.modelPriority!-a.modelPriority!||order(a,b));
   output.push(...interleaveComparable(tier,row=>row.question));start=end;
  }
@@ -56,7 +57,13 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const learning=snapshot.flashcardLearning;
  const hasNativeEvidence=isRecord(learning)&&Array.isArray(learning.reviewHistory)&&learning.reviewHistory.some(row=>isRecord(row)&&isRecord(row.learningEvidence)&&row.learningEvidence.version===1);
  const projection=hasNativeEvidence?readObjectiveEvidence(snapshot,now,index):null;
- const modelPriorities=new Map(projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
+ const modelPriorities=new Map(!guided&&projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
+ const scores=new Map<string,number[]>();
+ if(guided&&projection?.status==='ready')for(const event of projection.observations){
+  if(event.at<now-30*86400000)continue;
+  const rows=scores.get(event.questionId)??[];
+  rows.push(event.score);if(rows.length>2)rows.shift();scores.set(event.questionId,rows);
+ }
  const sourceEvidence=guided&&projection?.status==='ready'?sourceIntentEvidence(snapshot,scope.deckIds,now,index,projection):null;
  const summary=guided?readReviewSummary(snapshot,now):null;
  const allowNew=summary?.status==='ready'&&(summary.admission?.remaining??0)>0;
@@ -87,9 +94,11 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
     intentFit=target.type===(question.type??'short')&&target.dimension===(question.dimension??'recall')?2:goal.types.some(t=>t===(question.type??'short'))&&goal.dimensions.some(d=>d===(question.dimension??'recall'))?1:0;
    }
   }
-  list.push({question,priority,due,modelPriority:modelPriorities.get(question.id)??null,...(intentFit===undefined?{}:{intentFit})});group.set(deck.id,list);groups.set(subject,group);
+  const recent=scores.get(question.id);
+  const observedNeed=recent?.length===2?1-(recent[0]!+recent[1]!)/2:undefined;
+  list.push({question,priority,due,modelPriority:modelPriorities.get(question.id)??null,...(intentFit===undefined?{}:{intentFit}),...(observedNeed===undefined?{}:{observedNeed})});group.set(deck.id,list);groups.set(subject,group);
  }
- const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(orderWithinDeck).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
+ const subjects=[...groups.values()].map(group=>({decks:[...group.values()].map(rows=>orderWithinDeck(rows,guided)).sort((a,b)=>order(a[0]!,b[0]!)),cursor:0}));
  subjects.sort((a,b)=>order(a.decks[0]![0]!,b.decks[0]![0]!));
  const output:StoredQuestion[]=[];
  while(output.length<limit){
