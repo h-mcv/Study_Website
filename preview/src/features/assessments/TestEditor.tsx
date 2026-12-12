@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Button,Checkbox,MultiSelectField,SelectField,TextInput,TextArea} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {todayInIreland} from './assessment-model';
@@ -8,9 +8,11 @@ import {topicDraftLines} from './assessment-topics';
 
 type Save=(command:TestCommand)=>Promise<boolean>;
 type Draft={id?:string;subjectId:string;name:string;date:string;topicIds:string[];topicsUnknown:boolean;hasResults:boolean;newTopics?:string};
-export function TestEditor({snapshot,save}:{snapshot:LegacyStudySnapshot;save:Save}){
+export function TestEditor({snapshot,save,onPendingChange}:{snapshot:LegacyStudySnapshot;save:Save;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const subjects=courseworkSubjects(snapshot),tests=readEditableTests(snapshot);
  const [draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const pending=!!draft||busy;
+ useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
  const time=draft?testTime(snapshot,draft.subjectId,draft.date):null;
  async function submit(){
   if(!draft||busy)return;

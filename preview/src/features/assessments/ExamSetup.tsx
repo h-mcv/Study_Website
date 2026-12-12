@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Button,Checkbox,MultiSelectField,SelectField,TextArea,TextInput} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {todayInIreland} from './assessment-model';
@@ -9,18 +9,21 @@ import {type createStudyAiJson} from '../../data/study-ai-json';
 import {ExamPhotoImport} from './ExamPhotoImport';
 import {examPhotoDraft} from './exam-photo-model';
 
-export function ExamSetup({snapshot,save,photoRequest}:{snapshot:LegacyStudySnapshot;save:(command:ExamSetupCommand)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>}){
+export function ExamSetup({snapshot,save,photoRequest,onPendingChange}:{snapshot:LegacyStudySnapshot;save:(command:ExamSetupCommand)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const subjects=examSubjects(snapshot),today=todayInIreland(),existing=readEditableExamSchedules(snapshot);
  const [existingId,setExistingId]=useState<string|null>(null);
  const [open,setOpen]=useState(false),[step,setStep]=useState(0),[kind,setKind]=useState<ExamKind>('mock'),[name,setName]=useState(''),[start,setStart]=useState(today),[end,setEnd]=useState(today);
  const [newTopicText,setNewTopicText]=useState<Record<number,string>>({});
  const [sittings,setSittings]=useState<ExamSittingDraft[]>([]),[supervised,setSupervised]=useState<SupervisedDraft[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [photoPending,setPhotoPending]=useState(false);
+ const pending=open||busy||photoPending;
+ useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
  function reset(){setNewTopicText({});setExistingId(null);setOpen(false);setStep(0);setKind('mock');setName('');setStart(today);setEnd(today);setSittings([]);setSupervised([]);}
  function addSitting(){setSittings(rows=>[...rows,{subjectId:subjects[0]?.id??'',customName:'',date:start,start:'09:30',end:'11:30',notes:'',topicIds:[],topicsUnknown:true}]);}
  function updateSitting(i:number,patch:Partial<ExamSittingDraft>){setSittings(rows=>rows.map((r,j)=>i===j?{...r,...patch}:r));}
  function updateStudy(i:number,patch:Partial<SupervisedDraft>){setSupervised(rows=>rows.map((r,j)=>i===j?{...r,...patch}:r));}
  async function submit(){if(busy)return;setBusy(true);setMessage('');try{if(await save({...(existingId?{existingId}:{}),kind,name,start,end,sittings:sittings.map((s,i)=>({...s,newTopicLabels:s.topicsUnknown?[]:topicDraftLines(newTopicText[i]??'')})),supervised})){reset();setMessage('Exam schedule saved.');}else setMessage('Schedule not confirmed. Check dates, overlaps and account status.');}catch{setMessage('Schedule could not be saved.');}finally{setBusy(false);}}
- return <section className="sl-card sl-stack" aria-label="Set up examinations"><h2>Set up examinations</h2>{!open?<><Button onClick={()=>{setOpen(true);setMessage('');}}>New exam schedule</Button>{photoRequest&&<ExamPhotoImport request={photoRequest} onUse={rows=>{const draft=examPhotoDraft(rows,subjects,today);setStart(draft.start);setEnd(draft.end);setSittings(draft.sittings);setSupervised([]);setStep(0);setOpen(true);setMessage('Check the period dates and each extracted sitting before saving.');}}/>}{existing.map(e=><div className="sl-row" key={e.existingId}><span>{e.label} · {e.start}</span><Button variant="outline" aria-label={'Edit exam schedule '+e.label} onClick={()=>{setExistingId(e.existingId);setKind(e.kind);setName(e.name);setStart(e.start);setEnd(e.end);setSittings(e.sittings);setSupervised(e.supervised);setStep(0);setOpen(true);setMessage('');}}>Edit schedule</Button></div>)}</>:<>
+ return <section className="sl-card sl-stack" aria-label="Set up examinations"><h2>Set up examinations</h2>{!open?<><Button disabled={photoPending} onClick={()=>{setOpen(true);setMessage('');}}>New exam schedule</Button>{photoRequest&&<ExamPhotoImport request={photoRequest} onPendingChange={setPhotoPending} onUse={rows=>{const draft=examPhotoDraft(rows,subjects,today);setStart(draft.start);setEnd(draft.end);setSittings(draft.sittings);setSupervised([]);setStep(0);setOpen(true);setMessage('Check the period dates and each extracted sitting before saving.');}}/>}{existing.map(e=><div className="sl-row" key={e.existingId}><span>{e.label} · {e.start}</span><Button variant="outline" disabled={photoPending} aria-label={'Edit exam schedule '+e.label} onClick={()=>{setExistingId(e.existingId);setKind(e.kind);setName(e.name);setStart(e.start);setEnd(e.end);setSittings(e.sittings);setSupervised(e.supervised);setStep(0);setOpen(true);setMessage('');}}>Edit schedule</Button></div>)}</>:<>
  {existingId&&<p className="sl-help">Existing subject identities, recorded topics and linked study blocks are protected. You can update dates and times of sittings, add new sittings or study blocks and edit notes.</p>}
  <p className="sl-help">Step {step+1} of 3 · {['Exam period','Subject sittings','Supervised study and review'][step]}</p>
  {step===0?<form className="sl-stack" onSubmit={e=>{e.preventDefault();if(!sittings.length)addSitting();setStep(1);}}>

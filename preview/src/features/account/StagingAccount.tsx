@@ -219,7 +219,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(practicePending){setMessage('Save or discard the unfinished practice entry before continuing.');return false;}
     if(mockPending){setMessage('Wait for the current mock save to finish.');return false;}
     if(markingPending){setMessage('Clear the open AI marking form before continuing.');return false;}
-    if(gradePending){setMessage('Save or cancel the open grade result before continuing.');return false;}
+    if(gradePending){setMessage('Save or cancel the open assessment or grade draft before continuing.');return false;}
     if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
     if(gamePending||notebookPending){setMessage('Save or cancel the open notebook or game changes before continuing.');return false;}
     return canLeaveMobileEditor();
