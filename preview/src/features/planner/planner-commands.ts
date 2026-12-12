@@ -2,6 +2,7 @@ import {makeSubject,linkClassSubject,editSubjectProfile,type SubjectChanges} fro
 import {changeGuidedReviewBudget} from '../learning/guided-admission.ts';
 import {changeRecallPilot} from '../learning/recall-pilot.ts';
 import {applyMaterialCommand,type MaterialCommand} from '../learning/study-materials.ts';
+import {applyAssessmentScope,type AssessmentScopeCommand} from '../learning/assessment-scope.ts';
 import {applyClassCoverage,type ClassCoverageCommand} from '../learning/class-coverage.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from './backup-planner.ts';
@@ -30,7 +31,7 @@ export type EventDraft = {
 };
 export type EventSlotDraft = {id?:string;start:string;end:string;days:number[]};
 export type EventSeriesDraft = Omit<EventDraft,'slotIndex'|'start'|'end'|'days'>&{slots:EventSlotDraft[]};
-export type PlannerCommand = MaterialCommand | ClassCoverageCommand | StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand | DailyStudyBooking
+export type PlannerCommand = AssessmentScopeCommand | MaterialCommand | ClassCoverageCommand | StudyPlanCommand | StudySessionLogCommand | SchoolPeriodCommand | SchoolPresetCommand | DailyStudyBooking
   | {kind:'save-timetable-appearance';style:TimetableStyle;accent:string}
   | {kind:'sync-school-schedule';fingerprint:string}
   | {kind:'save-managed-event-details';eventId:string;location:string;notes:string}
@@ -187,6 +188,7 @@ function irelandToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'E
 
 export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: PlannerCommand, today=irelandToday(),nowMinute=plannerClock().minute): Result {
   switch (command.kind) {
+    case 'set-assessment-scope': return applyAssessmentScope(snapshot,readPlannerData(snapshot),command,today);
     case 'import-event-series': {
       if(!Array.isArray(command.events)||!command.events.length||command.events.length>40||['events','subjects','tasks','holidays','exams'].some(key=>Object.hasOwn(snapshot,key)&&!Array.isArray(snapshot[key])))return {error:'Choose a valid batch of new timetable events.'};
       let current=snapshot;
