@@ -25,7 +25,7 @@ export function guidedExactCard(snapshot:LegacyStudySnapshot,scope:{deckId:strin
    for(const r of q.sourceRefs)if(isRecord(r)&&r.deckId===scope.deckId&&typeof r.cardId==='string')existing.add(r.cardId);
   }
  }
- return deck.cards.find(c=>c.answer.kind==='term'&&!!c.exactRecallAnswers?.length&&!existing.has(c.id))??null;
+ return deck.cards.find(c=>c.answer.kind==='term'&&(!!c.exactRecallAnswers?.length||!!c.numericCriterion)&&!existing.has(c.id))??null;
 }
 function prepareGuidedExact(snapshot:LegacyStudySnapshot,scope:{deckId:string;subjectId:string},now:number){
  const card=guidedExactCard(snapshot,scope,now);
