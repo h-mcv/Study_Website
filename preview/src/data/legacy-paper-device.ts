@@ -1,6 +1,6 @@
 import type {PaperAnswerService,PaperAnswerBaseline} from './paper-answer-service.ts';
 import {documentUrl,type PaperDocument} from '../features/papers/paper-catalogue.ts';
-import {readPaperDraft,type PaperDraft} from '../features/papers/paper-workspace.ts';
+import {readPaperDraft,recentPapers,type RecentPaper,type PaperDraft} from '../features/papers/paper-workspace.ts';
 
 export type LegacyPaperRead={status:'ready';draft:PaperDraft}|{status:'absent'|'foreign-cache'|'invalid'|'unavailable'|'changed'};
 export type LegacyPaperReadPort=(document:PaperDocument)=>LegacyPaperRead;
@@ -60,4 +60,23 @@ export function createGuestPaperService(storage:Pick<Storage,'getItem'|'setItem'
    try{return exclusive?await exclusive(key,action):await action();}catch{return {status:'unconfirmed'};}
   }
  };
+}
+
+export type LegacyPaperRecentsRead={status:'ready';recents:RecentPaper[]}|{status:'absent'|'foreign-cache'|'invalid'|'unavailable'|'changed'};
+export type LegacyPaperRecentsPort=(documents:readonly PaperDocument[])=>LegacyPaperRecentsRead;
+/** Original recents are device-wide, so read only after explicit user review.
+ * Never adopt another account's marked cache or overwrite the legacy key. */
+export function readLegacyPaperRecents(storage:Pick<Storage,'getItem'>,documents:readonly PaperDocument[],verifiedOwner:string|null):LegacyPaperRecentsRead{
+ try{
+  if(verifiedOwner!==null&&!verifiedOwner.trim())return {status:'invalid'};
+  const ownerKey='simple-study-v1:userId',key='simple-study-exam-recents',marker=storage.getItem(ownerKey);
+  if(marker!==null&&marker!==verifiedOwner)return {status:'foreign-cache'};
+  const raw=storage.getItem(key);
+  if(storage.getItem(ownerKey)!==marker||storage.getItem(key)!==raw||storage.getItem(ownerKey)!==marker)return {status:'changed'};
+  if(raw===null)return {status:'absent'};
+  if(raw.length>128_000)return {status:'invalid'};
+  const value:unknown=JSON.parse(raw);
+  if(!Array.isArray(value)||value.length>100)return {status:'invalid'};
+  return {status:'ready',recents:recentPapers(value,documents)};
+ }catch{return {status:'unavailable'};}
 }

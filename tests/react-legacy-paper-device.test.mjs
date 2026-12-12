@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readLegacyPaperDevice,createGuestPaperService} from '../preview/src/data/legacy-paper-device.ts';
+import {readLegacyPaperDevice,createGuestPaperService,readLegacyPaperRecents} from '../preview/src/data/legacy-paper-device.ts';
 // The paper document uses the same validated relative path as the original archive.
 const doc={id:'lc/maths/2026/paper-paper-one-higher-level-ev.pdf',cycle:'lc',kind:'paper',subject:'maths',subjectName:'Mathematics',year:2026,label:'Paper 1',level:'higher',language:'english'};
 const owner='33333333-3333-3333-3333-333333333333',other='44444444-4444-4444-4444-444444444444',key='simple-study-exam-answers:'+doc.id,ownerKey='simple-study-v1:userId';
@@ -46,4 +46,15 @@ test('guest paper autosaves are isolated by exact file and namespace, preserve d
  values.set(guestKey,'damaged');assert.equal((await first.read(doc)).status,'unavailable');
  assert.equal((await first.save(doc,saved.baseline,draft)).status,'conflict');
  assert.equal(values.get(guestKey),'damaged');
+});
+
+test('original paper recents are reviewed against the current exact catalogue and owner marker',()=>{
+ const oldKey='simple-study-exam-recents',otherDoc={...doc,id:'jc/maths/2025/other.pdf',cycle:'jc'};
+ const list=JSON.stringify([{file:doc.id,at:1,subjectId:'maths'},{file:doc.id,at:5},{file:otherDoc.id,at:4},{file:'unknown.pdf',at:10},{file:doc.id,at:-1}]);
+ let marker=owner;const reads=[];
+ const storage={getItem(k){reads.push(k);return k===ownerKey?marker:k===oldKey?list:null;}};
+ assert.deepEqual(readLegacyPaperRecents(storage,[doc,otherDoc],owner),{status:'ready',recents:[{file:doc.id,at:5},{file:otherDoc.id,at:4}]});
+ reads.length=0;assert.equal(readLegacyPaperRecents(storage,[doc],other).status,'foreign-cache');assert.deepEqual(reads,[ownerKey]);
+ marker=null;assert.deepEqual(readLegacyPaperRecents(storage,[doc],null),{status:'ready',recents:[{file:doc.id,at:5}]});
+ let count=0;assert.equal(readLegacyPaperRecents({getItem(k){return k===ownerKey?null:++count===1?list:'[]';}},[doc],null).status,'changed');
 });
