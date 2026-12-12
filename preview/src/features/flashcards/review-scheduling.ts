@@ -27,6 +27,7 @@ export type ReviewAttempt = {
   score: unknown;
   feedback?: unknown;
   missing?: unknown;
+  requireFullScore?:boolean;
 };
 
 const dayMs = 86_400_000;
@@ -47,7 +48,7 @@ export function scheduleFlashcardReview<T extends ReviewSchedule>(
 ): Omit<T, keyof ReviewSchedule> & ReviewSchedule & { lastScore: number; lastMissing: string[] } {
   const { reviewSessionId, now, feedback, missing } = attempt;
   const score = Math.max(0, Math.min(1, Number(attempt.score) || 0));
-  const correct = score >= passingReviewScore;
+  const correct = score >= (attempt.requireFullScore?1:passingReviewScore);
   const lastMissing = Array.isArray(missing) ? missing.map(item => String(item)).filter(Boolean).slice(0, 10) : [];
   const scheduled = { ...question, lastScore: score, lastMissing };
   if (scheduled.lastSessionId !== reviewSessionId) {
