@@ -2,9 +2,9 @@ import type {AlgebraRepair} from './algebra-repair.ts';
 import type {NumericRepair} from './numeric-repair.ts';
 import type {QuestionFormat} from './engine.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
-export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair'|'algebra-form-check';
+export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair'|'algebra-form-check'|'working-check'|'working-repair';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
-export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;algebraSolutions?:boolean;algebraRequiredForm?:boolean;algebraRepair?:AlgebraRepair|undefined;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
+export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;working?:boolean;workingRepair?:string|undefined;algebraSolutions?:boolean;algebraRequiredForm?:boolean;algebraRepair?:AlgebraRepair|undefined;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
 const day=86400000;
 function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
@@ -25,6 +25,7 @@ const intent=(reason:QuestionIntentReason,types:GuidedQuestionType[],dimensions:
  * A cue or successful recognition never substitutes for unaided recall. */
 export function chooseQuestionIntent(source:IntentSource,observations:readonly FormatObservation[],hasRepair=false):QuestionIntent{
  const recall=recentIndependent(observations,['recall']),recognition=recentIndependent(observations,['mcq','trueFalse']),cue=recentIndependent(observations,['cued']),application=recentIndependent(observations,['application','explanation']);
+ if(source.kind==='term'&&source.working)return source.workingRepair?intent('working-repair',['short'],['understanding'],.8):intent('working-check',['short'],['application'],.8);
  if(source.kind==='term'&&source.algebra){
   const repair=source.algebraRepair;
   if(repair)return intent(repair==='wrong-form'?'algebra-form-repair':repair==='missing-solutions'?'algebra-completeness-repair':repair==='extra-solutions'?'algebra-validation-repair':'algebra-method-repair',['short'],['understanding'],.8);
@@ -66,6 +67,8 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'diagram-repair':'Practise the diagram components or explanations that may need repair.',
  'diagram-application':'Check reconstruction or interpretation after successful component practice.',
  listening:'Use the authorised recording to retrieve or explain supported musical features.',
+ 'working-check':'Check several explicitly reviewed mathematical results in sequence, with weighted practice credit; no inference about the reasoning between them.',
+ 'working-repair':'Two spaced attempts first missed the same reviewed checkpoint. Reconstruct the supported method for that result, without assuming the exact erroneous step.',
  'algebra-form-check':'Produce a mathematically equivalent polynomial in the explicitly requested representation; working is not assessed.',
  'algebra-form-repair':'Repeated equivalent answers in the wrong form: practise interpreting the instruction and choosing a representation.',
  'algebra-method-repair':'Repeated non-equivalent expressions or mixed solution errors: reconstruct the supported method without assuming a specific erroneous step.',
