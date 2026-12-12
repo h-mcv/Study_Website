@@ -1,3 +1,4 @@
+import {DAY} from './engine.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
 import {readObjectiveEvidence,type EvidenceProjection} from './evidence-projection.ts';
@@ -21,6 +22,9 @@ export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly
   result.set(key,entry);return entry;
  }
  for(const event of projection.observations){
+  // Old observations remain in history and the scheduler, but do not
+  // establish a current learning intent without a recent probe.
+  if(event.at<now-30*DAY)continue;
   const ref=source(event.questionId);
   if(ref)row(ref.key).observations.push({...event,...(typeof ref.q.type==='string'?{type:ref.q.type}:{})});
  }
