@@ -1,6 +1,6 @@
 import type {StudyMaterials} from './study-materials.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
-import {rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
+import {rotatePracticeMethods,workedExample,type PracticeMethod} from './subject-practice-methods.ts';
 type Input={subjectId:string;sectionId:string;date:string;materials:StudyMaterials|null|undefined;lastMethod?:string|undefined;lastMethodDate?:string|undefined};
 const dateOf=(at:number)=>{const d=new Date(at);return Number.isFinite(d.getTime())?dateKey(d):null;};
 const formats:Record<string,string[]>={recall:['recall','explain'],formula:['recall','problem','exercise'],calculation:['problem','accounting','economics','exercise'],reading:['source','exercise'],analysis:['explain','essay','economics','source'],timing:['exercise'],forgotten:['recall','explain']};
@@ -9,7 +9,7 @@ const formats:Record<string,string[]>={recall:['recall','explain'],formula:['rec
  * recorded forgotten requirement. A self-check is practice history, not mastery. */
 export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input){
  const baseline=rotatePracticeMethods(methods,input.lastMethodDate&&input.lastMethodDate<=input.date?input.lastMethod:undefined);
- const fallback={methods:baseline,reason:input.lastMethodDate&&input.lastMethodDate<=input.date&&input.lastMethod&&methods.some(m=>m.id===input.lastMethod)?'Choose a different relevant skill after the last self-checked method; no mastery inferred.':'Use the subject-relevant starting method; no specific recent weakness has been established.'};
+ const fallback={methods:baseline,repair:false,reason:input.lastMethodDate&&input.lastMethodDate<=input.date&&input.lastMethod&&methods.some(m=>m.id===input.lastMethod)?'Choose a different relevant skill after the last self-checked method; no mastery inferred.':'Use the subject-relevant starting method; no specific recent weakness has been established.'};
  const library=input.materials;if(!library)return fallback;
  const owners=new Set(library.materials.filter(m=>m.subjectId===input.subjectId).map(m=>m.id));
  const teacherSources=new Set(library.materials.filter(m=>m.subjectId===input.subjectId&&m.kind==='school-exam').map(m=>m.id));
@@ -34,7 +34,13 @@ export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input
   const teacher=[...questions.values()].find(q=>teacherSources.has(q.materialId)&&q.teacherMarks!==null&&q.maxMarks!==null&&q.teacherMarks/q.maxMarks<.85&&q.losses.some(l=>l.category==='forgotten')&&dateOf(q.reviewedAt)&&dateOf(q.reviewedAt)!<=input.date&&daysTo(input.date,dateOf(q.reviewedAt)!)<=30&&(!input.lastMethodDate||input.lastMethodDate>input.date||dateOf(q.reviewedAt)!>input.lastMethodDate)&&!rows.some(a=>a.questionId===q.id&&a.at>=q.reviewedAt));
   if(teacher){target='forgotten';reason='A reviewed school assessment recorded forgotten content in this exact section. Retrieve and explain it before applying it again.';}
  }
+ // Severe recurring difficulty with a method or reasoning calls for
+ // supported instruction, rather than another unsupported assessment.
+ // Require two distinct recent days with the same estimated weakness.
+ if(target&&['calculation','formula','analysis','reading'].includes(target)&&lastTwo.length===2&&lastTwo.every(r=>r.score<.5)){
+  return {methods:[workedExample,...baseline],repair:true,reason:'Two spaced independent attempts had substantial estimated '+target+' difficulty. Study a trusted worked example or model, then reconstruct a step. This is supported learning, not an assessment.'};
+ }
  const first=target&&formats[target]?.map(id=>baseline.find(m=>m.id===id)).find(Boolean);
  if(!first||!reason)return fallback;
- return {methods:[first,...baseline.filter(m=>m.id!==first.id)],reason};
+ return {methods:[first,...baseline.filter(m=>m.id!==first.id)],repair:true,reason};
 }
