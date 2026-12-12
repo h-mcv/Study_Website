@@ -1,6 +1,6 @@
 import { asLegacyStudySnapshot, isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
-import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
+import { type AccountStudyWriter,type AccountWrite,type StudyMutation } from '../../data/account-study-writer.ts';
 import { readReviewSummary, type ReviewSummary } from '../flashcards/review-summary.ts';
 import { readPlannerData } from './backup-planner.ts';
 import { applyPlannerCommand, type PlannerCommand } from './planner-commands.ts';
@@ -29,8 +29,11 @@ export interface PlannerRepository {
   load(): Promise<PlannerRead>;
   commit(revision: string | null, command: PlannerCommand): Promise<PlannerWrite>;
 }
+export type LocalWorkspaceRead={status:'ready';snapshot:LegacyStudySnapshot;revision:string|null}|{status:'unavailable'|'invalid'};
 export interface LocalPlannerRepository extends PlannerRepository {
   initializeFromBackup(snapshot: LegacyStudySnapshot): Promise<PlannerWrite>;
+  readWorkspace():Promise<LocalWorkspaceRead>;
+  commitWorkspace(expected:string|null,change:StudyMutation):Promise<AccountWrite>;
 }
 
 type StoredPlanner = { revision: string; snapshot: LegacyStudySnapshot };
@@ -104,6 +107,27 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
 export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlannerRepository {
   return {
     writable: true,
+    async readWorkspace(){
+      try{
+        const raw=await storage.read(),current=raw===undefined?undefined:storedPlanner(raw);
+        if(current===null)return {status:'invalid'};
+        return {status:'ready',snapshot:structuredClone(current?.snapshot??{settings:{}}),revision:current?.revision??null};
+      }catch{return {status:'unavailable'};}
+    },
+    async commitWorkspace(expected,change){
+      try{
+        const raw=await storage.read(),current=raw===undefined?undefined:storedPlanner(raw);
+        if(current===null)return {status:'rejected',message:'Saved browser planner needs recovery.'};
+        if((current?.revision??null)!==expected)return {status:'conflict'};
+        const result=change(structuredClone(current?.snapshot??{settings:{}}));
+        if('error' in result)return {status:'rejected',message:result.error};
+        const snapshot=asLegacyStudySnapshot(structuredClone(result.snapshot));
+        if(!snapshot||['events','tasks','subjects','holidays','exams'].some(key=>Object.hasOwn(snapshot,key)&&!Array.isArray(snapshot[key])))return {status:'rejected',message:'Invalid browser planner change.'};
+        const revision=crypto.randomUUID();
+        const saved=await storage.compareAndSwap(expected,{revision,snapshot});
+        return saved==='saved'?{status:'saved',revision,snapshot}:saved==='conflict'?{status:'conflict'}:{status:'rejected',message:'Browser planner needs recovery.'};
+      }catch{return {status:'unavailable'};}
+    },
     async load() {
       try {
         const raw = await storage.read();
