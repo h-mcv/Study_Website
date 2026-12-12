@@ -1,6 +1,7 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {clearPracticeDraft,practiceDraftKey,readPracticeDraft} from '../learning/practice-draft';
 import type {PracticeDraftBinding} from '../learning/usePracticeDraft';
+import type {MaterialSelfCheck} from '../learning/material-self-check';
 import {activityMeasurement,type ActivityLogRow} from '../learning/activity-history';
 import {readCheckpoint,writeCheckpoint,clearCheckpoint,restoreStudyCheckpoint,checkpointActivityMatches,type StudyCheckpoint} from '../learning/study-checkpoint';
 import type {createStudyAiJson} from '../../data/study-ai-json';
@@ -30,7 +31,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [activity,setActivity]=useState<StudyActivity|null>(null),[handled,setHandled]=useState<string[]>([]),[previous,setPrevious]=useState<Pick<StudyActivity,'kind'|'subjectId'>|undefined>(undefined),[sinceBreak,setSinceBreak]=useState(0),[scope,setScope]=useState(''),[allowUntracked,setAllowUntracked]=useState(true),[activityLog,setActivityLog]=useState<ActivityLogRow[]>([]);
  const [reviewId,setReviewId]=useState(''),[returningReviewId,setReturningReviewId]=useState('');
- const [checkedMethod,setCheckedMethod]=useState<string|undefined>(undefined);
+ const [checkedMethod,setCheckedMethod]=useState<string|undefined>(undefined),[materialCheck,setMaterialCheck]=useState<MaterialSelfCheck|undefined>(undefined);
  const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false),[savingPilot,setSavingPilot]=useState(false),[pilotMessage,setPilotMessage]=useState(''),[budgetMessage,setBudgetMessage]=useState(''),[savingBudget,setSavingBudget]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
@@ -85,7 +86,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
   if(!active)clearAnswerDraft();
   setSessionDate(restored.date);setScheduledDeadline(restored.scheduledDeadline);setScope(restored.scope);setAllowUntracked(restored.allowUntracked);setActivity(active);
-  setCheckedMethod(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setReturningReviewId(restored.reviewId);setRating(restored.rating);
+  setCheckedMethod(undefined);setMaterialCheck(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setReturningReviewId(restored.reviewId);setRating(restored.rating);
   setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
   setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
   setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.measurement;setPrevious(last?{kind:last.kind,subjectId:last.subjectId}:undefined);setMinimized(false);setRecovery(null);setSession(next);
@@ -101,7 +102,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setSessionDate(now.date);setScheduledDeadline(mode==='scheduled'&&duration!==null?Date.now()+duration*60000:null);setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
   clearAnswerDraft();
   const nextSession=createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled',automatic);
-  setCheckedMethod(undefined);setReviewId(crypto.randomUUID());setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
+  setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
   setActivity(automatic?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null);
   setSession(nextSession);
  }
@@ -113,7 +114,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   const selected=selectExamPractice(data,activity.subjectId,sectionIds,sessionDate,Math.floor(available/60000),new Set(handled));
   if(!selected)return false;
   clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);
-  setCheckedMethod(undefined);setReviewId(crypto.randomUUID());setActivity(selected);
+  setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(selected);
   return true;
  }
  function action(value:StudyModeAction){
@@ -124,14 +125,15 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
     clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);setPrevious(activity);
     const outcome=value==='finish-task'?'finished':'skipped';
     const method=outcome==='finished'&&activity.kind==='chapter-review'&&coveredSectionForActivity(data.learningCoverage,activity.subjectId,activity.chapterId,activity.sectionId)&&activity.practiceMethods?.some(m=>m.id===checkedMethod)?checkedMethod:undefined;
-    const measurement=activityMeasurement(activity,Math.max(0,next.taskMs-session.taskMs),outcome,method);
+    const checked=outcome==='finished'&&activity.kind==='material-question'&&currentMaterial?.referenceOnly&&materialCheck&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{result:materialCheck,reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}:undefined;
+    const measurement=activityMeasurement(activity,Math.max(0,next.taskMs-session.taskMs),outcome,method,checked);
     setActivityLog(old=>[...old,{title:activity.title,outcome,...(measurement?{measurement}:{})}]);
     if(value==='finish-task'&&activity.classTopicId)setTopicIds(old=>[...new Set([...old,activity.classTopicId!])]);
    }
    if(value==='next-task'&&next.phase==='task'&&session.phase!=='task'){
     const remaining=next.endAt===null?240:Math.floor((next.endAt-next.observedAt)/60000);
     if(session.phase==='break')setSinceBreak(next.taskMs);
-    setCheckedMethod(undefined);setReviewId(crypto.randomUUID());setActivity(chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(handled),previous));
+    setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(handled),previous));
    }
   }
   setSession(next);
@@ -182,7 +184,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
  {session.phase==='task'?<>
- <h4>{session.adaptive?(activity?.title??'Choose covered material or finish for now'):planned?planned.label:'Task '+(session.completedTasks+1)}</h4>{session.adaptive&&activity&&<div className="sl-card sl-stack"><p>{data.subjects.find(s=>s.id===activity.subjectId)?.name??'Assigned work'} · {activity.minutes} min suggested</p><p>{activity.reason}</p><p>{activity.instructions}</p>{activity.taskId&&<Checkbox label="I have actually completed this assignment" checked={taskIds.includes(activity.taskId)} onChange={checked=>toggle(activity.taskId!,checked,setTaskIds)}/>} {activity.kind==='flashcard-review'&&renderReview&&activity.deckId&&reviewId&&renderReview({deckId:activity.deckId,subjectId:activity.subjectId,reviewId})}{(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit')&&renderEditor&&renderEditor({kind:activity.kind,subjectId:activity.subjectId,...(activity.deckId?{deckId:activity.deckId}:{}),...(activity.chapterId?{chapterId:activity.chapterId}:{}),...(activity.sectionId?{sectionId:activity.sectionId}:{})})}{((activity.kind==='flashcard-review'&&!renderReview)||!renderEditor&&(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit'))&&<a href="/flashcards" target="_blank" rel="noreferrer">Open flashcards in a new tab</a>}{activity.kind==='material-question'&&(currentMaterial?<MaterialQuestionActivity key={activity.id+':'+reviewId+':'+draftScope} question={currentMaterial} request={request} save={save} sessionId={session.id} draftBinding={draftBinding} uncertainRecovery={returningReviewId===reviewId}/>:<p role="status">This question or its covered scope has changed. Skip this activity to continue.</p>)} {activity.kind==='chapter-review'&&(chapterScope?<ChapterReviewActivity key={activity.id+':'+reviewId+':'+draftScope} coverage={data.learningCoverage} subjectId={activity.subjectId} chapterId={activity.chapterId} sectionId={activity.sectionId} subjectName={data.subjects.find(s=>s.id===activity.subjectId)?.name??''} profile={data.subjectProfiles?.find(s=>s.id===activity.subjectId)} minutes={activity.minutes} practiceMethods={activity.practiceMethods} onSelfCheck={setCheckedMethod} draftBinding={draftBinding}/>:<p role="status">This section is no longer confirmed covered. Skip this activity.</p>)} {activity.kind==='saved-practice'&&<SavedPracticeActivity key={activity.id} item={data.savedPractice?.find(p=>p.id===activity.practiceId)}/>} {activity.kind==='exam-prep'&&<><ExamScopePracticePicker key={activity.id+':'+reviewId} data={data} subjectId={activity.subjectId} onStart={startExamQuestion}/><a href="/past-papers" target="_blank" rel="noreferrer">Open past papers in a new tab</a></>}<p className="sl-help">The study timer itself does not award marks or change review dates. Only explicitly saved eligible practice results update their existing records.</p></div>}<output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
+ <h4>{session.adaptive?(activity?.title??'Choose covered material or finish for now'):planned?planned.label:'Task '+(session.completedTasks+1)}</h4>{session.adaptive&&activity&&<div className="sl-card sl-stack"><p>{data.subjects.find(s=>s.id===activity.subjectId)?.name??'Assigned work'} · {activity.minutes} min suggested</p><p>{activity.reason}</p><p>{activity.instructions}</p>{activity.taskId&&<Checkbox label="I have actually completed this assignment" checked={taskIds.includes(activity.taskId)} onChange={checked=>toggle(activity.taskId!,checked,setTaskIds)}/>} {activity.kind==='flashcard-review'&&renderReview&&activity.deckId&&reviewId&&renderReview({deckId:activity.deckId,subjectId:activity.subjectId,reviewId})}{(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit')&&renderEditor&&renderEditor({kind:activity.kind,subjectId:activity.subjectId,...(activity.deckId?{deckId:activity.deckId}:{}),...(activity.chapterId?{chapterId:activity.chapterId}:{}),...(activity.sectionId?{sectionId:activity.sectionId}:{})})}{((activity.kind==='flashcard-review'&&!renderReview)||!renderEditor&&(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit'))&&<a href="/flashcards" target="_blank" rel="noreferrer">Open flashcards in a new tab</a>}{activity.kind==='material-question'&&(currentMaterial?<MaterialQuestionActivity key={activity.id+':'+reviewId+':'+draftScope} question={currentMaterial} request={request} save={save} sessionId={session.id} draftBinding={draftBinding} uncertainRecovery={returningReviewId===reviewId} onSelfCheck={setMaterialCheck}/>:<p role="status">This question or its covered scope has changed. Skip this activity to continue.</p>)} {activity.kind==='chapter-review'&&(chapterScope?<ChapterReviewActivity key={activity.id+':'+reviewId+':'+draftScope} coverage={data.learningCoverage} subjectId={activity.subjectId} chapterId={activity.chapterId} sectionId={activity.sectionId} subjectName={data.subjects.find(s=>s.id===activity.subjectId)?.name??''} profile={data.subjectProfiles?.find(s=>s.id===activity.subjectId)} minutes={activity.minutes} practiceMethods={activity.practiceMethods} onSelfCheck={setCheckedMethod} draftBinding={draftBinding}/>:<p role="status">This section is no longer confirmed covered. Skip this activity.</p>)} {activity.kind==='saved-practice'&&<SavedPracticeActivity key={activity.id} item={data.savedPractice?.find(p=>p.id===activity.practiceId)}/>} {activity.kind==='exam-prep'&&<><ExamScopePracticePicker key={activity.id+':'+reviewId} data={data} subjectId={activity.subjectId} onStart={startExamQuestion}/><a href="/past-papers" target="_blank" rel="noreferrer">Open past papers in a new tab</a></>}<p className="sl-help">The study timer itself does not award marks or change review dates. Only explicitly saved eligible practice results update their existing records.</p></div>}<output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
  {session.taskMs+time!.taskElapsed-sinceBreak>=2700000&&<p>You've reached 45 minutes of focused work. Take a break at a suitable stopping point.</p>}
  <div className="sl-row"><Button onClick={()=>action('finish-task')}>Finish task</Button>{session.adaptive&&<Button variant="outline" onClick={()=>action('skip-task')}>Skip activity</Button>}</div>
  </>:session.phase==='deciding'?<>
