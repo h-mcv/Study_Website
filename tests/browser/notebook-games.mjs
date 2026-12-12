@@ -26,6 +26,10 @@ try{
  const read=()=>page.evaluate(async filename=>(await import('/'+filename)).read(),entry.fileName);
  const notebook=page.getByRole('region',{name:'Notebook fixture'});
  await notebook.getByRole('button',{name:'Equation note · document'}).click();
+ const noteDownload=page.waitForEvent('download');await notebook.getByRole('button',{name:'Export original note',exact:true}).click();
+ const originalNote=await noteDownload;
+ assert.equal(originalNote.suggestedFilename(),'study-note-original.json');
+ assert.deepEqual(JSON.parse(await (await import('node:fs/promises')).readFile(await originalNote.path(),'utf8')),(await read()).snapshot.subjectNotes[0]);
  await notebook.locator('[aria-label="Equation: x^2"]').waitFor();
  await notebook.getByRole('button',{name:'Format document'}).click();
  await page.waitForFunction(async filename=>(await import('/'+filename)).read().notebookPending===true,entry.fileName);

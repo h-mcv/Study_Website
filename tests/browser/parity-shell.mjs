@@ -410,6 +410,13 @@ try{
   await games.getByRole('checkbox',{name:'Show me on leaderboards'}).waitFor();
   assert.equal(await games.locator('.parity-game-layout').evaluate(e=>getComputedStyle(e).display),'grid');
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();await games.locator('.class-grid').waitFor();
+  await games.getByRole('button',{name:'Ultimate Tic-Tac-Toe',exact:true}).click();
+  await games.getByRole('region',{name:'Online Ultimate Tic-Tac-Toe'}).waitFor();
+  assert.equal(await games.getByRole('link',{name:/Open original online multiplayer/}).count(),0);
+  assert.equal(await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).isVisible(),false);
+  await games.getByText('Play locally on this device',{exact:true}).click();
+  await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).waitFor();
+  await games.getByRole('button',{name:'← Back to Games',exact:true}).click();
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
   const chat=account.page.getByRole('region',{name:'Chat rooms',exact:true});
   await oneAccount();

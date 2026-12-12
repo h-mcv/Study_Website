@@ -1,7 +1,6 @@
 import {useGameProgress} from './GameProgress';
 import {useState} from 'react';
 import {Button,SelectField} from '../../ui/controls';
-import {site} from '../../site';
 import './association-presentation.css';
 import {WORDASSOC_CLASSIC_LEVELS,WORDASSOC_SUBJECTS,type AssociationLevel} from './association-data';
 import {associationComplete,startAssociation,sortAssociation,undoAssociation,startUltimate,ultimateLegalBoards,ultimateMove,ultimateResults,ultimateWinner,type AssociationGame} from './association-model';
@@ -29,13 +28,13 @@ export function WordSolitaire(){
  <p className="sl-help">Select the top word from a pile, then choose its matching category. Empty piles automatically refill from stock.</p>
  </>}</div>;
 }
-export function UltimateTicTacToe(){
+export function UltimateTicTacToe({onlineAvailable=false}:{onlineAvailable?:boolean}={}){
  const [game,setGame]=useState(startUltimate);
  const legal=ultimateLegalBoards(game),results=ultimateResults(game.cells),winner=ultimateWinner(game.cells);
- return <div className="sl-stack"><p className="sl-help">Local two-player mode. Online invitations and matches remain on the original website.</p>
+ return <div className="sl-stack"><p className="sl-help">Local two-player mode on this device. {onlineAvailable?'Use Online Ultimate Tic-Tac-Toe to challenge another student.':'Sign in to challenge another student online.'}</p>
  <p role="status">{winner==='draw'?'Draw.':winner?winner+' wins!':game.turn+' to move · '+(legal.length===1?'Board '+(legal[0]!+1):'Choose any available board')}</p>
  <div role="group" aria-label="Ultimate Tic-Tac-Toe board" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:5,maxWidth:560}}>{results.map((result,big)=><div key={big} role="group" aria-label={'Board '+(big+1)+(result?', '+result:legal.includes(big)?', available':', unavailable')} style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:1,border:legal.includes(big)?'2px solid #3478c8':'1px solid currentColor',padding:2,opacity:result?.length===1?.7:1,borderRadius:4}}>{game.cells.slice(big*9,big*9+9).map((mark,small)=><Button key={small} size="sm" variant="outline" disabled={!legal.includes(big)||!!mark} style={{padding:0,minWidth:0,aspectRatio:'1',minHeight:0,fontSize:'clamp(10px,2.4vw,16px)',color:mark==='X'?'#2475c2':mark==='O'?'#ad343c':undefined}} aria-label={'Board '+(big+1)+', cell '+(small+1)+', '+(mark??'empty')} onClick={()=>setGame(ultimateMove(game,big,small))}>{mark??'·'}</Button>)}</div>)}</div>
  <Button variant="outline" onClick={()=>setGame(startUltimate())}>New local match</Button>
- <a href={site.origin+'/games'}>Open original online multiplayer ↗</a>
+
  <p className="sl-help">Your move sends the other player to the corresponding small board. A won or drawn destination allows free choice. Win three small boards in a line to win the match.</p></div>;
 }

@@ -61,7 +61,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
       const result = await repository.commit(read.revision, command);
       if (result.status === 'saved') {
         setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision, ...(result.review ? {review:result.review} : {}) } });
-        setFeedback(repository.account ? 'Saved to your staging account.' : 'Saved on this device.');
+        setFeedback(repository.account ? 'Saved to your account.' : 'Saved on this device.');
         return true;
       }
       if (result.status === 'conflict' || result.status === 'unconfirmed') {

@@ -462,7 +462,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       }
       if (old && (old.start !== command.start || old.end !== command.end)
         && rowsOf(snapshot.events).some(event => isRecord(event) && event.examPeriodId === old.id)) {
-        return { error: 'This period has linked timetable events. Change its dates in the original planner after reviewing those events.' };
+        return { error: 'This period has linked timetable events. Review the exam schedule and linked study blocks in Tests & Exams before changing its dates.' };
       }
       const item = { ...old, id: command.id ?? newId(), name: command.title.trim(), start: command.start, end: command.end, sittings };
       return { snapshot: { ...snapshot, exams: upsert(exams, old, item) } };

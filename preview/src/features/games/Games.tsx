@@ -13,6 +13,7 @@ import { Breakout, FlappyBird, CrossyRoad } from './ArcadeGames';
 import { Blackjack, Solitaire } from './CardGames';
 import { Wordle, Connections, Crossword } from './WordPuzzleGames';
 import { site } from '../../site';
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { OpenKrillion } from './OpenKrillion';
 
 function TicTacToe(){
@@ -316,17 +317,19 @@ export function Games({snapshot,save,online,leaderboards,onPendingChange}:{snaps
  const parity=!!useContext(ParityContext);
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
+ const localGame=Game&&(selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
+ const originalKrillion=browserLegacyPreviewLink(site.origin+'/openkrillion/');
  if(parity)return <section className="parity-landing parity-games" aria-label="Games workspace">
   {!Game||!selected?<><div className="page-header"><p className="muted">Quick, simple games for a study break — nothing study-related, just a few minutes of fun.</p></div><div className="class-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><NativeButton type="button" className="class-tile" key={id} aria-label={label} onClick={()=>{if(isMigrated(id))setSelected(id);}}><strong><span aria-hidden="true">{legacyGameInfo[id].icon} </span>{label}</strong><span className="small">{legacyGameInfo[id].description}</span></NativeButton>)}</div></>:<>
    <div className="page-header"><div><h2>{legacyGameInfo[selected].icon} {catalogue.find(([id])=>id===selected)?.[1]}</h2><p className="muted">{legacyGameInfo[selected].description}</p></div></div>
-   {selected==='openkrillion'?<><Button variant="ghost" onClick={()=>setSelected(null)}>← Back to Games</Button><div className="card parity-game-holder"><Game/></div></>:<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}><div className="parity-game-layout"><div className="card parity-game-holder"><Game/>{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</div><aside aria-label="Leaderboard" className="card parity-game-leaderboard">{leaderboards?<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>:<><h3>🏆 Leaderboard</h3><p className="small">{save?'Leaderboard publication is not connected.':'Sign in to see the leaderboard and add your own score.'}</p></>}</aside></div></GameProgress>}
+   {selected==='openkrillion'?<><Button variant="ghost" onClick={()=>setSelected(null)}>← Back to Games</Button><div className="card parity-game-holder"><Game/></div></>:<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}><div className="parity-game-layout"><div className="card parity-game-holder">{online&&selected==='ultimatettt'?<><OnlineUltimate key={online.ownerId} port={online}/><details className="sl-disclosure"><summary>Play locally on this device</summary>{localGame}</details></>:localGame}</div><aside aria-label="Leaderboard" className="card parity-game-leaderboard">{leaderboards?<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>:<><h3>🏆 Leaderboard</h3><p className="small">{save?'Leaderboard publication is not connected.':'Sign in to see the leaderboard and add your own score.'}</p></>}</aside></div></GameProgress>}
   </>}
  </section>;
  return <section className="study-panel sl-stack" aria-label="Games workspace">
   <p>Take a short study break. These games are for recreation, not learning evidence. {save?'You can save personal game records to your account.':'Preview scores stay in this visit.'} {online?'Online Ultimate Tic-Tac-Toe is available.':'Online matches are not connected.'} {leaderboards?'Leaderboard publication is available.':'Leaderboard publication is not connected.'}</p>
-  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}><Game/>{leaderboards&&<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
+  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}>{localGame}{leaderboards&&<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
-   <p><a href={site.origin+'/openkrillion/'}>Original OpenKrillion daily game and settings ↗</a></p>
+   {originalKrillion&&<p><a href={originalKrillion}>Original OpenKrillion daily game and settings ↗</a></p>}
   </>}
  </section>;
 }
