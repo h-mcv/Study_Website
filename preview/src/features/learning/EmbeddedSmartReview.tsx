@@ -6,7 +6,7 @@ import {type SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
 import {AccountStudySessions} from '../flashcards/AccountStudySessions';
 import {guidedBankSelection,guidedGenerationAllowed} from '../flashcards/adaptive-bank.ts';
 import {requestAdaptiveBatch} from '../flashcards/adaptive-generation.ts';
-import {startGuidedReview} from './start-guided-review.ts';
+import {startGuidedReview,guidedExactCard} from './start-guided-review.ts';
 import {readLegacyReviewSessions} from '../flashcards/legacy-review-sessions.ts';
 import {type CourseSpecReader} from '../classes/course-spec-reader.ts';
 import {type ReadRecording} from '../flashcards/MusicRecording';
@@ -26,6 +26,7 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
  const summary=useMemo(()=>readReviewSummary(snapshot,Date.now()),[snapshot]);
  const admission=summary.status==='ready'?summary.admission:undefined;
  const readyBank=useMemo(()=>guidedBankSelection(snapshot,{deckIds:[deckId],mode:'mixed'},Date.now()).length>0,[snapshot,deckId]);
+ const nativeExact=useMemo(()=>!readyBank&&!!guidedExactCard(snapshot,{deckId,subjectId},Date.now()),[snapshot,deckId,subjectId,readyBank]);
  const canGenerate=!!request&&(admission?.remaining??0)>0;
  const validEntry=entry?.status==='ready'&&entry.raw.nativeBankFeed===true&&Array.isArray(entry.raw.scopeDeckIds)&&entry.raw.scopeDeckIds.length===1&&entry.raw.scopeDeckIds[0]===deckId;
  const guardedSave:SaveAccountChange=(expected,change)=>save(expected,current=>{
@@ -33,12 +34,12 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
   return change(current);
  });
  async function start(){
-  if(!allowed||busy||pending.current||entry||damaged||finished||!readyBank&&!canGenerate)return;
+  if(!allowed||busy||pending.current||entry||damaged||finished||!readyBank&&!nativeExact&&!canGenerate)return;
   const controller=new AbortController();pending.current=controller;
   setBusy(true);setMessage('');
   try{
    let batch:Awaited<ReturnType<typeof requestAdaptiveBatch>>|undefined;
-   if(!readyBank&&request){
+   if(!readyBank&&!nativeExact&&request){
     if(!guidedGenerationAllowed(snapshot,Date.now()))return;
     batch=await requestAdaptiveBatch(snapshot,[deckId],'mixed',request,controller.signal,courseReader);
     if(controller.signal.aborted)return;
@@ -54,7 +55,7 @@ export function EmbeddedSmartReview({snapshot,revision,deckId,subjectId,reviewId
  if(finished)return <p role="status">Smart Test finished. Your marked answers are saved; finish this study activity when ready.</p>;
  if(damaged||entry&&!validEntry)return <p role="status">The saved review has an incompatible or damaged scope. No questions were changed.</p>;
  return <div className="sl-card sl-stack" aria-label="Smart Test within Study Mode">
-  {!entry?<><Button disabled={busy||!readyBank&&!canGenerate} onClick={()=>void start()}>{busy?'Preparing Smart Test…':readyBank?'Start Smart Test for this deck':'Generate questions and start Smart Test'}</Button>{!readyBank&&!canGenerate&&<p>No eligible questions and no current generation allowance. Choose another activity or use the manual editor.</p>}{busy&&<Button variant="outline" onClick={()=>pending.current?.abort()}>Cancel preparation</Button>}{message&&<p role="status">{message}</p>}</>:!open?<><p>Review paused. Saved responses remain in your account.</p><Button onClick={()=>setOpen(true)}>Resume this Smart Test</Button></>:<AccountStudySessions snapshot={snapshot} revision={revision} selected={reviewId} select={id=>setOpen(id===reviewId)} save={guardedSave} request={request} courseReader={courseReader} readRecording={readRecording} embedded/>}
+  {!entry?<><Button disabled={busy||!readyBank&&!canGenerate} onClick={()=>void start()}>{busy?'Preparing Smart Test…':readyBank?'Start Smart Test for this deck':nativeExact?'Start approved exact recall':'Generate questions and start Smart Test'}</Button>{!readyBank&&!canGenerate&&<p>No eligible questions and no current generation allowance. Choose another activity or use the manual editor.</p>}{busy&&<Button variant="outline" onClick={()=>pending.current?.abort()}>Cancel preparation</Button>}{message&&<p role="status">{message}</p>}</>:!open?<><p>Review paused. Saved responses remain in your account.</p><Button onClick={()=>setOpen(true)}>Resume this Smart Test</Button></>:<AccountStudySessions snapshot={snapshot} revision={revision} selected={reviewId} select={id=>setOpen(id===reviewId)} save={guardedSave} request={request} courseReader={courseReader} readRecording={readRecording} embedded/>}
   {admission&&<p className="sl-help">Guided review: {admission.remaining} additional new question{admission.remaining===1?'':'s'} currently allowed in the rolling 24-hour budget. Due reviews stay available. Manual Smart Test is unchanged.</p>}
   <p className="sl-help">Use the native review controls to finish or pause. Leaving this activity retains the saved review for later resumption.</p>
  </div>;
