@@ -228,7 +228,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
       }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin, ...(command.responseMs!==undefined?{responseMs:command.responseMs}:{}), ...(binding?{curriculumBinding:binding}:{}) });
-      const pilotAttempt:PilotAttempt={marking:markingOrigin,firstAttempt:entry.current.lastSessionId!==reviewSessionId||(!entry.current.failedThisSession&&!entry.current.correctThisSession),score:score.score,now,answerKind:command.answer.kind,selfScored:'selfScore' in command.answer&&command.answer.selfScore!==undefined};
+      const pilotAttempt:PilotAttempt={marking:markingOrigin,firstAttempt:entry.current.lastSessionId!==reviewSessionId||(!entry.current.failedThisSession&&!entry.current.correctThisSession),score:score.score,now,answerKind:command.answer.kind,selfScored:'selfScore' in command.answer&&command.answer.selfScore!==undefined,...(command.answer.kind==='text'?{answerText:command.answer.value}:command.answer.kind==='timeline'?{answerOrder:command.answer.order}:{})};
       const pilot=recallPilotTransition(snapshot,entry.current,pilotAttempt);
       const retained=pilot?null:retainRecallPilotOnRetry(snapshot,entry.current,pilotAttempt,outcome.question.dueAt);
       const interval=pilot?Math.floor((pilot.dueAt-now)/DAY):0;
