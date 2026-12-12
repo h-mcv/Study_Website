@@ -1,4 +1,5 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {validateSectionDependencies,type SectionDependency} from './section-dependencies.ts';
 import {curriculumCardSignature} from '../classes/course-progress.ts';
 import {decodeOutlineTemplate,outlineIdentity,learningTopicKey,validLearningTopicTags,type OutlineTemplate} from './book-catalogue.ts';
 
@@ -6,7 +7,7 @@ export type CoverageStatus='unseen'|'in-progress'|'covered';
 export type ChapterSection={id:string;title:string;status:CoverageStatus;topicTags?:string[]};
 export type ClassChapter={id:string;subjectId:string;book:string;edition:string;title:string;sections:ChapterSection[]};
 export type CoverageDeckLink={deckId:string;chapterId:string;sectionIds:string[];stamp:string};
-export type ClassCoverage={version:1;chapters:ClassChapter[];links:CoverageDeckLink[]};
+export type ClassCoverage={version:1;chapters:ClassChapter[];links:CoverageDeckLink[];dependencies?:SectionDependency[]};
 export type ClassCoverageCommand=
  | {kind:'import-learning-outline';subjectId:string;template:OutlineTemplate;reviewed:boolean}
  | {kind:'add-learning-chapter';subjectId:string;book:string;edition:string;title:string;sections:string[]}
@@ -15,7 +16,8 @@ export type ClassCoverageCommand=
  | {kind:'set-learning-frontier';chapterId:string;sectionId:string;complete:boolean}
  | {kind:'split-learning-section';chapterId:string;sectionId:string;sections:string[]}
  | {kind:'link-learning-deck';deckId:string;chapterId:string;sectionIds:string[]}
- | {kind:'unlink-learning-deck';deckId:string};
+ | {kind:'unlink-learning-deck';deckId:string}
+ | {kind:'set-section-dependency';before:string;after:string;reviewed:boolean;remove?:boolean};
 
 const id=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=200;
 const label=(v:unknown,max=200):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
@@ -44,7 +46,9 @@ function decode(value:unknown):ClassCoverage|null{
   if(!c||l.sectionIds.some(s=>!c.sections.some(section=>section.id===s)))return null;
   seen.add(l.deckId);links.push({deckId:l.deckId,chapterId:l.chapterId,sectionIds:[...l.sectionIds],stamp:l.stamp});
  }
- return {version:1,chapters,links};
+ const dependencies=value.dependencies===undefined?undefined:validateSectionDependencies(value.dependencies,chapters);
+ if(dependencies===null)return null;
+ return {version:1,chapters,links,...(dependencies?.length?{dependencies}:{})};
 }
 export function readClassCoverage(snapshot:LegacyStudySnapshot):ClassCoverage|null{
  return decode(snapshot.settings.learningCoverageV1);
@@ -102,7 +106,14 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
   const sections=command.sections.map(title=>({id:crypto.randomUUID(),title:title.trim(),status:'unseen' as const}));
   // Do not assume a finer-grained section has been taught. Prior reviewed
   // question references become ineligible; deck confirmations are withdrawn.
-  next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.flatMap(s=>s.id===command.sectionId?sections:[s])}:chapter),links:coverage.links.filter(l=>!l.sectionIds.includes(command.sectionId))};
+  next={...coverage,chapters:coverage.chapters.map(chapter=>chapter.id===c.id?{...chapter,sections:chapter.sections.flatMap(s=>s.id===command.sectionId?sections:[s])}:chapter),links:coverage.links.filter(l=>!l.sectionIds.includes(command.sectionId)),...(coverage.dependencies?{dependencies:coverage.dependencies.filter(e=>e.before!==command.sectionId&&e.after!==command.sectionId)}:{})};
+ }else if(command.kind==='set-section-dependency'){
+  const owner=coverage.chapters.find(c=>c.sections.some(s=>s.id===command.before));
+  const edges=coverage.dependencies??[],matches=(e:SectionDependency)=>e.before===command.before&&e.after===command.after;
+  if(!owner||!active(owner.subjectId)||command.reviewed!==true||typeof command.remove!=='undefined'&&typeof command.remove!=='boolean'||(command.remove?!edges.some(matches):edges.some(matches)))return {error:'Review a new prerequisite relationship or remove an existing one.'};
+  const dependencies=validateSectionDependencies(command.remove?edges.filter(e=>!matches(e)):[...edges,{before:command.before,after:command.after}],coverage.chapters);
+  if(!dependencies)return {error:'Choose two different sections in the same subject without creating a cycle.'};
+  next={...coverage,dependencies};
  }else if(command.kind==='link-learning-deck'){
   const c=coverage.chapters.find(c=>c.id===command.chapterId);
   const decks=Array.isArray(snapshot.flashcardDecks)?snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===command.deckId):[];
