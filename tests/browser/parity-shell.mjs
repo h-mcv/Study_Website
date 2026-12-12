@@ -337,6 +337,8 @@ try{
   await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
   const focusDialog=account.page.getByRole('dialog',{name:'Study Mode',exact:true});
   await focusDialog.waitFor();
+  assert.equal(await guided.locator('.sl-study-progress-dots span').count(),1);
+  assert.equal(await guided.locator('.sl-study-progress-dots span[data-current="true"]').count(),1);
   assert.ok(await focusDialog.evaluate(dialog=>dialog.getBoundingClientRect().width>=innerWidth*.95&&dialog.getBoundingClientRect().height>=innerHeight*.95));
   await account.page.keyboard.press('Escape');
   await focusDialog.waitFor({state:'detached'});
@@ -348,6 +350,9 @@ try{
   await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
   await guided.getByRole('button',{name:'Take a break, then next task',exact:true}).click();
+  await guided.getByRole('heading',{name:'Take a breather',exact:true}).waitFor();
+  await guided.getByText('Get up and stretch, or step outside for a minute of fresh air.',{exact:true}).waitFor();
+  assert.equal(await guided.locator('.sl-study-progress-dots span').count(),2);
   await guided.getByRole('button',{name:'Play a quick game',exact:true}).click();
   const breakGames=guided.getByRole('region',{name:'Study break games',exact:true});
   await breakGames.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).click();
