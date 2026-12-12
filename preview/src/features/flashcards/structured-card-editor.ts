@@ -16,7 +16,7 @@ export type InfoSection = { heading: string; points: InfoPoint[] };
 export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
-  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string;
+  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string; algebraMode?:string;
   recording?: Recording;
 };
 
@@ -102,7 +102,7 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
     case 'term': {
       if(card.data==null)return fields;
       const algebra=readAlgebraCriterion(card.data);
-      if(algebra)return {...fields,algebraExpression:algebra.expression,algebraVariable:algebra.variable};
+      if(algebra)return {...fields,algebraExpression:algebra.expression,algebraVariable:algebra.variable,...(algebra.mode?{algebraMode:algebra.mode}:{})};
       const numeric=readNumericCriterion(card.data);
       if(numeric&&isRecord(card.data)&&Object.keys(card.data).length===1)return {...fields,numericValue:numeric.value,numericTolerance:numeric.absoluteTolerance,numericUnits:numeric.units.join('\n')};
       const answers=readExactRecallAnswers(card.data);
@@ -154,8 +154,8 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
       if(!content)return {error:'Enter an answer.'} as const;
       if(fields.algebraExpression?.trim()||fields.algebraVariable?.trim()){
         if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
-        const criterion=validateAlgebraCriterion({version:1,variable:fields.algebraVariable?.trim(),expression:fields.algebraExpression??''});
-        if(!criterion)return {error:'Enter one variable (a single Latin letter) and a supported polynomial expression.'} as const;
+        const criterion=validateAlgebraCriterion({version:1,variable:fields.algebraVariable?.trim(),expression:fields.algebraExpression??'',...(fields.algebraMode&&fields.algebraMode!=='expression'?{mode:fields.algebraMode}:{})});
+        if(!criterion)return {error:'Enter one variable and a supported polynomial; solution-set mode requires a linear or quadratic equation with rational real roots.'} as const;
         return {card:{front,back:content,data:{algebraRecallV1:criterion}}} as const;
       }
       if(fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()){
