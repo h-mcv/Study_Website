@@ -7,7 +7,7 @@ import {addSampleWeek,plannerResetReview,resetPlannerSchedule} from './workspace
 import {downloadStudyBackup} from './download-study-backup';
 import {variant} from '../../site';
 
-export function WorkspaceMaintenancePanel({snapshot,revision,writer,disabled=false,onPendingChange}:{snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onPendingChange:(pending:boolean)=>void}){
+export function WorkspaceMaintenancePanel({snapshot,revision,writer,disabled=false,onPendingChange}:{snapshot:LegacyStudySnapshot;revision:string;writer:Pick<AccountStudyWriter,'commit'>;disabled?:boolean;onPendingChange:(pending:boolean)=>void}){
  const [edit,setEdit]=useState<{revision:string;kind:'sample'|'reset'}|null>(null),[backup,setBackup]=useState(false),[confirmation,setConfirmation]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false);
  const review=plannerResetReview(snapshot);
