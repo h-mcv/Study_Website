@@ -66,7 +66,8 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  }
  async function changePilot(enabled:boolean,format:'list'|'timeline'|'typed'='list'){
   if(!save||savingPilot)return;
-  if(enabled&&!window.confirm('Enable the experimental scheduler for future deterministically marked list-recall reviews? Other questions keep their current scheduling.'))return;
+  const label=format==='list'?'list recall':format==='timeline'?'timeline ordering':'approved exact typed answers';
+  if(enabled&&!window.confirm('Enable the experimental scheduler for future deterministically marked '+label+' reviews? Other questions keep their current scheduling.'))return;
   setSavingPilot(true);setPilotMessage('');
   try{const ok=await save({kind:'set-recall-pilot',enabled,format});setPilotMessage(ok?'Scheduling preference saved. Existing due dates remain unchanged.':'Preference was not confirmed saved.');}catch{setPilotMessage('Preference was not confirmed saved.');}finally{setSavingPilot(false);}
  }
