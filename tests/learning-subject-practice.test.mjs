@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {subjectPracticeMethods,recommendPracticeMethod,rotatePracticeMethods,isPracticeMethodId} from '../preview/src/features/learning/subject-practice-methods.ts';
+import {subjectPracticeMethods,recommendPracticeMethod,rotatePracticeMethods,sectionPracticeMethods,isPracticeMethodId} from '../preview/src/features/learning/subject-practice-methods.ts';
 import {studyActivityCandidates,chooseStudyActivity,flashcardCreationPolicy} from '../preview/src/features/learning/study-activities.ts';
 const ids=(name,profile)=>subjectPracticeMethods(name,profile).map(m=>m.id);
 test('subject methods follow exact taxonomy identity and preserve general retrieval alternatives',()=>{
@@ -61,12 +61,18 @@ test('rotate from the last self-checked method but keep suitable time constraint
  assert.equal(isPracticeMethodId('listening'),true);
  assert.equal(isPracticeMethodId('fictional-method'),false);
 });
-test('only saved, non-future method history affects the next recommendation',()=>{
+test('only saved, recent method history and explicit relevant alternatives affect the next recommendation',()=>{
  const data={subjects:[{id:'p',name:'Physics'}],tasks:[],exams:[],learningCoverage:{version:1,links:[],chapters:[{id:'c',subjectId:'p',book:'Notes',edition:'',title:'Motion',sections:[{id:'s',title:'Speed',status:'covered'}]}]}};
  const candidate=(recency)=>studyActivityCandidates({...data,activityRecency:recency},undefined,{date:'2026-12-11'})[0];
  assert.equal(candidate([]).practiceMethod.id,'problem');
  const history={id:'section:s',subjectId:'p',kind:'chapter-review',date:'2026-12-10',methodDate:'2026-12-10',practiceMethod:'problem'};
- assert.equal(candidate([history]).practiceMethod.id,'diagram');
+ assert.equal(candidate([history]).practiceMethod.id,'problem');
+ const explicit=structuredClone(data);explicit.learningCoverage.chapters[0].sections[0].topicTags=['Equations of motion','Graph interpretation'];
+ const candidateWithLabels=recency=>studyActivityCandidates({...explicit,activityRecency:recency},undefined,{date:'2026-12-11'})[0];
+ assert.equal(candidateWithLabels([]).practiceMethod.id,'problem');
+ assert.equal(candidateWithLabels([history]).practiceMethod.id,'diagram');
+ assert.equal(candidateWithLabels([{...history,methodDate:'2026-11-01'}]).practiceMethod.id,'problem');
+ assert.equal(candidateWithLabels([{...history,methodDate:'2026-12-12'}]).practiceMethod.id,'problem');
  assert.equal(candidate([{...history,methodDate:'2026-12-12'}]).practiceMethod.id,'problem');
  assert.equal(candidate([{...history,subjectId:'m'}]).practiceMethod.id,'problem');
 });
@@ -123,4 +129,17 @@ test('contrasting methods influence equal-priority independent practice only, wi
  assert.equal(chooseStudyActivity([{...contrast,practiceContrasts:[{family:'optical-process',side:'b',sections:['a']}]},other],30,new Set(),previous).id,'a');
  const homework={...other,kind:'homework',essential:true,priority:1};
  assert.equal(chooseStudyActivity([contrast,homework],30,new Set(),previous).id,'a');
+});
+
+test('specific learning methods follow exact section labels without suppressing manual alternatives',()=>{
+ const physics=subjectPracticeMethods('Physics');
+ assert.equal(sectionPracticeMethods(physics,['Experimental uncertainty']).methods[0].id,'practical');
+ assert.equal(sectionPracticeMethods(physics,['Graph interpretation']).methods[0].id,'diagram');
+ assert.equal(sectionPracticeMethods(physics,['Graph interpretation'],'diagram').methods[0].id,'diagram');
+ assert.equal(sectionPracticeMethods(physics,['A chapter with no matching label'],'problem').methods[0].id,'problem');
+ assert.equal(sectionPracticeMethods(physics,['music theory']).matched,false);
+ assert.equal(sectionPracticeMethods(subjectPracticeMethods('Music'),['Music theory']).methods[0].id,'composition');
+ assert.equal(sectionPracticeMethods(subjectPracticeMethods('Spanish'),['Listening comprehension']).methods[0].id,'listening');
+ const ranked=sectionPracticeMethods(physics,['Graph interpretation']);
+ assert.deepEqual(new Set(ranked.methods.map(m=>m.id)),new Set(physics.map(m=>m.id)));
 });
