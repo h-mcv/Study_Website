@@ -1,0 +1,58 @@
+import type {QuestionFormat} from './engine.ts';
+export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
+export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening';
+export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
+export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean};
+export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
+const day=86400000;
+function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
+ const seen=new Set<string>(),out:FormatObservation[]=[];
+ let last=Infinity;
+ for(const r of rows.filter(r=>formats.includes(r.format)&&Number.isFinite(r.at)&&r.weight>0&&r.score>=0&&r.score<=1).sort((a,b)=>b.at-a.at||a.questionId.localeCompare(b.questionId))){
+  if(seen.has(r.reviewSessionId)||last-r.at<day)continue;
+  seen.add(r.reviewSessionId);last=r.at;out.push(r);
+  if(out.length>=5)break;
+ }
+ return out;
+}
+const strong=(r:readonly FormatObservation[])=>r.length>=2&&r.slice(0,2).every(x=>x.score>=.85)&&r.slice(0,2).reduce((s,x)=>s+x.weight,0)>=.15;
+const weak=(r:readonly FormatObservation[])=>r.length>=2&&r.slice(0,2).every(x=>x.score<.65)&&r.slice(0,2).reduce((s,x)=>s+x.weight,0)>=.10;
+const intent=(reason:QuestionIntentReason,types:GuidedQuestionType[],dimensions:QuestionIntent['dimensions'],targetSuccess:number):QuestionIntent=>({reason,types,dimensions,targetSuccess});
+/** Choose from source affordances and spaced, provenance-filtered observations.
+ * No global mastery assertion; strong/weak rules are provisional thresholds.
+ * A cue or successful recognition never substitutes for unaided recall. */
+export function chooseQuestionIntent(source:IntentSource,observations:readonly FormatObservation[],hasRepair=false):QuestionIntent{
+ const recall=recentIndependent(observations,['recall']),recognition=recentIndependent(observations,['mcq','trueFalse']),cue=recentIndependent(observations,['cued']),application=recentIndependent(observations,['application','explanation']);
+ if(source.kind==='graph'){
+  const labels=(source.labelCount??0)>=2,draw=source.canDraw!==false,complete=source.removable===true;
+  const basic:GuidedQuestionType[]=[...(labels?['diagram_label' as const]:[]),'diagram_identify'];
+  if(hasRepair||weak(cue)||weak(application))return intent('diagram-repair',[...(complete?['diagram_complete' as const]:[]),...(labels?['diagram_label' as const]:[]),'diagram_describe'],['recall','understanding'],.8);
+  if(strong(cue)||strong(application)||strong(recall))return intent('diagram-application',[...(draw?['diagram_draw' as const]:[]),...(complete?['diagram_complete' as const]:[]),'diagram_describe'],['understanding','application'],.75);
+  return intent('diagram-retrieval',basic,['recall'],.8);
+ }
+ if(source.kind==='music'&&source.extract)return intent('listening',['short','definition'],strong(recall)?['understanding','application']:['recall','understanding'],.8);
+ if(source.kind==='timeline'){
+  if(strong(cue)||strong(recall))return intent('uncued-probe',['short','list'],['recall','understanding'],.8);
+  return intent('sequence-retrieval',['timeline','list'],['recall'],.8);
+ }
+ if(hasRepair||weak(application)&&strong(recall))return intent(weak(application)&&strong(recall)?'application-repair':'repair',['short',...(source.kind==='list'?['list' as const]:[])],['recall','understanding','application'],.8);
+ if(strong(recall))return intent(strong(application)?'application-probe':weak(application)?'application-repair':'application-probe',['short'],['understanding','application'],.7);
+ if(weak(recall)&&!strong(recognition)&&source.kind==='term')return intent('recognition-bridge',['mcq','definition'],['recall'],.85);
+ if(strong(recognition))return intent('uncued-probe',source.kind==='list'?['list','short']:['definition','short'],['recall'],.8);
+ if(source.kind==='list')return intent('initial-retrieval',['list','short'],['recall'],.8);
+ return intent('initial-retrieval',['definition','short'],['recall'],.8);
+}
+export const intentDescription:Record<QuestionIntentReason,string>={
+ 'initial-retrieval':'Establish independent recall of the covered source.',
+ 'recognition-bridge':'Repeated weak independent recall: use a short recognition bridge or simpler recall; test unaided recall again later.',
+ 'uncued-probe':'Check independent recall after successful cued or recognition practice.',
+ repair:'Target a recurring missing criterion without revealing it before the attempt.',
+ explanation:'Check reasoning, not just remembered wording.',
+ 'application-probe':'Repeated successful recall: test understanding or application in a new supported context.',
+ 'application-repair':'Revisit the application step that remains weak despite recall.',
+ 'sequence-retrieval':'Practise the documented order of events or steps.',
+ 'diagram-retrieval':'Check recognition and labels before asking for full reconstruction.',
+ 'diagram-repair':'Practise the diagram components or explanations that may need repair.',
+ 'diagram-application':'Check reconstruction or interpretation after successful component practice.',
+ listening:'Use the authorised recording to retrieve or explain supported musical features.'
+};
