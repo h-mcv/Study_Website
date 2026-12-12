@@ -2,9 +2,9 @@ import type {AlgebraRepair} from './algebra-repair.ts';
 import type {NumericRepair} from './numeric-repair.ts';
 import type {QuestionFormat} from './engine.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
-export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair';
+export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair'|'algebra-form-check';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
-export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;algebraSolutions?:boolean;algebraRepair?:AlgebraRepair|undefined;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
+export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;algebraSolutions?:boolean;algebraRequiredForm?:boolean;algebraRepair?:AlgebraRepair|undefined;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
 const day=86400000;
 function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
@@ -28,7 +28,7 @@ export function chooseQuestionIntent(source:IntentSource,observations:readonly F
  if(source.kind==='term'&&source.algebra){
   const repair=source.algebraRepair;
   if(repair)return intent(repair==='wrong-form'?'algebra-form-repair':repair==='missing-solutions'?'algebra-completeness-repair':repair==='extra-solutions'?'algebra-validation-repair':'algebra-method-repair',['short'],['understanding'],.8);
-  return intent(source.algebraSolutions?'algebra-solutions-check':'algebra-result-check',['short'],['application'],.8);
+  return intent(source.algebraSolutions?'algebra-solutions-check':source.algebraRequiredForm?'algebra-form-check':'algebra-result-check',['short'],['application'],.8);
  }
  if(source.kind==='term'&&source.numeric){
   if(source.numericRepair)return intent(source.numericRepair==='wrong-unit'?'numeric-unit-repair':'numeric-value-repair',['short'],['understanding'],.8);
@@ -66,6 +66,7 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'diagram-repair':'Practise the diagram components or explanations that may need repair.',
  'diagram-application':'Check reconstruction or interpretation after successful component practice.',
  listening:'Use the authorised recording to retrieve or explain supported musical features.',
+ 'algebra-form-check':'Produce a mathematically equivalent polynomial in the explicitly requested representation; working is not assessed.',
  'algebra-form-repair':'Repeated equivalent answers in the wrong form: practise interpreting the instruction and choosing a representation.',
  'algebra-method-repair':'Repeated non-equivalent expressions or mixed solution errors: reconstruct the supported method without assuming a specific erroneous step.',
  'algebra-completeness-repair':'Repeated incomplete solution sets: practise how to find all distinct roots.',
