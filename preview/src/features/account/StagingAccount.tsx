@@ -55,6 +55,7 @@ import { GuidedAccountSetup } from './GuidedAccountSetup';
 import { AccountProfile } from './AccountProfile';
 import { SchoolChoicePanel } from './SchoolChoicePanel';
 import { SchoolYearPanel } from './SchoolYearPanel';
+import {LegacyPrivacy} from '../../parity/LegacyLanding';
 import {WorkspaceMaintenancePanel} from './WorkspaceMaintenancePanel';
 import { AccountPreferencesPanel,AccountPlanningModePanel } from './AccountPreferencesPanel';
 import { AccountConnectionsPanel } from './AccountConnectionsPanel';
@@ -134,6 +135,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const announcementReader=useMemo(()=>createAnnouncements(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const chat=useMemo(()=>createStudyChat(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const [chatPending,setChatPending]=useState(false);
+  const [privacyOpen,setPrivacyOpen]=useState(false);
   const [profilePending,setProfilePending]=useState(false),[schoolPending,setSchoolPending]=useState(false),[appearancePending,setAppearancePending]=useState(false),[planningPending,setPlanningPending]=useState(false),[maintenancePending,setMaintenancePending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false),[communityPending,setCommunityPending]=useState(false),[tutorPending,setTutorPending]=useState(false),[prepProjectPending,setPrepProjectPending]=useState(false),[calendarPending,setCalendarPending]=useState(false),[coursePending,setCoursePending]=useState(false);
@@ -506,6 +508,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {presentation&&cloud&&!mobile&&view==='settings'&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
           {presentation&&cloud&&!mobile&&view==='settings'&&<section className="card section parity-settings-section"><h3>Feature requests</h3><p className="small">Suggest an improvement or vote for an idea.</p><a className="button ghost" href="/feature-requests">View feature requests</a></section>}
           {presentation&&cloud&&!mobile&&view==='settings'&&<WorkspaceMaintenancePanel key={'workspace-maintenance:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setMaintenancePending} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
+          {presentation&&cloud&&!mobile&&view==='settings'&&<section className="card section parity-settings-section" aria-label="Privacy settings"><div className="settings-row"><div><strong>Privacy</strong><p className="small">What we collect and how to control your data.</p></div><NativeButton type="button" aria-expanded={privacyOpen} onClick={()=>setPrivacyOpen(value=>!value)}>{privacyOpen?'Close privacy notice':'View privacy notice'}</NativeButton></div>{privacyOpen&&<LegacyPrivacy embedded onBack={()=>setPrivacyOpen(false)}/>}</section>}
+
 
 
           {cloud&&!mobile&&view==='settings'&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
