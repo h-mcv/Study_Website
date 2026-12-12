@@ -25,6 +25,7 @@ export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
+  | (Cursor & {kind:'reveal';answer:{kind:'text';value:string}})
   | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
   | (Cursor & {kind:'grade-diagram-ai';answer:{kind:'diagram';board:unknown;description:string};grade:AdaptiveGrade})
   | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;aiFeed?:boolean;guidedReview?:boolean }
@@ -198,7 +199,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     if(command.kind==='advance'&&feed&&entry.raw.nativeAiFeed===true&&end&&!entry.retryQueue.length&&!nextBank.length&&(!guided||guidedGenerationAllowed(snapshot,now)))return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
     const replanned=command.kind==='advance'&&!end?replanAdaptiveTail(snapshot,entry,now):null;
-    changed = { ...entry.raw, currentResult: null, pendingAnswer: '',
+    changed = { ...entry.raw, currentResult: null, pendingAnswer: '', learningRevealedQuestionId:null,
       timelineOrder: [], timelineQuestionId: null, diagramLabelAnswers: [], diagramDescription: '',
       diagramAnswerBoard: null, diagramAnswerBoardQuestionId: null,
       ...(end||completed ? {
@@ -209,10 +210,14 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   } else {
     if (entry.raw.currentResult != null) return { error: 'This question already has a saved result.' };
     const response = savedAnswer(entry.current, command.answer,snapshot);
-    if (command.kind === 'checkpoint') {
+    if(command.kind==='reveal'){
+      if(!response||studyQuestion(entry.current,snapshot)?.kind!=='text'||!command.answer.value.trim())return {error:'Save an attempt before revealing its reviewed answer.'};
+      changed={...entry.raw,...response,learningRevealedQuestionId:entry.current.id};
+    }else if (command.kind === 'checkpoint') {
       if (!response) return { error: 'This response could not be saved.' };
       changed = { ...entry.raw, ...response };
     } else {
+      if(entry.raw.learningRevealedQuestionId===entry.current.id&&(command.kind!=='grade'||command.answer.kind!=='text'||command.answer.selfScore===undefined))return {error:'The model answer was revealed. Compare and self-grade this response instead.'};
       const aiGrade=command.kind==='grade-ai'||command.kind==='grade-diagram-ai'?decodeAdaptiveGrade(command.grade):undefined;
       const task=command.kind==='grade-diagram-ai'?readDiagramTask(snapshot,entry.current):null;
       const score=command.kind==='grade-ai'
