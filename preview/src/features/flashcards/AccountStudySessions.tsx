@@ -1,6 +1,7 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import {intentDescription,type QuestionIntentReason} from '../learning/question-intent';
+import {algebraResponseScore} from './algebra-recall';
 import {numericCriterionLabel,numericResponseScore} from './numeric-recall';
 import {guidedExactRefillScope,advanceGuidedExact} from '../learning/start-guided-review';
 import {useResponseDuration} from '../learning/use-response-duration.ts';
@@ -55,6 +56,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
     if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
   }
   async function grade(response: StudyAnswer) {
+    if(model?.kind==='text'&&model.algebraCriterion&&response.kind==='text'&&response.selfScore===undefined&&algebraResponseScore(model.algebraCriterion,response.value)===null){setMarkMessage('Enter one supported polynomial expression, or compare and self-grade. No mark has been saved.');return;}
     if(model?.kind==='text'&&model.numericCriterion&&response.kind==='text'&&response.selfScore===undefined&&numericResponseScore(model.numericCriterion,response.value)===null){setMarkMessage('Enter one supported numerical result with its unit, or compare and self-grade. No mark has been saved.');return;}
     setMarkMessage('');await save({ kind: 'grade', ...cursor, answer: response, ...(!revealed?duration():{}) });
   }
@@ -111,6 +113,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
           {model.kind==='text'&&model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
+          {model.kind==='text'&&model.algebraCriterion&&<p>Reviewed equivalent expression: {model.algebraCriterion.expression}. Final expression only; compare your working separately.</p>}
           {model.kind==='text'&&model.numericCriterion&&<p>Reviewed numerical result: {numericCriterionLabel(model.numericCriterion)}. Final answer only; compare your working with the model.</p>}
           <NativeButton type="button" disabled={marking} onClick={() => void advance()}>
             {marking?'Preparing more questions…':feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
@@ -132,6 +135,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
         </>
       ) : (
         <>
+          {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">Enter a single polynomial in {model.algebraCriterion.variable}. Equivalent expressions are accepted; working and required forms are not assessed.</p>}
           {model.kind==='text'&&model.numericCriterion&&<p className="sl-help">Work out the result independently. Enter one numerical answer, including a unit if required. Only the final answer is checked, not your working.</p>}
           <label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
             <NativeTextArea value={answer} disabled={marking} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
@@ -140,6 +144,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
             <h4>Model answer</h4>
             <p className="card-text">{model.answer}</p>
             {model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
+            {model.algebraCriterion&&<p>Reviewed equivalent expression: {model.algebraCriterion.expression}</p>}
             {model.numericCriterion&&<p>Reviewed numerical result: {numericCriterionLabel(model.numericCriterion)}</p>}
             <div className="study-actions">{([[1, 'Got it'], [0.5, 'Partly'], [0, 'Missed it']] as const).map(([score, label]) => (
               <NativeButton type="button" key={score} disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer, selfScore: score })}>
@@ -148,10 +153,10 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
             ))}</div>
           </div>}
           <div className="study-actions">
-            {model.kind === 'list'||model.kind==='text'&&(model.exactAnswers||model.numericCriterion)&&!revealed ? <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
+            {model.kind === 'list'||model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion)&&!revealed ? <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer })}>Check and save</NativeButton>
               : !revealed && <NativeButton type="button" disabled={marking||!answer.trim()} onClick={() => setRevealed(true)}>Compare with model answer</NativeButton>}
-            {model.kind==='text'&&(model.exactAnswers||model.numericCriterion)&&!revealed&&<NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>setRevealed(true)}>Compare and self-grade instead</NativeButton>}
-            {request&&model.kind==='text'&&!revealed&&!model.exactAnswers&&!model.numericCriterion&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark and save with AI'}</NativeButton>}
+            {model.kind==='text'&&(model.exactAnswers||model.numericCriterion||model.algebraCriterion)&&!revealed&&<NativeButton type="button" disabled={marking||!answer.trim()} onClick={()=>setRevealed(true)}>Compare and self-grade instead</NativeButton>}
+            {request&&model.kind==='text'&&!revealed&&!model.exactAnswers&&!model.numericCriterion&&!model.algebraCriterion&&<NativeButton type="button" disabled={marking||!adaptiveGradingInput(snapshot,entry.current,answer)} onClick={()=>void markWithAi()}>{marking?'Marking answer…':'Mark and save with AI'}</NativeButton>}
             {marking&&<NativeButton type="button" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('AI marking cancelled. A save already submitted may still complete.');}}>Cancel marking</NativeButton>}
             {markMessage&&<p role="status">{markMessage}</p>}
             <NativeButton type="button" disabled={marking} onClick={() => void pause({ kind: 'text', value: answer })}>Save answer and pause</NativeButton>
