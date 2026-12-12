@@ -1,3 +1,5 @@
+import {fullyCoveredIndexedSuggestion} from './indexed-section-suggestions.ts';
+import type {ClassCoverage} from './class-coverage.ts';
 import {EXAM_QUESTION_INDEX,indexedQuestionDraft,type IndexedExamQuestion} from './exam-question-index.ts';
 import {type PaperDocument} from '../papers/paper-catalogue.ts';
 import type {ArchiveImportDraft} from './archive-material.ts';
@@ -30,6 +32,21 @@ export function reviewedIndexedBatch(drafts:readonly IndexedBatchDraft[],materia
   const {row,archive,minutes}=d.source,e=d.entry;
   if(d.referenceOnly&&(row.prompt!==referenceOnlyPrompt(row.reference)||row.solution!=='')||indexedAlreadySaved(e,existing)||archive.paperId!==e.paperId||archive.schemeId!==e.schemeId||archive.paperPage!==e.paperPage||archive.paperEndPage!==e.paperEndPage||archive.schemePage!==e.schemePage||archive.schemeEndPage!==e.schemeEndPage||row.reference!==e.reference||!row.prompt.trim()||row.prompt.length>6000||row.solution.length>6000||!Number.isInteger(minutes)||minutes!<5||minutes!>120||!Number.isInteger(row.maxMarks)||row.maxMarks!<1||row.maxMarks!>1000||row.teacherMarks!==null||d.sectionIds.length>20||new Set(d.sectionIds).size!==d.sectionIds.length||!d.sectionIds.every(id=>available.has(id)))return null;
   result.push({materialId,reference:row.reference,prompt:row.prompt,solution:row.solution,archive,...(d.referenceOnly?{referenceOnly:true as const}:{}),sectionIds:[...d.sectionIds],minutes:minutes!,maxMarks:row.maxMarks,teacherMarks:null,losses:[],reviewed:true});
+ }
+ return result;
+}
+
+/** Prepare original-paper reference drafts without transcribing questions.
+ * No draft is approved, no coverage is inferred, and no data is saved here. */
+export function prepareCoveredIndexedBatch(ids:readonly string[],docs:readonly PaperDocument[],questions:readonly SourceQuestion[],subjectKeys:readonly string[]|undefined,coverage:ClassCoverage|null|undefined,subjectId:string):IndexedBatchDraft[]|null{
+ if(!subjectKeys?.length)return null;
+ const drafts=prepareIndexedBatch(ids,docs,questions,subjectKeys);
+ if(!drafts)return null;
+ const result:IndexedBatchDraft[]=[];
+ for(const d of drafts){
+  const sections=fullyCoveredIndexedSuggestion(d.entry,coverage,subjectId);
+  if(!sections)return null;
+  result.push({...d,sectionIds:sections,referenceOnly:true,reviewed:false,source:{...d.source,row:{...d.source.row,prompt:referenceOnlyPrompt(d.entry.reference),solution:''}}});
  }
  return result;
 }
