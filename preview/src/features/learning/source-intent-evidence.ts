@@ -1,0 +1,31 @@
+import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
+import {readObjectiveEvidence,type EvidenceProjection} from './evidence-projection.ts';
+import {readRubricRepairs} from './rubric-repair.ts';
+import type {FormatObservation} from './question-intent.ts';
+export type SourceIntentEvidence={observations:FormatObservation[];repairPoints:string[]};
+export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly string[],now:number,index=buildQuestionIndex(snapshot),projection:EvidenceProjection=readObjectiveEvidence(snapshot,now,index)){
+ const allowed=new Set(scope),result=new Map<string,SourceIntentEvidence>();
+ if(projection.status!=='ready'||projection.asOf!==now)return result;
+ function source(questionId:string){
+  const q=index.questions.get(questionId);
+  if(!q||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1)return null;
+  const r=q.sourceRefs[0];
+  return isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'&&allowed.has(r.deckId)?{key:JSON.stringify([r.deckId,r.cardId]),q}:null;
+ }
+ function row(key:string){
+  const entry=result.get(key)??{observations:[],repairPoints:[]};
+  result.set(key,entry);return entry;
+ }
+ for(const event of projection.observations){
+  const ref=source(event.questionId);
+  if(ref)row(ref.key).observations.push({...event,...(typeof ref.q.type==='string'?{type:ref.q.type}:{})});
+ }
+ for(const repair of readRubricRepairs(snapshot,now,index,projection)){
+  const ref=source(repair.questionId);
+  if(!ref)continue;
+  const points=row(ref.key).repairPoints;
+  if(points.length<3&&!points.includes(repair.criterion))points.push(repair.criterion);
+ }
+ return result;
+}
