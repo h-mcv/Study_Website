@@ -1,9 +1,27 @@
-import { useState } from 'react';
-import { Button, Checkbox, SelectField, TextInput } from '../../ui/controls';
-import { bestSix, caoPoints, lcvpPoints, targetCombinations } from '../cao/points';
+import { useContext,useState } from 'react';
+import {ParityContext} from '../../parity/presentation';
+import { Button, Checkbox, SelectField, TextInput, Segmented } from '../../ui/controls';
+import { bestSix, caoPoints, lcvpPoints, targetCombinations,gradePoints } from '../cao/points';
 type Row={id:string;name:string;grade:string;maths:boolean};
 const grades=Object.keys(caoPoints).map(id=>({id,label:id}));
-export function CaoPointsCalculator(){
+const gradeBands=['90–100%','80–89%','70–79%','60–69%','50–59%','40–49%','30–39%','0–29%'];
+const linkNames:Record<string,string>={D:'Distinction',M:'Merit',P:'Pass'};
+function ParityCaoCalculator(){
+ const [step,setStep]=useState<'start'|'maths'|'main'>('start'),[level,setLevel]=useState<'H'|'O'>('H'),[rows,setRows]=useState<Row[]>([]),[tab,setTab]=useState('higher'),[target,setTarget]=useState(''),[scenarios,setScenarios]=useState<ReturnType<typeof targetCombinations>|null>(null),[error,setError]=useState('');
+ const score=bestSix(rows);
+ const tiles=(prefix:string,maths:boolean)=>Object.keys(caoPoints).filter(grade=>grade.startsWith(prefix)).map((grade,index)=><Button key={grade} className="cao-grid-tile" variant="outline" aria-label={(maths?'Maths grade ':'Add grade ')+grade} onClick={()=>{if(maths){setRows([{id:'maths',name:'Maths · '+grade,grade,maths:true}]);setStep('main');}else setRows(old=>old.length<10?[...old,{id:crypto.randomUUID(),name:grade,grade,maths:false}]:old);}}><strong>{grade}</strong><span className="small">{gradeBands[index]} +{gradePoints(grade,maths)}pts</span></Button>);
+ const restart=()=>{setStep('start');setRows([]);setTab('higher');setTarget('');setScenarios(null);setError('');};
+ return <div className="parity-tool-page"><div className="page-header"><div><h1>CAO Points Calculator</h1><p className="muted">A quick standalone scratchpad — it doesn't touch your logged exam results.</p></div></div>
+ {step==='start'?<section className="card section cao-calc"><h2>Did you do Higher Level maths?</h2><div className="cao-calc-choice-row">{(['H','O'] as const).map(value=><Button key={value} className="cao-calc-choice" onClick={()=>{setLevel(value);setStep('maths');}}>{value==='H'?'Yes':'No'}</Button>)}</div></section>:step==='maths'?<section className="card section cao-calc"><h2>Enter your grade in maths</h2><div className="cao-grid">{tiles(level,true)}</div><Button variant="ghost" onClick={restart}>Back</Button></section>:<>
+ <section className="card section cao-calc sl-stack"><strong className="small">Subjects: {rows.length}/10</strong><div className="cao-subjects-row">{rows.length?rows.map((row,index)=><div key={row.id} className={'cao-subject-chip'+(score.counted.has(row.id)?' counted':'')}><strong>{row.name}</strong><span className="small">{score.rows[index]!.points}pts</span>{row.maths&&/^H[1-6]$/.test(row.grade)&&<span className="cao-bonus-badge">+25</span>}<Button variant="ghost" size="sm" className="cao-chip-remove" aria-label={'Remove '+row.name} onClick={()=>setRows(old=>old.filter(item=>item.id!==row.id))}>×</Button></div>):<p className="empty">Add subjects below.</p>}</div><div className="cao-calc-total"><strong aria-label="Total points">{score.total}</strong><span className="small">points{rows.some(row=>row.maths&&/^H[1-6]$/.test(row.grade))?' (incl. HL Maths bonus)':''}</span></div>
+ <Segmented label="Subject level" options={[{id:'higher',label:'Higher'},{id:'ordinary',label:'Ordinary'},{id:'lcvp',label:'LCVP Link'}]} value={tab} onChange={setTab}/>
+ {rows.length<10?<div className="cao-grid">{tab==='lcvp'?Object.keys(lcvpPoints).map(grade=><Button key={grade} className="cao-grid-tile" variant="outline" disabled={rows.some(row=>Object.hasOwn(lcvpPoints,row.grade))} onClick={()=>setRows(old=>old.length<10&&!old.some(row=>Object.hasOwn(lcvpPoints,row.grade))?[...old,{id:crypto.randomUUID(),name:linkNames[grade]!,grade,maths:false}]:old)}><strong>{linkNames[grade]}</strong><span className="small">+{lcvpPoints[grade]}pts</span></Button>):tiles(tab==='higher'?'H':'O',false)}</div>:<p className="small">You've added the max of 10 subjects.</p>}
+ <Button variant="ghost" onClick={restart}>Start over</Button></section>
+ <section className="card section sl-stack cao-calc-reverse"><h2>Find combinations for a target</h2><p className="small">Enter a points total and see ways to reach it using Higher Level grades.</p><form className="sl-row" onSubmit={event=>{event.preventDefault();try{if(!target.trim())throw Error('Enter a target.');setScenarios(targetCombinations(Number(target),level==='H'));setError('');}catch(e){setScenarios(null);setError(e instanceof Error?e.message:'Check target.');}}}><TextInput label="Target points" type="number" min={0} max={625} value={target} placeholder="e.g. 600" onChange={event=>{setTarget(event.target.value);setScenarios(null);setError('');}}/><Button type="submit">Find</Button></form>{error&&<p role="alert">{error}</p>}{scenarios&&<div aria-live="polite">{scenarios.length?<ul className="planner-list">{scenarios.map(item=><li key={item.total}><strong>{item.total} points</strong><span>{item.label}</span></li>)}</ul>:<p>No eligible combination reaches this target.</p>}</div>}<p className="small">Illustrative combinations, not a course offer. Check the rules for your admission year.</p><a href="https://www.cao.ie/" target="_blank" rel="noopener noreferrer">Check CAO admission rules</a></section></>}
+ </div>;
+}
+export function CaoPointsCalculator(){const parity=!!useContext(ParityContext);return parity?<ParityCaoCalculator/>:<DetailedCaoCalculator/>;}
+function DetailedCaoCalculator(){
  const [rows,setRows]=useState<Row[]>([{id:'maths',name:'Mathematics',grade:'H1',maths:true}]),[target,setTarget]=useState('500'),[bonus,setBonus]=useState(true),[scenarios,setScenarios]=useState<ReturnType<typeof targetCombinations>|null>(null),[error,setError]=useState('');
  const score=bestSix(rows);
  const update=(id:string,patch:Partial<Row>)=>setRows(old=>old.map(r=>r.id===id?{...r,...patch}:r));
