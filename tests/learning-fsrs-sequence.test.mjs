@@ -133,5 +133,7 @@ test('recent exposure after a modelled review blocks an otherwise apparently spa
  s.flashcardLearning.reviewHistory=[row('old',now-5*DAY,'matching'),row('self',now-2*DAY,'self'),row('recent',now-2*DAY+MINUTE,'matching'),row('again',now-DAY-MINUTE,'matching'),row('spaced',now,'matching')];
  const projection=readObjectiveEvidence(s,now);
  assert.deepEqual(projection.observations.map(r=>r.id),['old','spaced']);
- assert.equal(readMemoryPreview(s,now).predictionCount,1);
+ const shadow=readMemoryPreview(s,now);
+ assert.equal(shadow.predictionCount,0);assert.equal(shadow.interrupted,1);
+ assert.equal(shadow.rows[0].observations,1);
 });
