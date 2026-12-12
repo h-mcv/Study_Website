@@ -188,6 +188,28 @@ export async function checkFoundationComponents(){
   await expandedReview.getByRole('button',{name:'Check and save',exact:true}).click();
   await expandedReview.getByRole('heading',{name:'Saved result · 0%',exact:true}).waitFor();
   await expandedReview.getByText(/The expression is equivalent, but does not meet the reviewed required form/).waitFor();
+  const working=page.getByRole('region',{name:'Checkpoint practice fixture'});
+  const workingDeck=working.getByRole('combobox',{name:/^Private deck/});
+  if(!await workingDeck.isVisible())await working.getByText('Edit private flashcards',{exact:true}).click();
+  await workingDeck.selectOption('d');
+  await working.getByRole('button',{name:'Edit A body starts at rest with acceleration 3 m/s² for 4 s. Give acceleration and final speed.',exact:true}).click();
+  await working.getByText('Reviewed mathematical checkpoints (optional)',{exact:true}).click();
+  const checkpoints=working.getByLabel('Reviewed checkpoint rows',{exact:true});
+  await checkpoints.fill('Acceleration | 2 | number | 3 | 0 | m/s²\nFinal speed | 3 | number | 12 | 0 | m/s');
+  await working.getByRole('button',{name:'Save card',exact:true}).click();
+  await working.getByRole('button',{name:'Edit A body starts at rest with acceleration 3 m/s² for 4 s. Give acceleration and final speed.',exact:true}).click();
+  assert.match(await checkpoints.inputValue(),/Final speed/);
+  await working.getByRole('button',{name:'Cancel',exact:true}).click();
+  await working.getByRole('button',{name:'Open guided checkpoint review',exact:true}).click();
+  await working.getByRole('button',{name:'Start approved answer practice',exact:true}).click();
+  const workingReview=working.locator('[aria-label="Smart Test within Study Mode"]');
+  await workingReview.getByRole('textbox',{name:'Acceleration (2 practice points)',exact:true}).fill('3 m/s²');
+  await workingReview.getByRole('textbox',{name:'Final speed (3 practice points)',exact:true}).fill('11 m/s');
+  assert.equal(await workingReview.getByText(/Reviewed result:/).count(),0);
+  await workingReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await workingReview.getByRole('heading',{name:'Saved result · 40%',exact:true}).waitFor();
+  await workingReview.getByText(/First unmatched checkpoint: Final speed/).waitFor();
+  await workingReview.getByText('Unmatched · 0 points',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}
