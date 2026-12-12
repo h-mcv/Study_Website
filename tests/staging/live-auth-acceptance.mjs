@@ -1,21 +1,18 @@
 import assert from 'node:assert/strict';
-import {randomBytes} from 'node:crypto';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {setTimeout as delay} from 'node:timers/promises';
 import {createClient} from '@supabase/supabase-js';
 import {chromium} from 'playwright';
 import {build,preview} from 'vite';
 
 // Dedicated real staging integration check. Never a real student's account.
-// This is opt-in. The password stays in this process, never in the repo/logs.
+// This is opt-in. Credentials are supplied as masked CI secrets; never log them.
 const project='https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const key=process.env.STUDY_STAGING_PUBLIC_KEY;
-const runId=process.env.GITHUB_RUN_ID;
-if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key??'')||!/^\d+$/.test(runId??''))throw Error('Explicit staging fixture runner configuration required.');
-const email='stage-one-auth-'+runId+'@example.invalid';
-const password=randomBytes(32).toString('base64url');
+const email=process.env.STUDY_STAGING_FIXTURE_EMAIL;
+const password=process.env.STUDY_STAGING_FIXTURE_PASSWORD;
+if(!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key??'')||!email||!password)throw Error('Provision a disposable staging fixture and configure the masked CI secrets; automatic public sign-up is intentionally disabled.');
 const client=createClient(project,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const tmp=await mkdtemp(path.join(tmpdir(),'study-real-staging-auth-'));
 let browser,server,signed=false;
@@ -27,23 +24,11 @@ async function readState(userId){
  if(result.error)fail('Fixture study-state read failed',result.error);return result.data;
 }
 try{
- const signup=await client.auth.signUp({email,password,options:{data:{stageOneFixture:runId}}});
- if(signup.error)fail('Reserved disposable staging sign-up refused',signup.error);
- let session=signup.data.session;
- if(!session){
-  console.log('Reserved synthetic account created; confirmation required before password sign-in.');
-  // The operator may confirm only this exact reserved fixture via staging SQL.
-  for(let n=0;n<12&&!session;n++){
-   await delay(10000);
-   const login=await client.auth.signInWithPassword({email,password});
-   if(login.error&&login.error.code!=='email_not_confirmed')fail('Staging password sign-in refused',login.error);
-   session=login.data.session;
-  }
- }
- if(!session)throw Error('Synthetic staging email confirmation was not completed.');
+ const login=await client.auth.signInWithPassword({email,password});
+ if(login.error||!login.data.session)fail('Disposable staging password sign-in refused',login.error);
  signed=true;
  const verified=await client.auth.getUser();
- if(verified.error||verified.data.user?.email!==email||verified.data.user?.user_metadata?.stageOneFixture!==runId)throw Error('Fixture identity mismatch; no state writes performed.');
+ if(verified.error||verified.data.user?.email!==email||verified.data.user?.app_metadata?.stage_one_fixture!==true)throw Error('Fixture identity mismatch; no state writes performed.');
  const userId=verified.data.user.id;
  if(await readState(userId))throw Error('Disposable fixture workspace already exists; refusing replacement.');
  const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
