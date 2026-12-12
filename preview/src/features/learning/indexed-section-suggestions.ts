@@ -15,3 +15,12 @@ export function indexedSectionSuggestions(entry:Pick<IndexedExamQuestion,'topics
  const uniqueSectionIds=[...new Set(matches.flatMap(m=>m.candidates.length===1?[m.candidates[0]!.id]:[]))];
  return {matches,uniqueSectionIds,unmatched:matches.filter(m=>m.candidates.length===0).map(m=>m.topic),ambiguous:matches.filter(m=>m.candidates.length>1).map(m=>m.topic)};
 }
+
+/** A discovery shortcut, not an automatic coverage or source approval.
+ * Require every indexed topic to have exactly one covered section match.
+ * Ambiguous matches remain ambiguous even when only one option is covered. */
+export function fullyCoveredIndexedSuggestion(entry:Pick<IndexedExamQuestion,'topics'>,coverage:ClassCoverage|null|undefined,subjectId:string){
+ const suggestion=indexedSectionSuggestions(entry,coverage,subjectId);
+ if(!suggestion.matches.length||suggestion.unmatched.length||suggestion.ambiguous.length||suggestion.uniqueSectionIds.length>20||suggestion.matches.some(m=>m.candidates[0]?.status!=='covered'))return null;
+ return suggestion.uniqueSectionIds;
+}
