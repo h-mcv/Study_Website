@@ -41,7 +41,8 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
-    return { kind: 'text', answer, exactAnswers:snapshot?exactQuestionAnswers(question,snapshot):null } as const;
+    const exactAnswers=snapshot?exactQuestionAnswers(question,snapshot):null;
+    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}) } as const;
   }
   return null;
 }
