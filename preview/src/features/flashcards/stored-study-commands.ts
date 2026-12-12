@@ -244,7 +244,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const library=readStudyDecks(snapshot);
       const source=isRecord(first)&&library.status==='ready'?library.decks.find(deck=>deck.id===first.deckId&&deck.cards.some(card=>card.id===first.cardId)):undefined;
       const subject=source?prepSubjects(snapshot).find(row=>row.id===source.subjectId):undefined;
-      if(source&&subject){
+      if(source&&subject&&!(isRecord(entry.current.taskData)&&Object.hasOwn(entry.current.taskData,'numericCriterion'))){
         let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
         if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
         if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
