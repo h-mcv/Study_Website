@@ -50,5 +50,5 @@ export function forecastReviews(items:readonly ForecastItem[],now:number,dailyBu
 }
 export function forecastFromMemory(rows:readonly MemoryPreview[],now:number,dailyBudget:number,newCount:number){
  if(rows.length>MAX_ITEMS)return null;
- return forecastReviews(rows.map(row=>({id:row.id,memory:row.memory,dueAt:row.proposedDue,minutes:2})),now,dailyBudget,newCount);
+ return forecastReviews(rows.map(row=>({id:row.id,memory:row.memory,dueAt:row.proposedDue,minutes:row.minutes??2})),now,dailyBudget,newCount);
 }
