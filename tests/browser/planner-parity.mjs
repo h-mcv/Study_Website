@@ -159,6 +159,12 @@ export async function checkPlannerParity(page,origin,variant){
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.settings.recallPilotV1.timelineEnabled,true);assert.equal(state.settings.recallPilotV1.enabled,false);
  const timelineEpoch=state.settings.recallPilotV1.timelineEpoch;
+ const typedPilot=guided.getByLabel('Use experimental FSRS scheduling for approved exact typed answers',{exact:true});
+ assert.equal(await typedPilot.isChecked(),false);
+ await typedPilot.check();await saved();
+ state=(await stored(page,variant)).snapshot;
+ assert.equal(state.settings.recallPilotV1.typedEnabled,true);assert.equal(state.settings.recallPilotV1.timelineEpoch,timelineEpoch);
+ await typedPilot.uncheck();await saved();
  await listPilot.check();await saved();
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.settings.recallPilotV1.enabled,true);assert.equal(state.settings.recallPilotV1.timelineEpoch,timelineEpoch);
