@@ -115,3 +115,13 @@ test('guided generation uses recent intent without experimental difficulty goals
  assert.equal(stale.guidedIntents[0].intent.reason,'initial-retrieval');
  assert.equal(snapshot.flashcardDecks[0].aiQuiz.questions[0].dueAt,now-DAY);
 });
+
+test('disputed or remapped material attempts cannot trigger supported instruction',()=>{
+ const methods=subjectPracticeMethods('Physics'),date='2026-12-12',at=Date.UTC(2026,11,8,12),reviewedAt=at-DAY;
+ const q={id:'q',materialId:'m',sectionIds:['s'],reviewedAt,teacherMarks:null,maxMarks:10,losses:[]};
+ const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
+ const rank=attempts=>rankChapterMethods(methods,{subjectId:'p',sectionId:'s',date,materials:{materials:[{id:'m',subjectId:'p',kind:'worksheet'}],questions:[q],attempts}});
+ assert.equal(rank([attempt(0),attempt(1)]).methods[0].id,'worked-example');
+ assert.equal(rank([attempt(0),attempt(1,{disputed:true})]).methods[0].id,'problem');
+ assert.equal(rank([attempt(0),attempt(1,{scopeKey:'["other"]'})]).methods[0].id,'problem');
+});
