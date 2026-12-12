@@ -1,7 +1,8 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {embeddedDeckAllowed} from './class-coverage.ts';
-import {guidedBankSelection,guidedGenerationAllowed} from '../flashcards/adaptive-bank.ts';
+import {guidedBankSelection,guidedGenerationAllowed,adaptiveRefillScope} from '../flashcards/adaptive-bank.ts';
 import {applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion} from '../flashcards/adaptive-generation.ts';
+import {readLegacyReviewSessions,type ReadySavedReview} from '../flashcards/legacy-review-sessions.ts';
 import {readStudyDecks} from '../flashcards/backup-decks.ts';
 import {deckSyncStamp} from '../flashcards/flashcard-commands.ts';
 import {questionSourceCurrent,questionSourceVersion,sourceContentIndex} from './question-source-version.ts';
@@ -50,4 +51,26 @@ export function startGuidedReview(snapshot:LegacyStudySnapshot,scope:{deckId:str
  // A single guarded mutation saves both the questions and the starting cursor,
  // or neither. No dates change until a response is marked.
  return applyStoredStudyCommand(updated.snapshot,command);
+}
+
+/** A single-deck guided feed can refill approved exact questions before
+ * spending an AI request, while the normal due/retry queue takes precedence. */
+export function guidedExactRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySavedReview,now:number){
+ if(entry.raw.nativeGuidedFeed!==true)return null;
+ const scope=adaptiveRefillScope(snapshot,entry,now);
+ if(!scope||scope.deckIds.length!==1||scope.mode!=='mixed')return null;
+ const library=readStudyDecks(snapshot);
+ const deck=library.status==='ready'?library.decks.find(d=>d.id===scope.deckIds[0]):undefined;
+ if(!deck?.subjectId)return null;
+ const target={deckId:deck.id,subjectId:deck.subjectId};
+ return guidedExactCard(snapshot,target,now)?target:null;
+}
+export function advanceGuidedExact(snapshot:LegacyStudySnapshot,cursor:{sessionId:string;questionId:string}){
+ const read=readLegacyReviewSessions(snapshot);
+ const entry=read.status==='ready'?read.entries.find((r):r is ReadySavedReview=>r.status==='ready'&&r.id===cursor.sessionId&&r.current.id===cursor.questionId):undefined;
+ if(!entry)return {error:'The saved review cursor changed.'};
+ const now=Date.now(),scope=guidedExactRefillScope(snapshot,entry,now);
+ const prepared=scope&&prepareGuidedExact(snapshot,scope,now);
+ if(!prepared)return {error:'No eligible approved question remains. Check the current scope and workload.'};
+ return applyStoredStudyCommand(prepared,{kind:'advance',...cursor});
 }
