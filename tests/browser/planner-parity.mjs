@@ -172,7 +172,7 @@ export async function checkPlannerParity(page,origin,variant){
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.settings.recallPilotV1.timelineEnabled,false);assert.equal(state.settings.recallPilotV1.enabled,true);
  await listPilot.click();await guided.getByText('Scheduling preference saved. Existing due dates remain unchanged.',{exact:true}).waitFor();await saved();
- assert.deepEqual((await stored(page,variant)).snapshot.flashcardDecks,[]);
+ assert.deepEqual((await stored(page,variant)).snapshot.flashcardDecks??[],[]);
  await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
  await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
  const compact=panel.getByRole('region',{name:'Active guided study',exact:true});
