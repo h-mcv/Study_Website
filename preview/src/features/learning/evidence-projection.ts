@@ -121,7 +121,7 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   model.mastery=masteryUpdate(model.mastery,event.score,w,c.format);
   model.effectiveN+=w;model.observations++;model.lastModelledAt=event.at;
   model.transfer[c.level]=transferUpdate(model.transfer[c.level]!,event.score,w);
-  observations.push({id:event.id,questionId:q.id,questionType:q.type||'short',dimension:dimension(q),marking:evidence.marking,previousExposureAt:previousExposure,reviewSessionId:evidence.reviewSessionId,at:event.at,score:event.score,weight:w,format:c.format,level:c.level,curriculum:event.row.learningCurriculum,...(evidence.responseMs===undefined?{}:{responseMs:evidence.responseMs})});
+  observations.push({id:event.id,questionId:q.id,questionType:typeof q.type==='string'&&q.type?q.type:'short',dimension:dimension(q),marking:evidence.marking,previousExposureAt:previousExposure,reviewSessionId:evidence.reviewSessionId,at:event.at,score:event.score,weight:w,format:c.format,level:c.level,curriculum:event.row.learningCurriculum,...(evidence.responseMs===undefined?{}:{responseMs:evidence.responseMs})});
   if(c.memory!==null){
    const outcome=event.score>=.85?'success':event.score>=.65?'minor':event.score>=.5?'partial':'failure';
    model.memory=reviewMemory(model.memory,{at:event.at,outcome,independent:true,kind:'recall',type:c.memory,target:desiredRetention(c.memory==='definition'?'definition':'fact'),reliability:.5});
