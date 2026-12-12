@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {chooseQuestionIntent} from '../preview/src/features/learning/question-intent.ts';
+import {chooseQuestionIntent,chooseQuestionTarget} from '../preview/src/features/learning/question-intent.ts';
 import {prepareAdaptiveGeneration,decodeAdaptiveQuestions,applyGeneratedQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
 import {rankChapterMethods} from '../preview/src/features/learning/chapter-practice-policy.ts';
@@ -13,6 +13,8 @@ test('question formats follow spaced evidence and source affordances rather than
  assert.deepEqual(chooseQuestionIntent(term,[]).types,['definition','short']);
  const weak=[obs('recall',.3,1),obs('recall',.4,4)],strong=[obs('recall',1,1),obs('recall',.9,4)];
  assert.equal(chooseQuestionIntent(term,weak).reason,'recognition-bridge');
+ assert.deepEqual(chooseQuestionTarget(chooseQuestionIntent(term,weak),weak),{type:'mcq',dimension:'recall'});
+ assert.deepEqual(chooseQuestionTarget(chooseQuestionIntent(term,strong),strong),{type:'short',dimension:'application'});
  assert.equal(chooseQuestionIntent(term,strong).reason,'application-probe');
  assert.equal(chooseQuestionIntent(term,[...weak,obs('mcq',1,2),obs('mcq',1,5)]).reason,'uncued-probe');
  assert.equal(chooseQuestionIntent(term,[obs('mcq',1,1),obs('mcq',1,3)]).reason,'uncued-probe');
@@ -24,6 +26,8 @@ test('question formats follow spaced evidence and source affordances rather than
  assert.equal(chooseQuestionIntent(graph,[obs('cued',1,1),obs('cued',1,4)]).reason,'diagram-application');
  assert.ok(!chooseQuestionIntent({...graph,removable:false,labelCount:0},weak,true).types.includes('diagram_complete'));
  assert.deepEqual(chooseQuestionIntent({kind:'timeline'},[]).types,['timeline','list']);
+ assert.equal(chooseQuestionTarget(chooseQuestionIntent({kind:'timeline',sequenceLength:2},[]),[]).type,'list');
+ assert.equal(chooseQuestionTarget(chooseQuestionIntent({kind:'info'},[]),[]).type,'short');
  assert.equal(chooseQuestionIntent({kind:'timeline'},[obs('cued',1,1),obs('cued',1,4)]).reason,'uncued-probe');
  assert.deepEqual(chooseQuestionIntent({kind:'music',extract:true},[]).types,['short','definition']);
 });
@@ -32,14 +36,17 @@ test('guided generation enforces deterministic intent constraints and records it
  const snapshot={settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'State speed',back:'Distance per unit time'}],aiQuiz:{questions:[q]}}],flashcardLearning:{reviewHistory:Array.from({length:3},(_,i)=>{const id='s'+i;return {id,sessionId:id,questionId:q.id,at:now-(12-i*4)*DAY,score:1,type:q.type,dimension:q.dimension,sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,'matching',true,id)};})}};
  const guided=prepareAdaptiveGeneration(snapshot,['d'],'mixed',now,true);
  assert.equal(guided.guidedIntents[0].intent.reason,'application-probe');
+ assert.deepEqual(guided.guidedIntents[0].target,{type:'short',dimension:'application'});
  const body={questions:[{objective:'Use speed',type:'short',question:'A journey covers twice the distance in the same time. What happens to speed?',answer:'It doubles',choices:[],rubric:['Doubles'],acceptedAnswers:[],rationale:'Apply the relationship.',dimension:'application',sourceKeys:['s1']}]};
  assert.ok(decodeAdaptiveQuestions(body,guided));
  const incompatible=structuredClone(body);incompatible.questions[0].type='definition';incompatible.questions[0].dimension='recall';
  assert.equal(decodeAdaptiveQuestions(incompatible,guided),undefined);
+ const otherDimension=structuredClone(body);otherDimension.questions[0].dimension='understanding';
+ assert.equal(decodeAdaptiveQuestions(otherDimension,guided),undefined);
  assert.ok(decodeAdaptiveQuestions(incompatible,prepareAdaptiveGeneration(snapshot,['d'],'mixed',now)));
  const result=applyGeneratedQuestions(snapshot,guided,body.questions,now);
  assert.ok(result.snapshot,result.error);
- assert.deepEqual(result.snapshot.flashcardDecks[0].aiQuiz.questions[1].learningIntentV1,{version:1,reason:'application-probe'});
+ assert.deepEqual(result.snapshot.flashcardDecks[0].aiQuiz.questions[1].learningIntentV1,{version:1,reason:'application-probe',type:'short',dimension:'application'});
 });
 test('chapter recommendations use repeated independent exact-section mistakes rather than unsupported diagnoses',()=>{
  const methods=subjectPracticeMethods('Physics'),date='2026-12-12';
