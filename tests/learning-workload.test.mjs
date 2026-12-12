@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {estimatedReviewMinutes,workloadEstimate} from '../preview/src/features/learning/review-workload.ts';
+import {estimatedReviewMinutes,workloadEstimate,personalReviewMinutes} from '../preview/src/features/learning/review-workload.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {recommendDailyStudy,dailyStudyFingerprint} from '../preview/src/features/planner/daily-study.ts';
+import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const now=1_800_000_000_000,date='2027-01-04';
@@ -66,4 +67,22 @@ test('observed review need is based on two recent independent results rather tha
  assert.equal(result.classifiedDue,1);assert.ok(Math.abs(result.evidenceNeed-.6)<1e-8);
  state.flashcardLearning.reviewHistory=[history('old',0,40),history('only',0,1)];
  assert.equal(readReviewSummary(state,now).decks[0].planning.classifiedDue,0);
+});
+
+test('timing adjusts relative to actual question format and excludes stale responses',()=>{
+ const state=fixture(),deck=state.flashcardDecks[0];
+ deck.aiQuiz.questions=[q('a','definition','recall',now),q('b','list','recall',now),q('c','definition','recall',now)];
+ const times=[['a',1,5],['b',2,5],['c',1,5],['a',1,2],['b',2,2],['c',30,40]];
+ state.flashcardLearning.reviewHistory=times.map(([id,min,days],i)=>{
+  const question=deck.aiQuiz.questions.find(q=>q.id===id),sessionId='s'+i;
+  return {id:sessionId,questionId:id,sessionId,at:now-days*DAY,score:1,type:question.type,dimension:question.dimension,sourceRefs:question.sourceRefs,learningEvidence:createReviewEvidence(question,'matching',true,sessionId,min*60000)};
+ });
+ const model=readObjectiveEvidence(state,now);
+ assert.equal(model.status,'ready');
+ assert.equal(personalReviewMinutes(model).get('recall'),1);
+ assert.equal(readReviewSummary(state,now).decks[0].planning.dueMinutes,4);
+ for(const row of state.flashcardLearning.reviewHistory)if(row.at>=now-30*DAY)row.learningEvidence.responseMs*=2;
+ const factor=personalReviewMinutes(readObjectiveEvidence(state,now)).get('recall');
+ assert.ok(Math.abs(factor-4/3)<1e-8);
+ assert.ok(Math.abs(readReviewSummary(state,now).decks[0].planning.dueMinutes-16/3)<1e-8);
 });
