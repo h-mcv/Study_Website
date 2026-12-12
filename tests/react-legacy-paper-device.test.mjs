@@ -12,6 +12,16 @@ test('original exact-paper cache is preserved and foreign marker prevents even r
  marker=other;reads.length=0;assert.equal(readLegacyPaperDevice(storage,doc,owner).status,'foreign-cache');assert.deepEqual(reads,[ownerKey]);
  marker=null;assert.equal(readLegacyPaperDevice(storage,doc,owner).status,'ready');
 });
+test('verified guests can review unowned original paper copies but never read a signed-in owner cache',()=>{
+ const reads=[];let marker=null;
+ const storage={getItem(k){reads.push(k);return k===ownerKey?marker:k===key?raw:null;}};
+ const reviewed=readLegacyPaperDevice(storage,doc,null);
+ assert.equal(reviewed.status,'ready');
+ assert.equal(reviewed.draft.data.boxes[0].value,'Original answer');
+ marker=owner;reads.length=0;
+ assert.equal(readLegacyPaperDevice(storage,doc,null).status,'foreign-cache');
+ assert.deepEqual(reads,[ownerKey]);
+});
 test('damaged, changed, and absent cache does not yield an editable draft',()=>{
  let count=0;assert.equal(readLegacyPaperDevice({getItem(k){if(k===ownerKey)return owner;return ++count===1?raw:'{}';}},doc,owner).status,'changed');
  assert.notEqual(readLegacyPaperDevice({getItem(k){return k===ownerKey?owner:'{"updatedAt":1,"data":{}}';}},doc,owner).status,'ready');
