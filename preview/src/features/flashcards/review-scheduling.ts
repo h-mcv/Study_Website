@@ -100,7 +100,7 @@ export function scheduleFlashcardReview<T extends ReviewSchedule>(
 
 
 /** One shared guard for guided scheduling and its optional legacy evidence export. */
-export function isSpacedFirstReview(before:ReviewSchedule,attempt:Pick<ReviewAttempt,'reviewSessionId'|'now'>,marking:'matching'|'ai'|'self'){
+export function isSpacedFirstReview(before:ReviewSchedule & {id?:string},attempt:Pick<ReviewAttempt,'reviewSessionId'|'now'>,marking:'matching'|'ai'|'self'){
  const first=before.lastSessionId!==attempt.reviewSessionId||(!before.failedThisSession&&!before.correctThisSession);
  const spaced=before.lastReviewed==null||Number.isSafeInteger(before.lastReviewed)&&attempt.now-before.lastReviewed>=dayMs;
  return first&&spaced&&marking!=='self';
@@ -111,7 +111,7 @@ export function isSpacedFirstReview(before:ReviewSchedule,attempt:Pick<ReviewAtt
  * not another independent success. Retain a previously earned longer due date; a due item corrected
  * successfully returns tomorrow. Failure requests relearning.
  * No existing question is migrated, and manual legacy review is unchanged. */
-export function guidedReviewSchedule<T extends ReviewSchedule,U extends ReviewSchedule>(before:T,scheduled:U,attempt:ReviewAttempt,marking:'matching'|'ai'|'self'){
+export function guidedReviewSchedule<U extends ReviewSchedule>(before:ReviewSchedule & {id?:string},scheduled:U,attempt:ReviewAttempt,marking:'matching'|'ai'|'self'){
  if(isSpacedFirstReview(before,attempt,marking))return scheduled;
  const correct=Number(attempt.score)>=(attempt.requireFullScore?1:passingReviewScore);
  // A failed attempt can trigger corrective practice but repeated failures
