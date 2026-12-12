@@ -2,7 +2,7 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {parseNumericValue} from './numeric-recall.ts';
 type Fraction={n:bigint;d:bigint};
 type Polynomial=Fraction[];
-export type AlgebraCriterion={version:1;variable:string;expression:string};
+export type AlgebraCriterion={version:1;variable:string;expression:string;mode?:'solutions'};
 const MAX_DEGREE=12,MAX_BITS=512;
 const zero={n:0n,d:1n},one={n:1n,d:1n};
 const abs=(n:bigint)=>n<0n?-n:n;
@@ -93,13 +93,63 @@ export function polynomialKey(expression:string,variable:string):string|null{
  }
  try{const a=expr();if(at!==tokens.length)return null;return JSON.stringify(a.p.map(c=>[String(c.n),String(c.d)]));}catch{return null;}
 }
+/** A linear/quadratic polynomial set equal to zero, with all real roots
+ * rational. Prove completeness using degree and the exact discriminant.
+ * Irrational, non-real, constant and higher-degree cases are unsupported. */
+function sqrtExact(n:bigint):bigint|null{
+ if(n<0n)return null;
+ if(n<2n)return n;
+ let a=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+ while(true){const b=(a+n/a)/2n;if(b>=a)return a*a===n?a:null;a=b;}
+}
+const div=(a:Fraction,b:Fraction)=>rational(a.n*b.d,a.d*b.n);
+const neg=(a:Fraction)=>({n:-a.n,d:a.d});
+const fractionKey=(a:Fraction)=>a.n+'/'+a.d;
+export function rationalSolutionSet(expression:string,variable:string):string[]|null{
+ const key=polynomialKey(expression,variable);if(!key)return null;
+ try{
+  const p=(JSON.parse(key) as [string,string][]).map(([n,d])=>rational(BigInt(n),BigInt(d)));
+  if(p.length===2)return [fractionKey(div(neg(p[0]!),p[1]!))];
+  if(p.length!==3)return null;
+  const [c,b,a]=p as [Fraction,Fraction,Fraction];
+  const discriminant=add(mul(b,b),neg(mul({n:4n,d:1n},mul(a,c))));
+  const sn=sqrtExact(discriminant.n),sd=sqrtExact(discriminant.d);
+  if(sn===null||sd===null)return null;
+  const root=rational(sn,sd),denominator=mul({n:2n,d:1n},a);
+  return [...new Set([fractionKey(div(add(neg(b),root),denominator)),fractionKey(div(add(neg(b),neg(root)),denominator))])].sort();
+ }catch{return null;}
+}
+function responseSolutions(response:string,variable:string):string[]|null{
+ if(typeof response!=='string'||response.length>300||/[\r\n]/.test(response))return null;
+ const parts=response.split(/[,;]/);
+ if(parts.length<1||parts.length>8)return null;
+ const keys:string[]=[];
+ for(let part of parts){
+  part=part.trim();
+  if(part.startsWith(variable+'='))part=part.slice(2).trim();
+  else if(part.startsWith(variable+' ='))part=part.slice(3).trim();
+  const value=parseNumericValue(part);
+  if(!value)return null;
+  try{keys.push(fractionKey(rational(value.n,value.d)));}catch{return null;}
+ }
+ return [...new Set(keys)].sort();
+}
+export function algebraCriterionLabel(c:AlgebraCriterion){
+ if(c.mode!=='solutions')return c.expression;
+ const roots=rationalSolutionSet(c.expression,c.variable);
+ return roots?roots.map(root=>{const [n,d]=root.split('/');return d==='1'?n:root;}).join(', '):'Unavailable';
+}
 export function validateAlgebraCriterion(raw:unknown):AlgebraCriterion|null{
- if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||polynomialKey(raw.expression,raw.variable)===null)return null;
- return {version:1,variable:raw.variable,expression:raw.expression.trim()};
+ if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||polynomialKey(raw.expression,raw.variable)===null||raw.mode!==undefined&&raw.mode!=='solutions'||raw.mode==='solutions'&&!rationalSolutionSet(raw.expression,raw.variable))return null;
+ return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'?{mode:'solutions' as const}:{})};
 }
 export function readAlgebraCriterion(data:unknown){return isRecord(data)&&Object.keys(data).length===1?validateAlgebraCriterion(data.algebraRecallV1):null;}
 export function algebraResponseScore(criterion:AlgebraCriterion,response:string):number|null{
  const c=validateAlgebraCriterion(criterion);if(!c)return null;
+ if(c.mode==='solutions'){
+  const actual=responseSolutions(response,c.variable),expected=rationalSolutionSet(c.expression,c.variable);
+  return actual&&expected?Number(JSON.stringify(actual)===JSON.stringify(expected)):null;
+ }
  const actual=polynomialKey(response,c.variable);return actual===null?null:Number(actual===polynomialKey(c.expression,c.variable));
 }
 export function algebraQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot):AlgebraCriterion|null{
