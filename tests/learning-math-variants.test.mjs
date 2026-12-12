@@ -10,6 +10,8 @@ import {nextMathVariant} from '../preview/src/features/learning/math-variant-adm
 import {scoreStoredQuestion,studyQuestion} from '../preview/src/features/flashcards/stored-study-question.ts';
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
+import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
+import {studyActivityCandidates} from '../preview/src/features/learning/study-activities.ts';
 import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const scope={deckId:'d',subjectId:'p',reviewId:'11111111-2222-4333-8444-555555555555'};
@@ -73,4 +75,25 @@ test('next variant requires two recent current spaced first matching complete re
  for(const history of [[row(0)],[row(0),row(1,{score:.9})],[row(0),row(1,{at:now-4*DAY+1000})],[row(0),row(1,{learningEvidence:createReviewEvidence(q,'self',true,'s1')})],[row(0),row(1,{learningEvidence:createReviewEvidence(q,'matching',false,'s1')})],[row(0),row(1,{at:now+1})],[row(0),row(1,{id:'h0'})]]){s.flashcardLearning.reviewHistory=history;assert.equal(next(),null);}
  s.flashcardLearning.reviewHistory=[row(0),row(1)];
  s.flashcardDecks[0].aiQuiz.questions.push(structuredClone(q));assert.equal(next(),null);
+});
+
+test('eligible variants are available to the planner between scheduled reviews, without advancing older dates',()=>{
+ const s=startGuidedReview(fixture(),scope).snapshot,q=s.flashcardDecks[0].aiQuiz.questions[0],now=Date.now();
+ q.dueAt=now+3*DAY;q.lastReviewed=now-2*DAY;q.attempts=2;
+ const row=i=>({id:'h'+i,questionId:q.id,sessionId:'s'+i,at:now-(4-i*2)*DAY,score:1,type:'short',dimension:'application',sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,'matching',true,'s'+i)});
+ s.flashcardLearning.reviewHistory=[row(0),row(1)];
+ const summary=readReviewSummary(s,now);
+ assert.equal(summary.decks[0].due,0);assert.equal(summary.decks[0].scheduledLater,1);assert.equal(summary.decks[0].readyMathVariant,true);
+ const data={subjects:[{id:'p',name:'Maths'}],tasks:[],exams:[]};
+ const activity=studyActivityCandidates(data,summary,{date:new Date(now).toISOString().slice(0,10)}).find(a=>a.id==='deck:d');
+ assert.match(activity.reason,/mathematical variant/);
+ const due=q.dueAt;
+ const newScope={...scope,reviewId:'22222222-2222-4333-8444-555555555555'};
+ const result=startGuidedReview(s,newScope);assert.ok(result.snapshot,result.error);
+ const questions=result.snapshot.flashcardDecks[0].aiQuiz.questions;
+ assert.equal(questions.length,2);assert.equal(questions[0].dueAt,due);
+ assert.equal(mathVariantDescriptor(questions[1]).variant,1);
+ assert.equal(result.snapshot.flashcardLearning.savedSessions.at(-1).queueIds[0],questions[1].id);
+ const blocked=studyActivityCandidates(data,{...summary,admission:{...summary.admission,remaining:0}},{date:new Date(now).toISOString().slice(0,10)});
+ assert.equal(blocked.some(a=>a.id==='deck:d'),false);
 });
