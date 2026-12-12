@@ -83,7 +83,7 @@ jobs:
           VITE_STUDY_STAGING_PUBLIC_KEY: ''
         run: |
           for variant in lc jc hub; do
-            SITE_VARIANT="$variant" node scripts/build-hosted-react-staging.mjs || exit 1
+            SITE_VARIANT="$variant" node scripts/build-vercel-react.mjs || exit 1
             SITE_VARIANT="$variant" node --input-type=module -e '
               import assert from "node:assert/strict";
               import {readFile,access} from "node:fs/promises";
