@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {subjectPracticeMethods,recommendPracticeMethod,rotatePracticeMethods,isPracticeMethodId} from '../preview/src/features/learning/subject-practice-methods.ts';
-import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
+import {studyActivityCandidates,chooseStudyActivity,flashcardCreationPolicy} from '../preview/src/features/learning/study-activities.ts';
 const ids=(name,profile)=>subjectPracticeMethods(name,profile).map(m=>m.id);
 test('subject methods follow exact taxonomy identity and preserve general retrieval alternatives',()=>{
  const expected={
@@ -69,4 +69,18 @@ test('only saved, non-future method history affects the next recommendation',()=
  assert.equal(candidate([history]).practiceMethod.id,'diagram');
  assert.equal(candidate([{...history,methodDate:'2026-12-12'}]).practiceMethod.id,'problem');
  assert.equal(candidate([{...history,subjectId:'m'}]).practiceMethod.id,'problem');
+});
+
+test('deck creation remains available but does not displace substantive mathematics and physics practice',()=>{
+ assert.ok(flashcardCreationPolicy('Maths',undefined,false).priority<flashcardCreationPolicy('Spanish',undefined,false).priority);
+ assert.equal(flashcardCreationPolicy('Renamed class','maths',false).minutes,10);
+ assert.equal(flashcardCreationPolicy('Maths','custom-maths',false).minutes,15);
+ const data={subjects:[{id:'m',name:'Maths'}],tasks:[],exams:[],learningCoverage:{version:1,links:[],chapters:[{id:'c',subjectId:'m',book:'Textbook',edition:'',title:'Algebra',sections:[{id:'s',title:'Equations',status:'covered'}]}]}};
+ const review={status:'ready',decks:[]};
+ const activities=studyActivityCandidates(data,review,{date:'2026-12-11'});
+ assert.equal(chooseStudyActivity(activities,30,new Set()).kind,'chapter-review');
+ assert.equal(activities.find(a=>a.kind==='flashcard-create').minutes,10);
+ const recent={id:'create:s',subjectId:'m',kind:'flashcard-create',date:'2026-12-10'};
+ const again=studyActivityCandidates({...data,activityRecency:[recent]},review,{date:'2026-12-11'});
+ assert.ok(again.find(a=>a.kind==='flashcard-create').priority<activities.find(a=>a.kind==='flashcard-create').priority);
 });
