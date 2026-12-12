@@ -1,3 +1,4 @@
+import {readNumericCriterion,validateNumericCriterion} from './numeric-recall.ts';
 import {readExactRecallAnswers,validateExactAnswers} from './exact-recall.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { readLegacyBoard, type BoardAddition } from './legacy-board.ts';
@@ -14,6 +15,7 @@ export type InfoSection = { heading: string; points: InfoPoint[] };
 export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
+  numericValue?:string; numericTolerance?:string; numericUnits?:string;
   recording?: Recording;
 };
 
@@ -98,6 +100,8 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
   switch (fields.format) {
     case 'term': {
       if(card.data==null)return fields;
+      const numeric=readNumericCriterion(card.data);
+      if(numeric&&isRecord(card.data)&&Object.keys(card.data).length===1)return {...fields,numericValue:numeric.value,numericTolerance:numeric.absoluteTolerance,numericUnits:numeric.units.join('\n')};
       const answers=readExactRecallAnswers(card.data);
       return answers&&isRecord(card.data)&&Object.keys(card.data).length===1?{...fields,accepted:answers.join('\n')}:null;
     }
@@ -145,6 +149,12 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   switch (fields.format) {
     case 'term': {
       if(!content)return {error:'Enter an answer.'} as const;
+      if(fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()){
+        if(fields.accepted.trim())return {error:'Choose either exact text answers or a numerical criterion, not both.'} as const;
+        const criterion=validateNumericCriterion({version:1,value:fields.numericValue??'',absoluteTolerance:fields.numericTolerance??'',units:lines(fields.numericUnits??'')});
+        if(!criterion)return {error:'Enter a valid numerical result and nonnegative absolute tolerance (0 for exact), with up to eight same-scale unit aliases.'} as const;
+        return {card:{front,back:content,data:{numericRecallV1:criterion}}} as const;
+      }
       if(fields.accepted.trim()){
         const answers=validateExactAnswers(lines(fields.accepted));
         if(!answers)return {error:'Enter up to 12 distinct accepted short answers, each at most 250 characters.'} as const;
