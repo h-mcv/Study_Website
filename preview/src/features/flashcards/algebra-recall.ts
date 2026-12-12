@@ -142,14 +142,19 @@ export function polynomialForm(expression:string,variable:string,mode:'expanded'
  const coefficient=number+'(?:/'+number+')?';
  if(mode==='expanded'){
   const mono=new RegExp('^(?:('+coefficient+')(?:\\*?('+variable+')(?:\\^(\\d{1,2}))?)?|('+variable+')(?:\\^(\\d{1,2}))?)$');
-  const seen=new Set<number>(),terms=s.match(/[+-]?[^+-]+/g)??[];
-  if(!terms.length||terms.join('')!==s)return false;
+  const divided=new RegExp('^(?:'+number+'\\*?)?'+variable+'(?:\\^\\d{1,2})?/'+number+'$');
+  const groupedCoefficient=new RegExp('^\\([+-]?'+coefficient+'\\)\\*?'+variable+'(?:\\^\\d{1,2})?$');
+  const seen=new Set<number>(),terms:string[]=[];let start=0,depth=0;
+  for(let i=0;i<s.length;i++){const ch=s[i];if(ch==='(')depth++;else if(ch===')')depth--;else if(i>start&&!depth&&(ch==='+'||ch==='-')){terms.push(s.slice(start,i));start=i;}}
+  terms.push(s.slice(start));
   for(const term of terms){
-   const m=mono.exec(term.replace(/^[+-]/,''));if(!m)return false;
-   const exponent=m[2]?Number(m[3]??1):m[4]?Number(m[5]??1):0;
-   if(exponent>12||exponent===0&&(m[2]||m[4])||seen.has(exponent))return false;
-   const value=m[1]?parseNumericValue(m[1]):one;
-   if(!value||value.n===0n&&(terms.length>1||exponent!==0))return false;
+   const body=term.replace(/^[+-]/,''),m=mono.exec(body);
+   if(!m&&!divided.test(body)&&!groupedCoefficient.test(body))return false;
+   const parsed=polynomialKey(term,variable);if(!parsed)return false;
+   const coeffs=JSON.parse(parsed) as [string,string][];
+   const exponent=coeffs.length-1,nonzero=coeffs.filter(([n])=>n!=='0').length;
+   if(seen.has(exponent)||nonzero>1||nonzero===0&&(terms.length>1||body.includes(variable)))return false;
+   if(body.includes(variable)&&exponent===0)return false;
    seen.add(exponent);
   }
   return true;
