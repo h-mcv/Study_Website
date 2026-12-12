@@ -359,6 +359,11 @@ try{
   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
   await guided.getByRole('button',{name:'Finish session',exact:true}).click();
   await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
+  const studyRating=guided.getByRole('group',{name:'How did the session go?',exact:true});
+  const goodRating=studyRating.getByRole('button',{name:'Good',exact:true}),okayRating=studyRating.getByRole('button',{name:'Okay',exact:true});
+  await goodRating.click();assert.equal(await goodRating.getAttribute('aria-pressed'),'true');
+  await okayRating.click();assert.equal(await goodRating.getAttribute('aria-pressed'),'false');assert.equal(await okayRating.getAttribute('aria-pressed'),'true');
+  await okayRating.click();assert.equal(await okayRating.getAttribute('aria-pressed'),'false');
   await guided.getByText('No outstanding homework or projects to tick off.',{exact:true}).waitFor();
   const reviewGroup=guided.getByRole('group',{name:'Mathematics',exact:true});
   const reviewTopic=reviewGroup.getByRole('checkbox',{name:'Fixture equations',exact:true});
