@@ -21,6 +21,13 @@ test('release output maps exact HTML entries and preserves legacy redirects with
   assert.equal(match(config,'/mobile').headers.Location,'/mobile/');
   assert.equal(match(config,'/mobile/index.html').headers.Location,'/mobile/');
   assert.equal(match(config,'/practice/graph-plotter').headers.Location,'/tools/graph-plotter');
+  assert.equal(match(config,'/practice/scientific-calculator').headers.Location,'/scientific-calculator');
+  assert.equal(match(config,'/tools/scientific-calculator').headers.Location,'/scientific-calculator');
+  assert.equal(match(config,'/practice/translate').headers.Location,'/translate');
+  assert.equal(match(config,'/tools/translate').headers.Location,'/translate');
+  assert.equal(match(config,'/practice/cao-points-calculator')?.headers.Location,variant==='lc'?'/cao-points-calculator':undefined);
+  assert.equal(match(config,'/tools/cao-points-calculator')?.headers.Location,variant==='lc'?'/cao-points-calculator':undefined);
+  assert.equal(match(config,'/practice/unknown-tool'),undefined);
   assert.equal(match(config,'/exam-timetable').headers.Location,'/tests-and-exams?section=exams');
   assert.equal(match(config,'/mock-paper-builder').headers.Location,'/past-papers?section=mock');
   assert.equal(config.routes.filter(row=>row.headers?.['Cache-Control']==='no-cache').length,2);
