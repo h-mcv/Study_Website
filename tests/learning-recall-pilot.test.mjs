@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DAY,MINUTE} from '../preview/src/features/learning/engine.ts';
 import {changeRecallPilot,readRecallPilot,recallPilotTransition,retainRecallPilotOnRetry,strictListScore} from '../preview/src/features/learning/recall-pilot.ts';
+import {readRecallPilotAudit} from '../preview/src/features/learning/recall-pilot-audit.ts';
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 const now=1800000000000;
@@ -138,4 +139,25 @@ test('a deterministic retry preserves independent memory and actual legacy date,
  assert.equal(retainRecallPilotOnRetry(s,saved,{...retry,marking:'ai'},legacyDue),null);
  assert.equal(retainRecallPilotOnRetry(s,{...saved,dueAt:legacyDue},retry,legacyDue),null);
  assert.equal(retainRecallPilotOnRetry(s,saved,{...retry,now:now-1},legacyDue),null);
+});
+
+test('audit separates current consent, actual due dates and legacy retry dates without mutating records',()=>{
+ const s=changeRecallPilot(changeRecallPilot(timelineFixture(),true).snapshot,true,'timeline').snapshot;
+ const list=recallPilotTransition(s,question,attempt),sequence=recallPilotTransition(s,timeline,timelineAttempt);
+ const listSaved={...question,lastReviewed:now,dueAt:list.dueAt,learningRecallPilot:list};
+ const retained=retainRecallPilotOnRetry(s,listSaved,{...attempt,now:now+10*MINUTE,firstAttempt:false},now+DAY);
+ s.flashcardDecks[0].aiQuiz.questions=[{...listSaved,lastReviewed:now+10*MINUTE,dueAt:retained.dueAt,learningRecallPilot:retained},{...timeline,lastReviewed:now,dueAt:sequence.dueAt,learningRecallPilot:sequence}];
+ const before=structuredClone(s);
+ const audit=readRecallPilotAudit(s,now+DAY);
+ assert.equal(audit.status,'ready');
+ assert.deepEqual(audit.rows.map(r=>[r.format,r.enabled,r.currentStates,r.due,r.observations,r.retryDates]),[['list',true,1,1,1,1],['timeline',true,1,Number(sequence.dueAt<=now+DAY),1,0]]);
+ assert.equal(audit.unmatched,0);
+ assert.deepEqual(s,before);
+ const disabled=changeRecallPilot(s,false,'timeline').snapshot;
+ const result=readRecallPilotAudit(disabled,now+DAY);
+ assert.equal(result.rows[1].currentStates,0);assert.equal(result.unmatched,1);
+ const changed=structuredClone(s);changed.flashcardDecks[0].cards[0].data.items[1]='kilogram';
+ assert.equal(readRecallPilotAudit(changed,now+DAY).rows[0].currentStates,0);
+ const duplicate=structuredClone(s);duplicate.flashcardDecks[0].aiQuiz.questions.push(structuredClone(duplicate.flashcardDecks[0].aiQuiz.questions[0]));
+ assert.equal(readRecallPilotAudit(duplicate,now+DAY).rows[0].currentStates,0);
 });
