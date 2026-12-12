@@ -6,12 +6,13 @@ import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
 import {materialSelfCheckPolicy} from './material-self-check.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
+import {assessmentTargets,assessmentPracticePriorities,currentAssessmentScope,type AssessmentTarget} from './assessment-scope.ts';
 import {sectionDependencyPriorities} from './section-dependencies.ts';
 import {rankChapterMethods} from './chapter-practice-policy.ts';
 import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string};
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string;assessment?:AssessmentTarget};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
@@ -35,13 +36,15 @@ const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|undefined,context:ActivityContext):StudyActivity[]{
  const subjectIds=new Set(data.subjects.map(s=>s.id)),coverage=data.learningCoverage;
  const candidates:StudyActivity[]=[];
+ const assessments=new Map(assessmentTargets(data).map(t=>[t.key,t]));
+ const assessmentPriority=assessmentPracticePriorities(data,context.date);
  const subjectAllowed=(id:string)=>!context.subjectId||context.subjectId===id;
  const add=(a:StudyActivity)=>{if(subjectAllowed(a.subjectId)&&(!a.subjectId||subjectIds.has(a.subjectId)))candidates.push(a);};
  for(const task of data.tasks){
   if(task.done)continue;
   const days=task.due?daysTo(task.due,context.date):null;
   if(task.type==='test'){
-   if(task.subjectId&&days!==null&&days>=0&&days<=14)add({id:'assessment-task:'+task.id,kind:'exam-prep',subjectId:task.subjectId,title:'Prepare for '+task.title,minutes:25,minimum:10,priority:50+Math.max(0,14-days)+(task.important?4:0),essential:false,reason:days===0?'Class test scheduled today':days===1?'Class test tomorrow':'Class test in '+days+' days',instructions:'Confirm the test scope with your teacher or notes. Practise only concepts you have covered, attempt questions before seeing the correction, and review your mistakes afterwards. Finishing preparation does not complete the test.'});
+   if(task.subjectId&&days!==null&&days>=0&&days<=14)add({id:'assessment-task:'+task.id,kind:'exam-prep',subjectId:task.subjectId,title:'Prepare for '+task.title,minutes:25,minimum:10,priority:50+Math.max(0,14-days)+(task.important?4:0),essential:false,...(assessments.has(JSON.stringify(['test',task.id]))?{assessment:assessments.get(JSON.stringify(['test',task.id]))!}:{}),reason:days===0?'Class test scheduled today':days===1?'Class test tomorrow':'Class test in '+days+' days',instructions:'Confirm the test scope with your teacher or notes. Practise only concepts you have covered, attempt questions before seeing the correction, and review your mistakes afterwards. Finishing preparation does not complete the test.'});
    continue;
   }
   const essential=days!==null&&days<=1;
@@ -104,12 +107,12 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason,instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds)});
  }
  const examSubjects=new Set<string>();
- const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+ const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,periodId:p.id,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
  for(const exam of upcoming){
   const subjectId=exam.subjectId!;
   if(examSubjects.has(subjectId))continue;
   examSubjects.add(subjectId);
-  add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
+  add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,...(assessments.has(JSON.stringify(['exam',exam.periodId,exam.id]))?{assessment:assessments.get(JSON.stringify(['exam',exam.periodId,exam.id]))!}:{}),reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
  const dependencies=sectionDependencyPriorities(coverage,data.studyMaterials,context.date);
  const timings=new Map((data.activityTiming??[]).map(t=>[t.kind,t]));
@@ -122,8 +125,11 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
   const dependency=a.kind==='chapter-review'&&a.sectionId?dependencies.get(a.sectionId):undefined;
   const prioritised=dependency?{...adjusted,priority:adjusted.priority+dependency.bonus,reason:adjusted.reason+' · recent weak independent estimated responses; prerequisite for '+dependency.dependents+' covered section(s)'}:adjusted;
-  const timed=timing?{...prioritised,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:prioritised.reason+' · duration adjusted from previous study timers'}:prioritised;
-  if(a.kind!=='chapter-review')return timed;
+  const scopeIds=a.kind==='chapter-review'&&a.sectionId?[a.sectionId]:a.kind==='material-question'?eligibleQuestions.find(q=>q.id===a.materialQuestionId)?.sectionIds??[]:[];
+  const examPriority=assessmentPriority(a.subjectId,scopeIds);
+  const withExam=examPriority?{...prioritised,priority:prioritised.priority+examPriority.bonus,reason:prioritised.reason+' · within reviewed scope of '+examPriority.label+' ('+examPriority.days+' day(s) away)'}:prioritised;
+  const timed=timing?{...withExam,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:withExam.reason+' · duration adjusted from previous study timers'}:withExam;
+  if(a.kind!=='chapter-review')return a.assessment&&currentAssessmentScope(data,a.assessment)?{...timed,reason:timed.reason+' · reviewed assessment scope available'}:timed;
   const name=data.subjects.find(s=>s.id===a.subjectId)?.name??'';
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
   const ranked=rankChapterMethods(subjectPracticeMethods(name,profile),{subjectId:a.subjectId,sectionId:a.sectionId!,date:context.date,materials:data.studyMaterials,lastMethod:prior?.practiceMethod,lastMethodDate:prior?.methodDate});
