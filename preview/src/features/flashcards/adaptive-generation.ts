@@ -1,3 +1,5 @@
+import {readWorkingRepairs} from '../learning/working-repair.ts';
+import type {MathTemplate} from './math-variants.ts';
 import type {WorkingCriterion} from './working-recall.ts';
 import type {AlgebraCriterion} from './algebra-recall.ts';
 import type {NumericCriterion} from './numeric-recall.ts';
@@ -17,7 +19,7 @@ import { buildCurriculumGuidance,currentGuidance,type CurriculumGuidance } from 
 import { type CourseSpecReader } from '../classes/course-spec-reader.ts';
 
 type GraphElement={id:string;type:string;text?:string;geometry:Record<string,unknown>};
-type Source={key:string;deckId:string;cardId:string;subject:string;topic:string;prompt:string;material:string;graphElements?:GraphElement[];musicKind?:'extract'|'set-work';numericCriterion?:NumericCriterion;algebraCriterion?:AlgebraCriterion;workingCriterion?:WorkingCriterion;workingRepair?:string};
+type Source={key:string;deckId:string;cardId:string;subject:string;topic:string;prompt:string;material:string;graphElements?:GraphElement[];musicKind?:'extract'|'set-work';numericCriterion?:NumericCriterion;algebraCriterion?:AlgebraCriterion;workingCriterion?:WorkingCriterion;workingRepair?:string;mathTemplate?:MathTemplate};
 export type GenerationPlan={deckIds:string[];mode:BankMode;sources:Source[];alreadyAsked:string[];weakObjectives:{objective:string;missing:string[]}[];curriculumGuidance?:CurriculumGuidance[];learningGoals?:GenerationGoal[];guidedIntents?:{sourceKey:string;intent:QuestionIntent;target:QuestionTarget}[]};
 const types=['mcq','short','definition','list','timeline','diagram_identify','diagram_describe','diagram_label','diagram_complete','diagram_draw'] as const;
 type QuestionType=typeof types[number];
@@ -55,7 +57,7 @@ function sourceFor(deck:{id:string;subject:string;topic:string},card:StudyCard,k
  if(music?.extract&&(!music.audioPath||music.end===null||music.end<=music.start))return null;
  const graph=card.answer.kind==='graph'?graphElements(card):null;
  if(card.answer.kind==='graph'&&!graph)return null;
- return {key,deckId:deck.id,cardId:card.id,subject:deck.subject.slice(0,120),topic:deck.topic.slice(0,120),prompt:card.front,material:content,...(card.workingCriterion?{workingCriterion:card.workingCriterion}:{}),...(card.algebraCriterion?{algebraCriterion:card.algebraCriterion}:{}),...(card.numericCriterion?{numericCriterion:card.numericCriterion}:{}),...(graph?{graphElements:graph}:{}),...(music?{musicKind:music.extract?'extract' as const:'set-work' as const}:{})};
+ return {key,deckId:deck.id,cardId:card.id,subject:deck.subject.slice(0,120),topic:deck.topic.slice(0,120),prompt:card.front,material:content,...(card.mathTemplate?{mathTemplate:card.mathTemplate}:{}),...(card.workingCriterion?{workingCriterion:card.workingCriterion}:{}),...(card.algebraCriterion?{algebraCriterion:card.algebraCriterion}:{}),...(card.numericCriterion?{numericCriterion:card.numericCriterion}:{}),...(graph?{graphElements:graph}:{}),...(music?{musicKind:music.extract?'extract' as const:'set-work' as const}:{})};
 }
 export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:readonly string[],mode:BankMode,now=Date.now(),guided=false):GenerationPlan|null{
  if(!bankMode(mode)||!Array.isArray(deckIds)||!deckIds.length||new Set(deckIds).size!==deckIds.length)return null;
@@ -179,9 +181,11 @@ export function applyGeneratedQuestions(snapshot:LegacyStudySnapshot,plan:Genera
  if(library.status!=='ready'||!Array.isArray(snapshot.flashcardDecks))return {error:'The deck library needs recovery.'};
  const decks=new Map(library.decks.map(deck=>[deck.id,deck]));
  const sourceMap=new Map(plan.sources.map(source=>[source.key,source]));
+ const workingRepairs=plan.sources.some(s=>s.workingRepair)?readWorkingRepairs(snapshot,plan.deckIds,now):null;
  for(const source of plan.sources){
   const deck=decks.get(source.deckId),card=deck?.cards.find(card=>card.id===source.cardId);
-  if(!deck||!card||!plan.deckIds.includes(deck.id)||JSON.stringify(sourceFor(deck,card,source.key))!==JSON.stringify(source))return {error:'The source flashcards changed. Generate questions again.'};
+  const {workingRepair,...base}=source;
+  if(!deck||!card||!plan.deckIds.includes(deck.id)||JSON.stringify(sourceFor(deck,card,source.key))!==JSON.stringify(base)||workingRepair!==undefined&&workingRepairs?.get(JSON.stringify([source.deckId,source.cardId]))!==workingRepair)return {error:'The source flashcards or reviewed repair evidence changed. Generate questions again.'};
  }
  const versions=sourceContentIndex(snapshot);
  const existing=new Set<string>(),ids=new Set<string>();
