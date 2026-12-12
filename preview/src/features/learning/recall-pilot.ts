@@ -26,7 +26,7 @@ export function changeRecallPilot(snapshot:LegacyStudySnapshot,enabled:boolean,f
  const next=format==='list'?{...base,enabled,epoch:crypto.randomUUID()}:{...base,timelineEnabled:enabled,timelineEpoch:crypto.randomUUID()};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,recallPilotV1:next}}};
 }
-function sourceVersion(snapshot:LegacyStudySnapshot,q:Record<string,unknown>){
+function sourceVersion(snapshot:LegacyStudySnapshot,q:Record<string,unknown>,library=readStudyDecks(snapshot)){
  if(!sourceRefsKey(q.sourceRefs)||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
  const ref=q.sourceRefs[0];
  if(!isRecord(ref))return null;
@@ -35,7 +35,6 @@ function sourceVersion(snapshot:LegacyStudySnapshot,q:Record<string,unknown>){
  if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards))return null;
  const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
  if(cards.length!==1||!isRecord(card))return null;
- const library=readStudyDecks(snapshot);
  const source=library.status==='ready'?library.decks.find(d=>d.id===ref.deckId)?.cards.find(c=>c.id===ref.cardId):undefined;
  if(!source||source.front!==q.question||!isRecord(q.taskData))return null;
  if(q.type==='list'){
@@ -115,4 +114,19 @@ export function retainRecallPilotOnRetry(snapshot:LegacyStudySnapshot,question:R
  const prior=matchingMemory(question,identity);
  if(!prior)return null;
  return {version:1,...identity,memory:prior.memory,previousDue:time(question.dueAt)?question.dueAt:null,dueAt:legacyDue,lastObservedAt:attempt.now};
+}
+
+/** Inspect already persisted state without manufacturing an attempt or
+ * changing due dates. The source and current consent epoch must still match. */
+export function inspectRecallPilotState(snapshot:LegacyStudySnapshot,question:Record<string,unknown>,now:number,library=readStudyDecks(snapshot)){
+ const config=readRecallPilot(snapshot.settings),format=question.type;
+ const activeEpoch=format==='list'&&config?.enabled?config.epoch:format==='timeline'&&config?.timelineEnabled?config.timelineEpoch:null;
+ if(!activeEpoch||question.dimension!=='recall'||question.stagedCardRecall!==true||!time(now)||!time(question.dueAt)||!isRecord(question.taskData))return null;
+ const items=format==='list'?question.taskData.items:question.taskData.timelineItems;
+ if(!Array.isArray(items)||items.length<2||items.length>50||!items.every(x=>typeof x==='string'&&x.trim()))return null;
+ const qv=questionVersion(question),sv=sourceVersion(snapshot,question,library);
+ if(!qv||!sv)return null;
+ const prior=matchingMemory(question,{epoch:activeEpoch,questionVersion:qv,sourceVersion:sv});
+ if(!prior||prior.observed>now)return null;
+ return {format:format as PilotFormat,dueAt:question.dueAt,reviews:prior.memory.reviews,lastModelledAt:prior.memory.lastReviewAt,lastObservedAt:prior.observed,usesRetryDate:prior.observed!==prior.memory.lastReviewAt};
 }
