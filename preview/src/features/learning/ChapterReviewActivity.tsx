@@ -8,7 +8,7 @@ import {audioPracticeMethod} from './local-practice-audio';
 import {coveredSectionForActivity} from './study-activities';
 import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods';
 
-export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,subjectName,profile,minutes,practiceMethods,onSelfCheck,draftBinding}:{coverage:ClassCoverage|null|undefined;subjectId:string;chapterId:string|undefined;sectionId:string|undefined;subjectName:string;profile:SubjectProfile|undefined;minutes:number;practiceMethods:PracticeMethod[]|undefined;onSelfCheck:(method:string|undefined)=>void;draftBinding?:PracticeDraftBinding|undefined}){
+export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,subjectName,profile,minutes,practiceMethods,practiceReason,onSelfCheck,draftBinding}:{coverage:ClassCoverage|null|undefined;subjectId:string;chapterId:string|undefined;sectionId:string|undefined;subjectName:string;profile:SubjectProfile|undefined;minutes:number;practiceMethods:PracticeMethod[]|undefined;practiceReason?:string|undefined;onSelfCheck:(method:string|undefined)=>void;draftBinding?:PracticeDraftBinding|undefined}){
  const scope=coveredSectionForActivity(coverage,subjectId,chapterId,sectionId);
  const allMethods=practiceMethods??subjectPracticeMethods(subjectName,profile);
  const recommended=recommendPracticeMethod(allMethods,minutes);
@@ -29,7 +29,7 @@ export function ChapterReviewActivity({coverage,subjectId,chapterId,sectionId,su
  <h4>{chapter.title} · {section.title}</h4>
  {enabled&&<p className="sl-help">{failed?'Draft storage unavailable; keep a copy before leaving.':restored?'Local answer restored. Recordings are not retained; use the same original recording outside this player if needed.':'Typed answers are kept temporarily in this browser tab until you finish or skip the activity.'}</p>}
  {invalid?<><p role="status">The previous practice method is no longer available for this section. Keep a copy of your response before restarting.</p><p style={{whiteSpace:'pre-wrap'}}>{response}</p><Button variant="outline" onClick={()=>{if(window.confirm('Clear this draft and restart with the suggested method?'))clearAttempt({method:recommended.id});}}>Restart practice</Button></>:<>
- {!submitted?<><p>Suggested method: {recommended.label}. Choose another method if it better suits this section or the materials available.</p>
+ {!submitted?<><p>Suggested method: {recommended.label}. Choose another method if it better suits this section or the materials available.</p>{practiceReason&&<p className="sl-help">{recommended.id===allMethods[0]?.id?practiceReason:'The higher-ranked method requires more time; use this suitable shorter method.'}</p>}
  <RadioGroup label="Study method" value={chosen.id} options={methods.map(m=>({id:m.id,label:m.label}))} onChange={value=>{if(value===chosen.id)return;if(response.trim()||paperReady){if(!window.confirm('Change method and clear the current attempt?'))return;}clearAttempt({method:value});}}/>
  <p>{chosen.attempt}</p></>:null}
  {audioPracticeMethod(chosen.id)&&<LocalPracticeAudio key={chosen.id} locked={submitted||response.trim().length>0||paperReady} review={submitted} onChange={()=>{setPaperReady(false);onSelfCheck(undefined);}}/>}
