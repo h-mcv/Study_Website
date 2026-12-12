@@ -300,6 +300,13 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     if(window.location.pathname!=='/maths-helper')window.history.pushState(null,'','/maths-helper');
     applyLocation('maths-helper');
   },[applyLocation,clientNavigation]);
+  const openGuidedStudy=useCallback(()=>{
+    if(!clientNavigation||accountPending)return false;
+    if(window.location.pathname!=='/study'||window.location.search)window.history.pushState(null,'','/study');
+    applyLocation('study');
+    setNavigation(previous=>({...previous,planner:{view:'Focus timer',request:previous.planner.request+1}}));
+    return true;
+  },[applyLocation,clientNavigation,accountPending]);
   function openLocal(){
     setShowPlanner(true);
     setNavigation(previous=>({...previous,plannerOpened:true}));
@@ -316,7 +323,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     window.history.pushState(null,'','/account-preview?section=settings');
     applyLocation('account-preview');
   }
-  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading your account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={parityShell&&tool?'tools':navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
+  const staging=accountConfig && StagingAccount ? <Suspense fallback={<p role="status">Loading your account…</p>}><StagingAccount spotifyReturn={spotifyReturn} config={accountConfig} initialView={parityShell&&tool?'tools':navigation.account.view} viewRequest={navigation.account.request} mobile={mobile} practiceSection={navigation.practiceSection} {...(navigation.planner.view?{plannerView:navigation.planner.view}:{})} plannerRequest={navigation.planner.request} onPendingChange={reportAccountPending} onAppearanceChange={setAccountAppearance} onStudyFocusChange={setStudyFocus} onNotebookMaths={openNotebookMaths} onOpenGuidedStudy={openGuidedStudy} adminOpen={adminOpen} onCloseAdmin={()=>setAdminOpen(false)}/></Suspense>:null;
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>

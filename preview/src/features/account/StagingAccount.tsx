@@ -41,7 +41,10 @@ import { createCourseSpecImporter } from '../classes/course-spec-importer';
 import { requestCourseCoverage,applyCourseCoverage } from '../classes/course-mapping';
 import { type CheckCoverage } from '../classes/CourseSpecView';
 import { InsightsView } from '../insights/InsightsView';
-import { PlannerWorkspace, type PlannerView } from '../planner/PlannerWorkspace.tsx';
+import { PlannerWorkspace, type PlannerView, type SavePlanner } from '../planner/PlannerWorkspace.tsx';
+import {StudyMode} from '../planner/StudyMode';
+import {readPlannerData} from '../planner/backup-planner';
+import {applyPlannerCommand} from '../planner/planner-commands';
 import { FlashcardStudy } from '../flashcards/FlashcardStudy.tsx';
 import { AccountDraftRecovery } from '../flashcards/AccountDraftRecovery';
 import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx';
@@ -108,7 +111,7 @@ type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
 
 
 export type AccountView='settings'|'papers'|'assessments'|'planner'|'flashcards'|'review'|'recovery'|'insights'|'classes'|'cao'|'maths'|'sparky'|'community'|'requests'|'closet'|'games'|'formula'|'chat'|'tools';
-function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, practiceSection,recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, onAppearanceChange, onStudyFocusChange, spotifyReturn=null, mobile=false,adminOpen=false,onCloseAdmin }: { spotifyReturn?:SpotifyReturn|null;client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;onAppearanceChange?:((appearance:AccountAppearance|null)=>void)|undefined;onStudyFocusChange?:((active:boolean)=>void)|undefined;mobile?:boolean;adminOpen?:boolean;onCloseAdmin?:(()=>void)|undefined }) {
+function AccountWorkspace({ client, session, recoveryFetch, storage, config, initialView, plannerView, viewRequest, plannerRequest, practiceSection,recoveryCurrent, finishRecovery, onPendingChange, onNotebookMaths, onOpenGuidedStudy, onAppearanceChange, onStudyFocusChange, spotifyReturn=null, mobile=false,adminOpen=false,onCloseAdmin }: { spotifyReturn?:SpotifyReturn|null;client: SupabaseClient; session: Session; recoveryFetch:RecoveryFetch; storage:Pick<Storage,'getItem'|'setItem'>; config:StudyAccountConfig; initialView:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest:number;plannerRequest:number;recoveryCurrent:()=>boolean;finishRecovery:()=>boolean;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;onOpenGuidedStudy?:(()=>boolean)|undefined;onAppearanceChange?:((appearance:AccountAppearance|null)=>void)|undefined;onStudyFocusChange?:((active:boolean)=>void)|undefined;mobile?:boolean;adminOpen?:boolean;onCloseAdmin?:(()=>void)|undefined }) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const presentation=useContext(ParityContext);
   const reportIdentity=presentation?.reportIdentity;
@@ -149,6 +152,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const receiveSocialBadges=useCallback((value:SocialBadgeState)=>{setSocialBadges(value);reportSocialBadges?.({chat:value.roomIds.length+value.chatInvites,games:value.games});},[reportSocialBadges]);
   const [mobileTool,setMobileTool]=useState<'study'|'edit'|'recover'>('study');
   const [setupTimetable,setSetupTimetable] = useState(false);
+  const [setupGuided,setSetupGuided]=useState(false),[guidedVisible,setGuidedVisible]=useState(false),[guidedActive,setGuidedActive]=useState(false);
+  useEffect(()=>{setSetupGuided(false);setGuidedVisible(false);},[initialView,viewRequest,plannerView,plannerRequest,mobile]);
   useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);},[initialView,viewRequest,mobile]);
   useEffect(()=>setSetupTimetable(false),[plannerView,plannerRequest]);
   const [busy, setBusy] = useState(false);
@@ -181,7 +186,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(lastActivity.current?.owner===current.accountId&&lastActivity.current.event===event)return;
     lastActivity.current={owner:current.accountId,event};record(event);
   },[record,session]);
-  const recordPlannerView=useCallback((view:PlannerView)=>recordView(plannerViewEvent(view)),[recordView]);
+  const recordPlannerView=useCallback((view:PlannerView)=>{setGuidedVisible(view==='Focus timer');recordView(plannerViewEvent(view));},[recordView]);
   useEffect(()=>{if(!cloud){lastActivity.current=null;return;}if(view!=='planner'&&!adminOpen)recordView(accountViewEvent(view));},[view,cloud?.ownerId,adminOpen,recordView]);
   useLayoutEffect(()=>{
     onAppearanceChange?.(cloud?readAccountAppearance(cloud.snapshot):null);
@@ -266,6 +271,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }, [account, client, cloud, session]);
 
   function refresh() {
+    if(guidedActive){setMessage('Finish or discard the active guided study session before refreshing account data.');return;}
     if(!canLeaveAccountWork()||!canLeavePaper())return;
     setPaperDirty(false);
     if (!writer.refresh()) {
@@ -348,6 +354,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   async function signOut() {
+    if(guidedActive){setMessage('Finish or discard the active guided study session before signing out.');return;}
     if(studyBusy||writer.isBusy()){setMessage('Wait for the current study save to finish before signing out.');return;}
     if(!canLeaveAccountWork()||!canLeavePaper())return;
     if(drafts.pending&&!window.confirm('Offline flashcard edits are still on this device. Sign out and keep the device copy for your next session?'))return;
@@ -366,6 +373,17 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     } finally { setBusy(false); }
   }
 
+  const guidedData=useMemo(()=>cloud&&!mobile?readPlannerData(cloud.snapshot):null,[cloud?.snapshot,mobile]);
+  function returnGuided(){
+    if(!canLeaveAccountWork()||!canLeavePaper()||studyBusy||adminOpen)return false;
+    if(onOpenGuidedStudy?.())return true;
+    setSetupTimetable(false);setSetupGuided(true);setGuidedVisible(true);setView('planner');return true;
+  }
+  const guidedSave:SavePlanner=async command=>{
+    if(!cloud||protectedPending||studyBusy||adminOpen)return false;
+    const ok=await saveStudy(cloud.revision,current=>applyPlannerCommand(current,command));
+    if(ok)record(plannerSaveEvent(command.kind));return ok;
+  };
   const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
     recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
     editor:<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
@@ -533,7 +551,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view!=='review'&&<NativeButton type="button" disabled={!cloud||mobileDraftPending} onClick={()=>chooseView('review')}>Saved study sessions</NativeButton>}
           {view!=='recovery'&&<NativeButton type="button" disabled={!cloud} onClick={()=>chooseView('recovery')}>Recovery copies</NativeButton>}
           </nav>}
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} onPendingChange={setPlannerPending} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace key={'planner:'+cloud.ownerId} repository={planner} externalGuided onPendingChange={setPlannerPending} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:setupGuided?{initialView:'Focus timer' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
@@ -563,11 +581,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </>}
         </div>
       )}
+      {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} visible={view==='planner'&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
     </>
   );
 }
 
-export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, practiceSection,onPendingChange, onNotebookMaths, onAppearanceChange, onStudyFocusChange, spotifyReturn=null, mobile=false,adminOpen=false,onCloseAdmin }: { spotifyReturn?:SpotifyReturn|null;config:StudyAccountConfig; initialView?:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;onAppearanceChange?:((appearance:AccountAppearance|null)=>void)|undefined;onStudyFocusChange?:((active:boolean)=>void)|undefined;mobile?:boolean;adminOpen?:boolean;onCloseAdmin?:(()=>void)|undefined }) {
+export default function StagingAccount({ config, initialView='planner', plannerView, viewRequest=0, plannerRequest=0, practiceSection,onPendingChange, onNotebookMaths, onOpenGuidedStudy, onAppearanceChange, onStudyFocusChange, spotifyReturn=null, mobile=false,adminOpen=false,onCloseAdmin }: { spotifyReturn?:SpotifyReturn|null;config:StudyAccountConfig; initialView?:AccountView; practiceSection?:PracticeSection|null|undefined;plannerView?:PlannerView;viewRequest?:number;plannerRequest?:number;onPendingChange?:((pending:boolean)=>void)|undefined;onNotebookMaths?:(()=>void)|undefined;onOpenGuidedStudy?:(()=>boolean)|undefined;onAppearanceChange?:((appearance:AccountAppearance|null)=>void)|undefined;onStudyFocusChange?:((active:boolean)=>void)|undefined;mobile?:boolean;adminOpen?:boolean;onCloseAdmin?:(()=>void)|undefined }) {
   const presentation=useContext(ParityContext);
   const reportIdentity=presentation?.reportIdentity;
   const [connection,setConnection]=useState<{client:SupabaseClient;recoveryFetch:RecoveryFetch;recoveryId?:string;recoveryMarker?:string}|null>(null);
@@ -756,7 +775,7 @@ export default function StagingAccount({ config, initialView='planner', plannerV
       <p>{production?'This release candidate opens the existing study account. Unsynced browser copies are protected from overwrite.':'Use a disposable staging account to open and edit supported study data. This does not connect to your production account.'}</p></>}
       {presentation?.authVisible&&!production&&<p className="parity-staging-notice" role="note">Test environment — use a disposable staging account, not your production account.</p>}
       {openError&&<p role="alert">{openError}</p>}
-      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace spotifyReturn={spotifyReturn} client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&connection.recoveryMarker===marker&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} practiceSection={practiceSection} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} onPendingChange={onPendingChange} onNotebookMaths={onNotebookMaths} onAppearanceChange={onAppearanceChange} onStudyFocusChange={onStudyFocusChange} adminOpen={adminOpen} onCloseAdmin={onCloseAdmin} {...(plannerView?{plannerView}:{})}/>
+      {client&&blocked?<div role="status"><p>Account access is locked while a password recovery attempt is active in this browser.</p><NativeButton type="button" disabled={clearing} onClick={()=>void abandonRecovery()}>Sign out and clear unfinished recovery</NativeButton></div>:client && session && connection ? <AccountWorkspace spotifyReturn={spotifyReturn} client={client} session={session} recoveryFetch={connection.recoveryFetch} recoveryCurrent={()=>marker!==null&&connection.recoveryMarker===marker&&recoveryOwner(marker)===connection.recoveryId&&lock.read()===marker} finishRecovery={finishRecovery} storage={storage} config={config} initialView={initialView} practiceSection={practiceSection} viewRequest={viewRequest} plannerRequest={plannerRequest} mobile={mobile} onPendingChange={onPendingChange} onNotebookMaths={onNotebookMaths} onOpenGuidedStudy={onOpenGuidedStudy} onAppearanceChange={onAppearanceChange} onStudyFocusChange={onStudyFocusChange} adminOpen={adminOpen} onCloseAdmin={onCloseAdmin} {...(plannerView?{plannerView}:{})}/>
         : client||opening ? <p role="status">{production?'Opening your study session…':'Opening the staging session…'}</p> : (
           <NativeButton type="button" onClick={()=>void open()}>{production?'Open study account':'Open staging account'}</NativeButton>
         )}
