@@ -1,3 +1,5 @@
+import {nextMathVariant} from './math-variant-admission.ts';
+import {buildMathVariant} from '../flashcards/math-variants.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {embeddedDeckAllowed} from './class-coverage.ts';
 import {guidedBankSelection,guidedGenerationAllowed,adaptiveRefillScope} from '../flashcards/adaptive-bank.ts';
@@ -25,12 +27,19 @@ export function guidedExactCard(snapshot:LegacyStudySnapshot,scope:{deckId:strin
    for(const r of q.sourceRefs)if(isRecord(r)&&r.deckId===scope.deckId&&typeof r.cardId==='string')existing.add(r.cardId);
   }
  }
- return deck.cards.find(c=>c.answer.kind==='term'&&(!!c.exactRecallAnswers?.length||!!c.numericCriterion||!!c.algebraCriterion||!!c.workingCriterion)&&!existing.has(c.id))??null;
+ return deck.cards.find(c=>c.answer.kind==='term'&&(!!c.exactRecallAnswers?.length||!!c.numericCriterion||!!c.algebraCriterion||!!c.workingCriterion)&&!existing.has(c.id))??nextMathVariant(snapshot,scope,now)?.card??null;
 }
 function prepareGuidedExact(snapshot:LegacyStudySnapshot,scope:{deckId:string;subjectId:string},now:number){
  const card=guidedExactCard(snapshot,scope,now);
  if(!card||!Array.isArray(snapshot.flashcardDecks))return null;
- const q=recallQuestion(card,scope.deckId),version=questionSourceVersion(q,sourceContentIndex(snapshot));
+ let q=recallQuestion(card,scope.deckId);
+ if(card.mathTemplate){
+  const next=nextMathVariant(snapshot,scope,now);
+  if(!next||next.card.id!==card.id)return null;
+  const model=buildMathVariant(card.mathTemplate,next.variant);if(!model)return null;
+  q={...q,question:model.question,answer:model.answer,objective:card.front,type:'short',dimension:'application',difficulty:'application',taskData:{mathVariantV1:{version:1,template:card.mathTemplate,variant:next.variant}},learningIntentV1:{version:1,reason:'verified-math-variant',type:'short',dimension:'application'}};
+ }
+ const version=questionSourceVersion(q,sourceContentIndex(snapshot));
  if(!version||snapshot.flashcardDecks.some(d=>isRecord(d)&&isRecord(d.aiQuiz)&&Array.isArray(d.aiQuiz.questions)&&d.aiQuiz.questions.some(old=>isRecord(old)&&old.id===q.id)))return null;
  return {...snapshot,flashcardDecks:snapshot.flashcardDecks.map(d=>{
   if(!isRecord(d)||d.id!==scope.deckId)return d;
