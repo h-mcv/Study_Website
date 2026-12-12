@@ -79,3 +79,13 @@ test('transfer bonuses require recent accepted repair evidence and current secti
  assert.equal(bonus([weak,good],'2027-02-01'),0);
  assert.equal(bonus([weak,good,row('2026-12-04',10,{disputed:true})],'2026-12-05'),0);
 });
+
+test('a later unassisted retry after coached or disputed first practice cannot inherit an old long interval',()=>{
+ const old=row('2026-12-01',10);
+ const coached=row('2026-12-08',9,{assistance:'cue'});
+ const retry=row('2026-12-08',10,{at:coached.at+1000,sessionId:'later'});
+ assert.equal(policy([old,coached,retry],'2026-12-09').intervalDays,1);
+ assert.equal(policy([old,{...coached,assistance:'none',disputed:true},retry],'2026-12-09').intervalDays,1);
+ const clean={...coached,assistance:'none'};
+ assert.equal(policy([old,clean,retry],'2026-12-09').intervalDays,14);
+});
