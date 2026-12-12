@@ -41,7 +41,7 @@ function recallQuestion(card: StudyCard, deckId: string): StoredQuestion {
     taskData: { timelineItems: answer.events.map(event => event.label), ordered: true }
   } : answer.kind === 'list' ? {
     type: 'list', answer: answer.items.join('\n'), taskData: { items: answer.items, ordered: answer.ordered }
-  } : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back };
+  } : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
   return {
     ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: 'recall',
     difficulty: 'recall', sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
