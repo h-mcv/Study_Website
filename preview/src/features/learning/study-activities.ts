@@ -6,6 +6,7 @@ import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
 import {materialSelfCheckPolicy} from './material-self-check.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
+import {sectionDependencyPriorities} from './section-dependencies.ts';
 import {rankChapterMethods} from './chapter-practice-policy.ts';
 import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
@@ -110,6 +111,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   examSubjects.add(subjectId);
   add({id:'exam:'+subjectId,kind:'exam-prep',subjectId,title:'Prepare for '+exam.subject+' · '+exam.period,minutes:25,minimum:10,priority:50+Math.max(0,14-daysTo(exam.date,context.date)),essential:false,reason:'Upcoming examination',instructions:'Confirm the examination scope from your teacher or notes. Choose an authentic question only if all required concepts have been covered. Try it without seeing the marking scheme or previous mistake first.'});
  }
+ const dependencies=sectionDependencyPriorities(coverage,data.studyMaterials,context.date);
  const timings=new Map((data.activityTiming??[]).map(t=>[t.kind,t]));
  const recency=new Map((data.activityRecency??[]).map(t=>[JSON.stringify([t.id,t.subjectId,t.kind]),t]));
  return [...new Map(candidates.map(a=>[a.id,a])).values()].map(a=>{
@@ -118,7 +120,9 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const elapsed=prior?daysTo(context.date,prior.date):Infinity;
   const recent=(a.kind==='chapter-review'||a.kind==='topic-review')&&elapsed>=0&&elapsed<=2;
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:a;
-  const timed=timing?{...adjusted,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:adjusted.reason+' · duration adjusted from previous study timers'}:adjusted;
+  const dependency=a.kind==='chapter-review'&&a.sectionId?dependencies.get(a.sectionId):undefined;
+  const prioritised=dependency?{...adjusted,priority:adjusted.priority+dependency.bonus,reason:adjusted.reason+' · recent weak independent estimated responses; prerequisite for '+dependency.dependents+' covered section(s)'}:adjusted;
+  const timed=timing?{...prioritised,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:prioritised.reason+' · duration adjusted from previous study timers'}:prioritised;
   if(a.kind!=='chapter-review')return timed;
   const name=data.subjects.find(s=>s.id===a.subjectId)?.name??'';
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
