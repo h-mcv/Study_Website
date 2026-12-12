@@ -10,7 +10,7 @@ import type {SavePlanner} from './PlannerWorkspace';
 import './study-mode.css';
 
 const BreakGamePicker=lazy(()=>import('../games/Games').then(module=>({default:module.BreakGamePicker})));
-const suggestions=['Stand up and stretch or get fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
+const suggestions=['Get up and stretch, or step outside for a minute of fresh air.','Grab a glass of water and walk around for a bit.','Do a few minutes of light movement — jumping jacks, a lap of the house.','Look out a window at something distant for 20 seconds to rest your eyes.','Put on one song and just listen, away from your desk.'];
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 type Rating='good'|'ok'|'bad'|'';
 export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:{data:PlannerData;visible:boolean;save:SavePlanner|undefined;open:()=>void|boolean;onActiveChange?:((active:boolean)=>void)|undefined;blocked?:boolean}){
@@ -92,6 +92,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  <div className="sl-row"><Button variant="outline" onClick={()=>setMinimized(true)}>Minimise guided study</Button><Checkbox label="Show overall session clock" checked={showCountdown} onChange={setShowCountdown}/><Button variant="outline" onClick={()=>{if(session.phase!=='task'||window.confirm('End this task and finish the session?'))action('finish');}}>Finish guided session</Button></div>
  {showCountdown&&<p>{clock(time!.sessionTime)} {session.endAt===null?'elapsed':'remaining'}</p>}
  {session.phase==='task'?<>
+ {parity&&<p className="sl-study-stage-kind">{planned?'Planned activity':'Task '+(session.completedTasks+1)}</p>}
  <h4>{planned?planned.label:'Task '+(session.completedTasks+1)}</h4>
  {planned&&<p className="sl-help">{plannedSubject?plannedSubject.name+' · ':''}Follow the activity planned for this study block.</p>}
  <output role="timer" aria-label="Current task elapsed">{clock(time!.taskElapsed)}</output>
@@ -102,11 +103,12 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  {canTakeBreak(session)&&<Button onClick={()=>action('take-break')}>Take a break, then next task</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:<>
- <h4>Break</h4><p>{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
+ <h4>Take a breather</h4><p className="sl-study-break-suggestion">{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" className={time!.breakElapsed>300000?'sl-study-overtime':undefined} aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
  <Button onClick={()=>action('next-task')}>Start Task {session.completedTasks+1}</Button>
  {!breakGames?<Button variant="outline" onClick={()=>setBreakGames(true)}>Play a quick game</Button>:<Suspense fallback={<p role="status">Loading break games…</p>}><BreakGamePicker close={()=>setBreakGames(false)}/></Suspense>}
  </>}
  <p aria-live="polite">{session.completedTasks} tasks finished.</p>
+ {parity&&<div className="sl-study-progress-dots" aria-hidden="true">{Array.from({length:Math.min(session.completedTasks,19)+1},(_,index)=><span key={index} data-current={index===Math.min(session.completedTasks,19)} />)}</div>}
  {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}
  <p className="sl-help">Minimise while you work. Finish and review the session to save study evidence. Reloading or leaving the website can discard this unsaved session.</p>
  </>}
