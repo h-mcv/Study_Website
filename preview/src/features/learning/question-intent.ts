@@ -2,7 +2,7 @@ import type {AlgebraRepair} from './algebra-repair.ts';
 import type {NumericRepair} from './numeric-repair.ts';
 import type {QuestionFormat} from './engine.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
-export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair'|'algebra-form-check'|'working-check'|'working-repair';
+export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair'|'algebra-form-check'|'working-check'|'working-repair'|'verified-math-variant';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
 export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;working?:boolean;workingRepair?:string|undefined;algebraSolutions?:boolean;algebraRequiredForm?:boolean;algebraRepair?:AlgebraRepair|undefined;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
@@ -67,6 +67,7 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'diagram-repair':'Practise the diagram components or explanations that may need repair.',
  'diagram-application':'Check reconstruction or interpretation after successful component practice.',
  listening:'Use the authorised recording to retrieve or explain supported musical features.',
+ 'verified-math-variant':'Apply a reviewed covered method to a different set of values. This exercise and its answer are constructed and checked locally; a correct result is not proof of transfer or working.',
  'working-check':'Check several explicitly reviewed mathematical results in sequence, with weighted practice credit; no inference about the reasoning between them.',
  'working-repair':'Two spaced attempts first missed the same reviewed checkpoint. Reconstruct the supported method for that result, without assuming the exact erroneous step.',
  'algebra-form-check':'Produce a mathematically equivalent polynomial in the explicitly requested representation; working is not assessed.',
