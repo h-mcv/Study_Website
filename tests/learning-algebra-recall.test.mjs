@@ -142,6 +142,9 @@ test('required polynomial forms distinguish equivalence from meeting the instruc
  assert.equal(polynomialForm('0x','x','expanded'),false);
  assert.equal(polynomialForm('0','x','expanded'),true);
  assert.equal(polynomialForm('1/2*x^2-3/4*x+1','x','expanded'),true);
+ assert.equal(polynomialForm('x^2/2-3x/4+1','x','expanded'),true);
+ assert.equal(polynomialForm('(1/2)x^2+(-3/4)x+1','x','expanded'),true);
+ assert.equal(polynomialForm('(x+1)/2','x','expanded'),false);
  const factorised={...expanded,expression:'(2x+3)(x+1)',mode:'factorised'};
  for(const value of ['(2x+3)(x+1)','(x+1)*(2x+3)','2(x+1)(x+1.5)'])assert.equal(algebraResponseResult(factorised,value),'correct',value);
  assert.equal(algebraResponseResult(factorised,expanded.expression),'wrong-form');
