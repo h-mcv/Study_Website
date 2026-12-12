@@ -75,7 +75,7 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
   if(model.kind==='text'&&model.algebraCriterion&&answer.selfScore===undefined){
     const score=algebraResponseScore(model.algebraCriterion,answer.value);
     if(score===null)return null;
-    return {score,value:answer.value,missing:[],feedback:score===1?'The expression is algebraically equivalent to the reviewed polynomial. Compare your working separately.':'The polynomial is not equivalent to the reviewed expression. Compare the coefficients and your working.'};
+    return {score,value:answer.value,missing:[],feedback:model.algebraCriterion.mode==='solutions'?(score===1?'The complete solution set is correct. Compare your working separately.':'The solution set is incomplete or contains an incorrect value. Check each solution and whether you found all roots.'):(score===1?'The expression is algebraically equivalent to the reviewed polynomial. Compare your working separately.':'The polynomial is not equivalent to the reviewed expression. Compare the coefficients and your working.')};
   }
   if(model.kind==='text'&&model.numericCriterion&&answer.selfScore===undefined){
     const result=numericResponseResult(model.numericCriterion,answer.value);
