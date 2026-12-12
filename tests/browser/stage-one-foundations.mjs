@@ -103,13 +103,16 @@ export async function checkFoundationComponents(){
   await numeric.getByRole('button',{name:'Open guided numerical review',exact:true}).click();
   const start=numeric.getByRole('button',{name:'Start approved answer practice',exact:true});
   await start.waitFor();assert.equal(await start.isEnabled(),true);await start.click();
-  await numeric.getByRole('heading',{name:'Calculate the acceleration.',exact:true}).waitFor();
+  const numericalReview=numeric.locator('[aria-label="Smart Test within Study Mode"]');
+  await numericalReview.getByRole('heading',{name:'Calculate the acceleration.',exact:true}).waitFor();
+  const response=numericalReview.getByRole('textbox',{name:/Your answer/});
+  try{await response.waitFor();}catch(error){throw new Error('Numerical practice did not render a response control: '+await numericalReview.innerText(),{cause:error});}
   assert.equal(await numeric.getByText(/Reviewed numerical result:/).count(),0);
-  await numeric.getByLabel('Your answer',{exact:true}).fill('9.81+0 m/s²');
-  await numeric.getByRole('button',{name:'Check and save',exact:true}).click();
+  await response.fill('9.81+0 m/s²');
+  await numericalReview.getByRole('button',{name:'Check and save',exact:true}).click();
   await numeric.getByText('Enter one supported numerical result with its unit, or compare and self-grade. No mark has been saved.',{exact:true}).waitFor();
-  await numeric.getByLabel('Your answer',{exact:true}).fill('9.80 m/s²');
-  await numeric.getByRole('button',{name:'Check and save',exact:true}).click();
+  await response.fill('9.80 m/s²');
+  await numericalReview.getByRole('button',{name:'Check and save',exact:true}).click();
   await numeric.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
   await numeric.getByText(/Reviewed numerical result: 9.81 m\/s²/).waitFor();
   assert.deepEqual(errors,[]);
