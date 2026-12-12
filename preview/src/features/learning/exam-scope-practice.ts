@@ -16,5 +16,13 @@ export function selectExamPractice(data:PlannerData,subjectId:string,sectionIds:
   const q=materialQuestionForActivity(data,a);
   return !!q&&q.sectionIds.every(id=>scope.has(id));
  });
- return chooseStudyActivity(eligible,remaining,excluded);
+ const first=chooseStudyActivity(eligible,remaining,excluded);
+ if(!first)return null;
+ // Within an equal urgency/weakness tier, prefer a question linked to the
+ // original examination over an unrelated worksheet. Never override due
+ // work, time constraints or reviewed scope simply because a source is SEC.
+ const authentic=eligible.filter(a=>a.priority===first.priority&&!!materialQuestionForActivity(data,a)?.archive);
+ const original=authentic.filter(a=>materialQuestionForActivity(data,a)?.referenceOnly===true);
+ const chosen=chooseStudyActivity(original,remaining,excluded)??chooseStudyActivity(authentic,remaining,excluded);
+ return chosen?{...chosen,reason:chosen.reason+' · Original exam archive preferred among equally prioritised questions'}:first;
 }
