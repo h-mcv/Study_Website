@@ -157,8 +157,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   return {...timed,priority:timed.priority+(ranked.repair?12:0),practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes),practiceReason:ranked.reason};
  });
 }
-/** Recalculate after each activity. Protect urgent assignments, alternate
- * resource types and subjects when feasible, and bound short-question blocks.
+/** Recalculate after each activity. Protect urgent assignments, prefer
+ * supported repair before exact-scope testing, and bound review blocks.
  * An excluded ID is only excluded from this session, not from saved work. */
 export function chooseStudyActivity(candidates:readonly StudyActivity[],remaining:number,excluded:ReadonlySet<string>,previous?:Pick<StudyActivity,'kind'|'subjectId'>){
  if(!Number.isFinite(remaining)||remaining<5)return null;
@@ -167,13 +167,19 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  // Reward substantive practice when comparable, but do not sacrifice a much
  // higher priority review merely for variety. Protect essential assignments.
  const flashcards=(a:StudyActivity)=>a.kind==='flashcard-review'||a.kind==='flashcard-create'||a.kind==='flashcard-audit';
- const pool=essential.length?essential:eligible;
+ // When a supported repair can fit, defer only independent material
+ // questions bound to that exact same section until the repair is offered.
+ // Finishing or explicitly skipping the repair excludes its ID for this
+ // session, so the independent practice can follow immediately. Never
+ // block urgent assignments, due recall or an unrelated/multi-section task.
+ const supportScopes=new Set(eligible.filter(a=>a.kind==='chapter-review'&&a.sectionId&&a.practiceMethods?.[0]?.supported===true&&a.practiceMethods[0].minimum<=Math.min(a.minutes,remaining)).map(a=>JSON.stringify([a.subjectId,materialSectionKey([a.sectionId!])])));
+ const pool=essential.length?essential:eligible.filter(a=>a.kind!=='material-question'||!a.materialScopeKey||!supportScopes.has(JSON.stringify([a.subjectId,a.materialScopeKey])));
  // Subject changes are not interleaving by themselves. Prefer continuity
  // within a meaningful task, and use only a bounded tie-break against
  // repeated maintenance/review blocks when substantive practice fits.
  const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind&&flashcards(a)?12:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
   if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
-  return b.score-a.score||a.a.id.localeCompare(b.a.id);
+  return b.score-a.score||Number(a.a.subjectId===previous?.subjectId)-Number(b.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
  });
  const next=ranked[0]?.a;
  if(!next)return null;
