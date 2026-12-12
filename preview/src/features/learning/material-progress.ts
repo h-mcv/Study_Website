@@ -28,3 +28,29 @@ export function readMaterialProgress(snapshot:LegacyStudySnapshot,now:number){
  }).sort((a,b)=>Number(b.due)-Number(a.due)||(b.attempts.at(-1)?.at??0)-(a.attempts.at(-1)?.at??0)||a.question.id.localeCompare(b.question.id));
  return {status:'ready' as const,rows,future,date};
 }
+
+
+/** Paired descriptive marking error, not independent validation. Include
+ * disputed estimates to avoid deleting poor results from this comparison.
+ * Original teacher marks on the question are from different responses and
+ * are deliberately not included. Weight each paired response equally after
+ * normalizing by its maximum marks. Self-selected samples may be biased. */
+export function readMaterialMarkComparisons(snapshot:LegacyStudySnapshot,now:number){
+ const library=readStudyMaterials(snapshot);
+ if(!library||!Number.isSafeInteger(now)||now<0)return {status:'unavailable' as const};
+ const questions=new Map(library.questions.map(q=>[q.id,q]));
+ const materials=new Map(library.materials.map(m=>[m.id,m]));
+ type Group={subjectId:string;count:number;questions:Set<string>;absolute:number;signed:number;withinFive:number;disputed:number};
+ const groups=new Map<string,Group>();
+ const overall:Group={subjectId:'',count:0,questions:new Set(),absolute:0,signed:0,withinFive:0,disputed:0};
+ for(const a of library.attempts){
+  const q=questions.get(a.questionId),m=q&&materials.get(q.materialId),pair=a.teacherComparison;
+  if(!q||!m||!pair||a.at>now||pair.recordedAt>now||a.feedback.max<=0)continue;
+  const error=(a.feedback.earned-pair.earned)/a.feedback.max;
+  const group=groups.get(m.subjectId)??{subjectId:m.subjectId,count:0,questions:new Set<string>(),absolute:0,signed:0,withinFive:0,disputed:0};
+  for(const g of [group,overall]){g.count++;g.questions.add(q.id);g.absolute+=Math.abs(error);g.signed+=error;g.withinFive+=Number(Math.abs(error)<=.05+1e-10);g.disputed+=Number(a.disputed===true);}
+  groups.set(m.subjectId,group);
+ }
+ const summarize=(g:Group)=>({subjectId:g.subjectId,pairs:g.count,distinctQuestions:g.questions.size,mae:g.count?100*g.absolute/g.count:null,bias:g.count?100*g.signed/g.count:null,withinFive:g.withinFive,disputed:g.disputed});
+ return {status:'ready' as const,overall:summarize(overall),subjects:[...groups.values()].map(summarize).sort((a,b)=>b.pairs-a.pairs||a.subjectId.localeCompare(b.subjectId))};
+}
