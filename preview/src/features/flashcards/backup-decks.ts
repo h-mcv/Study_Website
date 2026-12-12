@@ -1,3 +1,4 @@
+import {readWorkingCriterion,type WorkingCriterion} from './working-recall.ts';
 import {readAlgebraCriterion,type AlgebraCriterion} from './algebra-recall.ts';
 import {readNumericCriterion,type NumericCriterion} from './numeric-recall.ts';
 import {readExactRecallAnswers} from './exact-recall.ts';
@@ -18,7 +19,7 @@ type StructuredAnswer =
 
 export type StudyCard = {
   id: string; front: string; back: string; sectionId: string | null; subId: string | null;
-  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion; algebraCriterion?:AlgebraCriterion;
+  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion; algebraCriterion?:AlgebraCriterion; workingCriterion?:WorkingCriterion;
 };
 export type StudyDeck = {
   id: string; topic: string; subject: string; subjectId?:string; cards: StudyCard[];
@@ -123,7 +124,8 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
       const exact=answer.kind==='term'&&card.raw.backHtml==null?readExactRecallAnswers(data):null;
       const numeric=answer.kind==='term'&&card.raw.backHtml==null&&!exact?readNumericCriterion(data):null;
       const algebra=answer.kind==='term'&&card.raw.backHtml==null&&!exact&&!numeric?readAlgebraCriterion(data):null;
-      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),
+      const working=answer.kind==='term'&&card.raw.backHtml==null&&!exact&&!numeric&&!algebra?readWorkingCriterion(data):null;
+      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),...(working?{workingCriterion:working}:{}),
         sectionId: section?.id ?? null, subId: sub?.id ?? null });
     }
     const diagram=readDeckDiagram(deck.raw.diagram);
