@@ -8,7 +8,7 @@ import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { recordFlashcardReview } from './review-outcome.ts';
 import { curriculumBinding } from '../learning/curriculum-binding.ts';
 import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
-import { passingReviewScore } from './review-scheduling.ts';
+import { passingReviewScore,guidedReviewSchedule } from './review-scheduling.ts';
 import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
 import {recallPilotTransition,retainRecallPilotOnRetry,type PilotAttempt} from '../learning/recall-pilot.ts';
 import {DAY} from '../learning/engine.ts';
@@ -234,10 +234,11 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
       }, history, { ...(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1'))?{requireFullScore:true}:{}),score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:'feedback' in score&&typeof score.feedback==='string'?{feedback:score.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin,...('numericResult' in score&&(score.numericResult==='correct'||score.numericResult==='wrong-value'||score.numericResult==='wrong-unit')?{numericResult:score.numericResult}:{}), ...('algebraResult' in score&&(score.algebraResult==='correct'||score.algebraResult==='non-equivalent'||score.algebraResult==='missing-solutions'||score.algebraResult==='extra-solutions'||score.algebraResult==='mixed-solutions'||score.algebraResult==='wrong-form')?{algebraResult:score.algebraResult}:{}), ...('workingResult' in score&&Array.isArray(score.workingResult)?{workingResult:score.workingResult}:{}), ...(command.responseMs!==undefined?{responseMs:command.responseMs}:{}), ...(binding?{curriculumBinding:binding}:{}) });
       const pilotAttempt:PilotAttempt={marking:markingOrigin,firstAttempt:entry.current.lastSessionId!==reviewSessionId||(!entry.current.failedThisSession&&!entry.current.correctThisSession),score:score.score,now,answerKind:command.answer.kind,selfScored:'selfScore' in command.answer&&command.answer.selfScore!==undefined,...(command.answer.kind==='text'?{answerText:command.answer.value}:command.answer.kind==='timeline'?{answerOrder:command.answer.order}:{})};
+      const guidedSchedule=entry.raw.nativeGuidedFeed===true?guidedReviewSchedule(entry.current,outcome.question,{reviewSessionId,now,score:score.score,...(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1'))?{requireFullScore:true}:{})},markingOrigin):outcome.question;
       const pilot=recallPilotTransition(snapshot,entry.current,pilotAttempt);
-      const retained=pilot?null:retainRecallPilotOnRetry(snapshot,entry.current,pilotAttempt,outcome.question.dueAt);
+      const retained=pilot?null:retainRecallPilotOnRetry(snapshot,entry.current,pilotAttempt,guidedSchedule.dueAt);
       const interval=pilot?Math.floor((pilot.dueAt-now)/DAY):0;
-      const scheduled=pilot?{...outcome.question,dueAt:pilot.dueAt,intervalDays:interval,mastered:outcome.question.mastered&&interval>=7,learningRecallPilot:pilot}:retained?{...outcome.question,learningRecallPilot:retained}:outcome.question;
+      const scheduled=pilot?{...guidedSchedule,dueAt:pilot.dueAt,intervalDays:interval,mastered:guidedSchedule.mastered&&interval>=7,learningRecallPilot:pilot}:retained?{...guidedSchedule,learningRecallPilot:retained}:guidedSchedule;
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
