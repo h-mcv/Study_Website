@@ -167,6 +167,27 @@ export async function checkFoundationComponents(){
   await equationReview.getByRole('heading',{name:'Saved result · 0%',exact:true}).waitFor();
   await equationReview.getByText(/Your submitted solutions are valid but the set is incomplete/).waitFor();
   await equationReview.getByText(/Reviewed solution set: -1, -3\/2/).waitFor();
+  const expanded=page.getByRole('region',{name:'Expanded practice fixture'});
+  const expandedDeck=expanded.getByRole('combobox',{name:/^Private deck/});
+  if(!await expandedDeck.isVisible())await expanded.getByText('Edit private flashcards',{exact:true}).click();
+  await expandedDeck.selectOption('d');
+  await expanded.getByRole('button',{name:'Edit Expand and collect (2x+3)(x+1).',exact:true}).click();
+  await expanded.getByText('Reviewed algebraic expression (optional)',{exact:true}).click();
+  await expanded.getByRole('combobox',{name:'Algebra checking mode',exact:true}).selectOption('expanded');
+  await expanded.getByLabel('Algebra variable',{exact:true}).fill('x');
+  await expanded.getByLabel('Expected polynomial expression',{exact:true}).fill('2x^2+5x+3');
+  await expanded.getByRole('button',{name:'Save card',exact:true}).click();
+  await expanded.getByRole('button',{name:'Edit Expand and collect (2x+3)(x+1).',exact:true}).click();
+  assert.equal(await expanded.getByRole('combobox',{name:'Algebra checking mode',exact:true}).inputValue(),'expanded');
+  await expanded.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expanded.getByRole('button',{name:'Open guided expanded review',exact:true}).click();
+  await expanded.getByRole('button',{name:'Start approved answer practice',exact:true}).click();
+  const expandedReview=expanded.locator('[aria-label="Smart Test within Study Mode"]');
+  await expandedReview.getByText('Enter an expanded polynomial with like terms collected.',{exact:true}).waitFor();
+  await expandedReview.getByRole('textbox',{name:/Your answer/}).fill('(2x+3)(x+1)');
+  await expandedReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await expandedReview.getByRole('heading',{name:'Saved result · 0%',exact:true}).waitFor();
+  await expandedReview.getByText(/The expression is equivalent, but does not meet the reviewed required form/).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}
