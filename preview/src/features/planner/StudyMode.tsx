@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {lazy,Suspense,useEffect,useState} from 'react';
 import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
 import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
@@ -7,6 +7,7 @@ import {advanceStudyMode,canTakeBreak,createStudyMode,studyModeTime,type StudyMo
 import type {SavePlanner} from './PlannerWorkspace';
 import './study-mode.css';
 
+const BreakGamePicker=lazy(()=>import('../games/Games').then(module=>({default:module.BreakGamePicker})));
 const suggestions=['Stand up and stretch or get fresh air.','Get a glass of water and walk around.','Take your eyes away from the screen for a few minutes.','Listen to a song away from your desk.'];
 const clock=(ms:number)=>{const seconds=Math.floor(Math.max(0,ms)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
 type Rating='good'|'ok'|'bad'|'';
@@ -14,7 +15,9 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  const [session,setSession]=useState<StudyModeSession|null>(null),[minutes,setMinutes]=useState('45'),[showCountdown,setShowCountdown]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false);
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
+ const [breakGames,setBreakGames]=useState(false);
  const phase=session?.phase;
+ useEffect(()=>{if(phase!=='break'||!visible||minimized)setBreakGames(false);},[phase,visible,minimized]);
  const activeSession=session!==null;
  useEffect(()=>{onActiveChange?.(activeSession);return()=>onActiveChange?.(false);},[activeSession,onActiveChange]);
  useEffect(()=>{if(!activeSession)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[activeSession]);
@@ -90,6 +93,7 @@ export function StudyMode({data,visible,save,open,onActiveChange,blocked=false}:
  </>:<>
  <h4>Break</h4><p>{suggestions[(session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
  <Button onClick={()=>action('next-task')}>Start Task {session.completedTasks+1}</Button>
+ {!breakGames?<Button variant="outline" onClick={()=>setBreakGames(true)}>Play a quick game</Button>:<Suspense fallback={<p role="status">Loading break games…</p>}><BreakGamePicker close={()=>setBreakGames(false)}/></Suspense>}
  </>}
  <p aria-live="polite">{session.completedTasks} tasks finished.</p>
  {session.plannedItems.length>0&&<progress className="sl-progress" aria-label="Planned study activities finished" max={session.plannedItems.length} value={Math.min(session.completedTasks,session.plannedItems.length)}/>}

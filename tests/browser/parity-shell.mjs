@@ -343,6 +343,16 @@ try{
   await nav.getByRole('link',{name:'Tasks',exact:true}).click();
   await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
+  await guided.getByRole('button',{name:'Take a break, then next task',exact:true}).click();
+  await guided.getByRole('button',{name:'Play a quick game',exact:true}).click();
+  const breakGames=guided.getByRole('region',{name:'Study break games',exact:true});
+  await breakGames.getByRole('button',{name:'Tic-Tac-Toe',exact:true}).click();
+  await breakGames.getByRole('group',{name:'Tic-Tac-Toe board',exact:true}).getByRole('button').first().click();
+  await guided.getByRole('timer',{name:'Suggested break remaining',exact:true}).waitFor();
+  await breakGames.getByRole('button',{name:'Return to break',exact:true}).click();
+  assert.equal(await breakGames.count(),0);
+  await guided.getByRole('button',{name:'Start Task 2',exact:true}).click();
+  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
   await guided.getByRole('button',{name:'Finish session',exact:true}).click();
   await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
   account.page.once('dialog',dialog=>dialog.accept());

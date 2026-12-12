@@ -159,6 +159,15 @@ export async function checkPlannerParity(page,origin,variant){
  await view('Calendar');
  await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
+ await guided.getByRole('button',{name:'Take a break, then next task',exact:true}).click();
+ await guided.getByRole('button',{name:'Play a quick game',exact:true}).click();
+ const breakGames=guided.getByRole('region',{name:'Study break games',exact:true});
+ await breakGames.getByRole('button',{name:'2048',exact:true}).click();
+ await breakGames.getByRole('group',{name:'2048 board',exact:true}).waitFor();
+ await page.clock.fastForward(120000);
+ await guided.getByRole('button',{name:'Start Task 2',exact:true}).click();
+ assert.equal(await breakGames.count(),0);
+ await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
  await guided.getByLabel('How did the session go?',{exact:true}).selectOption('good');
  await guided.getByLabel('Algebra worksheet · Maths',{exact:true}).check();
@@ -166,7 +175,7 @@ export async function checkPlannerParity(page,origin,variant){
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.tasks.find(t=>t.id==='maths-task').done,true);
  assert.equal(state.studySessionLog.length,1);assert.equal(state.studySessionLog[0].overallRating,'good');
- assert.ok(state.studySessionLog[0].durationMinutes>=1);
+ assert.ok(state.studySessionLog[0].durationMinutes>=1&&state.studySessionLog[0].durationMinutes<3,'Break-game time is not focused study');
  await page.reload();
  await panel.getByRole('button',{name:'Open local planner',exact:true}).click();
  await view('Tasks and study plan');

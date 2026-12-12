@@ -313,6 +313,21 @@ const legacyGameInfo={
   }
 } satisfies Record<GameId,{icon:string;description:string}>;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
+/** Reuse the native game components for an optional timed study break.
+ * No account writes, multiplayer invitations or daily-game persistence here.
+ * Unmounting the break ends all game timers; the study clock stays separate. */
+export function BreakGamePicker({close}:{close:()=>void}){
+ const [selected,setSelected]=useState<GameId|null>(null);
+ const Game=selected?migrated[selected]:null;
+ return <section className="sl-card sl-stack" aria-label="Study break games">
+  <div className="sl-row"><Button variant="ghost" onClick={()=>selected?setSelected(null):close()}>{selected?'← All break games':'← Back to break'}</Button>{selected&&<Button variant="outline" onClick={close}>Return to break</Button>}</div>
+  {Game&&selected?<><h4>{catalogue.find(([id])=>id===selected)?.[1]}</h4><Game key={selected}/></>:<>
+   <h4>Pick a quick game</h4>
+   <div className="app-tool-grid">{catalogue.filter(([id])=>id!=='openkrillion'&&isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
+  </>}
+  <p className="sl-help">The break clock continues. Games here are local recreation; personal scores, online matches and daily challenges remain in Games.</p>
+ </section>;
+}
 export function Games({snapshot,save,online,leaderboards,onPendingChange}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:UltimateOnlinePort|undefined;leaderboards?:LeaderboardOnlinePort|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const parity=!!useContext(ParityContext);
  const [selected,setSelected]=useState<GameId|null>(null);
