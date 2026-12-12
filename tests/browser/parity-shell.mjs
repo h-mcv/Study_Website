@@ -205,6 +205,18 @@ try{
   await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'Select',exact:true}).click();
   await guestEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).fill('Guest work retained');
   await guestEditor.getByText('Answers saved to this browser.',{exact:true}).waitFor();
+  const field=guestEditor.locator('#paper-slot-pdf-1 [data-paper-field="text"]').first();
+  const resizeHandle=guestEditor.locator('#paper-slot-pdf-1').getByRole('button',{name:'Resize positioned answer box 1',exact:true});
+  const handle=await resizeHandle.boundingBox(),beforeResize=await field.boundingBox();
+  assert.ok(handle&&beforeResize);
+  await guest.page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);
+  await guest.page.mouse.down();await guest.page.mouse.move(handle.x+handle.width/2+35,handle.y+handle.height/2+25,{steps:5});await guest.page.mouse.up();
+  await guest.page.waitForFunction(()=>{const el=document.querySelector('#paper-slot-pdf-1 [data-paper-field="text"]');return !!el&&el.style.height.endsWith('%');});
+  const afterResize=await field.boundingBox();
+  assert.ok(afterResize&&afterResize.width>beforeResize.width+10&&afterResize.height>beforeResize.height+10);
+  assert.equal(await guestEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).inputValue(),'Guest work retained');
+  await guestEditor.getByText('Answers saved to this browser.',{exact:true}).waitFor();
+
   await guest.page.reload();
   const restoredEditor=await openGuestPaper();
   assert.equal(await restoredEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).inputValue(),'Guest work retained');
