@@ -64,7 +64,7 @@ export function ExamSetup({snapshot,save,photoRequest,onPendingChange,initialExa
    <div className="sl-row"><TextInput label="Repeated study start" type="time" value={batchStart} disabled={busy} onChange={e=>setBatchStart(e.target.value)}/><TextInput label="Repeated study end" type="time" value={batchEnd} disabled={busy} onChange={e=>setBatchEnd(e.target.value)}/></div>
    <MultiSelectField label="Supervised study dates" options={dateChoices.map(date=>({id:date,label:dayLabel(date,'full')}))} value={batchDates} disabled={busy} maxSelected={Math.max(0,120-supervised.length)} onChange={setBatchDates}/>
    <Button variant="outline" disabled={busy||!batchDates.length} onClick={appendBatch}>Add selected study dates</Button>{batchMessage&&<p role="status">{batchMessage}</p>}
-  </div></details>
+  </div></details>}
   <div className="sl-row"><Button variant="outline" disabled={busy} onClick={()=>setStep(1)}>Back</Button><Button type="submit" disabled={busy}>Save exam schedule</Button></div>
  </form>}
  <Button variant="ghost" disabled={busy} onClick={()=>{reset();setMessage('');}}>Cancel exam setup</Button>
