@@ -1,5 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
+import {workingQuestionCriterion,assessWorking} from './working-recall.ts';
 import {algebraQuestionCriterion,algebraResponseResult} from './algebra-recall.ts';
 import {numericQuestionCriterion,numericResponseResult} from './numeric-recall.ts';
 import {exactQuestionAnswers,exactRecallScore} from './exact-recall.ts';
@@ -43,12 +44,14 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
+    const working=snapshot?workingQuestionCriterion(question,snapshot):null;
+    if(isRecord(taskData)&&Object.hasOwn(taskData,'workingCriterion')&&!working)return null;
     const algebra=snapshot?algebraQuestionCriterion(question,snapshot):null;
     if(isRecord(taskData)&&Object.hasOwn(taskData,'algebraCriterion')&&!algebra)return null;
     const numeric=snapshot?numericQuestionCriterion(question,snapshot):null;
     if(isRecord(taskData)&&Object.hasOwn(taskData,'numericCriterion')&&!numeric)return null;
     const exactAnswers=snapshot?exactQuestionAnswers(question,snapshot):null;
-    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}) } as const;
+    return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),...(working?{workingCriterion:working}:{}) } as const;
   }
   return null;
 }
@@ -72,6 +75,12 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
     value: answer.value, missing: []
   };
+  if(model.kind==='text'&&model.workingCriterion&&answer.selfScore===undefined){
+    const assessed=assessWorking(model.workingCriterion,answer.value);if(!assessed)return null;
+    const missing=model.workingCriterion.steps.filter((_,i)=>assessed.results[i]!=='correct').map(s=>s.label);
+    const feedback=assessed.earned+' / '+assessed.total+' reviewed checkpoint points. '+(assessed.first<0?'All checkpoint results match.':'First unmatched checkpoint: '+model.workingCriterion.steps[assessed.first]!.label+'.')+' This does not mark your working between checkpoints.';
+    return {score:assessed.score,value:answer.value,missing,feedback,workingResult:assessed.results};
+  }
   if(model.kind==='text'&&model.algebraCriterion&&answer.selfScore===undefined){
     const result=algebraResponseResult(model.algebraCriterion,answer.value);
     if(result==='unsupported')return null;
