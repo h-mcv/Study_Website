@@ -43,11 +43,11 @@ test('recently completed section activity reduces repeat priority without inferr
  state={...state,studySessionLog:[log]};
  const activities=(d=date,s=state)=>studyActivityCandidates(readPlannerData(s),undefined,{date:d}).filter(a=>a.kind==='chapter-review');
  const same=activities();
- assert.equal(same.find(a=>a.id===first).priority,30);
- assert.equal(same.find(a=>a.id===second).priority,45);
- assert.equal(activities('2026-12-11').find(a=>a.id===first).priority,37);
- assert.equal(activities('2026-12-13').find(a=>a.id===first).priority,45);
- assert.equal(activities('2026-12-09').find(a=>a.id===first).priority,45);
+ assert.equal(same.find(a=>a.id===first).priority,40);
+ assert.equal(same.find(a=>a.id===second).priority,55);
+ assert.equal(activities('2026-12-11').find(a=>a.id===first).priority,47);
+ assert.equal(activities('2026-12-13').find(a=>a.id===first).priority,55);
+ assert.equal(activities('2026-12-09').find(a=>a.id===first).priority,55);
  assert.equal(readActivityRecency({...state,studySessionLog:[log,log]}).length,0);
  assert.equal(readActivityRecency({...state,studySessionLog:[{...log,date:'2026-02-31'}]}).length,0);
  assert.equal(readActivityRecency({...state,studySessionLog:[{...log,learningActivitiesV1:[row(first,'chapter-review','skipped')]}]}).length,0);
@@ -66,4 +66,10 @@ test('optional method history is compatible with older sessions and excludes ski
   {id:'2',date:'2026-12-10',durationMinutes:30,learningActivitiesV1:[row('section:s')]}
  ]};
  assert.deepEqual(readActivityRecency(state),[{id:'section:s',subjectId:'p',kind:'chapter-review',date:'2026-12-10',practiceMethod:'problem',methodDate:'2026-12-09'}]);
+});
+
+test('deck maintenance recency records only finished valid activities, not mastery',()=>{
+ const rows=[row('audit:d','flashcard-audit'),row('create:s','flashcard-create'),row('skip','flashcard-audit','skipped')];
+ const snapshot={settings:{},studySessionLog:[{id:'one',date,durationMinutes:90,learningActivitiesV1:rows}]};
+ assert.deepEqual(readActivityRecency(snapshot).map(r=>r.id),['audit:d','create:s']);
 });
