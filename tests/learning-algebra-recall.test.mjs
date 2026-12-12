@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {rationalSolutionSet,algebraCriterionLabel,polynomialKey,validateAlgebraCriterion,readAlgebraCriterion,algebraResponseScore,algebraQuestionCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
+import {algebraResponseResult,rationalSolutionSet,algebraCriterionLabel,polynomialKey,validateAlgebraCriterion,readAlgebraCriterion,algebraResponseScore,algebraQuestionCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
 import {readCardFields,buildStructuredCard} from '../preview/src/features/flashcards/structured-card-editor.ts';
 import {readStudyDecks} from '../preview/src/features/flashcards/backup-decks.ts';
 import {studyQuestion,scoreStoredQuestion} from '../preview/src/features/flashcards/stored-study-question.ts';
@@ -8,6 +8,9 @@ import {recallQuestion,applyStoredStudyCommand} from '../preview/src/features/fl
 import {guidedExactCard,startGuidedReview} from '../preview/src/features/learning/start-guided-review.ts';
 import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
 import {prepareAdaptiveGeneration,decodeAdaptiveQuestions} from '../preview/src/features/flashcards/adaptive-generation.ts';
+import {readAlgebraRepairs} from '../preview/src/features/learning/algebra-repair.ts';
+import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
+import {DAY} from '../preview/src/features/learning/engine.ts';
 import {chooseQuestionIntent,chooseQuestionTarget} from '../preview/src/features/learning/question-intent.ts';
 const criterion={version:1,variable:'x',expression:'2x^2+5x+3'};
 test('exact polynomial equivalence accepts alternate forms, rational arithmetic and precedence',()=>{
@@ -59,6 +62,7 @@ test('guided symbolic practice is provider-free, source-bound and schedules only
  const result=applyStoredStudyCommand(start.snapshot,{kind:'grade',...cursor,answer:{kind:'text',value:'(2x+3)(x+1)'}});
  assert.ok(result.snapshot,result.error);
  const saved=result.snapshot.flashcardDecks[0].aiQuiz.questions[0];assert.equal(saved.lastScore,1);assert.ok(Number.isFinite(saved.dueAt));assert.equal(saved.learningRecallPilot,undefined);
+ assert.deepEqual(result.snapshot.flashcardLearning.reviewHistory.at(-1).learningAlgebraResultV1,{version:1,result:'correct'});
  const projection=readObjectiveEvidence(result.snapshot,Date.now()+1000);
  assert.equal(projection.status,'ready');assert.equal(projection.observations.length,0);
  assert.equal(projection.objectives.find(r=>r.id===q.id).unclassified,1);
@@ -101,4 +105,29 @@ test('equation mode persists and is selected as complete-set practice without ch
  const changed=structuredClone(s);delete changed.flashcardDecks[0].cards[0].data.algebraRecallV1.mode;
  assert.equal(studyQuestion(q,changed),null);
  assert.equal(chooseQuestionIntent({kind:'term',algebra:true,algebraSolutions:true},[]).reason,'algebra-solutions-check');
+});
+
+test('equation-result repair requires consistent current matching first attempts on spaced days',()=>{
+ const criterion={version:1,variable:'x',expression:'2x^2+5x+3',mode:'solutions'};
+ assert.equal(algebraResponseResult(criterion,'-1'),'missing-solutions');
+ assert.equal(algebraResponseResult(criterion,'-1,-1.5,0'),'extra-solutions');
+ assert.equal(algebraResponseResult(criterion,'-1,0'),'mixed-solutions');
+ assert.equal(algebraResponseResult(criterion,'-1,-1.5'),'correct');
+ const s=fixture();s.flashcardDecks[0].cards=[{id:'c',...buildStructuredCard({...fields,algebraMode:'solutions'}).card}];
+ const q=recallQuestion(readStudyDecks(s).decks[0].cards[0],'d'),now=Date.now();
+ s.flashcardDecks[0].aiQuiz.questions=[q];
+ const row=(i,result,patch={})=>({id:'h'+i,questionId:q.id,sessionId:'s'+i,at:now-(4-i*2)*DAY,score:Number(result==='correct'),type:'short',dimension:'application',sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,'matching',true,'s'+i),learningAlgebraResultV1:{version:1,result},...patch});
+ const key=JSON.stringify(['d','c']);
+ for(const [result,reason] of [['missing-solutions','algebra-completeness-repair'],['extra-solutions','algebra-validation-repair'],['mixed-solutions','algebra-method-repair']]){
+  s.flashcardLearning.reviewHistory=[row(0,result),row(1,result)];
+  assert.equal(readAlgebraRepairs(s,['d'],now).get(key),result);
+  assert.equal(prepareAdaptiveGeneration(s,['d'],'mixed',now,true).guidedIntents[0].intent.reason,reason);
+ }
+ for(const history of [[row(0,'missing-solutions'),row(1,'correct')],[row(0,'missing-solutions'),row(1,'extra-solutions')],[row(0,'missing-solutions'),row(1,'missing-solutions',{at:now-4*DAY+1000})],[row(0,'missing-solutions'),row(1,'missing-solutions',{learningEvidence:createReviewEvidence(q,'self',true,'s1')})],[row(0,'non-equivalent'),row(1,'non-equivalent')],[row(0,'missing-solutions'),row(1,'missing-solutions',{score:1})]]){
+  s.flashcardLearning.reviewHistory=history;assert.equal(readAlgebraRepairs(s,['d'],now).size,0);
+ }
+ s.flashcardLearning.reviewHistory=[row(0,'missing-solutions'),row(1,'missing-solutions')];
+ assert.equal(readAlgebraRepairs(s,['other'],now).size,0);
+ s.flashcardDecks[0].cards[0].data.algebraRecallV1.expression='x-1';
+ assert.equal(readAlgebraRepairs(s,['d'],now).size,0);
 });
