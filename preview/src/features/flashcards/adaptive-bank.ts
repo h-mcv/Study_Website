@@ -5,7 +5,7 @@ import { isWritableQuestion } from './review-checkpoint.ts';
 import { studyQuestion,type StoredQuestion } from './stored-study-question.ts';
 
 import { reviewRecording } from './music-review-source.ts';
-import {chooseQuestionIntent,type IntentSource,type FormatObservation} from '../learning/question-intent.ts';
+import {chooseQuestionIntent,chooseQuestionTarget,type IntentSource,type FormatObservation} from '../learning/question-intent.ts';
 import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
 import { interleaveComparable } from '../learning/session-sequence.ts';
 import {readReviewSummary} from './review-summary.ts';
@@ -87,9 +87,10 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   if(guided&&scope.mode==='mixed'&&question.sourceRefs.length===1){
    const card=deck.cards.find(c=>c.id===source.cardId),kind=card?.answer.kind;
    if(card&&kind&&kind!=='fallback'){
-    const input:IntentSource={kind,...(card.answer.kind==='graph'&&isRecord(card.answer.board)&&Array.isArray(card.answer.board.shapes)?{labelCount:card.answer.board.shapes.filter(s=>isRecord(s)&&typeof s.text==='string'&&s.text.trim()).length,removable:card.answer.board.shapes.length>1&&card.answer.board.shapes.some(s=>isRecord(s)&&s.t!=='text'&&s.t!=='image'),canDraw:true}:{}),...(card.answer.kind==='music'?{extract:card.answer.extract}:{})};
-    const goal=chooseQuestionIntent(input,sourceObservations.get(JSON.stringify([deck.id,card.id]))??[]);
-    intentFit=goal.types.some(t=>t===(question.type??'short'))&&goal.dimensions.some(d=>d===(question.dimension??'recall'))?1:0;
+    const input:IntentSource={kind,...(card.answer.kind==='graph'&&isRecord(card.answer.board)&&Array.isArray(card.answer.board.shapes)?{labelCount:card.answer.board.shapes.filter(s=>isRecord(s)&&typeof s.text==='string'&&s.text.trim()).length,removable:card.answer.board.shapes.length>1&&card.answer.board.shapes.some(s=>isRecord(s)&&s.t!=='text'&&s.t!=='image'),canDraw:true}:{}),...(card.answer.kind==='music'?{extract:card.answer.extract}:{}),...(card.answer.kind==='timeline'?{sequenceLength:new Set(card.answer.events.map(e=>e.label)).size}:{})};
+    const observations=sourceObservations.get(JSON.stringify([deck.id,card.id]))??[];
+    const goal=chooseQuestionIntent(input,observations),target=chooseQuestionTarget(goal,observations);
+    intentFit=target.type===(question.type??'short')&&target.dimension===(question.dimension??'recall')?2:goal.types.some(t=>t===(question.type??'short'))&&goal.dimensions.some(d=>d===(question.dimension??'recall'))?1:0;
    }
   }
   list.push({question,priority,due,modelPriority:modelPriorities.get(question.id)??null,...(intentFit===undefined?{}:{intentFit})});group.set(deck.id,list);groups.set(subject,group);
