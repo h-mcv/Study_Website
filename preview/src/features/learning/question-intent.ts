@@ -1,8 +1,8 @@
 import type {QuestionFormat} from './engine.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
-export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening';
+export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
-export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
+export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
 const day=86400000;
 function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
@@ -23,6 +23,7 @@ const intent=(reason:QuestionIntentReason,types:GuidedQuestionType[],dimensions:
  * A cue or successful recognition never substitutes for unaided recall. */
 export function chooseQuestionIntent(source:IntentSource,observations:readonly FormatObservation[],hasRepair=false):QuestionIntent{
  const recall=recentIndependent(observations,['recall']),recognition=recentIndependent(observations,['mcq','trueFalse']),cue=recentIndependent(observations,['cued']),application=recentIndependent(observations,['application','explanation']);
+ if(source.kind==='term'&&source.numeric)return intent('numeric-result-check',['short'],['application'],.8);
  if(source.kind==='graph'){
   const labels=(source.labelCount??0)>=2,draw=source.canDraw!==false,complete=source.removable===true;
   const basic:GuidedQuestionType[]=[...(labels?['diagram_label' as const]:[]),'diagram_identify'];
@@ -54,7 +55,8 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'diagram-retrieval':'Check recognition and labels before asking for full reconstruction.',
  'diagram-repair':'Practise the diagram components or explanations that may need repair.',
  'diagram-application':'Check reconstruction or interpretation after successful component practice.',
- listening:'Use the authorised recording to retrieve or explain supported musical features.'
+ listening:'Use the authorised recording to retrieve or explain supported musical features.',
+ 'numeric-result-check':'Practise a reviewed calculation with a single checkable numerical result. Compare your working separately; a correct result is not proof of method or transfer.'
 };
 
 export type QuestionTarget={type:GuidedQuestionType;dimension:QuestionIntent['dimensions'][number]};
