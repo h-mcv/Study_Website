@@ -4,3 +4,9 @@
 
 /* Keep the compact study clock clear of the original floating assistant. */
 .parity-surface .sl-guided-study-compact{inset-block-end:90px;z-index:65;}
+
+.sl-study-rating{min-inline-size:0;margin:0;padding:0;border:0;}
+.sl-study-rating legend{font-weight:600;margin-block-end:8px;}
+.sl-study-rating .sl-row{flex-wrap:wrap;gap:8px;}
+.sl-study-rating .sl-button span{font-size:1.25em;}
+.sl-study-rating .sl-help{margin-block:8px 0;}
