@@ -1,9 +1,9 @@
 import type {NumericRepair} from './numeric-repair.ts';
 import type {QuestionFormat} from './engine.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
-export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check';
+export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
-export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
+export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;algebraSolutions?:boolean;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
 const day=86400000;
 function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
@@ -24,7 +24,7 @@ const intent=(reason:QuestionIntentReason,types:GuidedQuestionType[],dimensions:
  * A cue or successful recognition never substitutes for unaided recall. */
 export function chooseQuestionIntent(source:IntentSource,observations:readonly FormatObservation[],hasRepair=false):QuestionIntent{
  const recall=recentIndependent(observations,['recall']),recognition=recentIndependent(observations,['mcq','trueFalse']),cue=recentIndependent(observations,['cued']),application=recentIndependent(observations,['application','explanation']);
- if(source.kind==='term'&&source.algebra)return intent('algebra-result-check',['short'],['application'],.8);
+ if(source.kind==='term'&&source.algebra)return intent(source.algebraSolutions?'algebra-solutions-check':'algebra-result-check',['short'],['application'],.8);
  if(source.kind==='term'&&source.numeric){
   if(source.numericRepair)return intent(source.numericRepair==='wrong-unit'?'numeric-unit-repair':'numeric-value-repair',['short'],['understanding'],.8);
   return intent('numeric-result-check',['short'],['application'],.8);
@@ -61,6 +61,7 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'diagram-repair':'Practise the diagram components or explanations that may need repair.',
  'diagram-application':'Check reconstruction or interpretation after successful component practice.',
  listening:'Use the authorised recording to retrieve or explain supported musical features.',
+ 'algebra-solutions-check':'Find the complete set of rational solutions to a reviewed equation. A correct set does not establish how the student solved it.',
  'algebra-result-check':'Practise a reviewed polynomial result using exact equivalence. Compare working separately; the result does not establish a method or transfer.',
  'numeric-result-check':'Practise a reviewed calculation with a single checkable numerical result. Compare your working separately; a correct result is not proof of method or transfer.',
  'numeric-unit-repair':'Repeated independently checked answers used missing or unaccepted units. Practise the supported unit and scale reasoning; the result alone does not establish a misconception.',
