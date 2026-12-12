@@ -1,3 +1,4 @@
+import {readAlgebraCriterion,validateAlgebraCriterion} from './algebra-recall.ts';
 import {readNumericCriterion,validateNumericCriterion} from './numeric-recall.ts';
 import {readExactRecallAnswers,validateExactAnswers} from './exact-recall.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
@@ -15,7 +16,7 @@ export type InfoSection = { heading: string; points: InfoPoint[] };
 export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
-  numericValue?:string; numericTolerance?:string; numericUnits?:string;
+  numericValue?:string; numericTolerance?:string; numericUnits?:string; algebraExpression?:string; algebraVariable?:string;
   recording?: Recording;
 };
 
@@ -100,6 +101,8 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
   switch (fields.format) {
     case 'term': {
       if(card.data==null)return fields;
+      const algebra=readAlgebraCriterion(card.data);
+      if(algebra)return {...fields,algebraExpression:algebra.expression,algebraVariable:algebra.variable};
       const numeric=readNumericCriterion(card.data);
       if(numeric&&isRecord(card.data)&&Object.keys(card.data).length===1)return {...fields,numericValue:numeric.value,numericTolerance:numeric.absoluteTolerance,numericUnits:numeric.units.join('\n')};
       const answers=readExactRecallAnswers(card.data);
@@ -149,6 +152,12 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   switch (fields.format) {
     case 'term': {
       if(!content)return {error:'Enter an answer.'} as const;
+      if(fields.algebraExpression?.trim()||fields.algebraVariable?.trim()){
+        if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
+        const criterion=validateAlgebraCriterion({version:1,variable:fields.algebraVariable?.trim(),expression:fields.algebraExpression??''});
+        if(!criterion)return {error:'Enter one variable (a single Latin letter) and a supported polynomial expression.'} as const;
+        return {card:{front,back:content,data:{algebraRecallV1:criterion}}} as const;
+      }
       if(fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim()){
         if(fields.accepted.trim())return {error:'Choose either exact text answers or a numerical criterion, not both.'} as const;
         const criterion=validateNumericCriterion({version:1,value:fields.numericValue??'',absoluteTolerance:fields.numericTolerance??'',units:lines(fields.numericUnits??'')});
