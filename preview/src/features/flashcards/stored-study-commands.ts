@@ -34,7 +34,7 @@ export type StoredStudyCommand =
 const maxQuestions = 80;
 const reviewSessionGap = 6 * 60 * 60 * 1000;
 
-function recallQuestion(card: StudyCard, deckId: string): StoredQuestion {
+export function recallQuestion(card: StudyCard, deckId: string): StoredQuestion {
   const { answer } = card;
   const details = answer.kind === 'timeline' ? {
     type: 'timeline', answer: JSON.stringify(answer.events.map(event => event.label)),
