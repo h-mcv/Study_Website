@@ -51,6 +51,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
     return saved.kind === 'timeline' && items.length ? saved.items.map(item => items.indexOf(item)) : startTimeline(items);
   });
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
+  const savedWorkingResults=result&&Array.isArray(result.workingResults)?result.workingResults:null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=entry.raw.nativeBankFeed===true;
   const duration=useResponseDuration(feed&&!result&&!diagram&&recording.kind==='none'&&!entry.pendingAnswer&&!entry.raw.timelineQuestionId);
@@ -114,7 +115,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           <h4>Saved result{typeof result.score === 'number' && ' · ' + Math.round(result.score * 100) + '%'}</h4>
           {typeof result.feedback === 'string' && <p>{result.feedback}</p>}
           {entry.pendingAnswer && !working&&<p className="card-text">{entry.pendingAnswer}</p>}
-          {working&&<><h5>Reviewed checkpoint results</h5><ol>{working.steps.map((step,i)=><li key={step.label}><strong>{step.label} ({step.points} points)</strong><p>Your result: {workingAnswers[i]||'Not entered'}</p><p>Reviewed result: {workingStepLabel(step)}</p></li>)}</ol><p>Checkpoint credit is independent of working and does not include error-carried-forward marks.</p></>}
+          {working&&<><h5>Reviewed checkpoint results</h5><ol>{working.steps.map((step,i)=><li key={step.label}><strong>{step.label} ({step.points} points)</strong><p>Your result: {workingAnswers[i]||'Not entered'}</p>{savedWorkingResults&&<p>{savedWorkingResults[i]==='correct'?step.points+' / '+step.points+' points':savedWorkingResults[i]==='omitted'?'Omitted · 0 points':'Unmatched · 0 points'}</p>}<p>Reviewed result: {workingStepLabel(step)}</p></li>)}</ol><p>Checkpoint credit is independent of working and does not include error-carried-forward marks.</p></>}
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
           {model.kind==='text'&&model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
@@ -142,7 +143,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
         <>
           {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='solutions'?'Enter every distinct rational solution separated by commas. Use fractions or exact decimals. Working is not assessed.':model.algebraCriterion.mode==='expanded'?'Enter an expanded polynomial with like terms collected.':model.algebraCriterion.mode==='factorised'?'Enter a fully factorised product of linear factors.':'Enter a single polynomial in '+model.algebraCriterion.variable+'. Equivalent expressions are accepted; working and required forms are not assessed.'}</p>}
           {model.kind==='text'&&model.numericCriterion&&<p className="sl-help">Work out the result independently. Enter one numerical answer, including a unit if required. Only the final answer is checked, not your working.</p>}
-          {working?<div className="sl-stack"><p>Work through the exercise independently. Enter one result per checkpoint; leave any you cannot complete blank. No answers are shown until checking or self-check.</p>{working.steps.map((step,i)=><label key={step.label}>{step.label} ({step.points} practice points)<NativeTextArea rows={1} maxLength={300} disabled={marking||revealed} value={workingAnswers[i]??''} onChange={event=>{const values=[...workingAnswers];values[i]=event.currentTarget.value.replace(/[\r\n]/g,' ');setAnswer(values.join('\n'));}}/></label>)}</div>:<label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
+          {working?<div className="sl-stack"><p>Work through the exercise independently. Enter one result per checkpoint; leave any you cannot complete blank (or enter ? to explicitly omit all). No answers are shown until checking or self-check.</p>{working.steps.map((step,i)=><label key={step.label}>{step.label} ({step.points} practice points)<NativeTextArea rows={1} maxLength={300} disabled={marking||revealed} value={workingAnswers[i]??''} onChange={event=>{const values=[...workingAnswers];values[i]=event.currentTarget.value.replace(/[\r\n]/g,' ');setAnswer(values.join('\n'));}}/></label>)}</div>:<label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
             <NativeTextArea value={answer} disabled={marking} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
           </label>}
           {revealed && model.kind === 'text' && <div className="flashcard-face">
