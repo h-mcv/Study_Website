@@ -21,7 +21,7 @@ function formValues(snapshot: LegacyStudySnapshot) {
 }
 
 export function AccountProfile({ snapshot, revision, writer, disabled = false,onPendingChange }:{
-  snapshot: LegacyStudySnapshot; revision: string; writer: AccountStudyWriter; disabled?: boolean;onPendingChange?: (pending:boolean)=>void;
+  snapshot: LegacyStudySnapshot; revision: string; writer:Pick<AccountStudyWriter,'commit'>; disabled?: boolean;onPendingChange?: (pending:boolean)=>void;
 }) {
   const parity=!!useContext(ParityContext);
   const [editing,setEditing] = useState<{ revision: string; values: Record<string,string> } | null>(null);
