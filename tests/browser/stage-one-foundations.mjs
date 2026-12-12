@@ -213,6 +213,27 @@ export async function checkFoundationComponents(){
   await workingReview.getByRole('heading',{name:'Saved result · 40%',exact:true}).waitFor();
   await workingReview.getByText(/First unmatched checkpoint: Final speed/).waitFor();
   await workingReview.getByText('Unmatched · 0 points',{exact:true}).waitFor();
+  const generated=page.getByRole('region',{name:'Generated mathematical practice fixture'});
+  const generatedDeck=generated.getByRole('combobox',{name:/^Private deck/});
+  if(!await generatedDeck.isVisible())await generated.getByText('Edit private flashcards',{exact:true}).click();
+  await generatedDeck.selectOption('d');
+  await generated.getByRole('button',{name:'Edit Explain how to expand two brackets.',exact:true}).click();
+  await generated.getByText('Reviewed generated exercise family (optional)',{exact:true}).click();
+  await generated.getByRole('combobox',{name:'Reviewed exercise family',exact:true}).selectOption('expand-binomial');
+  await generated.getByRole('button',{name:'Save card',exact:true}).click();
+  await generated.getByRole('button',{name:'Save card',exact:true}).waitFor({state:'detached'});
+  await generated.getByRole('button',{name:'Edit Explain how to expand two brackets.',exact:true}).click();
+  assert.equal(await generated.getByRole('combobox',{name:'Reviewed exercise family',exact:true}).inputValue(),'expand-binomial');
+  await generated.getByRole('button',{name:'Cancel',exact:true}).click();
+  await generated.getByRole('button',{name:'Open guided generated review',exact:true}).click();
+  await generated.getByRole('button',{name:'Start approved answer practice',exact:true}).click();
+  const generatedReview=generated.locator('[aria-label="Smart Test within Study Mode"]');
+  await generatedReview.getByRole('heading',{name:'Expand and collect like terms: (2x+3)(x+1).',exact:true}).waitFor();
+  assert.equal(await generatedReview.getByText(/Reviewed equivalent expression:/).count(),0);
+  await generatedReview.getByRole('textbox',{name:/Your answer/}).fill('2x^2+5x+3');
+  await generatedReview.getByRole('button',{name:'Check and save',exact:true}).click();
+  await generatedReview.getByRole('heading',{name:'Saved result · 100%',exact:true}).waitFor();
+  await generatedReview.getByText(/Reviewed equivalent expression: 2x/).waitFor();
   assert.deepEqual(errors,[]);
   console.log('Stage-one curriculum and notification components passed');
  }finally{await browser.close();}
