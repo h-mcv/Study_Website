@@ -1,6 +1,6 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {DAY} from './engine.ts';
-import {workloadEstimate} from './review-workload.ts';
+import {workloadEstimate,newQuestionReserve} from './review-workload.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
 
 export const DEFAULT_GUIDED_REVIEW_BUDGET=20;
@@ -30,7 +30,7 @@ export function guidedAdmission(summary:ReviewSummary|undefined,budget:number,re
  const maximum=workload.ratio>=.75?2:6;
  const available=Math.max(0,maximum-recent);
  if(!available)return {...known,reason:'daily-limit'};
- const reserve=Math.max(0,Math.floor((.85*budget*14-workload.scheduledMinutes)/8));
+ const reserve=newQuestionReserve(workload.scheduledMinutes,budget);
  if(!reserve)return {...known,reason:'reserve'};
  return {...known,remaining:Math.min(available,reserve),reason:'normal'};
 }
