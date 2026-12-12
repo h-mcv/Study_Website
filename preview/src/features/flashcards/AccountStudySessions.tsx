@@ -68,7 +68,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
     if(!request){setMarkMessage('AI generation is unavailable. You can finish this review without losing saved answers.');return;}
     const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
     try{
-      const batch=await requestAdaptiveBatch(snapshot,scope.deckIds,scope.mode,request,control.signal,courseReader);
+      const batch=await requestAdaptiveBatch(snapshot,scope.deckIds,scope.mode,request,control.signal,courseReader,entry.raw.nativeGuidedFeed===true);
       if(control.signal.aborted)return;
       if(batch.status==='error'){setMarkMessage(batch.message);return;}
       if(!await saveRefill(batch.plan,batch.questions,control.signal))setMarkMessage('No new questions were confirmed saved. Review the account status, or finish the review.');
