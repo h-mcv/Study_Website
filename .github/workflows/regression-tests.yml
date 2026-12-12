@@ -193,3 +193,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser/live-paper-archive.mjs
+
+  staging-watch-smoke:
+    name: Staging Garmin endpoint rejection checks
+    if: github.event_name == 'workflow_dispatch' || (github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[staging-watch-smoke]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/staging/watch-endpoints.mjs
