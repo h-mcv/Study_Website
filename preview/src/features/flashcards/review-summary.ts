@@ -1,7 +1,7 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readStudyDecks } from './backup-decks.ts';
 import { estimatedReviewMinutes, personalReviewMinutes, type DeckWorkload, REVIEW_HORIZON_DAYS } from '../learning/review-workload.ts';
-import { readObjectiveEvidence } from '../learning/evidence-projection.ts';
+import { readObjectiveEvidence,recentQuestionNeed } from '../learning/evidence-projection.ts';
 import { DAY } from '../learning/engine.ts';
 import {deckCoverageStamp} from '../learning/class-coverage.ts';
 import {readRubricRepairs} from '../learning/rubric-repair.ts';
@@ -44,16 +44,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
  const index=buildQuestionIndex(snapshot);
  const evidence=hasEvidence?readObjectiveEvidence(snapshot,now,index):null;
  const models=new Map(evidence?.status==='ready'?evidence.objectives.map(row=>[row.id,row] as const):[]);
- // Planning weakness is observed performance, not a predicted mastery score.
- // Evidence projection already excludes self-marks, retries, invalid versions
- // and same-question observations within 24 hours. Keep the two newest.
- const recentScores=new Map<string,number[]>();
- if(evidence?.status==='ready')for(const event of evidence.observations){
-  if(event.at<now-30*DAY)continue;
-  const scores=recentScores.get(event.questionId)??[];
-  scores.push(event.score);if(scores.length>2)scores.shift();
-  recentScores.set(event.questionId,scores);
- }
+ const recentNeed=recentQuestionNeed(evidence,now);
  const durations=personalReviewMinutes(evidence);
  const summaries=new Map<string,DeckReviewSummary>(library.decks.map(deck=>[deck.id,{
   deckId:deck.id,topic:deck.topic,subject:deck.subject,cards:deck.cards.length,due:0,scheduledLater:0,noSavedDate:0,
@@ -91,8 +82,8 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number):Revie
     summary.due++;include(due,owner,refs);
     const planning=summary.planning!;
     planning.dueMinutes+=minutes;
-    const scores=recentScores.get(row.id);
-    if(scores?.length===2){planning.classifiedDue++;planning.evidenceNeed+=1-(scores[0]!+scores[1]!)/2;}
+    const need=recentNeed.get(row.id);
+    if(need!==undefined){planning.classifiedDue++;planning.evidenceNeed+=need;}
    }else{summary.scheduledLater++;if(row.dueAt<=now+REVIEW_HORIZON_DAYS*DAY)summary.planning!.next14Minutes+=minutes;}
   }else{
    summary.noSavedDate++;
