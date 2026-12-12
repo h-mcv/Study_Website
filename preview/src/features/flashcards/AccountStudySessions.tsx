@@ -1,5 +1,6 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import {guidedExactRefillScope,advanceGuidedExact} from '../learning/start-guided-review';
 import {useResponseDuration} from '../learning/use-response-duration.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { startTimeline,readStudyDecks } from './backup-decks.ts';
@@ -29,7 +30,7 @@ import { type CourseSpecReader } from '../classes/course-spec-reader.ts';
 type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
-function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, readRecording, courseReader }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined }) {
+function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, saveExactRefill, readRecording, courseReader }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;saveExactRefill:()=>Promise<boolean>;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined }) {
   const model = studyQuestion(entry.current,snapshot);
   const diagram=useMemo(()=>readDiagramTask(snapshot,entry.current),[snapshot,entry.current]);
   const recording=useMemo(()=>{const library=readStudyDecks(snapshot);return library.status==='ready'?reviewRecording(entry.current,library.decks):{kind:'unavailable' as const};},[snapshot,entry.current]);
@@ -59,6 +60,11 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
     if(pending.current)return;
     const scope=adaptiveRefillScope(snapshot,entry,Date.now());
     if(!scope){await save({kind:'advance',...cursor});return;}
+    if(guidedExactRefillScope(snapshot,entry,Date.now())){
+      setMarking(true);setMarkMessage('');
+      try{if(!await saveExactRefill())setMarkMessage('No approved question was confirmed saved. Review the current scope or finish.');}catch{setMarkMessage('Could not prepare an approved question. Saved answers are unchanged.');}finally{setMarking(false);}
+      return;
+    }
     if(!request){setMarkMessage('AI generation is unavailable. You can finish this review without losing saved answers.');return;}
     const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
     try{
@@ -165,6 +171,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
   if (current) return (
     <SessionQuestion key={JSON.stringify([current.id, current.raw.round, current.index, current.current.id])}
       entry={current} snapshot={snapshot} request={request} readRecording={readRecording} courseReader={courseReader} save={command => save(revision, state => applyStoredStudyCommand(state, command))}
+      saveExactRefill={()=>save(revision,state=>advanceGuidedExact(state,{sessionId:current.id,questionId:current.current.id}))}
       saveRefill={(plan,questions,signal)=>save(revision,state=>{
         if(signal.aborted)return {error:'Generation cancelled.'};
         if(current.raw.nativeGuidedFeed===true&&!guidedGenerationAllowed(state,Date.now()))return {error:'Guided review budget changed. Finish the current review or continue with available due questions.'};
