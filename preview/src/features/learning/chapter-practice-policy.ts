@@ -1,4 +1,4 @@
-import type {StudyMaterials} from './study-materials.ts';
+import {independentMaterialAttempt,type StudyMaterials} from './study-materials.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 import {rotatePracticeMethods,workedExample,type PracticeMethod} from './subject-practice-methods.ts';
 type Input={subjectId:string;sectionId:string;date:string;materials:StudyMaterials|null|undefined;lastMethod?:string|undefined;lastMethodDate?:string|undefined};
@@ -21,7 +21,7 @@ export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input
   const q=questions.get(a.questionId)!,d=dateOf(a.at);
   if(!d||d>input.date||a.at<q.reviewedAt)continue;
   const key=JSON.stringify([q.id,d]);if(seen.has(key))continue;seen.add(key);
-  if(!a.firstInSession||a.assistance!=='none'||a.feedback.max<=0)continue;
+  if(!independentMaterialAttempt(a))continue;
   observations.set(q.id+':'+d,{date:d,score:a.feedback.earned/a.feedback.max,kind:a.feedback.mistakeType});
  }
  const recent=[...observations.values()].filter(r=>daysTo(input.date,r.date)<=30&&(!input.lastMethodDate||input.lastMethodDate>input.date||r.date>input.lastMethodDate)).sort((a,b)=>b.date.localeCompare(a.date));
