@@ -1,3 +1,4 @@
+import type {NumericResult} from './numeric-recall.ts';
 import { createReviewEvidence, type MarkingOrigin } from '../learning/evidence-contract.ts';
 import { type CurriculumBinding } from '../learning/curriculum-binding.ts';
 import { passingReviewScore, scheduleFlashcardReview, type ReviewSchedule, type ReviewAttempt } from './review-scheduling.ts';
@@ -33,7 +34,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
   question: Q,
   session: S,
   history: readonly unknown[],
-  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding; responseMs?:number }
+  attempt: Omit<ReviewAttempt, 'reviewSessionId'> & { entryId: string; markingOrigin?: MarkingOrigin; curriculumBinding?: CurriculumBinding; responseMs?:number;numericResult?:Exclude<NumericResult,'unsupported'> }
 ) {
   const reviewSessionId = session.reviewSessionId || session.id;
   const firstAttempt = question.lastSessionId !== reviewSessionId || (!question.failedThisSession && !question.correctThisSession);
@@ -61,6 +62,7 @@ export function recordFlashcardReview<Q extends ReviewQuestion, S extends Review
     dimension: questionDimension(question),
     sourceRefs: (question.sourceRefs || []).map(({ deckId, cardId }) => ({ deckId, cardId })),
     ...(Array.isArray(question.curriculumRefs)&&question.curriculumRefs.every(id=>typeof id==='string'&&id.trim())?{curriculumRefs:[...new Set(question.curriculumRefs)]}:{}),
+    ...(evidence?.marking==='matching'&&attempt.numericResult&&['correct','wrong-value','wrong-unit'].includes(attempt.numericResult)&&score===Number(attempt.numericResult==='correct')?{learningNumericResultV1:{version:1,result:attempt.numericResult}}:{}),
     ...(evidence ? { learningEvidence: evidence, ...(attempt.curriculumBinding ? { learningCurriculum: attempt.curriculumBinding } : {}) } : {}),
     scopeKind: session.scopeKind || 'all',
     scopeLabel: session.scopeLabel || 'Flashcards',
