@@ -29,20 +29,7 @@ try{
    assert.ok(html.includes('rel="canonical" href="'+sites[variant].origin+route+'"'));
    assert.equal(mapping.headers?.['X-Robots-Tag'],isPublic?undefined:'noindex, nofollow');
   }
-  assert.ok(config.routes.some(row=>row.src==='^/.*assert.match(home,/index, follow, max-image-preview:large/);assert.match(home,/src="\/assets\//);
-  assert.match(await read('robots.txt'),/Sitemap:/);assert.ok((await read('sitemap.xml')).includes(sites[variant].origin+'/'));assert.match(await read('llms.txt'),/# /);
-  if(variant==='hub'){assert.ok(home.includes('https://studylc.vercel.app/'));assert.ok(home.includes('https://studyjc.vercel.app/'));continue;}
-  assert.match(await read('flashcards.html'),/noindex, nofollow/);assert.match(await read('mobile/index.html'),/noindex, nofollow/);
-  assert.match(await read('scientific-calculator.html'),/index, follow, max-image-preview:large/);
-  assert.ok(!(await read('sitemap.xml')).includes('/flashcards'));assert.equal(JSON.parse(await read('mobile/manifest.json')).id,'/mobile/');
-  assert.match(await read('mobile/sw.js'),/const INSTALLED_MODE=true/);
-  await assert.rejects(access(join(dir,'mobile/react-preview-sw.js')));
-  assert.doesNotMatch(await read('sw.js'),/caches\.|skipWaiting/);
-  assert.ok(JSON.parse(await read('vercel.json')).headers.every(row=>row.source!=='/(.*)'));
- }
- console.log('All three synthetic production packages verified; no upload or deployment.');
-}finally{await rm('dist-react-production',{recursive:true,force:true});await rm('dist-react-prebuilt',{recursive:true,force:true});}
-&&row.headers?.['X-Robots-Tag']==='noindex, nofollow'));
+  assert.ok(config.routes.some(row=>row.src==='^/.*$'&&row.headers?.['X-Robots-Tag']==='noindex, nofollow'&&row.continue===true));
   assert.match(await readFile(join(published,'robots.txt'),'utf8'),/Disallow: \/\n/);
   for(const internal of ['vercel.json','react-production-package.json','react-startup-report.json','react-script-audit.json'])await assert.rejects(access(join(published,internal)));
   assert.ok(!config.routes.some(row=>row.dest&&new RegExp(row.src).test('/not-a-valid-study-page')));
@@ -59,4 +46,4 @@ try{
   assert.ok(JSON.parse(await read('vercel.json')).headers.every(row=>row.source!=='/(.*)'));
  }
  console.log('All three synthetic production packages verified; no upload or deployment.');
-}finally{await rm('dist-react-production',{recursive:true,force:true});}
+}finally{await rm('dist-react-production',{recursive:true,force:true});await rm('dist-react-prebuilt',{recursive:true,force:true});}
