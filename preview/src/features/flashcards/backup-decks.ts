@@ -1,3 +1,4 @@
+import {readExactRecallAnswers} from './exact-recall.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import {readDeckDiagram,type DeckDiagram} from './deck-diagram.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
@@ -15,7 +16,7 @@ type StructuredAnswer =
 
 export type StudyCard = {
   id: string; front: string; back: string; sectionId: string | null; subId: string | null;
-  answer: StructuredAnswer | { kind: 'term' | 'fallback' };
+  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[];
 };
 export type StudyDeck = {
   id: string; topic: string; subject: string; subjectId?:string; cards: StudyCard[];
@@ -117,7 +118,8 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
       if ((answer.kind === 'term' || answer.kind === 'fallback') && !text(back)) continue;
       const section = typeof secId === 'string' ? byId.get(secId) : undefined;
       const sub = section?.subs.find(entry => entry.id === subId);
-      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,
+      const exact=answer.kind==='term'&&card.raw.backHtml==null?readExactRecallAnswers(data):null;
+      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),
         sectionId: section?.id ?? null, subId: sub?.id ?? null });
     }
     const diagram=readDeckDiagram(deck.raw.diagram);
