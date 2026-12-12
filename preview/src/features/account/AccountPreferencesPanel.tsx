@@ -16,7 +16,7 @@ const flagLabels={
 const colorLabels={themeAccentColor:'Site colour',timetableAccentColor:'Timetable colour'};
 
 export function AccountPreferencesPanel({snapshot,revision,writer,disabled=false,onPendingChange}:{
- snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onPendingChange?:(pending:boolean)=>void;
+ snapshot:LegacyStudySnapshot;revision:string;writer:Pick<AccountStudyWriter,'commit'>;disabled?:boolean;onPendingChange?:(pending:boolean)=>void;
 }){
  const parity=!!useContext(ParityContext);
  const [edit,setEdit]=useState<{revision:string;original:AccountPreferences;draft:AccountPreferences;changed:PreferenceKey[]}|null>(null);
@@ -80,7 +80,7 @@ const planningChoices:readonly {id:PlanningMode;label:string;description:string}
  {id:'none',label:'Nothing',description:'Leave study content for you to choose.'},
  {id:'custom',label:'My own timetable',description:'Build your own weekly study timetable: choose subjects and duration.'}
 ];
-export function AccountPlanningModePanel({snapshot,revision,writer,disabled=false,onPendingChange}:{snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onPendingChange:(value:boolean)=>void}){
+export function AccountPlanningModePanel({snapshot,revision,writer,disabled=false,onPendingChange}:{snapshot:LegacyStudySnapshot;revision:string;writer:Pick<AccountStudyWriter,'commit'>;disabled?:boolean;onPendingChange:(value:boolean)=>void}){
  const mode=readPlanningMode(snapshot.settings);
  const [edit,setEdit]=useState<{revision:string;mode:PlanningMode}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false);
