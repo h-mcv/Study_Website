@@ -23,7 +23,7 @@ function formValues(snapshot: LegacyStudySnapshot) {
 export function AccountProfile({ snapshot, revision, writer, disabled = false,onPendingChange }:{
   snapshot: LegacyStudySnapshot; revision: string; writer:Pick<AccountStudyWriter,'commit'>; disabled?: boolean;onPendingChange?: (pending:boolean)=>void;
 }) {
-  const parity=!!useContext(ParityContext);
+  const presentation=useContext(ParityContext),parity=!!presentation,deviceOnly=presentation?.identity.status==='guest';
   const [editing,setEditing] = useState<{ revision: string; values: Record<string,string> } | null>(null);
   const [busy,setBusy] = useState(false), [message,setMessage] = useState('');
   const [dirty,setDirty] = useState<Set<string>>(() => new Set());
@@ -52,11 +52,11 @@ export function AccountProfile({ snapshot, revision, writer, disabled = false,on
     setBusy(true);setMessage('');
     try {
       const result = await writer.commit(editing.revision, current => applyAccountProfile(current, patch));
-      if (result.status === 'saved') { setEditing(null);setMessage('Account profile and study preferences saved.'); }
+      if (result.status === 'saved') { setEditing(null);setMessage(deviceOnly?'Browser profile and study preferences saved.':'Account profile and study preferences saved.'); }
       else setMessage('message' in result ? result.message : 'The save could not be confirmed. Refresh account data before reviewing the form again.');
     } finally {setBusy(false);}
   }
-  return <section className={parity?"planner-form card parity-settings-section":"planner-form"} aria-label="Account profile and study preferences">
+  return <section className={parity?"planner-form card parity-settings-section":"planner-form"} aria-label={deviceOnly?"Browser profile and study preferences":"Account profile and study preferences"}>
     <h3>{parity?"Profile & study preferences":"Account profile and study preferences"}</h3>{parity&&!editing&&<div className="parity-profile-summary"><p><strong>{[snapshot.settings.firstName,snapshot.settings.lastName].filter(value=>typeof value==="string"&&value.trim()).join(" ")||"Your profile"}</strong></p><p className="small">{typeof snapshot.settings.yearGroup==="string"&&snapshot.settings.yearGroup?snapshot.settings.yearGroup+" Year":"School year not selected"}{typeof snapshot.settings.termStart==="string"&&typeof snapshot.settings.termEnd==="string"&&snapshot.settings.termStart&&snapshot.settings.termEnd?" · "+snapshot.settings.termStart+" – "+snapshot.settings.termEnd:""}</p></div>}
     {!editing ? <NativeButton type="button" disabled={disabled} onClick={open}>Edit profile and preferences</NativeButton> :
       <form onSubmit={submit} onChange={event=>{
@@ -83,7 +83,7 @@ export function AccountProfile({ snapshot, revision, writer, disabled = false,on
           <label>Study preference notes<NativeTextArea name="notes" defaultValue={editing.values.notes} maxLength={4000} rows={3}/></label>
           <NativeButton type="submit" className={parity?"button primary":undefined}>Save profile and preferences</NativeButton>
         </fieldset>
-        {editing.revision !== revision && <p role="status">Account data changed. Reopen this form to review the latest values before saving.</p>}
+        {editing.revision !== revision && <p role="status">Saved data changed. Reopen this form to review the latest values before saving.</p>}
         <NativeButton type="button" disabled={busy} onClick={()=>{setEditing(null);setMessage('');}}>Close profile editor</NativeButton>
       </form>}
     {message && <p role="status">{message}</p>}
