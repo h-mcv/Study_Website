@@ -1,4 +1,5 @@
 import {classifySubject,subjectTaxonomy,type SubjectProfile} from '../../data/subject-profile.ts';
+import {learningTopicKey} from './book-catalogue.ts';
 
 export type PracticeMethod={
  id:string;label:string;minutes:number;minimum:number;attempt:string;check:string;medium:'either'|'offline'; supported?:true;
@@ -62,4 +63,37 @@ export function rotatePracticeMethods(methods:readonly PracticeMethod[],lastMeth
  const index=methods.findIndex(m=>m.id===lastMethod);
  if(index<0)return [...methods];
  return [...methods.slice(index+1),...methods.slice(0,index+1)];
+}
+
+
+// Exact topic labels that give a specific reason to choose a practice method.
+// This is an instructional suggestion only, not a curriculum mapping or
+// evidence of coverage. Unrecognised labels retain the subject's starting
+// method instead of triggering an arbitrary change of format.
+const sectionMethodLabels:Readonly<Record<string,readonly string[]>>={
+ problem:['Equations of motion','Linear equations','Quadratic equations','Simultaneous equations','Polynomial division','Differential equations','Difference equations','Calculation','Numerical problems','Integration','Integration by parts','Chain rule','Shortest paths','Minimum spanning trees'],
+ diagram:['Graph analysis','Graph interpretation','Graph transformations','Graphs','Ray diagrams','Circuit diagrams','Force diagrams','Free-body diagrams','Venn diagrams','Displacement-time graphs','Speed-time graphs','Diagram drawing'],
+ practical:['Experiments','Experimental measurement','Experimental uncertainty','Practical investigation','Practical investigations','Experimental method'],
+ source:['Source analysis','Document analysis','Map interpretation','Reading comprehension','Source interpretation'],
+ timeline:['Chronology','Timeline','Sequence of events'],
+ essay:['Essay writing','Essay practice','Analytical writing','Argument'],
+ 'language-writing':['Written production','Written expression','Letter writing','Writing practice'],
+ speaking:['Oral','Oral examination','Speaking','Oral practice','Spoken production'],
+ listening:['Listening comprehension','Listening practice','Aural comprehension'],
+ 'music-listening':['Music listening','Aural analysis','Listening analysis','Set work','Set works','Musical analysis'],
+ composition:['Composition','Harmony','Music theory','Notation','Composition practice'],
+ performance:['Performance','Performance practice','Instrumental performance'],
+ accounting:['Accounting exercise','Final accounts','Ledger accounts','Bank reconciliation'],
+ economics:['Economic model','Supply and demand','Market equilibrium','Price elasticity','Economic graphs'],
+ code:['Programming','Algorithms','Code tracing'],
+ design:['Technical drawing','Design brief','Design exercise']
+};
+export function sectionPracticeMethods(methods:readonly PracticeMethod[],labels:readonly string[],lastMethod?:string){
+ const keys=new Set(labels.map(learningTopicKey));
+ const relevant=methods.filter(m=>sectionMethodLabels[m.id]?.some(label=>keys.has(learningTopicKey(label))));
+ if(!relevant.length)return {methods:[...methods],matched:false};
+ // Only alternate when the section itself supplies another relevant purpose.
+ const ordered=relevant.length>1&&relevant[0]?.id===lastMethod?[...relevant.slice(1),relevant[0]!]:relevant;
+ const used=new Set(ordered.map(m=>m.id));
+ return {methods:[...ordered,...methods.filter(m=>!used.has(m.id))],matched:true};
 }
