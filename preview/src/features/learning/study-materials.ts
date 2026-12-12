@@ -10,7 +10,7 @@ export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes
 export type Material={id:string;subjectId:string;title:string;kind:MaterialKind;edition:string;permission:'private-authorised';createdAt:number};
 export type MarkLoss={category:MistakeCategory;marks:number;description:string};
 export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
-export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;feedback:MarkFeedback};
+export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online';marking:'estimated-ai';firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;scopeKey?:string;feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
@@ -31,6 +31,10 @@ const txt=(v:unknown,max:number,empty=false):v is string=>typeof v==='string'&&v
 const int=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
 const kinds:MaterialKind[]=['textbook','solutions','worksheet','school-exam','notes','licensed','sec-paper'];
 const categories:MistakeCategory[]=['not-attempted','incorrect','forgotten','slip','unknown'];
+const validScopeKey=(value:unknown):value is string=>{
+ if(typeof value!=='string'||value.length>26000)return false;
+ try{const rows:unknown=JSON.parse(value);return Array.isArray(rows)&&rows.length<=20&&rows.every(id)&&new Set(rows).size===rows.length&&materialSectionKey(rows)===value;}catch{return false;}
+};
 const empty=():StudyMaterials=>({version:1,materials:[],questions:[],attempts:[]});
 function decode(value:unknown):StudyMaterials|null{
  if(value===undefined)return empty();
@@ -63,7 +67,7 @@ function decode(value:unknown):StudyMaterials|null{
  const rawAttempts=value.attempts??[];
  if(!Array.isArray(rawAttempts)||rawAttempts.length>250)return null;
  for(const a of rawAttempts){
-  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online')||a.marking!=='estimated-ai'||a.disputed!==undefined&&a.disputed!==true||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
+  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online')||a.marking!=='estimated-ai'||a.disputed!==undefined&&a.disputed!==true||a.scopeKey!==undefined&&!validScopeKey(a.scopeKey)||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
   const q=byQuestion.get(a.questionId);
   if(!q||q.referenceOnly||a.at<q.reviewedAt||q.maxMarks===null||q.maxMarks>400)return null;
   const result=decodeMarkResponse(a.feedback,q.maxMarks);
@@ -72,7 +76,7 @@ function decode(value:unknown):StudyMaterials|null{
   if(characters>480000)return null;
   const sessionKey=JSON.stringify([a.questionId,a.sessionId]);
   if(a.firstInSession&&sessions.has(sessionKey))return null;
-  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),feedback:result.feedback});
+  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:'estimated-ai',firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),...(typeof a.scopeKey==='string'?{scopeKey:a.scopeKey}:{}),feedback:result.feedback});
  }
  return {version:1,materials,questions,attempts};
 }
@@ -121,8 +125,12 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   const available=readClassCoverage(snapshot)?.chapters.filter(c=>c.subjectId===m?.subjectId).flatMap(c=>c.sections)??[];
   if(!q||!m||!active(m.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!available.some(s=>s.id===id)))return {error:'Review every required section for this question.'};
-  // This changes only the scope binding, not the original question version or prior marks.
-  next={...prior,questions:prior.questions.map(row=>row.id===q.id?{...row,sectionIds:[...command.sectionIds]}:row)};
+  // Preserve the original question version and all marks. Bind older
+  // attempts to their previous scope before changing the mapping, so they
+  // cannot be silently reinterpreted as evidence about a newly linked skill.
+  const oldScope=materialSectionKey(q.sectionIds);
+  const scopeChanged=oldScope!==materialSectionKey(command.sectionIds);
+  next={...prior,questions:prior.questions.map(row=>row.id===q.id?{...row,sectionIds:[...command.sectionIds]}:row),attempts:scopeChanged?prior.attempts.map(row=>row.questionId===q.id&&row.scopeKey===undefined?{...row,scopeKey:oldScope}:row):prior.attempts};
  }else if(command.kind==='record-material-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   if(!q||q.referenceOnly||!m||!active(m.subjectId)||!archiveMatchesSubject(snapshot,m.subjectId,q.archive)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||command.expectedSections!==undefined&&(!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds))||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode)||command.assistance!==undefined&&command.assistance!=='none'&&command.assistance!=='cue')return {error:'This question or attempt is unavailable or changed.'};
@@ -130,7 +138,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   if(!result||!('feedback' in result)||command.feedback.earned!==result.feedback.earned)return {error:'Estimated mark breakdown is inconsistent.'};
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
   if(prior.attempts.length>=250)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
-  next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
+  next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,scopeKey:materialSectionKey(q.sectionIds),...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
  }else if(command.kind==='set-material-attempt-disputed'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   const a=prior.attempts.find(a=>a.id===command.attemptId&&a.questionId===command.questionId);
@@ -157,4 +165,10 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
  * promote a later, potentially cued retry into independent evidence. */
 export function independentMaterialAttempt(a:MaterialAttempt){
  return a.firstInSession&&a.assistance==='none'&&a.disputed!==true&&Number.isFinite(a.feedback.max)&&a.feedback.max>0&&Number.isFinite(a.feedback.earned)&&a.feedback.earned>=0&&a.feedback.earned<=a.feedback.max;
+}
+
+/** Legacy attempts without a scope key are compatible until a reviewed remap
+ * stamps their original scope. New attempts always carry an explicit key. */
+export function materialAttemptMatchesScope(a:MaterialAttempt,q:SourceQuestion){
+ return a.scopeKey===undefined||a.scopeKey===materialSectionKey(q.sectionIds);
 }
