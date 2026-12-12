@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {polynomialKey,validateAlgebraCriterion,readAlgebraCriterion,algebraResponseScore,algebraQuestionCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
+import {rationalSolutionSet,algebraCriterionLabel,polynomialKey,validateAlgebraCriterion,readAlgebraCriterion,algebraResponseScore,algebraQuestionCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
 import {readCardFields,buildStructuredCard} from '../preview/src/features/flashcards/structured-card-editor.ts';
 import {readStudyDecks} from '../preview/src/features/flashcards/backup-decks.ts';
 import {studyQuestion,scoreStoredQuestion} from '../preview/src/features/flashcards/stored-study-question.ts';
@@ -70,4 +70,35 @@ test('symbolic intent distinguishes native result checks from AI method question
  assert.equal(plan.guidedIntents[0].intent.reason,'explanation');
  const body={questions:[{objective:'Explain the method',type:'short',question:'How do you expand two brackets?',answer:'Multiply each term.',choices:[],rubric:['Multiply each term'],acceptedAnswers:[],rationale:'Recall the method.',dimension:'understanding',sourceKeys:['s1'],taskData:{algebraCriterion:criterion}}]};
  const decoded=decodeAdaptiveQuestions(body,plan);assert.ok(decoded);assert.equal(decoded[0].taskData?.algebraCriterion,undefined);
+});
+
+test('equation checking proves the complete rational real solution set',()=>{
+ const criterion={version:1,variable:'x',expression:'2x^2+5x+3',mode:'solutions'};
+ assert.deepEqual(rationalSolutionSet(criterion.expression,'x'),['-1/1','-3/2']);
+ for(const response of ['-1,-1.5','-3/2,-1','x=-1; x = -3/2','-1,-1,-1.5'])assert.equal(algebraResponseScore(criterion,response),1,response);
+ for(const response of ['-1','-1.5','-1,-1.5,0','1,1.5','-1,-1.5000000000000000001'])assert.equal(algebraResponseScore(criterion,response),0,response);
+ for(const response of ['x/x','-1 ± 0.5','-1,','-1 or -1.5','sqrt(2)','x=-1\nx=-1.5'])assert.equal(algebraResponseScore(criterion,response),null,response);
+ assert.equal(algebraCriterionLabel(criterion),'-1, -3/2');
+ assert.deepEqual(rationalSolutionSet('(x-2)^2','x'),['2/1']);
+ assert.equal(algebraResponseScore({...criterion,expression:'(x-2)^2'},'2'),1);
+ assert.deepEqual(rationalSolutionSet('3x-1','x'),['1/3']);
+ assert.deepEqual(rationalSolutionSet('x^2/4-1/9','x'),['-2/3','2/3']);
+ for(const expression of ['x^2-2','x^2+1','0','1','x^3-x','x/x-1','(x^2-1)/(x-1)'])assert.equal(validateAlgebraCriterion({...criterion,expression}),null,expression);
+ assert.equal(validateAlgebraCriterion({...criterion,mode:'unknown'}),null);
+});
+test('equation mode persists and is selected as complete-set practice without changing expression criteria',()=>{
+ const authored=buildStructuredCard({...fields,algebraMode:'solutions'});
+ assert.ok(authored.card,authored.error);
+ const equation={id:'c',...authored.card};
+ assert.equal(readCardFields(equation).algebraMode,'solutions');
+ assert.equal(readAlgebraCriterion(equation.data).mode,'solutions');
+ assert.ok(buildStructuredCard({...fields,algebraMode:'solutions',algebraExpression:'x^2-2'}).error);
+ const s=fixture();s.flashcardDecks[0].cards=[equation];
+ const q=recallQuestion(readStudyDecks(s).decks[0].cards[0],'d');
+ assert.equal(q.learningIntentV1.reason,'algebra-solutions-check');
+ assert.equal(scoreStoredQuestion(q,{kind:'text',value:'-1'},s).score,0);
+ assert.equal(scoreStoredQuestion(q,{kind:'text',value:'-1,-3/2'},s).score,1);
+ const changed=structuredClone(s);delete changed.flashcardDecks[0].cards[0].data.algebraRecallV1.mode;
+ assert.equal(studyQuestion(q,changed),null);
+ assert.equal(chooseQuestionIntent({kind:'term',algebra:true,algebraSolutions:true},[]).reason,'algebra-solutions-check');
 });
