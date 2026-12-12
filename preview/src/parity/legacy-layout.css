@@ -1908,3 +1908,31 @@
 .parity-surface .cao-chip-remove { min-height:26px; padding:2px 7px; }
 @media(max-width:850px){.parity-surface .mh-calculator-layout{grid-template-columns:minmax(0,1fr);}.parity-surface .mh-calculator{max-width:520px;}}
 @media(max-width:480px){.parity-surface .cao-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.parity-surface .mh-calculator{padding:10px;}.parity-surface .mh-calc-keys{gap:4px;}.parity-surface .mh-calc-keys .mh-calc-key{font-size:10px; min-height:40px;}}
+
+/* Original translator panes, formula contents toggle and grade distribution bars. */
+.parity-surface .translate-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;}
+.parity-surface .translate-panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.parity-surface .translate-pane{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.parity-surface .translate-output{min-height:180px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);white-space:pre-wrap;overflow-wrap:anywhere;flex:1;}
+.parity-surface .translate-pane-foot{display:flex;align-items:center;justify-content:space-between;min-height:38px;}
+.parity-surface .parity-formula-book .formula-layout.toc-collapsed{grid-template-columns:minmax(0,1fr);}
+.parity-surface .parity-formula-book .formula-toc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;}
+.parity-surface .parity-formula-book .formula-image-window{background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+.parity-surface .grade-explorer-toolbar,.parity-surface .grade-explorer-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.parity-surface .grade-explorer-toolbar{justify-content:space-between;}
+.parity-surface .grade-explorer-toolbar h2{margin:0;}
+.parity-surface .grade-explorer-scroll{overflow:auto;}
+.parity-surface .grade-explorer-chart{display:grid;gap:7px;min-width:650px;}
+.parity-surface .grade-explorer-row{display:grid;grid-template-columns:160px minmax(210px,1fr) 80px 90px;gap:10px;align-items:center;font-size:12px;}
+.parity-surface .grade-explorer-label{font-weight:600;overflow-wrap:anywhere;}
+.parity-surface .grade-explorer-bar{display:flex;height:25px;border-radius:4px;overflow:hidden;}
+.parity-surface .grade-explorer-bar .grade-explorer-segment{min-width:0;min-height:0;border:0;border-radius:0;padding:0;box-shadow:none;}
+.parity-surface .grade-explorer-segment.selected{outline:2px solid currentColor;outline-offset:-2px;}
+.parity-surface .grade-explorer-average{background:var(--surface-2);border-radius:4px;}
+.parity-surface .grade-explorer-average span{display:block;background:color-mix(in srgb,var(--primary) 25%,var(--surface));text-align:center;border-radius:4px;font-weight:700;}
+.parity-surface .grade-explorer-total{text-align:right;font-variant-numeric:tabular-nums;}
+.parity-surface .grade-explorer-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;}
+.parity-surface .grade-explorer-legend span{display:inline-flex;align-items:center;gap:5px;}
+.parity-surface .grade-explorer-legend i{width:12px;height:12px;border-radius:3px;}
+.parity-surface .grade-explorer-detail{padding:12px;background:var(--surface-2);border-radius:10px;}
+@media(max-width:620px){.parity-surface .translate-panes{grid-template-columns:1fr;}.parity-surface .translate-output{min-height:130px;}}
