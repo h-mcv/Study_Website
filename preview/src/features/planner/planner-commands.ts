@@ -45,7 +45,7 @@ export type PlannerCommand = MaterialCommand | ClassCoverageCommand | StudyPlanC
   | {kind:'update-custom-template';action:'fill-empty'|'clear'}
   | {kind:'save-custom-template';key:string;entries:TemplateEntry[]}
   | {kind:'set-planning-mode';mode:PlanningMode}
-  | {kind:'set-recall-pilot';enabled:boolean;format?:'list'|'timeline'}
+  | {kind:'set-recall-pilot';enabled:boolean;format?:'list'|'timeline'|'typed'}
   | {kind:'set-guided-review-budget';minutes:number}
   | { kind: 'save-event'; event: EventDraft; yieldAutomatic?:boolean }
   | { kind: 'skip-event'; id: string; date: string; skipped: boolean }
