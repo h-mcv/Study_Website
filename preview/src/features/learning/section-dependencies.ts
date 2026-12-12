@@ -1,6 +1,6 @@
 import type {ClassCoverage} from './class-coverage.ts';
 import {isRecord} from '../../data/legacy-snapshot.ts';
-import type {StudyMaterials} from './study-materials.ts';
+import {independentMaterialAttempt,type StudyMaterials} from './study-materials.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 export type SectionDependency={before:string;after:string};
 export function validateSectionDependencies(raw:unknown,chapters:ClassCoverage['chapters']):SectionDependency[]|null{
@@ -31,7 +31,7 @@ export function sectionDependencyPriorities(coverage:ClassCoverage|null|undefine
   const d=new Date(a.at);if(!Number.isFinite(d.getTime()))continue;
   const day=dateKey(d),elapsed=daysTo(date,day);if(elapsed<0||elapsed>30||!Number.isFinite(elapsed))continue;
   const key=JSON.stringify([q.id,day]);if(seen.has(key))continue;seen.add(key);
-  if(!a.firstInSession||a.assistance!=='none'||a.feedback.max<=0)continue;
+  if(!independentMaterialAttempt(a))continue;
   const score=a.feedback.earned/a.feedback.max;if(!Number.isFinite(score)||score<0||score>1)continue;
   const byDay=observations.get(id)??new Map<string,number[]>(),scores=byDay.get(day)??[];scores.push(score);byDay.set(day,scores);observations.set(id,byDay);
  }
