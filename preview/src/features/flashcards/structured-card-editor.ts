@@ -1,3 +1,4 @@
+import {readExactRecallAnswers,validateExactAnswers} from './exact-recall.ts';
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { readLegacyBoard, type BoardAddition } from './legacy-board.ts';
 import { isOwnedRecording, type Recording } from './music-file.ts';
@@ -95,7 +96,11 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
   fields.back = string(card.back);
   const data = isRecord(card.data) ? card.data : null;
   switch (fields.format) {
-    case 'term': return card.data == null ? fields : null;
+    case 'term': {
+      if(card.data==null)return fields;
+      const answers=readExactRecallAnswers(card.data);
+      return answers&&isRecord(card.data)&&Object.keys(card.data).length===1?{...fields,accepted:answers.join('\n')}:null;
+    }
     case 'list':
       if (!Array.isArray(data?.items) || data.items.length < 2 || !data.items.every(nonempty)) return null;
       return { ...fields, back: data.items.join('\n'), ordered: data.ordered === true };
@@ -138,7 +143,15 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   const priorData = isRecord(previous?.data) ? previous.data : {};
   if (!front && fields.format !== 'music-set-work') return { error: 'Enter a card prompt.' } as const;
   switch (fields.format) {
-    case 'term': return content ? { card: { front, back: content } } as const : { error: 'Enter an answer.' } as const;
+    case 'term': {
+      if(!content)return {error:'Enter an answer.'} as const;
+      if(fields.accepted.trim()){
+        const answers=validateExactAnswers(lines(fields.accepted));
+        if(!answers)return {error:'Enter up to 12 distinct accepted short answers, each at most 250 characters.'} as const;
+        return {card:{front,back:content,data:{exactRecallV1:{version:1,answers}}}} as const;
+      }
+      return {card:{front,back:content,...(previous?.data!=null?{data:null}:{})}} as const;
+    }
     case 'list': {
       const items = lines(content);
       if (items.length < 2 || items.length > 50) return { error: 'Enter between 2 and 50 list items.' } as const;
