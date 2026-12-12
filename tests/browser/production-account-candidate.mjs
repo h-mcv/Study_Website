@@ -268,7 +268,7 @@ try{
    await paperResults.getByLabel('Result notes').fill('Fixture manual result');
    await classes.locator('[role="tab"]:disabled').filter({hasText:'Topics'}).waitFor();
    await account.getByRole('button',{name:'Sign out',exact:true}).click();
-   await account.getByText('Save or cancel the open grade result before continuing.',{exact:true}).waitFor();
+   await account.getByText('Save or cancel the open assessment or grade draft before continuing.',{exact:true}).waitFor();
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/classes');
    assert.equal(writes.length,1);
