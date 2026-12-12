@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DAY} from '../preview/src/features/learning/engine.ts';
+import {newQuestionReserve,workloadEstimate} from '../preview/src/features/learning/review-workload.ts';
 import {guidedAdmission,recentIntroductions} from '../preview/src/features/learning/guided-admission.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
 import {bankSelection,guidedBankSelection,adaptiveRefillScope} from '../preview/src/features/flashcards/adaptive-bank.ts';
@@ -62,4 +63,15 @@ test('student budget setting is bounded and does not change existing question sc
  assert.equal(readReviewSummary(r.snapshot,now).admission.budget,45);
  assert.deepEqual(r.snapshot.flashcardDecks,s.flashcardDecks);
  assert.ok(applyPlannerCommand(s,{kind:'set-guided-review-budget',minutes:0}).error);
+});
+
+test('admission and the known-workload scenario share one conservative reserve calculation',()=>{
+ const summary=readReviewSummary(fixture([question('due',now-1)]),now);
+ const budget=20,scheduled=summary.decks.map(d=>({...d,planning:{...d.planning,dueMinutes:0,next14Minutes:223}}));
+ const workload=workloadEstimate(scheduled,budget);
+ assert.equal(newQuestionReserve(223,budget),1);
+ assert.equal(workload.scenarioNew,1);
+ assert.equal(guidedAdmission({...summary,decks:scheduled},budget,0).remaining,1);
+ assert.equal(newQuestionReserve(238,budget),0);
+ assert.equal(newQuestionReserve(NaN,budget),0);
 });
