@@ -43,7 +43,7 @@ try{
   const origin=production?sites[variant].origin:local;
   const brand=variant==='lc'?'StudyLC':'StudyJC';
   const errors=[],writes=[];
-  async function context(signedIn){
+  async function context(signedIn,fixture=snapshot){
    const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
    await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url()),method=route.request().method();
@@ -80,7 +80,7 @@ try{
     const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
     if(method==='OPTIONS')return route.fulfill({status:204,headers});
     if(url.pathname==='/auth/v1/user'&&signedIn)return route.fulfill({headers,json:user});
-    if(url.pathname==='/rest/v1/study_state'&&signedIn){assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);return route.fulfill({headers,json:[{user_id:user.id,state:snapshot,updated_at:'2026-01-01T10:00:00.123456+00:00'}]});}
+    if(url.pathname==='/rest/v1/study_state'&&signedIn){assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);return route.fulfill({headers,json:[{user_id:user.id,state:fixture,updated_at:'2026-01-01T10:00:00.123456+00:00'}]});}
     if(url.pathname==='/rest/v1/announcements')return route.fulfill({headers,json:[]});
     if(url.pathname==='/rest/v1/feature_events'&&method==='POST')return route.fulfill({status:201,headers,body:''});
     // This RPC is a read, despite PostgREST using POST for its transport.
@@ -116,7 +116,7 @@ try{
      localStorage.setItem('simple-study-v1:cloudRevision',revision);
      localStorage.setItem('simple-study-v1:dirty','0');
     }
-   },{key:production?'sb-rlwfxvnwekkyfslxltus-auth-token':'studylc-react-staging-'+variant,stored,origin,production,snapshot,revision});
+   },{key:production?'sb-rlwfxvnwekkyfslxltus-auth-token':'studylc-react-staging-'+variant,stored,origin,production,snapshot:fixture,revision});
    const page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('pageerror',err=>errors.push(String(err)));return {ctx,page};
   }
   const guest=await context(false);
@@ -620,6 +620,26 @@ try{
   await phone.page.getByRole('button',{name:/Flip through/}).click();await phone.page.getByRole('button',{name:'Flip card',exact:true}).click();
   assert.equal(await phone.page.getByRole('button',{name:'Flip card',exact:true}).getAttribute('aria-pressed'),'true');
   await phone.page.getByRole('button',{name:'Exit',exact:true}).click();await phone.ctx.close();
+  const rollover=await context(true,{...snapshot,settings:{...snapshot.settings,onboarded:true,yearGroup:'5th',termStart:'2019-09-01',termEnd:'2020-06-01'},exams:[]});
+  await rollover.page.goto(origin);
+  const year=rollover.page.getByRole('region',{name:'New school year',exact:true});
+  await year.getByRole('button',{name:'Review next school year',exact:true}).click();
+  await year.getByLabel('New term starts').fill('2026-09-01');
+  await rollover.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Tasks',exact:true}).click();
+  await rollover.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+  assert.equal(await year.getByLabel('New term starts').inputValue(),'2026-09-01');
+  await year.getByRole('button',{name:'Cancel',exact:true}).click();
+  await rollover.ctx.close();
+  const onboarding=await context(true,{...snapshot,settings:{...snapshot.settings,onboarded:false}});
+  await onboarding.page.goto(origin);
+  const setup=onboarding.page.getByRole('region',{name:'Guided account setup',exact:true});
+  await setup.getByLabel('First name',{exact:true}).fill('Unfinished fixture');
+  await onboarding.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Tasks',exact:true}).click();
+  await onboarding.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+  assert.equal(await setup.getByLabel('First name',{exact:true}).inputValue(),'Unfinished fixture');
+  await setup.getByRole('button',{name:'Discard unfinished setup',exact:true}).click();
+  assert.equal(await setup.getByLabel('First name',{exact:true}).inputValue(),'Aoife');
+  await onboarding.ctx.close();
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   await new Promise(resolve=>server.httpServer.close(resolve));server=null;
   console.log(brand+(production?' production candidate':' staging')+' parity shell: guest landing, authentication entry, original navigation, dashboard, native flashcards and settings verified with synthetic account.');

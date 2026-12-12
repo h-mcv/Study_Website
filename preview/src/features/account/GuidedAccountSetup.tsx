@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect,useRef, useState, type FormEvent } from 'react';
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
@@ -12,8 +12,8 @@ function initialDraft(snapshot: LegacyStudySnapshot): OnboardingDraft {
     termEnd: value('termEnd'), subjects: [] };
 }
 
-export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSaved }: {
-  snapshot: LegacyStudySnapshot; revision: string; writer: AccountStudyWriter; disabled?: boolean; onSaved: () => void;
+export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSaved,onPendingChange }: {
+  snapshot: LegacyStudySnapshot; revision: string; writer: AccountStudyWriter; disabled?: boolean; onSaved: () => void;onPendingChange?:((pending:boolean)=>void)|undefined;
 }) {
   const [base,setBase] = useState(revision);
   const [draft,setDraft] = useState(()=>initialDraft(snapshot));
@@ -22,17 +22,20 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
   const [requiresRefresh,setRequiresRefresh] = useState(false);
+  const [changed,setChanged]=useState(false);
   const pending = useRef(false);
   const stale = base !== revision;
+  const dirty=changed||step>1||!!names;
+  const hasDraft=snapshot.settings.onboarded!==true&&(dirty||busy);
+  useEffect(()=>{onPendingChange?.(hasDraft);return()=>onPendingChange?.(false);},[hasDraft,onPendingChange]);
   if (snapshot.settings.onboarded === true) return null;
   const hasSubjects = Array.isArray(snapshot.subjects) && snapshot.subjects.length > 0;
   const patch = (key: keyof Omit<OnboardingDraft,'subjects'>, value: string) => {
-    setDraft(old=>({...old,[key]:value}));
+    setChanged(true);setDraft(old=>({...old,[key]:value}));
     setMessage('');
   };
-  function restart() {
-    setBase(revision);setDraft(initialDraft(snapshot));setStep(1);setNames('');setMessage('');setRequiresRefresh(false);
-  }
+  function restart(){setBase(revision);setDraft(initialDraft(snapshot));setStep(1);setNames('');setMessage('');setChanged(false);setRequiresRefresh(false);}
+  function discard(){const uncertain=requiresRefresh&&!stale;restart();if(uncertain)setRequiresRefresh(true);}
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current || disabled || stale || requiresRefresh) return;
@@ -94,7 +97,9 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
         </div>
       </fieldset>
     </form>
+    {dirty&&<NativeButton type="button" disabled={busy} onClick={discard}>Discard unfinished setup</NativeButton>}
     {message&&<p role="status">{message}</p>}
+    {requiresRefresh&&!stale&&<p className="sl-help">Refresh verified account data before trying setup again.</p>}
     {stale&&<><p role="status">Account data changed. Review the latest account information before continuing.</p><NativeButton type="button" disabled={busy||disabled} onClick={restart}>Restart from saved account data</NativeButton></>}
   </section>;
 }
