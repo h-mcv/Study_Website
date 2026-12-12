@@ -4,8 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
 import {build,preview} from 'vite';
+import sites from '../../config/site-variants.json' with {type:'json'};
+const production=process.env.STUDY_TEST_PRODUCTION_PARITY==='1';
 const temporary=await mkdtemp(path.join(os.tmpdir(),'study-parity-shell-'));
-const project='https://qsvttqhjbrxoqynwvqwt.supabase.co';
+const project=production?'https://rlwfxvnwekkyfslxltus.supabase.co':'https://qsvttqhjbrxoqynwvqwt.supabase.co';
+const revision='2026-01-01T10:00:00.123456+00:00';
 const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',email:'synthetic@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
 const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
@@ -23,19 +26,34 @@ try{
  for(const variant of ['lc','jc']){
   process.env.SITE_VARIANT=variant;
   process.env.STUDY_PARITY_SHELL='1';
-  process.env.VITE_STUDY_STAGING_PUBLIC_KEY='sb_publishable_synthetic_parity';
+  process.env.VITE_STUDY_STAGING_PUBLIC_KEY=production?'':'sb_publishable_synthetic_parity';
+  if(production){
+   process.env.STUDY_REACT_PRODUCTION_CANDIDATE='1';
+   process.env.STUDY_REACT_RELEASE_BUILD='1';
+   process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY='sb_publishable_synthetic_candidate';
+  }
   process.env.STUDY_DESIGN_PREVIEW='0';
   const outDir=path.join(temporary,variant);
   await build({logLevel:'error',build:{outDir}});
+  delete process.env.STUDY_REACT_PRODUCTION_CANDIDATE;
+  delete process.env.STUDY_REACT_RELEASE_BUILD;
+  delete process.env.STUDY_REACT_PRODUCTION_PUBLIC_KEY;
   server=await preview({logLevel:'error',build:{outDir},preview:{host:'127.0.0.1',port:0,strictPort:true}});
-  const origin='http://127.0.0.1:'+server.httpServer.address().port;
+  const local='http://127.0.0.1:'+server.httpServer.address().port;
+  const origin=production?sites[variant].origin:local;
   const brand=variant==='lc'?'StudyLC':'StudyJC';
   const errors=[],writes=[];
   async function context(signedIn){
    const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
    await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url()),method=route.request().method();
-    if(url.origin===origin)return route.continue();
+    if(url.origin===origin){
+     if(!production)return route.continue();
+     // Canonical-origin simulation: serve only local compiled files, never contact production.
+     const response=await fetch(local+url.pathname+url.search,{redirect:'manual'});
+     const headers=Object.fromEntries(response.headers);delete headers['content-encoding'];delete headers['content-length'];
+     return route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
+    }
     if(url.href==='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/manifest.json'&&method==='GET'){
       const archive=['lc','jc'].flatMap(level=>['mathematics','english'].flatMap(subjectId=>[2025,2024].flatMap(year=>{
         const subjectName=subjectId==='mathematics'?'Mathematics':'English',root=level+'/'+subjectId+'/'+year+'/';
@@ -88,7 +106,17 @@ try{
     if(url.pathname.startsWith('/rest/v1/')&&method==='GET')return route.fulfill({headers,json:[]});
     writes.push(url.pathname);return route.fulfill({status:400,headers,json:{message:'Blocked synthetic request'}});
    });
-   if(signedIn)await ctx.addInitScript(({key,stored,origin})=>{if(location.origin===origin)localStorage.setItem(key,JSON.stringify(stored));},{key:'studylc-react-staging-'+variant,stored,origin});
+   if(signedIn)await ctx.addInitScript(({key,stored,origin,production,snapshot,revision})=>{
+    if(location.origin!==origin)return;
+    localStorage.setItem(key,JSON.stringify(stored));
+    if(production){
+     localStorage.setItem('simple-study-v1',JSON.stringify(snapshot));
+     localStorage.setItem('simple-study-v1:userId',stored.user.id);
+     localStorage.setItem('simple-study-v1:updatedAt',String(Date.parse(revision)));
+     localStorage.setItem('simple-study-v1:cloudRevision',revision);
+     localStorage.setItem('simple-study-v1:dirty','0');
+    }
+   },{key:production?'sb-rlwfxvnwekkyfslxltus-auth-token':'studylc-react-staging-'+variant,stored,origin,production,snapshot,revision});
    const page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('pageerror',err=>errors.push(String(err)));return {ctx,page};
   }
   const guest=await context(false);
@@ -438,7 +466,7 @@ try{
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
   await account.page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
-  await account.page.getByRole('button',{name:'Sign out of staging'}).waitFor();
+  await account.page.getByRole('button',{name:production?'Sign out':'Sign out of staging'}).waitFor();
   const profile=account.page.getByRole('region',{name:'Account profile and study preferences'});
   await profile.getByRole('button',{name:'Edit profile and preferences',exact:true}).click();
   const yearChoices=profile.getByRole('group',{name:'School year',exact:true});
@@ -482,6 +510,7 @@ try{
   await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await oneAccount();
 
+  if(production)assert.equal(await account.page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
   await account.ctx.close();
   const phone=await context(true);await phone.page.setViewportSize({width:390,height:844});
   await phone.page.goto(origin+'/mobile/');
@@ -493,6 +522,6 @@ try{
   await phone.page.getByRole('button',{name:'Exit',exact:true}).click();await phone.ctx.close();
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
   await new Promise(resolve=>server.httpServer.close(resolve));server=null;
-  console.log(brand+' parity shell: guest landing, authentication entry, original navigation, dashboard, native flashcards and settings verified with synthetic account.');
+  console.log(brand+(production?' production candidate':' staging')+' parity shell: guest landing, authentication entry, original navigation, dashboard, native flashcards and settings verified with synthetic account.');
  }
 }finally{if(server)await new Promise(resolve=>server.httpServer.close(resolve));await browser?.close();await rm(temporary,{recursive:true,force:true});}

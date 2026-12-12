@@ -163,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell]
+        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell, production-parity-shell]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
