@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Loopback-only viewer for the exact keyless hosted parity artifact.
+"""Loopback-only viewer for an extracted original-style parity artifact.
 
-This is not a production server and never connects to an account service.
+Guest builds contain no account service. A separately marked staging build
+connects only to the isolated staging project, never production.
 Usage from the extracted artifact: python3 serve-parity-preview.py lc
 """
 import argparse
@@ -87,6 +88,15 @@ def main():
     root = (args.artifact / args.brand).resolve()
     if not (root / "index.html").is_file() or not (root / "preview-routes.json").is_file():
         parser.error("Choose an extracted study-react-parity-previews artifact.")
+    marker = root / "preview-account-mode.json"
+    staging = marker.is_file()
+    if staging:
+        try:
+            mode = json.loads(marker.read_text(encoding="utf-8"))
+            if mode != {"mode": "staging", "project": "qsvttqhjbrxoqynwvqwt", "variant": args.brand} or args.brand == "hub":
+                raise ValueError("unexpected staging identity")
+        except (ValueError, OSError):
+            parser.error("Unrecognised account-enabled artifact; refusing to serve.")
     entries = json.loads((root / "preview-routes.json").read_text(encoding="utf-8"))
     aliases = {}
     for source, target in entries:
@@ -97,7 +107,10 @@ def main():
     handler = functools.partial(PreviewHandler, root=root, aliases=aliases)
     with http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         print("Original-style preview: http://127.0.0.1:" + str(server.server_port), flush=True)
-        print("Account-free, noindex preview; press Ctrl-C to stop.", flush=True)
+        if staging:
+            print("Isolated STAGING accounts only. Use a disposable account, not your real StudyLC login. No production data. Press Ctrl-C to stop.", flush=True)
+        else:
+            print("Account-free, noindex preview; press Ctrl-C to stop.", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
