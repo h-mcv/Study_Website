@@ -622,13 +622,13 @@ try{
   await phone.page.getByRole('button',{name:'Exit',exact:true}).click();await phone.ctx.close();
   const rollover=await context(true,{...snapshot,settings:{...snapshot.settings,onboarded:true,yearGroup:'5th',termStart:'2019-09-01',termEnd:'2020-06-01'},exams:[]});
   await rollover.page.goto(origin);
-  const year=rollover.page.getByRole('region',{name:'New school year',exact:true});
-  await year.getByRole('button',{name:'Review next school year',exact:true}).click();
-  await year.getByLabel('New term starts').fill('2026-09-01');
+  const rolloverYear=rollover.page.getByRole('region',{name:'New school year',exact:true});
+  await rolloverYear.getByRole('button',{name:'Review next school year',exact:true}).click();
+  await rolloverYear.getByLabel('New term starts').fill('2026-09-01');
   await rollover.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Tasks',exact:true}).click();
   await rollover.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
-  assert.equal(await year.getByLabel('New term starts').inputValue(),'2026-09-01');
-  await year.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(await rolloverYear.getByLabel('New term starts').inputValue(),'2026-09-01');
+  await rolloverYear.getByRole('button',{name:'Cancel',exact:true}).click();
   await rollover.ctx.close();
   const onboarding=await context(true,{...snapshot,settings:{...snapshot.settings,onboarded:false}});
   await onboarding.page.goto(origin);
