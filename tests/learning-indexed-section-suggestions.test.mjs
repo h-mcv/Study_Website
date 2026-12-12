@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {archiveSubjectKeys,archiveSubjectCompatible} from '../preview/src/features/learning/archive-subject-scope.ts';
-import {indexedSectionSuggestions} from '../preview/src/features/learning/indexed-section-suggestions.ts';
+import {indexedSectionSuggestions,fullyCoveredIndexedSuggestion} from '../preview/src/features/learning/indexed-section-suggestions.ts';
 const chapter=(id,subjectId,sections)=>({id,subjectId,title:id,book:'book',edition:'2025',sections});
 const section=(id,title,status='covered')=>({id,title,status});
 test('index suggestions stay within subject, match exact normalized section titles and retain unknown coverage',()=>{
@@ -57,4 +57,14 @@ test('reviewed topic labels are reusable suggestions, do not confer coverage, an
  assert.equal(readClassCoverage(cleared).chapters[0].sections[0].topicTags,undefined);
  const split=applyClassCoverage(state,{kind:'split-learning-section',chapterId:c.id,sectionId:s.id,sections:['Part one','Part two']}).snapshot;
  assert.deepEqual(indexedSectionSuggestions({topics:['Linear motion']},readClassCoverage(split),'p').uniqueSectionIds,[]);
+});
+
+test('covered discovery requires every topic to have a unique covered match in the selected subject',()=>{
+ const coverage={version:1,links:[],chapters:[chapter('motion','p',[{...section('a','Motion'),topicTags:['Velocity','Acceleration']},section('b','Forces'),section('c','Energy','in-progress')]),chapter('foreign','m',[section('d','Momentum')])]};
+ assert.deepEqual(fullyCoveredIndexedSuggestion({topics:['Velocity','Acceleration','Forces']},coverage,'p'),['a','b']);
+ assert.equal(fullyCoveredIndexedSuggestion({topics:['Velocity','Energy']},coverage,'p'),null);
+ assert.equal(fullyCoveredIndexedSuggestion({topics:['Velocity','Momentum']},coverage,'p'),null);
+ assert.equal(fullyCoveredIndexedSuggestion({topics:[]},coverage,'p'),null);
+ const ambiguous=structuredClone(coverage);ambiguous.chapters[0].sections.push(section('x','Velocity','unseen'));
+ assert.equal(fullyCoveredIndexedSuggestion({topics:['Velocity']},ambiguous,'p'),null);
 });
