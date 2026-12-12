@@ -17,7 +17,7 @@ export function reactStartupReport():Plugin{
    visit(name);entries[name]={files:[...files].sort(),bytes,gzipBytes};
   }
   const chunks=Object.values(bundle).filter(asset=>asset.type==='chunk').length;
-  this.emitFile({type:'asset',fileName:'react-startup-report.json',source:JSON.stringify({entries,chunks},null,2)+'\n'});
+  this.emitFile({type:'asset',fileName:'react-startup-report.json',source:JSON.stringify({entries,chunks,presentation:process.env.SITE_VARIANT==='hub'?'hub':process.env.STUDY_PARITY_SHELL==='1'?'legacy-parity':'preview'},null,2)+'\n'});
   for(const [name,entry] of Object.entries(entries))console.log('React initial JS '+name+': '+entry.bytes+' bytes / gzip '+entry.gzipBytes+' bytes ('+entry.files.length+' chunks)');
  }};
 }
