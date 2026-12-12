@@ -30,7 +30,7 @@ type AiRequest=ReturnType<typeof createStudyAiJson>;
 type SaveStudy = (command: StoredStudyCommand) => Promise<boolean>;
 
 function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, readRecording, courseReader }: { entry: ReadySavedReview; save: SaveStudy; close: () => void; snapshot:LegacyStudySnapshot; request?:AiRequest|undefined;saveRefill:SaveRefill;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined }) {
-  const model = studyQuestion(entry.current);
+  const model = studyQuestion(entry.current,snapshot);
   const diagram=useMemo(()=>readDiagramTask(snapshot,entry.current),[snapshot,entry.current]);
   const recording=useMemo(()=>{const library=readStudyDecks(snapshot);return library.status==='ready'?reviewRecording(entry.current,library.decks):{kind:'unavailable' as const};},[snapshot,entry.current]);
   const items = model?.kind === 'timeline' ? model.items : [];
@@ -127,6 +127,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
           {revealed && model.kind === 'text' && <div className="flashcard-face">
             <h4>Model answer</h4>
             <p className="card-text">{model.answer}</p>
+            {model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
             <div className="study-actions">{([[1, 'Got it'], [0.5, 'Partly'], [0, 'Missed it']] as const).map(([score, label]) => (
               <NativeButton type="button" key={score} disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer, selfScore: score })}>
                 {label}
