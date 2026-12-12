@@ -144,13 +144,19 @@ export function validateAlgebraCriterion(raw:unknown):AlgebraCriterion|null{
  return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'?{mode:'solutions' as const}:{})};
 }
 export function readAlgebraCriterion(data:unknown){return isRecord(data)&&Object.keys(data).length===1?validateAlgebraCriterion(data.algebraRecallV1):null;}
-export function algebraResponseScore(criterion:AlgebraCriterion,response:string):number|null{
- const c=validateAlgebraCriterion(criterion);if(!c)return null;
+export type AlgebraResult='correct'|'non-equivalent'|'missing-solutions'|'extra-solutions'|'mixed-solutions'|'unsupported';
+export function algebraResponseResult(criterion:AlgebraCriterion,response:string):AlgebraResult{
+ const c=validateAlgebraCriterion(criterion);if(!c)return 'unsupported';
  if(c.mode==='solutions'){
   const actual=responseSolutions(response,c.variable),expected=rationalSolutionSet(c.expression,c.variable);
-  return actual&&expected?Number(JSON.stringify(actual)===JSON.stringify(expected)):null;
+  if(!actual||!expected)return 'unsupported';
+  const missing=expected.some(r=>!actual.includes(r)),extra=actual.some(r=>!expected.includes(r));
+  return missing&&extra?'mixed-solutions':missing?'missing-solutions':extra?'extra-solutions':'correct';
  }
- const actual=polynomialKey(response,c.variable);return actual===null?null:Number(actual===polynomialKey(c.expression,c.variable));
+ const actual=polynomialKey(response,c.variable);return actual===null?'unsupported':actual===polynomialKey(c.expression,c.variable)?'correct':'non-equivalent';
+}
+export function algebraResponseScore(criterion:AlgebraCriterion,response:string):number|null{
+ const result=algebraResponseResult(criterion,response);return result==='unsupported'?null:Number(result==='correct');
 }
 export function algebraQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot):AlgebraCriterion|null{
  if(q.type!=='short'||q.dimension!=='application'||q.stagedCardRecall!==true||!isRecord(q.taskData)||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
