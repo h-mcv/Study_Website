@@ -132,3 +132,18 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
  }
  return {status:'ready',asOf:now,historyStatus,objectives:[...models.values()],observations,ignored,unclassified};
 }
+
+/** Direct recent performance for guided decisions; not a mastery estimate.
+ * Use only accepted observations from the current projection, and require
+ * two spaced first responses on the same question. Unknown is absent. */
+export function recentQuestionNeed(projection:EvidenceProjection|null,now:number){
+ const result=new Map<string,number>(),scores=new Map<string,number[]>();
+ if(projection?.status!=='ready'||projection.asOf!==now)return result;
+ for(const event of projection.observations){
+  if(event.at<now-30*DAY)continue;
+  const rows=scores.get(event.questionId)??[];
+  rows.push(event.score);if(rows.length>2)rows.shift();scores.set(event.questionId,rows);
+ }
+ for(const [id,rows] of scores)if(rows.length===2)result.set(id,1-(rows[0]!+rows[1]!)/2);
+ return result;
+}
