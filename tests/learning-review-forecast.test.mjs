@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 import {fsrsReview,fsrsProposedDue} from '../preview/src/features/learning/fsrs-memory.ts';
-import {forecastReviews} from '../preview/src/features/learning/review-forecast.ts';
+import {forecastReviews,forecastFromMemory} from '../preview/src/features/learning/review-forecast.ts';
 const now=1800000000000;
 const memory=fsrsReview(null,3,now-7*DAY);
 const item={id:'q',memory,dueAt:fsrsProposedDue(memory),minutes:2};
@@ -33,4 +33,12 @@ test('invalid inputs do not produce a misleading forecast',()=>{
  assert.equal(forecastReviews([],now,0),null);
  assert.equal(forecastReviews([],now,20,101),null);
  assert.equal(forecastReviews([],now,20,0).total,0);
+});
+
+test('shadow forecast respects projected question-specific timing rather than a fixed two-minute cost',()=>{
+ const row={id:'q',label:'Recall',memory,proposedDue:item.dueAt,existingDue:item.dueAt,observations:1,recall:.8};
+ const short=forecastFromMemory([{...row,minutes:1}],now,20,0),long=forecastFromMemory([{...row,minutes:3}],now,20,0);
+ assert.ok(short.total>0);
+ assert.ok(Math.abs(long.total-short.total*3)<1e-8);
+ assert.deepEqual(short.days.map(d=>d.expectedReviews),long.days.map(d=>d.expectedReviews));
 });
