@@ -41,10 +41,10 @@ export function recallQuestion(card: StudyCard, deckId: string): StoredQuestion 
     taskData: { timelineItems: answer.events.map(event => event.label), ordered: true }
   } : answer.kind === 'list' ? {
     type: 'list', answer: answer.items.join('\n'), taskData: { items: answer.items, ordered: answer.ordered }
-  } : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
+  } : card.algebraCriterion ? {type:'short',answer:card.back,taskData:{algebraCriterion:card.algebraCriterion}} : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
   return {
-    ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion?'application':'recall',
-    difficulty: card.numericCriterion?'application':'recall', ...(card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
+    ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion||card.algebraCriterion?'application':'recall',
+    difficulty: card.numericCriterion||card.algebraCriterion?'application':'recall', ...(card.algebraCriterion?{learningIntentV1:{version:1,reason:'algebra-result-check',type:'short',dimension:'application'}}:card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
   };
 }
 
@@ -244,7 +244,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const library=readStudyDecks(snapshot);
       const source=isRecord(first)&&library.status==='ready'?library.decks.find(deck=>deck.id===first.deckId&&deck.cards.some(card=>card.id===first.cardId)):undefined;
       const subject=source?prepSubjects(snapshot).find(row=>row.id===source.subjectId):undefined;
-      if(source&&subject&&!(isRecord(entry.current.taskData)&&Object.hasOwn(entry.current.taskData,'numericCriterion'))){
+      if(source&&subject&&!(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'numericCriterion')||Object.hasOwn(entry.current.taskData,'algebraCriterion')))){
         let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
         if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
         if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
