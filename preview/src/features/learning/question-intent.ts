@@ -2,7 +2,7 @@ import type {QuestionFormat} from './engine.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
 export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
-export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean};
+export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
 const day=86400000;
 function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
@@ -33,7 +33,7 @@ export function chooseQuestionIntent(source:IntentSource,observations:readonly F
  if(source.kind==='music'&&source.extract)return intent('listening',['short','definition'],strong(recall)?['understanding','application']:['recall','understanding'],.8);
  if(source.kind==='timeline'){
   if(strong(cue)||strong(recall))return intent('uncued-probe',['short','list'],['recall','understanding'],.8);
-  return intent('sequence-retrieval',['timeline','list'],['recall'],.8);
+  return intent('sequence-retrieval',source.sequenceLength!==undefined&&source.sequenceLength<3?['list','short']:['timeline','list'],['recall'],.8);
  }
  if(hasRepair||weak(application)&&strong(recall))return intent(weak(application)&&strong(recall)?'application-repair':'repair',['short',...(source.kind==='list'?['list' as const]:[])],['recall','understanding','application'],.8);
  if(strong(recall))return intent(strong(application)?'application-probe':weak(application)?'application-repair':'application-probe',['short'],['understanding','application'],.7);
@@ -56,3 +56,19 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'diagram-application':'Check reconstruction or interpretation after successful component practice.',
  listening:'Use the authorised recording to retrieve or explain supported musical features.'
 };
+
+export type QuestionTarget={type:GuidedQuestionType;dimension:QuestionIntent['dimensions'][number]};
+/** Select the actual format locally. Within an appropriate intent, target a
+ * repeatedly weak response form first; otherwise probe a form with fewer
+ * spaced observations. Equal-evidence ties follow the pedagogical order,
+ * never randomness. Prior observations on a different form cannot certify it. */
+export function chooseQuestionTarget(intent:QuestionIntent,observations:readonly FormatObservation[]):QuestionTarget{
+ const ranked=intent.types.map((type,index)=>{
+  const rows=recentIndependent(observations.filter(r=>r.type===type),['recall','mcq','trueFalse','cued','application','explanation']);
+  const priority=weak(rows)?3:!rows.length?2:strong(rows)?0:1;
+  return {type,index,priority,count:rows.length};
+ }).sort((a,b)=>b.priority-a.priority||a.count-b.count||a.index-b.index);
+ const type=ranked[0]!.type;
+ const dimension=(intent.reason==='application-probe'||intent.reason==='application-repair'||intent.reason==='diagram-application')&&intent.dimensions.includes('application')?'application':intent.dimensions[0]!;
+ return {type,dimension};
+}
