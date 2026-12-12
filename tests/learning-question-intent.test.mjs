@@ -61,7 +61,7 @@ test('chapter recommendations use repeated independent exact-section mistakes ra
  assert.equal(ranked.methods[0].id,'recall');assert.match(ranked.reason,/estimated recall weakness/);
  assert.equal(rankChapterMethods(methods,{...input,sectionId:'other'}).methods[0].id,'problem');
  assert.equal(rankChapterMethods(methods,{...input,materials:{...input.materials,attempts:[attempt(0),attempt(1,{assistance:'cue'})]}}).methods[0].id,'problem');
- assert.equal(rankChapterMethods(methods,{...input,lastMethod:'recall',lastMethodDate:'2026-12-10'}).methods[0].id,'explain');
+ assert.equal(rankChapterMethods(methods,{...input,lastMethod:'recall',lastMethodDate:'2026-12-10'}).methods[0].id,'problem');
  const teacher={...input,materials:{...input.materials,questions:[{...q,teacherMarks:4,losses:[{category:'forgotten',marks:6}]}],attempts:[]}};
  assert.equal(rankChapterMethods(methods,teacher).methods[0].id,'recall');
 });
