@@ -143,10 +143,44 @@ export function polynomialForm(expression:string,variable:string,mode:'expanded'
  const key=polynomialKey(expression,variable);if(!key)return false;
  const s=expression.normalize('NFC').replace(/−/g,'-').replace(/[×·]/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'');
  const degree=(JSON.parse(key) as [string,string][]).length-1;
- const number=String.raw`(?:\d+(?:\.\d*)?|\.\d+)`;
+ const number='(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
  const coefficient=number+'(?:/'+number+')?';
  if(mode==='expanded'){
-  const mono=new RegExp('^(?:('+coefficient+')(?:\\*?('+variable+')(?:\\^(\\d{1,2}))?)?|('+variable+')(?:\\^(\\d{1,2}))?)(c:AlgebraCriterion){
+  const mono=new RegExp('^(?:('+coefficient+')(?:\\*?('+variable+')(?:\\^(\\d{1,2}))?)?|('+variable+')(?:\\^(\\d{1,2}))?)$');
+  const seen=new Set<number>(),terms=s.match(/[+-]?[^+-]+/g)??[];
+  if(!terms.length||terms.join('')!==s)return false;
+  for(const term of terms){
+   const m=mono.exec(term.replace(/^[+-]/,''));if(!m)return false;
+   const exponent=m[2]?Number(m[3]??1):m[4]?Number(m[5]??1):0;
+   if(exponent>12||exponent===0&&(m[2]||m[4])||seen.has(exponent))return false;
+   const value=m[1]?parseNumericValue(m[1]):one;
+   if(!value||value.n===0n&&terms.length>1)return false;
+   seen.add(exponent);
+  }
+  return true;
+ }
+ if(degree<2)return false;
+ let rest=s;const prefix=new RegExp('^[+-]?(?:'+coefficient+')?(?:\\*)?').exec(rest)?.[0]??'';
+ if(prefix.endsWith('*')&&!/[0-9]/.test(prefix))return false;
+ rest=rest.slice(prefix.length);
+ let count=0;
+ while(rest){
+  let exponent=1;
+  if(rest.startsWith('(')){
+   const end=rest.indexOf(')');if(end<0)return false;
+   const factor=rest.slice(1,end);rest=rest.slice(end+1);
+   if(!polynomialForm(factor,variable,'expanded')||JSON.parse(polynomialKey(factor,variable)!).length!==2)return false;
+  }else if(rest.startsWith(variable)){rest=rest.slice(1);}
+  else return false;
+  const powerMatch=/^\^(\d{1,2})/.exec(rest);
+  if(powerMatch){exponent=Number(powerMatch[1]);rest=rest.slice(powerMatch[0].length);}
+  if(exponent<1||exponent>12)return false;
+  count+=exponent;
+  if(rest.startsWith('*')){rest=rest.slice(1);if(!rest)return false;}
+ }
+ return count===degree;
+}
+export function algebraCriterionLabel(c:AlgebraCriterion){
  if(c.mode!=='solutions')return c.expression;
  const roots=rationalSolutionSet(c.expression,c.variable);
  return roots?roots.map(root=>{const [n,d]=root.split('/');return d==='1'?n:root;}).join(', '):'Unavailable';
