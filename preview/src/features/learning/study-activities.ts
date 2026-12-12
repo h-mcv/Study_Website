@@ -6,10 +6,11 @@ import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
 import {materialSelfCheckPolicy} from './material-self-check.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
-import {recommendPracticeMethod,subjectPracticeMethods,rotatePracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
+import {rankChapterMethods} from './chapter-practice-policy.ts';
+import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod};
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
@@ -121,8 +122,9 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(a.kind!=='chapter-review')return timed;
   const name=data.subjects.find(s=>s.id===a.subjectId)?.name??'';
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
-  const practiceMethods=rotatePracticeMethods(subjectPracticeMethods(name,profile),prior?.methodDate&&prior.methodDate<=context.date?prior.practiceMethod:undefined);
-  return {...timed,practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes)};
+  const ranked=rankChapterMethods(subjectPracticeMethods(name,profile),{subjectId:a.subjectId,sectionId:a.sectionId!,date:context.date,materials:data.studyMaterials,lastMethod:prior?.practiceMethod,lastMethodDate:prior?.methodDate});
+  const practiceMethods=ranked.methods;
+  return {...timed,practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes),practiceReason:ranked.reason};
  });
 }
 /** Recalculate after each activity. Protect urgent assignments, alternate
@@ -132,8 +134,8 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  if(!Number.isFinite(remaining)||remaining<5)return null;
  const eligible=candidates.filter(a=>!excluded.has(a.id)&&a.minimum<=remaining);
  const essential=eligible.filter(a=>a.essential);
- // Prefer a substantive activity after a short-question review whenever a
- // suitable alternative fits. Never defer essential homework for variety.
+ // Reward substantive practice when comparable, but do not sacrifice a much
+ // higher priority review merely for variety. Protect essential assignments.
  const flashcards=(a:StudyActivity)=>a.kind==='flashcard-review'||a.kind==='flashcard-create'||a.kind==='flashcard-audit';
  const pool=essential.length?essential:eligible;
  const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
