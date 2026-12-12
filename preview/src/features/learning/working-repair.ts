@@ -13,7 +13,7 @@ export function readWorkingRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
  function resolve(id:string){
   if(sources.has(id))return sources.get(id);
   const q=index.questions.get(id),criterion=q?workingQuestionCriterion(q,snapshot):null;
-  let source=null;
+  let source:{key:string;version:string;refs:string;criterion:WorkingCriterion}|null=null;
   if(q&&criterion&&Array.isArray(q.sourceRefs)&&q.sourceRefs.length===1){
    const ref=q.sourceRefs[0],version=questionVersion(q),refs=sourceRefsKey(q.sourceRefs);
    if(isRecord(ref)&&typeof ref.deckId==='string'&&typeof ref.cardId==='string'&&allowed.has(ref.deckId)&&version&&refs)source={key:JSON.stringify([ref.deckId,ref.cardId]),version,refs,criterion};
@@ -26,7 +26,8 @@ export function readWorkingRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
   const evidence=readReviewEvidence(row.learningEvidence),v=row.learningWorkingResultV1;
   if(!evidence||evidence.marking!=='matching'||!evidence.firstAttempt||!isRecord(v)||v.version!==1||!Array.isArray(v.results)||!v.results.every(r=>r==='correct'||r==='incorrect'||r==='omitted'))continue;
   const source=resolve(row.questionId);if(!source||evidence.questionVersion!==source.version||sourceRefsKey(row.sourceRefs)!==source.refs||v.results.length!==source.criterion.steps.length)continue;
-  const total=source.criterion.steps.reduce((n,s)=>n+s.points,0),earned=source.criterion.steps.reduce((n,s,i)=>n+(v.results[i]==='correct'?s.points:0),0);
+  const results=v.results;
+  const total=source.criterion.steps.reduce((n,s)=>n+s.points,0),earned=source.criterion.steps.reduce((n,s,i)=>n+(results[i]==='correct'?s.points:0),0);
   if(typeof row.score!=='number'||Math.abs(row.score-earned/total)>1e-8||!Number.isFinite(row.score))continue;
   const first=v.results.findIndex(r=>r!=='correct'),list=groups.get(source.key)??[];
   list.push({at:row.at,session:evidence.reviewSessionId,id:row.id,first:first<0?null:source.criterion.steps[first]!.label});groups.set(source.key,list);
