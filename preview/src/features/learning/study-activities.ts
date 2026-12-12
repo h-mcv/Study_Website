@@ -187,7 +187,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
 /** Recalculate after each activity. Protect urgent assignments, prefer
  * supported repair before exact-scope testing, and bound review blocks.
  * An excluded ID is only excluded from this session, not from saved work. */
-export function chooseStudyActivity(candidates:readonly StudyActivity[],remaining:number,excluded:ReadonlySet<string>,previous?:Pick<StudyActivity,'kind'|'subjectId'>){
+export type PreviousStudyActivity=Pick<StudyActivity,'kind'|'subjectId'>&{sectionId?:string|undefined;completedMethod?:string|undefined};
+export function chooseStudyActivity(candidates:readonly StudyActivity[],remaining:number,excluded:ReadonlySet<string>,previous?:PreviousStudyActivity){
  if(!Number.isFinite(remaining)||remaining<5)return null;
  const eligible=candidates.filter(a=>!excluded.has(a.id)&&a.minimum<=remaining);
  const essential=eligible.filter(a=>a.essential);
@@ -204,12 +205,16 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  // Subject changes are not interleaving by themselves. Prefer continuity
  // within a meaningful task, and use only a bounded tie-break against
  // repeated maintenance/review blocks when substantive practice fits.
+ // Follow a confirmed supported repair with a distinct eligible independent
+ // question on exactly that section when priorities are otherwise comparable.
+ // The session exclusion set already contains any opened model question.
+ const followUp=(a:StudyActivity)=>previous?.completedMethod==='worked-example'&&previous.sectionId&&a.kind==='material-question'&&a.subjectId===previous.subjectId&&a.materialScopeKey===materialSectionKey([previous.sectionId]);
  const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind&&flashcards(a)?12:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
   if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
-  return b.score-a.score||Number(a.a.subjectId===previous?.subjectId)-Number(b.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
+  return b.score-a.score||Number(!!followUp(b.a))-Number(!!followUp(a.a))||Number(a.a.subjectId===previous?.subjectId)-Number(b.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
  });
  const next=ranked[0]?.a;
  if(!next)return null;
  const minutes=Math.min(Math.floor(remaining),next.minutes);
- return {...next,minutes,...(next.practiceMethods?{practiceMethod:recommendPracticeMethod(next.practiceMethods,minutes)}:{})};
+ return {...next,minutes,...(followUp(next)?{reason:next.reason+' · Independent follow-up to completed supported practice on this section'}:{}),...(next.practiceMethods?{practiceMethod:recommendPracticeMethod(next.practiceMethods,minutes)}:{})};
 }
