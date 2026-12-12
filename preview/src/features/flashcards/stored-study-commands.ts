@@ -8,7 +8,7 @@ import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { recordFlashcardReview } from './review-outcome.ts';
 import { curriculumBinding } from '../learning/curriculum-binding.ts';
 import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
-import { passingReviewScore,guidedReviewSchedule } from './review-scheduling.ts';
+import { passingReviewScore,guidedReviewSchedule,isSpacedFirstReview } from './review-scheduling.ts';
 import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
 import {recallPilotTransition,retainRecallPilotOnRetry,type PilotAttempt} from '../learning/recall-pilot.ts';
 import {DAY} from '../learning/engine.ts';
@@ -250,7 +250,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const library=readStudyDecks(snapshot);
       const source=isRecord(first)&&library.status==='ready'?library.decks.find(deck=>deck.id===first.deckId&&deck.cards.some(card=>card.id===first.cardId)):undefined;
       const subject=source?prepSubjects(snapshot).find(row=>row.id===source.subjectId):undefined;
-      if(source&&subject&&!(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'numericCriterion')||Object.hasOwn(entry.current.taskData,'algebraCriterion')||Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1')))){
+      if(source&&subject&&(entry.raw.nativeGuidedFeed!==true||isSpacedFirstReview(entry.current,{reviewSessionId,now},markingOrigin))&&!(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'numericCriterion')||Object.hasOwn(entry.current.taskData,'algebraCriterion')||Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1')))){
         let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
         if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
         if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
