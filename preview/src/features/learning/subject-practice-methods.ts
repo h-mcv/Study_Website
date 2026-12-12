@@ -1,10 +1,14 @@
 import {classifySubject,subjectTaxonomy,type SubjectProfile} from '../../data/subject-profile.ts';
 
 export type PracticeMethod={
- id:string;label:string;minutes:number;minimum:number;attempt:string;check:string;medium:'either'|'offline';
+ id:string;label:string;minutes:number;minimum:number;attempt:string;check:string;medium:'either'|'offline'; supported?:true;
 };
 const method=(id:string,label:string,minutes:number,minimum:number,attempt:string,check:string,medium:PracticeMethod['medium']='either'):PracticeMethod=>({id,label,minutes,minimum,attempt,check,medium});
 const exercise=method('exercise','Apply knowledge in an exercise',20,10,'Choose an exercise from this confirmed section that does not require untaught material. Close the solution and work through the problem.','Open the worked solution or ask your teacher. Identify the first incorrect or missing step and redo it without looking.');
+/** Supported recovery is selected only when there is a specific need.
+ * The student supplies a trusted worked solution or teacher model. This
+ * activity is instructional, not an independent scored observation. */
+export const workedExample:PracticeMethod={...method('worked-example','Study a worked example and complete a missing step',15,10,'Find a correct worked example, teacher explanation or model response for this covered skill. Study why each step is needed. Cover the next step or part of the model, try to reconstruct it, then check. If you have no trustworthy example, choose another activity or ask your teacher.','Identify the step or reasoning that was difficult. Explain it in your own words, then close the model and attempt a similar task independently later.'),supported:true};
 const recall=method('recall','Recall from memory (blurting)',15,10,'Close your notes. Write everything you can remember about this section: key ideas, definitions, relationships, and examples. Leave gaps rather than checking notes yet.','Open your notes. Identify missing or inaccurate ideas, then close the notes and retrieve those ideas again.');
 const explain=method('explain','Explain a concept without notes',15,10,'Choose an idea in this section. Explain it in your own words, including why it works, an example and any limitations. Keep notes closed.','Compare with your notes or teacher explanation. Correct the missing reasoning and explain it again without notes.');
 const problem=method('problem','Solve an unfamiliar problem',25,15,'Choose a problem from the covered section that you have not recently practised. Work out the approach yourself and show every step. Keep the solution closed.','Compare your method and final answer with the worked solution. Find the first divergence, correct it and attempt a different suitable problem later.');
@@ -48,7 +52,7 @@ export function recommendPracticeMethod(methods:readonly PracticeMethod[],availa
  return methods.find(m=>m.minimum<=availableMinutes)??methods.find(m=>m.id==='exercise')??exercise;
 }
 
-const knownMethods=new Set([exercise,recall,explain,problem,diagram,practical,essay,source,timeline,languageWriting,speaking,listening,musicListening,composition,performance,accounting,economics,code,design].map(m=>m.id));
+const knownMethods=new Set([workedExample,exercise,recall,explain,problem,diagram,practical,essay,source,timeline,languageWriting,speaking,listening,musicListening,composition,performance,accounting,economics,code,design].map(m=>m.id));
 export function isPracticeMethodId(value:unknown):value is string{
  return typeof value==='string'&&knownMethods.has(value);
 }
