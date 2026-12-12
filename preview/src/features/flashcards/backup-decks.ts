@@ -1,3 +1,4 @@
+import {readAlgebraCriterion,type AlgebraCriterion} from './algebra-recall.ts';
 import {readNumericCriterion,type NumericCriterion} from './numeric-recall.ts';
 import {readExactRecallAnswers} from './exact-recall.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -17,7 +18,7 @@ type StructuredAnswer =
 
 export type StudyCard = {
   id: string; front: string; back: string; sectionId: string | null; subId: string | null;
-  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion;
+  answer: StructuredAnswer | { kind: 'term' | 'fallback' }; exactRecallAnswers?:string[]; numericCriterion?:NumericCriterion; algebraCriterion?:AlgebraCriterion;
 };
 export type StudyDeck = {
   id: string; topic: string; subject: string; subjectId?:string; cards: StudyCard[];
@@ -121,7 +122,8 @@ export function readStudyDecks(snapshot: LegacyStudySnapshot) {
       const sub = section?.subs.find(entry => entry.id === subId);
       const exact=answer.kind==='term'&&card.raw.backHtml==null?readExactRecallAnswers(data):null;
       const numeric=answer.kind==='term'&&card.raw.backHtml==null&&!exact?readNumericCriterion(data):null;
-      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),...(numeric?{numericCriterion:numeric}:{}),
+      const algebra=answer.kind==='term'&&card.raw.backHtml==null&&!exact&&!numeric?readAlgebraCriterion(data):null;
+      cards.push({ id, front, back: typeof back === 'string' ? back : '', answer,...(exact?{exactRecallAnswers:exact}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),
         sectionId: section?.id ?? null, subId: sub?.id ?? null });
     }
     const diagram=readDeckDiagram(deck.raw.diagram);
