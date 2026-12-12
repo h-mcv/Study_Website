@@ -86,8 +86,9 @@ export async function checkFoundationComponents(){
   await library.getByRole('button',{name:'Cells · Biology',exact:true}).waitFor();
   assert.equal(await library.getByLabel('Practice scope').inputValue(),'bio');
   const numeric=page.getByRole('region',{name:'Numerical practice fixture'});
-  await numeric.getByText('Edit private flashcards',{exact:true}).click();
-  await numeric.getByLabel('Private deck',{exact:true}).selectOption('d');
+  const privateDeck=numeric.getByRole('combobox',{name:/^Private deck/});
+  if(!await privateDeck.isVisible())await numeric.getByText('Edit private flashcards',{exact:true}).click();
+  await privateDeck.selectOption('d');
   await numeric.getByRole('button',{name:'Edit Calculate the acceleration.',exact:true}).click();
   await numeric.getByText('Reviewed numerical final answer (optional)',{exact:true}).click();
   await numeric.getByLabel('Expected numerical value',{exact:true}).fill('9.81');
