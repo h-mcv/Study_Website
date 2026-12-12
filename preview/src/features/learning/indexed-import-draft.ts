@@ -38,17 +38,18 @@ export function writeIndexedDraft(storage:Pick<Storage,'setItem'|'removeItem'>,o
  try{const key=indexedDraftKey(owner.ownerKey,owner.materialId);if(!drafts.length){storage.removeItem(key);return true;}const value=encodeIndexedDraft(owner,cycle,drafts);if(!value)return false;const raw=JSON.stringify(value);if(raw.length>400000)return false;storage.setItem(key,raw);return true;}catch{return false;}
 }
 /** Restore only after resolving current catalogue identities. Never restore
- * a review checkbox, and never resurrect a successfully saved question. */
-export function restoreIndexedDraft(stored:StoredIndexedBatch,docs:readonly PaperDocument[],existing:readonly SourceQuestion[],subjectKeys:readonly string[]|undefined,availableIds:readonly string[]){
+ * a review checkbox, and never resurrect a successfully saved question.
+ * Retain obsolete section IDs for explicit scope repair rather than silently
+ * reducing the list of required sections. */
+export function restoreIndexedDraft(stored:StoredIndexedBatch,docs:readonly PaperDocument[],existing:readonly SourceQuestion[],subjectKeys:readonly string[]|undefined,_availableIds:readonly string[]){
  const drafts:IndexedBatchDraft[]=[],unavailable:StoredIndexedDraft[]=[];let alreadySaved=0;
- const available=new Set(availableIds);
  for(const r of stored.rows){
   const entry=EXAM_QUESTION_INDEX.find(e=>e.id===r.id&&entryIdentity(e)===r.identity);
   if(!entry){unavailable.push(r);continue;}
   if(indexedAlreadySaved(entry,existing)){alreadySaved++;continue;}
   const source=indexedQuestionDraft(entry,docs);
   if(!source||subjectKeys&&!subjectKeys.includes(source.archive.subjectKey)){unavailable.push(r);continue;}
-  drafts.push({entry,source:{...source,minutes:r.minutes,row:{...source.row,prompt:r.prompt,solution:r.solution,maxMarks:r.marks}},sectionIds:r.sectionIds.filter(id=>available.has(id)),reviewed:false,...(r.referenceOnly?{referenceOnly:true as const}:{})});
+  drafts.push({entry,source:{...source,minutes:r.minutes,row:{...source.row,prompt:r.prompt,solution:r.solution,maxMarks:r.marks}},sectionIds:[...r.sectionIds],reviewed:false,...(r.referenceOnly?{referenceOnly:true as const}:{})});
  }
  return {drafts,unavailable,alreadySaved};
 }
