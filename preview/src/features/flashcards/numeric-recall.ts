@@ -36,7 +36,8 @@ export function readNumericCriterion(data:unknown){return isRecord(data)?validat
 export function numericResponseScore(criterion:NumericCriterion,response:string):number|null{
  const c=validateNumericCriterion(criterion);
  if(!c||typeof response!=='string'||!response.trim()||response.length>300)return null;
- const s=normal(response);
+ if(/[\r\n]/.test(response))return null;
+ const s=unitKey(normal(response));
  // Units are explicit, case-sensitive aliases with the same scale.
  const candidates=c.units.length?c.units.map(unit=>({unit,value:s.endsWith(unit)?s.slice(0,-unit.length).trim():null})): [{unit:'',value:s}];
  let parsed:Rational|null=null;
