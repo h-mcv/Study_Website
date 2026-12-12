@@ -1,5 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
+import {mathVariantForQuestion} from './math-variants.ts';
 import {workingQuestionCriterion,assessWorking} from './working-recall.ts';
 import {algebraQuestionCriterion,algebraResponseResult} from './algebra-recall.ts';
 import {numericQuestionCriterion,numericResponseResult} from './numeric-recall.ts';
@@ -44,9 +45,11 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
-    const working=snapshot?workingQuestionCriterion(question,snapshot):null;
+    const variant=snapshot?mathVariantForQuestion(question,snapshot):null;
+    if(isRecord(taskData)&&Object.hasOwn(taskData,'mathVariantV1')&&!variant)return null;
+    const working=variant?.workingCriterion??(snapshot?workingQuestionCriterion(question,snapshot):null);
     if(isRecord(taskData)&&Object.hasOwn(taskData,'workingCriterion')&&!working)return null;
-    const algebra=snapshot?algebraQuestionCriterion(question,snapshot):null;
+    const algebra=variant?.algebraCriterion??(snapshot?algebraQuestionCriterion(question,snapshot):null);
     if(isRecord(taskData)&&Object.hasOwn(taskData,'algebraCriterion')&&!algebra)return null;
     const numeric=snapshot?numericQuestionCriterion(question,snapshot):null;
     if(isRecord(taskData)&&Object.hasOwn(taskData,'numericCriterion')&&!numeric)return null;
