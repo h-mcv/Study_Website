@@ -19,6 +19,11 @@ function recentIndependent(rows:readonly FormatObservation[],formats:readonly Qu
 }
 const strong=(r:readonly FormatObservation[])=>r.length>=2&&r.slice(0,2).every(x=>x.score>=.85)&&r.slice(0,2).reduce((s,x)=>s+x.weight,0)>=.15;
 const weak=(r:readonly FormatObservation[])=>r.length>=2&&r.slice(0,2).every(x=>x.score<.65)&&r.slice(0,2).reduce((s,x)=>s+x.weight,0)>=.10;
+/** Repeated difficulty must be within a comparable response family,
+ * not a mixture of recognition and application marks. */
+export function hasRepeatedDifficulty(rows:readonly FormatObservation[]){
+ return (['recall','mcq','trueFalse','cued','application','explanation'] as const).some(format=>weak(recentIndependent(rows,[format])));
+}
 const intent=(reason:QuestionIntentReason,types:GuidedQuestionType[],dimensions:QuestionIntent['dimensions'],targetSuccess:number):QuestionIntent=>({reason,types,dimensions,targetSuccess});
 /** Choose from source affordances and spaced, provenance-filtered observations.
  * No global mastery assertion; strong/weak rules are provisional thresholds.
