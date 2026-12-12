@@ -33,14 +33,14 @@ export function chooseQuestionIntent(source:IntentSource,observations:readonly F
  if(source.kind==='music'&&source.extract)return intent('listening',['short','definition'],strong(recall)?['understanding','application']:['recall','understanding'],.8);
  if(source.kind==='timeline'){
   if(strong(cue)||strong(recall))return intent('uncued-probe',['short','list'],['recall','understanding'],.8);
-  return intent('sequence-retrieval',source.sequenceLength!==undefined&&source.sequenceLength<3?['list','short']:['timeline','list'],['recall'],.8);
+  return intent('sequence-retrieval',source.sequenceLength!==undefined&&source.sequenceLength<2?['short']:source.sequenceLength!==undefined&&source.sequenceLength<3?['list','short']:['timeline','list'],['recall'],.8);
  }
  if(hasRepair||weak(application)&&strong(recall))return intent(weak(application)&&strong(recall)?'application-repair':'repair',['short',...(source.kind==='list'?['list' as const]:[])],['recall','understanding','application'],.8);
  if(strong(recall))return intent(strong(application)?'application-probe':weak(application)?'application-repair':'application-probe',['short'],['understanding','application'],.7);
  if(weak(recall)&&!strong(recognition)&&source.kind==='term')return intent('recognition-bridge',['mcq','definition'],['recall'],.85);
  if(strong(recognition))return intent('uncued-probe',source.kind==='list'?['list','short']:['definition','short'],['recall'],.8);
  if(source.kind==='list')return intent('initial-retrieval',['list','short'],['recall'],.8);
- return intent('initial-retrieval',['definition','short'],['recall'],.8);
+ return intent('initial-retrieval',source.kind==='info'||source.kind==='music'?['short','definition']:['definition','short'],['recall'],.8);
 }
 export const intentDescription:Record<QuestionIntentReason,string>={
  'initial-retrieval':'Establish independent recall of the covered source.',
