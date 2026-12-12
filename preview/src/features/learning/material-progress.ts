@@ -1,7 +1,7 @@
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {dateKey} from '../exam-prep/prep-model.ts';
 import {readClassCoverage} from './class-coverage.ts';
-import {readStudyMaterials,materialQuestionEligible,independentMaterialAttempt,type MaterialAttempt,type Material,type SourceQuestion} from './study-materials.ts';
+import {readStudyMaterials,materialQuestionEligible,independentMaterialAttempt,materialAttemptMatchesScope,type MaterialAttempt,type Material,type SourceQuestion} from './study-materials.ts';
 import {materialPracticePolicy} from './material-practice-policy.ts';
 
 export type MaterialProgressRow={question:SourceQuestion;material:Material;attempts:MaterialAttempt[];first:MaterialAttempt|null;latest:MaterialAttempt|null;guided:number;other:number;due:boolean;covered:boolean;intervalDays:number|null};
@@ -21,7 +21,7 @@ export function readMaterialProgress(snapshot:LegacyStudySnapshot,now:number){
   for(const a of attempts){const day=dateKey(new Date(a.at));if(!distinct.has(day))distinct.set(day,a);}
   // Only explicitly unassisted first responses, on distinct days, appear in
   // the comparison. Earlier records still remain visible as practice.
-  const comparable=[...distinct.values()].filter(independentMaterialAttempt);
+  const comparable=[...distinct.values()].filter(a=>independentMaterialAttempt(a)&&materialAttemptMatchesScope(a,question));
   const covered=materialQuestionEligible(question,material,coverage),policy=materialPracticePolicy(question,material,attempts,date);
   const guided=attempts.filter(a=>a.assistance==='cue').length;
   return [{question,material,attempts,first:comparable[0]??null,latest:comparable.at(-1)??null,guided,other:attempts.length-comparable.length-guided,covered,due:covered&&policy.eligible,intervalDays:policy.intervalDays}];
