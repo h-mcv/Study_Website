@@ -1815,6 +1815,17 @@
   position: absolute; z-index: 2; top: 0; left: 0; transform: translateY(-100%); padding: 0 6px; min-height: 18px; font-size: 11px; cursor: grab; touch-action: none;
 }
 .parity-surface .parity-paper-drag:active { cursor: grabbing; }
+.parity-surface .parity-paper-remove,
+.parity-surface .parity-paper-resize {
+  position: absolute; z-index: 3; min-width: 20px; min-height: 20px; width: 20px; height: 20px;
+  padding: 0; line-height: 1; font-size: 13px; touch-action: none;
+  background: #fff; color: #20202b; border-color: #8393ba;
+}
+.parity-surface .parity-paper-remove { top: 0; right: 0; transform: translateY(-100%); }
+.parity-surface .parity-paper-resize { bottom: 0; right: 0; cursor: nwse-resize; }
+.parity-surface .parity-paper-remove:focus-visible,
+.parity-surface .parity-paper-resize:focus-visible { outline: 2px solid #2e63f6; outline-offset: 2px; }
+
 @media (max-width: 960px) {
   .parity-surface .parity-paper-viewers-split { grid-template-columns: minmax(0,1fr); }
   .parity-surface .parity-paper-scheme { position: static; }
