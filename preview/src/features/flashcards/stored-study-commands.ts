@@ -10,7 +10,7 @@ import { curriculumBinding } from '../learning/curriculum-binding.ts';
 import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
 import { passingReviewScore } from './review-scheduling.ts';
 import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
-import {recallPilotTransition} from '../learning/recall-pilot.ts';
+import {recallPilotTransition,retainRecallPilotOnRetry,type PilotAttempt} from '../learning/recall-pilot.ts';
 import {DAY} from '../learning/engine.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
 
@@ -228,9 +228,11 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
       }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin, ...(command.responseMs!==undefined?{responseMs:command.responseMs}:{}), ...(binding?{curriculumBinding:binding}:{}) });
-      const pilot=recallPilotTransition(snapshot,entry.current,{marking:markingOrigin,firstAttempt:entry.current.lastSessionId!==reviewSessionId||(!entry.current.failedThisSession&&!entry.current.correctThisSession),score:score.score,now,answerKind:command.answer.kind,selfScored:'selfScore' in command.answer&&command.answer.selfScore!==undefined});
+      const pilotAttempt:PilotAttempt={marking:markingOrigin,firstAttempt:entry.current.lastSessionId!==reviewSessionId||(!entry.current.failedThisSession&&!entry.current.correctThisSession),score:score.score,now,answerKind:command.answer.kind,selfScored:'selfScore' in command.answer&&command.answer.selfScore!==undefined};
+      const pilot=recallPilotTransition(snapshot,entry.current,pilotAttempt);
+      const retained=pilot?null:retainRecallPilotOnRetry(snapshot,entry.current,pilotAttempt,outcome.question.dueAt);
       const interval=pilot?Math.floor((pilot.dueAt-now)/DAY):0;
-      const scheduled=pilot?{...outcome.question,dueAt:pilot.dueAt,intervalDays:interval,mastered:outcome.question.mastered&&interval>=7,learningRecallPilot:pilot}:outcome.question;
+      const scheduled=pilot?{...outcome.question,dueAt:pilot.dueAt,intervalDays:interval,mastered:outcome.question.mastered&&interval>=7,learningRecallPilot:pilot}:retained?{...outcome.question,learningRecallPilot:retained}:outcome.question;
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
