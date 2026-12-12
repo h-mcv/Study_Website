@@ -1,9 +1,8 @@
 import {cp,lstat,mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {releasePolicy} from './react-production-package-policy.mjs';
-import {releaseCatalogue} from './react-release-seo.mjs';
+import {releaseCatalogue,releaseAliases} from './react-release-seo.mjs';
 import {referencePages} from '../study-prep/pages.js';
-import {previewTools,previewToolPath,toolAvailable} from '../preview/src/tools.ts';
 const internal=new Set(['vercel.json','react-production-package.json','react-startup-report.json','react-script-audit.json']);
 const exact=value=>{
  if(!/^\/[a-z0-9./-]*$/.test(value)||value.includes('..')||value.includes('//'))throw Error('Invalid public path: '+value);
@@ -33,28 +32,8 @@ export function vercelOutputConfig(variant,htmlFiles,synthetic=false){
  };
  // Keep a synthetic output non-indexable even if someone serves it for tests.
  if(synthetic)routes.push({src:'^/.*$',headers:{'X-Robots-Tag':'noindex, nofollow'},continue:true});
- if(variant==='hub'){
-  redirect('/hub','/');redirect('/hub.html','/');
- }else{
-  const aliases=[
-   ['/practice','/tools'],['/exam-timetable','/tests-and-exams?section=exams'],
-   ['/exam-question-finder','/past-papers?section=questions'],['/mock-paper-builder','/past-papers?section=mock'],
-   ['/oral-practice','/tools/oral-practice'],['/listening-practice','/tools/listening-practice']
-  ];
-  if(variant==='lc')aliases.push(['/marks-needed-calculator','/tools/marks-needed-calculator']);
-  for(const [from,to] of aliases){if(!pages.has(to.split('?')[0]))throw Error('Missing redirect target: '+to);redirect(from,to);}
-  // Only link actual supported practice routes, preserving brand exclusions.
-  for(const slug of Object.keys(previewTools)){
-   if(!toolAvailable(slug,variant))continue;
-   const target=previewToolPath(slug);
-   if(!pages.has(target))throw Error('Missing tool alias target: '+target);
-   redirect('/practice/'+slug,target);
-   // The old generic /tools/:tool rewrite also accepted direct calculator slugs.
-   const nested='/tools/'+slug;
-   if(nested!==target)redirect(nested,target);
-  }
-  for(const worker of ['/sw.js','/mobile/sw.js'])routes.push({src:exact(worker),headers:{'Cache-Control':'no-cache'},continue:true});
- }
+ for(const [from,to] of releaseAliases(variant)){if(!pages.has(to.split('?')[0]))throw Error('Missing redirect target: '+to);redirect(from,to);}
+ if(variant!=='hub')for(const worker of ['/sw.js','/mobile/sw.js'])routes.push({src:exact(worker),headers:{'Cache-Control':'no-cache'},continue:true});
  for(const [route,file] of found){
   redirect('/'+file,route);
   if(route!=='/')redirect(route.endsWith('/')?route.slice(0,-1):route+'/',route);

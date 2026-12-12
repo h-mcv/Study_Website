@@ -5,6 +5,27 @@ import { workspaceRoutes } from '../preview/src/workspace-routes.ts';
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 
+/** One exact legacy alias catalogue for preview, candidate and prebuilt routes.
+ * The shared root preview config uses the LC superset; unavailable JC and hub
+ * destinations do not exist. Per-brand production output excludes those aliases. */
+export function releaseAliases(variant){
+ if(variant==='hub')return [['/hub','/'],['/hub.html','/']];
+ if(variant!=='lc'&&variant!=='jc')throw Error('Explicit release variant required.');
+ const aliases=[
+  ['/practice','/tools'],['/exam-timetable','/tests-and-exams?section=exams'],
+  ['/exam-question-finder','/past-papers?section=questions'],['/mock-paper-builder','/past-papers?section=mock'],
+  ['/oral-practice','/tools/oral-practice'],['/listening-practice','/tools/listening-practice']
+ ];
+ if(variant==='lc')aliases.push(['/marks-needed-calculator','/tools/marks-needed-calculator']);
+ for(const slug of Object.keys(previewTools)){
+  if(!toolAvailable(slug,variant))continue;
+  const target=previewToolPath(slug),nested='/tools/'+slug;
+  aliases.push(['/practice/'+slug,target]);
+  if(nested!==target)aliases.push([nested,target]);
+ }
+ return aliases;
+}
+
 export function releaseCatalogue(variant){
  if(variant!=='lc'&&variant!=='jc')throw Error('Explicit LC or JC release variant required.');
  const {brand,origin}=sites[variant],cycle=variant==='lc'?'Leaving Certificate':'Junior Cycle';
