@@ -161,3 +161,19 @@ test('audit separates current consent, actual due dates and legacy retry dates w
  const duplicate=structuredClone(s);duplicate.flashcardDecks[0].aiQuiz.questions.push(structuredClone(duplicate.flashcardDecks[0].aiQuiz.questions[0]));
  assert.equal(readRecallPilotAudit(duplicate,now+DAY).rows[0].currentStates,0);
 });
+
+test('guided saved grade cannot lengthen a legacy schedule on another same-day session',()=>{
+ const s=fixture(),t=Date.now(),q=s.flashcardDecks[0].aiQuiz.questions[0];
+ Object.assign(q,{dueAt:t-1000,lastReviewed:t-60000,lastSessionId:'older',correctThisSession:true,successfulSessionStreak:3,correctSessionCount:4,intervalDays:7,attempts:5});
+ const sessionId='33333333-3333-4333-8333-333333333333';
+ const start=applyStoredStudyCommand(s,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed',aiFeed:true,guidedReview:true});
+ assert.ok(start.snapshot,start.error);
+ const grade=applyStoredStudyCommand(start.snapshot,{kind:'grade',sessionId,questionId:q.id,answer:{kind:'text',value:'metre\nsecond'}});
+ assert.ok(grade.snapshot,grade.error);
+ const updated=grade.snapshot.flashcardDecks[0].aiQuiz.questions[0];
+ assert.equal(updated.successfulSessionStreak,3);assert.equal(updated.correctSessionCount,4);
+ assert.equal(updated.dueAt,updated.lastReviewed+DAY);assert.equal(updated.intervalDays,1);
+ assert.equal(updated.lastScore,1);
+ assert.equal(updated.attempts,6);
+ assert.equal(grade.snapshot.flashcardLearning.reviewHistory.at(-1).learningEvidence.marking,'matching');
+});
