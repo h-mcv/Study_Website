@@ -146,12 +146,12 @@ export async function checkFoundationComponents(){
   await equationDeck.selectOption('d');
   await equation.getByRole('button',{name:'Edit Solve 2x²+5x+3=0.',exact:true}).click();
   await equation.getByText('Reviewed algebraic expression (optional)',{exact:true}).click();
-  await equation.getByLabel('Algebra checking mode',{exact:true}).selectOption('solutions');
+  await equation.getByRole('combobox',{name:'Algebra checking mode',exact:true}).selectOption('solutions');
   await equation.getByLabel('Algebra variable',{exact:true}).fill('x');
   await equation.getByLabel('Expected polynomial expression',{exact:true}).fill('2x^2+5x+3');
   await equation.getByRole('button',{name:'Save card',exact:true}).click();
   await equation.getByRole('button',{name:'Edit Solve 2x²+5x+3=0.',exact:true}).click();
-  assert.equal(await equation.getByLabel('Algebra checking mode',{exact:true}).inputValue(),'solutions');
+  assert.equal(await equation.getByRole('combobox',{name:'Algebra checking mode',exact:true}).inputValue(),'solutions');
   await equation.getByRole('button',{name:'Cancel',exact:true}).click();
   await equation.getByRole('button',{name:'Open guided equation review',exact:true}).click();
   await equation.getByRole('button',{name:'Start approved answer practice',exact:true}).click();
