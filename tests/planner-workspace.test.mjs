@@ -280,3 +280,21 @@ test('legacy differential: weekly templates, waking gaps and cumulative deadline
   assert.deepEqual(Object.fromEntries(taskCushions(data,today)),JSON.parse(JSON.stringify(legacy.cushions())));
  }
 });
+
+test('guest settings share the planner revision and cannot overwrite a concurrent planner change',async()=>{
+ let raw;const storage={async read(){return structuredClone(raw);},async compareAndSwap(expected,next){if((raw?.revision??null)!==expected)return 'conflict';raw=structuredClone(next);return 'saved';}};
+ const one=createLocalPlannerRepository(storage),two=createLocalPlannerRepository(storage);
+ const initial=await one.readWorkspace();
+ assert.equal(initial.revision,null);
+ const saved=await one.commitWorkspace(initial.revision,current=>({snapshot:{...current,settings:{...current.settings,theme:'dark'},future:{retained:true}}}));
+ assert.equal(saved.status,'saved');
+ assert.equal((await two.commitWorkspace(initial.revision,current=>({snapshot:{...current,settings:{theme:'light'}}}))).status,'conflict');
+ const next=await two.commit(saved.revision,{kind:'save-subject',title:'Mathematics'});
+ assert.equal(next.status,'saved');
+ assert.equal((await one.commitWorkspace(saved.revision,current=>({snapshot:{...current,settings:{theme:'light'}}}))).status,'conflict');
+ const reviewed=await one.readWorkspace();assert.equal(reviewed.snapshot.settings.theme,'dark');
+ assert.equal(reviewed.snapshot.subjects.length,1);assert.deepEqual(reviewed.snapshot.future,{retained:true});
+ reviewed.snapshot.subjects.length=0;assert.equal((await one.readWorkspace()).snapshot.subjects.length,1);
+ assert.equal((await one.commitWorkspace(reviewed.revision,current=>({snapshot:{...current,events:null}}))).status,'rejected');
+ assert.equal((await one.readWorkspace()).revision,reviewed.revision);
+});
