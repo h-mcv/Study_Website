@@ -1,7 +1,7 @@
 import type {PlannerData} from '../planner/planner-model.ts';
 import {classifySubject} from '../../data/subject-profile.ts';
 import type {ReviewSummary} from '../flashcards/review-summary.ts';
-import {daysTo} from '../exam-prep/prep-model.ts';
+import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
@@ -32,6 +32,32 @@ export function materialQuestionForActivity(data:PlannerData,activity:StudyActiv
  if(!q||!m||m.subjectId!==activity.subjectId||!data.subjects.some(s=>s.id===m.subjectId)||q.reviewedAt!==activity.materialReviewedAt||materialSectionKey(q.sectionIds)!==activity.materialScopeKey||!compatibleArchive(data,m.subjectId,q.archive?.subjectKey)||!materialQuestionEligible(q,m,data.learningCoverage))return undefined;
  return q;
 }
+/** Only familiar, currently reviewed material from this precise covered
+ * section can supply an automatic model. Preserve unattempted questions for
+ * independent practice. An archive marking scheme is not necessarily a worked
+ * example and may need original diagrams; use the existing PDF workflow instead.
+ * Never use a student's original workings or an AI-generated workedAnswer.
+ */
+export function workedExampleForActivity(data:PlannerData,activity:StudyActivity,date:string){
+ if(activity.kind!=='chapter-review'||!activity.practiceMethods?.some(m=>m.supported===true)||!coveredSectionForActivity(data.learningCoverage,activity.subjectId,activity.chapterId,activity.sectionId))return undefined;
+ const library=data.studyMaterials;if(!library)return undefined;
+ const eligible=library.questions.flatMap(question=>{
+  const material=library.materials.find(m=>m.id===question.materialId);
+  if(!material||material.subjectId!==activity.subjectId||material.permission!=='private-authorised'||question.archive||question.referenceOnly||!question.solution.trim()||question.sectionIds.length!==1||question.sectionIds[0]!==activity.sectionId||!materialQuestionEligible(question,material,data.learningCoverage))return [];
+  const reviewedDate=dateKeyForExample(question.reviewedAt);
+  if(!reviewedDate||reviewedDate>date)return [];
+  const previous=library.attempts.filter(a=>a.questionId===question.id&&a.at>=question.reviewedAt&&dateKeyForExample(a.at)&&dateKeyForExample(a.at)!<=date).sort((a,b)=>b.at-a.at)[0];
+  const teacherMarked=material.kind==='school-exam'&&question.teacherMarks!==null;
+  if(!previous&&!teacherMarked)return [];
+  // A prior estimated attempt establishes familiarity only, not competence.
+  // Prefer the latest familiar question; use the reviewed solution, not its mark.
+  return [{question,material,lastExposure:previous?.at??question.reviewedAt}];
+ });
+ const chosen=eligible.sort((a,b)=>b.lastExposure-a.lastExposure||a.question.id.localeCompare(b.question.id))[0];
+ return chosen?{question:chosen.question,material:chosen.material}:undefined;
+}
+const dateKeyForExample=(at:number)=>{const d=new Date(at);return Number.isFinite(d.getTime())?dateKey(d):null;};
+
 export type ActivityContext={date:string;subjectId?:string;allowUntrackedDecks?:boolean};
 const cap=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
 // Scheduling defaults, not measured learning-effect estimates. Keep deck
@@ -154,7 +180,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
   const ranked=rankChapterMethods(subjectPracticeMethods(name,profile),{subjectId:a.subjectId,sectionId:a.sectionId!,date:context.date,materials:data.studyMaterials,lastMethod:prior?.practiceMethod,lastMethodDate:prior?.methodDate});
   const practiceMethods=ranked.methods;
-  return {...timed,priority:timed.priority+(ranked.repair&&!dependency?12:0),practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes),practiceReason:ranked.reason};
+  const practiceMethod=recommendPracticeMethod(practiceMethods,timed.minutes);
+  return {...timed,priority:timed.priority+(ranked.repair&&!dependency?12:0),practiceMethods,practiceMethod,practiceReason:ranked.reason,...(practiceMethod.supported?{title:'Learn and repair: '+a.title.replace(/^Practise: /,''),instructions:'Use a reviewed worked solution or your trusted class example. Reconstruct a step before attempting a different independent question.'}:{})};
  });
 }
 /** Recalculate after each activity. Protect urgent assignments, prefer
