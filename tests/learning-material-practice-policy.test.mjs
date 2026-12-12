@@ -58,3 +58,24 @@ test('prefer a different covered question after independently repairing a weakne
  assert.equal(bonus(candidate,[weak,good],[old,candidate],{...freshSource,subjectId:'maths'}),0);
  assert.equal(bonus({...candidate,materialId:'m',reference:'1'},[weak,good],[old,candidate],source),0);
 });
+
+test('a disputed first mark cannot lengthen spacing or promote a later same-day retry',()=>{
+ const disputed=row('2026-12-01',10,{disputed:true});
+ const later=row('2026-12-01',10,{at:disputed.at+1000,sessionId:'later'});
+ assert.equal(policy([disputed,later],'2026-12-02').intervalDays,1);
+ assert.equal(policy([disputed,later],'2026-12-02').eligible,true);
+ const good=row('2026-12-08',9);
+ assert.equal(policy([good,row('2026-12-09',10,{disputed:true})],'2026-12-10').intervalDays,1);
+});
+test('transfer bonuses require recent accepted repair evidence and current section scope',()=>{
+ const source={id:'m',subjectId:'p',kind:'school-exam'},fresh={id:'n',subjectId:'p',kind:'worksheet'};
+ const old={...q,materialId:'m',prompt:'First problem',reference:'1',sectionIds:['motion']};
+ const candidate={...q,id:'new',materialId:'n',prompt:'Different problem',reference:'2',teacherMarks:null,sectionIds:['motion']};
+ const weak=row('2026-12-01',3),good=row('2026-12-03',9);
+ const bonus=(rows,date='2026-12-04')=>materialTransferBonus(candidate,fresh,[old,candidate],[source,fresh],rows,date);
+ assert.equal(bonus([weak,good]),12);
+ assert.equal(bonus([weak,{...good,disputed:true}]),0);
+ assert.equal(bonus([weak,{...good,scopeKey:'["other"]'}]),0);
+ assert.equal(bonus([weak,good],'2027-02-01'),0);
+ assert.equal(bonus([weak,good,row('2026-12-04',10,{disputed:true})],'2026-12-05'),0);
+});
