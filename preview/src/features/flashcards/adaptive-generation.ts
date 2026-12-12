@@ -99,9 +99,9 @@ export function prepareAdaptiveGeneration(snapshot:LegacyStudySnapshot,deckIds:r
   if(guided&&mode==='mixed'){
    const kind=card.answer.kind;
    if(kind==='fallback')continue;
-   const input:IntentSource={kind,...(source.graphElements?{labelCount:source.graphElements.filter(g=>!!g.text).length,removable:source.graphElements.length>1&&source.graphElements.some(g=>g.type!=='text'&&g.type!=='image'),canDraw:true}:{}),...(source.musicKind?{extract:source.musicKind==='extract'}:{}),...(card.answer.kind==='timeline'?{sequenceLength:new Set(card.answer.events.map(e=>e.label)).size}:{})};
+   const input:IntentSource={kind,...(card.numericCriterion?{numeric:true}:{}),...(source.graphElements?{labelCount:source.graphElements.filter(g=>!!g.text).length,removable:source.graphElements.length>1&&source.graphElements.some(g=>g.type!=='text'&&g.type!=='image'),canDraw:true}:{}),...(source.musicKind?{extract:source.musicKind==='extract'}:{}),...(card.answer.kind==='timeline'?{sequenceLength:new Set(card.answer.events.map(e=>e.label)).size}:{})};
    const observed=evidence?.get(JSON.stringify([deck.id,card.id])),rows=observed?.observations??[];
-   const intent=chooseQuestionIntent(input,rows,!!observed?.repairPoints.length);
+   const intent=card.numericCriterion?{reason:'explanation' as const,types:['short' as const],dimensions:['understanding' as const],targetSuccess:.8}:chooseQuestionIntent(input,rows,!!observed?.repairPoints.length);
    guidedIntents.push({sourceKey:source.key,intent,target:chooseQuestionTarget(intent,rows)});
   }
   if(sources.length>=16)break;
