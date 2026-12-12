@@ -11,6 +11,7 @@ import {build,preview} from 'vite';
 // The lead-owned shared browser runner can import checkPlannerParity.
 const today='2027-01-04';
 const fixture={
+ flashcardDecks:[],
  settings:{schoolId:'st-andrews-college',yearGroup:'5th',needsScheduleSync:true,periodAssignments:{},termStart:'2027-01-01',termEnd:'2027-01-31',timetableStyle:'boxes'},
  subjects:[{id:'m',name:'Maths',active:true,examSubject:true,target:180},{id:'p',name:'Physics',active:true,examSubject:true,target:180},{id:'mu',name:'Music',active:true,examSubject:true,target:60}],
  events:[
@@ -151,6 +152,21 @@ export async function checkPlannerParity(page,origin,variant){
 
  await view('Focus timer');
  const guided=panel.getByRole('region',{name:'Guided study mode'});
+ await guided.getByText('Experimental recall scheduling',{exact:true}).click();
+ const listPilot=guided.getByLabel('Use experimental FSRS scheduling for eligible list recall',{exact:true}),timelinePilot=guided.getByLabel('Use experimental FSRS scheduling for eligible timeline ordering',{exact:true});
+ assert.equal(await listPilot.isChecked(),false);assert.equal(await timelinePilot.isChecked(),false);
+ await timelinePilot.check();await saved();
+ state=(await stored(page,variant)).snapshot;
+ assert.equal(state.settings.recallPilotV1.timelineEnabled,true);assert.equal(state.settings.recallPilotV1.enabled,false);
+ const timelineEpoch=state.settings.recallPilotV1.timelineEpoch;
+ await listPilot.check();await saved();
+ state=(await stored(page,variant)).snapshot;
+ assert.equal(state.settings.recallPilotV1.enabled,true);assert.equal(state.settings.recallPilotV1.timelineEpoch,timelineEpoch);
+ await timelinePilot.uncheck();await saved();
+ state=(await stored(page,variant)).snapshot;
+ assert.equal(state.settings.recallPilotV1.timelineEnabled,false);assert.equal(state.settings.recallPilotV1.enabled,true);
+ await listPilot.uncheck();await saved();
+ assert.deepEqual((await stored(page,variant)).snapshot.flashcardDecks,[]);
  await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
  await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
  const compact=panel.getByRole('region',{name:'Active guided study',exact:true});
