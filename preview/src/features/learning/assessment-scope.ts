@@ -32,7 +32,12 @@ export function readAssessmentScopes(settings:unknown):AssessmentScope[]|null{
  }
  return result;
 }
+export function assessmentTargetCurrent(data:PlannerData,target:AssessmentTarget){return assessmentTargets(data).some(t=>t.key===target.key&&t.stamp===target.stamp&&t.subjectId===target.subjectId&&t.date===target.date);}
 export function currentAssessmentScope(data:PlannerData,target:AssessmentTarget){
+ if(!assessmentTargetCurrent(data,target))return null;
+ return scopeForCurrentTarget(data,target);
+}
+function scopeForCurrentTarget(data:PlannerData,target:AssessmentTarget){
  const scope=data.assessmentScopes?.find(s=>s.key===target.key&&s.stamp===target.stamp);
  const covered=new Set(data.learningCoverage?.chapters.filter(c=>c.subjectId===target.subjectId).flatMap(c=>c.sections.filter(s=>s.status==='covered').map(s=>s.id))??[]);
  return scope&&scope.sectionIds.every(id=>covered.has(id))?scope:null;
@@ -52,7 +57,7 @@ export function applyAssessmentScope(snapshot:LegacyStudySnapshot,data:PlannerDa
 }
 export function assessmentPracticePriorities(data:PlannerData,date:string){
  const upcoming=assessmentTargets(data).filter(t=>daysTo(t.date,date)>=0&&daysTo(t.date,date)<=14).flatMap(t=>{
-  const scope=currentAssessmentScope(data,t);return scope?[{target:t,ids:new Set(scope.sectionIds),days:daysTo(t.date,date)}]:[];
+  const scope=scopeForCurrentTarget(data,t);return scope?[{target:t,ids:new Set(scope.sectionIds),days:daysTo(t.date,date)}]:[];
  });
  return (subjectId:string,sectionIds:readonly string[])=>{
   if(!sectionIds.length)return null;
