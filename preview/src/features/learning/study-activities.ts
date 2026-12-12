@@ -96,8 +96,10 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   if(!policy.eligible)continue;
   const selfCheck=q.referenceOnly?materialSelfCheckPolicy(materialRecency.get(JSON.stringify(['material:'+q.id,m.subjectId])),q.reviewedAt,materialSectionKey(q.sectionIds),context.date):undefined;
   if(selfCheck&&!selfCheck.eligible)continue;
-  const priority=policy.priority+(selfCheck?.bonus??0)+materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
-  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason:selfCheck&&selfCheck.reason!=='No current self-check'?selfCheck.reason:'Reviewed question from your study materials',instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds)});
+  const transfer=materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
+  const priority=policy.priority+(selfCheck?.bonus??0)+transfer;
+  const reason=selfCheck&&selfCheck.reason!=='No current self-check'?selfCheck.reason:transfer>0?'Different reviewed question in the same scope after successful repair':policy.reason==='estimated-repeat'?'Spaced revisit based on prior independent estimated mark':policy.reason==='teacher-marked-source'?'Practise a reviewed school assessment using its original teacher mark':'Reviewed question from your study materials';
+  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason,instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds)});
  }
  const examSubjects=new Set<string>();
  const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
@@ -133,9 +135,8 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  // Prefer a substantive activity after a short-question review whenever a
  // suitable alternative fits. Never defer essential homework for variety.
  const flashcards=(a:StudyActivity)=>a.kind==='flashcard-review'||a.kind==='flashcard-create'||a.kind==='flashcard-audit';
- const alternatives=previous?.kind==='flashcard-review'?eligible.filter(a=>!flashcards(a)):[];
- const pool=essential.length?essential:alternatives.length?alternatives:eligible;
- const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)})).sort((a,b)=>{
+ const pool=essential.length?essential:eligible;
+ const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind?12:0)-(a.subjectId&&a.subjectId===previous?.subjectId?6:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
   if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
   return b.score-a.score||a.a.id.localeCompare(b.a.id);
  });
