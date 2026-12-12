@@ -33,10 +33,11 @@ export function validateNumericCriterion(raw:unknown):NumericCriterion|null{
 export function readNumericCriterion(data:unknown){return isRecord(data)?validateNumericCriterion(data.numericRecallV1):null;}
 /** Strict, bounded arithmetic only. No evaluation, approximate floats,
  * automatic unit conversion, significant-figure or method-mark claims. */
-export function numericResponseScore(criterion:NumericCriterion,response:string):number|null{
+export type NumericResult='correct'|'wrong-value'|'wrong-unit'|'unsupported';
+export function numericResponseResult(criterion:NumericCriterion,response:string):NumericResult{
  const c=validateNumericCriterion(criterion);
- if(!c||typeof response!=='string'||!response.trim()||response.length>300)return null;
- if(/[\r\n]/.test(response))return null;
+ if(!c||typeof response!=='string'||!response.trim()||response.length>300)return 'unsupported';
+ if(/[\r\n]/.test(response))return 'unsupported';
  const s=unitKey(normal(response));
  // Units are explicit, case-sensitive aliases with the same scale.
  const candidates=c.units.length?c.units.map(unit=>({unit,value:s.endsWith(unit)?s.slice(0,-unit.length).trim():null})): [{unit:'',value:s}];
@@ -45,12 +46,15 @@ export function numericResponseScore(criterion:NumericCriterion,response:string)
  if(!parsed){
   // A parseable quantity in a missing or incorrect unit is a wrong result.
   // An unsupported expression or multiple responses require self-check.
-  if(parseNumericValue(s))return 0;
+  if(parseNumericValue(s))return 'wrong-unit';
   const m=/^(.+?)\s+([\p{L}°%µΩ][\p{L}\p{N}\p{M}°%µΩ²³^·*/ -]{0,59})$/u.exec(s);
-  return m&&parseNumericValue(m[1]!)?0:null;
+  return m&&parseNumericValue(m[1]!)?'wrong-unit':'unsupported';
  }
  const target=parseNumericValue(c.value)!,tol=parseNumericValue(c.absoluteTolerance)!;
- return Number(abs(parsed.n*target.d-target.n*parsed.d)*tol.d<=tol.n*parsed.d*target.d);
+ return abs(parsed.n*target.d-target.n*parsed.d)*tol.d<=tol.n*parsed.d*target.d?'correct':'wrong-value';
+}
+export function numericResponseScore(criterion:NumericCriterion,response:string):number|null{
+ const result=numericResponseResult(criterion,response);return result==='unsupported'?null:Number(result==='correct');
 }
 export function numericQuestionCriterion(question:Record<string,unknown>,snapshot:LegacyStudySnapshot):NumericCriterion|null{
  if(question.type!=='short'||question.dimension!=='application'||question.stagedCardRecall!==true||!isRecord(question.taskData)||!Array.isArray(question.sourceRefs)||question.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
