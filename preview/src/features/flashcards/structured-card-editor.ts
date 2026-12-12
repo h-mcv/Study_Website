@@ -152,7 +152,7 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
   switch (fields.format) {
     case 'term': {
       if(!content)return {error:'Enter an answer.'} as const;
-      if(fields.algebraExpression?.trim()||fields.algebraVariable?.trim()){
+      if(fields.algebraExpression?.trim()||fields.algebraVariable?.trim()||fields.algebraMode&&fields.algebraMode!=='expression'){
         if(fields.accepted.trim()||fields.numericValue?.trim()||fields.numericTolerance?.trim()||fields.numericUnits?.trim())return {error:'Choose only one reviewed answer-checking criterion.'} as const;
         const criterion=validateAlgebraCriterion({version:1,variable:fields.algebraVariable?.trim(),expression:fields.algebraExpression??'',...(fields.algebraMode&&fields.algebraMode!=='expression'?{mode:fields.algebraMode}:{})});
         if(!criterion)return {error:'Enter one variable and a supported polynomial; solution-set mode requires a linear or quadratic equation with rational real roots.'} as const;
