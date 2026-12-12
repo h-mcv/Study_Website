@@ -1,6 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
-import {numericQuestionCriterion,numericResponseScore} from './numeric-recall.ts';
+import {numericQuestionCriterion,numericResponseResult} from './numeric-recall.ts';
 import {exactQuestionAnswers,exactRecallScore} from './exact-recall.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
 import { type ReadySavedReview } from './legacy-review-sessions.ts';
@@ -69,7 +69,12 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
     value: answer.value, missing: []
   };
-  if(model.kind==='text'&&model.numericCriterion&&answer.selfScore===undefined){const score=numericResponseScore(model.numericCriterion,answer.value);return score===null?null:{score,value:answer.value,missing:[]};}
+  if(model.kind==='text'&&model.numericCriterion&&answer.selfScore===undefined){
+    const result=numericResponseResult(model.numericCriterion,answer.value);
+    if(result==='unsupported')return null;
+    const feedback=result==='correct'?'The final answer is within the reviewed tolerance and uses an accepted unit. Compare your working separately.':result==='wrong-unit'?'The response has a missing or unaccepted unit. Check the scale and units as well as your calculation.':'The final numerical value is outside the reviewed tolerance. Check your calculation against the worked answer.';
+    return {score:Number(result==='correct'),value:answer.value,missing:[],feedback};
+  }
   if(model.kind==='text'&&model.exactAnswers&&answer.selfScore===undefined){const score=exactRecallScore(model.exactAnswers,answer.value);return score===null?null:{score,value:answer.value,missing:[]};}
   if ((model.kind === 'text'||model.kind==='identify'||model.kind==='describe') && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
     return { score: answer.selfScore, value: answer.value, missing: [] };
