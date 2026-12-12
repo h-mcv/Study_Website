@@ -107,12 +107,13 @@ test('unseen playable bank questions enter Study Mode only when deck coverage is
  assert.equal(readReviewSummary(state,now).decks[0].readyUnseen,0);
  assert.ok(!rows().some(a=>a.kind==='flashcard-review'));
 });
-test('alternate substantive practice after short retrieval, but do not discard urgent homework or due-only choices',()=>{
+test('prefer substantive practice when comparable, not at the expense of much higher-priority work',()=>{
  const base={subjectId:'p',title:'Activity',minutes:15,minimum:5,priority:90,essential:false,reason:'Test',instructions:'Test'};
  const flash={...base,id:'deck:1',kind:'flashcard-review'};
  const long={...base,id:'exercise',kind:'chapter-review',priority:30};
  const due={...base,id:'hw',kind:'homework',essential:true};
- assert.equal(chooseStudyActivity([flash,long],30,new Set(),flash).id,'exercise');
+ assert.equal(chooseStudyActivity([flash,long],30,new Set(),flash).id,'deck:1');
+ assert.equal(chooseStudyActivity([flash,{...long,priority:80}],30,new Set(),flash).id,'exercise');
  assert.equal(chooseStudyActivity([flash,long,due],30,new Set(),flash).id,'hw');
  assert.equal(chooseStudyActivity([flash],30,new Set(),flash).id,'deck:1');
  assert.equal(chooseStudyActivity([flash,{...long,minimum:40}],30,new Set(),flash).id,'deck:1');
