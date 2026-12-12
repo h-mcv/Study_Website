@@ -154,7 +154,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const profile=data.subjectProfiles?.find(s=>s.id===a.subjectId);
   const ranked=rankChapterMethods(subjectPracticeMethods(name,profile),{subjectId:a.subjectId,sectionId:a.sectionId!,date:context.date,materials:data.studyMaterials,lastMethod:prior?.practiceMethod,lastMethodDate:prior?.methodDate});
   const practiceMethods=ranked.methods;
-  return {...timed,practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes),practiceReason:ranked.reason};
+  return {...timed,priority:timed.priority+(ranked.repair?12:0),practiceMethods,practiceMethod:recommendPracticeMethod(practiceMethods,timed.minutes),practiceReason:ranked.reason};
  });
 }
 /** Recalculate after each activity. Protect urgent assignments, alternate
