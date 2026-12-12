@@ -1,5 +1,6 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
+import {exactQuestionAnswers,exactRecallScore} from './exact-recall.ts';
 import { scoreList, scoreTimeline } from './card-test-scoring.ts';
 import { type ReadySavedReview } from './legacy-review-sessions.ts';
 
@@ -40,7 +41,7 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
-    return { kind: 'text', answer } as const;
+    return { kind: 'text', answer, exactAnswers:snapshot?exactQuestionAnswers(question,snapshot):null } as const;
   }
   return null;
 }
@@ -64,6 +65,7 @@ export function scoreStoredQuestion(question: StoredQuestion, answer: StudyAnswe
     score: scoreList(model.items, answer.value.split('\n'), model.ordered) / model.items.length,
     value: answer.value, missing: []
   };
+  if(model.kind==='text'&&model.exactAnswers&&answer.selfScore===undefined){const score=exactRecallScore(model.exactAnswers,answer.value);return score===null?null:{score,value:answer.value,missing:[]};}
   if ((model.kind === 'text'||model.kind==='identify'||model.kind==='describe') && (answer.selfScore === 0 || answer.selfScore === 0.5 || answer.selfScore === 1)) {
     return { score: answer.selfScore, value: answer.value, missing: [] };
   }
