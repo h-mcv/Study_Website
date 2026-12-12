@@ -111,8 +111,9 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   // ordinary schedule, but do not use it to update these mastery models.
   if(isRecord(q.taskData)&&(Object.hasOwn(q.taskData,'numericCriterion')||Object.hasOwn(q.taskData,'algebraCriterion')||Object.hasOwn(q.taskData,'workingCriterion')||Object.hasOwn(q.taskData,'mathVariantV1'))){if(firstPair){model.unclassified++;unclassified++;}continue;}
   // A retry or a self-assessed response may be useful practice but cannot prove unaided ability.
-  // Limit model updates on identical questions to one in a rolling 24-hour window.
-  if(!firstPair||!evidence.firstAttempt||evidence.marking==='self'||model.lastModelledAt!==null&&event.at-model.lastModelledAt<DAY)continue;
+  // Require 24 hours since the latest exposure, including corrections or self-checks.
+  // Spacing since the last accepted observation alone would admit a recently cued response.
+  if(!firstPair||!evidence.firstAttempt||evidence.marking==='self'||previousExposure!==null&&event.at-previousExposure<DAY)continue;
   const c=classify(q),elapsed=previousExposure===null?null:(event.at-previousExposure)/MINUTE;
   // Generated or user-supplied answer keys have not been independently audited,
   // even when an answer can be compared deterministically.
