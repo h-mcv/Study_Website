@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
-import { useContext, useMemo, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { dateKey, daysTo, makeStudyPlan } from '../exam-prep/prep-model.ts';
 import { freeIntervals, taskCushions } from './planner-availability.ts';
 import { holidayOn } from './planner-calendar.ts';
@@ -45,7 +45,7 @@ function TaskForm({ task, data, save, close }: { task: PlannerTask | null; data:
   );
 }
 
-export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlanner | undefined }) {
+export function PlannerTasks({ data, save,onPendingChange }: { data: PlannerData; save: SavePlanner | undefined;onPendingChange?:((pending:boolean)=>void)|undefined }) {
   const parity=!!useContext(ParityContext);
   const [filter, setFilter] = useState<'open' | 'done' | 'all'>(parity?'all':'open');
   const [subjectFilter,setSubjectFilter]=useState('all'),[priorityOnly,setPriorityOnly]=useState(false),[search,setSearch]=useState('');
@@ -53,6 +53,8 @@ export function PlannerTasks({ data, save }: { data: PlannerData; save: SavePlan
   const [budget, setBudget] = useState<number | null>(null);
   const [booked, setBooked] = useState<string[]>([]);
   const [editor, setEditor] = useState<PlannerTask | 'new' | null>(null);
+  const draftPending=!!editor||!!rescheduling;
+  useEffect(()=>{onPendingChange?.(draftPending);return()=>onPendingChange?.(false);},[draftPending,onPendingChange]);
   const now = new Date();
   const today = dateKey(now);
   const cushions = useMemo(() => taskCushions(data, today), [data, today]);

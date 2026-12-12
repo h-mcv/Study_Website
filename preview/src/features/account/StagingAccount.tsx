@@ -139,7 +139,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [profilePending,setProfilePending]=useState(false),[schoolPending,setSchoolPending]=useState(false),[appearancePending,setAppearancePending]=useState(false),[planningPending,setPlanningPending]=useState(false),[maintenancePending,setMaintenancePending]=useState(false);
   const paperAnswers=useMemo(()=>createPaperAnswerService(client as unknown as PaperAnswerClient,session),[client,session]);
   const [paperDirty,setPaperDirty]=useState(false),[gradePending,setGradePending]=useState(false),[markingPending,setMarkingPending]=useState(false),[mockPending,setMockPending]=useState(false),[practicePending,setPracticePending]=useState(false),[sparkyPending,setSparkyPending]=useState(false),[generatedPending,setGeneratedPending]=useState(false),[communityPending,setCommunityPending]=useState(false),[tutorPending,setTutorPending]=useState(false),[prepProjectPending,setPrepProjectPending]=useState(false),[calendarPending,setCalendarPending]=useState(false),[coursePending,setCoursePending]=useState(false);
-  const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false);
+  const [gamePending,setGamePending]=useState(false),[notebookPending,setNotebookPending]=useState(false),[plannerPending,setPlannerPending]=useState(false);
   const [notebookMaths,setNotebookMaths]=useState<{owner:string;id:string;draft:NotebookMathsDraft}|null>(null);
   const canLeavePaper=()=>!paperDirty||window.confirm('Leave these unsaved paper answers? Save or export them before continuing if you need them.');
   const [view, setView] = useState<AccountView>(mobile?'flashcards':initialView);
@@ -203,7 +203,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const deckRevision = cloud?.revision ?? drafts.offline?.revision;
   const {guard:mobileDraft,status:mobileDraftStatus}=useMobileDraftGuard(mobile?activeOwner:undefined);
   const mobileDraftPending=mobile&&(mobileDraftStatus.dirty||mobileDraftStatus.saving);
-  const otherPending=profilePending||schoolPending||appearancePending||planningPending||maintenancePending||mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending||tutorPending||prepProjectPending||calendarPending||coursePending;
+  const otherPending=plannerPending||profilePending||schoolPending||appearancePending||planningPending||maintenancePending||mobileDraftPending||gamePending||notebookPending||paperDirty||chatPending||gradePending||markingPending||mockPending||practicePending||generatedPending||communityPending||tutorPending||prepProjectPending||calendarPending||coursePending;
   const protectedPending=otherPending||sparkyPending;
   useEffect(()=>{onPendingChange?.(protectedPending);},[protectedPending,onPendingChange]);
   useEffect(()=>()=>onPendingChange?.(false),[onPendingChange]);
@@ -219,6 +219,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(practicePending){setMessage('Save or discard the unfinished practice entry before continuing.');return false;}
     if(mockPending){setMessage('Wait for the current mock save to finish.');return false;}
     if(markingPending){setMessage('Clear the open AI marking form before continuing.');return false;}
+    if(plannerPending){setMessage('Save or cancel the open planner form before continuing.');return false;}
     if(gradePending){setMessage('Save or cancel the open assessment or grade draft before continuing.');return false;}
     if(chatPending){setMessage('Finish or discard the current chat changes before continuing.');return false;}
     if(gamePending||notebookPending){setMessage('Save or cancel the open notebook or game changes before continuing.');return false;}
@@ -276,7 +277,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
 
   async function saveStudy(revision: string, change: StudyMutation) {
-    if (!account || session.getSnapshot()!==account || saving.current) return false;
+    if (!account || session.getSnapshot()!==account || saving.current || studyStatus?.owner===account.accountId&&studyStatus.reload) return false;
     saving.current = true;
     setStudyBusy(true);
     setStudyStatus(null);
@@ -532,7 +533,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view!=='review'&&<NativeButton type="button" disabled={!cloud||mobileDraftPending} onClick={()=>chooseView('review')}>Saved study sessions</NativeButton>}
           {view!=='recovery'&&<NativeButton type="button" disabled={!cloud} onClick={()=>chooseView('recovery')}>Recovery copies</NativeButton>}
           </nav>}
-          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace repository={planner} onPendingChange={setPlannerPending} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
@@ -548,7 +549,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
               selected={selection?.owner === activeOwner ? selection.id : null}
               select={id => setSelection({ owner: activeOwner, id })} />
           </fieldset>}
-          {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><AssessmentsView key={'assessmentsview:' + (cloud.ownerId)} snapshot={cloud.snapshot} onGradePendingChange={setGradePending} onPrepProjectPendingChange={setPrepProjectPending} onCalendarPendingChange={setCalendarPending} saveCalendar={command=>saveStudy(cloud.revision,current=>applyCalendarCommand(current,command))} savePrepProject={command=>saveStudy(cloud.revision,current=>applyPrepProjectCommand(current,command))} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} photoRequest={mathsRequest}/></fieldset>}
+          {view==='assessments'&&cloud&&<fieldset className="planner-workspace" aria-label="Account assessments" disabled={studyBusy}><AssessmentsView key={'assessmentsview:' + (cloud.ownerId)} snapshot={cloud.snapshot} onGradePendingChange={setGradePending} onPrepProjectPendingChange={setPrepProjectPending} onCalendarPendingChange={setCalendarPending} saveCalendar={command=>saveStudy(cloud.revision,current=>applyCalendarCommand(current,command))} savePrepProject={command=>saveStudy(cloud.revision,current=>applyPrepProjectCommand(current,command))} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} saveCoursework={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveTopicOutcome={command=>saveStudy(cloud.revision,current=>applyTopicOutcomeCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} removeAssessment={id=>saveStudy(cloud.revision,current=>deleteAssessment(current,id))} photoRequest={mathsRequest}/></fieldset>}
           {variant==='lc'&&view==='cao'&&cloud&&<fieldset className="planner-workspace" aria-label="Account CAO planner" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><CaoView key={'caoview:' + (cloud.ownerId)} snapshot={cloud.snapshot} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/></fieldset>}
           {view==='games'&&cloud&&<fieldset className="planner-workspace" aria-label="Account games" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}><Games key={'games:' + (cloud.ownerId)} online={gameOnline} leaderboards={gameOnline} snapshot={cloud.snapshot} save={command=>saveStudy(cloud.revision,current=>applyGameProgressCommand(current,command))} onPendingChange={setGamePending}/></fieldset>}
           {view==='classes'&&cloud&&<fieldset className="planner-workspace" aria-label="Account classes" disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)}><ClassesView key={'classesview:' + (cloud.ownerId)} snapshot={cloud.snapshot} onPendingChange={setNotebookPending} onGradePendingChange={setGradePending} onCoursePendingChange={setCoursePending} mathsHandoff={handoffNotebookMaths} wordbankRequest={mathsRequest} saveEssay={command=>saveStudy(cloud.revision,current=>applyEssayMark(current,command))} savePaperResult={command=>saveStudy(cloud.revision,current=>applyPaperResult(current,command))} courseSpecReader={courseSpecReader} courseSpecImporter={courseSpecImporter} checkCoverage={checkCourseCoverage} saveTopic={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))} saveWordbank={command=>saveStudy(cloud.revision,current=>applyWordbankCommand(current,command))} saveNote={command=>saveStudy(cloud.revision,current=>applyNoteCommand(current,command))}/></fieldset>}

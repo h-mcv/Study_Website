@@ -1,5 +1,5 @@
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
-import { useContext, useMemo, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { dateKey } from '../exam-prep/prep-model.ts';
 import { calendarSegments, holidayOn, weeklyTimetable } from './planner-calendar.ts';
 import { addDays, dayLabel, eventKinds, readDate, timeLabel, weekday, weekdays, type EventKind,
@@ -95,7 +95,7 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
   </form>;
 }
 
-export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean;initialDate?:string }) {
+export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate,onPendingChange }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean;initialDate?:string;onPendingChange?:((pending:boolean)=>void)|undefined }) {
   const parity=!!useContext(ParityContext)&&weeklyRequested;
   const weekly=weeklyRequested&&!parity;
   const [date, setDate] = useState(()=>readDate(initialDate)??dateKey());
@@ -109,6 +109,8 @@ export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate
   const [moving,setMoving]=useState<Segment|null>(null);
   const [managed,setManaged]=useState<Segment|null>(null);
   const [reminder,setReminder]=useState<{eventId:string;date:string}|null>(null);
+  const draftPending=!!editor||!!holiday||!!moving||!!managed||!!reminder;
+  useEffect(()=>{onPendingChange?.(draftPending);return()=>onPendingChange?.(false);},[draftPending,onPendingChange]);
   const today = dateKey();
   const days = useMemo(() => {
     if (weekly) return weeklyTimetable(data).map((slots, index) => ({

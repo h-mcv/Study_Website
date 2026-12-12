@@ -308,7 +308,10 @@ try{
   await timetable.waitFor();assert.equal(await timetable.locator('.day-head').count(),7);
   const event=timetable.getByRole('button',{name:/View timetable details: Maths class/});await event.first().click();
   const eventDialog=account.page.getByRole('dialog',{name:'Event details'});await eventDialog.getByRole('button',{name:'Edit Maths class',exact:true}).waitFor();await eventDialog.getByRole('button',{name:'Close',exact:true}).click();
-  await account.page.getByRole('button',{name:'＋ Add event',exact:true}).click();await account.page.getByRole('dialog',{name:'Edit timetable event'}).getByRole('button',{name:'Cancel',exact:true}).click();
+  await account.page.getByRole('button',{name:'＋ Add event',exact:true}).click();const eventForm=account.page.getByRole('dialog',{name:'Edit timetable event'});await eventForm.getByLabel('Name',{exact:true}).fill('Unsaved timetable fixture');
+  await account.page.waitForFunction(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
+  await eventForm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await account.page.waitForFunction(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
   await account.page.getByRole('button',{name:'Add holiday or day off',exact:true}).click();await account.page.getByRole('dialog',{name:'Add dates away'}).getByRole('button',{name:'Cancel',exact:true}).click();
   await nav.getByRole('link',{name:'Study',exact:true}).click();
   const study=account.page.getByRole('region',{name:'Dated study plan',exact:true});await study.waitFor();
@@ -332,7 +335,11 @@ try{
   await search.getByRole('button',{name:'Close',exact:true}).click();
   await nav.getByRole('link',{name:'Tasks',exact:true}).click();
   await account.page.getByRole('region',{name:'Overdue tasks',exact:true}).waitFor();await account.page.getByRole('region',{name:'This week tasks',exact:true}).waitFor();
-  await account.page.getByRole('button',{name:'+ Add task',exact:true}).click();const taskForm=account.page.getByRole('dialog',{name:'Add task'});await taskForm.getByLabel('Task name').fill('Synthetic unsaved task');await taskForm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await account.page.getByRole('button',{name:'+ Add task',exact:true}).click();const taskForm=account.page.getByRole('dialog',{name:'Add task'});await taskForm.getByLabel('Task name').fill('Synthetic unsaved task');
+  await account.page.waitForFunction(()=>{const event=new Event('beforeunload',{cancelable:true});return !window.dispatchEvent(event);});
+  assert.equal(await taskForm.getByLabel('Task name').inputValue(),'Synthetic unsaved task');
+  await taskForm.getByRole('button',{name:'Cancel',exact:true}).click();
+  await account.page.waitForFunction(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
   await nav.getByRole('link',{name:'Classes',exact:true}).click();await account.page.getByRole('button',{name:'Mathematics',exact:true}).click();await account.page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();await account.page.getByRole('button',{name:'← All subjects'}).click();
   await nav.getByRole('link',{name:'Tests & Exams',exact:true}).click();
   const assessment=account.page.getByRole('region',{name:'Saved assessments'});await assessment.waitFor();

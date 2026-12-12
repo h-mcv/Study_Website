@@ -320,7 +320,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const localPanel=planner&&<section className="study-panel" aria-labelledby="local-planner">
     <h2 id="local-planner">Local study planner</h2>
     <p>Plan your timetable, tasks and exams. Changes are saved in this browser.</p>
-    {navigation.plannerOpened?<Suspense fallback={<p role="status">Loading planner…</p>}><PlannerWorkspace repository={planner} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/></Suspense>:<Button onClick={openLocal}>Open local planner</Button>}
+    {navigation.plannerOpened?<Suspense fallback={<p role="status">Loading planner…</p>}><PlannerWorkspace repository={planner} onPendingChange={reportGuestPending} key={plannerVersion} {...(navigation.planner.view?{initialView:navigation.planner.view}:{})} viewRequest={navigation.planner.request}/></Suspense>:<Button onClick={openLocal}>Open local planner</Button>}
   </section>;
   const backup=planner&&<Suspense fallback={<p role="status">Loading study workspace…</p>}><StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{openLocal();setPlannerVersion(version=>version+1);}}/></Suspense>;
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner)&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);

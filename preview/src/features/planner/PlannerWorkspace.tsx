@@ -21,7 +21,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined }) {
   const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
@@ -32,6 +32,9 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   useEffect(()=>{if(read?.status==='ready'&&repository.account)onViewActivity?.(view);},[view,read?.status,repository,onViewActivity]);
   const [loadVersion, setLoadVersion] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [draftPending,setDraftPending]=useState(false);
+  const pending=busy||draftPending;
+  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
   const inFlight = useRef(false);
   const [feedback, setFeedback] = useState('');
   const [conflict, setConflict] = useState(false);
@@ -106,7 +109,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
   const { data } = read;
   const navigation=<nav className="study-actions workspace-nav" aria-label="Planner views">
         {views.filter(item => item !== 'Planner settings' || repository.writable).map(item => (
-          <NativeButton type="button" key={item} aria-pressed={view === item} disabled={busy} onClick={() => {
+          <NativeButton type="button" key={item} aria-pressed={view === item} disabled={pending} onClick={() => {
             setView(item);
             if (!conflict) setFeedback('');
           }}>{item}</NativeButton>
@@ -116,17 +119,17 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
     <>
       {!parity?navigation:view!=='Overview'&&<details className="parity-planner-tools"><summary>More planner tools</summary>{navigation}</details>}
       {feedback && <p role="status">{feedback}</p>}
-      {conflict && <NativeButton type="button" onClick={reload}>Reload planner</NativeButton>}
-      <fieldset className="planner-workspace" disabled={busy || conflict} aria-label={view}>
+      {conflict && <><p className="sl-help">Saving is paused. Cancel or copy your open form before reloading the latest planner.</p><NativeButton type="button" disabled={draftPending||busy} onClick={reload}>Reload planner</NativeButton></>}
+      <fieldset className="planner-workspace" disabled={busy} aria-label={view}>
         {view==='Overview'&&parity&&<LegacyDashboard data={data} save={commands} refreshProposal={refreshProposal} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
         {view === 'Overview' && !parity && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view === 'Study plan' && <SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} openTimetable={()=>setView('Timetable')} />}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&
-          <PlannerCalendar key={view} data={data} save={commands} weekly={view === 'Timetable'} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
-        {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} />}
-        {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} />}
-        {view === 'Exams' && <PlannerExams data={data} save={commands} editPeriods={!repository.account} />}
+          <PlannerCalendar key={view} data={data} save={commands} onPendingChange={setDraftPending} weekly={view === 'Timetable'} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
+        {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} onPendingChange={setDraftPending} />}
+        {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} onPendingChange={setDraftPending} />}
+        {view === 'Exams' && <PlannerExams data={data} save={commands} onPendingChange={setDraftPending} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         <FocusTimer data={data} visible={view === 'Focus timer'} />
         <StudyMode data={data} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>

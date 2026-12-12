@@ -1,6 +1,6 @@
 import {subjectCategories,subjectLevels,subjectTaxonomy,type SubjectProfile,type SubjectCategory,type SubjectLevel} from '../../data/subject-profile.ts';
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import {dateKey} from '../exam-prep/prep-model.ts';
 import {examCalendar} from '../exam-prep/calendar-export.ts';
 import { dayLabel, timeLabel, type Holiday, type PlannerData, type ExamPeriod, type Sitting } from './planner-model.ts';
@@ -26,10 +26,12 @@ function SubjectEditor({subject,save,close}:{subject:SubjectProfile;save:SavePla
  <div className="study-actions"><NativeButton type="submit">Save subject details</NativeButton><NativeButton type="button" onClick={close}>Cancel</NativeButton></div></form>;
 }
 
-export function PlannerSettings({ data, save }: { data: PlannerData; save: SavePlanner }) {
+export function PlannerSettings({ data, save,onPendingChange }: { data: PlannerData; save: SavePlanner;onPendingChange?:((pending:boolean)=>void)|undefined }) {
   const [holiday, setHoliday] = useState<Holiday | 'new' | null>(null);
   const [subjectEdit,setSubjectEdit]=useState<string|null>(null);
   const editing=data.subjectProfiles?.find(s=>s.id===subjectEdit);
+  const pending=!!holiday||!!editing;
+  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
   return (
     <section>
       <h3>Planner settings</h3>
@@ -71,9 +73,11 @@ export function PlannerSettings({ data, save }: { data: PlannerData; save: SaveP
 }
 
 type ExamEditor={period?:ExamPeriod;sitting?:Sitting};
-export function PlannerExams({ data, save, editPeriods=false }: { data: PlannerData; save: SavePlanner | undefined; editPeriods?: boolean }) {
+export function PlannerExams({ data, save, editPeriods=false,onPendingChange }: { data: PlannerData; save: SavePlanner | undefined; editPeriods?: boolean;onPendingChange?:((pending:boolean)=>void)|undefined }) {
   const [form, showForm] = useState<ExamEditor|null>(null);
   const [periodForm,setPeriodForm]=useState<ExamPeriod|'new'|null>(null);
+  const pending=!!form||!!periodForm;
+  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
   const sittings = data.exams.flatMap(exam => exam.sittings.map(sitting => ({ ...sitting, exam })))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.start ?? 0) - (b.start ?? 0));
   function download() {
