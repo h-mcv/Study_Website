@@ -9,6 +9,7 @@ import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 import { PaperFieldDetection } from './PaperFieldDetection';
+import {appendDetectedPaperFields,scanPaperAnswerFields} from './paper-field-detection';
 
 
 function BoxPosition({box,index,onMove,onResize,onHeight}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void;onHeight:(height:number|null)=>void}){
@@ -145,6 +146,10 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  const accountPending=useRef(false);
  const [autoSaveAllowed,setAutoSaveAllowed]=useState(false);
  const latest=useRef(draft);latest.current=draft;
+ const autoScan=useRef<AbortController|null>(null),[autoScanMessage,setAutoScanMessage]=useState('');
+ const stopAutoScan=useCallback(()=>{if(autoScan.current){autoScan.current.abort();autoScan.current=null;setAutoScanMessage('Automatic detection stopped. Your answers are unchanged; you can detect fields manually.');}},[]);
+ const replaceDraft=useCallback((value:PaperDraft)=>{stopAutoScan();latest.current=value;setDraft(value);},[stopAutoScan]);
+ useEffect(()=>()=>{autoScan.current?.abort();autoScan.current=null;},[]);
  const [paperTool,setPaperTool]=useState<PaperTool>('select'),[penColor,setPenColor]=useState<string>(paperInkColors[0]);
  const [positioned,setPositioned]=useState(parity),[pdf,setPdf]=useState<RenderedPdf|null>(null),[pdfMessage,setPdfMessage]=useState('');
  useEffect(()=>{
@@ -165,13 +170,13 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
    if(!active||request.current!==version||latest.current)return;
    if(result.status!=='ready'){setBaseline(null);setAutoSaveAllowed(false);setAccountMessage('Saved '+savedType+' answers could not be verified. Your draft is unchanged.');return;}
    setBaseline(result.baseline);setAutoSaveAllowed(true);
-   if(result.baseline.status==='ready'){setDraft(result.baseline.draft);setPage('');setAccountMessage('Saved '+savedType+' answers opened.');}
+   if(result.baseline.status==='ready'){replaceDraft(result.baseline.draft);setPage('');setAccountMessage('Saved '+savedType+' answers opened.');}
    else setAccountMessage('No saved '+savedType+' answers for this paper. You can start a new draft.');
   }).catch(()=>{if(active&&request.current===version)setAccountMessage('Saved '+savedType+' answers could not be verified.');}).finally(()=>{
    if(active&&request.current===version){accountPending.current=false;setAccountBusy(false);}
   });
   return()=>{active=false;accountPending.current=false;};
- },[parity,account,document]);
+ },[parity,account,document,replaceDraft]);
 
  useEffect(()=>{
   if(!dirty)return;
@@ -181,7 +186,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  async function readAccount(){
   if(!account||accountPending.current)return;
   if(dirty&&!window.confirm('Review saved '+savedType+' answers? Your current draft stays open unless you explicitly choose to replace it.'))return;
-  accountPending.current=true;setAccountBusy(true);setAccountMessage('');
+  stopAutoScan();accountPending.current=true;setAccountBusy(true);setAccountMessage('');
   const version=request.current;
   try{
    const result=await account.read(document);
@@ -189,7 +194,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
    if(result.status!=='ready'){setBaseline(null);setAccountMessage('Saved '+savedType+' answers could not be verified. Your draft is unchanged.');return;}
    if(result.baseline.status==='ready'){
     if(latest.current&&!window.confirm('Replace the open draft with the saved '+savedType+' version? Export the open draft first if you need it.'))return;
-    setDraft(result.baseline.draft);setPage('');onDirty(false);setAutoSaveAllowed(true);
+    replaceDraft(result.baseline.draft);setPage('');onDirty(false);setAutoSaveAllowed(true);
     setAccountMessage('Saved '+savedType+' answers opened.');
    }else setAccountMessage('No saved '+savedType+' answers for this paper. You can save a new draft.');
    setBaseline(result.baseline);
@@ -197,7 +202,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  }
  const saveAccount=useCallback(async()=>{
   if(!account||!baseline||!draft||accountPending.current)return;
-  const submitted=draft,version=request.current;
+  stopAutoScan();const submitted=draft,version=request.current;
   accountPending.current=true;setAccountBusy(true);setAccountMessage('');
   try{
    const result=await account.save(document,baseline,submitted);
@@ -211,7 +216,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
     setAccountMessage(result.status==='conflict'?(deviceOnly?'Another tab changed these answers.':'Another device changed these answers.')+' Export your draft and review the saved copy before saving again.':'The save could not be confirmed. Export your draft and review the saved copy before trying again.');
    }
   }finally{accountPending.current=false;setAccountBusy(false);}
- },[account,baseline,document,draft,onDirty,savedLocation,deviceOnly]);
+ },[account,baseline,document,draft,onDirty,savedLocation,deviceOnly,stopAutoScan]);
  // Debounce actual edits only. Every write still consumes an owner/file/revision
  // scoped baseline and requires an exact receipt. A conflict disarms autosave
  // until the student reviews the account copy; imports never arm it themselves.
@@ -226,7 +231,18 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  useEffect(()=>{
   if(!parity||!pdf||accountBusy||latest.current||account&&baseline?.status!=='absent')return;
   const empty=createPaperDraft(pdf.numPages,Date.now());latest.current=empty;setDraft(empty);setPage('');
- },[parity,pdf,account,accountBusy,baseline]);
+  // Restore the original first-open detection, but only on a verified empty
+  // draft. No autosave is triggered by suggestions alone. Never replace edits.
+  const controller=new AbortController();autoScan.current=controller;
+  const pages=Array.from({length:Math.min(pdf.numPages,60)},(_,i)=>i+1);
+  setAutoScanMessage('Finding printed answer fields…');
+  void scanPaperAnswerFields(document,pages,controller.signal,(done,total)=>{if(autoScan.current===controller)setAutoScanMessage('Finding printed answer fields · '+done+'/'+total+' pages');}).then(result=>{
+   if(autoScan.current!==controller||controller.signal.aborted||latest.current!==empty)return;
+   const added=appendDetectedPaperFields(empty,result.fields,Math.max(Date.now(),empty.updatedAt));
+   latest.current=added.draft;setDraft(added.draft);
+   setAutoScanMessage((added.added?'Automatically detected '+added.added+' answer field'+(added.added===1?'':'s')+'. Review or edit them before answering.':'No automatic answer fields were found. Add your own boxes or detect manually.')+(result.failed.length?' '+result.failed.length+' pages could not be scanned.':'')+(pdf.numPages>60?' Only the first 60 pages were scanned.':''));
+  }).catch(()=>{if(autoScan.current===controller)setAutoScanMessage('Automatic field detection is unavailable. You can still add answer boxes manually.');}).finally(()=>{if(autoScan.current===controller)autoScan.current=null;});
+ },[parity,pdf,account,accountBusy,baseline,document]);
  const time=()=>Math.max(Date.now(),draft?.updatedAt??0);
  async function load(file:File){
   if(accountPending.current)return;
@@ -246,7 +262,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
    const parsed=readPaperDraft(candidate);
    if(!parsed)throw Error('Unrecognised or ambiguous legacy answer data. The file has not been changed.');
    if(latest.current&&!window.confirm('Replace the open draft with this imported copy? Export the open draft first if you need it.'))return;
-   setAutoSaveAllowed(false);setDraft(parsed);setPage('');onDirty(true);setMessage('Imported into this tab. The original file is unchanged.');
+   setAutoSaveAllowed(false);replaceDraft(parsed);setPage('');onDirty(true);setMessage('Imported into this tab. The original file is unchanged.');
   }catch(error){if(request.current===version)setMessage(error instanceof Error?error.message:'Unable to import the answer file.');}
  }
  function openLegacyDevice(){
@@ -255,7 +271,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
   const result=legacyDeviceRead(document);
   if(result.status!=='ready'){setMessage(result.status==='absent'?'No original device answers were found for this exact paper.':result.status==='foreign-cache'?'This browser has a different account marker. The paper draft was not read.':'The original device answers could not be verified. No data was changed.');return;}
   if(latest.current&&!window.confirm('Replace the open tab draft with the original device copy? Export the open draft first if you need it.'))return;
-  request.current++;setAutoSaveAllowed(false);setDraft(result.draft);setPage('');onDirty(true);setMessage('Original device answers opened as an unsaved draft. The original browser copy is unchanged. Review account answers before saving.');
+  request.current++;setAutoSaveAllowed(false);replaceDraft(result.draft);setPage('');onDirty(true);setMessage('Original device answers opened as an unsaved draft. The original browser copy is unchanged. Review account answers before saving.');
  }
  function download(){
   if(!draft)return;
@@ -265,20 +281,20 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
    if(!parity||!account)onDirty(false);setMessage('Export requested. Check that the download completed before leaving.');
   }catch{setMessage('Export failed. Your answers remain in this tab.');}
  }
- function mutate(change:(value:PaperDraft,now:number)=>PaperDraft){const previous=latest.current;if(!previous)return;try{const next=change(previous,Math.max(Date.now(),previous.updatedAt));if(next!==previous){latest.current=next;setDraft(next);onDirty(true);}}catch(error){setMessage(error instanceof Error?error.message:'Unable to edit this page.');}}
+ function mutate(change:(value:PaperDraft,now:number)=>PaperDraft){const previous=latest.current;if(!previous)return;try{const next=change(previous,Math.max(Date.now(),previous.updatedAt));if(next!==previous){replaceDraft(next);onDirty(true);}}catch(error){setMessage(error instanceof Error?error.message:'Unable to edit this page.');}}
  function update(id:string,value:string|boolean){mutate((valueDraft,now)=>changePaperAnswer(valueDraft,id,value,now));}
  function selectPage(id:string){setPage(id);if(continuous)window.requestAnimationFrame(()=>window.document.getElementById('paper-slot-'+id)?.scrollIntoView({block:'start'}));}
  function insertAfter(id:string){mutate((value,now)=>{const result=insertBlankPaperPage(value,id,now);setPage(result.pageId);return result.draft;});}
  return <section className="sl-card sl-stack" aria-label="Paper answer workspace">
   <h3>Paper answers</h3>
   <p>{parity?'Add answer boxes, tick boxes and ink to the actual exam page. Saved '+savedType+' answers open automatically when verified.':'Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.'}</p>
-  <Button variant="outline" onClick={()=>setPositioned(v=>!v)}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
-  {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p></>}
+  <Button variant="outline" onClick={()=>{stopAutoScan();setPositioned(v=>!v);}}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
+  {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p>{autoScanMessage&&<p role="status">{autoScanMessage}</p>}{autoScan.current&&<Button variant="outline" onClick={stopAutoScan}>Stop automatic detection</Button>}</>}
   {account&&<section className="sl-stack" aria-label={deviceOnly?"Saved browser answers":"Saved account answers"}><h4>{deviceOnly?"Browser answers":"Account answers"}</h4>{parity&&<p role="status">{accountBusy?'Checking or saving answers…':dirty?(autoSaveAllowed&&baseline?'Unsaved changes — autosave pending.':'Unsaved changes — review and save manually.'):'No unsaved changes.'}</p>}<Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>{deviceOnly?'Open or check saved browser answers':'Open or check saved account answers'}</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>{deviceOnly?'Save answers to browser':'Save answers to account'}</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {legacyDeviceRead&&<section className="sl-card sl-stack" aria-label="Original browser answers"><p>Recover a draft saved by the original paper viewer on this device. These old keys do not identify their author. Nothing is imported or synced automatically.</p><Button variant="outline" disabled={accountBusy} onClick={openLegacyDevice}>Open my original device answers</Button></section>}
   {(!draft||parity)&&<details open={!draft}><summary>Import a saved copy</summary><label>Import answer JSON <NativeInput type="file" disabled={accountBusy} accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label></details>}
   {!draft&&<>
-   <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{setDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
+   <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{replaceDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
     <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} readOnly={!!pdf} required description={pdf?'Page count verified by the renderer.':'Check the page count shown in your PDF viewer.'}/>
     <Button type="submit" disabled={accountBusy}>Start new answer draft</Button>
    </form>
@@ -286,20 +302,20 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
   {draft&&<>
    <SelectField label="Answer page" options={draft.data.pageOrder.map((id,i)=>({id,label:id.startsWith('pdf-')?'PDF page '+id.slice(4):'Inserted blank page '+(i+1)}))} value={currentPage} onChange={selectPage}/>
    {!continuous&&<div className="sl-row">
-    <Button variant="outline" disabled={draft.data.pageOrder.length>=1000} onClick={()=>{const result=insertBlankPaperPage(draft,currentPage,time());setDraft(result.draft);setPage(result.pageId);onDirty(true);}}>Insert blank page after this page</Button>
-    {currentPage.startsWith('blank-')&&<Button variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm('Remove this blank page and its answer boxes and ink from this draft?')){setDraft(removeBlankPaperPage(draft,currentPage,time()));setPage('');onDirty(true);}}}>Remove this blank page</Button>}
+    <Button variant="outline" disabled={draft.data.pageOrder.length>=1000} onClick={()=>{const result=insertBlankPaperPage(draft,currentPage,time());replaceDraft(result.draft);setPage(result.pageId);onDirty(true);}}>Insert blank page after this page</Button>
+    {currentPage.startsWith('blank-')&&<Button variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm('Remove this blank page and its answer boxes and ink from this draft?')){replaceDraft(removeBlankPaperPage(draft,currentPage,time()));setPage('');onDirty(true);}}}>Remove this blank page</Button>}
    </div>}
-   {continuous&&<><details><summary>Detect or clear printed answer fields</summary><PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{latest.current=next;setDraft(next);onDirty(true);}}/></details><div className="parity-paper-toolbar"><Segmented label="Paper tool" options={[{id:"select",label:"Select"},{id:"text",label:"+ Answer box"},{id:"checkbox",label:"+ Checkbox"},{id:"ink",label:"✎ Draw"},{id:"erase",label:"Erase"}]} value={paperTool} onChange={value=>setPaperTool(value as PaperTool)}/><Segmented label="Pen colour" options={[{id:paperInkColors[0],label:"Black"},{id:paperInkColors[1],label:"Red"},{id:paperInkColors[2],label:"Blue"}]} value={penColor} onChange={setPenColor}/><Button variant="outline" disabled={!readablePaperInk(draft,currentPage).length} onClick={()=>mutate((value,now)=>undoPaperInk(value,currentPage,now))}>Undo stroke</Button></div><div className="parity-paper-pages">{draft.data.pageOrder.map(id=><NearbyPaperPage key={id} id={id} active={id===currentPage} onActivate={()=>setPage(id)}><div className="sl-row"><strong>{id.startsWith("blank-")?"Blank writing page":"Page "+id.slice(4)}</strong>{id.startsWith("blank-")&&<Button size="sm" variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm("Remove this blank page and its answers?"))mutate((value,now)=>removeBlankPaperPage(value,id,now));}}>Remove blank page</Button>}</div><InkPad draft={draft} pageId={id} pdf={pdf} onUpdate={update} onMove={(box,x,y)=>mutate((value,now)=>movePaperAnswer(value,box,x,y,now))} onAdd={(color,points)=>mutate((value,now)=>appendPaperInk(value,id,color,2,points,now))} onUndo={()=>mutate((value,now)=>undoPaperInk(value,id,now))} controls={{tool:paperTool,color:penColor,onPlace:(kind,point)=>mutate((value,now)=>appendPaperAnswer(value,id,kind,now,point)),onErase:point=>mutate((value,now)=>erasePaperInk(value,id,point,now)),onResize:(box,width,height)=>mutate((value,now)=>resizePaperAnswerHeight(resizePaperAnswer(value,box,width,now),box,height,now)),onRemove:box=>mutate((value,now)=>removePaperAnswer(value,box,now))}}/><Button variant="ghost" disabled={draft.data.pageOrder.length>=1000} onClick={()=>insertAfter(id)}>+ Insert blank writing page here</Button></NearbyPaperPage>)}</div></>}
+   {continuous&&<><details><summary>Detect or clear printed answer fields</summary><PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{replaceDraft(next);onDirty(true);}}/></details><div className="parity-paper-toolbar"><Segmented label="Paper tool" options={[{id:"select",label:"Select"},{id:"text",label:"+ Answer box"},{id:"checkbox",label:"+ Checkbox"},{id:"ink",label:"✎ Draw"},{id:"erase",label:"Erase"}]} value={paperTool} onChange={value=>setPaperTool(value as PaperTool)}/><Segmented label="Pen colour" options={[{id:paperInkColors[0],label:"Black"},{id:paperInkColors[1],label:"Red"},{id:paperInkColors[2],label:"Blue"}]} value={penColor} onChange={setPenColor}/><Button variant="outline" disabled={!readablePaperInk(draft,currentPage).length} onClick={()=>mutate((value,now)=>undoPaperInk(value,currentPage,now))}>Undo stroke</Button></div><div className="parity-paper-pages">{draft.data.pageOrder.map(id=><NearbyPaperPage key={id} id={id} active={id===currentPage} onActivate={()=>setPage(id)}><div className="sl-row"><strong>{id.startsWith("blank-")?"Blank writing page":"Page "+id.slice(4)}</strong>{id.startsWith("blank-")&&<Button size="sm" variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm("Remove this blank page and its answers?"))mutate((value,now)=>removeBlankPaperPage(value,id,now));}}>Remove blank page</Button>}</div><InkPad draft={draft} pageId={id} pdf={pdf} onUpdate={update} onMove={(box,x,y)=>mutate((value,now)=>movePaperAnswer(value,box,x,y,now))} onAdd={(color,points)=>mutate((value,now)=>appendPaperInk(value,id,color,2,points,now))} onUndo={()=>mutate((value,now)=>undoPaperInk(value,id,now))} controls={{tool:paperTool,color:penColor,onPlace:(kind,point)=>mutate((value,now)=>appendPaperAnswer(value,id,kind,now,point)),onErase:point=>mutate((value,now)=>erasePaperInk(value,id,point,now)),onResize:(box,width,height)=>mutate((value,now)=>resizePaperAnswerHeight(resizePaperAnswer(value,box,width,now),box,height,now)),onRemove:box=>mutate((value,now)=>removePaperAnswer(value,box,now))}}/><Button variant="ghost" disabled={draft.data.pageOrder.length>=1000} onClick={()=>insertAfter(id)}>+ Insert blank writing page here</Button></NearbyPaperPage>)}</div></>}
    <details open={!continuous}><summary>Answer boxes and position controls for selected page</summary>
    {draft.data.boxes.filter(box=>box.page===currentPage).map((box,i)=><div className="sl-stack" key={String(box.id)}>
     {box.type==='text'&&typeof box.value==='string'?<TextArea label={'Answer box '+(i+1)} value={box.value} maxLength={20000} rows={3} onChange={event=>update(String(box.id),event.target.value)}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<Checkbox label={'Answer checkbox '+(i+1)} checked={box.value} onChange={value=>update(String(box.id),value)}/>:<p>Unsupported answer-box type retained without changes.</p>}
-    {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{setDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}} onResize={width=>{try{setDraft(resizePaperAnswer(draft,String(box.id),width,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}} onHeight={height=>{try{setDraft(resizePaperAnswerHeight(draft,String(box.id),height,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}}/>}
-    {(box.type==='text'||box.type==='checkbox')&&<Button variant="outline" onClick={()=>{if(window.confirm('Remove this answer box and its contents from the draft?')){setDraft(removePaperAnswer(draft,String(box.id),time()));onDirty(true);}}}>Remove answer box {i+1}</Button>}
+    {(box.type==='text'||box.type==='checkbox')&&<BoxPosition box={box} index={i+1} onMove={(x,y)=>{replaceDraft(movePaperAnswer(draft,String(box.id),x,y,time()));onDirty(true);}} onResize={width=>{try{replaceDraft(resizePaperAnswer(draft,String(box.id),width,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}} onHeight={height=>{try{replaceDraft(resizePaperAnswerHeight(draft,String(box.id),height,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot resize box.');}}}/>}
+    {(box.type==='text'||box.type==='checkbox')&&<Button variant="outline" onClick={()=>{if(window.confirm('Remove this answer box and its contents from the draft?')){replaceDraft(removePaperAnswer(draft,String(box.id),time()));onDirty(true);}}}>Remove answer box {i+1}</Button>}
    </div>)}
-   <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{setDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
+   <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{replaceDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
    </details>
-   {!continuous&&<InkPad key={currentPage+':'+(pdf?'pdf':'coordinates')} draft={draft} pageId={currentPage} pdf={pdf} onUpdate={update} onMove={(id,x,y)=>{setDraft(movePaperAnswer(draft,id,x,y,time()));onDirty(true);}} onAdd={(color,points)=>{try{setDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{setDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>}
-   {!continuous&&<PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{setDraft(next);onDirty(true);}}/>}
+   {!continuous&&<InkPad key={currentPage+':'+(pdf?'pdf':'coordinates')} draft={draft} pageId={currentPage} pdf={pdf} onUpdate={update} onMove={(id,x,y)=>{replaceDraft(movePaperAnswer(draft,id,x,y,time()));onDirty(true);}} onAdd={(color,points)=>{try{replaceDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{replaceDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>}
+   {!continuous&&<PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{replaceDraft(next);onDirty(true);}}/>}
    <p className="sl-help">{draft.data.strokes.length} ink records retained in the draft. Manual boxes use default positions; detected fields use the PDF geometry.</p>
    <Button onClick={download}>Download answer JSON</Button>
   </>}

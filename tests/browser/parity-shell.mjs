@@ -50,9 +50,10 @@ try{
     if(url.href==='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs'){
       return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'application/javascript',body:`
         export const GlobalWorkerOptions={};
+        export const OPS={constructPath:91,rectangle:19,moveTo:13,lineTo:14,curveTo:15,curveTo2:16,curveTo3:17,closePath:18,stroke:20,closeStroke:21,fill:22,eoFill:23,fillStroke:24,eoFillStroke:25,closeFillStroke:26,closeEOFillStroke:27,endPath:28,clip:29,eoClip:30};
         export function getDocument(options){
           if(options.data[0]!==37)throw Error('Missing fixture header');
-          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale,scale,transform:[1,0,0,1,0,0],convertToViewportPoint(x,y){return [x,y];}};},async getOperatorList(){return number===2?{fnArray:[91,20,91,20],argsArray:[[[19],[100,100,200,80]],[],[[19],[350,100,20,20]],[]]}:{fnArray:[],argsArray:[]};},async getTextContent(){return {items:[]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
           return {promise:Promise.resolve(document),async destroy(){}};
         }`
       });
@@ -200,6 +201,8 @@ try{
    return editor;
   };
   const guestEditor=await openGuestPaper();
+  await guestEditor.getByText(/Automatically detected [1-9]\d* answer field/).waitFor();
+  assert.equal(await guest.page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('study-react-guest-paper:'))),false);
   await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'+ Answer box',exact:true}).click();
   await guestEditor.locator('#paper-slot-pdf-1').getByRole('img',{name:'Ink drawing area',exact:true}).click({position:{x:50,y:50}});
   await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'Select',exact:true}).click();
