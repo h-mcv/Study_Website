@@ -169,7 +169,7 @@ export async function checkPlannerParity(page,origin,variant){
  assert.equal(await breakGames.count(),0);
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
- await guided.getByLabel('How did the session go?',{exact:true}).selectOption('good');
+ await guided.getByRole('group',{name:'How did the session go?',exact:true}).getByRole('button',{name:'Good',exact:true}).click();
  await guided.getByLabel('Algebra worksheet · Maths',{exact:true}).check();
  await guided.getByRole('button',{name:'Save study session log',exact:true}).click();await saved();
  state=(await stored(page,variant)).snapshot;
