@@ -2,7 +2,7 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {parseNumericValue} from './numeric-recall.ts';
 type Fraction={n:bigint;d:bigint};
 type Polynomial=Fraction[];
-export type AlgebraCriterion={version:1;variable:string;expression:string;mode?:'solutions'|'real-solutions'|'expanded'|'factorised'};
+export type AlgebraCriterion={version:1;variable:string;expression:string;mode?:'solutions'|'real-solutions'|'expanded'|'factorised'|'equation'};
 const MAX_DEGREE=12,MAX_BITS=512;
 const zero={n:0n,d:1n},one={n:1n,d:1n};
 const abs=(n:bigint)=>n<0n?-n:n;
@@ -253,6 +253,22 @@ export function polynomialForm(expression:string,variable:string,mode:'expanded'
  }
  return count===degree;
 }
+/** A polynomial equation checkpoint accepts exactly those equations
+ * whose residual polynomial differs by a nonzero constant multiplier.
+ * This preserves domain and multiplicity, but deliberately does not
+ * identify every equation having the same real solution set. */
+export function polynomialEquationKey(expression:string,variable:string):string|null{
+ if(typeof expression!=='string'||expression.length>300||/[\r\n]/.test(expression))return null;
+ const sides=expression.split('=');if(sides.length!==2)return null;
+ const left=polynomialKey(sides[0]!,variable),right=polynomialKey(sides[1]!,variable);
+ if(left===null||right===null)return null;
+ try{
+  const residual=sum(coefficients(left),coefficients(right),-1n);
+  if(residual.length<2)return null;
+  const leading=residual.at(-1)!;
+  return JSON.stringify(residual.map(x=>fractionKey(div(x,leading))));
+ }catch{return null;}
+}
 export function algebraCriterionLabel(c:AlgebraCriterion){
  if(c.mode==='real-solutions'){const roots=realSolutionSet(c.expression,c.variable);return roots?roots.labels.length?roots.labels.join(', '):'No real solutions':'Unavailable';}
  if(c.mode!=='solutions')return c.expression;
@@ -260,8 +276,8 @@ export function algebraCriterionLabel(c:AlgebraCriterion){
  return roots?roots.map(root=>{const [n,d]=root.split('/');return d==='1'?n:root;}).join(', '):'Unavailable';
 }
 export function validateAlgebraCriterion(raw:unknown):AlgebraCriterion|null{
- if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||polynomialKey(raw.expression,raw.variable)===null||raw.mode!==undefined&&raw.mode!=='solutions'&&raw.mode!=='real-solutions'&&raw.mode!=='expanded'&&raw.mode!=='factorised'||raw.mode==='solutions'&&!rationalSolutionSet(raw.expression,raw.variable)||raw.mode==='real-solutions'&&!realSolutionSet(raw.expression,raw.variable)||(raw.mode==='expanded'||raw.mode==='factorised')&&!polynomialForm(raw.expression,raw.variable,raw.mode))return null;
- return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'||raw.mode==='real-solutions'||raw.mode==='expanded'||raw.mode==='factorised'?{mode:raw.mode}:{})};
+ if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||(raw.mode==='equation'?polynomialEquationKey(raw.expression,raw.variable):polynomialKey(raw.expression,raw.variable))===null||raw.mode!==undefined&&raw.mode!=='solutions'&&raw.mode!=='real-solutions'&&raw.mode!=='expanded'&&raw.mode!=='factorised'&&raw.mode!=='equation'||raw.mode==='solutions'&&!rationalSolutionSet(raw.expression,raw.variable)||raw.mode==='real-solutions'&&!realSolutionSet(raw.expression,raw.variable)||(raw.mode==='expanded'||raw.mode==='factorised')&&!polynomialForm(raw.expression,raw.variable,raw.mode))return null;
+ return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'||raw.mode==='real-solutions'||raw.mode==='expanded'||raw.mode==='factorised'||raw.mode==='equation'?{mode:raw.mode}:{})};
 }
 export function readAlgebraCriterion(data:unknown){return isRecord(data)&&Object.keys(data).length===1?validateAlgebraCriterion(data.algebraRecallV1):null;}
 export type AlgebraResult='correct'|'non-equivalent'|'missing-solutions'|'extra-solutions'|'mixed-solutions'|'wrong-form'|'unsupported';
@@ -272,6 +288,10 @@ export function algebraResponseResult(criterion:AlgebraCriterion,response:string
   if(!actual||!expected)return 'unsupported';
   const missing=expected.some(r=>!actual.includes(r)),extra=actual.some(r=>!expected.includes(r));
   return missing&&extra?'mixed-solutions':missing?'missing-solutions':extra?'extra-solutions':'correct';
+ }
+ if(c.mode==='equation'){
+  const actual=polynomialEquationKey(response,c.variable);
+  return actual===null?'unsupported':actual===polynomialEquationKey(c.expression,c.variable)?'correct':'non-equivalent';
  }
  const actual=polynomialKey(response,c.variable);
  if(actual===null)return 'unsupported';
