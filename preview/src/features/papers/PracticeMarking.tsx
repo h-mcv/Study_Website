@@ -3,7 +3,7 @@ import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls'
 import {NativeInput} from '../../ui/native-controls';
 import type {StudyAiImage,createStudyAiJson} from '../../data/study-ai-json.ts';
 import {compressMathsPhoto} from '../assistant/maths-photo';
-import {requestPracticeMark,validateMarkInput,type MarkFeedback} from './practice-marking.ts';
+import {requestPracticeMark,validateMarkInput,markFeedbackForStorage,type MarkFeedback} from './practice-marking.ts';
 import {readSchemePage,type MarkingSource} from './marking-source.ts';
 import {documentUrl} from './paper-catalogue.ts';
 import {archiveSelection,type ArchiveSelection,type MarkCapture} from '../learning/exam-evidence.ts';
@@ -66,7 +66,7 @@ export function PracticeMarking({request,onPendingChange,source,snapshot,save}:{
   if(!save||!feedback||saved||savePending.current||!subjects.some(row=>row.id===subjectId)||!topic.trim())return;
   savePending.current=true;setSaving(true);setSaveMessage('');
   const savedCapture=capture?{attemptId:capture.attemptId,repeated:capture.repeated,...(capture.archive&&subjects.find(row=>row.id===subjectId)?.key===capture.archive.subjectKey?{archive:capture.archive}:{})}:null;
-  try{if(await save({kind:'record-mark',subjectId,topic,year:Number(year),question,feedback:{...feedback,points:feedback.points.map(({schemeExcerpt:unusedScheme,answerExcerpt:unusedAnswer,...point})=>{void unusedScheme;void unusedAnswer;return point;})},...(savedCapture?{capture:savedCapture}:{})})){setSaved(true);setSaveMessage('Practice result saved to your history.');}else setSaveMessage('Save not confirmed. Review account status before retrying.');}
+  try{if(await save({kind:'record-mark',subjectId,topic,year:Number(year),question,feedback:markFeedbackForStorage(feedback),...(savedCapture?{capture:savedCapture}:{})})){setSaved(true);setSaveMessage('Practice result saved to your history.');}else setSaveMessage('Save not confirmed. Review account status before retrying.');}
   catch{setSaveMessage('Practice result could not be saved.');}finally{savePending.current=false;setSaving(false);}
  }
  function reset(){if(savePending.current)return;setCapture(null);loadedArchive.current=null;hasFeedback.current=false;setYear(String(snapshot?defaultPrepYear(snapshot):2027));setSaved(false);setSaveMessage('');setTopic('');setSubjectId(subjects.find(row=>row.key===source?.paper.subjectId)?.id??'');pending.current?.abort();pending.current=null;reader.current?.abort();reader.current=null;setReading(false);setLoadedExcerpt(false);setReviewed(false);generation.current++;setBusy(false);setPreparing(false);setQuestion('');setScheme('');setAnswer('');setMaximum('20');setImage(null);setFeedback(null);setMessage('');}
