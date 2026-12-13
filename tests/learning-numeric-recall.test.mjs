@@ -102,6 +102,11 @@ test('result-specific feedback and spaced repair require consistent current dete
  const key=JSON.stringify(['d','c']);
  s.flashcardLearning.reviewHistory=[row(0,'wrong-unit'),row(1,'wrong-unit')];
  assert.equal(readNumericRepairs(s,['d'],now).get(key),'wrong-unit');
+ const clean=s.flashcardLearning.reviewHistory;
+ s.flashcardLearning.reviewHistory=[row(0,'wrong-unit'),row(2,'correct',{at:now-2*DAY-1000,learningEvidence:createReviewEvidence(q,'self',true,'s2')}),row(1,'wrong-unit')];
+ assert.equal(readNumericRepairs(s,['d'],now).size,0);
+ s.flashcardLearning.reviewHistory=clean;
+
  assert.equal(prepareAdaptiveGeneration(s,['d'],'mixed',now,true).guidedIntents[0].intent.reason,'numeric-unit-repair');
  s.flashcardLearning.reviewHistory=[row(0,'wrong-value'),row(1,'wrong-value')];
  assert.equal(readNumericRepairs(s,['d'],now).get(key),'wrong-value');
