@@ -85,6 +85,7 @@ test('objective writer rejects stale scope, malformed answers, duplicate attempt
  assert.ok(applyMaterialCommand(uncovered,cmd,at+DAY).error);
  const saved=applyMaterialCommand(s,cmd,at+DAY).snapshot;
  assert.ok(applyMaterialCommand(saved,cmd,at+DAY).error);
+ assert.ok(applyMaterialCommand(saved,{...cmd,attemptId:'new-id'},at+DAY+1000).error);
  assert.ok(applyMaterialCommand(saved,{kind:'set-material-teacher-comparison',questionId:q.id,attemptId:'a1',earned:5,confirmedSameResponse:true},at+2*DAY).error);
  assert.ok(applyMaterialCommand(s,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,expectedSections:q.sectionIds,attemptId:'ai',sessionId:'s1',mode:'online',assistance:'none',feedback:assessObjectiveTask(q.objectiveTask,responses('two','one')).feedback},at+DAY).error);
 });
