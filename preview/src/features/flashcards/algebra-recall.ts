@@ -2,7 +2,7 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {parseNumericValue} from './numeric-recall.ts';
 type Fraction={n:bigint;d:bigint};
 type Polynomial=Fraction[];
-export type AlgebraCriterion={version:1;variable:string;expression:string;mode?:'solutions'|'expanded'|'factorised'};
+export type AlgebraCriterion={version:1;variable:string;expression:string;mode?:'solutions'|'real-solutions'|'expanded'|'factorised'};
 const MAX_DEGREE=12,MAX_BITS=512;
 const zero={n:0n,d:1n},one={n:1n,d:1n};
 const abs=(n:bigint)=>n<0n?-n:n;
@@ -119,6 +119,79 @@ export function rationalSolutionSet(expression:string,variable:string):string[]|
   return [...new Set([fractionKey(div(add(neg(b),root),denominator)),fractionKey(div(add(neg(b),neg(root)),denominator))])].sort();
  }catch{return null;}
 }
+/** A real quadratic root is a + b sqrt(r), r nonnegative rational.
+ * The sign and exact square of the radical part canonically identify
+ * equivalent surds without factoring large integers or using floating point. */
+function realRootKey(a:Fraction,b:Fraction,r:Fraction):string{
+ if(!b.n||!r.n)return 'r:'+fractionKey(a);
+ const sn=sqrtExact(r.n),sd=sqrtExact(r.d);
+ if(sn!==null&&sd!==null)return 'r:'+fractionKey(add(a,mul(b,rational(sn,sd))));
+ const squared=mul(mul(b,b),r);
+ return 's:'+fractionKey(a)+':'+(b.n<0n?'-':'+')+fractionKey(squared);
+}
+const coefficients=(key:string)=>(JSON.parse(key) as [string,string][]).map(([n,d])=>rational(BigInt(n),BigInt(d)));
+const fractionText=(a:Fraction)=>a.d===1n?String(a.n):fractionKey(a);
+export function realSolutionSet(expression:string,variable:string):{keys:string[];labels:string[]}|null{
+ const key=polynomialKey(expression,variable);if(!key)return null;
+ try{
+  const p=coefficients(key);
+  if(p.length===2){const root=div(neg(p[0]!),p[1]!);return {keys:['r:'+fractionKey(root)],labels:[fractionText(root)]};}
+  if(p.length!==3)return null;
+  const [c,b,a]=p as [Fraction,Fraction,Fraction];
+  const d=add(mul(b,b),neg(mul({n:4n,d:1n},mul(a,c))));
+  if(d.n<0n)return {keys:[],labels:[]};
+  const denom=mul({n:2n,d:1n},a),center=div(neg(b),denom),scale=div(one,denom);
+  const sn=sqrtExact(d.n),sd=sqrtExact(d.d);
+  const roots=new Map<string,string>();
+  for(const k of [scale,neg(scale)]){
+   const key=realRootKey(center,k,d);
+   const label=sn!==null&&sd!==null?fractionText(add(center,mul(k,rational(sn,sd)))):fractionText(center)+(k.n<0n?' - ':' + ')+fractionText({n:abs(k.n),d:k.d})+'*sqrt('+fractionText(d)+')';
+   roots.set(key,label);
+  }
+  return {keys:[...roots.keys()].sort(),labels:[...roots.values()]};
+ }catch{return null;}
+}
+/** Accept exact rational arithmetic and a single nonnegative rational
+ * radicand per root. Evaluate a polynomial in that radical exactly, then
+ * reduce even powers. No variable denominators, nested radicals, arbitrary
+ * functions or numerical approximation. Unsupported syntax receives no mark. */
+function realResponseKey(raw:string,variable:string):string|null{
+ let s=raw.trim().replace(new RegExp('^'+variable+'\\s*=\\s*'),'').replace(/√\s*\(([^()]*)\)/g,'sqrt($1)').replace(/√\s*(\d+(?:\.\d+)?)/g,'sqrt($1)');
+ if(!s||/[zZ]/.test(s))return null;
+ let radicand:Fraction|undefined,invalid=false;
+ s=s.replace(/sqrt\(([^()]*)\)/g,(_,value:string)=>{
+  const r=parseNumericValue(value.trim());
+  if(!r||r.n<0n){invalid=true;return '';}
+  const next=rational(r.n,r.d);
+  if(radicand&&fractionKey(radicand)!==fractionKey(next)){invalid=true;return '';}
+  radicand=next;return '(z)';
+ });
+ if(invalid)return null;
+ const key=polynomialKey(s,'z');if(!key)return null;
+ const p=coefficients(key),r=radicand??zero;
+ let a=zero,b=zero,factor=one;
+ for(let i=0;i<p.length;i++){
+  if(i>1&&i%2===0)factor=mul(factor,r);
+  if(i%2===0)a=add(a,mul(p[i]!,factor));else b=add(b,mul(p[i]!,factor));
+ }
+ return realRootKey(a,b,r);
+}
+function realResponseSolutions(response:string,variable:string):string[]|null{
+ if(typeof response!=='string'||response.length>300||/[\r\n]/.test(response))return null;
+ const value=response.trim();
+ if(/^no real (?:solutions|roots)$/i.test(value)||value==='∅')return [];
+ let parts=value.split(/[,;]/);
+ if(parts.length===1&&value.includes('±')){
+  if(value.split('±').length!==2)return null;
+  parts=[value.replace('±','+'),value.replace('±','-')];
+ }
+ if(parts.length<1||parts.length>8)return null;
+ try{
+  const keys=parts.map(part=>realResponseKey(part,variable));
+  return keys.every((key):key is string=>key!==null)?[...new Set(keys)].sort():null;
+ }catch{return null;}
+}
+export const isAlgebraSolutionMode=(mode:unknown)=>mode==='solutions'||mode==='real-solutions';
 function responseSolutions(response:string,variable:string):string[]|null{
  if(typeof response!=='string'||response.length>300||/[\r\n]/.test(response))return null;
  const parts=response.split(/[,;]/);
@@ -181,20 +254,21 @@ export function polynomialForm(expression:string,variable:string,mode:'expanded'
  return count===degree;
 }
 export function algebraCriterionLabel(c:AlgebraCriterion){
+ if(c.mode==='real-solutions'){const roots=realSolutionSet(c.expression,c.variable);return roots?roots.labels.length?roots.labels.join(', '):'No real solutions':'Unavailable';}
  if(c.mode!=='solutions')return c.expression;
  const roots=rationalSolutionSet(c.expression,c.variable);
  return roots?roots.map(root=>{const [n,d]=root.split('/');return d==='1'?n:root;}).join(', '):'Unavailable';
 }
 export function validateAlgebraCriterion(raw:unknown):AlgebraCriterion|null{
- if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||polynomialKey(raw.expression,raw.variable)===null||raw.mode!==undefined&&raw.mode!=='solutions'&&raw.mode!=='expanded'&&raw.mode!=='factorised'||raw.mode==='solutions'&&!rationalSolutionSet(raw.expression,raw.variable)||(raw.mode==='expanded'||raw.mode==='factorised')&&!polynomialForm(raw.expression,raw.variable,raw.mode))return null;
- return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'||raw.mode==='expanded'||raw.mode==='factorised'?{mode:raw.mode}:{})};
+ if(!isRecord(raw)||raw.version!==1||typeof raw.variable!=='string'||typeof raw.expression!=='string'||polynomialKey(raw.expression,raw.variable)===null||raw.mode!==undefined&&raw.mode!=='solutions'&&raw.mode!=='real-solutions'&&raw.mode!=='expanded'&&raw.mode!=='factorised'||raw.mode==='solutions'&&!rationalSolutionSet(raw.expression,raw.variable)||raw.mode==='real-solutions'&&!realSolutionSet(raw.expression,raw.variable)||(raw.mode==='expanded'||raw.mode==='factorised')&&!polynomialForm(raw.expression,raw.variable,raw.mode))return null;
+ return {version:1,variable:raw.variable,expression:raw.expression.trim(),...(raw.mode==='solutions'||raw.mode==='real-solutions'||raw.mode==='expanded'||raw.mode==='factorised'?{mode:raw.mode}:{})};
 }
 export function readAlgebraCriterion(data:unknown){return isRecord(data)&&Object.keys(data).length===1?validateAlgebraCriterion(data.algebraRecallV1):null;}
 export type AlgebraResult='correct'|'non-equivalent'|'missing-solutions'|'extra-solutions'|'mixed-solutions'|'wrong-form'|'unsupported';
 export function algebraResponseResult(criterion:AlgebraCriterion,response:string):AlgebraResult{
  const c=validateAlgebraCriterion(criterion);if(!c)return 'unsupported';
- if(c.mode==='solutions'){
-  const actual=responseSolutions(response,c.variable),expected=rationalSolutionSet(c.expression,c.variable);
+ if(isAlgebraSolutionMode(c.mode)){
+  const actual=c.mode==='real-solutions'?realResponseSolutions(response,c.variable):responseSolutions(response,c.variable),expected=c.mode==='real-solutions'?realSolutionSet(c.expression,c.variable)?.keys:rationalSolutionSet(c.expression,c.variable);
   if(!actual||!expected)return 'unsupported';
   const missing=expected.some(r=>!actual.includes(r)),extra=actual.some(r=>!expected.includes(r));
   return missing&&extra?'mixed-solutions':missing?'missing-solutions':extra?'extra-solutions':'correct';
