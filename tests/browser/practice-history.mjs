@@ -121,6 +121,38 @@ try{
  await history.getByText('Diagnostic result saved.',{exact:true}).waitFor();
  await history.getByText(/Geometry · 32% estimated · 2 attempts/).waitFor();
  await page.getByText('Confirmed fixture writes: 9',{exact:true}).waitFor();
+ // Reviewed rubric input uses the actual player and saved material writer.
+ await page.getByRole('button',{name:'Open rubric practice',exact:true}).click();
+ const rubric=page.getByRole('region',{name:'Reviewed rubric practice'});
+ await rubric.getByText('Complete the synthetic speaking task.',{exact:true}).waitFor();
+ assert.equal(await rubric.getByText('Reviewed standard A',{exact:true}).count(),0);
+ assert.equal(await rubric.getByRole('button',{name:'Submit attempt and open criteria'}).isDisabled(),true);
+ await rubric.getByLabel('I have completed the attempt and am ready to compare it with the scoring criteria',{exact:true}).check();
+ await rubric.getByRole('button',{name:'Submit attempt and open criteria'}).click();
+ await rubric.getByText('Reviewed standard A',{exact:true}).waitFor();
+ const awardA=rubric.getByLabel('Award for Criterion A',{exact:true}),awardB=rubric.getByLabel('Award for Criterion B',{exact:true});
+ await awardA.fill('0');
+ assert.equal(await rubric.getByRole('button',{name:'Save rubric result',exact:true}).isDisabled(),true);
+ await awardB.fill('7');
+ assert.equal(await rubric.getByRole('button',{name:'Save rubric result',exact:true}).isDisabled(),true);
+ await awardB.fill('2');
+ await rubric.getByText('Self-assessed rubric: 2/10',{exact:true}).waitFor();
+ assert.equal(await rubric.getByRole('button',{name:'Save rubric result',exact:true}).isDisabled(),true);
+ await rubric.getByLabel('I compared this exact completed response with the reviewed criteria and entered each award',{exact:true}).check();
+ await rubric.getByRole('button',{name:'Save rubric result',exact:true}).click();
+ await rubric.getByRole('button',{name:'Rubric result saved',exact:true}).waitFor();
+ await page.getByText(/Saved rubric awards: .*"marking":"self-rubric","earned":2/).waitFor();
+ await page.getByRole('button',{name:'New rubric practice session',exact:true}).click();
+ await rubric.getByLabel('I used additional hints or a model during this attempt',{exact:true}).check();
+ await rubric.getByLabel('I have completed the attempt and am ready to compare it with the scoring criteria',{exact:true}).check();
+ await rubric.getByRole('button',{name:'Submit attempt and open criteria'}).click();
+ await awardA.fill('4');await awardB.fill('6');
+ await rubric.getByLabel('Actual teacher-awarded marks for this response',{exact:true}).check();
+ await rubric.getByText('Teacher-awarded (student-reported): 10/10',{exact:true}).waitFor();
+ await rubric.getByLabel('My teacher assessed this exact completed response using these same criteria and awards',{exact:true}).check();
+ await rubric.getByRole('button',{name:'Save rubric result',exact:true}).click();
+ await rubric.getByRole('button',{name:'Rubric result saved',exact:true}).waitFor();
+ await page.getByText(/Saved rubric awards: .*"marking":"teacher-reported","earned":10.*"assistance":"cue"/).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Practice marking validates feedback, retains rejected saves, records original mastery and supports mistake review.');
 }finally{await browser.close();}
