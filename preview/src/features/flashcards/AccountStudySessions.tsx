@@ -2,7 +2,7 @@ import { NativeButton, NativeTextArea } from '../../ui/native-controls';
 import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import {intentDescription,type QuestionIntentReason} from '../learning/question-intent';
 import {assessWorking,readWorkingResponses,workingStepLabel} from './working-recall';
-import {algebraResponseScore,algebraCriterionLabel} from './algebra-recall';
+import {algebraResponseScore,algebraCriterionLabel,isAlgebraSolutionMode} from './algebra-recall';
 import {numericCriterionLabel,numericResponseScore} from './numeric-recall';
 import {guidedExactRefillScope,advanceGuidedExact} from '../learning/start-guided-review';
 import {useResponseDuration} from '../learning/use-response-duration.ts';
@@ -67,7 +67,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
   }
   async function grade(response: StudyAnswer) {
     if(working&&response.kind==='text'&&response.selfScore===undefined&&!assessWorking(working,response.value)){setMarkMessage('Use one supported result per checkpoint, or leave a checkpoint blank. Unsupported expressions require self-check. No mark has been saved.');return;}
-    if(model?.kind==='text'&&model.algebraCriterion&&response.kind==='text'&&response.selfScore===undefined&&algebraResponseScore(model.algebraCriterion,response.value)===null){setMarkMessage(model.algebraCriterion.mode==='solutions'?'Enter all rational solutions separated by commas, or compare and self-grade. No mark has been saved.':'Enter one supported polynomial expression, or compare and self-grade. No mark has been saved.');return;}
+    if(model?.kind==='text'&&model.algebraCriterion&&response.kind==='text'&&response.selfScore===undefined&&algebraResponseScore(model.algebraCriterion,response.value)===null){setMarkMessage(model.algebraCriterion.mode==='real-solutions'?'Enter exact roots separated by commas, using sqrt(…) for a surd, or no real solutions. Unsupported syntax can be self-graded. No mark has been saved.':model.algebraCriterion.mode==='solutions'?'Enter all rational solutions separated by commas, or compare and self-grade. No mark has been saved.':'Enter one supported polynomial expression, or compare and self-grade. No mark has been saved.');return;}
     if(model?.kind==='text'&&model.numericCriterion&&response.kind==='text'&&response.selfScore===undefined&&numericResponseScore(model.numericCriterion,response.value)===null){setMarkMessage('Enter one supported numerical result with its unit, or compare and self-grade. No mark has been saved.');return;}
     setMarkMessage('');await save({ kind: 'grade', ...cursor, answer: response, ...(!revealed?duration():{}) });
   }
@@ -125,7 +125,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
           {model.kind === 'timeline' ? <ol>{model.items.map(item => <li key={item}>{item}</li>)}</ol>
             : <p className="card-text">{model.answer}</p>}
           {model.kind==='text'&&model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
-          {model.kind==='text'&&model.algebraCriterion&&<p>{model.algebraCriterion.mode==='solutions'?'Reviewed solution set:':'Reviewed equivalent expression:'} {algebraCriterionLabel(model.algebraCriterion)}. Final expression only; compare your working separately.</p>}
+          {model.kind==='text'&&model.algebraCriterion&&<p>{isAlgebraSolutionMode(model.algebraCriterion.mode)?'Reviewed solution set:':'Reviewed equivalent expression:'} {algebraCriterionLabel(model.algebraCriterion)}. Final expression only; compare your working separately.</p>}
           {model.kind==='text'&&model.numericCriterion&&<p>Reviewed numerical result: {numericCriterionLabel(model.numericCriterion)}. Final answer only; compare your working with the model.</p>}
           <NativeButton type="button" disabled={marking} onClick={() => void advance()}>
             {marking?'Preparing more questions…':feed?'Continue review':entry.index + 1 < entry.queue.length ? 'Next saved question' : entry.retryQueue.length ? 'Start retry round' : 'Finish saved test'}
@@ -147,7 +147,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
         </>
       ) : (
         <>
-          {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='solutions'?'Enter every distinct rational solution separated by commas. Use fractions or exact decimals. Working is not assessed.':model.algebraCriterion.mode==='expanded'?'Enter an expanded polynomial with like terms collected.':model.algebraCriterion.mode==='factorised'?'Enter a fully factorised product of linear factors.':'Enter a single polynomial in '+model.algebraCriterion.variable+'. Equivalent expressions are accepted; working and required forms are not assessed.'}</p>}
+          {model.kind==='text'&&model.algebraCriterion&&<p className="sl-help">{model.algebraCriterion.mode==='real-solutions'?'Enter every distinct exact real root, separated by commas. Use sqrt(2), (1+sqrt(5))/2, or a single ± expression. For an empty real set enter no real solutions. Working is not assessed.':model.algebraCriterion.mode==='solutions'?'Enter every distinct rational solution separated by commas. Use fractions or exact decimals. Working is not assessed.':model.algebraCriterion.mode==='expanded'?'Enter an expanded polynomial with like terms collected.':model.algebraCriterion.mode==='factorised'?'Enter a fully factorised product of linear factors.':'Enter a single polynomial in '+model.algebraCriterion.variable+'. Equivalent expressions are accepted; working and required forms are not assessed.'}</p>}
           {model.kind==='text'&&model.numericCriterion&&<p className="sl-help">Work out the result independently. Enter one numerical answer, including a unit if required. Only the final answer is checked, not your working.</p>}
           {working?<div className="sl-stack"><p>Work through the exercise independently. Enter one result per checkpoint; leave any you cannot complete blank (or enter ? to explicitly omit all). No answers are shown until checking or self-check.</p>{working.steps.map((step,i)=><label key={step.label}>{step.label} ({step.points} practice points)<NativeTextArea rows={1} maxLength={300} disabled={marking||revealed} value={workingAnswers[i]??''} onChange={event=>{const values=[...workingAnswers];values[i]=event.currentTarget.value.replace(/[\r\n]/g,' ');setAnswer(values.join('\n'));}}/></label>)}</div>:<label>{model.kind === 'list' ? 'Your answer, one item per line' : 'Your answer'}
             <NativeTextArea value={answer} disabled={marking} onChange={event => setAnswer(event.currentTarget.value)} rows={4} maxLength={3000} />
@@ -157,7 +157,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, sa
             <p className="card-text">{model.answer}</p>
             {working&&<ol>{working.steps.map(step=><li key={step.label}>{step.label}: {workingStepLabel(step)}</li>)}</ol>}
             {model.exactAnswers&&<p>Accepted exact answers: {model.exactAnswers.join(' · ')}</p>}
-            {model.algebraCriterion&&<p>{model.algebraCriterion.mode==='solutions'?'Reviewed solution set:':'Reviewed equivalent expression:'} {algebraCriterionLabel(model.algebraCriterion)}</p>}
+            {model.algebraCriterion&&<p>{isAlgebraSolutionMode(model.algebraCriterion.mode)?'Reviewed solution set:':'Reviewed equivalent expression:'} {algebraCriterionLabel(model.algebraCriterion)}</p>}
             {model.numericCriterion&&<p>Reviewed numerical result: {numericCriterionLabel(model.numericCriterion)}</p>}
             <div className="study-actions">{([[1, 'Got it'], [0.5, 'Partly'], [0, 'Missed it']] as const).map(([score, label]) => (
               <NativeButton type="button" key={score} disabled={marking||!answer.trim()} onClick={() => void grade({ kind: 'text', value: answer, selfScore: score })}>
