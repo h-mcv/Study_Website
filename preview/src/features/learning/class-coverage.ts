@@ -15,7 +15,7 @@ export type ClassCoverageCommand=
  | {kind:'set-learning-topic-tags';chapterId:string;sectionId:string;tags:string[];reviewed:boolean}
  | {kind:'set-learning-frontier';chapterId:string;sectionId:string;complete:boolean}
  | {kind:'split-learning-section';chapterId:string;sectionId:string;sections:string[]}
- | {kind:'link-learning-deck';deckId:string;chapterId:string;sectionIds:string[]}
+ | {kind:'link-learning-deck';deckId:string;chapterId:string;sectionIds:string[];expectedStamp?:string}
  | {kind:'unlink-learning-deck';deckId:string}
  | {kind:'set-section-dependency';before:string;after:string;reviewed:boolean;remove?:boolean};
 
@@ -120,6 +120,7 @@ export function applyClassCoverage(snapshot:LegacyStudySnapshot,command:ClassCov
   if(!c||!active(c.subjectId)||decks.length!==1||!isRecord(decks[0])||decks[0].subjectId!==c.subjectId||!Array.isArray(command.sectionIds)||!command.sectionIds.length||new Set(command.sectionIds).size!==command.sectionIds.length||command.sectionIds.some(id=>!c.sections.some(s=>s.id===id)))return {error:'Choose a deck in this subject and the exact sections its contents cover.'};
   const stamp=deckCoverageStamp(decks[0]);
   if(!stamp)return {error:'Deck content is unavailable or needs recovery.'};
+  if(command.expectedStamp!==undefined&&command.expectedStamp!==stamp)return {error:'This deck changed after you reviewed it. Check its current contents and scope again.'};
   next={...coverage,links:[...coverage.links.filter(l=>l.deckId!==command.deckId),{deckId:command.deckId,chapterId:c.id,sectionIds:[...command.sectionIds],stamp}]};
  }else if(command.kind==='unlink-learning-deck'){
   if(!coverage.links.some(l=>l.deckId===command.deckId))return {error:'This deck link is unavailable.'};
@@ -136,4 +137,14 @@ export function embeddedDeckAllowed(snapshot:LegacyStudySnapshot,deckId:string,s
  const deck=rows.length===1&&isRecord(rows[0])?rows[0]:null;
  const stamp=deckCoverageStamp(deck);
  return !!deck&&deck.subjectId===subjectId&&!!stamp&&coverageAllowsDeck(readClassCoverage(snapshot),subjectId,deckId,stamp);
+}
+
+
+/** Exact title/label matches only, useful for pre-filling a reviewed scope.
+ * A title never confirms what is actually on every card, nor its coverage.
+ * Reject ambiguity across all chapters of this subject, not just covered ones. */
+export function suggestDeckSection(coverage:ClassCoverage|null|undefined,subjectId:string,topic:string){
+ const key=learningTopicKey(topic);if(!key)return null;
+ const matches=(coverage?.chapters??[]).filter(c=>c.subjectId===subjectId).flatMap(chapter=>chapter.sections.filter(s=>[s.title,...(s.topicTags??[])].some(label=>learningTopicKey(label)===key)).map(section=>({chapterId:chapter.id,sectionId:section.id,chapterTitle:chapter.title,sectionTitle:section.title,status:section.status})));
+ return matches.length===1?matches[0]!:null;
 }
