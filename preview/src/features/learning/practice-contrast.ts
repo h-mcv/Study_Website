@@ -19,9 +19,8 @@ const archiveIdentity=(q:SourceQuestion)=>q.archive&&EXAM_QUESTION_INDEX.find(e=
  * Two recent accepted distinct-day strong scores on precisely the same
  * section set are a cautious readiness signal, not a transfer prediction.
  * The index supplies contrast labels only, not a coverage or mark claim. */
-export function practiceContrastIndex(questions:readonly SourceQuestion[],materials:readonly Material[],attempts:readonly MaterialAttempt[],date:string){
+export function practiceContrastIndex(questions:readonly SourceQuestion[],materials:readonly Material[],attempts:readonly MaterialAttempt[],date:string,ready=materialScopeReadiness(questions,materials,attempts,date)){
  const owners=new Map(materials.map(m=>[m.id,m.subjectId]));
- const ready=materialScopeReadiness(questions,materials,attempts,date);
  const result=new Map<string,PracticeContrast[]>();
  for(const q of questions){
   const subject=owners.get(q.materialId),entry=archiveIdentity(q);
