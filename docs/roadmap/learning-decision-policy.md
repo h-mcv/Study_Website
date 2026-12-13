@@ -178,3 +178,12 @@ The chapter editor can suggest an existing deck's section from a unique exact ti
 
 
 The exam scope picker also reports how many eligible reviewed questions fit the live remaining budget, using the same scoped candidate selection and exclusion policy as the actual start command. It never reveals a question or its solution in that preview. Explicit select-all is limited to already covered sections in the current chapter; it does not mark new coverage or confirm the teacher's assessment scope. The student can review, clear or save their selection using the existing assessment controls.
+
+
+## LC Higher Maths 2025 indexed source coverage
+
+The reviewed index contains 28 additional original-paper practice units across both Higher Level papers (17 Paper 1, 11 Paper 2), with editorial topic labels, suggested minutes, physical PDF page ranges, and the exact combined SEC marking-scheme identity. The marks represented by the entries are 380 and 370 respectively, not the marks a candidate is required to attempt. Paper 2 Q7(a) is deliberately excluded from automatic discovery because measurements on a printed scale drawing require a correctly sized physical copy. Paper 1 Q10 is indexed at 50 marks: the examination question and sum of its marking units agree at 50 despite the scheme heading saying 40. Confirm against the original before approving a draft.
+
+Numbered-paper search explicitly filters paper identity rather than loosely matching a question number. Import and practice labels distinguish Paper 1 from Paper 2, while saved reference keys and archive identities are preserved. No examination text or solutions were transcribed into the index. Topic labels are reviewed discovery metadata, not an official learning-outcome mapping, and only explicit covered-section mappings and student-approved drafts enter guided practice. Other years, levels, and subjects still need systematic reviewed source coverage.
+
+Sources: [2025 Higher Maths Paper 1](https://bunny-wp-pullzone-uopc8vt2si.b-cdn.net/wp-content/uploads/2023/10/Maths-LC-H-2025-P1.pdf), [Paper 2](https://a.storyblok.com/f/152956/x/d45457df4e/2025-lc-maths-h-paper-2.pdf), [combined SEC marking scheme](https://blob-static.studyclix.ie/cms/media/76c31c98-125d-4504-9d0e-9a245da13d57.pdf).
