@@ -7,6 +7,10 @@ export type MarkInput={question:string;scheme:string;answer:string;max:number;im
 export type MarkPoint={criterion:string;awarded:number;available:number;feedback:string;schemeExcerpt?:string;answerExcerpt?:string};
 export type MarkFeedback={points:MarkPoint[];earned:number;max:number;workedAnswer:string;next:string;mistakeType:MistakeType};
 export type MarkResponse={feedback:MarkFeedback}|{error:string};
+/** Live answer quotations are not duplicated into saved study history. */
+export function markFeedbackForStorage(feedback:MarkFeedback):MarkFeedback{
+ return {...feedback,points:feedback.points.map(({criterion,awarded,available,feedback:comment})=>({criterion,awarded,available,feedback:comment}))};
+}
 const bounded=(value:unknown,max:number):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
 export function validateMarkInput(input:MarkInput):string|null{
  if(!bounded(input.question,2200)||!bounded(input.scheme,3500))return 'Enter the question and relevant marking scheme excerpt.';
