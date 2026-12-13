@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {requestPracticeMark,validateMarkInput} from '../preview/src/features/papers/practice-marking.ts';
+import {requestPracticeMark,validateMarkInput,decodeGroundedMarkResponse,decodeMarkResponse} from '../preview/src/features/papers/practice-marking.ts';
 const questionImage={mimeType:'image/jpeg',data:'/9j/AAAA'};
 const answerImage={mimeType:'image/jpeg',data:'/9j/BBBB'};
 const base={question:'Find the gradient from the graph.',scheme:'Award 2 marks for the slope.',max:2,answer:'The gradient is 4.'};
@@ -35,4 +35,22 @@ test('a reference alone is not an answer; invalid images and oversized combined 
 test('an illegible or mismatched visual reference returns no marks',async()=>{
  const result=await requestPracticeMark({...base,questionImage},async(input,decode)=>({status:'ready',value:decode({error:'Required graph is unreadable.'})}),new AbortController().signal);
  assert.equal(result.status,'invalid');assert.equal(result.message,'Required graph is unreadable.');
+});
+
+
+test('typed scoring rejects fabricated reference or answer evidence and keeps legacy storage compatible',async()=>{
+ const grounded={...raw,points:[{...raw.points[0],schemeExcerpt:'Award 2 marks for the slope.',answerExcerpt:'The gradient is 4.'}]};
+ const decoded=decodeGroundedMarkResponse(grounded,base);
+ assert.equal(decoded.feedback.points[0].answerExcerpt,base.answer);
+ assert.equal(decoded.feedback.points[0].schemeExcerpt,base.scheme);
+ assert.equal(decodeMarkResponse(grounded,2).feedback.points[0].answerExcerpt,undefined);
+ for(const point of [raw.points[0],{...grounded.points[0],schemeExcerpt:'Invented rule'},{...grounded.points[0],answerExcerpt:'Invented response'},{...grounded.points[0],answerExcerpt:''}]){
+  assert.equal(decodeGroundedMarkResponse({...raw,points:[point]},base),undefined);
+ }
+ assert.ok(decodeGroundedMarkResponse({...raw,points:[{...grounded.points[0],awarded:0,answerExcerpt:''}]},base));
+ const mock=payload=>async(input,decode)=>{assert.match(input.system,/exact contiguous quotation/);const value=decode(payload);return value?{status:'ready',value}:{status:'invalid-response'};};
+ const rejected=await requestPracticeMark(base,mock(raw),new AbortController().signal);
+ assert.equal(rejected.status,'invalid-response');
+ const accepted=await requestPracticeMark(base,mock(grounded),new AbortController().signal);
+ assert.equal(accepted.status,'ready');assert.equal(accepted.feedback.earned,2);
 });
