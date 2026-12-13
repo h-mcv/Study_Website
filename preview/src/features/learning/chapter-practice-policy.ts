@@ -15,7 +15,7 @@ export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input
  const library=input.materials;if(!library)return fallback;
  const owners=new Set(library.materials.filter(m=>m.subjectId===input.subjectId).map(m=>m.id));
  const teacherSources=new Set(library.materials.filter(m=>m.subjectId===input.subjectId&&m.kind==='school-exam').map(m=>m.id));
- const questions=new Map(library.questions.filter(q=>owners.has(q.materialId)&&q.sectionIds.length===1&&q.sectionIds[0]===input.sectionId).map(q=>[q.id,q]));
+ const questions=new Map(library.questions.filter(q=>!q.rubric&&owners.has(q.materialId)&&q.sectionIds.length===1&&q.sectionIds[0]===input.sectionId).map(q=>[q.id,q]));
  const observations=new Map<string,{date:string;score:number;kind:string}>();
  const seen=new Set<string>();
  const rows=library.attempts.filter(a=>questions.has(a.questionId)).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
