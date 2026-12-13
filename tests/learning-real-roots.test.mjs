@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {realSolutionSet,algebraResponseResult,algebraCriterionLabel,validateAlgebraCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
+import {polynomialEquationKey,realSolutionSet,algebraResponseResult,algebraCriterionLabel,validateAlgebraCriterion} from '../preview/src/features/flashcards/algebra-recall.ts';
 import {parseWorkingRows,assessWorking,workingRows} from '../preview/src/features/flashcards/working-recall.ts';
 import {buildStructuredCard,readCardFields} from '../preview/src/features/flashcards/structured-card-editor.ts';
 import {readStudyDecks} from '../preview/src/features/flashcards/backup-decks.ts';
@@ -52,4 +52,24 @@ test('reviewed real-root mode round trips through the editor, checkpoint scorer,
  assert.ok(working);assert.match(workingRows(working),/real-solutions/);
  assert.equal(assessWorking(working,'x^2-2\n±sqrt(2)').score,1);
  assert.equal(assessWorking(working,'x^2-2\nsqrt(2)').score,.4);
+});
+
+
+test('equation checkpoints check polynomial transformations without accepting changed domains or degrees',()=>{
+ const criterion={version:1,variable:'x',expression:'2x+3=7',mode:'equation'};
+ assert.ok(validateAlgebraCriterion(criterion));
+ assert.equal(polynomialEquationKey('2x+3=7','x'),polynomialEquationKey('x=2','x'));
+ for(const response of ['2x=4','x=2','2=x','4-2x=0','(x+3)/2=5/2','-3x=-6'])assert.equal(algebraResponseResult(criterion,response),'correct',response);
+ for(const response of ['x=3','x^2=4','(x-2)^2=0','x(x-2)=0'])assert.equal(algebraResponseResult(criterion,response),'non-equivalent',response);
+ for(const response of ['x/x=1','(x^2-4)/(x+2)=0','x=x','1=2','2x+3','x=2=2','x=2\n','sin(x)=0'])assert.equal(algebraResponseResult(criterion,response),'unsupported',response);
+ const quadratic={...criterion,expression:'x^2-x-2=0'};
+ assert.equal(algebraResponseResult(quadratic,'(x-2)(x+1)=0'),'correct');
+ assert.equal(algebraResponseResult(quadratic,'x^2=x+2'),'correct');
+ assert.equal(algebraResponseResult(quadratic,'x=2'),'non-equivalent');
+ const checkpoint=parseWorkingRows('Rearrangement | 2 | equation | x | 2x=4\nAll roots | 3 | real-solutions | x | 2x-4');
+ assert.ok(checkpoint);assert.equal(assessWorking(checkpoint,'4x=8\n2').score,1);
+ assert.equal(assessWorking(checkpoint,'4x=6\n2').score,.6);
+ assert.equal(assessWorking(checkpoint,'x/x=1\n2'),null);
+ const card=buildStructuredCard({...readCardFields(),front:'Enter an equivalent equation.',back:'Subtract 3 from both sides.',algebraVariable:'x',algebraExpression:'2x+3=7',algebraMode:'equation'});
+ assert.ok(card.card,card.error);assert.equal(readCardFields(card.card).algebraMode,'equation');
 });
