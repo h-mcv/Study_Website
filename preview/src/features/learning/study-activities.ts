@@ -9,12 +9,13 @@ import {materialSelfCheckPolicy} from './material-self-check.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 import {assessmentTargets,assessmentPracticePriorities,currentAssessmentScope,type AssessmentTarget} from './assessment-scope.ts';
 import {sectionDependencyPriorities} from './section-dependencies.ts';
+import {materialScopeReadiness,synthesisPracticeReady} from './practice-readiness.ts';
 import {practiceContrastIndex,contrastingPractice,type PracticeContrast} from './practice-contrast.ts';
 import {rankChapterMethods} from './chapter-practice-policy.ts';
 import {recommendPracticeMethod,subjectPracticeMethods,type PracticeMethod} from './subject-practice-methods.ts';
 
 export type ActivityKind='homework'|'coursework'|'flashcard-review'|'flashcard-create'|'flashcard-audit'|'chapter-review'|'saved-practice'|'material-question'|'topic-review'|'exam-prep'|'manual';
-export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceContrasts?:PracticeContrast[];practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string;assessment?:AssessmentTarget};
+export type StudyActivity={id:string;kind:ActivityKind;subjectId:string;title:string;minutes:number;minimum:number;priority:number;essential:boolean;reason:string;instructions:string;taskId?:string;dueDate?:string;classTopicId?:string;deckId?:string;chapterId?:string;sectionId?:string;plannedItemId?:string;practiceId?:string;materialQuestionId?:string;materialReviewedAt?:number;materialScopeKey?:string;practiceContrasts?:PracticeContrast[];synthesisReady?:true;practiceMethods?:PracticeMethod[];practiceMethod?:PracticeMethod;practiceReason?:string;assessment?:AssessmentTarget};
 /** Recheck the exact chapter/section identity before exposing an activity. */
 export function coveredSectionForActivity(coverage:ClassCoverage|null|undefined,subjectId:string,chapterId:string|undefined,sectionId:string|undefined){
  if(!chapterId||!sectionId)return undefined;
@@ -140,6 +141,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   return !!m&&compatibleArchive(data,m.subjectId,q.archive?.subjectKey)&&materialQuestionEligible(q,m,coverage);
  });
  const contrasts=practiceContrastIndex(eligibleQuestions,materials,attempts,context.date);
+ const readiness=materialScopeReadiness(eligibleQuestions,materials,attempts,context.date);
  for(const q of eligibleQuestions){
   const m=materials.find(m=>m.id===q.materialId);
   if(!m)continue;
@@ -150,7 +152,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const transfer=materialTransferBonus(q,m,eligibleQuestions,materials,attempts,context.date);
   const priority=policy.priority+(selfCheck?.bonus??0)+transfer;
   const reason=selfCheck&&selfCheck.reason!=='No current self-check'?selfCheck.reason:transfer>0?'Different reviewed question in the same scope after successful repair':policy.reason==='estimated-repeat'?'Spaced revisit based on prior independent estimated mark':policy.reason==='teacher-marked-source'?'Practise a reviewed school assessment using its original teacher mark':'Reviewed question from your study materials';
-  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason,instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds),...(contrasts.has(q.id)?{practiceContrasts:contrasts.get(q.id)!}:{})});
+  add({id:'material:'+q.id,kind:'material-question',subjectId:m.subjectId,title:'Independent practice',minutes:q.minutes,minimum:q.minutes,priority,essential:false,reason,instructions:'Complete the question independently. Previous marks and corrections are withheld until submission.',materialQuestionId:q.id,materialReviewedAt:q.reviewedAt,materialScopeKey:materialSectionKey(q.sectionIds),...(contrasts.has(q.id)?{practiceContrasts:contrasts.get(q.id)!}:{}),...(synthesisPracticeReady(q,m.subjectId,readiness,attempts)?{synthesisReady:true as const}:{})});
  }
  const examSubjects=new Set<string>();
  const upcoming=data.exams.flatMap(p=>p.sittings.map(s=>({period:p.name,periodId:p.id,...s}))).filter(s=>s.subjectId&&s.date>=context.date&&daysTo(s.date,context.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
@@ -218,10 +220,10 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  const contrast=(a:StudyActivity)=>a.kind==='material-question'&&previous?.kind==='material-question'&&a.subjectId===previous.subjectId&&contrastingPractice(previous.practiceContrasts,a.practiceContrasts);
  const ranked=pool.map(a=>({a,score:a.priority-(a.kind===previous?.kind&&flashcards(a)?12:0)-(previous?.kind==='flashcard-review'&&flashcards(a)?8:0)})).sort((a,b)=>{
   if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
-  return b.score-a.score||Number(!!followUp(b.a))-Number(!!followUp(a.a))||Number(contrast(b.a))-Number(contrast(a.a))||Number(a.a.subjectId===previous?.subjectId)-Number(b.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
+  return b.score-a.score||Number(!!followUp(b.a))-Number(!!followUp(a.a))||Number(contrast(b.a))-Number(contrast(a.a))||Number(b.a.synthesisReady===true)-Number(a.a.synthesisReady===true)||Number(a.a.subjectId===previous?.subjectId)-Number(b.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
  });
  const next=ranked[0]?.a;
  if(!next)return null;
  const minutes=Math.min(Math.floor(remaining),next.minutes);
- return {...next,minutes,...(followUp(next)?{reason:next.reason+' · Independent follow-up to completed supported practice on this section'}:{}),...(contrast(next)?{reason:next.reason+' · Practise choosing the appropriate method independently',instructions:'Identify the relevant principle or approach from the question itself and explain why it applies. Then solve the question without notes or hints. Compare your reasoning with the reviewed solution afterwards.'}:{}),...(next.practiceMethods?{practiceMethod:recommendPracticeMethod(next.practiceMethods,minutes)}:{})};
+ return {...next,minutes,...(followUp(next)?{reason:next.reason+' · Independent follow-up to completed supported practice on this section'}:{}),...(contrast(next)?{reason:next.reason+' · Practise choosing the appropriate method independently',instructions:'Identify the relevant principle or approach from the question itself and explain why it applies. Then solve the question without notes or hints. Compare your reasoning with the reviewed solution afterwards.'}:{}),...(next.synthesisReady?{reason:next.reason+' · Integrate separately practised covered skills in a reviewed synthesis task',instructions:'Work independently. Identify how the required ideas connect and justify your approach without hints. Check against the reviewed solution afterwards.'}:{}),...(next.practiceMethods?{practiceMethod:recommendPracticeMethod(next.practiceMethods,minutes)}:{})};
 }
