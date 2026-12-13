@@ -33,6 +33,28 @@ const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:v
  subjectNoteSections:[{id:'general',subjectId:'fixture-maths',name:'General'}],
  subjectNotes:[{id:'algebra',subjectId:'fixture-maths',sectionId:'general',title:'Algebra',type:'document',html:'<p>Important <b>formula</b></p>',board:{shapes:[]},blocks:[],ink:[],createdAt:Date.parse(revision),updatedAt:Date.parse(revision)}],
  exams:[{id:'fixture-test',assessmentType:'test',name:'Synthetic maths test',start:'2026-12-10',end:'2026-12-10',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2026-12-10',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90,recordedDate:'2026-12-11'}}]}]};
+const archiveFixture=['lc','jc'].flatMap(level=>['maths','french'].flatMap(subjectId=>[2025,2024].flatMap(year=>{
+ const subjectName=subjectId==='maths'?'Mathematics':'French',root=level+'/'+subjectId+'/'+year+'/';
+ return [{level,subjectId,subjectName,year,label:'Higher Level',language:'english-version',file:root+'paper.pdf',markingSchemeFile:root+'marking-scheme.pdf',bytes:1000},
+ {level,subjectId,subjectName,year,label:'Higher Level Marking Scheme',language:'english-version',file:root+'marking-scheme.pdf',bytes:1000}];
+})));
+function examplePdf(){
+ const stream='BT /F1 18 Tf 60 730 Td (Comparison fixture - Mathematics) Tj 0 -50 Td (1. Find the value of x.) Tj ET 60 620 m 540 620 l S';
+ const objects=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'
+ ];
+ let body='%PDF-1.4\n';
+ const offsets=objects.map((object,index)=>{
+  const offset=body.length;body+=(index+1)+' 0 obj\n'+object+'\nendobj\n';return offset;
+ });
+ return Buffer.from(body+'xref\n0 6\n0000000000 65535 f \n'+offsets.map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+body.length+'\n%%EOF\n');
+}
+const pdfFixture=examplePdf();
+const archiveOrigin='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
 const legacyClient=`
 const make=table=>{
  const query={select:()=>query,eq:()=>query,neq:()=>query,in:()=>query,not:()=>query,order:()=>query,limit:()=>query,gte:()=>query,is:()=>query,or:()=>query,insert:()=>query,
@@ -55,6 +77,9 @@ async function run(kind){
   await ctx.route('**/*',async route=>{
    const url=new URL(route.request().url()), method=route.request().method();
    if(url.origin===origin&&method==='GET')return route.continue();
+   if(method==='GET'&&url.href===archiveOrigin+'manifest.json')return route.fulfill({headers:{'access-control-allow-origin':origin},json:archiveFixture});
+   if(method==='GET'&&url.href.startsWith(archiveOrigin)&&archiveFixture.some(row=>url.href===archiveOrigin+row.file))return route.fulfill({headers:{'access-control-allow-origin':origin},contentType:'application/pdf',body:pdfFixture});
+   if(!pwa&&method==='GET'&&url.origin==='https://cdn.jsdelivr.net'&&/^\/npm\/pdfjs-dist@(3\.11\.174|6\.5\.438)\/(?:legacy\/)?build\/pdf(?:\.worker)?\.min\.m?js$/.test(url.pathname))return route.continue();
    if(isOriginal&&url.host==='cdn.jsdelivr.net'&&url.pathname.endsWith('/supabase.js'))return route.fulfill({contentType:'application/javascript',body:legacyClient});
    if(!isOriginal&&url.origin==='https://qsvttqhjbrxoqynwvqwt.supabase.co'){
     const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
@@ -81,7 +106,7 @@ async function run(kind){
   },{snapshot,stored,revision,isOriginal,variant});
   const page=await ctx.newPage();
   await page.clock.setFixedTime(now);
-  page.setDefaultTimeout(4500);
+  page.setDefaultTimeout(8500);
   page.on('pageerror',error=>results.push({kind,error:error.message}));
   await ctx.tracing.start({screenshots:true,snapshots:true});
   await page.goto(origin+(pwa?'/mobile/':'/'),{waitUntil:'domcontentloaded'});
@@ -106,7 +131,9 @@ async function run(kind){
    ['dashboard',()=>page.getByRole('heading',{name:/Good morning, Aoife/}).waitFor()],
    ['dashboard-event',async()=>{await (isOriginal?page.locator('[data-action="open-event"]').filter({hasText:'Maths class'}).first():page.getByRole('button',{name:/View timetable details: Maths class/}).first()).click();await page.getByRole('dialog',{name:'Maths class',exact:true}).waitFor();}],
    ['sparky',async()=>{await closeDialogIfVisible();await (isOriginal?page.locator('#ai-chat-toggle'):button('Ask Sparky')).click();await page.getByPlaceholder('Ask Sparky, or attach a timetable photo...').waitFor();}],
-   ['timetable',async()=>{await (isOriginal?page.locator('#ai-chat-close'):button('Close Sparky')).click();await nav('timetable','Timetable');await page.getByRole('heading',{name:'Your weekly schedule',exact:true}).waitFor();}],
+   ['settings',async()=>{await (isOriginal?page.locator('#ai-chat-close'):button('Close Sparky')).click();if(isOriginal)await action('open-settings').press('Enter');else await button('Settings').click();await page.getByRole('dialog',{name:'Settings',exact:true}).getByLabel('First name',{exact:true}).waitFor();}],
+   ['study-preferences',async()=>{const settings=page.getByRole('dialog',{name:'Settings',exact:true});await (isOriginal?action('open-study-preferences'):settings.getByRole('button',{name:'Edit',exact:true})).click();await page.getByRole('dialog',{name:'Study preferences',exact:true}).waitFor();}],
+   ['timetable',async()=>{const preferences=page.getByRole('dialog',{name:'Study preferences',exact:true});await preferences.getByRole('button',{name:'Cancel',exact:true}).click();await nav('timetable','Timetable');await page.getByRole('heading',{name:'Your weekly schedule',exact:true}).waitFor();}],
    ['timetable-add',async()=>{await (isOriginal?action('open-event-form'):button('Add to timetable')).click();await page.getByRole('dialog',{name:'Add to timetable',exact:true}).waitFor();}],
    ['study',async()=>{await page.getByRole('dialog',{name:'Add to timetable',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();await nav('study','Study');await page.getByText('Review: Equations',{exact:true}).waitFor();}],
    ['study-log',async()=>{await button('Log this').first().click();await page.getByPlaceholder('What did you actually study?').waitFor();}],
@@ -126,7 +153,12 @@ async function run(kind){
    ['verb-detail',async()=>{if(isOriginal)await action('open-verb-detail').click();else await button('aller').click();await page.getByText('vais',{exact:true}).waitFor();}],
    ['synonyms',async()=>{await closeDialogIfVisible();await page.getByRole('button',{name:'Synonyms',exact:true}).click();await page.getByText('beau',{exact:true}).waitFor();}],
    ['essay',async()=>{await button('Essay Marking').click();await page.getByText('Mark my work',{exact:true}).waitFor();}],
-   ['essay-history',async()=>{if(isOriginal)await action('view-essay-history').click();else await page.getByRole('button',{name:/1 Dec/}).first().click();await page.getByText('A clear sentence.',{exact:true}).waitFor();}]
+   ['essay-history',async()=>{if(isOriginal)await action('view-essay-history').click();else await page.getByRole('button',{name:/1 Dec/}).first().click();await page.getByText('A clear sentence.',{exact:true}).waitFor();}],
+   ['papers-subjects',async()=>{await closeDialogIfVisible();await nav('exam-papers','Past Papers');await page.getByRole('heading',{name:variant==='lc'?'Leaving Certificate — Past Papers':'Junior Cycle — Past Papers',exact:true}).waitFor();await page.getByRole('button',{name:/Mathematics.*2 papers/}).waitFor();}],
+   ['papers-year',async()=>{await page.getByRole('button',{name:/Mathematics.*2 papers/}).click();await page.getByRole('heading',{name:'Mathematics — Past Papers',exact:true}).waitFor();await page.getByRole('button',{name:'Open marking scheme',exact:true}).first().waitFor();}],
+   ['papers-topic-search',async()=>{await page.getByText('AI topic search',{exact:true}).click();await page.getByPlaceholder(/Search a topic across every paper below/).waitFor();}],
+   ['paper-viewer',async()=>{const paper=isOriginal?page.locator('[data-action=examp-open-paper][data-file="'+variant+'/maths/2025/paper.pdf"]'):page.getByRole('button',{name:'Open Mathematics 2025 Higher Level english-version',exact:true});await paper.click();const canvas=isOriginal?page.locator('canvas.exam-pdf-canvas').first():page.getByRole('img',{name:'Rendered PDF page 1',exact:true});await canvas.waitFor({timeout:25_000});await canvas.evaluate(canvas=>new Promise((resolve,reject)=>{let attempts=0;function check(){if(canvas.width>300&&canvas.height>400){const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;if(pixels.some((pixel,index)=>index%4===0&&pixel<130&&pixels[index+3]>0))return resolve();}if(++attempts>200)return reject(Error('PDF page did not paint'));requestAnimationFrame(check);}check();}));}],
+   ['paper-viewer-answer-tool',async()=>{await button('+ Answer box').click();if(isOriginal)await page.locator('.exam-page-wrap.tool-text').first().waitFor();else if(await button('+ Answer box').getAttribute('aria-pressed')!=='true')throw Error('Answer box tool not active');}]
   ];
   async function closeNotebookIfVisible(){
    const close=isOriginal?page.locator('[data-notes-action=close-workspace]').first():button('Done').first();
@@ -149,7 +181,7 @@ async function run(kind){
      return rect.width&&rect.height?[{tag:element.tagName,text:element.getAttribute('aria-label')||element.textContent.trim(),top:Math.round(rect.top),left:Math.round(rect.left),width:Math.round(rect.width),height:Math.round(rect.height)}]:[];
     }));
     results.push({kind,state,capture:true,url:page.url(),structure});
-   }catch(error){results.push({kind,state,error:String(error).split('\n')[0]});}
+   }catch(error){results.push({kind,state,error:String(error)});}
   }
   await ctx.tracing.stop({path:output+'/'+kind+'-trace.zip'});
  }finally{await ctx.close();}

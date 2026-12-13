@@ -4,13 +4,13 @@ import type { PaperDocument } from './paper-catalogue.ts';
 import type { PaperDraft } from './paper-workspace.ts';
 export type { DetectedPaperField };
 export type PaperFieldScan={fields:DetectedPaperField[];scanned:number[];failed:number[];requested:number[]};
-export async function scanPaperAnswerFields(document:PaperDocument,pages:readonly number[],signal:AbortSignal,onProgress:(done:number,total:number)=>void=()=>{}):Promise<PaperFieldScan>{
+export async function scanPaperAnswerFields(document:PaperDocument,pages:readonly number[],signal:AbortSignal,onProgress:(done:number,total:number)=>void=()=>{},localFile?:File):Promise<PaperFieldScan>{
  const requested=[...new Set(pages)];
  if(document.kind!=='paper'||!requested.length||requested.length>60||requested.some(p=>!Number.isInteger(p)||p<1||p>1000))throw Error('Choose up to 60 PDF pages.');
  const operators=await getPdfOperatorCodes();
  if(signal.aborted)throw Error('Detection cancelled.');
  // Geometry touches the operator list on an isolated PDF document, never the displayed pages.
- const pdf=await openRenderedPdf(document,signal);
+ const pdf=await openRenderedPdf(document,signal,localFile);
  const fields:DetectedPaperField[]=[],scanned:number[]=[],failed:number[]=[];
  try{
   for(const number of requested){

@@ -1,7 +1,7 @@
 import { useCallback,useContext,useEffect, useRef, useState, type PointerEvent,type ReactNode } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
-import { NativeInput, NativeTextArea } from '../../ui/native-controls';
+import { NativeButton, NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, resizePaperAnswerHeight, paperAnswerLayout, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, erasePaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
@@ -9,7 +9,7 @@ import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
 import { PositionedPdfPage, type PageRenderState } from './PositionedPdfPage';
 import { PaperFieldDetection } from './PaperFieldDetection';
-import {appendDetectedPaperFields,scanPaperAnswerFields} from './paper-field-detection';
+import {appendDetectedPaperFields,clearUntouchedDetectedFields,isUntouchedDetectedField,scanPaperAnswerFields} from './paper-field-detection';
 
 
 function BoxPosition({box,index,onMove,onResize,onHeight}:{box:Readonly<Record<string,unknown>>;index:number;onMove:(x:number,y:number)=>void;onResize:(width:number)=>void;onHeight:(height:number|null)=>void}){
@@ -88,7 +88,7 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate,controls}:{draft:
   {mode==='answers'&&boxes.length>0&&<><SelectField label="Box to position" options={boxes.map((box,i)=>({id:String(box.id),label:'Answer box '+(i+1)}))} value={boxId} onChange={setSelected}/><p className="sl-help">Click an empty area of the page to position the selected box, or edit the answer directly on the page.</p></>}
   {mode==='answers'&&!boxes.length&&<p>Add an answer box before positioning it.</p>}
   {mode==='ink'&&<Segmented label="Pen colour" options={[{id:paperInkColors[0],label:'Black'},{id:paperInkColors[1],label:'Red'},{id:paperInkColors[2],label:'Blue'}]} value={color} onChange={setColor}/>}</>}
-  <div data-paper-page-surface="" style={{position:'relative',width:'100%',maxWidth:isPdf||controls?720:400,aspectRatio:'1 / '+ratio,border:'1px solid #bbb',background:'#fff',overflow:'hidden'}}>
+  <div data-paper-page-surface="" style={{position:'relative',width:'100%',maxWidth:controls?834:isPdf?720:400,aspectRatio:'1 / '+ratio,border:controls?0:'1px solid #bbb',background:'#fff',overflow:'hidden'}}>
    {isPdf&&<div style={{position:'absolute',inset:0}}><PositionedPdfPage pdf={pdf!} number={Number(pageId.slice(4))} onState={setRender}/></div>}
    <svg role="img" aria-label="Ink drawing area" viewBox={'0 0 100 '+(100*ratio)} style={{position:'absolute',inset:0,width:'100%',height:'100%',display:'block',touchAction:'none',cursor:positioned?(activeTool==='select'?'default':'crosshair'):'wait'}}
    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={clear} onLostPointerCapture={clear}>
@@ -136,7 +136,7 @@ function NearbyPaperPage({id,active,children,onActivate}:{id:string;active:boole
  return <div ref={ref} id={'paper-slot-'+id} className="parity-paper-slot" onPointerDownCapture={onActivate} onFocusCapture={()=>{setFocused(true);onActivate();}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>{shown?children:<div className="parity-paper-placeholder" style={height?{minHeight:height}:undefined} aria-label="PDF page loads when nearby"/>}</div>;
 }
 
-export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number}){
+export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead,localFile,onPdfFailed}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number;localFile?:File|undefined;onPdfFailed?:(value:boolean)=>void}){
  const parity=!!useContext(ParityContext);
  const savedLocation=deviceOnly?'this browser':'your account';
  const savedType=deviceOnly?'browser':'account';
@@ -155,9 +155,9 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  useEffect(()=>{
   if(!positioned){setPdf(null);setPdfMessage('');return;}
   let active=true;let opened:RenderedPdf|null=null;const controller=new AbortController();setPdf(null);setPdfMessage('Loading PDF renderer…');
-  void openRenderedPdf(document,controller.signal).then(result=>{if(!active){void result.destroy().catch(()=>{});return;}opened=result;setPdf(result);setPages(String(result.numPages));setPdfMessage('PDF loaded · '+result.numPages+' pages');}).catch((e:unknown)=>{if(active)setPdfMessage(e instanceof Error?e.message:'PDF renderer unavailable.');});
+  void openRenderedPdf(document,controller.signal,localFile).then(result=>{if(!active){void result.destroy().catch(()=>{});return;}opened=result;onPdfFailed?.(false);setPdf(result);setPages(String(result.numPages));setPdfMessage('PDF loaded · '+result.numPages+' pages');}).catch((e:unknown)=>{if(active){onPdfFailed?.(true);setPdfMessage(e instanceof Error?e.message:'PDF renderer unavailable.');}});
   return()=>{active=false;controller.abort();if(opened)void opened.destroy().catch(()=>{});};
- },[document,positioned]);
+ },[document,positioned,localFile,onPdfFailed]);
  useEffect(()=>()=>{request.current++;},[]);
  // Opening a paper in the original UI displayed its positioned pages and saved
  // answers. Automatically read the verified per-paper row, but never overwrite
@@ -236,7 +236,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
   const controller=new AbortController();autoScan.current=controller;
   const pages=Array.from({length:Math.min(pdf.numPages,60)},(_,i)=>i+1);
   setAutoScanMessage('Finding printed answer fields…');
-  void scanPaperAnswerFields(document,pages,controller.signal,(done,total)=>{if(autoScan.current===controller)setAutoScanMessage('Finding printed answer fields · '+done+'/'+total+' pages');}).then(result=>{
+  void scanPaperAnswerFields(document,pages,controller.signal,(done,total)=>{if(autoScan.current===controller)setAutoScanMessage('Finding printed answer fields · '+done+'/'+total+' pages');},localFile).then(result=>{
    if(autoScan.current!==controller||controller.signal.aborted||latest.current!==empty)return;
    const added=appendDetectedPaperFields(empty,result.fields,Math.max(Date.now(),empty.updatedAt));
    latest.current=added.draft;setDraft(added.draft);
@@ -285,14 +285,22 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
  function update(id:string,value:string|boolean){mutate((valueDraft,now)=>changePaperAnswer(valueDraft,id,value,now));}
  function selectPage(id:string){setPage(id);if(continuous)window.requestAnimationFrame(()=>window.document.getElementById('paper-slot-'+id)?.scrollIntoView({block:'start'}));}
  function insertAfter(id:string){mutate((value,now)=>{const result=insertBlankPaperPage(value,id,now);setPage(result.pageId);return result.draft;});}
- return <section className="sl-card sl-stack" aria-label="Paper answer workspace">
-  <h3>Paper answers</h3>
-  <p>{parity?'Add answer boxes, tick boxes and ink to the actual exam page. Saved '+savedType+' answers open automatically when verified.':'Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.'}</p>
+ const paperOptions=<>
   <Button variant="outline" onClick={()=>{stopAutoScan();setPositioned(v=>!v);}}>{positioned?'Turn off positioned PDF editor':'Enable positioned PDF editor'}</Button>
-  {positioned&&<><p className="sl-help">Loads the version-pinned PDF.js renderer and the selected archive document. No answers are sent to the archive.</p><p role="status">{pdfMessage}</p>{autoScanMessage&&<p role="status">{autoScanMessage}</p>}{autoScan.current&&<Button variant="outline" onClick={stopAutoScan}>Stop automatic detection</Button>}</>}
   {account&&<section className="sl-stack" aria-label={deviceOnly?"Saved browser answers":"Saved account answers"}><h4>{deviceOnly?"Browser answers":"Account answers"}</h4>{parity&&<p role="status">{accountBusy?'Checking or saving answers…':dirty?(autoSaveAllowed&&baseline?'Unsaved changes — autosave pending.':'Unsaved changes — review and save manually.'):'No unsaved changes.'}</p>}<Button variant="outline" disabled={accountBusy} onClick={()=>void readAccount()}>{deviceOnly?'Open or check saved browser answers':'Open or check saved account answers'}</Button><Button disabled={accountBusy||!baseline||!draft} onClick={()=>void saveAccount()}>{deviceOnly?'Save answers to browser':'Save answers to account'}</Button>{accountMessage&&<p role="status">{accountMessage}</p>}</section>}
   {legacyDeviceRead&&<section className="sl-card sl-stack" aria-label="Original browser answers"><p>Recover a draft saved by the original paper viewer on this device. These old keys do not identify their author. Nothing is imported or synced automatically.</p><Button variant="outline" disabled={accountBusy} onClick={openLegacyDevice}>Open my original device answers</Button></section>}
   {(!draft||parity)&&<details open={!draft}><summary>Import a saved copy</summary><label>Import answer JSON <NativeInput type="file" disabled={accountBusy} accept=".json,application/json" onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void load(file);}}/></label></details>}
+ </>;
+ const detected=draft?.data.boxes.filter(isUntouchedDetectedField).length??0;
+ const penLabels=['Black','Red','Blue'];
+ const tools=[['select','Select'],['text','+ Answer box'],['checkbox','+ Checkbox'],['ink','✎ Draw'],['erase','Erase']] as const;
+ return <section className={parity?'archive-answer-workspace':'sl-card sl-stack'} aria-label="Paper answer workspace">
+  {!parity&&<><h3>Paper answers</h3><p>Work with the existing answer-box format, inserted blank pages and ink. Enable positioned editing to render the selected PDF page beneath the annotations.</p>{paperOptions}</>}
+  {positioned&&<p role="status" className={parity&&pdf?'archive-sr-only':undefined}>{pdfMessage}</p>}
+  {parity&&<details className="archive-answer-options" open={!positioned||undefined}>
+   <summary>Answer options</summary><div className="sl-stack">{paperOptions}{autoScanMessage&&<p role="status">{autoScanMessage}</p>}{autoScan.current&&<Button variant="outline" onClick={stopAutoScan}>Stop automatic detection</Button>}</div>
+  </details>}
+  {parity&&dirty&&!autoSaveAllowed&&accountMessage&&<p role="status">{accountMessage}</p>}
   {!draft&&<>
    <form className="sl-stack" onSubmit={event=>{event.preventDefault();if(accountPending.current)return;request.current++;try{replaceDraft(createPaperDraft(Number(pages),Date.now()));setPage('');onDirty(true);setMessage('New answer draft created.');}catch(error){setMessage(error instanceof Error?error.message:'Check page count.');}}}>
     <TextInput label="PDF page count" type="number" min={1} max={1000} value={pages} onChange={e=>setPages(e.target.value)} readOnly={!!pdf} required description={pdf?'Page count verified by the renderer.':'Check the page count shown in your PDF viewer.'}/>
@@ -300,12 +308,21 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
    </form>
   </>}
   {draft&&<>
-   <SelectField label="Answer page" options={draft.data.pageOrder.map((id,i)=>({id,label:id.startsWith('pdf-')?'PDF page '+id.slice(4):'Inserted blank page '+(i+1)}))} value={currentPage} onChange={selectPage}/>
+   {!continuous&&<SelectField label="Answer page" options={draft.data.pageOrder.map((id,i)=>({id,label:id.startsWith('pdf-')?'PDF page '+id.slice(4):'Inserted blank page '+(i+1)}))} value={currentPage} onChange={selectPage}/>}
    {!continuous&&<div className="sl-row">
     <Button variant="outline" disabled={draft.data.pageOrder.length>=1000} onClick={()=>{const result=insertBlankPaperPage(draft,currentPage,time());replaceDraft(result.draft);setPage(result.pageId);onDirty(true);}}>Insert blank page after this page</Button>
     {currentPage.startsWith('blank-')&&<Button variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm('Remove this blank page and its answer boxes and ink from this draft?')){replaceDraft(removeBlankPaperPage(draft,currentPage,time()));setPage('');onDirty(true);}}}>Remove this blank page</Button>}
    </div>}
-   {continuous&&<><details><summary>Detect or clear printed answer fields</summary><PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{replaceDraft(next);onDirty(true);}}/></details><div className="parity-paper-toolbar"><Segmented label="Paper tool" options={[{id:"select",label:"Select"},{id:"text",label:"+ Answer box"},{id:"checkbox",label:"+ Checkbox"},{id:"ink",label:"✎ Draw"},{id:"erase",label:"Erase"}]} value={paperTool} onChange={value=>setPaperTool(value as PaperTool)}/><Segmented label="Pen colour" options={[{id:paperInkColors[0],label:"Black"},{id:paperInkColors[1],label:"Red"},{id:paperInkColors[2],label:"Blue"}]} value={penColor} onChange={setPenColor}/><Button variant="outline" disabled={!readablePaperInk(draft,currentPage).length} onClick={()=>mutate((value,now)=>undoPaperInk(value,currentPage,now))}>Undo stroke</Button></div><div className="parity-paper-pages">{draft.data.pageOrder.map(id=><NearbyPaperPage key={id} id={id} active={id===currentPage} onActivate={()=>setPage(id)}><div className="sl-row"><strong>{id.startsWith("blank-")?"Blank writing page":"Page "+id.slice(4)}</strong>{id.startsWith("blank-")&&<Button size="sm" variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm("Remove this blank page and its answers?"))mutate((value,now)=>removeBlankPaperPage(value,id,now));}}>Remove blank page</Button>}</div><InkPad draft={draft} pageId={id} pdf={pdf} onUpdate={update} onMove={(box,x,y)=>mutate((value,now)=>movePaperAnswer(value,box,x,y,now))} onAdd={(color,points)=>mutate((value,now)=>appendPaperInk(value,id,color,2,points,now))} onUndo={()=>mutate((value,now)=>undoPaperInk(value,id,now))} controls={{tool:paperTool,color:penColor,onPlace:(kind,point)=>mutate((value,now)=>appendPaperAnswer(value,id,kind,now,point)),onErase:point=>mutate((value,now)=>erasePaperInk(value,id,point,now)),onResize:(box,width,height)=>mutate((value,now)=>resizePaperAnswerHeight(resizePaperAnswer(value,box,width,now),box,height,now)),onRemove:box=>mutate((value,now)=>removePaperAnswer(value,box,now))}}/><Button variant="ghost" disabled={draft.data.pageOrder.length>=1000} onClick={()=>insertAfter(id)}>+ Insert blank writing page here</Button></NearbyPaperPage>)}</div></>}
+   {continuous&&<><div className="parity-paper-toolbar">
+    <div className="archive-tool-group" role="group" aria-label="Paper tool">{tools.map(([id,label])=><NativeButton unstyled key={id} type="button" aria-pressed={paperTool===id} onClick={()=>setPaperTool(id)}>{label}</NativeButton>)}</div>
+    <div className="archive-tool-group" role="group" aria-label="Pen colour">{paperInkColors.map((color,index)=><NativeButton unstyled key={color} type="button" className="archive-pen-swatch" aria-label={penLabels[index]} aria-pressed={penColor===color} style={{backgroundColor:color}} onClick={()=>setPenColor(color)}/>)}</div>
+    <div className="row">
+     <NativeButton unstyled type="button" className="button ghost" disabled={!readablePaperInk(draft,currentPage).length} onClick={()=>mutate((value,now)=>undoPaperInk(value,currentPage,now))}>Undo stroke</NativeButton>
+     {detected>0&&<NativeButton unstyled type="button" className="button ghost" onClick={()=>mutate(clearUntouchedDetectedFields)}>Clear auto-detected ({detected})</NativeButton>}
+     {account&&<span className="archive-save-status" role="status">{accountBusy?'Saving…':dirty?'Unsaved changes':accountMessage.startsWith('Answers saved')?'Saved':''}</span>}
+    </div>
+   </div><div className="parity-paper-pages">{draft.data.pageOrder.map(id=><NearbyPaperPage key={id} id={id} active={id===currentPage} onActivate={()=>setPage(id)}>{id.startsWith("blank-")&&<div className="sl-row"><strong>Blank writing page</strong><Button size="sm" variant="outline" disabled={draft.data.pageOrder.length<=1} onClick={()=>{if(window.confirm("Remove this blank page and its answers?"))mutate((value,now)=>removeBlankPaperPage(value,id,now));}}>Remove blank page</Button></div>}<InkPad draft={draft} pageId={id} pdf={pdf} onUpdate={update} onMove={(box,x,y)=>mutate((value,now)=>movePaperAnswer(value,box,x,y,now))} onAdd={(color,points)=>mutate((value,now)=>appendPaperInk(value,id,color,2,points,now))} onUndo={()=>mutate((value,now)=>undoPaperInk(value,id,now))} controls={{tool:paperTool,color:penColor,onPlace:(kind,point)=>mutate((value,now)=>appendPaperAnswer(value,id,kind,now,point)),onErase:point=>mutate((value,now)=>erasePaperInk(value,id,point,now)),onResize:(box,width,height)=>mutate((value,now)=>resizePaperAnswerHeight(resizePaperAnswer(value,box,width,now),box,height,now)),onRemove:box=>mutate((value,now)=>removePaperAnswer(value,box,now))}}/><Button variant="ghost" disabled={draft.data.pageOrder.length>=1000} onClick={()=>insertAfter(id)}>+ Insert blank writing page here</Button></NearbyPaperPage>)}</div></>}
+   {continuous&&<details><summary>Detect or clear printed answer fields</summary><PaperFieldDetection document={document} localFile={localFile} draft={draft} page={currentPage} onChange={next=>{replaceDraft(next);onDirty(true);}}/></details>}
    <details open={!continuous}><summary>Answer boxes and position controls for selected page</summary>
    {draft.data.boxes.filter(box=>box.page===currentPage).map((box,i)=><div className="sl-stack" key={String(box.id)}>
     {box.type==='text'&&typeof box.value==='string'?<TextArea label={'Answer box '+(i+1)} value={box.value} maxLength={20000} rows={3} onChange={event=>update(String(box.id),event.target.value)}/>:box.type==='checkbox'&&typeof box.value==='boolean'?<Checkbox label={'Answer checkbox '+(i+1)} checked={box.value} onChange={value=>update(String(box.id),value)}/>:<p>Unsupported answer-box type retained without changes.</p>}
@@ -315,7 +332,7 @@ export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,re
    <div className="sl-row">{(['text','checkbox'] as const).map(kind=><Button key={kind} variant="outline" disabled={draft.data.boxes.length>=5000} onClick={()=>{replaceDraft(appendPaperAnswer(draft,currentPage,kind,time()));onDirty(true);}}>Add {kind==='text'?'answer box':'checkbox'}</Button>)}</div>
    </details>
    {!continuous&&<InkPad key={currentPage+':'+(pdf?'pdf':'coordinates')} draft={draft} pageId={currentPage} pdf={pdf} onUpdate={update} onMove={(id,x,y)=>{replaceDraft(movePaperAnswer(draft,id,x,y,time()));onDirty(true);}} onAdd={(color,points)=>{try{replaceDraft(appendPaperInk(draft,currentPage,color,2,points,time()));onDirty(true);}catch(error){setMessage(error instanceof Error?error.message:'Cannot add stroke.');}}} onUndo={()=>{replaceDraft(undoPaperInk(draft,currentPage,time()));onDirty(true);}}/>}
-   {!continuous&&<PaperFieldDetection document={document} draft={draft} page={currentPage} onChange={next=>{replaceDraft(next);onDirty(true);}}/>}
+   {!continuous&&<PaperFieldDetection document={document} localFile={localFile} draft={draft} page={currentPage} onChange={next=>{replaceDraft(next);onDirty(true);}}/>}
    <p className="sl-help">{draft.data.strokes.length} ink records retained in the draft. Manual boxes use default positions; detected fields use the PDF geometry.</p>
    <Button onClick={download}>Download answer JSON</Button>
   </>}

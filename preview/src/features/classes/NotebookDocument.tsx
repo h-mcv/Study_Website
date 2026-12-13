@@ -50,7 +50,8 @@ export function NotebookDocument({page,persisted,change,source,print,editable,st
   const target=active.current?.isConnected?active.current:content.current;
   if(!target?.isContentEditable)return null;
   const selection=window.getSelection();
-  const prior=range.current;
+  const live=selection?.rangeCount?selection.getRangeAt(0):null;
+  const prior=live&&target.contains(live.commonAncestorContainer)?live.cloneRange():range.current;
   target.focus();
   if(selection&&prior&&target.contains(prior.commonAncestorContainer)){selection.removeAllRanges();selection.addRange(prior);}
   return target;

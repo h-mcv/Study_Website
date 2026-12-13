@@ -14,6 +14,6 @@ function Fixture(){
   if('error' in result)return false;
   snapshot=result.snapshot;setCurrent(snapshot);return true;
  }
- return <Notes subject={readClassRecords(current)[0]!} save={save}/>;
+ return <Notes subject={readClassRecords(current)[0]!} snapshot={current} save={save}/>;
 }
 createRoot(document.getElementById('app')!).render(<Fixture/>);

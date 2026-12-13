@@ -43,7 +43,9 @@ try{
   const origin=production?sites[variant].origin:local;
   const brand=variant==='lc'?'StudyLC':'StudyJC';
   const errors=[],writes=[];
-  async function context(signedIn,fixture=snapshot){
+  async function context(signedIn,fixture=snapshot,allowProfileWrite=false){
+   let storedState=fixture,storedRevision=revision;
+   const profileWrites=[];
    const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
    await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url()),method=route.request().method();
@@ -71,7 +73,7 @@ try{
         export const OPS={constructPath:91,rectangle:19,moveTo:13,lineTo:14,curveTo:15,curveTo2:16,curveTo3:17,closePath:18,stroke:20,closeStroke:21,fill:22,eoFill:23,fillStroke:24,eoFillStroke:25,closeFillStroke:26,closeEOFillStroke:27,endPath:28,clip:29,eoClip:30};
         export function getDocument(options){
           if(options.data[0]!==37)throw Error('Missing fixture header');
-          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale,scale,transform:[1,0,0,1,0,0],convertToViewportPoint(x,y){return [x,y];}};},async getOperatorList(){return number===2?{fnArray:[91,20,91,20],argsArray:[[[19],[100,100,200,80]],[],[[19],[350,100,20,20]],[]]}:{fnArray:[],argsArray:[]};},async getTextContent(){return {items:[]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
+          const document={numPages:2,async getPage(number){return {getViewport({scale}){return {width:600*scale,height:800*scale,scale,transform:[1,0,0,1,0,0],convertToViewportPoint(x,y){return [x,y];}};},async getOperatorList(){return number===2?{fnArray:[91,20,91,20],argsArray:[[[19],[100,100,200,80]],[],[[19],[350,100,20,20]],[]]}:{fnArray:[],argsArray:[]};},async getTextContent(){return {items:[{str:'Question: find the value of x in this equation.'}]};},render({canvas}){const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';ctx.fillText('Fixture page '+number,20,20);return {promise:Promise.resolve(),cancel(){}};},cleanup(){}};},async destroy(){}};
           return {promise:Promise.resolve(document),async destroy(){}};
         }`
       });
@@ -80,7 +82,27 @@ try{
     const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','content-type':'application/json'};
     if(method==='OPTIONS')return route.fulfill({status:204,headers});
     if(url.pathname==='/auth/v1/user'&&signedIn)return route.fulfill({headers,json:user});
-    if(url.pathname==='/rest/v1/study_state'&&signedIn){assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);return route.fulfill({headers,json:[{user_id:user.id,state:fixture,updated_at:'2026-01-01T10:00:00.123456+00:00'}]});}
+    if(url.pathname==='/rest/v1/study_state'&&method==='GET'&&signedIn){
+     assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);
+     return route.fulfill({headers,json:[{user_id:user.id,state:storedState,updated_at:storedRevision}]});
+    }
+    if(url.pathname==='/rest/v1/rpc/save_study_state'&&method==='POST'&&signedIn&&allowProfileWrite){
+     const payload=route.request().postDataJSON();
+     assert.equal(profileWrites.length,0);
+     assert.equal(payload.p_user_id,user.id);
+     assert.equal(payload.p_expected_updated_at,storedRevision);
+     assert.deepEqual(payload.p_state,{...storedState,settings:{...storedState.settings,firstName:'Niamh'}});
+     storedState=payload.p_state;storedRevision='2026-01-01T10:01:00.123456+00:00';
+     profileWrites.push(payload);
+     return route.fulfill({headers,json:storedRevision});
+    }
+    if(url.pathname==='/functions/v1/ai-chat'&&method==='POST'&&signedIn){
+     const payload=route.request().postDataJSON();
+     const text=JSON.parse(payload.contents[0].parts[0].text);
+     assert.equal(text.subject,'Mathematics');
+     const data=text.pages?{hits:[{page:2,label:'Question 2',snippet:'Solve the fixture equation.'}]}:{topicKey:'equations'};
+     return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify(data)}]}}]}});
+    }
     if(url.pathname==='/rest/v1/announcements')return route.fulfill({headers,json:[]});
     if(url.pathname==='/rest/v1/feature_events'&&method==='POST')return route.fulfill({status:201,headers,body:''});
     // This RPC is a read, despite PostgREST using POST for its transport.
@@ -117,7 +139,7 @@ try{
      localStorage.setItem('simple-study-v1:dirty','0');
     }
    },{key:production?'sb-rlwfxvnwekkyfslxltus-auth-token':'studylc-react-staging-'+variant,stored,origin,production,snapshot:fixture,revision});
-   const page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('pageerror',err=>errors.push(String(err)));return {ctx,page};
+   const page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('pageerror',err=>errors.push(String(err)));return {ctx,page,profileWrites};
   }
   const guest=await context(false);
   await guest.page.goto(origin);
@@ -217,9 +239,8 @@ try{
   const openGuestPaper=async()=>{
    const papers=guest.page.getByRole('region',{name:'Past papers',exact:true});
    const recent=papers.getByRole('region',{name:'Recently opened documents'});
-   if(await recent.count())await recent.getByRole('button',{name:'Continue',exact:true}).click();
+   if(await recent.isVisible())await recent.getByRole('button',{name:'Continue',exact:true}).click();
    else {
-    await papers.getByRole('button',{name:/Junior Cycle.*papers available/}).click();
     await papers.getByRole('button',{name:/Mathematics.*papers/}).click();
     await papers.getByRole('region',{name:'Papers for 2025',exact:true}).getByRole('button',{name:'Open Mathematics 2025 Higher Level Paper 1 english',exact:true}).click();
    }
@@ -229,13 +250,13 @@ try{
    return editor;
   };
   const guestEditor=await openGuestPaper();
-  await guestEditor.getByText(/Automatically detected [1-9]\d* answer field/).waitFor();
+  await guestEditor.getByRole('button',{name:/Clear auto-detected \([1-9]\d*\)/}).waitFor();
   assert.equal(await guest.page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('study-react-guest-paper:'))),false);
   await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'+ Answer box',exact:true}).click();
   await guestEditor.locator('#paper-slot-pdf-1').getByRole('img',{name:'Ink drawing area',exact:true}).click({position:{x:50,y:50}});
   await guestEditor.getByRole('group',{name:'Paper tool',exact:true}).getByRole('button',{name:'Select',exact:true}).click();
   await guestEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).fill('Guest work retained');
-  await guestEditor.getByText('Answers saved to this browser.',{exact:true}).waitFor();
+  await guestEditor.getByText('Saved',{exact:true}).waitFor();
   const field=guestEditor.locator('#paper-slot-pdf-1 [data-paper-field="text"]').first();
   const resizeHandle=guestEditor.locator('#paper-slot-pdf-1').getByRole('button',{name:'Resize positioned answer box 1',exact:true});
   const handle=await resizeHandle.boundingBox(),beforeResize=await field.boundingBox();
@@ -246,7 +267,7 @@ try{
   const afterResize=await field.boundingBox();
   assert.ok(afterResize&&afterResize.width>beforeResize.width+10&&afterResize.height>beforeResize.height+10);
   assert.equal(await guestEditor.locator('#paper-slot-pdf-1').getByRole('textbox',{name:'Positioned answer box 1',exact:true}).inputValue(),'Guest work retained');
-  await guestEditor.getByText('Answers saved to this browser.',{exact:true}).waitFor();
+  await guestEditor.getByText('Saved',{exact:true}).waitFor();
 
   await guest.page.reload();
   const restoredEditor=await openGuestPaper();
@@ -497,9 +518,7 @@ try{
   await insights.getByRole('table',{name:/Recorded results/}).waitFor();
   await nav.getByRole('link',{name:'Past Papers',exact:true}).click();
   const papers=account.page.getByRole('region',{name:'Past papers',exact:true});
-  await papers.getByRole('button',{name:/Leaving Certificate.*papers available/}).waitFor();
-  await papers.getByRole('button',{name:/Junior Cycle.*papers available/}).click();
-  await papers.getByRole('heading',{name:'Junior Cycle — Past Papers',exact:true}).waitFor();
+  await papers.getByRole('heading',{name:variant==='lc'?'Leaving Certificate — Past Papers':'Junior Cycle — Past Papers',exact:true}).waitFor();
   await papers.getByLabel('Search subjects').fill('mathe');
   assert.equal(await papers.locator('.class-grid .class-tile').count(),1);
   await papers.getByRole('button',{name:/Mathematics.*papers/}).click();
@@ -512,13 +531,25 @@ try{
   await paperEditor.getByText('PDF loaded · 2 pages',{exact:true}).waitFor();
   await paperEditor.getByRole('group',{name:'Paper tool',exact:true}).waitFor();
   assert.equal(await paperEditor.locator('.parity-paper-slot').count(),2);
-  assert.equal(await paperEditor.getByRole('button',{name:'Turn off positioned PDF editor',exact:true}).count(),1);
+  await paperEditor.getByText('Answer options',{exact:true}).click();
+  await paperEditor.getByRole('button',{name:'Turn off positioned PDF editor',exact:true}).waitFor();
+  await paperEditor.getByText('Answer options',{exact:true}).click();
   await viewer.getByRole('button',{name:'Marking Scheme',exact:true}).click();
   await viewer.getByRole('region',{name:'Selected marking scheme',exact:true}).waitFor();
   await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
+  await papers.getByText('AI topic search',{exact:true}).click();
+  await papers.getByRole('textbox',{name:'Search a topic across the papers',exact:true}).fill('finding x');
+  await papers.getByRole('button',{name:/Search/,exact:false}).filter({hasText:'🔎 Search'}).click();
+  const question=papers.getByRole('button',{name:/Question 2.*Solve the fixture equation/}).first();
+  await question.waitFor();
+  await question.click();
+  await viewer.locator('#paper-slot-pdf-2').getByRole('img',{name:'Rendered PDF page 2',exact:true}).waitFor();
+  await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
   await papers.getByRole('button',{name:'← Back to subjects',exact:true}).click();
   await papers.getByRole('button',{name:'← Back to levels',exact:true}).click();
-  await papers.getByRole('region',{name:'Recently opened documents'}).getByRole('button',{name:'Continue',exact:true}).waitFor();
+  await papers.getByLabel('Search subjects').fill('mathe');
+  await papers.getByRole('button',{name:'← Back to levels',exact:true}).click();
+  assert.equal(await papers.getByLabel('Search subjects').inputValue(),'');
   await nav.getByRole('link',{name:'Games',exact:true}).click();
   const games=account.page.getByRole('region',{name:'Games workspace'});
   await games.locator('.class-grid').waitFor();
@@ -591,17 +622,30 @@ try{
   assert.ok(await closet.locator('.closet-grid .closet-tile').count()>20);
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
+  const settingsUrl=account.page.url();
   await account.page.getByRole('button',{name:'Settings',exact:true}).click();
-  await account.page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
-  await account.page.getByRole('button',{name:production?'Sign out':'Sign out of staging'}).waitFor();
-  const profile=account.page.getByRole('region',{name:'Account profile and study preferences'});
-  await profile.getByRole('button',{name:'Edit profile and preferences',exact:true}).click();
+  const settingsModal=account.page.getByRole('dialog',{name:'Settings',exact:true});
+  await settingsModal.getByRole('heading',{name:'Settings',exact:true}).waitFor();
+  assert.equal(account.page.url(),settingsUrl);
+  await settingsModal.getByRole('button',{name:production?'Sign out':'Sign out of staging'}).waitFor();
+  const profile=settingsModal.getByRole('form',{name:'Profile settings'});
   const yearChoices=profile.getByRole('group',{name:'School year',exact:true});
-  assert.equal(await yearChoices.getByRole('radio',{name:'6th Year',exact:true}).isChecked(),true);
-  await yearChoices.getByRole('radio',{name:'5th Year',exact:true}).check();
-  await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
-  await account.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
-  await profile.getByRole('button',{name:'Close profile editor',exact:true}).click();
+  assert.equal(await yearChoices.getByRole('button',{name:'6th Year',exact:true}).getAttribute('aria-pressed'),'true');
+  await yearChoices.getByRole('button',{name:'5th Year',exact:true}).click();
+  await settingsModal.getByText('Save or cancel the open settings changes before closing.',{exact:true}).waitFor();
+  assert.equal(await settingsModal.getByRole('button',{name:'Close settings',exact:true}).isDisabled(),true);
+  assert.equal(await settingsModal.getByRole('button',{name:'Save settings',exact:true}).isEnabled(),true);
+  await account.page.keyboard.press('Escape');
+  assert.equal(await settingsModal.isVisible(),true);
+  await profile.getByRole('button',{name:'Discard profile changes',exact:true}).click();
+  assert.equal(await yearChoices.getByRole('button',{name:'6th Year',exact:true}).getAttribute('aria-pressed'),'true');
+  await settingsModal.getByRole('button',{name:'Edit',exact:true}).click();
+  const studyPreferences=account.page.getByRole('dialog',{name:'Study preferences',exact:true});
+  await studyPreferences.getByRole('button',{name:/Moderate/}).click();
+  await studyPreferences.getByRole('button',{name:'Cancel',exact:true}).click();
+  await settingsModal.waitFor({state:'detached'});
+  assert.equal(account.page.url(),settingsUrl);
+  await account.page.getByRole('button',{name:'Settings',exact:true}).click();
   const school=account.page.getByRole('region',{name:'School choice',exact:true});
   await school.getByRole('button',{name:'Change school',exact:true}).click();
   await school.getByRole('group',{name:'School',exact:true}).waitFor();
@@ -623,22 +667,35 @@ try{
   await maintenance.getByRole('button',{name:'Add sample week',exact:true}).click();
   const sample=maintenance.getByRole('region',{name:'Review sample week',exact:true});
   await sample.getByRole('button',{name:'Confirm sample week',exact:true}).waitFor();
-  await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
-  await account.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+  await settingsModal.getByText('Save or cancel the open settings changes before closing.',{exact:true}).waitFor();
+  assert.equal(await settingsModal.getByRole('button',{name:'Close settings',exact:true}).isDisabled(),true);
   await sample.getByRole('button',{name:'Cancel',exact:true}).click();
   const privacy=account.page.getByRole('region',{name:'Privacy settings',exact:true});
   await privacy.getByRole('button',{name:'View privacy notice',exact:true}).click();
   await privacy.getByRole('heading',{name:'Where it\'s stored',exact:true}).waitFor();
   await privacy.getByRole('button',{name:'Close privacy notice',exact:true}).click();
   assert.equal(await privacy.getByRole('heading',{name:'Privacy',exact:true}).count(),0);
-
-
+  await settingsModal.getByRole('button',{name:'Save settings',exact:true}).click();
+  await settingsModal.waitFor({state:'detached'});
+  assert.equal(account.page.url(),settingsUrl);
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
   await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await oneAccount();
 
   if(production)assert.equal(await account.page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
   await account.ctx.close();
+  const profileAccount=await context(true,snapshot,true);
+  await profileAccount.page.goto(origin);
+  await profileAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
+  const profileDialog=profileAccount.page.getByRole('dialog',{name:'Settings',exact:true});
+  await profileDialog.getByLabel('First name',{exact:true}).fill('Niamh');
+  await profileDialog.getByRole('button',{name:'Save settings',exact:true}).click();
+  await profileDialog.waitFor({state:'detached'});
+  assert.equal(profileAccount.profileWrites.length,1);
+  await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
+  await profileAccount.page.reload();
+  await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
+  await profileAccount.ctx.close();
   const phone=await context(true);await phone.page.setViewportSize({width:390,height:844});
   await phone.page.goto(origin+'/mobile/');
   await phone.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();

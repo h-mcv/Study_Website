@@ -2,6 +2,6 @@ import {createContext} from 'react';
 import type {LandingAuthMode} from './LegacyLanding';
 export type ParityIdentity={status:'loading'|'guest'|'account'|'recovery'|'unavailable';yearGroup:string;firstName:string;subjectNames?:readonly string[]};
 export type ParitySocialBadges={chat:number;games:number};
-export type ParityPresentation={identity:ParityIdentity;reportIdentity:(value:ParityIdentity)=>void;authMode:LandingAuthMode|null;authVisible:boolean;reportSocialBadges?:(value:ParitySocialBadges)=>void};
+export type ParityPresentation={identity:ParityIdentity;reportIdentity:(value:ParityIdentity)=>void;authMode:LandingAuthMode|null;authVisible:boolean;settingsOpen?:boolean;onCloseSettings?:()=>void;reportSocialBadges?:(value:ParitySocialBadges)=>void};
 export const initialIdentity:ParityIdentity={status:'loading',yearGroup:'',firstName:''};
 export const ParityContext=createContext<ParityPresentation|null>(null);

@@ -1,0 +1,69 @@
+.parity-surface .parity-papers .subject-page-back {
+  display: inline-flex; margin: 0 0 10px; padding: 0; border: 0; color: var(--muted);
+  background: transparent; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none;
+}
+.parity-surface .parity-papers .page-header { margin-bottom: 27px; }
+.parity-surface .parity-papers .page-header input { width: 200px; max-width: 100%; background: var(--surface); }
+.parity-surface .parity-papers .prep-entry-links { margin: 0 0 10px; }
+.parity-surface .parity-papers .prep-entry-links a { text-decoration: underline; }
+.parity-surface .parity-papers .archive-history { margin-bottom: 12px; }
+.parity-surface .parity-papers .exam-subject-grid {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr)); gap: 16px;
+}
+.parity-surface .parity-papers .exam-subject-grid .class-tile { --subject: var(--primary); }
+.parity-surface .parity-papers .exam-year-list { display: grid; gap: 10px; }
+.parity-surface .parity-papers .exam-year-group {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px 16px;
+}
+.parity-surface .parity-papers .exam-year-group h3 { margin: 0 0 4px; }
+.parity-surface .parity-papers .exam-paper-row {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 8px 0; border-top: 1px solid var(--line);
+}
+.parity-surface .parity-papers .exam-paper-row:first-of-type { border-top: 0; }
+.parity-surface .parity-papers .exam-paper-row .paper-scheme-button {
+  background: #089e35; border-color: #089e35; color: #fff; box-shadow: 0 8px 16px #089e3533;
+}
+.parity-surface .parity-papers .prep-secondary-search > summary { cursor: pointer; margin-bottom: 8px; }
+.parity-surface .parity-papers .archive-viewer { min-width: 0; }
+.parity-surface .parity-papers .archive-viewer-actions { align-items: flex-start; justify-content: flex-end; }
+.parity-surface .parity-papers .exam-archive-optional-link {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px;
+  color: var(--muted); font-size: 13px;
+}
+.parity-surface .parity-papers .exam-archive-optional-link label { position: relative; cursor: pointer; }
+.parity-surface .parity-papers .exam-archive-optional-link label:focus-within { outline: 2px solid var(--primary); }
+.parity-surface .parity-papers .exam-archive-optional-link input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.parity-surface .parity-papers .exam-topic-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 16px; }
+.parity-surface .parity-papers .exam-topic-search input { flex: 1 1 280px; min-width: 200px; }
+.parity-surface .parity-papers .exam-topic-results { display: grid; gap: 10px; margin-bottom: 18px; }
+.parity-surface .parity-papers .exam-topic-result-group { padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.parity-surface .parity-papers .exam-topic-result-group h4 { margin: 0 0 6px; }
+.parity-surface .parity-papers .exam-topic-result-row {
+  display: grid; width: 100%; gap: 2px; padding: 8px 0; border: 0; border-top: 1px solid var(--line);
+  background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer;
+}
+.parity-surface .parity-papers .exam-topic-result-row:first-of-type { border-top: 0; }
+.parity-surface .parity-papers .exam-topic-result-row span { color: var(--muted); font-size: .9em; }
+.parity-surface .parity-papers .archive-answer-workspace > details { margin: 0 0 12px; }
+.parity-surface .parity-papers .archive-answer-options summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.parity-surface .parity-papers .archive-answer-options > div { margin-block: 10px 14px; }
+.parity-surface .parity-papers .archive-sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.parity-surface .parity-papers .parity-paper-toolbar {
+  top: 10px; justify-content: space-between; padding: 10px 14px; margin-bottom: 16px; border-color: var(--line); box-shadow: var(--shadow);
+}
+.parity-surface .parity-papers .archive-tool-group { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); }
+.parity-surface .parity-papers .archive-tool-group button {
+  padding: 7px 10px; border-radius: 8px; border: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.parity-surface .parity-papers .archive-tool-group button[aria-pressed=true] { background: var(--primary); color: #fff; }
+.parity-surface .parity-papers .archive-tool-group .archive-pen-swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+.parity-surface .parity-papers .archive-tool-group .archive-pen-swatch[aria-pressed=true] { border-color: var(--text); }
+.parity-surface .parity-papers .archive-save-status { min-width: 90px; color: var(--muted); font-size: 12px; text-align: right; }
+
+.parity-surface .parity-papers .parity-paper-slot [data-paper-page-surface] {
+  border-radius: 4px; box-shadow: var(--shadow);
+}

@@ -126,6 +126,7 @@ export function NotebookDrawingSurface({board,size,grid,blocks,source,editable,b
    if(hit){void apply([{kind:'remove',id:hit}]);setSelected('');}
    return;
   }else if(type!=='pan'&&tool==='text'){
+   event.preventDefault();
    setText({id:crypto.randomUUID(),origin:snapped(point),label:'',existing:false});setTool('select');
    return;
   }else{

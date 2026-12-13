@@ -4,13 +4,13 @@ import { appendDetectedPaperFields,clearUntouchedDetectedFields,isUntouchedDetec
 import type { PaperDocument } from './paper-catalogue';
 import type { PaperDraft } from './paper-workspace';
 
-export function PaperFieldDetection({document,draft,page,onChange}:{document:PaperDocument;draft:PaperDraft;page:string;onChange:(draft:PaperDraft)=>void}){
+export function PaperFieldDetection({document,draft,page,onChange,localFile}:{document:PaperDocument;localFile?:File|undefined;draft:PaperDraft;page:string;onChange:(draft:PaperDraft)=>void}){
  const active=useRef<AbortController|null>(null);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState<PaperFieldScan|null>(null);
  useEffect(()=>{
   active.current?.abort();active.current=null;setBusy(false);setResult(null);
   return()=>{active.current?.abort();active.current=null;};
- },[document,draft]);
+ },[document,draft,localFile]);
  const pages=draft.data.pageOrder.filter(p=>p.startsWith('pdf-')).map(p=>Number(p.slice(4))).sort((a,b)=>a-b);
  const untouched=draft.data.boxes.filter(isUntouchedDetectedField).length;
  function cancel(){active.current?.abort();active.current=null;setBusy(false);setResult(null);setMessage('Detection cancelled. Your draft is unchanged.');}
@@ -18,7 +18,7 @@ export function PaperFieldDetection({document,draft,page,onChange}:{document:Pap
   if(active.current||!selected.length)return;
   const controller=new AbortController();active.current=controller;setBusy(true);setResult(null);setMessage('Preparing a separate PDF for detection…');
   try{
-   const value=await scanPaperAnswerFields(document,selected,controller.signal,(done,total)=>{if(active.current===controller)setMessage('Scanned '+done+' of '+total+' pages…');});
+   const value=await scanPaperAnswerFields(document,selected,controller.signal,(done,total)=>{if(active.current===controller)setMessage('Scanned '+done+' of '+total+' pages…');},localFile);
    if(active.current!==controller)return;
    setResult(value);setMessage(value.fields.length+' possible fields found on '+value.scanned.length+' scanned pages.'+(value.failed.length?' '+value.failed.length+' pages could not be scanned.':''));
   }catch(error){if(active.current===controller)setMessage(error instanceof Error?error.message:'Answer-field detection is unavailable. Your draft is unchanged.');}
