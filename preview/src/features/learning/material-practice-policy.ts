@@ -17,12 +17,15 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
   // Teacher-reported awards are explicitly labelled, not authenticated.
   if(!last||!lastDay)return {eligible:true,priority:62,intervalDays:null,reason:'reviewed-rubric'};
   const valid=(a:MaterialAttempt)=>!a.disputed&&materialAttemptMatchesScope(a,q)&&a.assistance==='none'&&a.firstInSession&&!!a.rubricScores&&a.feedback.max>0;
-  const accepted=spacedFirstExposures(rows.map(a=>({at:a.at,id:a.id,session:a.sessionId,eligible:valid(a)&&a.marking==='teacher-reported',attempt:a})));
-  const independent=accepted.at(-1)?.id===last.id;
+  const accepted=spacedFirstExposures(rows.map(a=>({at:a.at,id:a.id,session:a.sessionId,eligible:valid(a)})));
+  const fresh=accepted.at(-1)?.id===last.id,acceptedIds=new Set(accepted.map(a=>a.id));
+  const independent=fresh&&last.marking==='teacher-reported';
   const score=last.feedback.earned/last.feedback.max;
   let good=0;
-  for(const a of accepted.slice().reverse()){if(a.attempt.feedback.earned/a.attempt.feedback.max<.85)break;good++;}
-  const interval=!valid(last)?1:independent?score<.5?1:score<.85?2:good>=3?28:good===2?14:7:score===1?3:1;
+  // A self check, dispute, retry or assisted exposure interrupts the
+  // teacher-reported success streak; a later restart cannot extend it.
+  for(const a of rows){if(!acceptedIds.has(a.id)||a.marking!=='teacher-reported'||a.feedback.earned/a.feedback.max<.85)break;good++;}
+  const interval=!fresh?1:independent?score<.5?1:score<.85?2:good>=3?28:good===2?14:7:score===1?3:1;
   const elapsed=daysTo(date,lastDay),eligible=elapsed>=interval;
   return {eligible,priority:62+(valid(last)?24*(1-score):0)+(eligible?Math.min(10,Math.max(0,elapsed-interval)):0),intervalDays:interval,reason:valid(last)?last.marking==='teacher-reported'?'teacher-reported-rubric':'self-assessed-rubric':'reviewed-rubric'};
  }
