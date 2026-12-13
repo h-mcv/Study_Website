@@ -120,5 +120,5 @@ function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftB
 
 
 export function MaterialQuestionActivity(props:Parameters<typeof WrittenMaterialQuestionActivity>[0]){
- return props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery}/>:<WrittenMaterialQuestionActivity {...props}/>;
+ return props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false}/>:<WrittenMaterialQuestionActivity {...props}/>;
 }
