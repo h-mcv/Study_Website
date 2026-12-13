@@ -3,6 +3,7 @@ import {buildQuestionIndex} from '../flashcards/legacy-review-sessions.ts';
 import {algebraQuestionCriterion,type AlgebraResult} from '../flashcards/algebra-recall.ts';
 import {questionVersion,readReviewEvidence,sourceRefsKey} from './evidence-contract.ts';
 import {DAY} from './engine.ts';
+import {spacedFirstExposures} from './spaced-exposures.ts';
 export type AlgebraRepair=Exclude<AlgebraResult,'unsupported'|'correct'>;
 /** A repeated result category can guide a repair exercise; it cannot tell
  * whether a student made a slip, misunderstood the concept or guessed.
@@ -22,26 +23,21 @@ export function readAlgebraRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
   }
   sources.set(id,ref);return ref;
  }
- const groups=new Map<string,{at:number;session:string;id:string;result:Exclude<AlgebraResult,'unsupported'>}[]>();
+ const groups=new Map<string,{at:number;session:string;id:string;eligible:boolean;result:Exclude<AlgebraResult,'unsupported'>|null}[]>();
  for(const row of rows){
-  if(typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.questionId!=='string'||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at<0||row.at>now||now-row.at>30*DAY||row.type!=='short'||row.dimension!=='application')continue;
+  if(typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.questionId!=='string'||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at<0||row.at>now||now-row.at>30*DAY||row.type!=='short'||row.dimension!=='application'||typeof row.score!=='number'||!Number.isFinite(row.score)||row.score<0||row.score>1)continue;
   const evidence=readReviewEvidence(row.learningEvidence),v=row.learningAlgebraResultV1;
-  if(!evidence||evidence.marking!=='matching'||!evidence.firstAttempt||!isRecord(v)||v.version!==1||v.result!=='correct'&&v.result!=='non-equivalent'&&v.result!=='missing-solutions'&&v.result!=='extra-solutions'&&v.result!=='mixed-solutions'&&v.result!=='wrong-form'||row.score!==Number(v.result==='correct'))continue;
   const source=resolve(row.questionId);
-  if(!source||v.result!=='correct'&&(source.solutions?v.result==='non-equivalent'||v.result==='wrong-form':v.result!=='non-equivalent'&&!(source.requiredForm&&v.result==='wrong-form'))||evidence.questionVersion!==source.version||sourceRefsKey(row.sourceRefs)!==source.refs)continue;
-  const list=groups.get(source.key)??[];list.push({at:row.at,session:evidence.reviewSessionId,id:row.id,result:v.result});groups.set(source.key,list);
+  if(!evidence||!source||evidence.questionVersion!==source.version||sourceRefsKey(row.sourceRefs)!==source.refs)continue;
+  const result=isRecord(v)&&v.version===1&&(v.result==='correct'||v.result==='non-equivalent'||v.result==='missing-solutions'||v.result==='extra-solutions'||v.result==='mixed-solutions'||v.result==='wrong-form')&&(v.result==='correct'||(source.solutions?v.result!=='non-equivalent'&&v.result!=='wrong-form':v.result==='non-equivalent'||source.requiredForm&&v.result==='wrong-form'))&&row.score===Number(v.result==='correct')?v.result:null;
+  const list=groups.get(source.key)??[];
+  list.push({at:row.at,session:evidence.reviewSessionId,id:row.id,eligible:evidence.marking==='matching'&&evidence.firstAttempt&&result!==null,result});
+  groups.set(source.key,list);
  }
  for(const [key,list] of groups){
-  const sessions=new Set<string>(),accepted:typeof list=[];
-  // Chronological first result per session and rolling day. A later
-  // same-day correction is not a second independent observation.
-  for(const row of list.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
-   if(sessions.has(row.session))continue;sessions.add(row.session);
-   if(accepted.length&&row.at-accepted.at(-1)!.at<DAY)continue;
-   accepted.push(row);
-  }
+  const accepted=spacedFirstExposures(list);
   const recent=accepted.slice(-2);
-  if(recent.length===2&&recent[0]!.result===recent[1]!.result&&recent[0]!.result!=='correct')result.set(key,recent[0]!.result);
+  if(recent.length===2&&recent[0]!.result!==null&&recent[0]!.result===recent[1]!.result&&recent[0]!.result!=='correct')result.set(key,recent[0]!.result);
  }
  return result;
 }
