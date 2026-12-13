@@ -167,11 +167,11 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,scopeKey:materialSectionKey(q.sectionIds),...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
  }else if(command.kind==='record-material-objective-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
-  if(!q?.objectiveTask||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||q.reviewedAt!==command.questionReviewedAt||!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds)||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!int(now,q.reviewedAt,8640000000000000)||!(command.assistance==='none'||command.assistance==='cue'))return {error:'The objective task or its reviewed scope is unavailable or changed.'};
+  if(!q?.objectiveTask||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||q.reviewedAt!==command.questionReviewedAt||!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds)||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId||a.questionId===q.id&&a.sessionId===command.sessionId)||!int(now,q.reviewedAt,8640000000000000)||!(command.assistance==='none'||command.assistance==='cue'))return {error:'The objective task or its reviewed scope is unavailable or changed.'};
   const result=assessObjectiveTask(q.objectiveTask,command.responses);
   if(!result)return {error:'Submit valid responses for every item, including explicit blanks.'};
   if(prior.attempts.length>=250)return {error:'Material attempt storage is full.'};
-  const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
+  const firstInSession=true;
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:'online',marking:'objective-key',objectiveOutcomes:result.outcomes,firstInSession,scopeKey:materialSectionKey(q.sectionIds),assistance:command.assistance,feedback:result.feedback}]};
  }else if(command.kind==='record-material-rubric-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
