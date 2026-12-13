@@ -1,21 +1,18 @@
 import type {AlgebraRepair} from './algebra-repair.ts';
 import type {NumericRepair} from './numeric-repair.ts';
 import type {QuestionFormat} from './engine.ts';
+import {spacedFirstExposures} from './spaced-exposures.ts';
 export type GuidedQuestionType='mcq'|'short'|'definition'|'list'|'timeline'|'diagram_identify'|'diagram_describe'|'diagram_label'|'diagram_complete'|'diagram_draw';
 export type QuestionIntentReason='initial-retrieval'|'recognition-bridge'|'uncued-probe'|'repair'|'explanation'|'application-probe'|'application-repair'|'sequence-retrieval'|'diagram-retrieval'|'diagram-repair'|'diagram-application'|'listening'|'numeric-result-check'|'numeric-unit-repair'|'numeric-value-repair'|'algebra-result-check'|'algebra-solutions-check'|'algebra-method-repair'|'algebra-completeness-repair'|'algebra-validation-repair'|'algebra-form-repair'|'algebra-form-check'|'working-check'|'working-repair'|'verified-math-variant';
 export type FormatObservation={format:QuestionFormat;score:number;weight:number;at:number;reviewSessionId:string;questionId:string;type?:string};
 export type IntentSource={kind:'term'|'info'|'list'|'timeline'|'graph'|'music';exact?:boolean;numeric?:boolean;algebra?:boolean;working?:boolean;mathTemplate?:boolean;workingRepair?:string|undefined;algebraSolutions?:boolean;algebraRequiredForm?:boolean;algebraRepair?:AlgebraRepair|undefined;numericRepair?:NumericRepair|undefined;extract?:boolean;labelCount?:number;removable?:boolean;canDraw?:boolean;sequenceLength?:number};
 export type QuestionIntent={reason:QuestionIntentReason;types:GuidedQuestionType[];dimensions:('recall'|'understanding'|'application')[];targetSuccess:number};
-const day=86400000;
 function recentIndependent(rows:readonly FormatObservation[],formats:readonly QuestionFormat[]){
- const seen=new Set<string>(),out:FormatObservation[]=[];
- let last=Infinity;
- for(const r of rows.filter(r=>formats.includes(r.format)&&Number.isFinite(r.at)&&r.weight>0&&r.score>=0&&r.score<=1).sort((a,b)=>b.at-a.at||a.questionId.localeCompare(b.questionId))){
-  if(seen.has(r.reviewSessionId)||last-r.at<day)continue;
-  seen.add(r.reviewSessionId);last=r.at;out.push(r);
-  if(out.length>=5)break;
- }
- return out;
+ // Projection already excludes ineligible question-level observations.
+ // At source level, retain the first comparable response rather than
+ // letting a successful later same-day question replace a failed one.
+ const exposures=rows.filter(r=>formats.includes(r.format)&&Number.isSafeInteger(r.at)&&r.weight>0&&r.score>=0&&r.score<=1).map(r=>({...r,session:r.reviewSessionId,id:r.questionId,eligible:true}));
+ return spacedFirstExposures(exposures).slice(-5).reverse();
 }
 const strong=(r:readonly FormatObservation[])=>r.length>=2&&r.slice(0,2).every(x=>x.score>=.85)&&r.slice(0,2).reduce((s,x)=>s+x.weight,0)>=.15;
 const weak=(r:readonly FormatObservation[])=>r.length>=2&&r.slice(0,2).every(x=>x.score<.65)&&r.slice(0,2).reduce((s,x)=>s+x.weight,0)>=.10;
