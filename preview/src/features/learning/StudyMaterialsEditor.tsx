@@ -80,7 +80,7 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
   {library===null?<p role="status">Saved materials need recovery before editing.</p>:<>
    {library?.materials.map(m=><details key={m.id} className="sl-disclosure"><summary>{m.title} · {library.questions.filter(q=>q.materialId===m.id).length} reviewed questions</summary>
     <p>{data.subjects.find(s=>s.id===m.subjectId)?.name??'Previous subject'} · {kinds.find(k=>k.id===m.kind)?.label}{m.edition?' · '+m.edition:''}</p>
-    {library.questions.filter(q=>q.materialId===m.id).map(q=><div key={q.id} className="sl-card sl-stack"><strong>{q.reference}</strong><p>{q.prompt}</p>{q.referenceOnly&&<p className="sl-help">Original PDF self-check only</p>}
+    {library.questions.filter(q=>q.materialId===m.id).map(q=><div key={q.id} className="sl-card sl-stack"><strong>{q.reference}</strong><p>{q.prompt}</p>{q.referenceOnly&&<p className="sl-help">Original PDF self-check only</p>}{q.rubric&&<p className="sl-help">Reviewed {q.rubric.modality} rubric · {q.rubric.criteria.length} criteria · externally assessed</p>}
      <p className="sl-help">{q.minutes} min · {materialQuestionEligible(q,m,data.learningCoverage)?'Eligible for automatic practice':'Scope not fully confirmed'}</p>
      {q.archive&&<p className="sl-help">Archive context: {q.archive.paperYear} · {q.archive.subjectKey} · PDF page {q.archive.paperPage}{q.archive.paperEndPage?'–'+q.archive.paperEndPage:''} / scheme page {q.archive.schemePage}{q.archive.schemeEndPage?'–'+q.archive.schemeEndPage:''}</p>}
      {q.teacherMarks!==null&&<p>Recorded teacher marks: {q.teacherMarks}/{q.maxMarks}</p>}
