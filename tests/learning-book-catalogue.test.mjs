@@ -42,9 +42,9 @@ test('indexed questions resolve only exact compatible archive document pairs and
  assert.equal(resolveIndexedQuestion(entry,[paper]),null);
  assert.equal(findIndexedQuestions([paper,scheme],'physics','moments').length,1);
  assert.equal(findIndexedQuestions([paper,scheme],'maths','').length,0);
- assert.equal(EXAM_QUESTION_INDEX.length,104);
+ assert.equal(EXAM_QUESTION_INDEX.length,132);
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId).length,30);
- assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,104);
+ assert.equal(new Set(EXAM_QUESTION_INDEX.map(q=>q.id)).size,EXAM_QUESTION_INDEX.length);
  assert.ok(EXAM_QUESTION_INDEX.slice(0,5).every(q=>q.requiresOriginalPage&&q.marks===40));
  assert.equal(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).length,12);
  assert.ok(EXAM_QUESTION_INDEX.filter(q=>q.paperId===entry.paperId&&/^Question 6\(/.test(q.reference)).every(q=>q.marks===7&&q.minutes===5));
