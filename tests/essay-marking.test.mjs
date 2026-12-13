@@ -31,3 +31,18 @@ test('photo transcript is validated against its own source and remains a draft',
  const result=await markEssay(subject,[],{image},async(input,decode)=>{assert.deepEqual(input.image,image);assert.equal('essay'in JSON.parse(input.text),false);return {status:'ready',value:decode(feedback)};},new AbortController().signal);
  assert.equal(result.status,'ready');assert.equal(result.command.inputMode,'photo');assert.deepEqual(snapshot.essayMarks,[]);
 });
+test('essay history deletion is exact, leaves topic ratings intact, and rejects ambiguous or foreign selections',()=>{
+ const {transcript,...details}=feedback;
+ const result=applyEssayMark(snapshot,{...details,text:transcript,subjectId:'s',topicIds:['t'],inputMode:'text'},'2026-12-09');
+ const saved=result.snapshot;
+ const essay=saved.essayMarks[0];
+ const other={...essay,id:'foreign-essay',subjectId:'f'};
+ const populated={...saved,essayMarks:[essay,other]};
+ assert.ok(applyEssayMark(populated,{kind:'delete',subjectId:'s',id:other.id}).error);
+ assert.ok(applyEssayMark({...populated,essayMarks:[essay,{...essay}]},{kind:'delete',subjectId:'s',id:essay.id}).error);
+ const removed=applyEssayMark(populated,{kind:'delete',subjectId:'s',id:essay.id});
+ assert.deepEqual(removed.snapshot.essayMarks,[other]);
+ assert.equal(removed.snapshot.classTopics,saved.classTopics);
+ assert.equal(removed.snapshot.classTopics[0].rating,'ok');
+ assert.deepEqual(populated.essayMarks,[essay,other]);
+});

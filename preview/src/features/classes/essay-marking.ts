@@ -4,6 +4,7 @@ import { readDate } from '../planner/planner-model.ts';
 import { readClassRecords,type ClassRecord } from './class-records.ts';
 
 export type EssayFeedback={text:string;overallComment:string;rating:'good'|'ok'|'bad';spelling:{mistake:string;correction:string}[];grammar:{mistake:string;correction:string;explanation:string}[];suggestions:{original:string;suggestion:string;reason:string}[]};
+export type EssayDeleteCommand={kind:'delete';subjectId:string;id:string};
 export type EssayCommand=EssayFeedback&{subjectId:string;topicIds:string[];inputMode:'text'|'photo'};
 export type EssayEntry=EssayCommand&{id:string;date:string;createdAt:number};
 const valid=(value:unknown,max:number):value is string=>typeof value==='string'&&value.length<=max&&!!value.trim()&&!Array.from(value).some(c=>{const n=c.charCodeAt(0);return n<32&&n!==9&&n!==10&&n!==13||n===127;});
@@ -28,8 +29,14 @@ export function readEssayHistory(snapshot:LegacyStudySnapshot,subjectId:string){
  for(const row of rows){if(row.subjectId!==subjectId||typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.date!=='string'||!readDate(row.date)||typeof row.createdAt!=='number'||!Number.isFinite(row.createdAt)||!Array.isArray(row.topicIds)||!row.topicIds.every(id=>typeof id==='string')||(row.inputMode!=='text'&&row.inputMode!=='photo'))continue;const feedback=decodeSaved(row);if(feedback)result.push({...feedback,id:row.id,subjectId,date:row.date,createdAt:row.createdAt,topicIds:row.topicIds,inputMode:row.inputMode});}
  return result.sort((a,b)=>b.createdAt-a.createdAt);
 }
-export function applyEssayMark(snapshot:LegacyStudySnapshot,command:EssayCommand,today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
+export function applyEssayMark(snapshot:LegacyStudySnapshot,command:EssayCommand|EssayDeleteCommand,today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
  const subject=readClassRecords(snapshot).find(s=>s.id===command.subjectId&&s.language);
+ if('kind' in command){
+  if(command.kind!=='delete'||!subject||typeof command.id!=='string'||!command.id||!Array.isArray(snapshot.essayMarks))return {error:'Essay history entry is unavailable.'} as const;
+  const matches=snapshot.essayMarks.filter(row=>isRecord(row)&&row.id===command.id);
+  if(matches.length!==1||!isRecord(matches[0])||matches[0].subjectId!==subject.id||!readEssayHistory(snapshot,subject.id).some(entry=>entry.id===command.id))return {error:'Essay history entry is unavailable or changed.'} as const;
+  return {snapshot:{...snapshot,essayMarks:snapshot.essayMarks.filter(row=>row!==matches[0])}} as const;
+ }
  const feedback=decodeSaved(command);
  if(!subject||!feedback||!readDate(today)||(command.inputMode!=='text'&&command.inputMode!=='photo')||!Array.isArray(command.topicIds)||command.topicIds.length>50||new Set(command.topicIds).size!==command.topicIds.length||!command.topicIds.every(id=>subject.topics.some(t=>t.id===id)))return {error:'Essay or selected topics are invalid or changed.'} as const;
  if(snapshot.essayMarks!==undefined&&!Array.isArray(snapshot.essayMarks))return {error:'Saved essay history needs recovery.'} as const;

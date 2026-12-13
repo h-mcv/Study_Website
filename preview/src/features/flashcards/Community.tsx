@@ -10,14 +10,14 @@ export function CommunityGuest({originalUrl}:{originalUrl:string}){
  const fallback=browserLegacyPreviewLink(originalUrl+'/flashcards');
  return <section className="study-panel sl-stack" aria-label="Community flashcards"><h2>Community flashcards</h2><p>{fallback?'Sign in to a verified staging account to browse shared decks and make independent private copies. Production accounts are not connected in this preview.':'Sign in to your study account to browse shared decks and make independent private copies.'}</p>{fallback&&<a href={fallback}>Open original flashcards</a>}</section>;
 }
-export function Community({service,session,originalUrl,onPendingChange}:{service:Service;session:VerifiedStudySession;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined}){
+export function Community({service,session,originalUrl,onPendingChange,initialPublishId}:{service:Service;session:VerifiedStudySession;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;initialPublishId?:string|undefined}){
  const account=useSyncExternalStore(session.subscribe,session.getSnapshot);
  if(account.status!=='account')return <CommunityGuest originalUrl={originalUrl}/>;
- return <Directory key={account.accountId} service={service} account={account} originalUrl={originalUrl} onPendingChange={onPendingChange}/>;
+ return <Directory key={account.accountId} service={service} account={account} originalUrl={originalUrl} onPendingChange={onPendingChange} initialPublishId={initialPublishId}/>;
 }
-function Directory({service,account,originalUrl,onPendingChange}:{service:Service;account:Extract<ReturnType<VerifiedStudySession['getSnapshot']>,{status:'account'}>;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined}){
+function Directory({service,account,originalUrl,onPendingChange,initialPublishId}:{service:Service;account:Extract<ReturnType<VerifiedStudySession['getSnapshot']>,{status:'account'}>;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;initialPublishId?:string|undefined}){
  const [entries,setEntries]=useState<CommunityEntry[]|null>(null),[sort,setSort]=useState<'recent'|'popular'>('recent'),[query,setQuery]=useState(''),[mine,setMine]=useState(false),[selected,setSelected]=useState<CommunityReview|null>(null),[title,setTitle]=useState(''),[subject,setSubject]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const [publishing,setPublishing]=useState(false),[publishId,setPublishId]=useState(''),[author,setAuthor]=useState('Student'),[publication,setPublication]=useState<CommunityPublishReview|null>(null),[consent,setConsent]=useState(false);
+ const [publishing,setPublishing]=useState(!!initialPublishId),[publishId,setPublishId]=useState(initialPublishId??''),[author,setAuthor]=useState('Student'),[publication,setPublication]=useState<CommunityPublishReview|null>(null),[consent,setConsent]=useState(false);
  const pending=useRef<AbortController|null>(null);
  const [loadedQuery,setLoadedQuery]=useState(''),[loadedMine,setLoadedMine]=useState(false);
  useEffect(()=>{onPendingChange?.(busy);return()=>onPendingChange?.(false);},[busy,onPendingChange]);

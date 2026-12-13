@@ -2,12 +2,12 @@ import {useEffect,useRef,useState} from 'react';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
 import {defaultQuizletOptions,parseQuizletPaste,readQuizletPdf,readReviewedPairs,readQuizletOptions,validQuizletPair,type QuizletOptions,type ReviewedPair} from './quizlet-import.ts';
 import type {PastedCard} from './paste-cards.ts';
-type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;sections:{label:string;sectionId:string;subId:string}[];busy:boolean;newDeck?:{subjects:readonly {id:string;name:string}[]}|undefined;save:(cards:PastedCard[],section:number,destination?:{subjectId:string;topic:string})=>Promise<boolean>;cancel:()=>void};
+type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;sections:{label:string;sectionId:string;subId:string}[];busy:boolean;newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;save:(cards:PastedCard[],section:number,destination?:{subjectId:string;topic:string})=>Promise<boolean>;cancel:()=>void};
 export function QuizletImport({restored,persist,sections,busy,save,cancel,newDeck}:Props){
  const [text,setText]=useState(restored?.pairs??'');
  const [options,setOptions]=useState<QuizletOptions>(()=>readQuizletOptions(restored?.quizletOptions??'')??defaultQuizletOptions);
  const [cards,setCards]=useState<ReviewedPair[]>(()=>readReviewedPairs(restored?.quizletReview??'[]')??[]);
- const [subject,setSubject]=useState(restored?.subject??''),[topic,setTopic]=useState(restored?.topic??'');
+ const [subject,setSubject]=useState(restored?.subject??newDeck?.initialSubject??''),[topic,setTopic]=useState(restored?.topic??'');
  const [section,setSection]=useState(restored?.section??'0'),[notice,setNotice]=useState(restored?.quizletNotice??''),[message,setMessage]=useState(''),[loading,setLoading]=useState(false);
  const pending=useRef<AbortController|null>(null),write=useRef(persist);write.current=persist;
  useEffect(()=>()=>pending.current?.abort(),[]);

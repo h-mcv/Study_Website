@@ -11,9 +11,9 @@ import {applyGeneratedCards,generateReviewedSources,generatedFormats,maximumSour
 import type {SaveAccountChange} from './AccountFlashcardEditor';
 import {downloadStudyBackup} from '../account/download-study-backup';
 type Draft=GeneratedCard&{include:boolean};
-export function GeneratedCards({snapshot,revision,save,request,onPendingChange,draftOwner,draftBrand}:{snapshot:LegacyStudySnapshot;revision:string;save:SaveAccountChange;request:ReturnType<typeof createStudyAiJson>;onPendingChange?:((value:boolean)=>void)|undefined;draftOwner?:string|undefined;draftBrand?:'lc'|'jc'|undefined}){
+export function GeneratedCards({snapshot,revision,save,request,onPendingChange,draftOwner,draftBrand,desktopMode,destination,onSaved}:{snapshot:LegacyStudySnapshot;revision:string;save:SaveAccountChange;request:ReturnType<typeof createStudyAiJson>;onPendingChange?:((value:boolean)=>void)|undefined;draftOwner?:string|undefined;draftBrand?:'lc'|'jc'|undefined;desktopMode?:'photo'|'notes'|'info-photo';destination?:{subjectId:string;deckId:string};onSaved?:()=>void}){
  const subjects=folderSubjects(snapshot),decks=editableFlashcardDecks(snapshot).filter(deck=>!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deck.raw.id)));
- const [subject,setSubject]=useState(''),[deckId,setDeckId]=useState(''),[topic,setTopic]=useState(''),[notes,setNotes]=useState(''),[format,setFormat]=useState<GenerateInput['format']>('mixed'),[count,setCount]=useState('10');
+ const [subject,setSubject]=useState(destination?.subjectId??''),[deckId,setDeckId]=useState(destination?.deckId??''),[topic,setTopic]=useState(''),[notes,setNotes]=useState(''),[format,setFormat]=useState<GenerateInput['format']>('mixed'),[count,setCount]=useState('10');
  const [file,setFile]=useState<File|null>(null),[start,setStart]=useState('1'),[end,setEnd]=useState('1'),[images,setImages]=useState<StudyAiImage[]>([]);
  const [cards,setCards]=useState<Draft[]>([]),[outline,setOutline]=useState(''),[notices,setNotices]=useState<string[]>([]),[progress,setProgress]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[preparing,setPreparing]=useState(false),[baseline,setBaseline]=useState('');
  const store=useMemo(()=>{try{return draftOwner&&draftBrand?generatedDraftStore(window.localStorage,draftOwner,draftBrand):null;}catch{return null;}},[draftOwner,draftBrand]);
@@ -22,15 +22,16 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
  const recoveryBlocked=!!recovery&&(!recovery.available||recovery.raw!==null);
  const pending=useRef<AbortController|null>(null),imageEpoch=useRef(0),savePending=useRef(false);
  useEffect(()=>()=>{pending.current?.abort();imageEpoch.current++;},[]);
+ const effectiveFormat=desktopMode==='info-photo'?'info':format;
  const dirty=!!(notes||images.length||file||cards.length||topic||busy||saving||preparing||missingImages);
  const draftValues=useMemo<GeneratedDraftValues>(()=>({subject,deckId,topic,notes,format,count,cards,outline,notices,baseline,hadImages:missingImages||images.length>0||!!file}),[subject,deckId,topic,notes,format,count,cards,outline,notices,baseline,missingImages,images,file]);
  useEffect(()=>{
   if(!store||recoveryBlocked)return;
-  if(!draftValues.notes&&!draftValues.topic&&!draftValues.cards.length&&!draftValues.hadImages&&!draftValues.subject){return;}
+  if(!draftValues.notes&&!draftValues.topic&&!draftValues.cards.length&&!draftValues.hadImages&&!(draftValues.subject&&!desktopMode)){return;}
   const raw=store.put(draftValues,expectedDraft.current);
   if(raw){expectedDraft.current=raw;setStorageMessage('Source text and reviewed cards saved on this device.');}
   else setStorageMessage('Device draft could not be updated. Storage may be full or another tab changed it. Keep this editor open or export the draft.');
- },[store,recoveryBlocked,draftValues]);
+ },[store,recoveryBlocked,draftValues,desktopMode]);
  function resumeDraft(){
   if(!store||!recovery?.draft||!recovery.raw)return;
   const current=store.read();if(current.raw!==recovery.raw||!current.available){setRecovery(current);setStorageMessage('The device draft changed; review it again.');return;}
@@ -67,7 +68,7 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
  async function generate(){
   if(!selectedSubject||!targetAvailable||!selectedTopic.trim()||locked||pending.current||!notes.trim()&&!images.length)return;
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
-  try{const result=await generateReviewedSources({subject:selectedSubject.name,topic:selectedTopic,notes,format,maxCards:Number(count)},images,request,controller.signal,setProgress);
+  try{const result=await generateReviewedSources({subject:selectedSubject.name,topic:selectedTopic,notes,format:effectiveFormat,maxCards:Number(count)},images,request,controller.signal,setProgress);
    if(controller.signal.aborted||pending.current!==controller)return;
    if(result.status==='ready'){setCards(result.value.cards.map(card=>({...card,include:true})));setOutline(result.value.outline);setNotices(result.value.notices);setBaseline(revision);}
    else setMessage(result.status==='rate-limited'?'The AI service is busy. Try again later.':result.status==='invalid-request'?'Source material or selected options exceed the safe request limit. Shorten the notes.':'No valid card batch was returned. Try clearer or shorter source notes.');
@@ -79,19 +80,19 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
   if(saving||savePending.current||!selectedSubject||!targetAvailable||baseline!==revision||!chosen.length||chosen.some(row=>!validateGeneratedCard(row)))return;
   savePending.current=true;setSaving(true);setMessage('');
   try{const ok=await save(baseline,current=>applyGeneratedCards(current,{subjectId:subject,topic:selectedTopic,...(selectedDeck?{deckId:selectedDeck.raw.id}:{})},chosen));
-   if(ok){clearStoredDraft();setMissingImages(false);setSubject('');setCards([]);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('Selected cards saved. Open your flashcard library to study them.');}
+   if(ok){clearStoredDraft();setMissingImages(false);setSubject('');setCards([]);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('Selected cards saved. Open your flashcard library to study them.');onSaved?.();}
    else setMessage('Save not confirmed. Retain the reviewed cards and check account status.');
   }catch{setMessage('Save could not be completed.');}finally{savePending.current=false;setSaving(false);}
  }
  function clear(){if(savePending.current)return;clearStoredDraft();setMissingImages(false);setSubject('');pending.current?.abort();pending.current=null;imageEpoch.current++;setBusy(false);setPreparing(false);setCards([]);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('');}
- return <details className="sl-card sl-stack" open={dirty||!!message||undefined}><summary>AI flashcards from notes, photos or PDF</summary><p>Generate a reviewed batch in a new private deck or append to an existing one. No cards are added to your library until you confirm.</p>
+ return <details className="sl-card sl-stack" open={!!desktopMode||dirty||!!message||undefined}><summary hidden={!!desktopMode}>AI flashcards from notes, photos or PDF</summary><p>Generate a reviewed batch in a new private deck or append to an existing one. No cards are added to your library until you confirm.</p>
  {recoveryBlocked&&<section className="sl-card sl-stack" aria-label="Saved AI flashcard draft"><p>{recovery?.draft?'An unfinished AI flashcard draft is available for this account and site.':'The device draft is unavailable or unreadable. It will not be overwritten.'}</p>{recovery?.draft&&<><Button onClick={resumeDraft}>Resume AI flashcard draft</Button><Button variant="outline" onClick={()=>downloadStudyBackup(recovery.raw??'','ai-flashcard-draft.json')}>Export saved AI draft</Button><Button variant="outline" onClick={discardRecovery}>Discard saved AI draft</Button></>}{!recovery?.draft&&<Button variant="outline" onClick={()=>setRecovery(store?.read()??null)}>Check device draft again</Button>}</section>}
  {storageMessage&&<p role="status">{storageMessage}</p>}{missingImages&&<p role="status">This draft used local photos or a PDF. Those files were not retained; select them again before regenerating if needed.</p>}{!targetAvailable&&<p role="alert">The saved destination is no longer available. Export the reviewed draft or discard suggestions and select a new destination.</p>}
  <fieldset className="sl-stack" disabled={recoveryBlocked}>
  <SelectField label="AI card subject" options={[{id:'',label:'Choose a subject'},...subjects.map(row=>({id:row.id,label:row.name}))]} value={subject} disabled={locked} onChange={value=>{setSubject(value);setDeckId('');}}/>
  <SelectField label="AI card destination" options={[{id:'',label:'New private deck'},...eligible.map(deck=>({id:deck.raw.id,label:String(deck.raw.topic??'Untitled deck')}))]} value={deckId} disabled={locked} onChange={setDeckId}/>
  {!selectedDeck&&<TextInput label="New AI deck topic" value={topic} maxLength={120} disabled={locked} onChange={event=>setTopic(event.target.value)}/>}
- <SelectField label="Generated card format" options={[{id:'mixed',label:'Mixed types'},{id:'term',label:'Question and answer'},{id:'list',label:'Lists'},{id:'timeline',label:'Timelines'},{id:'info',label:'Information cards'}]} value={format} disabled={locked} onChange={value=>setFormat(value as GenerateInput['format'])}/>
+ <SelectField label="Generated card format" options={[{id:'mixed',label:'Mixed types'},{id:'term',label:'Question and answer'},{id:'list',label:'Lists'},{id:'timeline',label:'Timelines'},{id:'info',label:'Information cards'}]} value={effectiveFormat} disabled={locked||desktopMode==='info-photo'} onChange={value=>setFormat(value as GenerateInput['format'])}/>
  <SelectField label="Maximum suggestions" options={[5,10,20,30,40].map(n=>({id:String(n),label:String(n)}))} value={count} disabled={locked} onChange={setCount}/>
  <TextArea label="Source notes" value={notes} onChange={event=>setNotes(event.target.value)} maxLength={18000} rows={6} disabled={locked}/>
  <label className="sl-field"><span className="sl-label">Source photos (up to four)</span><NativeInput type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={locked||images.length>=maximumSourceImages} onChange={event=>{const selected=Array.from(event.target.files??[]);event.target.value='';if(selected.length)void choosePhotos(selected);}}/></label>

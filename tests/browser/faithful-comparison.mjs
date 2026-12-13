@@ -1,0 +1,161 @@
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+const output=process.env.STUDY_CAPTURE;
+if(!output)throw Error('Set STUDY_CAPTURE to the evidence output directory.');
+const variant=process.env.SITE_VARIANT??'lc';
+if(!['lc','jc'].includes(variant))throw Error('Set SITE_VARIANT to lc or jc.');
+const isDark=process.env.STUDY_CAPTURE_THEME==='dark';
+const pwa=process.env.STUDY_CAPTURE_PWA==='1';
+const mobile=pwa||process.env.STUDY_CAPTURE_MOBILE==='1';
+function loopback(name,fallback){
+ const url=new URL(process.env[name]??fallback);
+ if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'||url.username||url.password||url.pathname!=='/')throw Error(name+' must be an HTTP loopback origin.');
+ return url.origin;
+}
+const referenceOrigin=loopback('STUDY_REFERENCE_ORIGIN','http://127.0.0.1:4311');
+const candidateOrigin=loopback('STUDY_CANDIDATE_ORIGIN','http://127.0.0.1:4312');
+await mkdir(output,{recursive:true});
+const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
+const now=new Date('2026-12-13T10:00:00Z'), revision='2026-12-12T10:00:00.123456+00:00';
+const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',email:'synthetic@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
+const exp=now.getTime()/1000+3600;
+const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
+const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
+const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:variant==='lc'?'6th':'3rd',graduationYear:2027,schoolId:'other',theme:isDark?'dark':'light',sidebarMode:'expanded',tourVersion:3,studyEngineDisabled:true},subjects:[{...base.subjects[0],active:true,category:'stem'},{id:'fixture-french',name:'French',taxonomyId:'french',active:true,category:'language',color:'#af4a93'}],
+ flashcardDecks:[base.flashcardDecks[0]],events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#2e63f6',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'study-sunday',name:'Sunday revision',type:'study',studyKind:'supervised',inSchool:false,color:'#2d9b6c',slots:[{id:'slot-sunday',days:[6],start:'14:30',end:'15:30'}]}],tasks:[],holidays:[],
+ studyPlans:{'2026-12-13':{blocks:[{blockEventId:'study-sunday',blockSlotId:'slot-sunday',start:870,end:930,items:[{id:'plan-fixture',subjectId:'fixture-maths',label:'Review: Equations',minutes:30,logged:false,loggedLabel:'',kind:'classtopic',classTopicId:'equations'}]}]}},
+ wordbankVocab:[{id:'fr-p',subjectId:'fixture-french',phrase:'je pense que',english:'I think that',addedDate:'2026-12-01'}],
+ wordbankVerbs:[{id:'fr-v',subjectId:'fixture-french',infinitive:'aller',english:'to go',addedDate:'2026-12-01',conjugations:{present:{irregular:true,forms:[{pronoun:'je',form:'vais'},{pronoun:'tu',form:'vas'},{pronoun:'il / elle / on',form:'va'},{pronoun:'nous',form:'allons'},{pronoun:'vous',form:'allez'},{pronoun:'ils / elles',form:'vont'}]}}}],
+ wordbankLearnedTenses:{'fixture-french':['present']},
+ wordbankSynonyms:[{id:'fr-s',subjectId:'fixture-french',word:'beau',synonyms:['joli','magnifique']}],
+ essayMarks:[{id:'fr-e',subjectId:'fixture-french',text:'Nous avons un chat.',overallComment:'A clear sentence.',rating:'good',spelling:[],grammar:[],suggestions:[],topicIds:['fr-t'],inputMode:'text',date:'2026-12-01',createdAt:Date.parse('2026-12-01')}],
+ classTopics:[{id:'fr-t',subjectId:'fixture-french',label:'Family',status:'done'},{id:'equations',subjectId:'fixture-maths',label:'Equations',status:'learning',createdDate:'2026-12-01'},{id:'fractions',subjectId:'fixture-maths',label:'Fractions',status:'done',rating:'good',completedDate:'2026-12-01'}],
+ subjectNoteSections:[{id:'general',subjectId:'fixture-maths',name:'General'}],
+ subjectNotes:[{id:'algebra',subjectId:'fixture-maths',sectionId:'general',title:'Algebra',type:'document',html:'<p>Important <b>formula</b></p>',board:{shapes:[]},blocks:[],ink:[],createdAt:Date.parse(revision),updatedAt:Date.parse(revision)}],
+ exams:[{id:'fixture-test',assessmentType:'test',name:'Synthetic maths test',start:'2026-12-10',end:'2026-12-10',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2026-12-10',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90,recordedDate:'2026-12-11'}}]}]};
+const legacyClient=`
+const make=table=>{
+ const query={select:()=>query,eq:()=>query,neq:()=>query,in:()=>query,not:()=>query,order:()=>query,limit:()=>query,gte:()=>query,is:()=>query,or:()=>query,insert:()=>query,
+  maybeSingle:async()=>({data:table==='study_state'?window.syntheticStudyRow:null,error:null}),
+  then:(...args)=>Promise.resolve({data:[],error:null,count:0}).then(...args)};
+ return query;
+};
+window.supabase={createClient:()=>({from:make,auth:{
+ onAuthStateChange:callback=>{queueMicrotask(()=>callback('INITIAL_SESSION',window.syntheticStudySession));return {data:{subscription:{unsubscribe(){}}}};},
+ getSession:async()=>({data:{session:window.syntheticStudySession}})
+},rpc:async()=>({data:null,error:null})})};`;
+const browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
+const results=[];
+async function run(kind){
+ const isOriginal=kind==='original';
+ const origin=isOriginal?referenceOrigin:candidateOrigin;
+ const ctx=await browser.newContext({serviceWorkers:'block',viewport:mobile?{width:390,height:844}:{width:1280,height:900},isMobile:mobile,hasTouch:mobile,timezoneId:'Europe/Dublin',locale:'en-IE',colorScheme:isDark?'dark':'light',deviceScaleFactor:1});
+ try{
+  await ctx.routeWebSocket('**/*',ws=>ws.close());
+  await ctx.route('**/*',async route=>{
+   const url=new URL(route.request().url()), method=route.request().method();
+   if(url.origin===origin&&method==='GET')return route.continue();
+   if(isOriginal&&url.host==='cdn.jsdelivr.net'&&url.pathname.endsWith('/supabase.js'))return route.fulfill({contentType:'application/javascript',body:legacyClient});
+   if(!isOriginal&&url.origin==='https://qsvttqhjbrxoqynwvqwt.supabase.co'){
+    const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+    if(method==='OPTIONS')return route.fulfill({status:204,headers});
+    if(method==='GET'&&url.pathname==='/auth/v1/user')return route.fulfill({headers,json:user});
+    if(method==='GET'&&url.pathname==='/rest/v1/study_state'){
+     if(url.searchParams.get('user_id')!=='eq.'+user.id)throw Error('Incorrect synthetic owner filter');
+     return route.fulfill({headers,json:[{user_id:user.id,state:snapshot,updated_at:revision}]});
+    }
+    if(method==='GET'&&url.pathname.startsWith('/rest/v1/'))return route.fulfill({headers,json:[]});
+    if(method==='POST'&&url.pathname==='/rest/v1/feature_events')return route.fulfill({status:201,headers,body:''});
+   }
+   return route.abort();
+  });
+  await ctx.addInitScript(({snapshot,stored,revision,isOriginal,variant})=>{
+   if(isOriginal){
+    window.syntheticStudyRow={state:snapshot,updated_at:revision};
+    window.syntheticStudySession=stored;
+    localStorage.setItem('simple-study-v1',JSON.stringify(snapshot));
+    localStorage.setItem('simple-study-v1:userId',stored.user.id);
+    localStorage.setItem('simple-study-v1:updatedAt',String(Date.parse(revision)));
+    localStorage.setItem('simple-study-v1:cloudRevision',revision);
+   }else localStorage.setItem('studylc-react-staging-'+variant,JSON.stringify(stored));
+  },{snapshot,stored,revision,isOriginal,variant});
+  const page=await ctx.newPage();
+  await page.clock.setFixedTime(now);
+  page.setDefaultTimeout(4500);
+  page.on('pageerror',error=>results.push({kind,error:error.message}));
+  await ctx.tracing.start({screenshots:true,snapshots:true});
+  await page.goto(origin+(pwa?'/mobile/':'/'),{waitUntil:'domcontentloaded'});
+  const action=key=>page.locator('[data-action="'+key+'"]').first();
+  const button=name=>page.getByRole('button',{name,exact:true});
+  const deck=()=>isOriginal?page.locator('[data-action=open-flashcard-deck][data-deck=fixture-deck]').first():page.getByRole('button',{name:/Fixture Arithmetic/}).first();
+  const snapshots=pwa?[
+   ['pwa-library',()=>deck().waitFor()],
+   ['pwa-deck',async()=>{await deck().tap();await page.getByRole('heading',{name:'Fixture Arithmetic',exact:true}).waitFor();}],
+   ['pwa-card-front',async()=>{await page.getByRole('button',{name:/Flip through/}).tap();await button('Flip card').waitFor();}],
+   ['pwa-card-back',async()=>{await button('Flip card').tap();await page.locator(isOriginal?'.fc-card.flipped .fc-face.back':'.fc-legacy-card.flipped .fc-legacy-face.back').filter({hasText:'Four'}).waitFor();}],
+   ['pwa-card-swipe',async()=>{
+    await button('Flip card').evaluate(card=>{
+     const start=new Touch({identifier:1,target:card,clientX:240,clientY:180});
+     const end=new Touch({identifier:1,target:card,clientX:110,clientY:186});
+     card.dispatchEvent(new TouchEvent('touchstart',{touches:[start],bubbles:true}));
+     card.dispatchEvent(new TouchEvent('touchend',{changedTouches:[end],touches:[],bubbles:true}));
+    });
+    await page.locator(isOriginal?'.fc-card .fc-face.front':'.fc-legacy-card .fc-legacy-face.front').filter({hasText:'Three plus three'}).waitFor();
+   }],
+  ]:[
+   ['dashboard',()=>page.getByRole('heading',{name:/Good morning, Aoife/}).waitFor()],
+   ['dashboard-event',async()=>{await (isOriginal?page.locator('[data-action="open-event"]').filter({hasText:'Maths class'}).first():page.getByRole('button',{name:/View timetable details: Maths class/}).first()).click();await page.getByRole('dialog',{name:'Maths class',exact:true}).waitFor();}],
+   ['sparky',async()=>{await closeDialogIfVisible();await (isOriginal?page.locator('#ai-chat-toggle'):button('Ask Sparky')).click();await page.getByPlaceholder('Ask Sparky, or attach a timetable photo...').waitFor();}],
+   ['timetable',async()=>{await (isOriginal?page.locator('#ai-chat-close'):button('Close Sparky')).click();await nav('timetable','Timetable');await page.getByRole('heading',{name:'Your weekly schedule',exact:true}).waitFor();}],
+   ['timetable-add',async()=>{await (isOriginal?action('open-event-form'):button('Add to timetable')).click();await page.getByRole('dialog',{name:'Add to timetable',exact:true}).waitFor();}],
+   ['study',async()=>{await page.getByRole('dialog',{name:'Add to timetable',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();await nav('study','Study');await page.getByText('Review: Equations',{exact:true}).waitFor();}],
+   ['study-log',async()=>{await button('Log this').first().click();await page.getByPlaceholder('What did you actually study?').waitFor();}],
+   ['classes',async()=>{await button('Cancel').last().click();await nav('classes','Classes');await page.getByRole('button',{name:isOriginal?/Mathematics/:/^Mathematics$/}).first().waitFor();}],
+   ['subject-default',async()=>{await page.getByRole('button',{name:isOriginal?/Mathematics/:/^Mathematics$/}).first().click();await page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();}],
+   ['subject-performance',async()=>{await page.locator('.performance-summary-card').first().click();await page.getByRole('dialog',{name:'Mathematics performance'}).waitFor();}],
+   ['subject-topics',async()=>{await closeDialogIfVisible();await page.getByRole('button',{name:'Topics',exact:true}).or(page.getByRole('tab',{name:'Topics',exact:true})).click();await page.getByText('Equations',{exact:true}).first().waitFor();}],
+   ['subject-topic-history',async()=>{await (isOriginal?page.locator('[data-action="open-topic-detail"]').filter({hasText:'Equations'}):page.getByRole('button',{name:'Equations',exact:true})).click();await page.getByRole('dialog',{name:'Equations',exact:true}).waitFor();}],
+   ['notebook',async()=>{await closeDialogIfVisible();await page.getByRole('button',{name:'Notes',exact:true}).or(page.getByRole('tab',{name:'Notes',exact:true})).click();await page.getByRole('button',{name:/Algebra/}).first().waitFor();}],
+   ['notebook-document',async()=>{if(isOriginal)await page.locator('[data-notes-action=open-note]').first().click();else await page.getByRole('button',{name:/Algebra/}).first().click();}],
+   ['tests-exams',async()=>{await closeNotebookIfVisible();await nav('tests-exams','Tests & Exams');await page.getByText('Synthetic maths test',{exact:true}).first().waitFor();}],
+   ['flashcard-library',async()=>{await nav('flashcards','Flashcards');await page.getByText('Fixture Arithmetic',{exact:true}).first().waitFor();}],
+   ['flashcard-deck',async()=>{await (isOriginal?page.locator('[data-action=open-flashcard-deck][data-deck=fixture-deck]').first():page.getByRole('button',{name:/Fixture Arithmetic/}).first()).click();await page.getByRole('heading',{name:'Fixture Arithmetic',exact:true}).waitFor();}],
+   ['vocabulary',async()=>{await closeNotebookIfVisible();await nav('classes','Classes');await page.getByRole('button',{name:isOriginal?/French/:/^French$/}).first().click();await button('Word Bank').click();await page.getByText('je pense que',{exact:true}).waitFor();}],
+   ['add-phrase',async()=>{await button('+ Add phrase').click();await page.getByRole('dialog',{name:'Add a phrase'}).waitFor();}],
+   ['verbs',async()=>{await button('Cancel').click();await page.getByRole('button',{name:'Verbs',exact:true}).click();await page.getByText('aller',{exact:true}).waitFor();}],
+   ['verb-detail',async()=>{if(isOriginal)await action('open-verb-detail').click();else await button('aller').click();await page.getByText('vais',{exact:true}).waitFor();}],
+   ['synonyms',async()=>{await closeDialogIfVisible();await page.getByRole('button',{name:'Synonyms',exact:true}).click();await page.getByText('beau',{exact:true}).waitFor();}],
+   ['essay',async()=>{await button('Essay Marking').click();await page.getByText('Mark my work',{exact:true}).waitFor();}],
+   ['essay-history',async()=>{if(isOriginal)await action('view-essay-history').click();else await page.getByRole('button',{name:/1 Dec/}).first().click();await page.getByText('A clear sentence.',{exact:true}).waitFor();}]
+  ];
+  async function closeNotebookIfVisible(){
+   const close=isOriginal?page.locator('[data-notes-action=close-workspace]').first():button('Done').first();
+   if(await close.isVisible())await close.click();
+  }
+  async function closeDialogIfVisible(){
+   const dialog=page.getByRole('dialog').last();
+   if(await dialog.isVisible())await dialog.getByRole('button',{name:'Close',exact:true}).last().click();
+  }
+  async function nav(action,label){
+   if(isOriginal)await page.locator('[data-action=view][data-view="'+action+'"]').first().click();
+   else await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:label,exact:true}).click();
+  }
+  for(const [state,step] of snapshots){
+      try{
+    await step();
+    await page.screenshot({path:output+'/'+kind+'-'+state+'.png',animations:'disabled'});
+    const structure=await page.locator('body').evaluate(body=>Array.from(body.querySelectorAll('h1,h2,[role=dialog],dialog[open]')).flatMap(node=>{
+     const element=node,rect=element.getBoundingClientRect();
+     return rect.width&&rect.height?[{tag:element.tagName,text:element.getAttribute('aria-label')||element.textContent.trim(),top:Math.round(rect.top),left:Math.round(rect.left),width:Math.round(rect.width),height:Math.round(rect.height)}]:[];
+    }));
+    results.push({kind,state,capture:true,url:page.url(),structure});
+   }catch(error){results.push({kind,state,error:String(error).split('\n')[0]});}
+  }
+  await ctx.tracing.stop({path:output+'/'+kind+'-trace.zip'});
+ }finally{await ctx.close();}
+}
+try{await Promise.all(['original','candidate'].filter(kind=>!process.env.STUDY_CAPTURE_ONLY||kind===process.env.STUDY_CAPTURE_ONLY).map(run));}
+finally{await browser.close();await writeFile(output+'/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results.map(({structure,...result})=>result),null,2));}
+
+
+if(results.some(result=>result.error))process.exitCode=1;

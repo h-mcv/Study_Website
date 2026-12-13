@@ -1,3 +1,4 @@
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 import {addDays,weekday,readTime} from '../preview/src/features/planner/planner-model.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {previewSelfStudy,needShares} from '../preview/src/features/planner/self-study-automation.ts';
-import {generateSavedStudyPlan,due} from '../preview/src/features/planner/study-plan-generation.ts';
+import {generateSavedStudyPlan,previewStudyPlan,due} from '../preview/src/features/planner/study-plan-generation.ts';
 
 const today='2026-12-07',monday=date=>addDays(date,-weekday(date));
 const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
@@ -94,4 +95,22 @@ test('native planner deliberately counts sleep entirely within a calendar day de
  assert.equal(old.sleepNote,null);
  assert.ok(proposal.notes.some(n=>n.includes('below seven hours')));
  assert.ok(proposal.stretchMinutes<old.stretchMinutes);
+});
+
+test('opening a projected study plan leaves source untouched and logging materializes it once',()=>{
+ const state=fixture(0),before=clone(state);
+ const projection=previewStudyPlan(state,today,today);
+ const block=projection?.day?.blocks[0];
+ const item=block?.items[0];
+ assert.ok(item);
+ assert.deepEqual(state,before);
+ assert.equal(previewStudyPlan(state,today,today)?.day?.blocks[0]?.items[0]?.id,item.id);
+ const command={kind:'log-study-item',date:today,eventId:block.eventId,slotId:block.slotId,itemId:item.id,actualLabel:'Synthetic study note',projected:true};
+ const saved=applyPlannerCommand(state,command,today);
+ assert.ok(saved.snapshot,saved.error);
+ assert.equal(saved.snapshot.studyPlans[today].blocks[0].items[0].logged,true);
+ assert.equal(saved.snapshot.studyPlans[today].blocks[0].items[0].loggedLabel,command.actualLabel);
+ assert.ok(applyPlannerCommand(saved.snapshot,command,today).error);
+ assert.ok(applyPlannerCommand(state,{...command,itemId:'missing'},today).error);
+ assert.deepEqual(state,before);
 });

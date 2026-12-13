@@ -1341,14 +1341,11 @@
 .parity-surface .fc-deck-actions .button.primary{padding:15px 20px;justify-content:center;height:auto;background:var(--primary);color:#fff;}
 .parity-surface .fc-title{display:flex;flex-direction:column;}
 .parity-surface .fc-title span,.parity-surface .fc-count{font-size:12px;color:var(--muted);}
-.parity-surface .fc-parity-face{position:relative;min-height:clamp(320px,58vh,620px);border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:48px 40px;text-align:center;overflow:auto;cursor:pointer;font-size:clamp(22px,3.2vw,34px);line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;}
-.parity-surface .fc-parity-face .card-text{font-weight:700;margin:0;}
 .parity-surface .fc-label{position:absolute;top:18px;left:20px;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--muted);font-weight:700;}
 .parity-surface .fc-hint{position:absolute;bottom:18px;color:var(--muted);font-size:12px;}
 .parity-surface .fc-controls .round{border-radius:50%;width:44px;height:44px;}
 .parity-surface .fc-controls .round.primary{background:var(--primary);color:white;}
-.parity-surface .fc-parity-face:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
-@media(max-width:620px){.parity-surface .fc-deck-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;}.parity-surface .fc-parity-face{padding:40px 18px;font-size:24px;min-height:clamp(300px,54vh,540px);}.parity-surface .fc-controls{gap:12px;}}
+@media(max-width:620px){.parity-surface .fc-deck-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;}.parity-surface .fc-controls{gap:12px;}}
 
 /* Direct extraction of the original Tasks and Classes presentation. */
 .parity-surface .parity-tasks .task-page-grid {
@@ -1950,8 +1947,6 @@
 @media(max-width:620px){.parity-surface .translate-panes{grid-template-columns:1fr;}.parity-surface .translate-output{min-height:130px;}}
 
 /* Original floating assistant remains ordinary chat, not generated UI. */
-.parity-surface .sparky-dock-launch .parity-sparky-launch{width:58px;height:58px;min-width:58px;padding:5px;border-radius:50%;box-shadow:0 6px 22px #0003;background:var(--surface);border:1px solid var(--line);}
-.parity-surface .sparky-dock-launch .parity-sparky-launch:hover:not(:disabled){background:var(--surface-2);}
 .parity-surface[data-study-focus="true"] .sparky-dock-launch{display:none;}
 
 /* Match the legacy full-screen Study Mode without covering the document with an

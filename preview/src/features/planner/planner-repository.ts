@@ -5,6 +5,8 @@ import { readReviewSummary, type ReviewSummary } from '../flashcards/review-summ
 import { readPlannerData } from './backup-planner.ts';
 import { applyPlannerCommand, type PlannerCommand } from './planner-commands.ts';
 import { type PlannerData } from './planner-model.ts';
+import type {SavedStudyDay} from './saved-study-plans.ts';
+import {previewStudyPlan} from './study-plan-generation.ts';
 import {plannerClock,previewSelfStudy} from './self-study-automation.ts';
 
 function workspaceData(snapshot:LegacyStudySnapshot):PlannerData{
@@ -12,11 +14,14 @@ function workspaceData(snapshot:LegacyStudySnapshot):PlannerData{
  return {...data,selfStudyPreview:previewSelfStudy(snapshot,data,clock.date,Math.min(1440,Math.ceil(clock.minute/5)*5))};
 }
 
+type StudyProjection=(date:string)=>SavedStudyDay|null;
+const projectFrom=(snapshot:LegacyStudySnapshot):StudyProjection=>date=>previewStudyPlan(snapshot,date,plannerClock().date)?.day??null;
+
 export type PlannerRead =
-  | { status: 'ready'; data: PlannerData; revision: string | null; review?: ReviewSummary }
+  | { status: 'ready'; data: PlannerData; revision: string | null; review?: ReviewSummary; projectStudyDay?: StudyProjection }
   | { status: 'unavailable' | 'invalid' };
 export type PlannerWrite =
-  | { status: 'saved'; data: PlannerData; revision: string; source?: object; review?: ReviewSummary }
+  | { status: 'saved'; data: PlannerData; revision: string; source?: object; review?: ReviewSummary; projectStudyDay?: StudyProjection }
   | { status: 'unavailable' | 'invalid' | 'conflict' | 'read-only' | 'unconfirmed' }
   | { status: 'rejected'; message: string };
 
@@ -58,7 +63,7 @@ function reviewForPlanner(snapshot:LegacyStudySnapshot):ReviewSummary {
 export function createSnapshotPlannerRepository(snapshot: LegacyStudySnapshot): PlannerRepository {
   return {
     writable: false,
-    async load() { return { status: 'ready', data: workspaceData(snapshot), revision: null, review: reviewForPlanner(snapshot) }; },
+    async load() { return { status: 'ready', data: workspaceData(snapshot), revision: null, review: reviewForPlanner(snapshot), projectStudyDay:projectFrom(snapshot) }; },
     async commit() { return { status: 'read-only' }; }
   };
 }
@@ -77,7 +82,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
       }
       const data = workspaceData(state.cloud.snapshot);
       const review = reviewForPlanner(state.cloud.snapshot);
-      return state === session.getSnapshot() ? { status: 'ready', data, review, revision: state.cloud.revision } : { status: 'unavailable' };
+      return state === session.getSnapshot() ? { status: 'ready', data, review, revision: state.cloud.revision, projectStudyDay:projectFrom(state.cloud.snapshot) } : { status: 'unavailable' };
     },
     async commit(expected, command) {
       if (!writer) return { status: 'read-only' };
@@ -96,7 +101,7 @@ export function createAccountPlannerRepository(session: VerifiedStudySession, wr
           return { status: 'unavailable' };
         }
         try{onSaved?.(command.kind);}catch{/* Activity cannot block a confirmed save. */}
-        return { status: 'saved', revision: result.revision, data: workspaceData(result.snapshot), review: reviewForPlanner(result.snapshot), source: confirmed };
+        return { status: 'saved', revision: result.revision, data: workspaceData(result.snapshot), review: reviewForPlanner(result.snapshot), source: confirmed, projectStudyDay:projectFrom(result.snapshot) };
       }
       if (result.status === 'rejected') return result;
       return { status: result.status === 'reload' ? 'unconfirmed' : result.status === 'superseded' ? 'unavailable' : result.status };
@@ -133,7 +138,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         const raw = await storage.read();
         if (raw === undefined) return { status: 'ready', data: workspaceData({ settings: {} }), revision: null };
         const stored = storedPlanner(raw);
-        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision } : { status: 'invalid' };
+        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
       } catch {
         return { status: 'unavailable' };
       }
@@ -148,7 +153,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         if ('error' in change) return { status: 'rejected', message: change.error };
         const revision = crypto.randomUUID();
         const result = await storage.compareAndSwap(expected, { revision, snapshot: change.snapshot });
-        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot) } : { status: result };
+        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
       } catch {
         return { status: 'unavailable' };
       }
@@ -166,7 +171,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         };
         const revision = crypto.randomUUID();
         const result = await storage.compareAndSwap(null, { revision, snapshot });
-        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(snapshot) } : { status: result };
+        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(snapshot), projectStudyDay:projectFrom(snapshot) } : { status: result };
       } catch {
         return { status: 'unavailable' };
       }

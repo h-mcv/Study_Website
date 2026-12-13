@@ -1,81 +1,108 @@
-import { useEffect,useRef,useState } from 'react';
-import { NotebookQuestionCrop,useNotebookPrint,type NotebookMathsHandoff } from './NotebookOutput';
-import { Button, TextInput, TextArea, SelectField, Checkbox } from '../../ui/controls';
-import { type ClassRecord } from './class-records.ts';
-import { plainNoteText, type NoteCommand } from './note-commands.ts';
-import { editableNoteHtml } from './rich-note';
-import { RichNoteEditor, RichNoteView } from './RichNoteEditor';
-import { CardBoardEditor } from '../flashcards/CardBoardEditor';
-import { NotebookCanvasLayers } from './NotebookCanvasLayers';
-import { type BoardAddition } from '../flashcards/legacy-board';
-import { noteBoardSize,canEditNotebookDrawing,type BoardRevision } from './note-board';
-import { NoteBoardRevision } from './NoteBoardRevision';
-import { NotebookLegacyBlocks } from './NotebookLegacyBlocks';
-import { notebookType,notebookTypes,type NotebookType } from './notebook-type';
-import { lookupNotebookBlocks,lookupNotebookNote } from './notebook-blocks';
-import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot';
-import { site,liveRelease } from '../../site';
-import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
+import {NativeButton} from '../../ui/native-controls';
+import {useEffect,useRef,useState} from 'react';
+import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {downloadStudyBackup} from '../account/download-study-backup';
+import type {ClassRecord} from './class-records';
+import {lookupNotebookNote} from './notebook-blocks';
+import type {NoteCommand,NotePageFields} from './note-commands';
+import {notebookType,noteTypes,noteTypeDetails,type NotebookType} from './notebook-type';
+import {NotebookWorkspace} from './NotebookWorkspace';
+import type {NotebookMathsHandoff} from './NotebookOutput';
+import './notebook.css';
 
 export type NoteSave=(command:NoteCommand)=>Promise<boolean>;
-type Draft={kind:'change-type';id:string;target:NotebookType;expectedType:NotebookType;expectedUpdatedAt:number;expectedNote:unknown;confirmed:boolean}|{kind:'recover-canvas';id:string;expectedBoard:unknown;expectedUpdatedAt:number|null;confirmed:boolean}|{kind:'remove-section';id:string;expectedName:string;targetId:string;confirmed:boolean}|{kind:'remove-note';id:string;expectedTitle:string;expectedSectionId:string;expectedUpdatedAt:number|null;confirmed:boolean}|{kind:'section';id:string;name:string;expectedName:string}|{kind:'new';sectionId:string;title:string;text:string}|{kind:'new-board';sectionId:string;title:string;noteType:'whiteboard'|'maths'}|{kind:'drawing';id:string;expectedCount:number;expectedBoard:unknown;expectedBlocks:unknown;additions:BoardAddition[]}|{kind:'revise-board';id:string;expectedBoard:unknown;expectedBlocks:unknown;actions:BoardRevision[]}|{kind:'maths-grid';id:string;gridSize:18|28|40;expectedGridSize:number}|{kind:'organise';id:string;sectionId:string;title:string;expectedTitle:string;expectedSectionId:string}|{kind:'text';id:string;text:string;expectedHtml:string}|{kind:'rich';id:string;html:string;expectedHtml:string}|{kind:'margin';id:string;html:string;expectedHtml:string}|{kind:'layout';id:string;pageStyle:'blank'|'lined';marginEnabled:boolean;expectedPageStyle:'blank'|'lined';expectedMarginEnabled:boolean};
+export type NotebookNote=ClassRecord['notes'][number];
+export type NotebookSection=ClassRecord['sections'][number];
+
+function initialPage(note:NotebookNote,raw:unknown):NotePageFields{
+ return {title:isRecord(raw)&&typeof raw.title==='string'?raw.title:note.title,html:note.html,marginHtml:note.marginHtml,pageStyle:note.pageStyle,marginEnabled:note.marginEnabled};
+}
+function dateLabel(value:number){
+ if(!value)return 'Just created';
+ return new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+}
 export function Notes({subject,save,mathsHandoff,onPendingChange,snapshot}:{subject:ClassRecord;save?:NoteSave;mathsHandoff?:NotebookMathsHandoff;onPendingChange?:(pending:boolean)=>void;snapshot?:LegacyStudySnapshot}){
- const printSource=useRef<HTMLDivElement>(null),printNote=useNotebookPrint();
- const [section,setSection]=useState('');const [selected,setSelected]=useState('');const [query,setQuery]=useState('');const [draft,setDraft]=useState<Draft|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
- const [blockPending,setBlockPending]=useState(false),[uncertain,setUncertain]=useState(false);
- useEffect(()=>{if(!draft)setUncertain(false);},[draft]);
- const pending=!!draft||busy||blockPending;
- useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
- useEffect(()=>{if(!pending)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[pending]);
- const options=subject.sections.map(s=>({id:s.id,label:s.name}));
- const notes=subject.notes.filter(n=>(!section||n.sectionId===section)&&n.title.toLowerCase().includes(query.trim().toLowerCase()));
- const note=notes.find(n=>n.id===selected);
- const blocks=note?lookupNotebookBlocks(snapshot,subject.id,note.id):null;
+ const [sectionId,setSectionId]=useState(''),[selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[workspacePending,setWorkspacePending]=useState(false),[message,setMessage]=useState('');
+ const pending=busy||workspacePending;
+ const openTrigger=useRef<HTMLButtonElement|null>(null);
+ const generation=useRef(0);
+ useEffect(()=>()=>{generation.current++;},[]);
+ useEffect(()=>{onPendingChange?.(pending);return ()=>onPendingChange?.(false);},[pending,onPendingChange]);
+ useEffect(()=>{
+  if(!pending)return;
+  function guard(event:BeforeUnloadEvent){event.preventDefault();event.returnValue='';}
+  window.addEventListener('beforeunload',guard);
+  return ()=>window.removeEventListener('beforeunload',guard);
+ },[pending]);
+ const rawSections=Array.isArray(snapshot?.subjectNoteSections)?snapshot.subjectNoteSections.filter(isRecord):[];
+ const rawNotes=Array.isArray(snapshot?.subjectNotes)?snapshot.subjectNotes.filter(isRecord):[];
+ const orderById=new Map(rawSections.map(row=>[row.id,typeof row.order==='number'?row.order:0]));
+ const datesById=new Map(rawNotes.map(row=>[row.id,typeof row.updatedAt==='number'&&row.updatedAt||typeof row.createdAt==='number'&&row.createdAt||0]));
+ const blockCountById=new Map(rawNotes.map(row=>[row.id,Array.isArray(row.blocks)?row.blocks.length:0]));
+ const sections=[...subject.sections].sort((a,b)=>(orderById.get(a.id)??0)-(orderById.get(b.id)??0));
+ const notes=[...subject.notes].sort((a,b)=>(datesById.get(b.id)??b.updatedAt??0)-(datesById.get(a.id)??a.updatedAt??0));
+ const section=sections.find(row=>row.id===sectionId)??sections[0]??{id:'',name:'General'};
+ const visibleNotes=notes.filter(note=>note.sectionId===section.id);
+ const note=notes.find(row=>row.id===selected);
  const rawNote=note?lookupNotebookNote(snapshot,subject.id,note.id):null;
- const originalNotebook=browserLegacyPreviewLink(site.origin+'/classes');
- function exportOriginalNote(){if(!rawNote||pending)return;try{downloadStudyBackup(JSON.stringify(rawNote,null,2),'study-note-original.json');setMessage('Original note exported.');}catch{setMessage('The original note could not be exported.');}}
- const boardEditable=!!note&&(!note.canvasPending||!!rawNote&&canEditNotebookDrawing(rawNote));
- const plain=note?.type==='document'?plainNoteText(note.html):null;
- const drawing=note&&(note.type==='maths'||note.type==='whiteboard')?noteBoardSize(note.board):null;
- const printable=!!note&&(!!drawing&&!note.canvasPending||note.type==='document'&&editableNoteHtml(note.html)&&(!note.marginEnabled||editableNoteHtml(note.marginHtml)));
- const boardCount=note&&isRecord(note.board)&&Array.isArray(note.board.shapes)?note.board.shapes.length:0;
- async function commit(){
-  if(!save||!draft||busy||uncertain)return;
-  const subjectId=subject.id;
-  if((draft.kind==='remove-section'||draft.kind==='remove-note'||draft.kind==='recover-canvas'||draft.kind==='change-type')&&!draft.confirmed)return;
-  const command:NoteCommand=draft.kind==='change-type'?{kind:'change-type',subjectId,id:draft.id,target:draft.target,expectedType:draft.expectedType,expectedUpdatedAt:draft.expectedUpdatedAt,expectedNote:draft.expectedNote,confirmed:true}:draft.kind==='recover-canvas'?{kind:'recover-canvas',subjectId,id:draft.id,expectedBoard:draft.expectedBoard,expectedUpdatedAt:draft.expectedUpdatedAt,confirmed:true}:draft.kind==='remove-section'?{kind:'remove-section',subjectId,id:draft.id,expectedName:draft.expectedName,targetId:draft.targetId,confirmed:true}:draft.kind==='remove-note'?{kind:'remove-note',subjectId,id:draft.id,expectedTitle:draft.expectedTitle,expectedSectionId:draft.expectedSectionId,expectedUpdatedAt:draft.expectedUpdatedAt,confirmed:true}:draft.kind==='section'?(draft.id?{kind:'rename-section',subjectId,id:draft.id,name:draft.name,expectedName:draft.expectedName}:{kind:'add-section',subjectId,name:draft.name}):draft.kind==='new'?{kind:'add-note',subjectId,sectionId:draft.sectionId,title:draft.title,text:draft.text}:draft.kind==='new-board'?{kind:'add-board',subjectId,sectionId:draft.sectionId,title:draft.title,noteType:draft.noteType}:draft.kind==='drawing'?{kind:'append-board',subjectId,id:draft.id,expectedCount:draft.expectedCount,expectedBoard:draft.expectedBoard,expectedBlocks:draft.expectedBlocks,additions:draft.additions}:draft.kind==='revise-board'?{kind:'revise-board',subjectId,id:draft.id,expectedBoard:draft.expectedBoard,expectedBlocks:draft.expectedBlocks,actions:draft.actions}:draft.kind==='maths-grid'?{kind:'maths-grid',subjectId,id:draft.id,gridSize:draft.gridSize,expectedGridSize:draft.expectedGridSize}:draft.kind==='organise'?{kind:'organise-note',subjectId,id:draft.id,sectionId:draft.sectionId,title:draft.title,expectedTitle:draft.expectedTitle,expectedSectionId:draft.expectedSectionId}:draft.kind==='text'?{kind:'edit-text',subjectId,id:draft.id,text:draft.text,expectedHtml:draft.expectedHtml}:draft.kind==='layout'?{kind:'page-layout',subjectId,id:draft.id,pageStyle:draft.pageStyle,marginEnabled:draft.marginEnabled,expectedPageStyle:draft.expectedPageStyle,expectedMarginEnabled:draft.expectedMarginEnabled}:{kind:draft.kind==='rich'?'edit-rich':'edit-margin',subjectId,id:draft.id,html:draft.html,expectedHtml:draft.expectedHtml};
+ async function apply(command:NoteCommand){
+  if(!save||busy)return false;
+  const attempt=generation.current;
   setBusy(true);setMessage('');
-  try{if(await save(command)){if(draft.kind==='remove-section'){setSection(draft.targetId);setSelected('');}if(draft.kind==='remove-note')setSelected('');setDraft(null);setMessage(liveRelease?'Note saved to your account.':'Saved to staging account.');}else{setUncertain(true);setMessage('Save not confirmed. Keep or copy your draft, then cancel and review the current notebook before retrying.');}}
-  catch{setUncertain(true);setMessage('Save not confirmed. Keep or copy your draft, then cancel and review the current notebook before retrying.');}finally{setBusy(false);}
+  try{
+   if(await save(command))return attempt===generation.current;
+  }catch{ /* The current data must be reviewed before retrying. */ }
+  finally{if(attempt===generation.current)setBusy(false);}
+  if(attempt===generation.current)setMessage('Save could not be confirmed. Review the current notebook before retrying.');
+  return false;
  }
- return <div className="sl-stack">
-  <SelectField label="Notebook section" options={[{id:'',label:'All sections'},...options]} value={section} onChange={v=>{setSection(v);setSelected('');}} disabled={pending}/>
-  <TextInput label="Search notes" type="search" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')} disabled={pending}/>
-  {save&&!draft&&!blockPending&&<div className="sl-row"><Button size="sm" onClick={()=>setDraft({kind:'section',id:'',name:'',expectedName:''})}>Add section</Button>{section&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'section',id:section,name:subject.sections.find(s=>s.id===section)?.name??'',expectedName:subject.sections.find(s=>s.id===section)?.name??''})}>Rename section</Button>}{section&&options.length>1&&<Button size="sm" variant="danger" onClick={()=>setDraft({kind:'remove-section',id:section,expectedName:subject.sections.find(s=>s.id===section)?.name??'',targetId:options.find(s=>s.id!==section)?.id??'',confirmed:false})}>Delete section</Button>}{options.length>0&&<><Button size="sm" variant="outline" onClick={()=>setDraft({kind:'new',sectionId:section||options[0]!.id,title:'',text:''})}>New document</Button>{(['whiteboard','maths'] as const).map(noteType=><Button key={noteType} size="sm" variant="outline" onClick={()=>setDraft({kind:'new-board',sectionId:section||options[0]!.id,title:'',noteType})}>{noteType==='maths'?'New maths page':'New whiteboard'}</Button>)}</>}</div>}
-  {draft&&<form className="sl-card sl-stack" onSubmit={e=>{e.preventDefault();void commit();}}>
-   <h4>{draft.kind==='change-type'?'Change note type':draft.kind==='recover-canvas'?'Recover legacy drawing':draft.kind==='remove-note'?'Delete note':draft.kind==='remove-section'?'Delete section':draft.kind==='section'?(draft.id?'Rename section':'New section'):draft.kind==='new'?'New document':draft.kind==='new-board'?(draft.noteType==='maths'?'New maths page':'New whiteboard'):draft.kind==='drawing'?'Add drawing elements':draft.kind==='revise-board'?'Edit existing drawing elements':draft.kind==='maths-grid'?'Maths grid':draft.kind==='organise'?'Organise note':draft.kind==='rich'?'Format document':draft.kind==='margin'?'Edit margin':draft.kind==='layout'?'Page layout':'Edit document text'}</h4>
-   {draft.kind==='change-type'?<><SelectField label="New note type" options={notebookTypes.filter(type=>type!==draft.expectedType).map(id=>({id,label:id==='maths'?'Maths page':id==='whiteboard'?'Whiteboard':'Document'}))} value={draft.target} onChange={target=>{if(notebookType(target))setDraft({...draft,target,confirmed:false});}} disabled={busy}/><p>{draft.expectedType==='document'?'Existing compatible document HTML will be retained in an original rich canvas block, including equations and images.':'The drawing, blocks and ink will remain saved. Switching to a document hides the drawing layer; switching back shows it again.'}</p><p className="sl-help">If existing content cannot be preserved safely, the change is refused.</p><Checkbox label="I confirm changing the note type" checked={draft.confirmed} onChange={confirmed=>setDraft({...draft,confirmed})} disabled={busy}/></>:draft.kind==='recover-canvas'?<><p>Recover compatible older ink, plain text and raster-only blocks into editable drawing elements. The original source arrays are retained. If a rich or malformed block cannot be converted safely, the entire recovery is rejected without modifying the note.</p><Checkbox label="I confirm recovery of this drawing" checked={draft.confirmed} onChange={confirmed=>setDraft({...draft,confirmed})} disabled={busy}/></>:draft.kind==='remove-note'?<><p>Delete “{draft.expectedTitle}” and its saved content? This cannot be undone.</p><Checkbox label="I confirm permanent deletion of this note" checked={draft.confirmed} onChange={confirmed=>setDraft({...draft,confirmed})} disabled={busy}/></>:draft.kind==='remove-section'?<><p>Delete “{draft.expectedName}”? All its notes, including rich content and drawings, will be moved intact.</p><SelectField label="Move notes to" options={options.filter(s=>s.id!==draft.id)} value={draft.targetId} onChange={targetId=>setDraft({...draft,targetId,confirmed:false})} disabled={busy}/><Checkbox label="I confirm deletion of this section" checked={draft.confirmed} onChange={confirmed=>setDraft({...draft,confirmed})} disabled={busy}/></>:draft.kind==='section'?<TextInput label="Section name" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} required maxLength={70} disabled={busy}/>:draft.kind==='drawing'?drawing&&note&&boardEditable?<CardBoardEditor board={draft.expectedBoard} size={drawing} grid={note.type==='maths'?note.gridSize:0} additions={draft.additions} change={update=>setDraft(current=>current?.kind==='drawing'?{...current,additions:typeof update==='function'?update(current.additions):update}:current)}/>:<p>The original drawing is unavailable.</p>:draft.kind==='revise-board'?drawing&&note&&boardEditable?<NoteBoardRevision board={draft.expectedBoard} blocks={blocks} grid={note.type==='maths'?note.gridSize:0} actions={draft.actions} change={actions=>setDraft({...draft,actions})} disabled={busy}/>:<p>The original drawing is unavailable.</p>:draft.kind==='maths-grid'?<SelectField label="Maths grid size" options={[{id:'18',label:'Fine'},{id:'28',label:'Normal'},{id:'40',label:'Wide'}]} value={String(draft.gridSize)} onChange={v=>{const n=Number(v);if(n===18||n===28||n===40)setDraft({...draft,gridSize:n});}} disabled={busy}/>:draft.kind==='rich'||draft.kind==='margin'?<RichNoteEditor key={draft.kind+draft.id} initial={draft.expectedHtml} change={html=>setDraft({...draft,html})} disabled={busy} label={draft.kind==='margin'?'Margin content':'Rich document'}/>:draft.kind==='layout'?<><SelectField label="Page style" options={[{id:'blank',label:'Blank'},{id:'lined',label:'Lined'}]} value={draft.pageStyle} onChange={v=>{if(v==='blank'||v==='lined')setDraft({...draft,pageStyle:v});}} disabled={busy}/><Checkbox label="Show margin" checked={draft.marginEnabled} onChange={marginEnabled=>setDraft({...draft,marginEnabled})} disabled={busy}/></>:<>
-    {draft.kind!=='text'&&<><TextInput label="Note title" value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})} required maxLength={120} disabled={busy}/><SelectField label="Save in section" options={options} value={draft.sectionId} onChange={sectionId=>setDraft({...draft,sectionId})} disabled={busy}/></>}
-    {draft.kind==='new-board'&&<p className="sl-help">{draft.noteType==='maths'?'A grid-lined 2200 × 1600 drawing page.':'A 2200 × 1450 whiteboard.'}</p>}
-    {(draft.kind==='new'||draft.kind==='text')&&<TextArea label="Document text" value={draft.text} onChange={e=>setDraft({...draft,text:e.target.value})} maxLength={100000} rows={10} disabled={busy}/>}
-   </>}
-   <div className="sl-row"><Button type="submit" disabled={busy||uncertain||((draft.kind==='remove-note'||draft.kind==='remove-section'||draft.kind==='recover-canvas'||draft.kind==='change-type')&&!draft.confirmed)||(draft.kind==='drawing'&&(!draft.additions.length||!drawing||!boardEditable))||(draft.kind==='revise-board'&&(!draft.actions.length||!boardEditable))||((draft.kind==='rich'||draft.kind==='margin')&&!editableNoteHtml(draft.html))}>{busy?'Saving…':draft.kind==='remove-note'||draft.kind==='remove-section'?'Delete':'Save'}</Button><Button variant="ghost" disabled={busy} onClick={()=>setDraft(null)}>Cancel</Button></div>
-  </form>}
-  {message&&<p role="status">{message}</p>}
-  {notes.map(n=><Button variant="outline" aria-pressed={selected===n.id} disabled={pending} key={n.id} onClick={()=>setSelected(n.id)}>{n.title} · {n.type||'note'}</Button>)}
-  {!notes.length&&<p>No saved notes in this section.</p>}
-  {note&&<section className="sl-card sl-stack" aria-label={'Selected note: '+note.title}><h4>{note.title}</h4>
-    <div ref={printSource}>
-    {drawing?<><NotebookCanvasLayers board={note.board} size={drawing} blocks={blocks} grid={note.type==='maths'?note.gridSize:0}/>{note.canvasPending&&<p>{boardEditable?'Original rich blocks remain editable separately, without flattening. The shape editor preserves both layers.':'Some legacy ink or text blocks require recovery before drawing edits. Compatible content can be recovered without deleting its original source.'}</p>}</>:note.type==='document'&&editableNoteHtml(note.html)?<div style={{display:'grid',gridTemplateColumns:note.marginEnabled?'minmax(75px, 1fr) minmax(0, 4fr)':'minmax(0,1fr)',gap:12,backgroundImage:note.pageStyle==='lined'?'repeating-linear-gradient(transparent, transparent 27px, var(--sl-border) 28px)':'none'}}>{note.marginEnabled&&<aside style={{borderRight:'1px solid #c44',paddingRight:8}}>{editableNoteHtml(note.marginHtml)?<RichNoteView html={note.marginHtml}/>:<p>This saved margin contains unsupported content. The original source is retained in your note.</p>}</aside>}{plain!==null?<div className="sl-note-paper" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{plain||'Empty document'}</div>:<RichNoteView html={note.html}/>}</div>:<><p>Saved {note.type||'note'} record. Unsupported rich formatting, maths fields and drawing layers are retained in the saved source.</p>{note.type==='document'&&note.html&&<details className="sl-disclosure"><summary>View saved document source</summary><pre className="sl-code">{note.html}</pre></details>}</>}
-    </div>
-    {!draft&&!blockPending&&printable&&<div className="sl-row"><Button size="sm" variant="outline" onClick={()=>{try{if(printSource.current)printNote(printSource.current,note.title);}catch{setMessage('Could not print the selected note.');}}}>Print selected note</Button></div>}
-    {!draft&&!blockPending&&<NotebookQuestionCrop key={'crop:'+subject.id+':'+note.id} source={printSource} hasDrawing={!!drawing&&!note.canvasPending} subjectId={subject.id} noteId={note.id} handoff={mathsHandoff}/>}
-    {save&&!draft&&!blockPending&&<div className="sl-row">{note.canvasPending&&(note.type==='maths'||note.type==='whiteboard')&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'recover-canvas',id:note.id,expectedBoard:note.board,expectedUpdatedAt:note.updatedAt,confirmed:false})}>Recover legacy drawing</Button>}{drawing&&boardEditable&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'drawing',id:note.id,expectedCount:boardCount,expectedBoard:note.board,expectedBlocks:blocks?.raw,additions:[]})}>Edit drawing</Button>}{drawing&&boardEditable&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'revise-board',id:note.id,expectedBoard:note.board,expectedBlocks:blocks?.raw,actions:[]})}>Shapes and element editing</Button>}{drawing&&note.type==='maths'&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'maths-grid',id:note.id,gridSize:note.gridSize===18?18:note.gridSize===40?40:28,expectedGridSize:note.gridSize})}>Grid size</Button>}<Button size="sm" variant="outline" disabled={!options.length} onClick={()=>setDraft({kind:'organise',id:note.id,title:note.title,sectionId:note.sectionId,expectedTitle:note.title,expectedSectionId:note.sectionId})}>Rename or move</Button>{rawNote&&note.updatedAt!==null&&notebookType(note.type)&&<Button size="sm" variant="outline" onClick={()=>{const expectedType=note.type;if(notebookType(expectedType)&&note.updatedAt!==null)setDraft({kind:'change-type',id:note.id,target:expectedType==='document'?'maths':'document',expectedType,expectedUpdatedAt:note.updatedAt,expectedNote:rawNote,confirmed:false});}}>Change note type</Button>}{note.updatedAt!==null&&<Button size="sm" variant="danger" onClick={()=>setDraft({kind:'remove-note',id:note.id,expectedTitle:note.title,expectedSectionId:note.sectionId,expectedUpdatedAt:note.updatedAt,confirmed:false})}>Delete note</Button>}{plain!==null&&<Button size="sm" onClick={()=>setDraft({kind:'text',id:note.id,text:plain,expectedHtml:note.html})}>Edit text</Button>}{note.type==='document'&&editableNoteHtml(note.html)&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'rich',id:note.id,html:note.html,expectedHtml:note.html})}>Format document</Button>}{note.type==='document'&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'layout',id:note.id,pageStyle:note.pageStyle,marginEnabled:note.marginEnabled,expectedPageStyle:note.pageStyle,expectedMarginEnabled:note.marginEnabled})}>Page layout</Button>}{note.type==='document'&&note.marginEnabled&&editableNoteHtml(note.marginHtml)&&<Button size="sm" variant="outline" onClick={()=>setDraft({kind:'margin',id:note.id,html:note.marginHtml,expectedHtml:note.marginHtml})}>Edit margin</Button>}</div>}
-    {!draft&&blocks&&<NotebookLegacyBlocks key={'blocks:'+subject.id+':'+note.id} review={blocks} subjectId={subject.id} noteId={note.id} noteType={note.type} board={note.board} allowAdd={boardEditable&&drawing?.width===2200&&[1450,1600].includes(drawing.height)} save={save} onPendingChange={setBlockPending}/>}
-    {rawNote&&!pending&&<Button size="sm" variant="outline" onClick={exportOriginalNote}>Export original note</Button>}
-    {originalNotebook&&<a href={originalNotebook}>Open original notebook</a>}
-  </section>}
-  <p className="sl-help">{save?'Supported rich documents, margins, whiteboard edits and notebook organisation save to your verified account. Unsupported content is preserved, not converted.':'Opened backups remain read-only.'}</p>
+ async function create(type:NotebookType,target:string){
+  const id=crypto.randomUUID(),destination=target||crypto.randomUUID(),title=noteTypeDetails(type)[3];
+  const identity={id,subjectId:subject.id,sectionId:destination,title,...(!target?{defaultSectionId:destination}:{})};
+  const command:NoteCommand=type==='document'?{...identity,kind:'add-note',text:''}:{...identity,kind:'add-board',noteType:type};
+  if(await apply(command)){setSectionId(destination);setSelected(id);}
+ }
+ async function addSection(){
+  const name=window.prompt('New section name:')?.trim().slice(0,70);
+  if(!name)return;
+  const id=crypto.randomUUID();
+  if(await apply({kind:'add-section',id,name,subjectId:subject.id}))setSectionId(id);
+ }
+ async function sectionMenu(row:NotebookSection){
+  const choice=window.prompt('Section: '+row.name+'\nType R to rename or D to delete:','R')?.toLowerCase();
+  if(choice==='r'){
+   const name=window.prompt('Rename section:',row.name)?.trim().slice(0,70);
+   if(name)await apply({kind:'rename-section',subjectId:subject.id,id:row.id,name,expectedName:row.name});
+  }else if(choice==='d'){
+   const destination=sections.find(other=>other.id!==row.id);
+   if(!destination){setMessage('A subject must keep at least one notes section.');return;}
+   if(window.confirm('Delete the section “'+row.name+'”? Its notes will be moved to another section.')&&await apply({kind:'remove-section',subjectId:subject.id,id:row.id,expectedName:row.name,targetId:destination.id,confirmed:true})&&section.id===row.id)setSectionId(destination.id);
+  }
+ }
+ function close(){
+  setSelected('');
+  requestAnimationFrame(()=>openTrigger.current?.focus());
+ }
+ if(note&&notebookType(note.type))return <NotebookWorkspace key={note.id+':'+note.type} note={note} page={initialPage(note,rawNote)} rawNote={rawNote} notes={notes} sections={sections} subject={subject} snapshot={snapshot}
+  busy={busy} message={message} apply={save?apply:undefined} onPendingChange={setWorkspacePending} close={close} select={setSelected} create={type=>create(type,note.sectionId)} mathsHandoff={mathsHandoff}/>;
+ return <div className="notes-hub">
+  <aside className="notes-hub-side">
+   <div className="notes-hub-side-head"><strong>Notebook sections</strong><NativeButton unstyled type="button" className="button ghost icon" title="Add section" aria-label="Add section" disabled={!save||pending} onClick={()=>void addSection()}>＋</NativeButton></div>
+   <div className="notes-section-list">{(sections.length?sections:[section]).map(row=><div className="notes-section-row" key={row.id}><NativeButton unstyled type="button" className={'notes-section-pick'+(row.id===section.id?' active':'')} aria-pressed={row.id===section.id} disabled={pending} onClick={()=>setSectionId(row.id)}>▸ {row.name} <span className="notes-section-count">{notes.filter(item=>item.sectionId===row.id).length}</span></NativeButton>{row.id&&<NativeButton unstyled type="button" className="notes-icon-button" title="Rename or delete section" aria-label={'Rename or delete '+row.name} disabled={!save||pending} onClick={()=>void sectionMenu(row)}>···</NativeButton>}</div>)}</div>
+   <p className="small notes-section-help">Group notes by chapter, topic or unit.</p>
+  </aside>
+  <section className="notes-hub-main">
+   <div className="notes-list-head"><div><h2>{section.name}</h2><span className="small">{visibleNotes.length} {visibleNotes.length===1?'note':'notes'} in {subject.name}</span></div></div>
+   <div className="notes-create-row">{noteTypes.map(([type,,label])=><NativeButton unstyled type="button" className={'button'+(type==='document'?' primary':'')} key={type} disabled={!save||pending} onClick={event=>{openTrigger.current=event.currentTarget;void create(type,section.id);}}>＋ {label}</NativeButton>)}</div>
+   {message&&<p role="status">{message}</p>}
+   <div className="notes-list">{visibleNotes.map(row=>{
+    const [,icon,label]=noteTypeDetails(row.type);
+    const blocks=blockCountById.get(row.id)??0;
+    return <NativeButton unstyled type="button" className="notes-list-card" key={row.id} disabled={pending} ref={element=>{if(element&&row.id===openTrigger.current?.dataset.note)openTrigger.current=element;}} data-note={row.id} onClick={event=>{openTrigger.current=event.currentTarget;setSelected(row.id);}}>
+     <span className="notes-card-type">{icon} {label}</span><strong>{row.title}</strong><span className="notes-card-meta"><span>Edited {dateLabel(datesById.get(row.id)??row.updatedAt??0)}</span><span>·</span><span>{row.type==='whiteboard'||row.type==='maths'?blocks+' text box'+(blocks===1?'':'es'):'Document'}</span></span>
+    </NativeButton>;
+   })}{visibleNotes.length===0&&<div className="card section notes-note-empty"><p className="empty">No notes in this section yet. Create a document, whiteboard or maths page to get started.</p></div>}</div>
+   {note&&rawNote&&!notebookType(note.type)&&<div className="card section"><p>This saved note type could not be opened safely. Its original content is preserved.</p><NativeButton unstyled type="button" className="button" onClick={()=>downloadStudyBackup(JSON.stringify(rawNote,null,2),'study-note-original.json')}>Export original note</NativeButton></div>}
+  </section>
  </div>;
 }

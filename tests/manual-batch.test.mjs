@@ -23,3 +23,27 @@ test('drafts retain unfinished text and refuse duplicated identities or unsuppor
  assert.equal(readManualRows(JSON.stringify([term,term])),null);
  assert.equal(readManualRows(JSON.stringify([{...term,format:'graph'}])),null);
 });
+test('the deck editor applies insertion, sections, removal and order in one mutation',()=>{
+ const created=applyManualBatch(base,{subjectId:'m',topic:'Algebra'},[term,list,{...term,key:'third',front:'Third'}]).snapshot;
+ const deck=created.flashcardDecks[0], [first,second,third]=deck.cards;
+ first.custom={original:true};
+ const rows=[
+  {...term,cardId:third.id,front:'Third'},
+  {...term,key:'new',front:'Inserted',sectionId:'draft-sec'},
+  {...term,key:'first',cardId:first.id}
+ ];
+ const edit={topic:'Revised algebra',subjectId:'m',remove:[second.id]};
+ const result=applyManualBatch(created,{deckId:deck.id},rows,edit,[{id:'draft-sec',name:'Review'}]);
+ assert.ok(result.snapshot, result.error);
+ const saved=result.snapshot.flashcardDecks[0];
+ assert.equal(saved.id,deck.id);
+ assert.equal(saved.topic,'Revised algebra');
+ assert.equal(saved.cards[0].id,third.id);
+ assert.equal(saved.cards[1].front,'Inserted');
+ assert.equal(saved.cards[1].secId,saved.sections[0].id);
+ assert.equal(saved.cards[2].id,first.id);
+ assert.deepEqual(saved.cards[2].custom,first.custom);
+ assert.equal(deck.cards.length,3);
+ assert.ok(applyManualBatch(created,{deckId:deck.id},rows,{...edit,remove:[]}).error);
+ assert.ok(applyManualBatch(created,{deckId:deck.id},rows,{...edit,remove:[first.id,second.id]}).error);
+});

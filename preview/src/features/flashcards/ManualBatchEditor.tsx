@@ -1,19 +1,82 @@
-import {useEffect,useRef,useState} from 'react';
+import {Fragment,useEffect,useMemo,useRef,useState} from 'react';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
-import {manualFormats,manualRowError,maximumManualRows,readManualRows,type ManualRow,type ManualFormat} from './manual-batch.ts';
+import {manualFormats,manualRowError,maximumManualRows,readManualRows,readManualSections,type ManualRow,type ManualFormat,type ManualDeckEdit,type ManualSection} from './manual-batch.ts';
 import {cardFormats} from './structured-card-editor.ts';
 const fresh=():ManualRow=>({key:crypto.randomUUID(),format:'term',front:'',back:'',ordered:false});
 type Existing=Omit<ManualRow,'key'> & {cardId:string};
-type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string})=>Promise<boolean>;cancel:()=>void};
-export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel}:Props){
- const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(newDeck?[fresh()]:[]));
- const [subject,setSubject]=useState(restored?.subject??''),[topic,setTopic]=useState(restored?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
+type Section=ManualSection&{subs?:readonly ManualSection[]};
+const sectionKey=(sectionId='',subId='')=>JSON.stringify([sectionId,subId]);
+type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
+export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel,legacyMode,editDeck,targetSections=[]}:Props){
+ const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(legacyMode==='edit'?existing.map(row=>({...row,key:crypto.randomUUID()})):legacyMode==='create'?[fresh(),fresh(),fresh()]:newDeck?[fresh()]:[]));
+ const [subject,setSubject]=useState(restored?.subject??newDeck?.initialSubject??editDeck?.subjectId??''),[topic,setTopic]=useState(restored?.topic??editDeck?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
+ const [removed,setRemoved]=useState<string[]>(()=>existing.filter(card=>restored?.removedCards?.split('\n').includes(card.cardId)).map(card=>card.cardId));
+ const [newSections,setNewSections]=useState<ManualSection[]>(()=>readManualSections(restored?.manualSections??'[]')??[]);
+ const sections:Section[]=[...targetSections,...newSections];
+ const placementOptions=[{label:'No section',sectionId:'',subId:''},...sections.flatMap(section=>[
+   {label:section.name,sectionId:section.id,subId:''},
+   ...(section.subs??[]).map(sub=>({label:section.name+' › '+sub.name,sectionId:section.id,subId:sub.id})),
+ ])];
  const write=useRef(persist);write.current=persist;
- useEffect(()=>{write.current({manualRows:JSON.stringify(rows),subject,topic});},[rows,subject,topic]);
+ const fields=useMemo(()=>({manualRows:JSON.stringify(rows),subject,topic,
+   ...(removed.length?{removedCards:removed.join('\n')}:{}),
+   ...(newSections.length?{manualSections:JSON.stringify(newSections)}:{})
+ }),[rows,subject,topic,removed,newSections]);
+ const lastWrite=useRef(fields);
+ useEffect(()=>{
+  if(fields===lastWrite.current)return;
+  lastWrite.current=fields;
+  write.current(fields);
+ },[fields]);
  const available=existing.filter(c=>!rows.some(r=>r.cardId===c.cardId));
- const canSave=!stale&&rows.length>0&&!!readManualRows(JSON.stringify(rows))&&rows.every(r=>!manualRowError(r))&&(!newDeck||topic.trim()&&newDeck.subjects.some(s=>s.id===subject));
+ const selectedRows=legacyMode?rows.filter(row=>row.cardId||row.front.trim()||row.back.trim()):rows;
+ const canSave=!stale&&selectedRows.length>0&&!!readManualRows(JSON.stringify(selectedRows))&&selectedRows.every(r=>!manualRowError(r))&&(!(newDeck??editDeck)||topic.trim()&&((newDeck??editDeck)?.subjects.some(s=>s.id===subject)||editDeck?.subjectId===subject));
  function change(key:string,patch:Partial<ManualRow>){setRows(old=>old.map(r=>r.key===key?{...r,...patch}:r));}
  function move(index:number,step:number){setRows(old=>{const next=old.slice(),other=index+step;if(other<0||other>=next.length)return old;[next[index],next[other]]=[next[other]!,next[index]!];return next;});}
+ if (legacyMode) {
+  function insert(index:number) { setRows(old => [...old.slice(0,index),fresh(),...old.slice(index)]); }
+  const addButton=(index:number)=><div className="fc-editor-insert"><NativeButton type="button" className="button ghost icon" disabled={rows.length>=maximumManualRows} aria-label={index===rows.length?'Add a card at the end':'Insert a card here'} onClick={()=>insert(index)}>+</NativeButton></div>;
+  const submit=()=>void save(selectedRows,newDeck?{subjectId:subject,topic}:undefined,editDeck?{remove:removed,topic,subjectId:subject}:undefined,newSections).then(ok=>{if(!ok)setMessage('Save not confirmed. All draft cards are retained.');}).catch(()=>setMessage('Save not confirmed. All draft cards are retained.'));
+  return <section aria-label={legacyMode==='edit'?'Edit deck cards':'Create flashcards manually'}>
+   {stale&&<p role="alert">Your account revision changed. Export this form before reopening it.</p>}
+   <fieldset disabled={busy}>
+    {editDeck&&<p className="small fc-edit-intro">Edit the deck and organise its cards in one place.</p>}
+    {(newDeck??editDeck)&&<div className="fc-create-topic"><label className="field"><span>Subject</span><NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}>{(!(newDeck??editDeck)?.subjects.length||editDeck&&!editDeck.subjects.some(row=>row.id===editDeck.subjectId))&&<option value="">Choose subject</option>}{(newDeck??editDeck)?.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label className="field"><span>Deck name</span><NativeInput value={topic} placeholder="e.g. Cell Biology" maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></div>}
+    {newDeck&&<label className="fc-check fc-new-private"><NativeInput type="checkbox" checked readOnly disabled/> 🔒 Keep this deck private</label>}
+    <div className="fc-section-manager"><div><strong>Sections</strong><span className="small">Optional groups for organising this deck</span></div>
+      <div className="fc-section-chips">{!sections.length&&<span className="small">No sections yet</span>}
+        {sections.map(section=><span className="fc-section-chip" key={section.id}>{section.name}{newSections.includes(section)&&<NativeButton type="button" aria-label={'Remove '+section.name} onClick={()=>{setNewSections(old=>old.filter(item=>item.id!==section.id));setRows(old=>old.map(row=>row.sectionId===section.id?{...row,sectionId:'',subId:''}:row));}}>×</NativeButton>}</span>)}
+        <NativeButton type="button" className="button ghost" onClick={()=>{const name=window.prompt('Section name');if(name?.trim()&&name.length<=100&&newSections.length<100)setNewSections(old=>[...old,{id:crypto.randomUUID(),name:name.trim()}]);}}>+ Add section</NativeButton>
+      </div>
+    </div>
+    <div className="fc-editor-list">{rows.map((row,index)=><Fragment key={row.key}>
+      {legacyMode==='edit'&&addButton(index)}
+      <div className="topic-row fc-editor-card" onDragOver={event=>event.preventDefault()} onDrop={event=>{
+        const key=event.dataTransfer.getData('application/x-studylc-flashcard-row');
+        if(!key||key===row.key)return;
+        setRows(old=>{const from=old.findIndex(item=>item.key===key),to=old.findIndex(item=>item.key===row.key);if(from<0||to<0)return old;const next=old.slice(),[moved]=next.splice(from,1);if(moved)next.splice(to,0,moved);return next;});
+      }}>
+       <div className="fc-editor-head" ><span className="fc-editor-number">{index+1}</span><NativeSelect aria-label={'Card '+(index+1)+' format'} value={row.format} disabled={!!row.cardId} onChange={event=>change(row.key,{format:event.currentTarget.value as ManualFormat})}>{manualFormats.map(format=><option key={format} value={format}>{format==='term'?'📝 Term & definition':cardFormats[format]}</option>)}</NativeSelect>
+        {!!sections.length&&<NativeSelect aria-label="Section" value={sectionKey(row.sectionId,row.subId??existing.find(card=>card.cardId===row.cardId&&card.sectionId===row.sectionId)?.subId)} onChange={event=>{
+         const destination=placementOptions.find(item=>sectionKey(item.sectionId,item.subId)===event.currentTarget.value);
+         if(destination)change(row.key,{sectionId:destination.sectionId,subId:destination.subId});
+        }}>{placementOptions.map(item=><option key={sectionKey(item.sectionId,item.subId)} value={sectionKey(item.sectionId,item.subId)}>{item.label}</option>)}</NativeSelect>}
+        <span className="fc-editor-spacer"/>
+        {legacyMode==='edit'&&<><NativeButton type="button" className="button ghost icon fc-editor-drag-handle" draggable aria-label="Drag to reorder" onDragStart={event=>{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('application/x-studylc-flashcard-row',row.key);}}>⠿</NativeButton>
+         <NativeButton type="button" className="button ghost icon" aria-label="Move up" disabled={!index} onClick={()=>move(index,-1)}>↑</NativeButton><NativeButton type="button" className="button ghost icon" aria-label="Move down" disabled={index===rows.length-1} onClick={()=>move(index,1)}>↓</NativeButton></>}
+        <NativeButton type="button" className="button ghost danger icon" aria-label="Remove" onClick={()=>{if(row.cardId&&!window.confirm('Delete this card when you save the deck? Its previous study history will be retained.'))return;if(row.cardId)setRemoved(old=>[...old,row.cardId!]);setRows(old=>old.filter(item=>item.key!==row.key));}}>✕</NativeButton></div>
+       <NativeInput aria-label={'Card '+(index+1)+' prompt'} value={row.front} placeholder={row.format==='term'?'Term / cover word':'Title / prompt'} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/>
+       <NativeTextArea aria-label={'Card '+(index+1)+' answer'} value={row.back} placeholder={row.format==='term'?'Definition':row.format==='list'?'Enter one item per line.':row.format==='timeline'?'One date - event per line.':'Use # headings, - points and indented subpoints.'} rows={row.format==='term'?2:4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/>
+       {row.format==='list'&&<label className="small"><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Order matters (items must be typed in this order)</label>}
+       {row.front.trim()&&row.back.trim()&&manualRowError(row)&&<p className="small">{manualRowError(row)}</p>}
+      </div>
+    </Fragment>)}{legacyMode==='edit'&&addButton(rows.length)}</div>
+    {legacyMode==='create'&&<NativeButton type="button" className="button ghost fc-editor-add" disabled={rows.length>=maximumManualRows} onClick={()=>insert(rows.length)}>+ Add card</NativeButton>}
+   </fieldset>
+   <div className="fc-modal-foot"><NativeButton type="button" className="button ghost" disabled={busy} onClick={cancel}>Cancel</NativeButton><NativeButton type="button" className="button primary" disabled={!canSave||busy} onClick={submit}>{legacyMode==='edit'?'Save deck':'Save flashcards'}</NativeButton></div>
+   {message&&<p role="status">{message}</p>}
+  </section>;
+ }
  return <section className="sl-stack" aria-label="Manual flashcard batch"><h3>{newDeck?'Create a deck with multiple cards':'Edit multiple cards'}</h3><p>Prepare up to 100 text, list, timeline or information cards (up to 1 MB per draft) and save them in one revision-guarded update. Graphs and music use the individual editor. Existing cards keep their order and identity. Removing a row from this form does not delete a saved card.</p>
  {stale&&<p role="alert">Your account revision changed. Export this form rather than overwriting newer work.</p>}
  <fieldset className="sl-stack" disabled={busy}>

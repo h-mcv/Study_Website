@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const project='https://qsvttqhjbrxoqynwvqwt.supabase.co';
+const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',
+ email:'fixture@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
+const expires=Math.floor(Date.now()/1000)+3600;
+const access=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',exp:expires}]
+ .map(part=>Buffer.from(JSON.stringify(part)).toString('base64url')).join('.')+'.synthetic';
+const stored={access_token:access,refresh_token:'synthetic',token_type:'bearer',expires_in:3600,expires_at:expires,user};
+let revision='2026-01-01T10:00:00.123400+00:00',writes=0;
+let state={
+ settings:{onboarded:true,firstName:'Synthetic',sidebarMode:'expanded',theme:'light'},
+ subjects:[{id:'m',name:'Mathematics',active:true}],
+ tasks:[{id:'unrelated-task',title:'Keep this independent fixture'}],
+ flashcardDecks:[{id:'deck',subjectId:'m',topic:'Original deck',isPrivate:true,keepOrder:true,
+  _syncUpdatedAt:100,sections:[{id:'s',name:'Functions',subs:[{id:'sub',name:'Polynomials'}]}],
+  cards:[{id:'card-1',front:'First',back:'One',secId:'s',subId:'sub',custom:'retained'},{id:'card-2',front:'Second',back:'Two'}]}]
+};
+const independent=structuredClone(state.tasks);
+process.env.SITE_VARIANT='lc';
+process.env.STUDY_PARITY_SHELL='1';
+process.env.VITE_STUDY_STAGING_PUBLIC_KEY='sb_publishable_synthetic_desktop_flashcards';
+const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true}});
+let browser;
+try{
+ await server.listen();
+ const origin='http://127.0.0.1:'+server.httpServer.address().port;
+ browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
+ const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
+ await context.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url()),method=request.method();
+  if(url.origin===origin&&method==='GET')return route.continue();
+  if(url.origin!==project)return route.abort();
+  const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,OPTIONS',
+   'access-control-allow-headers':'*','content-type':'application/json'};
+  if(method==='OPTIONS')return route.fulfill({status:204,headers});
+  if(method==='GET'&&url.pathname==='/auth/v1/user')return route.fulfill({headers,json:user});
+  if(method==='GET'&&url.pathname==='/rest/v1/study_state'){
+   assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);
+   return route.fulfill({headers,json:[{user_id:user.id,state,updated_at:revision}]});
+  }
+  if(method==='POST'&&url.pathname==='/rest/v1/rpc/save_study_state'){
+   const body=request.postDataJSON();
+   assert.equal(body.p_user_id,user.id);
+   assert.equal(body.p_expected_updated_at,revision);
+   assert.deepEqual(body.p_state.tasks,independent);
+   state=body.p_state;
+   revision='2026-01-01T10:00:00.'+String(123400+(++writes))+'+00:00';
+   return route.fulfill({headers,json:revision});
+  }
+  if(method==='POST'&&url.pathname==='/rest/v1/feature_events')return route.fulfill({status:201,headers,body:''});
+  if(method==='GET'&&url.pathname.startsWith('/rest/v1/'))return route.fulfill({headers,json:[]});
+  return route.abort();
+ });
+ await context.addInitScript(data=>localStorage.setItem('studylc-react-staging-lc',JSON.stringify(data)),stored);
+ const page=await context.newPage();
+ page.setDefaultTimeout(15000);
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const deckByName=name=>page.locator('.fc-deck').getByText(name,{exact:true});
+ const drafts=()=>page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('study-react:flashcard-form:v1:')));
+ await page.goto(origin+'/flashcards?subject=m');
+ await deckByName('Original deck').click();
+ await page.getByText('Deck options',{exact:true}).click();
+ const editButton=page.getByRole('button',{name:'✏️ Edit deck',exact:true});
+ await editButton.click();
+ const editor=page.getByRole('dialog',{name:'Edit deck',exact:true});
+ await editor.getByRole('textbox',{name:'Card 1 prompt',exact:true}).waitFor();
+ assert.equal((await drafts()).length,0);
+ await editor.getByRole('textbox',{name:'Deck name',exact:true}).fill('Revised deck');
+ await editor.getByRole('textbox',{name:'Card 1 answer',exact:true}).fill('Updated');
+ const section=editor.getByRole('combobox',{name:'Section',exact:true}).first();
+ assert.equal(await section.locator('option:checked').textContent(),'Functions › Polynomials');
+ await editor.getByRole('button',{name:'Move down',exact:true}).first().click();
+ await editor.getByRole('button',{name:'Insert a card here',exact:true}).nth(1).click();
+ await editor.getByRole('textbox',{name:'Card 2 prompt',exact:true}).fill('Inserted');
+ await editor.getByRole('textbox',{name:'Card 2 answer',exact:true}).fill('Third answer');
+ await editor.getByRole('combobox',{name:'Section',exact:true}).nth(1).selectOption({label:'Functions › Polynomials'});
+ await editor.getByRole('button',{name:'Cancel',exact:true}).click();
+ await editor.waitFor({state:'detached'});
+ assert.equal((await drafts()).length,1);
+ assert.equal(writes,0);
+ page.once('dialog',dialog=>void dialog.accept());
+ await editButton.click();
+ await editor.getByRole('button',{name:'Move down',exact:true}).first().waitFor();
+ assert.equal(await editor.getByRole('textbox',{name:'Card 2 prompt',exact:true}).inputValue(),'Inserted');
+ await editor.getByRole('button',{name:'Save deck',exact:true}).click();
+ await page.getByRole('heading',{name:'Revised deck',exact:true}).waitFor();
+ assert.equal(writes,1);
+ assert.equal((await drafts()).length,0);
+ const [first,inserted,last]=state.flashcardDecks[0].cards;
+ assert.equal(first.id,'card-2');
+ assert.equal(inserted.front,'Inserted');
+ assert.equal(inserted.secId,'s');
+ assert.equal(inserted.subId,'sub');
+ assert.deepEqual(last,{id:'card-1',front:'First',back:'Updated',secId:'s',subId:'sub',custom:'retained'});
+
+ await page.getByRole('button',{name:/All decks/}).click();
+ const create=page.getByRole('button',{name:'+ Create deck',exact:true});
+ await create.click();
+ const creation=page.getByRole('dialog',{name:'Create Flashcards',exact:true});
+ await creation.getByRole('button',{name:/Paste \/ Import/}).click();
+ await creation.getByRole('textbox',{name:'Deck name',exact:true}).fill('Imported deck');
+ const text=creation.getByRole('textbox',{name:'Text pairs',exact:true});
+ await text.fill('Good - Yes\nMalformed');
+ await creation.getByRole('button',{name:'Import 1 card',exact:true}).click();
+ await creation.getByText(/Check malformed rows/).waitFor();
+ assert.equal(writes,1);
+ await text.fill('Good - Yes\nBetter\tAlso yes');
+ await creation.getByRole('button',{name:'Import 2 cards',exact:true}).click();
+ await deckByName('Imported deck').waitFor();
+ assert.equal(writes,2);
+ assert.deepEqual(state.flashcardDecks[1].cards.map(({front,back})=>[front,back]),[['Good','Yes'],['Better','Also yes']]);
+ assert.equal(state.flashcardDecks[1].isPrivate,true);
+
+ await context.setOffline(true);
+ await page.getByText('Reconnect to view staging account data.',{exact:true}).waitFor();
+ await create.click();
+ await creation.getByRole('textbox',{name:'Deck name',exact:true}).fill('Offline deck');
+ await creation.getByRole('textbox',{name:'Card 1 prompt',exact:true}).fill('Offline question 1');
+ await creation.getByRole('textbox',{name:'Card 1 answer',exact:true}).fill('Offline answer 1');
+ await creation.getByRole('textbox',{name:'Card 2 prompt',exact:true}).fill('Offline question 2');
+ await creation.getByRole('textbox',{name:'Card 2 answer',exact:true}).fill('Offline answer 2');
+ await creation.getByRole('button',{name:'Save flashcards',exact:true}).click();
+ await deckByName('Offline deck').waitFor();
+ assert.equal(writes,2);
+ await context.setOffline(false);
+ await page.getByRole('button',{name:'Sync offline edits',exact:true}).click();
+ await page.getByText('The device copy is synced.',{exact:true}).waitFor();
+ await deckByName('Offline deck').waitFor();
+ assert.equal(writes,3);
+ assert.deepEqual(state.flashcardDecks[2].cards.map(card=>card.back),['Offline answer 1','Offline answer 2']);
+ assert.deepEqual(errors,[]);
+ console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch and reconnect sync passed.');
+}finally{
+ await browser?.close();
+ await server.close();
+}

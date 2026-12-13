@@ -48,3 +48,16 @@ test('shared grade validation accepts fractional marks below the next grade thre
  assert.equal(old.letter,'A');
  assert.ok(prepareRecordedResult(old,lc(2,89.5),'invalid').error);
 });
+
+test('a result and its selected topic outcomes are confirmed together or rejected together',()=>{
+ const state={...snapshot,classTopics:[{id:'a',subjectId:'m',label:'Algebra',rating:'ok'}]};
+ const command={examId:'t',subjectId:'m',result:{markingType:'letter',letter:'B',percent:80,notes:''},topicOutcomes:[{topicId:'a',outcome:'wrong'}]};
+ const saved=applyResultCommand(state,command,today);
+ assert.equal(saved.snapshot.exams[0].sittings[0].result.letter,'B');
+ assert.deepEqual(saved.snapshot.exams[0].sittings[0].topicResults,{a:'wrong'});
+ assert.equal(saved.snapshot.classTopics[0].rating,'bad');
+ const invalid={...command,topicOutcomes:[...command.topicOutcomes,{topicId:'unavailable',outcome:'right'}]};
+ assert.ok('error' in applyResultCommand(state,invalid,today));
+ assert.equal(state.exams[0].sittings[0].result.letter,'A');
+ assert.equal(state.classTopics[0].rating,'ok');
+});

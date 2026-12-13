@@ -46,7 +46,12 @@ export function due(ct:Row,date:string,boost:number){
  let hash=0;for(const c of str(ct.id))hash=(hash*31+c.charCodeAt(0))>>>0;
  return dayGap(last,date)>=Math.max(1,Math.round(base*(1+((hash%21)-10)/100)));
 }
-export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string,regenerate=false):{snapshot:LegacyStudySnapshot}|{error:string}{
+export function previewStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string){
+ const result=generateSavedStudyPlan(snapshot,date,today,false,true);
+ if('error' in result)return null;
+ return {snapshot:result.snapshot,day:readSavedStudyPlans(result.snapshot.studyPlans)?.find(item=>item.date===date)??null};
+}
+export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,today:string,regenerate=false,projected=false):{snapshot:LegacyStudySnapshot}|{error:string}{
  if(!readDate(date)||!readDate(today)||date<today||dayGap(today,date)>365)return {error:'Choose a current or future date within one year.'};
  const mode=readPlanningMode(snapshot.settings);
  if(!mode||mode==='none')return {error:'Automatic planning is disabled or unreadable.'};
@@ -117,10 +122,14 @@ export function generateSavedStudyPlan(snapshot:LegacyStudySnapshot,date:string,
  const counts=new Map<string,number>();for(const block of blocks)for(const item of block.items)counts.set(str(item.subjectId),(counts.get(str(item.subjectId))??0)+1);
  const preferences=isRecord(snapshot.settings.studyPreferences)?snapshot.settings.studyPreferences:{},long=preferences.sessionLength==='long';
  const template=isRecord(snapshot.settings.customStudyTimetable)&&isRecord(snapshot.settings.customStudyTimetable.slots)?snapshot.settings.customStudyTimetable.slots:null;
- let added=0;
+ const itemIds=new Set(blocks.flatMap(block=>block.items.map(item=>str(item.id))));
+ let added=0,nextId=0;
  function append(block:typeof blocks[number],c:Candidate,minutes:number){
   const {score:_score,...record}=c;void _score;
-  block.items.push({...record,id:crypto.randomUUID(),minutes,logged:false,loggedLabel:''});counts.set(c.subjectId,(counts.get(c.subjectId)??0)+1);added++;
+  let id=projected?'planned-'+date+'-'+nextId++:crypto.randomUUID();
+  while(itemIds.has(id))id=projected?'planned-'+date+'-'+nextId++:crypto.randomUUID();
+  itemIds.add(id);
+  block.items.push({...record,id,minutes,logged:false,loggedLabel:''});counts.set(c.subjectId,(counts.get(c.subjectId)??0)+1);added++;
  }
  for(const block of active){
   const duration=Number(block.end)-Number(block.start);let available=duration-block.items.reduce((n,i)=>n+Number(i.minutes),0);

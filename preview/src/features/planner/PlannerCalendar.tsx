@@ -11,10 +11,7 @@ import {TimetableVisual} from './TimetableVisual';
 import {timetableDetailId} from './timetable-layout';
 import {SchedulePrint} from './SchedulePrint';
 import {ParityContext} from '../../parity/presentation';
-import {LegacyWeekGrid} from '../../parity/LegacyDashboard';
-import {LegacyDialog} from '../../parity/LegacyDialog';
-import {HolidayForm} from './HolidayForm';
-import type {Holiday} from './planner-model';
+import {LegacyTimetable} from './LegacyTimetable';
 
 type EventEditor = { segment?: Segment; date: string; weekly: boolean; timeOnly?:boolean };
 
@@ -95,21 +92,21 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
   </form>;
 }
 
-export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate,onPendingChange }: { data: PlannerData; save: SavePlanner | undefined; weekly: boolean;initialDate?:string;onPendingChange?:((pending:boolean)=>void)|undefined }) {
-  const parity=!!useContext(ParityContext)&&weeklyRequested;
-  const weekly=weeklyRequested&&!parity;
+type CalendarProps={data:PlannerData;save:SavePlanner|undefined;weekly:boolean;initialDate?:string;onPendingChange?:((pending:boolean)=>void)|undefined;openStudyEvent?:boolean|undefined};
+export function PlannerCalendar(props:CalendarProps){
+  const legacy=!!useContext(ParityContext)&&props.weekly;
+  return legacy?<LegacyTimetable data={props.data} save={props.save} onPendingChange={props.onPendingChange} openStudyEvent={props.openStudyEvent===true}/>:<PlannerCalendarViews {...props}/>;
+}
+
+function PlannerCalendarViews({data,save,weekly,initialDate,onPendingChange}:CalendarProps){
   const [date, setDate] = useState(()=>readDate(initialDate)??dateKey());
   const [day, setDay] = useState('week');
-  const [datedWeek, setDatedWeek] = useState(parity);
-  const [selectedKey,setSelectedKey]=useState<string|null>(null);
-  const [holiday,setHoliday]=useState<Holiday|'new'|null>(null);
-  const [periodsOpen,setPeriodsOpen]=useState(false);
-  const [printOpen,setPrintOpen]=useState(false);
+  const [datedWeek, setDatedWeek] = useState(false);
   const [editor, setEditor] = useState<EventEditor | null>(null);
   const [moving,setMoving]=useState<Segment|null>(null);
   const [managed,setManaged]=useState<Segment|null>(null);
   const [reminder,setReminder]=useState<{eventId:string;date:string}|null>(null);
-  const draftPending=!!editor||!!holiday||!!moving||!!managed||!!reminder;
+  const draftPending=!!editor||!!moving||!!managed||!!reminder;
   useEffect(()=>{onPendingChange?.(draftPending);return()=>onPendingChange?.(false);},[draftPending,onPendingChange]);
   const today = dateKey();
   const days = useMemo(() => {
@@ -130,7 +127,7 @@ export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate
   </>;
   const eventDetails=<>
       <div className="timetable-days">
-        {days.filter(current=>!parity||!selectedKey||current.slots.some(slot=>timetableDetailId(current,slot)===selectedKey)).map(current => {
+        {days.map(current => {
           const dayDate = current.date;
           const holiday = dayDate ? holidayOn(data, dayDate) : null;
           const sittings = dayDate ? data.exams.flatMap(exam => exam.sittings.filter(sitting => sitting.date === dayDate)
@@ -140,7 +137,7 @@ export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate
             <section aria-label={current.label} key={current.key}>
               <h4>{current.label}</h4>
               {holiday && <p>{holiday.name} · {holiday.kind === 'holiday' ? 'Holiday' : 'Day off'}</p>}
-              {current.slots.length ? <ul className="planner-list">{current.slots.filter(slot=>!parity||!selectedKey||timetableDetailId(current,slot)===selectedKey).map(slot => (
+              {current.slots.length ? <ul className="planner-list">{current.slots.map(slot => (
                 <li key={JSON.stringify([slot.eventId, slot.slotIndex, slot.sourceDate, slot.start])} id={timetableDetailId(current,slot)} tabIndex={-1}>
                   <span>{timeLabel(slot.start)}–{timeLabel(slot.end)}{slot.skipped ? ' · Skipped' : ''}</span>
                   <strong>{slot.title}</strong>
@@ -178,37 +175,6 @@ export function PlannerCalendar({ data, save, weekly:weeklyRequested,initialDate
         })}
       </div>
   </>;
-  function closeEvent(){setSelectedKey(null);setEditor(null);setManaged(null);setMoving(null);setReminder(null);}
-  if(parity){
-    const datedDays=days.flatMap(day=>day.date?[{...day,date:day.date}]:[]);
-    return <section className="parity-landing parity-dashboard parity-timetable">
-      <div className="page-header"><p className="muted">Your regular weekly classes, activities, and study blocks.</p><div className="toolbar">
-      <NativeButton type="button" className="button" onClick={()=>setPeriodsOpen(v=>!v)}>Edit periods</NativeButton>
-      {save&&<NativeButton type="button" className="button primary" onClick={()=>setEditor({date,weekly:true})}>＋ Add event</NativeButton>}</div></div>
-      {periodsOpen&&<div className="card section"><SchoolPeriods data={data} save={save}/></div>}
-      <section className="card timeline-card" aria-label="Weekly timetable">
-        <div className="weekbar"><h2>Timetable</h2><div className="toolbar">
-          <NativeButton type="button" className="button icon" aria-label="Previous week" onClick={()=>setDate(addDays(date,-7))}>‹</NativeButton>
-          <NativeButton type="button" className="button" onClick={()=>setDate(today)}>Today</NativeButton>
-          <NativeButton type="button" className="button icon" aria-label="Next week" onClick={()=>setDate(addDays(date,7))}>›</NativeButton>
-          <span className="view-range">{dayLabel(datedDays[0]?.date??date)} – {dayLabel(datedDays.at(-1)?.date??date)}</span>
-        </div></div>
-        <LegacyWeekGrid data={data} days={datedDays} onOpen={(day,slot)=>setSelectedKey(timetableDetailId(day,slot))}/>
-        <div className="legend"><span>Click an event to inspect, edit or remove it.</span></div>
-        <div className="toolbar" style={{justifyContent:'center',padding:12}}><NativeButton type="button" className="button" onClick={()=>setPrintOpen(v=>!v)}>🖨 Print / Save as PDF</NativeButton></div>
-        {printOpen&&<SchedulePrint data={data} date={date} weekly={false}/>}
-      </section>
-      <section className="card section" style={{marginTop:18}} aria-label="Dates away">
-        <div className="section-title"><h2>Dates away</h2>{save&&<NativeButton type="button" className="button icon" aria-label="Add holiday or day off" onClick={()=>setHoliday('new')}>＋</NativeButton>}</div>
-        {data.holidays.length===0?<p className="empty">Add holidays or day-off dates here.</p>:<ul className="planner-list">{data.holidays.map(row=><li key={row.id}><strong>{row.name}</strong><span>{dayLabel(row.start)} – {dayLabel(row.end)}</span>{save&&<div className="study-actions"><NativeButton type="button" onClick={()=>setHoliday(row)}>Edit</NativeButton><NativeButton type="button" onClick={()=>{if(window.confirm('Delete '+row.name+'?'))void save({kind:'delete-holiday',id:row.id});}}>Delete</NativeButton></div>}</li>)}</ul>}
-      </section>
-      {holiday&&save&&<LegacyDialog label={holiday==='new'?'Add dates away':'Edit dates away'} close={()=>setHoliday(null)}><HolidayForm {...(holiday==='new'?{}:{holiday})} save={save} close={()=>setHoliday(null)}/></LegacyDialog>}
-      {(selectedKey||editor||managed||moving)&&<LegacyDialog label={editor?'Edit timetable event':managed?'Edit school event details':moving?'Move study occurrence':'Event details'} close={closeEvent}>
-        {editor||managed||moving?forms:eventDetails}
-        <NativeButton type="button" onClick={closeEvent}>Close</NativeButton>
-      </LegacyDialog>}
-    </section>;
-  }
   return <section>
       <h3>{weekly ? 'Weekly timetable' : 'Dated planner'}</h3>
       {weekly ? (

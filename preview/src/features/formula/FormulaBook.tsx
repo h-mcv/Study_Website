@@ -6,7 +6,7 @@ import { Button, TextInput, SelectField, Slider } from '../../ui/controls';
 import { pages, sections, entries, entryForPage, searchFormula } from './formula-catalogue.ts';
 const images=import.meta.glob('../../../../formula-book/pages/*.jpg',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 function pageImage(page:number){return images['../../../../formula-book/pages/p'+String(page).padStart(3,'0')+'.jpg'];}
-export default function FormulaBook({request}:{request?:ReturnType<typeof createStudyAiJson>}={}){
+export default function FormulaBook({request,embedded=false}:{request?:ReturnType<typeof createStudyAiJson>;embedded?:boolean}={}){
  const parity=!!useContext(ParityContext);
  const [contentsHidden,setContentsHidden]=useState(false);
  const [page,setPage]=useState(pages[0]??9);const [selected,setSelected]=useState('');const [query,setQuery]=useState('');const [searched,setSearched]=useState(false);const [zoom,setZoom]=useState(100);const [error,setError]=useState(false);
@@ -30,7 +30,7 @@ export default function FormulaBook({request}:{request?:ReturnType<typeof create
  }
  function go(p:number,id=''){if(pages.includes(p)){setPage(p);setSelected(id);setError(false);}}
  return <section className={parity?"parity-landing parity-formula-book sl-stack":"study-panel sl-stack"} aria-label="Formula book">
- {parity&&<div className="sl-row"><a href="/tools" className="subject-page-back">← Back to Tools</a><Button variant="ghost" aria-expanded={!contentsHidden} onClick={()=>setContentsHidden(value=>!value)}>{contentsHidden?'☰ Show contents list':'✕ Hide contents list'}</Button></div>}
+ {parity&&<div className="sl-row">{!embedded&&<a href="/tools" className="subject-page-back">← Back to Tools</a>}<Button variant="ghost" aria-expanded={!contentsHidden} onClick={()=>setContentsHidden(value=>!value)}>{contentsHidden?'☰ Show contents list':'✕ Hide contents list'}</Button></div>}
  <p>Browse the existing Formulae and Tables booklet. Page numbering is preserved from the original archive.</p>
  <form className="sl-row" onSubmit={e=>{e.preventDefault();cancel();setSearched(true);const hit=searchFormula(query)[0];if(hit)go(hit.entry.page,hit.entry.id);}}>
  <div className="sl-grow"><TextInput label="Search formula or table" value={query} onChange={e=>edit(e.target.value)} onClear={()=>edit('')}/></div><Button type="submit">Search</Button></form>

@@ -1,3 +1,4 @@
+import {NativeButton} from '../../ui/native-controls';
 import {useEffect,useRef,useState,type PointerEvent,type RefObject} from 'react';
 import {Button,TextInput} from '../../ui/controls';
 import {boundedNoteCrop,noteCropFromPoints,type NoteCrop} from './notebook-output-model';
@@ -66,7 +67,7 @@ async function fileImage(file:File){
   ctx.drawImage(img,0,0,canvas.width,canvas.height);return asImage(canvas);
  }finally{URL.revokeObjectURL(url);}
 }
-export function NotebookQuestionCrop({source,hasDrawing,subjectId,noteId,handoff}:{source:RefObject<HTMLDivElement|null>;hasDrawing:boolean;subjectId:string;noteId:string;handoff?:NotebookMathsHandoff|undefined}){
+export function NotebookQuestionCrop({source,hasDrawing,subjectId,noteId,handoff,close}:{source:RefObject<HTMLDivElement|null>;hasDrawing:boolean;subjectId:string;noteId:string;handoff?:NotebookMathsHandoff|undefined;close?:()=>void}){
  const [image,setImage]=useState(''),[crop,setCrop]=useState<NoteCrop|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const imageRef=useRef<HTMLImageElement>(null),drag=useRef<{pointer:number;x:number;y:number}|null>(null),generation=useRef(0),stream=useRef<MediaStream|null>(null);
  const [dimensions,setDimensions]=useState({width:0,height:0});
@@ -98,12 +99,12 @@ export function NotebookQuestionCrop({source,hasDrawing,subjectId,noteId,handoff
    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));
    if(id!==generation.current)return;if(!blob)throw Error('Could not export the selected area.');
    const file=new File([blob],'selected-maths-question.jpg',{type:'image/jpeg'});
-   if(send&&handoff){await handoff({subjectId,noteId,question:'Please read the selected question and show the mathematical working. Mention anything unclear rather than guessing.',image:file});if(id===generation.current)reset();}
+   if(send&&handoff){await handoff({subjectId,noteId,question:'Please read the selected question and show the mathematical working. Mention anything unclear rather than guessing.',image:file});if(id===generation.current){reset();close?.();}}
    else{const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=file.name;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setMessage('Question image prepared. Attach it in Maths Helper.');}
   }catch(error){if(id===generation.current)setMessage(error instanceof Error?error.message:'Could not prepare the question.');}
   finally{if(id===generation.current)setBusy(false);}
  }
- return <details className="sl-card" data-notebook-question-crop={noteId}><summary>Prepare a question for Maths Helper</summary><div className="sl-stack">
+ const controls=<div className="sl-stack">
   <p className="sl-help">Choose a saved drawing, screenshot or image, then select only the question. Captures stay on this device until you explicitly send or download the selected crop.</p>
   <div className="sl-row"><Button size="sm" variant="outline" disabled={busy||!hasDrawing} onClick={()=>void prepare(savedDrawing)}>Use saved drawing</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>void prepare(()=>{const id=generation.current;return captureScreen(value=>{if(id!==generation.current){value?.getTracks().forEach(track=>track.stop());return;}stream.current=value;});})}>Capture screen or window</Button></div>
   <TextInput label="Choose question image" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void prepare(()=>fileImage(file));}}/>
@@ -113,5 +114,11 @@ export function NotebookQuestionCrop({source,hasDrawing,subjectId,noteId,handoff
   </div><div className="sl-row"><Button size="sm" variant="outline" disabled={busy||!dimensions.width} onClick={()=>setCrop({x:0,y:0,...dimensions})}>Select entire image</Button>{handoff&&<Button disabled={busy||!crop} onClick={()=>void exportCrop(true)}>Open question in Maths Helper</Button>}<Button variant="outline" disabled={busy||!crop} onClick={()=>void exportCrop(false)}>Download selected question</Button></div><p role="status">{crop?crop.width+' × '+crop.height+' pixels selected':'Drag to select the question area, or select the entire image.'}</p></>}
   {(image||busy)&&<Button size="sm" variant="ghost" onClick={reset}>Cancel and clear capture</Button>}
   {message&&<p role="status">{message}</p>}
- </div></details>;
+ </div>;
+ if(close)return <div className="notes-crop-overlay" onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}}}>
+  <section className="notes-crop-dialog sl-ui" role="dialog" aria-modal="true" aria-label="Select question area" data-notebook-question-crop={noteId}>
+   <div className="notes-crop-head"><strong>Select the question area</strong><NativeButton unstyled type="button" className="notes-workspace-close" onClick={close}>Cancel</NativeButton></div>{controls}
+  </section>
+ </div>;
+ return <details className="sl-card" data-notebook-question-crop={noteId}><summary>Prepare a question for Maths Helper</summary>{controls}</details>;
 }

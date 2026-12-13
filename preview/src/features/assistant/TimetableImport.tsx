@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ChangeEvent} from 'react';
 import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls';
-import {NativeInput} from '../../ui/native-controls';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import type {createStudyAiJson,StudyAiImage} from '../../data/study-ai-json';
 import type {PlannerCommand} from '../planner/planner-commands';
@@ -13,8 +13,9 @@ import {downloadStudyBackup} from '../account/download-study-backup';
 import {importKinds,prepareTimetableImport,requestTimetableImport,type TimetableRow} from './timetable-import.ts';
 type Source={snapshot:LegacyStudySnapshot;revision:string;commit:(revision:string,command:PlannerCommand)=>Promise<PlannerWrite>};
 type Draft=TimetableRow&{include:boolean};
-export function TimetableImport({source,request,onPendingChange,disabled=false}:{source?:Source;request?:ReturnType<typeof createStudyAiJson>;onPendingChange:(pending:boolean)=>void;disabled?:boolean}){
+export function TimetableImport({source,request,onPendingChange,disabled=false,compact=false}:{compact?:boolean;source?:Source;request?:ReturnType<typeof createStudyAiJson>;onPendingChange:(pending:boolean)=>void;disabled?:boolean}){
  const [text,setText]=useState(''),[image,setImage]=useState<StudyAiImage|null>(null),[rows,setRows]=useState<Draft[]>([]),[note,setNote]=useState(''),[baseline,setBaseline]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[saving,setSaving]=useState(false);
+ const picker=useRef<HTMLInputElement>(null);
  const pending=useRef<AbortController|null>(null),epoch=useRef(0),savePending=useRef(false);
  useEffect(()=>()=>{pending.current?.abort();epoch.current++;},[]);
  const dirty=!!(text||image||rows.length||busy||saving||preparing);
@@ -43,10 +44,13 @@ export function TimetableImport({source,request,onPendingChange,disabled=false}:
    else setMessage(result.status==='rejected'?result.message:'Save not confirmed. Review your account before retrying.');}
   catch{setMessage('The import could not be confirmed.');}finally{savePending.current=false;setSaving(false);}
  }
- return <details className="sl-card sl-stack" open={dirty||!!message||undefined}><summary>Import a timetable from text or photo</summary>
+ const handlePhoto=(event:ChangeEvent<HTMLInputElement>)=>{const file=event.target.files?.[0];event.target.value='';if(file)void pick(file);};
+ return <>
+ {compact&&<><NativeButton unstyled type="button" disabled={locked||!source||!request} className="legacy-sparky-attach" aria-label="Attach a photo of a timetable or exam schedule" onClick={()=>picker.current?.click()}>📷</NativeButton><NativeInput unstyled ref={picker} type="file" accept="image/jpeg,image/png,image/webp" disabled={locked||!source||!request} hidden onChange={handlePhoto}/></>}
+ {(!compact||dirty||message)&&<details className={'sl-card sl-stack'+(compact?' legacy-sparky-import':'')} open={dirty||!!message||undefined}><summary>Import a timetable from text or photo</summary>
  <p>Extract only explicitly supplied clock times and review each row. This adds new events; it does not replace your existing timetable. Exam sittings and overnight events must be managed separately.</p>
- <TextArea label="Timetable source text" value={text} maxLength={10000} rows={5} disabled={locked} onChange={event=>setText(event.target.value)}/>
- <label className="sl-field"><span className="sl-label">Timetable photo</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void pick(file);}}/></label>
+ {!compact&&<TextArea label="Timetable source text" value={text} maxLength={10000} rows={5} disabled={locked} onChange={event=>setText(event.target.value)}/>}
+ {!compact&&<label className="sl-field"><span className="sl-label">Timetable photo</span><NativeInput type="file" accept="image/jpeg,image/png,image/webp" disabled={locked} onChange={handlePhoto}/></label>}
  {image&&<><img src={'data:image/jpeg;base64,'+image.data} alt="Prepared timetable photo" style={{maxWidth:'100%',maxHeight:260,objectFit:'contain'}}/><Button variant="outline" disabled={locked} onClick={()=>setImage(null)}>Remove timetable photo</Button></>}
  <p className="sl-help">The selected text and compressed photo are sent only when you choose Extract. Crop names and personal details out. Your saved planner is checked locally for conflicts.</p>
  <div className="sl-row"><Button disabled={!request||!source||locked||!text.trim()&&!image} onClick={()=>void extract()}>Extract timetable events</Button>{busy&&<Button variant="outline" onClick={()=>{pending.current?.abort();pending.current=null;setBusy(false);setMessage('Extraction cancelled.');}}>Cancel extraction</Button>}<Button variant="outline" disabled={!dirty||busy||saving||preparing} onClick={()=>{if(window.confirm('Discard this timetable import?'))clear();}}>Discard timetable import</Button></div>
@@ -62,5 +66,5 @@ export function TimetableImport({source,request,onPendingChange,disabled=false}:
  {!source||source.revision!==baseline?<p role="alert">Account revision changed. Review or export these rows before discarding and preparing a fresh import.</p>:preview&&'error' in preview?<p role="alert">{preview.error}</p>:<p>Selected rows pass the current local conflict checks. The account writer will validate again before saving.</p>}
  <Button variant="outline" disabled={saving} onClick={()=>downloadStudyBackup(JSON.stringify({note,rows},null,2),'reviewed-timetable.json')}>Export reviewed timetable rows</Button>
  <Button disabled={!source||source.revision!==baseline||!preview||'error' in preview||saving||disabled} onClick={()=>void confirm()}>Confirm timetable import</Button></section>}
- {message&&<p role="status">{message}</p>}</details>;
+ {message&&<p role="status">{message}</p>}</details>}</>;
 }

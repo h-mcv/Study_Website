@@ -196,7 +196,7 @@ function initialNavigation(workspace:WorkspaceRoute|null):NavigationState{
  const practiceSection=practiceSectionFor(workspace,window.location.search);
  return {workspace,practiceSection,planner:{view:route?.kind==='planner'?route.view:parityShell&&!route?'Overview':undefined,request:0},
   backup:{view:practiceSection?'insights':route?.kind==='backup'?route.view:'flashcards',request:0},
-  account:{view:practiceSection?'insights':accountViewFor(workspace),request:0},
+  account:{view:practiceSection&&!(parityShell&&practiceSection==='syllabus'&&new URLSearchParams(window.location.search).has('subject'))?'insights':accountViewFor(workspace),request:0},
   plannerOpened:(route?.kind==='planner'||parityShell&&!route)&&!practiceSection,backupOpened:!!practiceSection||!route||route.kind==='backup'};
 }
 function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):NavigationState{
@@ -205,7 +205,7 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
  return {...previous,workspace,practiceSection,
   planner:route?.kind==='planner'?{view:route.view,request:previous.planner.request+1}:parityShell&&!route?{view:'Overview',request:previous.planner.request+1}:previous.planner,
   backup:practiceSection?{view:'insights',request:previous.backup.request+1}:route?.kind==='backup'?{view:route.view,request:previous.backup.request+1}:previous.backup,
-  account:{view:practiceSection?'insights':accountViewFor(workspace),request:previous.account.request+1},
+  account:{view:practiceSection&&!(parityShell&&practiceSection==='syllabus'&&new URLSearchParams(window.location.search).has('subject'))?'insights':accountViewFor(workspace),request:previous.account.request+1},
   plannerOpened:previous.plannerOpened||route?.kind==='planner',
   backupOpened:previous.backupOpened||!!practiceSection||!route||route.kind==='backup'};
 }
@@ -351,7 +351,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
        {parityAuth&&<button type="button" className="button ghost" onClick={()=>{if(accountPending)return;if(identity.status==='recovery'||identity.status==='unavailable')return;setAuthMode(null);}}>← Back</button>}
        {parityAuth&&!staging&&<p role="status">Account access is not configured in this isolated build. No production account is connected.</p>}
        {!core&&!(parityShell&&staging)&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
-       {!parityAuth&&Calculator?<div className={parityShell?"parity-landing parity-standalone-tool":undefined}>{parityShell&&<a href="/tools" className="subject-page-back">← Back to Tools</a>}<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense></div>:route&&!hub&&!parityAuth?<><div className="app-page-heading">{!parityDesktop&&<span className="app-nav-caption">Study workspace</span>}<h1 hidden={parityDesktop&&workspace==='study-planner'&&parityAccount}>{parityDesktop&&navigation.account.view==='settings'?'Settings':parityShell&&workspace==='tools'?'Tools':parityShell&&workspace==='tests-and-exams'?'Tests & Exams':parityShell&&workspace==='past-papers'?'Past Papers':parityShell&&workspace==='cao-planner'?'CAO Planning':parityShell&&workspace==='chat-rooms'?'Chat':parityShell&&workspace==='study'&&!navigation.practiceSection?'Study':navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
+       {!parityAuth&&Calculator?<div className={parityShell?"parity-landing parity-standalone-tool":undefined}>{parityShell&&<a href="/tools" className="subject-page-back">← Back to Tools</a>}<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense></div>:route&&!hub&&!parityAuth?<><div className="app-page-heading">{!parityDesktop&&<span className="app-nav-caption">Study workspace</span>}<h1 hidden={parityDesktop&&parityAccount&&(workspace==='study-planner'||(workspace==='study'&&!navigation.practiceSection)||workspace==='flashcards'||workspace==='timetable'||workspace==='tests-and-exams'||(workspace==='classes'&&navigation.practiceSection!=='syllabus'))}>{parityDesktop&&navigation.account.view==='settings'?'Settings':parityShell&&workspace==='tools'?'Tools':parityShell&&workspace==='tests-and-exams'?'Tests & Exams':parityShell&&workspace==='past-papers'?'Past Papers':parityShell&&workspace==='cao-planner'?'CAO Planning':parityShell&&workspace==='chat-rooms'?'Chat':parityShell&&workspace==='study'&&!navigation.practiceSection?'Study':navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
         {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}

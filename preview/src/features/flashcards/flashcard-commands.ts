@@ -15,6 +15,7 @@ export type FlashcardCommand =
   | {kind:'move-deck-subject';deckId:string;subjectId:string}
   | { kind:'save-diagram';deckId:string;diagram:DeckDiagram }
   | ({ kind: 'save-card'; deckId: string; cardId?: string; placement?: Placement; beforeCardId?:string } & CardInput)
+  | { kind: 'place-card'; deckId: string; cardId: string; placement: Placement }
   | { kind: 'save-section'; deckId: string; parentId?: string; id?: string; name: string }
   | { kind: 'move-card'; deckId: string; cardId: string; step: -1 | 1 }
   | {kind:'reorder-card';deckId:string;cardId:string;beforeCardId:string|null}
@@ -125,6 +126,23 @@ export function applyFlashcardCommand(snapshot: LegacyStudySnapshot, command: Fl
       const updated={...card};delete updated.subId;if(!command.subId)delete updated.secId;return updated;
     });
     return updateDeck({sections:nextSections,cards:nextCards});
+  }
+  if (command.kind === 'place-card' && target) {
+    const card = target.cards.find(entry => entry.status === 'identified' && entry.raw.id === command.cardId);
+    if (!card || card.status !== 'identified') return { error: 'Choose an available card.' };
+    const { sectionId, subId } = command.placement;
+    const sections = Array.isArray(target.raw.sections) ? target.raw.sections : [];
+    const section = sectionId ? findSection(sections, sectionId) : null;
+    if (sectionId && !section || subId && (!Array.isArray(section?.subs) || !findSection(section.subs, subId))) {
+      return { error: 'Choose an available section.' };
+    }
+    const updated = { ...card.raw };
+    if (sectionId) updated.secId = sectionId;
+    else delete updated.secId;
+    if (subId) updated.subId = subId;
+    else delete updated.subId;
+    const cards = Array.isArray(target.raw.cards) ? target.raw.cards : [];
+    return updateDeck({ cards: cards.map(row => row === card.raw ? updated : row) });
   }
   if(command.kind==='delete-card'&&target){
     const card=target.cards.find(entry=>entry.status==='identified'&&entry.raw.id===command.cardId);

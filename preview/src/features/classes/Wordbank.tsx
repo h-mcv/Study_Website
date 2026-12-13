@@ -1,4 +1,4 @@
-import { useEffect,useRef,useState, type FormEvent } from 'react';
+import { useContext,useEffect,useRef,useState, type FormEvent } from 'react';
 import { Button, TextInput, TextArea, Tabs, SelectField, Checkbox } from '../../ui/controls';
 import { type ClassRecord } from './class-records';
 import { parseSynonyms, type WordbankCommand } from './wordbank-commands';
@@ -9,6 +9,8 @@ import { proposeVerbConjugations,type ConjugationCommand } from './wordbank-conj
 import { lookupWordbank,searchWordbank,wordbankAlternatives } from './wordbank-ai';
 
 import { VocabularyPhotoImport } from './VocabularyPhotoImport';
+import {ParityContext} from '../../parity/presentation';
+import {LegacyWordbank} from './LegacyWordbank';
 
 export type WordbankSave=(command:WordbankCommand)=>Promise<boolean>;
 type Kind=Exclude<WordbankCommand['kind'],'delete'|'learned-tense'|'conjugations'|'photo-vocab'>;
@@ -33,14 +35,21 @@ function Recall({entries}:{entries:readonly Entry[]}){
   <p className="sl-help">This practice does not modify review schedules or mastery.</p>
  </section>;
 }
-export function Wordbank({subject,save,request}:{subject:ClassRecord;save?:WordbankSave;request?:ReturnType<typeof createStudyAiJson>}){
- const [query,setQuery]=useState(''),[kind,setKind]=useState<Kind>('vocab'),[sort,setSort]=useState('front');
+type WordbankProps={subject:ClassRecord;initialKind?:Kind;save?:WordbankSave;request?:ReturnType<typeof createStudyAiJson>;onPendingChange?:((value:boolean)=>void)|undefined};
+export function Wordbank(props:WordbankProps){
+ const parity=!!useContext(ParityContext);
+ return parity&&props.subject.language?<LegacyWordbank {...props} initialKind={props.initialKind??'vocab'}/>:<WorkspaceWordbank {...props}/>;
+}
+function WorkspaceWordbank({subject,save,request,initialKind='vocab',onPendingChange}:WordbankProps){
+ const [query,setQuery]=useState(''),[kind,setKind]=useState<Kind>(initialKind),[sort,setSort]=useState('front');
  const [practice,setPractice]=useState(false),[editing,setEditing]=useState<{id?:string;front:string;back:string}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [proposal,setProposal]=useState<ConjugationCommand|null>(null);
  const [semantic,setSemantic]=useState<{ids:string[];note:string;checked:number;total:number}|null>(null);
  const [alternatives,setAlternatives]=useState<{original:string;items:{front:string;back:string}[]}|null>(null);
  const generating=useRef<AbortController|null>(null);
  useEffect(()=>()=>generating.current?.abort(),[]);
+ const pending=!!editing||!!proposal||busy;
+ useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[onPendingChange,pending]);
  async function generate(id:string){
   if(busy||generating.current||!save)return;
   const control=new AbortController();generating.current=control;setBusy(true);setProposal(null);setMessage('Preparing missing conjugation tables…');

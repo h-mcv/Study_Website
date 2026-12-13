@@ -33,3 +33,10 @@ export function changeNotebookType(note:Readonly<Record<string,unknown>>,target:
  }
  return patch;
 }
+
+export const noteTypes=[
+ ['document','▤','Document','Untitled document'],
+ ['whiteboard','▧','Whiteboard','Whiteboard notes'],
+ ['maths','∑','Maths page','Maths notes'],
+] as const;
+export function noteTypeDetails(type:string){return noteTypes.find(row=>row[0]===type)??noteTypes[0];}

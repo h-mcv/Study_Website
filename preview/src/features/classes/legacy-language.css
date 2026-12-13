@@ -1,0 +1,77 @@
+.parity-surface .parity-shell-frame .button.language-button { font-weight: 700; line-height: 1; min-height: 35px; }
+.parity-surface .parity-shell-frame .button.language-button.ghost { border-color: transparent; background: transparent; box-shadow: none; }
+.parity-surface .parity-shell-frame .button.language-button.ghost:hover:not(:disabled) { background: var(--surface-2); }
+.parity-surface .parity-shell-frame .button.language-button.danger { color: var(--danger); }
+.parity-surface .language-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.parity-surface .language-tabs { margin-bottom: 14px; }
+.parity-surface .language-search, .parity-surface .language-sort { margin-top: 16px; }
+.parity-surface .parity-shell-frame .language-input { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; line-height: 1.3; min-height: 41px; }
+.parity-surface .language-search .language-input { flex: 1 1 140px; width: auto; min-width: 0; }
+.parity-surface .language-list { display: grid; gap: 8px; }
+.parity-surface .language-entries { margin-top: 10px; }
+.parity-surface .language-row { display: flex; gap: 8px; justify-content: space-between; align-items: center; min-width: 0; min-height: 54px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); font-size: 13px; overflow-wrap: anywhere; }
+.parity-surface .parity-shell-frame .language-row .button.language-row-main { flex: 1; align-items: flex-start; justify-content: center; flex-direction: column; min-width: 0; width: auto; padding: 1px 0; border: 0; text-align: left; font-size: 13px; line-height: 1.35; white-space: normal; gap: 0; }
+.parity-surface .parity-shell-frame .language-row .button.language-trash { padding: 4px 8px; min-height: 0; font-size: 13px; }
+.parity-surface .language-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 16px; }
+.parity-surface .language-search-results { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--surface-2); }
+.parity-surface .language-synonyms-hint { margin-top: 10px; }
+.parity-surface .language-tense-groups { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.parity-surface .language-tense-groups > div { min-width: 150px; }
+.parity-surface .language-tense-groups h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.parity-surface .language-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; min-height: 23px; }
+.parity-surface .language-check .sl-native-choice { appearance: none; width: 18px; height: 18px; margin: 2px 3px; display: grid; place-content: center; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.parity-surface .language-check .sl-native-choice:checked { background: var(--primary); border-color: var(--primary); }
+.parity-surface .language-check .sl-native-choice:checked::before { content: "✓"; color: white; font-size: 13px; font-weight: 700; }
+.parity-surface .parity-dialog:has(.language-dialog-head) { padding: 0; border-radius: 20px; width: min(680px, calc(100% - 36px)); box-shadow: 0 28px 70px rgba(15,13,40,.3); }
+.parity-surface .parity-dialog.parity-dialog-wide:has(.language-dialog-head) { width: min(820px, calc(100% - 36px)); }
+.parity-surface .parity-dialog:has(.language-dialog-head)::backdrop { backdrop-filter: blur(4px); background: rgba(17,16,32,.52); }
+.parity-surface .language-dialog-head, .parity-surface .language-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.parity-surface .language-dialog-head h2 { margin: 0; }
+.parity-surface .language-dialog-main { padding: 20px; }
+.parity-surface .language-dialog-x { width: 37px; height: 37px; }
+.parity-surface .language-dialog-foot { padding: 14px 20px; justify-content: flex-end; border-top: 1px solid var(--line); border-bottom: 0; flex-wrap: wrap; }
+.parity-surface .language-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.parity-surface .language-editor-hint { margin-top: 8px; }
+.parity-surface .parity-shell-frame .language-dialog-main .button.language-alternatives-button { display: flex; justify-content: flex-start; width: 100%; margin-top: 26px; }
+.parity-surface .language-detail-section { margin-top: 28px; }
+.parity-surface .language-detail-section > .language-list { margin-top: 8px; }
+.parity-surface .language-conjugation-wrap { overflow-x: auto; margin-top: 8px; }
+.parity-surface .language-conjugation { border-collapse: collapse; width: 100%; font-size: 13px; }
+.parity-surface .language-conjugation :is(th,td) { padding: 6px 10px; border: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.parity-surface .language-conjugation th { background: var(--surface-2); }
+.parity-surface .language-conjugation tbody th { color: var(--muted); font-weight: 650; }
+.parity-surface .language-conjugation .irregular-col { background: rgba(227,138,39,.16); }
+.parity-surface .language-conjugation-note { margin: 8px 0 14px; }
+.parity-surface .irregular-swatch { display: inline-block; vertical-align: middle; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; background: rgba(227,138,39,.4); }
+.parity-surface .language-review { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 8px; }
+.parity-surface .language-review label { display: grid; font-size: 13px; gap: 4px; }
+.parity-surface .language-study { max-width: 760px; margin: 0 auto; }
+.parity-surface .language-study-head { border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.parity-surface .language-flip-card, .parity-surface .language-study-panel { background: var(--surface); border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); padding: 22px; }
+.parity-surface .parity-shell-frame .language-flip-card { display: flex; width: 100%; flex-direction: column; gap: 20px; min-height: 260px; justify-content: center; white-space: normal; }
+.parity-surface .language-flip-card strong { font-size: clamp(20px,4vw,36px); }
+.parity-surface .language-study-nav { justify-content: space-between; margin-top: 16px; }
+.parity-surface .language-study-settings { margin: 12px 0; padding: 0; border: 0; }
+.parity-surface .language-study-settings legend { margin-bottom: 5px; }
+.parity-surface .language-essay-topics { margin-top: 14px; }
+.parity-surface .language-essay-topic-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(180px,1fr)); gap: 6px 14px; margin-top: 8px; }
+.parity-surface .language-essay-mode { margin-top: 16px; }
+.parity-surface .parity-shell-frame .language-essay-text { display: block; min-height: 200px; width: 100%; margin-top: 10px; }
+.parity-surface .language-essay-photo { margin-top: 10px; }
+.parity-surface .language-essay-attachment { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 11px; padding: 8px; }
+.parity-surface .language-essay-attachment img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+.parity-surface .language-essay-submit { margin-top: 20px; }
+.parity-surface .language-essay-history { margin-top: 24px; }
+.parity-surface .language-essay-history .language-list { margin-top: 8px; }
+.parity-surface .language-essay-rating { display: inline-block; border-radius: 99px; padding: 4px 8px; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.parity-surface .language-essay-rating.good { color: var(--success); background: var(--success-soft); }
+.parity-surface .language-essay-rating.warn { color: var(--warning); background: var(--warning-soft); }
+.parity-surface .language-essay-rating.bad { color: var(--danger); background: var(--danger-soft); }
+.parity-surface .language-essay-result-card { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 17px; }
+.parity-surface .language-essay-result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.parity-surface .parity-shell-frame .language-essay-comment { margin: 20px 0 16px; }
+.parity-surface .language-row-main .small { font-weight: 400; }
+.parity-surface .language-essay-feedback-section { margin-top: 16px; }
+.parity-surface .language-essay-feedback-section > .language-list { margin-top: 8px; }
+.parity-surface .language-essay-feedback-section .language-explanation { flex-direction: column; align-items: flex-start; }
+@media (max-width: 520px) { .parity-surface .language-edit-grid { grid-template-columns: 1fr; } }

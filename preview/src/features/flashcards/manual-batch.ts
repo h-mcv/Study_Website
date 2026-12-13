@@ -1,10 +1,10 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {applyFlashcardCommand,editableFlashcardDecks} from './flashcard-commands.ts';
+import {applyFlashcardCommand,deckSyncStamp,editableFlashcardDecks} from './flashcard-commands.ts';
 import {folderSubjects} from './folder-commands.ts';
 import {buildStructuredCard,readCardFields,type CardFields} from './structured-card-editor.ts';
 export const manualFormats=['term','list','timeline','info'] as const;
 export type ManualFormat=typeof manualFormats[number];
-export type ManualRow={key:string;cardId?:string;format:ManualFormat;front:string;back:string;ordered:boolean};
+export type ManualRow={key:string;cardId?:string;format:ManualFormat;front:string;back:string;ordered:boolean;sectionId?:string;subId?:string};
 export const maximumManualRows=100;
 const safe=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max;
 export function readManualRows(raw:string):ManualRow[]|null{
@@ -13,24 +13,64 @@ export function readManualRows(raw:string):ManualRow[]|null{
   if(!Array.isArray(rows)||rows.length>maximumManualRows)return null;
   const keys=new Set<string>(),ids=new Set<string>(),result:ManualRow[]=[];
   for(const row of rows){
-   if(!isRecord(row)||!safe(row.key,80)||!row.key||keys.has(row.key)||!manualFormats.includes(row.format as ManualFormat)||!safe(row.front,2000)||!safe(row.back,20000)||typeof row.ordered!=='boolean'||row.cardId!==undefined&&(!safe(row.cardId,300)||!row.cardId||ids.has(row.cardId)))return null;
+   if(!isRecord(row)||!safe(row.key,80)||!row.key||keys.has(row.key)||!manualFormats.includes(row.format as ManualFormat)||!safe(row.front,2000)||!safe(row.back,20000)||typeof row.ordered!=='boolean'||row.sectionId!==undefined&&!safe(row.sectionId,300)||row.subId!==undefined&&(!safe(row.subId,300)||Boolean(row.subId)&&!row.sectionId)||row.cardId!==undefined&&(!safe(row.cardId,300)||!row.cardId||ids.has(row.cardId)))return null;
    keys.add(row.key);if(typeof row.cardId==='string')ids.add(row.cardId);
-   result.push({key:row.key,format:row.format as ManualFormat,front:row.front,back:row.back,ordered:row.ordered,...(typeof row.cardId==='string'?{cardId:row.cardId}:{})});
+   result.push({key:row.key,format:row.format as ManualFormat,front:row.front,back:row.back,ordered:row.ordered,...(typeof row.sectionId==='string'?{sectionId:row.sectionId}:{}),...(typeof row.subId==='string'?{subId:row.subId}:{}),...(typeof row.cardId==='string'?{cardId:row.cardId}:{})});
   }return result;
  }catch{return null;}
 }
 export function manualFields(row:ManualRow):CardFields{return {...readCardFields()!,format:row.format,front:row.front,back:row.back,ordered:row.ordered};}
 export function manualRowError(row:ManualRow){const result=buildStructuredCard(manualFields(row));return 'error' in result?result.error:'';}
 type Target={deckId:string}|{subjectId:string;topic:string};
-export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows:readonly ManualRow[]):{snapshot:LegacyStudySnapshot}|{error:string}{
+export type ManualSection={id:string;name:string};
+function validManualSections(rows:unknown):rows is ManualSection[]{
+ if(!Array.isArray(rows)||rows.length>100)return false;
+ const seen=new Set<string>();
+ return rows.every(row=>{
+  if(!isRecord(row)||!safe(row.id,80)||!row.id||seen.has(row.id)||!safe(row.name,100)||!row.name.trim())return false;
+  seen.add(row.id);
+  return true;
+ });
+}
+export function readManualSections(raw:string):ManualSection[]|null{
+ if(raw.length>20000)return null;
+ try{const rows:unknown=JSON.parse(raw);return validManualSections(rows)?rows:null;}catch{return null;}
+}
+export type ManualDeckEdit={remove:readonly string[]; topic:string; subjectId:string};
+export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows:readonly ManualRow[],edit?:ManualDeckEdit,newSections:readonly ManualSection[]=[]):{snapshot:LegacyStudySnapshot}|{error:string}{
  const checked=readManualRows(JSON.stringify(rows));
  if(!checked?.length)return {error:'Enter up to 100 complete card rows.'};
  for(const [index,row] of checked.entries()){const error=manualRowError(row);if(error)return {error:'Row '+(index+1)+': '+error};}
+ if(!validManualSections(newSections))
+  return {error:'Choose unique, valid section names.'};
  let next=snapshot,deckId:string,remaining=checked;
+ const order:string[]=[];
+ let positions:Readonly<Record<string,unknown>>[]=[];
+ let editedIds=new Set<string>();
  if('deckId' in target){
   deckId=target.deckId;
   const deck=editableFlashcardDecks(snapshot).find(d=>d.raw.id===deckId);
   if(!deck||deck.raw.communitySig||Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId)||deck.cards.some(c=>c.status!=='identified'))return {error:'Choose an identified, unpublished private deck.'};
+  if (edit) {
+   positions=deck.cards.flatMap(card=>card.status==='identified'?[card.raw]:[]);
+   editedIds=new Set(positions.filter(raw=>manualFormats.includes(readCardFields(raw)?.format as ManualFormat)).map(raw=>String(raw.id)));
+   const present=new Set(checked.flatMap(row=>row.cardId?[row.cardId]:[]));
+   if (new Set(edit.remove).size!==edit.remove.length || edit.remove.some(id=>!editedIds.has(id)||present.has(id)) ||
+    [...editedIds].some(id=>!present.has(id)&&!edit.remove.includes(id))) return {error:'The deck cards changed. Reopen the editor before saving.'};
+   const renamed=applyFlashcardCommand(next,{kind:'rename-deck',deckId,topic:edit.topic});
+   if('error' in renamed)return renamed;
+   next=renamed.snapshot;
+   if(edit.subjectId!==deck.raw.subjectId){
+    const moved=applyFlashcardCommand(next,{kind:'move-deck-subject',deckId,subjectId:edit.subjectId});
+    if('error' in moved)return moved;
+    next=moved.snapshot;
+   }
+   for (const cardId of edit.remove) {
+    const deleted=applyFlashcardCommand(next,{kind:'delete-card',deckId,cardId});
+    if('error' in deleted)return deleted;
+    next=deleted.snapshot;
+   }
+  }
   for(const row of checked){if(row.cardId){const card=deck.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);if(!card||card.status!=='identified'||readCardFields(card.raw)?.format!==row.format)return {error:'An existing card changed or is not supported by this editor.'};}}
  }else{
   if(!folderSubjects(snapshot).some(s=>s.id===target.subjectId)||checked.some(r=>r.cardId))return {error:'Choose an active subject and new cards.'};
@@ -43,11 +83,65 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
   if(!isRecord(newDeck)||typeof newDeck.id!=='string')return {error:'The new deck could not be identified.'};
   deckId=newDeck.id;remaining=checked.slice(1);
  }
+ const newSectionIds=new Map<string,string>();
+ for(const section of newSections){
+  const added=applyFlashcardCommand(next,{kind:'save-section',deckId,name:section.name});
+  if('error' in added)return added;
+  next=added.snapshot;
+  const deck=editableFlashcardDecks(next).find(entry=>entry.raw.id===deckId);
+  const stored=Array.isArray(deck?.raw.sections)?deck.raw.sections.at(-1):undefined;
+  if(!isRecord(stored)||typeof stored.id!=='string')return {error:'The added section could not be identified.'};
+  newSectionIds.set(section.id,stored.id);
+ }
+ function place(cardId:string,row:ManualRow){
+  if(row.sectionId===undefined)return null;
+  const deck=editableFlashcardDecks(next).find(entry=>entry.raw.id===deckId);
+  const card=deck?.cards.find(entry=>entry.status==='identified'&&entry.raw.id===cardId);
+  const saved=card?.status==='identified'?card.raw:null;
+  const sectionId=newSectionIds.get(row.sectionId)??row.sectionId;
+  const currentSection=saved?.secId??'',currentSub=saved?.subId??'';
+  // Older drafts had no subsection field. Keep the saved subsection while the parent remains the same.
+  const subId=row.subId??(currentSection===sectionId&&typeof currentSub==='string'?currentSub:'');
+  if(sectionId===currentSection&&subId===currentSub)return null;
+  const result=applyFlashcardCommand(next,{kind:'place-card',deckId,cardId,placement:{sectionId,subId}});
+  if('error' in result)return result;
+  next=result.snapshot;
+  return null;
+ }
+ if(!('deckId' in target)&&checked[0]?.sectionId){
+  const card=editableFlashcardDecks(next).find(entry=>entry.raw.id===deckId)?.cards[0];
+  if(card?.status!=='identified')return {error:'The first card could not be identified.'};
+  const failed=place(card.raw.id,checked[0]);if(failed)return failed;
+ }
  // Build all changes in memory. A failed row returns no snapshot; only the caller's single revision-guarded save persists the batch.
  for(const row of remaining){
-  if(row.cardId){const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&f.front===row.front&&f.back===row.back&&f.ordered===row.ordered)continue;}
+  if(row.cardId){order.push(row.cardId);const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&f.front===row.front&&f.back===row.back&&f.ordered===row.ordered){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
   const result=applyFlashcardCommand(next,{kind:'save-card',deckId,front:row.front,back:row.back,fields:manualFields(row),...(row.cardId?{cardId:row.cardId}:{})});
   if('error' in result)return result;next=result.snapshot;
+  if(row.cardId){const failed=place(row.cardId,row);if(failed)return failed;}
+  if((edit||row.sectionId) && !row.cardId){
+   const deck=editableFlashcardDecks(next).find(d=>d.raw.id===deckId);
+   const added=deck?.cards.at(-1);
+   if(added?.status!=='identified')return {error:'The inserted card could not be identified.'};
+   order.push(added.raw.id);
+   const failed=place(added.raw.id,row);if(failed)return failed;
+  }
+ }
+ if(edit){
+  const deck=editableFlashcardDecks(next).find(d=>d.raw.id===deckId);
+  const collection=Array.isArray(next.flashcardDecks)?next.flashcardDecks:[];
+  if(!deck)return {error:'The edited deck is unavailable.'};
+  const cardsById=new Map(deck.cards.flatMap(card=>card.status==='identified'?[[card.raw.id,card.raw] as const]:[]));
+  const pending=order.map(id=>cardsById.get(id));
+  if(pending.some(card=>!card))return {error:'An edited card is unavailable.'};
+  const arranged=positions.flatMap(raw=>{
+   if(editedIds.has(String(raw.id))){const card=pending.shift();return card?[card]:[];}
+   const preserved=cardsById.get(String(raw.id));return preserved?[preserved]:[];
+  });
+  const cards=[...arranged,...pending.filter(card=>!!card)];
+  if(cards.length!==deck.cards.length)return {error:'The deck needs recovery before reordering.'};
+  const updated={...deck.raw,cards,_syncUpdatedAt:deckSyncStamp(deck.raw,Date.now())};
+  next={...next,flashcardDecks:collection.map(row=>row===deck.raw?updated:row)};
  }
  return {snapshot:next};
 }
