@@ -121,6 +121,11 @@ test('equation-result repair requires consistent current matching first attempts
  for(const [result,reason] of [['missing-solutions','algebra-completeness-repair'],['extra-solutions','algebra-validation-repair'],['mixed-solutions','algebra-method-repair']]){
   s.flashcardLearning.reviewHistory=[row(0,result),row(1,result)];
   assert.equal(readAlgebraRepairs(s,['d'],now).get(key),result);
+  const clean=s.flashcardLearning.reviewHistory;
+  s.flashcardLearning.reviewHistory=[row(0,result),row(2,'correct',{at:now-2*DAY-1000,learningEvidence:createReviewEvidence(q,'matching',false,'s2')}),row(1,result)];
+  assert.equal(readAlgebraRepairs(s,['d'],now).size,0);
+  s.flashcardLearning.reviewHistory=clean;
+
   assert.equal(prepareAdaptiveGeneration(s,['d'],'mixed',now,true).guidedIntents[0].intent.reason,reason);
  }
  for(const history of [[row(0,'missing-solutions'),row(1,'correct')],[row(0,'missing-solutions'),row(1,'extra-solutions')],[row(0,'missing-solutions'),row(1,'missing-solutions',{at:now-4*DAY+1000})],[row(0,'missing-solutions'),row(1,'missing-solutions',{learningEvidence:createReviewEvidence(q,'self',true,'s1')})],[row(0,'non-equivalent'),row(1,'non-equivalent')],[row(0,'missing-solutions'),row(1,'missing-solutions',{score:1})]]){
