@@ -16,9 +16,10 @@ function Fixture(){
  const receipt=useRef<((value:boolean)=>void)|null>(null),requests=useRef(0);
  const request:ReturnType<typeof createStudyAiJson>=async(input,decode,signal)=>{
   if(signal?.aborted)return {status:'cancelled'};
-  if(JSON.parse(input.text).max!==2)return {status:'invalid-request'};
+  const payload=JSON.parse(input.text);
+  if(payload.max!==2)return {status:'invalid-request'};
   requests.current++;
-  const result=decode({points:[{criterion:'Definition',available:requests.current===1?3:2,awarded:1,feedback:'Missing detail'}],workedAnswer:'Correct definition',next:'Review the definition',mistakeType:'recall'});
+  const result=decode({points:[{criterion:'Definition',available:requests.current===1?3:2,awarded:1,feedback:'Missing detail',schemeExcerpt:payload.scheme,answerExcerpt:payload.answer}],workedAnswer:'Correct definition',next:'Review the definition',mistakeType:'recall'});
   return result===undefined?{status:'invalid-response'}:{status:'ready',value:result};
  };
  const saveMutation=async(changed:ReturnType<typeof applyExamPrepCommand>)=>{
