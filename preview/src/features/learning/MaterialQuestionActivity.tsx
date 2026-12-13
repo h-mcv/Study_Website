@@ -10,7 +10,7 @@ import {usePracticeDraft,type PracticeDraftBinding} from './usePracticeDraft';
 import {MAX_STUDY_AI_IMAGE_BASE64,type createStudyAiJson,type StudyAiImage} from '../../data/study-ai-json';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
-import {requestPracticeMark,type MarkFeedback} from '../papers/practice-marking';
+import {requestPracticeMark,markFeedbackForStorage,type MarkFeedback} from '../papers/practice-marking';
 import {requestExtendedFeedback,type ExtendedResponseFeedback} from './extended-response-feedback';
 export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false,onSelfCheck}:{onSelfCheck?:(result:MaterialSelfCheck|undefined)=>void;question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
  const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding,'',uncertainRecovery);
@@ -65,7 +65,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
  async function record(){
   if(!question||referenceOnly||!save||!feedback||!attemptId||saved||busy||assistance==='revealed')return;
   setBusy(true);setMessage('');
-  try{if(await save({kind:'record-material-attempt',questionId:question.id,questionReviewedAt:question.reviewedAt,expectedSections:[...question.sectionIds],attemptId,sessionId,mode,assistance:assistance==='cue'?'cue':'none',feedback:{...feedback,points:feedback.points.map(({schemeExcerpt:unusedScheme,answerExcerpt:unusedAnswer,...point})=>{void unusedScheme;void unusedAnswer;return point;})}}))setSaved(true);else setMessage('Save not confirmed. Check the planner status before continuing.');}
+  try{if(await save({kind:'record-material-attempt',questionId:question.id,questionReviewedAt:question.reviewedAt,expectedSections:[...question.sectionIds],attemptId,sessionId,mode,assistance:assistance==='cue'?'cue':'none',feedback:markFeedbackForStorage(feedback)}))setSaved(true);else setMessage('Save not confirmed. Check the planner status before continuing.');}
   catch{setMessage('Save not confirmed. Your result remains available for review.');}
   finally{setBusy(false);}
  }
