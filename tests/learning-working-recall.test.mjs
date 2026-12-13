@@ -67,6 +67,11 @@ test('consistent spaced first unmatched checkpoint chooses an explicit repair ta
  const key=JSON.stringify(['d','c']);
  s.flashcardLearning.reviewHistory=[row(0),row(1)];
  assert.equal(readWorkingRepairs(s,['d'],now).get(key),'Final speed');
+ const clean=s.flashcardLearning.reviewHistory;
+ s.flashcardLearning.reviewHistory=[row(0),row(2,{at:now-2*DAY-1000,learningEvidence:createReviewEvidence(q,'self',true,'s2')}),row(1)];
+ assert.equal(readWorkingRepairs(s,['d'],now).size,0);
+ s.flashcardLearning.reviewHistory=clean;
+
  const plan=prepareAdaptiveGeneration(s,['d'],'mixed',now,true);
  assert.equal(plan.guidedIntents[0].intent.reason,'working-repair');
  assert.equal(plan.sources[0].workingRepair,'Final speed');
