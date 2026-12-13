@@ -1,0 +1,68 @@
+import {useRef,useState} from 'react';
+import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
+import {LocalPracticeAudio} from './LocalPracticeAudio';
+import {usePracticeDraft,type PracticeDraftBinding} from './usePracticeDraft';
+import {assessObjectiveTask,objectiveKeyLabel,type ObjectiveTask} from './objective-task';
+import type {SourceQuestion} from './study-materials';
+import type {SavePlanner} from '../planner/PlannerWorkspace';
+
+function restoreAnswers(task:ObjectiveTask,response:string){
+ try{
+  const raw:unknown=JSON.parse(response);
+  if(!Array.isArray(raw)||!assessObjectiveTask(task,raw))return {};
+  return Object.fromEntries(raw.map(r=>[r.id,r.value])) as Record<string,string>;
+ }catch{return {};}
+}
+export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,uncertainRecovery=false}:{question:SourceQuestion;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+ const {draft,update,restored,failed}=usePracticeDraft(draftBinding,'',uncertainRecovery);
+ const task=question.objectiveTask;
+ const [values,setValues]=useState<Record<string,string>>(()=>task?restoreAnswers(task,draft.response):{});
+ const [confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
+ const pending=useRef(false),attemptId=useRef('');
+ if(!task)return <p role="status">Reviewed objective task unavailable.</p>;
+ const responses=task.items.map(i=>({id:i.id,value:values[i.id]??''}));
+ const result=assessObjectiveTask(task,responses);
+ const change=(id:string,value:string)=>{
+  const next={...values,[id]:value};
+  setValues(next);setConfirmed(false);
+  update({response:JSON.stringify(task.items.map(i=>({id:i.id,value:next[i.id]??''})))});
+ };
+ const eligible=draft.submitted&&(draft.assistance==='none'||draft.assistance==='cue')&&!failed;
+ async function record(){
+  if(!save||!result||!eligible||pending.current||saved)return;
+  pending.current=true;setBusy(true);setMessage('');
+  if(!attemptId.current)attemptId.current=crypto.randomUUID();
+  try{
+   if(await save({kind:'record-material-objective-attempt',questionId:question.id,questionReviewedAt:question.reviewedAt,expectedSections:[...question.sectionIds],attemptId:attemptId.current,sessionId,assistance:draft.assistance==='cue'?'cue':'none',responses})){setSaved(true);setMessage('Objective result saved.');}
+   else setMessage('Save not confirmed. Check account status before retrying.');
+  }catch{setMessage('Save not confirmed. Your result remains available.');}
+  finally{pending.current=false;setBusy(false);}
+ }
+ return <section className="sl-card sl-stack" aria-label="Reviewed objective practice">
+ <h4>Reviewed {task.kind} assessment</h4>
+ <p style={{whiteSpace:'pre-wrap'}}>{question.prompt}</p>
+ <p>{question.maxMarks} available marks · {task.items.length} items</p>
+ {restored&&<p className="sl-help">Local response restored; recordings are not retained.</p>}
+ {failed&&<p role="status">Draft storage failed. You can check your responses, but saving assessment evidence is disabled.</p>}
+ {draft.assistance==='unknown'&&<p role="status">Earlier assistance state is unknown. This recovered attempt cannot be saved as assessment evidence.</p>}
+ {task.kind==='listening'&&<LocalPracticeAudio locked={draft.submitted||Object.values(values).some(v=>!!v)} review={draft.submitted} onChange={()=>setConfirmed(false)}/>}
+ {!draft.submitted?<>
+ <p>{task.kind==='matching'?'Choose one distinct option for each item. Unused options may be distractors.':task.kind==='cloze'?'Complete each blank using your own recall.':'Listen to the appropriate authorised recording and respond to each item.'} Leave an unknown answer blank.</p>
+ {draft.assistance==='none'&&<Button variant="outline" onClick={()=>update({assistance:'cue'})}>Record that I used hints or notes</Button>}
+ {draft.assistance==='cue'&&<p>Assisted practice — no independent review extension.</p>}
+ {task.items.map((i,n)=><div key={i.id} className="sl-stack"><p><strong>{n+1}. {i.prompt}</strong> · {i.marks} marks</p>
+ {i.kind==='text'?<TextInput label={'Response '+(n+1)} value={values[i.id]??''} maxLength={250} onChange={e=>change(i.id,e.target.value)}/>:<SelectField label={'Response '+(n+1)} value={values[i.id]??''} options={[{id:'',label:'Leave blank'},...(i.kind==='match'?(task.options??[]).map(o=>({id:o.id,label:o.label,disabled:task.items.some(other=>other.id!==i.id&&values[other.id]===o.id)})):i.options.map(o=>({id:o,label:o})))]} onChange={v=>change(i.id,v)}/>}
+ </div>)}
+ <Checkbox label="I finished this attempt and am ready to check the answers" checked={confirmed} onChange={setConfirmed}/>
+ <Button disabled={!confirmed||!result} onClick={()=>update({submitted:true,response:JSON.stringify(responses)})}>Submit and check answers</Button>
+ </>:<>
+ {result?<><h5>Reviewed key result: {result.feedback.earned}/{result.feedback.max}</h5>
+ {task.items.map((i,n)=><div className="sl-card sl-stack" key={i.id}><strong>{n+1}. {i.prompt} · {result.outcomes[n]?.correct?i.marks:0}/{i.marks}</strong><p>Your response: {i.kind==='match'?task.options?.find(o=>o.id===values[i.id])?.label??'Blank':values[i.id]||'Blank'}</p><p>Reviewed answer: {objectiveKeyLabel(task,i)}</p>{!result.outcomes[n]?.correct&&<p>{i.repair}</p>}</div>)}
+ <p><strong>Next step:</strong> {result.feedback.next}</p>
+ {save&&<Button disabled={!eligible||busy||saved} onClick={()=>void record()}>{saved?'Objective result saved':'Save objective result'}</Button>}
+ </>:<p role="status">Recovered responses are inconsistent. Skip this activity and try a fresh attempt.</p>}
+ <p className="sl-help">Checked locally against reviewed keys, not AI. Exact text checks preserve spelling, case and accents; only explicitly reviewed alternatives count. This is task-specific practice evidence, not proof of unaided recall or unseen exam performance. Raw answers are not saved to your account.</p>
+ </>}
+ {message&&<p role="status">{message}</p>}
+ </section>;
+}
