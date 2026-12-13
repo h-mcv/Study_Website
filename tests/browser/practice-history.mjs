@@ -23,9 +23,11 @@ try{
  await marking.getByLabel('Available marks').fill('2');
  await marking.getByLabel('Your typed answer').fill('Partial definition');
  await marking.getByRole('button',{name:'Get estimated feedback'}).click();
- await marking.getByText('The AI returned an inconsistent mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
+ await marking.getByText('The AI returned an inconsistent or unsupported mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
  await marking.getByRole('button',{name:'Get estimated feedback'}).click();
  await marking.getByText('Estimated mark: 1 / 2 (50%)',{exact:true}).waitFor();
+ await marking.getByText('Marking guidance: “Two marks for definition”',{exact:true}).waitFor();
+ await marking.getByText('Your answer: “Partial definition”',{exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Open practice history'}).isDisabled(),true);
  assert.equal(await page.getByText('Confirmed fixture writes: 0',{exact:true}).count(),1);
  await marking.getByRole('combobox',{name:'Practice result subject',exact:true}).selectOption('m');
