@@ -72,6 +72,8 @@ test('next variant requires two recent current spaced first matching complete re
  const next=()=>nextMathVariant(s,scope,now);
  assert.equal(next(),null);
  s.flashcardLearning.reviewHistory=[row(0),row(1)];assert.equal(next().variant,1);
+ s.flashcardLearning.reviewHistory=[row(0),row(1),row(2,{at:now-2*DAY+1000,score:0})];assert.equal(next(),null);
+ s.flashcardLearning.reviewHistory=[row(0),row(1),row(2,{at:now-2*DAY+1000,learningEvidence:createReviewEvidence(q,'self',true,'s2')})];assert.equal(next(),null);
  // A same-day successful restart cannot replace the original failure.
  s.flashcardLearning.reviewHistory=[row(0),row(1,{score:0}),row(2,{at:now-2*DAY+1000})];assert.equal(next(),null);
  // Intervening self-check or retry resets the spacing clock.
