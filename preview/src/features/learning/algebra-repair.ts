@@ -19,7 +19,7 @@ export function readAlgebraRepairs(snapshot:LegacyStudySnapshot,scope:readonly s
   const criterion=q?algebraQuestionCriterion(q,snapshot):null;
   if(q&&criterion&&Array.isArray(q.sourceRefs)&&q.sourceRefs.length===1){
    const r=q.sourceRefs[0],version=questionVersion(q),refs=sourceRefsKey(q.sourceRefs);
-   if(isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'&&allowed.has(r.deckId)&&version&&refs)ref={key:JSON.stringify([r.deckId,r.cardId]),version,refs,solutions:criterion.mode==='solutions',requiredForm:criterion.mode==='expanded'||criterion.mode==='factorised'};
+   if(isRecord(r)&&typeof r.deckId==='string'&&typeof r.cardId==='string'&&allowed.has(r.deckId)&&version&&refs)ref={key:JSON.stringify([r.deckId,r.cardId]),version,refs,solutions:criterion.mode==='solutions'||criterion.mode==='real-solutions',requiredForm:criterion.mode==='expanded'||criterion.mode==='factorised'};
   }
   sources.set(id,ref);return ref;
  }
