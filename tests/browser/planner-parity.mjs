@@ -155,7 +155,7 @@ export async function checkPlannerParity(page,origin,variant){
  // Empty subject has no assigned work or covered material. A failed
  // automatic start must neither count timer time nor persist a session.
  await guided.getByLabel('Subjects for this session',{exact:true}).selectOption('mu');
- const preview=guided.getByLabel('Starting activity recommendation',{exact:true});
+ const preview=guided.getByRole('region',{name:'Starting activity recommendation',exact:true});
  await preview.getByRole('heading',{name:'Ready when you are',exact:true}).waitFor();
  const beforeEmpty=await stored(page,variant);
  await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
