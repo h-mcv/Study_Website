@@ -45,7 +45,7 @@ export function readMaterialMarkComparisons(snapshot:LegacyStudySnapshot,now:num
  const overall:Group={subjectId:'',count:0,questions:new Set(),absolute:0,signed:0,withinFive:0,disputed:0};
  for(const a of library.attempts){
   const q=questions.get(a.questionId),m=q&&materials.get(q.materialId),pair=a.teacherComparison;
-  if(!q||!m||!pair||a.at>now||pair.recordedAt>now||a.feedback.max<=0)continue;
+  if(!q||!m||a.marking!=='estimated-ai'||!pair||a.at>now||pair.recordedAt>now||a.feedback.max<=0)continue;
   const error=(a.feedback.earned-pair.earned)/a.feedback.max;
   const group=groups.get(m.subjectId)??{subjectId:m.subjectId,count:0,questions:new Set<string>(),absolute:0,signed:0,withinFive:0,disputed:0};
   for(const g of [group,overall]){g.count++;g.questions.add(q.id);g.absolute+=Math.abs(error);g.signed+=error;g.withinFive+=Number(Math.abs(error)<=.05+1e-10);g.disputed+=Number(a.disputed===true);}
