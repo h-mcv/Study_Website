@@ -1,13 +1,7 @@
-import {isRecord} from '../../data/legacy-snapshot.ts';
-import {independentMaterialAttempt,materialAttemptMatchesScope,materialSectionKey,type Material,type SourceQuestion,type MaterialAttempt} from './study-materials.ts';
+import {independentMaterialAttempt,materialAttemptMatchesScope,materialSectionKey,type Material,type SourceQuestion,type MaterialAttempt,type ReviewedDifficulty} from './study-materials.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 import {spacedFirstExposures} from './spaced-exposures.ts';
 
-export type ReviewedDifficulty={version:1;family:string;level:1|2|3};
-export function decodeReviewedDifficulty(raw:unknown):ReviewedDifficulty|null{
- if(!isRecord(raw)||raw.version!==1||typeof raw.family!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(raw.family)||!(raw.level===1||raw.level===2||raw.level===3))return null;
- return {version:1,family:raw.family,level:raw.level};
-}
 type Decision={level:ReviewedDifficulty['level'];reason:'entry'|'maintain'|'step-down'|'step-up'};
 type Exposure={at:number;id:string;session:string;eligible:boolean;score:number;level:ReviewedDifficulty['level'];questionId:string};
 /** Explicitly reviewed tiers are comparable only in the same family,
