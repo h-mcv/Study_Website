@@ -2,6 +2,33 @@
 
 This is a manual acceptance record for the existing native React/TypeScript foundation and migrated product. It is not a production deployment instruction or approval. Use disposable staging accounts and synthetic study records. Never enter real student data in a fixture, share a private token, reset browser storage as a workaround, or test a production migration against live records.
 
+## 13 December: candidate rejected by owner — parity gate reopened
+
+The owner tested the actual account-enabled artifact from `d547fe66d59b475a25821465a0d870faec7ef819` (run 49043107946) and reported that it is a basic mirror with widespread differences from the existing product. **Do not treat this as user-testing sign-off, release readiness, or a request to merge.** The previous 95–98% estimate is withdrawn: architecture and data-path regression coverage were wrongly treated as visual and interaction fidelity. Production main baseline for this comparison is `b1e43520d8c97f9a483eb990a0e9d18343c3b946`.
+
+### Confirmed source-level discrepancies
+
+| Area | Original source | Actual native candidate | Consequence |
+| --- | --- | --- | --- |
+| Classes, subject detail | `renderSubjectDetail`: default Overview, left-hand subject navigation, performance card, study-focus summary, Flashcards shortcut, subject-aware syllabus/oral/listening links and Formula Book where applicable | `ClassesView.tsx`: parity branch only for the subject tiles; subject detail falls through to generic `sl-ui` tabs, selects Topics immediately and omits the Overview, performance card, direct Flashcards and Formula Book entries | A familiar entry screen leads into a materially different workspace |
+| Notebook | `renderSubjectNotes`: `notes-hub`, persistent section sidebar, `notes-list-card` grid, dedicated note-opening actions | `Notes.tsx`: generic stacked workspace, forms, selected-note section and separate formatting actions; no original notes-hub layout | Editing functionality does not establish original notebook experience |
+| Flashcards | `renderFlashcardLibrary`, `renderFlashcardDeckDetail`, `openFlashcardCreateModal`: deck tiles, section-scoped card rows, direct per-card actions, unified creation modal, deck-specific study/edit/share actions | `AccountFlashcardEditor.tsx`: separate expandable Edit private flashcards panel, private-deck select, separate creation/multi-card/Quizlet controls, generic recovery forms | The underlying feature exists but the editing journey is different |
+| Dashboard | `renderDashboard`: original CAO deadline strip for eligible users and weekly display | `LegacyDashboard.tsx`: recreated stat cards and grid but no CAO deadline strip | Even a recreated top-level page has missing original content |
+| Tests & Exams | `renderTestsExams`: test/exam rows launch original detail flows; add action opens original selector | `AssessmentsView.tsx`: expandable inline details and toggled management forms; generic result editors | Original layout and navigation replaced by different workflows |
+| Study plan and planner | `renderStudy`, `renderTimetable`, `renderModal`: task-specific actions, original modal and timetable workflows | `SavedStudyPlan.tsx`, `PlannerWorkspace.tsx`: recreated blocks interspersed with generic inline edit forms and More planner tools | Similar data, different interaction and presentation |
+
+The above is a source comparison, not a complete rendered audit. The original main HTML first inline style block is about 214 kB; the parity-specific stylesheet is about 90 kB, in addition to shared CSS. Style size is not a completion metric. It is the changed component structure that matters. The existing `tests/browser/parity-shell.mjs` asserts individual headings, colours, controls, saves, and interactions against the new app. It has no screenshot calls or old/new rendered comparisons. Synthetic account regression tests are useful for data safety, not evidence that the old UX survived.
+
+### Corrective gate (before further user acceptance)
+
+1. Freeze the original main snapshot as the reference; do not merge or promote the rejected branch. Preserve all typed services, guarded writes and existing useful tests.
+2. Run old and new builds using identical synthetic fixtures, controlled date, theme, viewport and brand; produce matched captures of all entry pages, detail pages, dialogs, editor states and mobile flows. Do not use the development preview as reference, or add approved screenshot baselines from the new UI itself.
+3. Build a route-and-action ledger from the *reachable* original render functions and event dispatchers. Match each route and action to native components, styling, and equivalent visible results. Mark each independently as implementation present, visually verified, interaction verified, or missing. No global percent without measured denominator.
+4. Port original markup, CSS, layouts and event flows to native components, reusing typed data services under the hood. Prioritize subject detail, notebook and flashcard editor, then planner, assessments, settings and all other surfaces. Preserve intentional safety changes and owner-approved removal of in-chat generated interactive Sparky components; record any unavoidable UX exception for approval.
+5. Require source-derived action coverage, old/new screenshot review and equivalent before/after state assertions on desktop and relevant mobile sizes. Add separate account/provider and physical device checks. Repeat owner testing only after the widespread discrepancies are addressed.
+
+No production data or live domains were changed by this audit. The current candidate remains **rejected for product parity**.
+
 ## Candidate and environment
 
 - Latest fully verified original-style candidate at inspection: `180843750bf70acc9bae284c90871a177f0a2c7a` ([49041336152](https://github.com/h-mcv/Study_Website/actions/runs/49041336152), all eight standard jobs and the real public PDF archive/renderer job passed). [Original-style keyless parity builds](https://github.com/h-mcv/Study_Website/actions/runs/49041336152/artifacts/16645805797). GitHub authentication may be required. Extract the complete archive and run `python3 serve-parity-preview.py lc` or `python3 serve-parity-preview.py jc --port 8001`; see [deployment guide](../deployment.md). The artifact is account-free and not for production. The checkpoint includes guarded guided-study review, including the intercepted exact-revision save with in-flight homework and rating controls locked. A later guest planner regression exercises the explicit removal of obsolete selections while retaining other checked homework; verify its run before accepting newer code.
@@ -35,4 +62,4 @@ The Stage 1 foundation code, automated regression evidence, hosted acceptance, p
 
 Before any approved production cutover: complete the [production preflight](production-preflight-2026-12-10.md), recheck current deployment targets, review the separately prepared compatibility/grant SQL against actual current catalog metadata, and obtain explicit owner approval for production schema changes, branch reconciliation and deployment. Record rollback targets. Do not run these SQL files against production as part of user testing. A successful UAT alone does not authorise a cutover.
 
-Sign-off: Pending.
+Sign-off: Rejected by owner on 13 December 2026; parity gate reopened. No merge or deployment approval.
