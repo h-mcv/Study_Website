@@ -72,6 +72,12 @@ test('next variant requires two recent current spaced first matching complete re
  const next=()=>nextMathVariant(s,scope,now);
  assert.equal(next(),null);
  s.flashcardLearning.reviewHistory=[row(0),row(1)];assert.equal(next().variant,1);
+ // A same-day successful restart cannot replace the original failure.
+ s.flashcardLearning.reviewHistory=[row(0),row(1,{score:0}),row(2,{at:now-2*DAY+1000})];assert.equal(next(),null);
+ // Intervening self-check or retry resets the spacing clock.
+ s.flashcardLearning.reviewHistory=[row(0),row(2,{at:now-2*DAY-1000,learningEvidence:createReviewEvidence(q,'self',true,'s2')}),row(1)];assert.equal(next(),null);
+ s.flashcardLearning.reviewHistory=[row(0),row(2,{at:now-2*DAY-1000,learningEvidence:createReviewEvidence(q,'matching',false,'s2')}),row(1)];assert.equal(next(),null);
+
  for(const history of [[row(0)],[row(0),row(1,{score:.9})],[row(0),row(1,{at:now-4*DAY+1000})],[row(0),row(1,{learningEvidence:createReviewEvidence(q,'self',true,'s1')})],[row(0),row(1,{learningEvidence:createReviewEvidence(q,'matching',false,'s1')})],[row(0),row(1,{at:now+1})],[row(0),row(1,{id:'h0'})]]){s.flashcardLearning.reviewHistory=history;assert.equal(next(),null);}
  s.flashcardLearning.reviewHistory=[row(0),row(1)];
  s.flashcardDecks[0].aiQuiz.questions.push(structuredClone(q));assert.equal(next(),null);
