@@ -36,7 +36,7 @@ function elapsed(session:StudyModeSession,now:number){
  return {taskMs:session.taskMs+(session.phase==='task'?span:0),breakMs:session.breakMs+(session.phase==='break'?span:0)};
 }
 export function canTakeBreak(session:StudyModeSession){
- return !session.scheduled||!session.plannedItems.length||session.completedTasks<session.plannedItems.length;
+ return !session.scheduled||session.completedTasks<session.plannedItems.length;
 }
 export function advanceStudyMode(session:StudyModeSession,action:StudyModeAction,now:number):StudyModeSession{
  if(session.phase==='review'||!Number.isFinite(now))return session;

@@ -22,7 +22,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void }) {
   const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
@@ -126,7 +126,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view==='Overview'&&parity&&<LegacyDashboard data={data} save={commands} refreshProposal={refreshProposal} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
         {view === 'Overview' && !parity && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view==='Study plan'&&(parity
-          ?<LegacyStudyPlan data={data} save={commands} openGuided={()=>setView('Focus timer')} openTimetable={()=>{setOpenStudyEvent(true);setView('Timetable');}} onPendingChange={setDraftPending} projectStudyDay={read.projectStudyDay}/>
+          ?<LegacyStudyPlan data={data} save={commands} openGuided={openInlineStudyMode??(()=>setView('Focus timer'))} openTimetable={()=>{setOpenStudyEvent(true);setView('Timetable');}} onPendingChange={setDraftPending} projectStudyDay={read.projectStudyDay}/>
           :<SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} openTimetable={()=>setView('Timetable')}/>)}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&

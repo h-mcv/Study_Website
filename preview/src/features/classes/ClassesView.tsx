@@ -21,6 +21,8 @@ import { EssayMarking,type EssaySave } from './EssayMarking';
 import { PaperResults } from '../papers/PaperResults';
 import type {PaperResultSave} from '../papers/paper-results.ts';
 import { variant } from '../../site';
+import {DuplicateClassReview} from './DuplicateClassReview';
+import type {DuplicateCleanupSave} from './duplicate-classes';
 import { SubjectOverview, SubjectPastPapers, SubjectTopics } from './SubjectPage';
 const FormulaBook=lazy(()=>import('../formula/FormulaBook'));
 
@@ -63,7 +65,7 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
   </section>;
  })}</div>;
 }
-export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,courseSpecReader,courseSpecImporter,checkCoverage,wordbankRequest,saveEssay,savePaperResult,onPendingChange,onGradePendingChange,onCoursePendingChange,onLanguagePendingChange,mathsHandoff}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;wordbankRequest?:ReturnType<typeof createStudyAiJson>;saveEssay?:EssaySave;savePaperResult?:PaperResultSave;onPendingChange?:((pending:boolean)=>void)|undefined;onGradePendingChange?:((pending:boolean)=>void)|undefined;onCoursePendingChange?:((pending:boolean)=>void)|undefined;onLanguagePendingChange?:((pending:boolean)=>void)|undefined;mathsHandoff?:NotebookMathsHandoff|undefined}){
+export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplicateCleanup,courseSpecReader,courseSpecImporter,checkCoverage,wordbankRequest,saveEssay,savePaperResult,onPendingChange,onGradePendingChange,onCoursePendingChange,onLanguagePendingChange,mathsHandoff}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;saveDuplicateCleanup?:DuplicateCleanupSave;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;wordbankRequest?:ReturnType<typeof createStudyAiJson>;saveEssay?:EssaySave;savePaperResult?:PaperResultSave;onPendingChange?:((pending:boolean)=>void)|undefined;onGradePendingChange?:((pending:boolean)=>void)|undefined;onCoursePendingChange?:((pending:boolean)=>void)|undefined;onLanguagePendingChange?:((pending:boolean)=>void)|undefined;mathsHandoff?:NotebookMathsHandoff|undefined}){
  const parity=!!useContext(ParityContext);
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState(()=>{
@@ -107,6 +109,7 @@ export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,courseSpec
    const exam=classes.filter(item=>item.exam),nonExam=classes.filter(item=>!item.exam);
    return <section className="parity-landing parity-classes" aria-label="Saved classes">
     <div className="page-header"><div><h1>Classes</h1><p className="muted">What's currently being covered in each subject — this is what the Study page draws on.</p></div><div className="toolbar"><a className="button" href="/classes?section=syllabus">Syllabus tracker</a></div></div>
+    {saveDuplicateCleanup&&<DuplicateClassReview snapshot={snapshot} save={saveDuplicateCleanup} onPendingChange={reportPending}/>}
     <div className="class-grid">{exam.length?exam.map(tile):<p className="empty">Add a class on your Timetable to see it here.</p>}</div>
     {nonExam.length>0&&<><h2 className="non-exam-heading">Non-exam subjects</h2><div className="class-grid">{nonExam.map(tile)}</div></>}
    </section>;

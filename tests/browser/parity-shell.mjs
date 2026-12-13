@@ -43,9 +43,9 @@ try{
   const origin=production?sites[variant].origin:local;
   const brand=variant==='lc'?'StudyLC':'StudyJC';
   const errors=[],writes=[];
-  async function context(signedIn,fixture=snapshot,allowProfileWrite=false){
+  async function context(signedIn,fixture=snapshot,expectedWrite=undefined){
    let storedState=fixture,storedRevision=revision;
-   const profileWrites=[];
+   const studyWrites=[];
    const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}});
    await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url()),method=route.request().method();
@@ -86,14 +86,14 @@ try{
      assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);
      return route.fulfill({headers,json:[{user_id:user.id,state:storedState,updated_at:storedRevision}]});
     }
-    if(url.pathname==='/rest/v1/rpc/save_study_state'&&method==='POST'&&signedIn&&allowProfileWrite){
+    if(url.pathname==='/rest/v1/rpc/save_study_state'&&method==='POST'&&signedIn&&expectedWrite){
      const payload=route.request().postDataJSON();
-     assert.equal(profileWrites.length,0);
+     assert.equal(studyWrites.length,0);
      assert.equal(payload.p_user_id,user.id);
      assert.equal(payload.p_expected_updated_at,storedRevision);
-     assert.deepEqual(payload.p_state,{...storedState,settings:{...storedState.settings,firstName:'Niamh'}});
+     assert.deepEqual(payload.p_state,expectedWrite);
      storedState=payload.p_state;storedRevision='2026-01-01T10:01:00.123456+00:00';
-     profileWrites.push(payload);
+     studyWrites.push(payload);
      return route.fulfill({headers,json:storedRevision});
     }
     if(url.pathname==='/functions/v1/ai-chat'&&method==='POST'&&signedIn){
@@ -139,7 +139,7 @@ try{
      localStorage.setItem('simple-study-v1:dirty','0');
     }
    },{key:production?'sb-rlwfxvnwekkyfslxltus-auth-token':'studylc-react-staging-'+variant,stored,origin,production,snapshot:fixture,revision});
-   const page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('pageerror',err=>errors.push(String(err)));return {ctx,page,profileWrites};
+   const page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('pageerror',err=>errors.push(String(err)));return {ctx,page,studyWrites};
   }
   const guest=await context(false);
   await guest.page.goto(origin);
@@ -355,7 +355,8 @@ try{
   await study.getByRole('link',{name:'What should I study today?',exact:true}).waitFor();
   await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).click();
   const guided=account.page.getByRole('region',{name:'Guided study mode',exact:true});
-  await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+  const studyStart=account.page.getByRole('dialog',{name:'Start Study Mode',exact:true});
+  await studyStart.getByRole('button',{name:'Start free study',exact:true}).click();
   const focusDialog=account.page.getByRole('dialog',{name:'Study Mode',exact:true});
   await focusDialog.waitFor();
   assert.equal(await guided.locator('.sl-study-progress-dots span').count(),1);
@@ -369,6 +370,7 @@ try{
   await compact.getByRole('timer',{name:'Overall guided study clock',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Tasks',exact:true}).click();
   await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
+  assert.equal(new URL(account.page.url()).pathname,'/tasks');
   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
   await guided.getByRole('button',{name:'Take a break, then next task',exact:true}).click();
   await guided.getByRole('heading',{name:'Take a breather',exact:true}).waitFor();
@@ -385,12 +387,12 @@ try{
   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
   await guided.getByRole('button',{name:'Finish session',exact:true}).click();
   await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
-  const studyRating=guided.getByRole('group',{name:'How did the session go?',exact:true});
+  const studyRating=guided.getByRole('group',{name:'How did the session go overall?',exact:true});
   const goodRating=studyRating.getByRole('button',{name:'Good',exact:true}),okayRating=studyRating.getByRole('button',{name:'Okay',exact:true});
   await goodRating.click();assert.equal(await goodRating.getAttribute('aria-pressed'),'true');
   await okayRating.click();assert.equal(await goodRating.getAttribute('aria-pressed'),'false');assert.equal(await okayRating.getAttribute('aria-pressed'),'true');
   await okayRating.click();assert.equal(await okayRating.getAttribute('aria-pressed'),'false');
-  await guided.getByText('No outstanding homework or projects to tick off.',{exact:true}).waitFor();
+  await guided.getByText('No outstanding homework to tick off.',{exact:true}).waitFor();
   const reviewGroup=guided.getByRole('group',{name:'Mathematics',exact:true});
   const reviewTopic=reviewGroup.getByRole('checkbox',{name:'Fixture equations',exact:true});
   await reviewTopic.check();assert.equal(await reviewTopic.isChecked(),true);
@@ -398,7 +400,7 @@ try{
   await reviewTopic.uncheck();
   account.page.once('dialog',dialog=>dialog.accept());
   await guided.getByRole('button',{name:'Discard session',exact:true}).click();
-  await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
+  await guided.waitFor({state:'detached'});
   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
   await account.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();
   await account.page.getByRole('button',{name:/Flip through/}).click();
@@ -684,18 +686,41 @@ try{
 
   if(production)assert.equal(await account.page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
   await account.ctx.close();
-  const profileAccount=await context(true,snapshot,true);
+  const profileAccount=await context(true,snapshot,{...snapshot,settings:{...snapshot.settings,firstName:'Niamh'}});
   await profileAccount.page.goto(origin);
   await profileAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
   const profileDialog=profileAccount.page.getByRole('dialog',{name:'Settings',exact:true});
   await profileDialog.getByLabel('First name',{exact:true}).fill('Niamh');
   await profileDialog.getByRole('button',{name:'Save settings',exact:true}).click();
   await profileDialog.waitFor({state:'detached'});
-  assert.equal(profileAccount.profileWrites.length,1);
+  assert.equal(profileAccount.studyWrites.length,1);
   await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
   await profileAccount.page.reload();
   await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
   await profileAccount.ctx.close();
+  const duplicateClass={...snapshot.events[0],id:'class-copy',slots:[{...snapshot.events[0].slots[0],id:'copy-slot',days:[0,2]}]};
+  const duplicateState={...snapshot,events:[...snapshot.events,duplicateClass]};
+  const reviewedState={...snapshot,events:[...snapshot.events,{...duplicateClass,slots:[{...duplicateClass.slots[0],days:[2]}]}]};
+  const duplicateAccount=await context(true,duplicateState,reviewedState);
+  await duplicateAccount.page.goto(origin+'/classes');
+  const reviewTrigger=duplicateAccount.page.getByRole('button',{name:'Review and clean up',exact:true});
+  const cleanup=duplicateAccount.page.getByRole('dialog',{name:'Clean up duplicate classes',exact:true});
+  await reviewTrigger.click();
+  const occurrences=cleanup.getByRole('checkbox');
+  assert.equal(await occurrences.nth(1).isChecked(),false);
+  assert.equal(await occurrences.nth(2).isChecked(),true);
+  await occurrences.nth(1).check();
+  await cleanup.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(duplicateAccount.studyWrites.length,0);
+  await reviewTrigger.click();
+  assert.equal(await occurrences.nth(1).isChecked(),false);
+  await cleanup.getByRole('button',{name:'Remove unticked',exact:true}).click();
+  await duplicateAccount.page.getByText('Removed 1 duplicate class time.',{exact:true}).waitFor();
+  assert.equal(duplicateAccount.studyWrites.length,1);
+  await duplicateAccount.page.reload();
+  await duplicateAccount.page.getByRole('button',{name:'Mathematics',exact:true}).waitFor();
+  assert.equal(await reviewTrigger.count(),0);
+  await duplicateAccount.ctx.close();
   const phone=await context(true);await phone.page.setViewportSize({width:390,height:844});
   await phone.page.goto(origin+'/mobile/');
   await phone.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();

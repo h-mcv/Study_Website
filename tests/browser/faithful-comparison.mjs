@@ -18,11 +18,11 @@ await mkdir(output,{recursive:true});
 const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
 const now=new Date('2026-12-13T10:00:00Z'), revision='2026-12-12T10:00:00.123456+00:00';
 const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',email:'synthetic@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
-const exp=now.getTime()/1000+3600;
+const exp=now.getTime()/1000+86_400;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
-const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
+const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:86_400,expires_at:exp,user};
 const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:variant==='lc'?'6th':'3rd',graduationYear:2027,schoolId:'other',theme:isDark?'dark':'light',sidebarMode:'expanded',tourVersion:3,studyEngineDisabled:true},subjects:[{...base.subjects[0],active:true,category:'stem'},{id:'fixture-french',name:'French',taxonomyId:'french',active:true,category:'language',color:'#af4a93'}],
- flashcardDecks:[base.flashcardDecks[0]],events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#2e63f6',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'study-sunday',name:'Sunday revision',type:'study',studyKind:'supervised',inSchool:false,color:'#2d9b6c',slots:[{id:'slot-sunday',days:[6],start:'14:30',end:'15:30'}]}],tasks:[],holidays:[],
+ flashcardDecks:[base.flashcardDecks[0]],events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#2e63f6',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'french',name:'French class',type:'class',subjectId:'fixture-french',color:'#af4a93',slots:[{id:'fr-slot',days:[4],start:'09:00',end:'10:00'}]},{id:'class-copy',name:'French class duplicate',type:'class',subjectId:'fixture-french',color:'#af4a93',slots:[{id:'copy-slot',days:[4,5],start:'09:00',end:'10:00'}]},{id:'study-sunday',name:'Sunday revision',type:'study',studyKind:'supervised',inSchool:false,color:'#2d9b6c',slots:[{id:'slot-sunday',days:[6],start:'14:30',end:'15:30'}]}],tasks:[],holidays:[],
  studyPlans:{'2026-12-13':{blocks:[{blockEventId:'study-sunday',blockSlotId:'slot-sunday',start:870,end:930,items:[{id:'plan-fixture',subjectId:'fixture-maths',label:'Review: Equations',minutes:30,logged:false,loggedLabel:'',kind:'classtopic',classTopicId:'equations'}]}]}},
  wordbankVocab:[{id:'fr-p',subjectId:'fixture-french',phrase:'je pense que',english:'I think that',addedDate:'2026-12-01'}],
  wordbankVerbs:[{id:'fr-v',subjectId:'fixture-french',infinitive:'aller',english:'to go',addedDate:'2026-12-01',conjugations:{present:{irregular:true,forms:[{pronoun:'je',form:'vais'},{pronoun:'tu',form:'vas'},{pronoun:'il / elle / on',form:'va'},{pronoun:'nous',form:'allons'},{pronoun:'vous',form:'allez'},{pronoun:'ils / elles',form:'vont'}]}}}],
@@ -59,7 +59,7 @@ const legacyClient=`
 const make=table=>{
  const query={select:()=>query,eq:()=>query,neq:()=>query,in:()=>query,not:()=>query,order:()=>query,limit:()=>query,gte:()=>query,is:()=>query,or:()=>query,insert:()=>query,
   maybeSingle:async()=>({data:table==='study_state'?window.syntheticStudyRow:null,error:null}),
-  then:(...args)=>Promise.resolve({data:[],error:null,count:0}).then(...args)};
+  upsert:()=>query,then:(...args)=>Promise.resolve({data:[],error:null,count:0}).then(...args)};
  return query;
 };
 window.supabase={createClient:()=>({from:make,auth:{
@@ -137,8 +137,22 @@ async function run(kind){
    ['timetable-add',async()=>{await (isOriginal?action('open-event-form'):button('Add to timetable')).click();await page.getByRole('dialog',{name:'Add to timetable',exact:true}).waitFor();}],
    ['study',async()=>{await page.getByRole('dialog',{name:'Add to timetable',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();await nav('study','Study');await page.getByText('Review: Equations',{exact:true}).waitFor();}],
    ['study-log',async()=>{await button('Log this').first().click();await page.getByPlaceholder('What did you actually study?').waitFor();}],
-   ['classes',async()=>{await button('Cancel').last().click();await nav('classes','Classes');await page.getByRole('button',{name:isOriginal?/Mathematics/:/^Mathematics$/}).first().waitFor();}],
-   ['subject-default',async()=>{await page.getByRole('button',{name:isOriginal?/Mathematics/:/^Mathematics$/}).first().click();await page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();}],
+   ['study-mode-start',async()=>{await button('Cancel').last().click();await page.getByRole('button',{name:/Start Study Mode/}).click();await page.getByRole('dialog',{name:'Start Study Mode',exact:true}).waitFor();}],
+   ['study-mode-task',async()=>{await page.getByRole('button',{name:/^Just start/}).click();await button('Finish task').waitFor();}],
+   ['study-mode-choice',async()=>{await button('Finish task').click();await button('Take a break, then next task').waitFor();}],
+   ['study-mode-break',async()=>{await button('Take a break, then next task').click();await page.getByRole('button',{name:/Play a quick game/}).waitFor();}],
+   ['study-mode-review',async()=>{await (isOriginal?action('sm-finish-now'):page.getByRole('button',{name:/Finish guided session|⏹ Finish session/})).click();await page.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();}],
+   ['study-mode-scheduled',async()=>{
+    if(isOriginal)await page.locator('[data-action=sm-save-log]').press('Enter');else {page.once('dialog',dialog=>dialog.accept());await button('Discard session').click();}
+    await page.clock.setFixedTime(new Date('2026-12-13T14:35:00Z'));
+    await page.getByRole('button',{name:/Start Study Mode/}).click();
+    await (isOriginal?page.locator('#study-mode-overlay'):page.getByRole('dialog',{name:'Study Mode',exact:true})).getByText('Review: Equations',{exact:true}).waitFor();
+   }],
+   ['study-mode-compact',async()=>{await (isOriginal?action('sm-minimize'):page.getByRole('button',{name:/Minimize — I need to check something/})).click();await (isOriginal?page.locator('#study-mode-pip'):page.getByRole('region',{name:'Active guided study',exact:true})).waitFor();}],
+   ['classes',async()=>{await nav('classes','Classes');await page.getByRole('button',{name:isOriginal?/Mathematics/:/^Mathematics$/}).first().waitFor();}],
+   ['class-duplicate-review',async()=>{await button('Review and clean up').click();const modal=page.getByRole('dialog',{name:'Clean up duplicate classes',exact:true});await modal.waitFor();const second=modal.getByRole('checkbox').nth(1);if(await second.isChecked())throw Error('The second exact duplicate should start unticked');}],
+   ['class-duplicate-choice',async()=>{const modal=page.getByRole('dialog',{name:'Clean up duplicate classes',exact:true});await modal.getByRole('checkbox').nth(1).check();await modal.getByRole('checkbox').nth(2).uncheck();}],
+   ['subject-default',async()=>{await page.getByRole('dialog',{name:'Clean up duplicate classes',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('button',{name:isOriginal?/Mathematics/:/^Mathematics$/}).first().click();await page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();}],
    ['subject-performance',async()=>{await page.locator('.performance-summary-card').first().click();await page.getByRole('dialog',{name:'Mathematics performance'}).waitFor();}],
    ['subject-topics',async()=>{await closeDialogIfVisible();await page.getByRole('button',{name:'Topics',exact:true}).or(page.getByRole('tab',{name:'Topics',exact:true})).click();await page.getByText('Equations',{exact:true}).first().waitFor();}],
    ['subject-topic-history',async()=>{await (isOriginal?page.locator('[data-action="open-topic-detail"]').filter({hasText:'Equations'}):page.getByRole('button',{name:'Equations',exact:true})).click();await page.getByRole('dialog',{name:'Equations',exact:true}).waitFor();}],

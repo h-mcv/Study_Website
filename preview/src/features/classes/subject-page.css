@@ -72,3 +72,18 @@
 .parity-surface .parity-classes .subject-page-back:disabled { opacity: .5; cursor: default; }
 .parity-surface .subject-dialog .subject-event-detail > :not(:first-child) { margin-top: 3px; }
 .parity-surface .subject-dialog .subject-event-detail > .small { margin-block: 0; min-height: 30px; }
+
+.parity-surface .duplicate-class-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 9px; margin: 0 0 16px; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2);
+}
+.parity-surface .duplicate-class-banner strong { display: block; font-size: 13px; }
+.parity-surface .duplicate-class-banner .small { color: var(--muted); font-size: 11px; }
+.parity-surface .duplicate-class-banner > div { flex: 1 1 420px; }
+.parity-surface .parity-dialog:has(.duplicate-class-body) { padding: 0; overflow: hidden; }
+.parity-surface .parity-dialog:has(.duplicate-class-body)[open] { display: flex; flex-direction: column; }
+.parity-surface .duplicate-class-body { max-height: 70dvh; padding: 20px; overflow-y: auto; }
+.parity-surface .duplicate-class-group { margin: 0 0 12px; }
+.parity-surface .duplicate-class-group .topic-row { justify-content: space-between; cursor: pointer; }
+.parity-surface .duplicate-class-group .topic-row > span:first-child { display: flex; align-items: center; gap: 8px; }
+.parity-surface .duplicate-class-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 20px; border-top: 1px solid var(--line); }

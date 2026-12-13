@@ -18,3 +18,81 @@
 .sl-study-progress-dots span[data-current="true"]{transform:scale(1.4)}
 .sl-study-break-suggestion{padding:16px 20px;border-radius:14px;background:var(--surface-2,var(--sl-raised));font-size:14px}
 .parity-surface .guided-study-screen output.sl-study-overtime{color:var(--muted)}
+
+.parity-surface .parity-dialog:has(.study-mode-dialog-head) {
+  padding: 0; width: min(680px, calc(100% - 36px)); max-width: calc(100% - 36px); border-radius: 20px;
+}
+.parity-surface :is(.study-mode-dialog-head,.study-mode-dialog-foot) {
+  display: flex; align-items: center; gap: 9px; padding: 14px 20px;
+}
+.parity-surface .study-mode-dialog-head { padding-block: 18px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.parity-surface .study-mode-dialog-head h2 { margin: 0; }
+.parity-surface .study-mode-dialog-foot { border-top: 1px solid var(--line); justify-content: flex-end; flex-wrap: wrap; }
+.parity-surface .study-mode-dialog-body { padding: 20px; }
+.parity-surface .study-mode-dialog-body p { margin: 14px 0 0; }
+.parity-surface .study-mode-minutes { display: grid; gap: 5px; font-size: 13px; font-weight: 750; color: var(--muted); }
+.parity-surface .study-mode-minutes input { background: var(--surface); color: var(--text); }
+.parity-surface .parity-dialog-fullscreen .original-study-stage { width: 100%; max-width: none; }
+.parity-surface .original-study-stage .sm-exit {
+  position: absolute; top: 20px; padding: 0; border: 0; background: transparent;
+  color: var(--muted); font: inherit; font-size: 14px; cursor: pointer;
+}
+.parity-surface .original-study-stage .sm-minimize { right: 24px; }
+.parity-surface .original-study-stage .sm-finish { left: 24px; }
+.parity-surface .original-study-stage .sm-countdown-wrap { margin-bottom: 8px; }
+.parity-surface .original-study-stage .sm-countdown {
+  border: 0; background: transparent; padding: 0; color: var(--muted); font: inherit;
+  font-size: 15px; cursor: pointer; transition: filter .2s; user-select: none;
+}
+.parity-surface .original-study-stage .sm-countdown[aria-pressed=false] { filter: blur(6px); }
+.parity-surface .original-study-stage .sm-countdown:focus-visible { filter: none; outline: 2px solid var(--primary); }
+.parity-surface .original-study-stage .sm-stage { width: min(100%,480px); margin: 46px auto 0; text-align: center; }
+.parity-surface .original-study-stage .sm-stage.sm-game-stage { width: min(100%,700px); }
+.parity-surface .original-study-stage .sm-stage-kind {
+  margin: 0 0 10px; color: var(--primary); font-size: 13px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.parity-surface .original-study-stage .sm-stage-title { margin: 0 0 8px; font-size: 30px; font-weight: 800; }
+.parity-surface .original-study-stage .sm-stage-sub { margin: 0 0 26px; font-size: 15px; color: var(--muted); }
+.parity-surface .parity-dialog-fullscreen .original-study-stage .sm-task-timer { margin-bottom: 8px; line-height: 1.45; }
+.parity-surface .original-study-stage .sm-task-timer.overtime { color: var(--muted); }
+.parity-surface .original-study-stage .sm-break-suggestion { background: var(--surface-2); border-radius: 14px; padding: 16px 20px; margin: 18px 0; }
+.parity-surface .original-study-stage .sm-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.parity-surface .original-study-stage .sl-study-progress-dots { margin-top: 30px; }
+.parity-surface .original-study-pip {
+  position: fixed; right: 24px; bottom: 90px; z-index: 65; max-width: calc(100% - 32px);
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow);
+}
+.parity-surface .original-study-pip button {
+  display: grid; gap: 4px; padding: 12px 14px; border: 0; border-radius: inherit; background: none;
+  color: var(--muted); text-align: left; font: inherit; font-size: 12px; cursor: pointer;
+}
+.parity-surface .original-study-pip output { font-size: 24px; font-weight: 750; color: var(--text); font-variant-numeric: tabular-nums; }
+.parity-surface .original-study-pip p { margin: 0; padding: 0 14px 12px; color: var(--muted); font-size: 12px; }
+@media (max-width: 550px) {
+  .parity-surface .original-study-stage .sm-countdown-wrap { margin-top: 44px; }
+  .parity-surface .original-study-stage .sm-exit { font-size: 12px; max-width: 46%; }
+}
+.parity-surface .parity-dialog:has(.original-study-review) {
+  padding: 0; width: min(820px, calc(100% - 36px)); max-width: calc(100% - 36px);
+  overflow: hidden; border-radius: 20px; box-shadow: 0 28px 70px #0f0d284d;
+}
+.parity-surface .parity-dialog:has(.study-mode-dialog-head)::backdrop, .parity-surface .parity-dialog:has(.original-study-review)::backdrop {
+  background: #11102085; backdrop-filter: blur(4px);
+}
+.parity-surface .original-study-review .study-mode-dialog-body { max-height: 70dvh; overflow-y: auto; }
+.parity-surface .original-study-review fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.parity-surface .original-study-review h3 { margin: 0 0 6px; font-size: 15px; }
+.parity-surface .original-study-review .study-mode-rating-group { margin: 0 0 18px; }
+.parity-surface .study-mode-rating-group legend { padding: 0; font-size: 12px; color: var(--muted); }
+.parity-surface .study-mode-rating-group .row { justify-content: center; gap: 16px; margin-top: 6px; }
+.parity-surface .study-mode-rating-group button { font-size: 24px; padding: 8px 14px; }
+.parity-surface .original-study-review .empty { margin: 0 0 22px; text-align: center; }
+.parity-surface .original-study-review .study-mode-checklist { display: grid; gap: 8px; margin-top: 14px; }
+.parity-surface .study-mode-checklist legend { margin-bottom: 6px; padding: 0; font-size: 15px; font-weight: 750; }
+.parity-surface .study-mode-checklist-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 700;
+}
+.parity-surface .study-mode-checklist-row > span { display: flex; align-items: center; gap: 6px; }
