@@ -86,7 +86,7 @@ test('rubric review intervals separate self assessment, assisted practice and sp
  add(1,1,'self-rubric',full);assert.equal(policy('2026-12-02').intervalDays,3);
  add(2,4,'teacher-reported',full);assert.equal(policy('2026-12-05').intervalDays,7);
  add(3,11,'teacher-reported',full);assert.equal(policy('2026-12-12').intervalDays,14);
- add(4,11.0001,'teacher-reported',full);assert.equal(policy('2026-12-12').intervalDays,3);
+ add(4,11.0001,'teacher-reported',full);assert.equal(policy('2026-12-12').intervalDays,1);
  add(5,12,'teacher-reported',full,{assistance:'cue'});assert.equal(policy('2026-12-13').intervalDays,1);
  add(6,14,'self-rubric',weak);assert.equal(policy('2026-12-15').intervalDays,1);
  const lib=readStudyMaterials(state);assert.equal(lib.attempts.length,6);
@@ -94,4 +94,5 @@ test('rubric review intervals separate self assessment, assisted practice and sp
  const disputed=applyMaterialCommand(state,{kind:'set-material-attempt-disputed',questionId:q.id,attemptId:'a6',disputed:true},at+15*DAY);
  assert.ok(disputed.snapshot,disputed.error);
  assert.equal(readStudyMaterials(disputed.snapshot).attempts.at(-1).disputed,true);
+ add(7,16,'teacher-reported',full);assert.equal(policy('2026-12-17').intervalDays,7);
 });
