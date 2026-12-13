@@ -6,12 +6,13 @@ import {Button,Checkbox,SelectField,TextInput,TextArea} from '../../ui/controls'
 import {type PlannerData} from '../planner/planner-model';
 import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {type ReviewSummary} from '../flashcards/review-summary';
-import {type ClassCoverageCommand,type CoverageStatus} from './class-coverage';
+import {suggestDeckSection,type ClassCoverageCommand,type CoverageStatus} from './class-coverage';
 
 const statuses=[{id:'unseen',label:'Not covered'},{id:'in-progress',label:'Partly covered'},{id:'covered',label:'Covered in class'}];
 export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData;request?:ReturnType<typeof createStudyAiJson>|undefined;review:ReviewSummary|undefined;save:SavePlanner|undefined}){
  const [subject,setSubject]=useState(''),[book,setBook]=useState(''),[edition,setEdition]=useState(''),[title,setTitle]=useState(''),[sections,setSections]=useState('');
  const [chapterId,setChapterId]=useState(''),[deckId,setDeckId]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [selectedStamp,setSelectedStamp]=useState<string|null>(null),[scopeReviewed,setScopeReviewed]=useState(false),[suggestionMessage,setSuggestionMessage]=useState('');
  const [frontier,setFrontier]=useState<Record<string,string>>({}),[split,setSplit]=useState<{chapterId:string;sectionId:string}|null>(null),[parts,setParts]=useState('');
  const [tagEditor,setTagEditor]=useState<{chapterId:string;sectionId:string}|null>(null),[tags,setTags]=useState(''),[tagsReviewed,setTagsReviewed]=useState(false);
  const [dependencySubject,setDependencySubject]=useState(''),[before,setBefore]=useState(''),[after,setAfter]=useState(''),[dependencyReviewed,setDependencyReviewed]=useState(false);
@@ -21,6 +22,18 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
  const sectionOptions=chapters.filter(c=>c.subjectId===dependencySubject).flatMap(c=>c.sections.map(s=>({id:s.id,label:c.title+' · '+s.title})));
  const sectionLabels=new Map(chapters.flatMap(c=>c.sections.map(s=>[s.id,c.title+' · '+s.title] as const)));
  const decks=review?.status==='ready'?review.decks.filter(d=>d.planning?.subjectId===chapter?.subjectId):[];
+ const currentDeck=decks.find(d=>d.deckId===deckId);
+ const matchingDecks=review?.status==='ready'?review.decks.flatMap(d=>{
+  if(!d.planning?.subjectId||!d.coverageStamp||coverage?.links.some(l=>l.deckId===d.deckId&&l.stamp===d.coverageStamp))return [];
+  const suggestion=suggestDeckSection(coverage,d.planning.subjectId,d.topic);
+  return suggestion?[{deck:d,suggestion}]:[];
+ }):[];
+ function selectScopeDeck(id:string,chapterKey:string){
+  const row=review?.status==='ready'?review.decks.find(d=>d.deckId===id):undefined;
+  const link=coverage?.links.find(l=>l.deckId===id&&l.chapterId===chapterKey);
+  setDeckId(id);setSelected(link?.sectionIds??[]);setSelectedStamp(row?.coverageStamp??null);setScopeReviewed(false);setSuggestionMessage('');
+ }
+
  async function commit(command:ClassCoverageCommand){
   if(!save||busy)return false;
   setBusy(true);setMessage('');
@@ -60,10 +73,16 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
    </form></details>}
    {save&&chapters.length>0&&review?.status==='ready'&&<details className="sl-disclosure"><summary>Confirm which sections a flashcard deck covers</summary>
     <p className="sl-help">Choose all sections represented in the entire deck. Automatic Study Mode excludes unlinked decks for subjects with chapter tracking, and excludes linked decks until every linked section is covered. Split a mixed deck if needed. Manual flashcard access remains available.</p>
-    <SelectField label="Chapter" options={[{id:'',label:'Choose chapter'},...chapters.map(c=>({id:c.id,label:c.title+' · '+(data.subjects.find(s=>s.id===c.subjectId)?.name??'Subject')}))]} value={chapterId} onChange={v=>{setChapterId(v);setDeckId('');setSelected([]);}}/>
-    {chapter&&<><SelectField label="Deck" options={[{id:'',label:'Choose deck'},...decks.map(d=>({id:d.deckId,label:d.topic}))]} value={deckId} onChange={v=>{setDeckId(v);const link=coverage?.links.find(l=>l.deckId===v&&l.chapterId===chapter.id);setSelected(link?.sectionIds??[]);}}/>
-     {deckId&&<>{chapter.sections.map(s=><Checkbox key={s.id} label={s.title} checked={selected.includes(s.id)} onChange={checked=>setSelected(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id))}/>)}
-     <Button disabled={busy||!selected.length} onClick={()=>void commit({kind:'link-learning-deck',deckId,chapterId,sectionIds:selected})}>Confirm deck scope</Button></>}
+    {matchingDecks.length>0&&<div className="sl-stack"><h5>Possible matches for your existing decks</h5><p className="sl-help">Exact deck title or topic-label matches. Check every card before confirming; the title alone does not establish its complete scope.</p>{matchingDecks.slice(0,20).map(({deck,suggestion})=><div className="sl-row" key={deck.deckId}><span>{deck.topic} → {suggestion.chapterTitle} · {suggestion.sectionTitle} ({suggestion.status==='covered'?'covered':suggestion.status==='in-progress'?'partly covered':'not covered'})</span><Button variant="outline" size="sm" disabled={busy} onClick={()=>{setChapterId(suggestion.chapterId);selectScopeDeck(deck.deckId,suggestion.chapterId);setSelected([suggestion.sectionId]);setSuggestionMessage('Suggested section selected. Check the entire deck and add any other represented sections before confirming.');}}>Review suggested scope</Button></div>)}{matchingDecks.length>20&&<p className="sl-help">Showing 20 possible matches. Other decks can be linked manually.</p>}</div>}
+    <SelectField label="Chapter" options={[{id:'',label:'Choose chapter'},...chapters.map(c=>({id:c.id,label:c.title+' · '+(data.subjects.find(s=>s.id===c.subjectId)?.name??'Subject')}))]} value={chapterId} onChange={v=>{setChapterId(v);selectScopeDeck('',v);}}/>
+    {chapter&&<><SelectField label="Deck" options={[{id:'',label:'Choose deck'},...decks.map(d=>({id:d.deckId,label:d.topic}))]} value={deckId} onChange={v=>{selectScopeDeck(v,chapter.id);}}/>
+     {deckId&&<>{chapter.sections.map(s=><Checkbox key={s.id} label={s.title} checked={selected.includes(s.id)} onChange={checked=>{setSelected(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setScopeReviewed(false);}}/>)}
+     {suggestionMessage&&<p role="status">{suggestionMessage}</p>}
+     {selectedStamp!==currentDeck?.coverageStamp&&<p role="status">This deck changed or is unavailable. Recheck its current contents before confirming.</p>}
+     {currentDeck?.coverageStamp&&selectedStamp!==currentDeck.coverageStamp&&<Button variant="outline" disabled={busy} onClick={()=>{setSelectedStamp(currentDeck.coverageStamp!);setScopeReviewed(false);}}>Review current deck version</Button>}
+     <a href="/flashcards" target="_blank" rel="noreferrer">Open flashcards to check the deck contents</a>
+     <Checkbox label="I checked the entire current deck and selected every section it represents" checked={scopeReviewed} disabled={busy} onChange={setScopeReviewed}/>
+     <Button disabled={busy||!scopeReviewed||!selected.length||!selectedStamp||selectedStamp!==currentDeck?.coverageStamp} onClick={()=>{if(selectedStamp)void commit({kind:'link-learning-deck',deckId,chapterId,sectionIds:selected,expectedStamp:selectedStamp}).then(ok=>{if(ok){setScopeReviewed(false);setSuggestionMessage('Deck scope confirmed. Automatic review still requires every selected section to be covered.');}});}}>Confirm deck scope</Button></>}
     </>}
     {coverage?.links.map(l=><div className="sl-row" key={l.deckId}><span>{review.decks.find(d=>d.deckId===l.deckId)?.topic??'Unavailable deck'} · {chapters.find(c=>c.id===l.chapterId)?.title}</span><Button variant="outline" disabled={busy} onClick={()=>void commit({kind:'unlink-learning-deck',deckId:l.deckId})}>Remove scope link</Button></div>)}
    </details>}
