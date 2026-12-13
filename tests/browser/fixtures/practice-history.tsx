@@ -39,6 +39,29 @@ function RubricFixture(){
  };
  return <><Button onClick={()=>setSession(n=>n+1)}>New rubric practice session</Button><MaterialQuestionActivity key={session} question={library.questions[0]} request={undefined} save={save} sessionId={'rubric-'+session}/><p>Saved rubric awards: {JSON.stringify(library.attempts.map(a=>({marking:a.marking,earned:a.feedback.earned,scores:a.rubricScores,assistance:a.assistance})))}</p></>;
 }
+function initialObjectiveState():LegacyStudySnapshot{
+ let state=initialRubricState();
+ const library=readStudyMaterials(state)!,material=library.materials[0]!,section=library.questions[0]!.sectionIds[0]!;
+ const item=(id:string,prompt:string,marks:number)=>({id,prompt,marks,repair:'Review '+id});
+ const common={kind:'add-material-question' as const,materialId:material.id,solution:'',sectionIds:[section],minutes:10,maxMarks:5,teacherMarks:null,losses:[],reviewed:true};
+ const at=Date.now()-60000;
+ const matching=applyMaterialCommand(state,{...common,reference:'Synthetic match',prompt:'Complete the synthetic matching task.',objectiveTask:{version:1,kind:'matching',options:[{id:'one',label:'Option one'},{id:'two',label:'Option two'},{id:'three',label:'Distractor'}],items:[{...item('a','Synthetic A',2),kind:'match',answerId:'two'},{...item('b','Synthetic B',3),kind:'match',answerId:'one'}]}},at);
+ if('error' in matching)throw Error(matching.error);state=matching.snapshot;
+ const cloze=applyMaterialCommand(state,{...common,reference:'Synthetic cloze',prompt:'Complete the synthetic cloze task.',objectiveTask:{version:1,kind:'cloze',items:[{...item('a','Synthetic [blank] A',2),kind:'text',answers:['sí']},{...item('b','Synthetic [blank] B',3),kind:'text',answers:['correct']}]}},at);
+ if('error' in cloze)throw Error(cloze.error);state=cloze.snapshot;
+ const listening=applyMaterialCommand(state,{...common,reference:'Synthetic listening',prompt:'Complete the synthetic listening task.',objectiveTask:{version:1,kind:'listening',items:[{...item('a','Synthetic A',2),kind:'choice',options:['red','blue'],answer:'blue'},{...item('b','Synthetic B',3),kind:'text',answers:['correct']}]}},at);
+ if('error' in listening)throw Error(listening.error);return listening.snapshot;
+}
+function ObjectiveFixture(){
+ const [snapshot,setSnapshot]=useState(initialObjectiveState),[index,setIndex]=useState(0);
+ const library=readStudyMaterials(snapshot)!;
+ const tasks=library.questions.filter(q=>!!q.objectiveTask);
+ const save:SavePlanner=async command=>{
+  const result=applyPlannerCommand(snapshot,command,'2026-12-13');
+  if('error' in result)return false;setSnapshot(result.snapshot);return true;
+ };
+ return <><Button disabled={index>=tasks.length-1} onClick={()=>setIndex(n=>n+1)}>Next objective task</Button><MaterialQuestionActivity key={index} question={tasks[index]} request={undefined} save={save} sessionId={'objective-'+index}/><p>Saved objective outcomes: {JSON.stringify(library.attempts.map(a=>({marking:a.marking,earned:a.feedback.earned,outcomes:a.objectiveOutcomes,assistance:a.assistance})))}</p></>;
+}
 function Fixture(){
  const [snapshot,setSnapshot]=useState(initial),[pending,setPending]=useState(false),[view,setView]=useState('mark'),[waiting,setWaiting]=useState(false),[writes,setWrites]=useState(0);
  const receipt=useRef<((value:boolean)=>void)|null>(null),requests=useRef(0);
@@ -61,9 +84,9 @@ function Fixture(){
  };
  const save:ExamPrepSave=command=>saveMutation(applyExamPrepCommand(snapshot,command));
  const saveMock:MockSave=command=>saveMutation(applyMockCommand(snapshot,command,documents));
- return <><Button disabled={pending||waiting} onClick={()=>setView(view==='mark'?'history':'mark')}>{view==='mark'?'Open practice history':'Open marking'}</Button><Button disabled={pending||waiting} onClick={()=>setView('mock')}>Open custom mock</Button><Button disabled={pending||waiting} onClick={()=>setView('rubric')}>Open rubric practice</Button><p>Confirmed fixture writes: {writes}</p>
+ return <><Button disabled={pending||waiting} onClick={()=>setView(view==='mark'?'history':'mark')}>{view==='mark'?'Open practice history':'Open marking'}</Button><Button disabled={pending||waiting} onClick={()=>setView('mock')}>Open custom mock</Button><Button disabled={pending||waiting} onClick={()=>setView('rubric')}>Open rubric practice</Button><Button disabled={pending||waiting} onClick={()=>setView('objective')}>Open objective practice</Button><p>Confirmed fixture writes: {writes}</p>
  {waiting&&<><Button onClick={()=>receipt.current?.(false)}>Reject fixture receipt</Button><Button onClick={()=>receipt.current?.(true)}>Confirm fixture receipt</Button></>}
- {view==='mark'?<PracticeMarking request={request} snapshot={snapshot} save={save} onPendingChange={setPending}/>:view==='mock'?<QuestionFinder documents={documents} initialSection="mock" snapshot={snapshot} saveMock={saveMock} onMockPendingChange={setPending} onOpen={()=>{}}/> :view==='rubric'?<RubricFixture/>:<ExamPrepHistory snapshot={snapshot} save={save} onPendingChange={setPending}/>}
+ {view==='mark'?<PracticeMarking request={request} snapshot={snapshot} save={save} onPendingChange={setPending}/>:view==='mock'?<QuestionFinder documents={documents} initialSection="mock" snapshot={snapshot} saveMock={saveMock} onMockPendingChange={setPending} onOpen={()=>{}}/> :view==='rubric'?<RubricFixture/>:view==='objective'?<ObjectiveFixture/>:<ExamPrepHistory snapshot={snapshot} save={save} onPendingChange={setPending}/>}
  <p>Saved flashcards: {JSON.stringify(snapshot.flashcardDecks??[])}</p><p>Original projects: {JSON.stringify((snapshot.examPrep as Record<string,unknown>).projects)}</p></>;
 }
 const root=document.getElementById('root');if(root)createRoot(root).render(<Fixture/>);
