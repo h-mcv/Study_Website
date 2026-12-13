@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {requestPracticeMark,validateMarkInput,decodeGroundedMarkResponse,decodeMarkResponse} from '../preview/src/features/papers/practice-marking.ts';
+import {requestPracticeMark,validateMarkInput,decodeGroundedMarkResponse,decodeMarkResponse,markFeedbackForStorage} from '../preview/src/features/papers/practice-marking.ts';
 const questionImage={mimeType:'image/jpeg',data:'/9j/AAAA'};
 const answerImage={mimeType:'image/jpeg',data:'/9j/BBBB'};
 const base={question:'Find the gradient from the graph.',scheme:'Award 2 marks for the slope.',max:2,answer:'The gradient is 4.'};
@@ -15,7 +15,7 @@ test('visual marking sends the source first and answer second with explicit role
  assert.match(call.system,/not student work/);assert.match(call.system,/Never award marks/);
 });
 test('typed answers and original single-image marking remain compatible',async()=>{
- const calls=[];const request=async(input,decode)=>{calls.push(input);return {status:'ready',value:decode(raw)};};
+ const calls=[];const request=async(input,decode)=>{calls.push(input);return {status:'ready',value:decode({...raw,points:[{...raw.points[0],schemeExcerpt:base.scheme,answerExcerpt:base.answer}]})};};
  await requestPracticeMark({...base,questionImage},request,new AbortController().signal);
  await requestPracticeMark({...base,answer:'',image:answerImage},request,new AbortController().signal);
  await requestPracticeMark(base,request,new AbortController().signal);
@@ -44,6 +44,8 @@ test('typed scoring rejects fabricated reference or answer evidence and keeps le
  assert.equal(decoded.feedback.points[0].answerExcerpt,base.answer);
  assert.equal(decoded.feedback.points[0].schemeExcerpt,base.scheme);
  assert.equal(decodeMarkResponse(grounded,2).feedback.points[0].answerExcerpt,undefined);
+ assert.equal(markFeedbackForStorage(decoded.feedback).points[0].answerExcerpt,undefined);
+ assert.equal(markFeedbackForStorage(decoded.feedback).points[0].schemeExcerpt,undefined);
  for(const point of [raw.points[0],{...grounded.points[0],schemeExcerpt:'Invented rule'},{...grounded.points[0],answerExcerpt:'Invented response'},{...grounded.points[0],answerExcerpt:''}]){
   assert.equal(decodeGroundedMarkResponse({...raw,points:[point]},base),undefined);
  }
