@@ -1,4 +1,4 @@
-import {selectExamPractice} from '../preview/src/features/learning/exam-scope-practice.ts';
+import {selectExamPractice,examScopeAvailability} from '../preview/src/features/learning/exam-scope-practice.ts';
 import {readMaterialProgress,readMaterialMarkComparisons} from '../preview/src/features/learning/material-progress.ts';
 import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
 import {decodeScopeSuggestions,decodeLossSuggestions} from '../preview/src/features/learning/material-classification.ts';
@@ -194,6 +194,12 @@ test('exam preparation selects only due reviewed questions wholly within confirm
  const q=readStudyMaterials(state).questions[0],section=c.sections[0].id,other=c.sections[1].id;
  const select=(ids=[section],budget=25,excluded=new Set(),subject='p',date=today)=>selectExamPractice(readPlannerData(state),subject,ids,date,budget,excluded);
  assert.equal(select().materialQuestionId,q.id);
+ const availability=(ids=[section],budget=25,excluded=new Set(),subject='p')=>examScopeAvailability(readPlannerData(state),subject,ids,today,budget,excluded);
+ assert.deepEqual(availability(),{eligible:1,fitting:1});
+ assert.deepEqual(availability([section],14),{eligible:1,fitting:0});
+ assert.deepEqual(availability([section],25,new Set(['material:'+q.id])),{eligible:0,fitting:0});
+ assert.equal(availability([section,other]),null);
+ assert.equal(availability([section],25,new Set(),'m'),null);
  assert.equal(select([section],14),null);
  assert.equal(select([section],25,new Set(['material:'+q.id])),null);
  assert.equal(select([]),null);
