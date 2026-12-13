@@ -24,7 +24,7 @@ export function practiceContrastIndex(questions:readonly SourceQuestion[],materi
  const result=new Map<string,PracticeContrast[]>();
  for(const q of questions){
   const subject=owners.get(q.materialId),entry=archiveIdentity(q);
-  if(!subject||!ready.has(practiceScopeKey(subject,q.sectionIds)))continue;
+  if(q.rubric||!subject||!ready.has(practiceScopeKey(subject,q.sectionIds)))continue;
   if(q.practiceIntent?.kind==='contrast'){result.set(q.id,[{family:'reviewed:'+q.practiceIntent.family,side:q.practiceIntent.side,sections:[...q.sectionIds]}]);continue;}
   if(q.practiceIntent||!entry)continue;
   const tags=new Set(entry.topics.map(norm)),matches:PracticeContrast[]=[];
