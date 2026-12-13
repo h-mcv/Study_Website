@@ -1,4 +1,5 @@
 import {independentMaterialAttempt,materialAttemptMatchesScope,type Material,type MaterialAttempt,type SourceQuestion} from './study-materials.ts';
+import {spacedFirstExposures} from './spaced-exposures.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 const day=(at:number)=>{
  const d=new Date(at);if(!Number.isFinite(d.getTime()))return null;
@@ -10,6 +11,21 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
  const rows=attempts.filter(a=>a.questionId===q.id&&a.at>=q.reviewedAt).sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id));
  const last=rows[0],lastDay=last?day(last.at):null;
  if(last&&(!lastDay||lastDay>date))return {eligible:false,priority:0,intervalDays:null,reason:'future-or-invalid'};
+ if(q.rubric){
+  // Rubric work is separate from written AI evidence. A self-check can
+  // request a short revisit but never contributes independent ability.
+  // Teacher-reported awards are explicitly labelled, not authenticated.
+  if(!last||!lastDay)return {eligible:true,priority:62,intervalDays:null,reason:'reviewed-rubric'};
+  const valid=(a:MaterialAttempt)=>!a.disputed&&materialAttemptMatchesScope(a,q)&&a.assistance==='none'&&a.firstInSession&&!!a.rubricScores&&a.feedback.max>0;
+  const accepted=spacedFirstExposures(rows.map(a=>({at:a.at,id:a.id,session:a.sessionId,eligible:valid(a)&&a.marking==='teacher-reported',attempt:a})));
+  const independent=accepted.at(-1)?.id===last.id;
+  const score=last.feedback.earned/last.feedback.max;
+  let good=0;
+  for(const a of accepted.slice().reverse()){if(a.attempt.feedback.earned/a.attempt.feedback.max<.85)break;good++;}
+  const interval=!valid(last)?1:independent?score<.5?1:score<.85?2:good>=3?28:good===2?14:7:score===1?3:1;
+  const elapsed=daysTo(date,lastDay),eligible=elapsed>=interval;
+  return {eligible,priority:62+(valid(last)?24*(1-score):0)+(eligible?Math.min(10,Math.max(0,elapsed-interval)):0),intervalDays:interval,reason:independent?'teacher-reported-rubric':valid(last)?'self-assessed-rubric':'reviewed-rubric'};
+ }
  const byDay=new Map<string,MaterialAttempt>();
  for(const a of rows){
   const key=day(a.at);if(!key||key>date)continue;
@@ -37,13 +53,13 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
  * A new question in this library is not necessarily unseen in real life; the
  * bonus affects selection only, not the student's mastery or transfer score. */
 export function materialTransferBonus(candidate:SourceQuestion,material:Material,eligibleQuestions:readonly SourceQuestion[],materials:readonly Material[],attempts:readonly MaterialAttempt[],date:string){
- if(candidate.teacherMarks!==null||!candidate.sectionIds.length||attempts.some(a=>a.questionId===candidate.id))return 0;
+ if(candidate.rubric||candidate.teacherMarks!==null||!candidate.sectionIds.length||attempts.some(a=>a.questionId===candidate.id))return 0;
  const scope=JSON.stringify([...candidate.sectionIds].sort());
  const byQuestion=new Map<string,MaterialAttempt[]>();
  for(const a of attempts){const rows=byQuestion.get(a.questionId)??[];rows.push(a);byQuestion.set(a.questionId,rows);}
  const norm=(value:string)=>value.trim().replace(/\s+/g,' ').toLowerCase();
  for(const previous of eligibleQuestions){
-  if(previous.id===candidate.id||JSON.stringify([...previous.sectionIds].sort())!==scope||norm(previous.prompt)===norm(candidate.prompt))continue;
+  if(previous.rubric||previous.id===candidate.id||JSON.stringify([...previous.sectionIds].sort())!==scope||norm(previous.prompt)===norm(candidate.prompt))continue;
   const source=materials.find(m=>m.id===previous.materialId);
   if(!source||source.subjectId!==material.subjectId)continue;
   // Do not reward a duplicate question imported under the same paper identity.
