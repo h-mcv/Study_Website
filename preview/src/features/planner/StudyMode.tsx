@@ -20,7 +20,7 @@ import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
 import {calendarSegments} from './planner-calendar';
 import {plannerClock} from './self-study-automation';
 import {timeLabel,type PlannerData} from './planner-model';
-import {advanceStudyMode,canTakeBreak,createStudyMode,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
+import {advanceStudyMode,canTakeBreak,createStudyMode,resolveGuidedNextTask,studyModeTime,type StudyModeAction,type StudyModeSession} from './study-mode';
 import type {SavePlanner} from './PlannerWorkspace';
 import './study-mode.css';
 
@@ -36,6 +36,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  const [checkedMethod,setCheckedMethod]=useState<string|undefined>(undefined),[materialCheck,setMaterialCheck]=useState<MaterialSelfCheck|undefined>(undefined);
  const [sessionDate,setSessionDate]=useState(''),[scheduledDeadline,setScheduledDeadline]=useState<number|null>(null),[recovery,setRecovery]=useState<StudyCheckpoint|null>(()=>{try{return checkpointKey?readCheckpoint(window.sessionStorage,checkpointKey):null;}catch{return null;}}),[checkpointFailed,setCheckpointFailed]=useState(false);
  const [rating,setRating]=useState<Rating>(''),[taskIds,setTaskIds]=useState<string[]>([]),[topicIds,setTopicIds]=useState<string[]>([]),[saving,setSaving]=useState(false),[savingPilot,setSavingPilot]=useState(false),[pilotMessage,setPilotMessage]=useState(''),[budgetMessage,setBudgetMessage]=useState(''),[savingBudget,setSavingBudget]=useState(false);
+ const [startMessage,setStartMessage]=useState(''),[endMessage,setEndMessage]=useState('');
  const [minimized,setMinimized]=useState(false),[awaySince,setAwaySince]=useState<number|null>(null);
  const phase=session?.phase;
  const compact=!!session&&(!visible||minimized);
@@ -84,6 +85,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   if(!recovery)return;
   const restored=restoreStudyCheckpoint(recovery,plannerClock().date,performance.now(),Date.now());
   if(!restored)return;
+  setStartMessage('');setEndMessage('');
   const fresh=candidates(restored.date,restored.session.plannedItems,restored.scope,restored.allowUntracked);
   const active=fresh.find(a=>checkpointActivityMatches(restored,a))??null;
   const next=restored.session.adaptive&&restored.session.phase==='task'&&!active?advanceStudyMode(restored.session,'skip-task',restored.session.observedAt):restored.session;
@@ -94,7 +96,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
   setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.measurement;setPrevious(last?{kind:last.kind,subjectId:last.subjectId,...(last.kind==='chapter-review'&&last.id.startsWith('section:')?{sectionId:last.id.slice(8),completedMethod:last.practiceMethod}: {})}:undefined);setMinimized(false);setRecovery(null);setSession(next);
  }
- function begin(mode:'open'|'timed'|'scheduled'){
+ function begin(mode:'open'|'timed'|'scheduled',manual=false){
   if(session||recovery)return;
   const now=plannerClock(),value=Number(minutes);
   const segment=mode==='scheduled'?calendarSegments(data,now.date).filter(s=>s.sourceDate===now.date&&s.event.type==='study'&&s.start<=now.minute&&s.end>now.minute):[];
@@ -102,11 +104,15 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   const event=segment[0],slot=event?.event.slots.find(s=>s.index===event.slotIndex);
   const block=event&&slot?.id?data.studyDays?.find(d=>d.date===now.date&&d.readable)?.blocks.find(b=>b.eventId===event.eventId&&b.slotId===slot.id&&b.start===event.start&&b.end===event.end):undefined;
   const duration=mode==='open'?null:mode==='scheduled'?Math.min(240,event!.end-now.minute):value;
+  const guided=automatic&&!manual;
+  const nextSession=createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled',guided);
+  const first=guided?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null;
+  if(guided&&!first){setStartMessage('No eligible activity fits this session. Choose another subject, allow existing untracked decks, confirm covered sections, or start a manual timer. No focused time has been started.');return;}
+  setStartMessage('');setEndMessage('');
   setSessionDate(now.date);setScheduledDeadline(mode==='scheduled'&&duration!==null?Date.now()+duration*60000:null);setRating('');setTaskIds([]);setTopicIds([]);setShowCountdown(false);setMinimized(false);
   clearAnswerDraft();
-  const nextSession=createStudyMode(crypto.randomUUID(),performance.now(),duration,block?.items??[],mode==='scheduled',automatic);
   setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setHandled([]);setPrevious(undefined);setSinceBreak(0);setActivityLog([]);
-  setActivity(automatic?chooseStudyActivity(candidates(now.date,nextSession.plannedItems),duration??240,new Set()):null);
+  setActivity(first);
   setSession(nextSession);
  }
  function startExamQuestion(sectionIds:string[]){
@@ -122,7 +128,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  }
  function action(value:StudyModeAction){
   if(!session)return;
-  const now=performance.now(),next=advanceStudyMode(session,value,now);
+  const now=performance.now();let next=advanceStudyMode(session,value,now);
   if(session.adaptive){
    if((value==='finish-task'||value==='skip-task')&&session.phase==='task'&&next.phase==='deciding'&&activity){
     clearAnswerDraft();setHandled(old=>[...new Set([...old,activity.id])]);
@@ -144,7 +150,10 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
    if(value==='next-task'&&next.phase==='task'&&session.phase!=='task'){
     const remaining=next.endAt===null?240:Math.floor((next.endAt-next.observedAt)/60000);
     if(session.phase==='break')setSinceBreak(next.taskMs);
-    setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(handled),previous));
+    const chosen=chooseStudyActivity(candidates(plannerClock().date,next.plannedItems),remaining,new Set(handled),previous);
+    next=resolveGuidedNextTask(session,now,!!chosen);
+    setCheckedMethod(undefined);setMaterialCheck(undefined);setReviewId(crypto.randomUUID());setActivity(chosen);
+    if(!chosen)setEndMessage('No further eligible activity fits the remaining time. Your session is ready to review; no extra focused time has been added.');
    }
   }
   setSession(next);
@@ -172,17 +181,23 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  <Button variant="outline" onClick={()=>{setMinimized(false);open();}}>Return to guided study</Button></section>;
  if(!visible)return null;
  const planned=session?.plannedItems[session.completedTasks];
+ const requestedMinutes=Number(minutes),validMinutes=Number.isInteger(requestedMinutes)&&requestedMinutes>=10&&requestedMinutes<=240;
+ const firstRecommendation=!session&&!recovery&&automatic&&validMinutes?chooseStudyActivity(candidates(current.date),requestedMinutes,new Set()):null;
  return <section className="sl-ui sl-tool sl-stack" aria-label="Guided study mode">
  <h3>Study Mode</h3>
  {checkpointFailed&&<p role="status">Browser checkpoint storage is unavailable. Save before leaving Study Mode.</p>}
  {!session&&recovery?<div className="sl-card sl-stack"><h4>Recover your study session</h4><p>Last checkpoint: {recovery.date}. Time away from this page is not counted as study. Saved test answers remain in your account.</p>{restoreStudyCheckpoint(recovery,current.date,performance.now(),Date.now())?<Button onClick={resumeCheckpoint}>Resume session</Button>:<p>This checkpoint is expired or from another study day. It cannot be resumed as today's study.</p>}<Button variant="outline" onClick={()=>{if(window.confirm('Discard this unsaved timer checkpoint and its local answer draft? Saved test answers remain in your account.'))discardCheckpoint();}}>Discard checkpoint</Button></div>:!session?<><p>Let the learning engine choose homework, flashcard reviews, new deck creation and practice from material you have covered. Existing custom and manual study plans remain available.</p>
- {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks and saved practice in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/><ClassCoverageEditor data={data} review={review} save={save} request={request}/><StudyMaterialsEditor data={data} save={save} request={request} ownerKey={checkpointKey}/></>}
+ {automatic&&<><SelectField label="Subjects for this session" options={[{id:'',label:'Automatically choose subjects'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={scope} onChange={setScope}/><Checkbox label="Use my existing decks and saved practice in subjects without chapter tracking" checked={allowUntracked} onChange={setAllowUntracked}/></>}
  {review?.status==='ready'&&review.admission&&<details className="sl-disclosure"><summary>Review workload and new questions</summary><p>{review.admission.dueMinutes} minutes of known due reviews · {review.admission.upcomingMinutes} minutes additionally scheduled in the next 14 days.</p>{save&&<SelectField label="Daily review budget" value={String(review.admission.budget)} disabled={savingBudget} options={[...new Set([10,15,20,30,45,60,90,120,review.admission.budget])].sort((a,b)=>a-b).map(n=>({id:String(n),label:n+' minutes'}))} onChange={v=>void changeBudget(Number(v))}/>}<p>{review.admission.remaining} additional new questions allowed in the rolling 24-hour window. {review.admission.reason==='backlog'?'Clear some due reviews before introducing more.':review.admission.reason==='reserve'?'Upcoming reviews already fill the estimated budget.':review.admission.reason==='unknown'?'Some review data is unavailable or unclassified; manual testing remains available.':review.admission.reason==='daily-limit'?'The current introduction limit has been reached.':'The engine will reassess after each saved response.'}</p><p className="sl-help">This is a conservative planning limit, not a complete future workload prediction. It does not prevent creating flashcards, alter dates, or restrict manual Smart Test.</p>{budgetMessage&&<p role="status">{budgetMessage}</p>}</details>}
  {save&&<details className="sl-disclosure"><summary>Experimental recall scheduling</summary><p>Optional, separate pilots for native list recall, timeline ordering and explicitly authored exact typed answers. They start from future first responses and do not migrate existing due dates. Timeline ordering is cued sequence practice, not free recall. Self-marked, AI-marked and other question types retain ordinary scheduling. Turning either pilot off restores ordinary scheduling for that format's subsequent reviews, not historical dates.</p><Checkbox label="Use experimental FSRS scheduling for eligible list recall" checked={data.recallPilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled)}/><Checkbox label="Use experimental FSRS scheduling for eligible timeline ordering" checked={data.timelinePilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled,'timeline')}/><Checkbox label="Use experimental FSRS scheduling for approved exact typed answers" checked={data.typedPilotEnabled===true} disabled={savingPilot} onChange={enabled=>void changePilot(enabled,'typed')}/>{pilotMessage&&<p role="status">{pilotMessage}</p>}</details>}
  {scheduled&&<Button onClick={()=>begin('scheduled')}>Start scheduled study · {timeLabel(scheduled.end)}</Button>}
+ {automatic&&<div className="sl-card sl-stack" aria-label="Starting activity recommendation"><h4>{firstRecommendation?'Suggested starting activity':'Ready when you are'}</h4>{firstRecommendation?<><p><strong>{firstRecommendation.title}</strong> · {firstRecommendation.minutes} min suggested</p><p className="sl-help">{firstRecommendation.reason}</p></>:<p className="sl-help">No eligible activity fits the selected subject and duration. Add or confirm class progress, choose another subject, or use a manual timer.</p>}<p className="sl-help">The engine checks again when you start. It chooses the next activity after each completed or skipped task.</p></div>}
  <TextInput label="Study session minutes" type="number" min={10} max={240} step={5} value={minutes} onChange={event=>setMinutes(event.target.value)}/>
- <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button></div></>:session.phase==='review'?<>
+ <div className="sl-row"><Button disabled={!Number.isInteger(Number(minutes))||Number(minutes)<10||Number(minutes)>240} onClick={()=>begin('timed')}>Start timed study</Button><Button variant="outline" onClick={()=>begin('open')}>Just start — no countdown</Button>{automatic&&<Button variant="outline" disabled={!validMinutes} onClick={()=>begin('timed',true)}>Start manual timer instead</Button>}</div>
+ {startMessage&&<p role="status">{startMessage}</p>}
+ {automatic&&<><ClassCoverageEditor data={data} review={review} save={save} request={request}/><StudyMaterialsEditor data={data} save={save} request={request} ownerKey={checkpointKey}/></>}</>:session.phase==='review'?<>
  {endedDraft?.response&&<details className="sl-disclosure"><summary>Copy remaining local answer before ending the session</summary><p className="sl-help">This is not a recorded practice result. Copy any text you want to keep before saving or discarding the session.</p><p style={{whiteSpace:'pre-wrap'}}>{endedDraft.response}</p></details>}
+ {endMessage&&<p role="status">{endMessage}</p>}
  <h4>What did you study?</h4>{activityLog.length>0&&<ul className="planner-list">{activityLog.map((item,i)=><li key={i}>{item.title} · {item.outcome}{item.measurement?' · '+Math.round(item.measurement.observedMs/60000)+' min observed':''}</li>)}</ul>}<p>{clock(session.taskMs)} focused · {session.completedTasks} tasks finished · {clock(session.breakMs)} on breaks</p>
  {sessionDate!==current.date&&<p role="status">This session belongs to an earlier study day and cannot be saved as today's study log.</p>}{save?<><SelectField label="How did the session go?" value={rating} options={[{id:'',label:'No rating'},{id:'good',label:'Good'},{id:'ok',label:'Okay'},{id:'bad',label:'Tough'}]} onChange={value=>setRating(value as Rating)}/>
  <h4>Homework or projects completed</h4>
