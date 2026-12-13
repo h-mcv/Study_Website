@@ -1,3 +1,5 @@
+import {materialScopeReadiness,practiceScopeKey,synthesisPracticeReady} from '../preview/src/features/learning/practice-readiness.ts';
+import {practiceContrastIndex,contrastingPractice} from '../preview/src/features/learning/practice-contrast.ts';
 import {selectExamPractice,examScopeAvailability} from '../preview/src/features/learning/exam-scope-practice.ts';
 import {readMaterialProgress,readMaterialMarkComparisons} from '../preview/src/features/learning/material-progress.ts';
 import {materialPageRange} from '../preview/src/features/learning/material-extraction.ts';
@@ -386,4 +388,51 @@ test('same-response teacher comparisons preserve the AI estimate and original te
  assert.equal(readMaterialMarkComparisons(cleared,at+3000).overall.pairs,0);
  assert.equal(readStudyMaterials(cleared).attempts[0].disputed,true);
  assert.equal(readStudyMaterials(cleared).attempts[0].feedback.earned,3);
+});
+
+
+test('reviewed generic contrast and synthesis metadata survives a guarded import and is removed on remapping',()=>{
+ let {s,c,m}=setup();
+ const a=c.sections[0].id,b=c.sections[1].id;
+ s=write(s,{kind:'set-learning-section',chapterId:c.id,sectionId:b,status:'covered'});
+ const base={...question(m,[a,b]),teacherMarks:null,losses:[],reference:'Synthetic combination',practiceIntent:{version:1,kind:'synthesis'}};
+ assert.ok(applyPlannerCommand(s,{...base,sectionIds:[a]},today).error);
+ assert.ok(applyPlannerCommand(s,{...base,practiceIntent:{version:1,kind:'contrast',family:'bad family',side:'a'}},today).error);
+ assert.ok(applyPlannerCommand(s,{...base,reviewed:false},today).error);
+ s=write(s,base);
+ const q=readStudyMaterials(s).questions[0];
+ assert.deepEqual(q.practiceIntent,{version:1,kind:'synthesis'});
+ const remapped=write(s,{kind:'remap-material-question',questionId:q.id,sectionIds:[a],reviewed:true});
+ assert.equal(readStudyMaterials(remapped).questions[0].practiceIntent,undefined);
+ assert.deepEqual(readStudyMaterials(s).questions[0].practiceIntent,{version:1,kind:'synthesis'});
+});
+
+test('generic practice roles support content-independent interleaving and synthesis without inflating readiness',()=>{
+ const at=Date.UTC(2026,11,5,12),DAY=86400000;
+ const base={materialId:'m',reviewedAt:at-DAY,teacherMarks:null,maxMarks:10};
+ const a={...base,id:'a',sectionIds:['alpha'],practiceIntent:{version:1,kind:'contrast',family:'method-choice',side:'a'}};
+ const b={...base,id:'b',sectionIds:['beta'],practiceIntent:{version:1,kind:'contrast',family:'method-choice',side:'b'}};
+ const combined={...base,id:'ab',sectionIds:['alpha','beta'],practiceIntent:{version:1,kind:'synthesis'}};
+ const qs=[a,b,combined],ms=[{id:'m',subjectId:'s'}];
+ const attempts=[a,b].flatMap(q=>[0,1].map(i=>({id:q.id+i,questionId:q.id,sessionId:q.id+i,at:at+i*DAY,assistance:'none',firstInSession:true,feedback:{earned:9,max:10},scopeKey:JSON.stringify(q.sectionIds)})));
+ const ready=(rows=attempts,when=today)=>materialScopeReadiness(qs,ms,rows,when);
+ assert.equal(ready().size,2);
+ assert.ok(ready().has(practiceScopeKey('s',['alpha'])));
+ assert.equal(synthesisPracticeReady(combined,'s',ready(),attempts),true);
+ assert.equal(synthesisPracticeReady({...combined,practiceIntent:undefined},'s',ready(),attempts),false);
+ assert.equal(synthesisPracticeReady(combined,'other',ready(),attempts),false);
+ assert.equal(synthesisPracticeReady(combined,'s',ready(),[...attempts,{questionId:'ab'}]),false);
+ assert.equal(synthesisPracticeReady(combined,'s',ready(attempts.map(r=>r.id==='b1'?{...r,disputed:true}:r)),attempts),false);
+ const assisted={...attempts[3],id:'retry',at:at+2*DAY,assistance:'cue'};
+ assert.equal(synthesisPracticeReady(combined,'s',ready([...attempts,assisted]),attempts),false);
+ assert.equal(ready(attempts,'2027-02-01').size,0);
+ const contrasts=practiceContrastIndex(qs,ms,attempts,today);
+ assert.ok(contrastingPractice(contrasts.get('a'),contrasts.get('b')));
+ assert.equal(contrasts.has('ab'),false);
+ const activity={kind:'material-question',subjectId:'s',title:'Practice',minutes:15,minimum:15,priority:62,essential:false,reason:'Reviewed source',instructions:'Independent attempt'};
+ const simple={...activity,id:'a'},synth={...activity,id:'z',synthesisReady:true};
+ assert.equal(chooseStudyActivity([simple,synth],30,new Set()).id,'z');
+ assert.equal(chooseStudyActivity([{...simple,priority:63},synth],30,new Set()).id,'a');
+ assert.equal(chooseStudyActivity([simple,synth],10,new Set()),null);
+ assert.equal(chooseStudyActivity([simple,synth,{...simple,id:'hw',kind:'homework',essential:true}],30,new Set()).id,'hw');
 });
