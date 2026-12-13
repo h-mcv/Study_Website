@@ -18,7 +18,7 @@ const initial:LegacyStudySnapshot={settings:{},subjects:[{id:'m',taxonomyId:'mat
 const documents:PaperDocument[]=[{id:'lc/maths/2025/paper.pdf',cycle:'lc',subjectId:'maths',subjectName:'Mathematics',year:2025,label:'Higher Level Paper 1',language:'english',kind:'paper',level:'higher',bytes:100}];
 function initialRubricState():LegacyStudySnapshot{
  let state:LegacyStudySnapshot={settings:{},subjects:[{id:'p',name:'Spanish',active:true}]};
- const date='2026-12-10',at=Date.UTC(2026,11,10,12);
+ const date='2026-12-10',at=Date.now()-86400000;
  const chapter=applyPlannerCommand(state,{kind:'add-learning-chapter',subjectId:'p',book:'Synthetic',edition:'',title:'Synthetic chapter',sections:['Skill']},date);
  if('error' in chapter)throw Error(chapter.error);state=chapter.snapshot;
  const c=readClassCoverage(state)!.chapters[0]!,section=c.sections[0]!.id;
