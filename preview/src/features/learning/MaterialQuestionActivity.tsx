@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {ArchiveQuestionPage} from './ArchiveQuestionPage';
+import {ReviewedRubricActivity} from './ReviewedRubricActivity';
 import {indexedPaperComponent} from './exam-question-index';
 import {type MaterialSelfCheck} from './material-self-check';
 import {ArchiveSchemeReview} from './ArchiveSchemeReview';
@@ -12,7 +13,7 @@ import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,markFeedbackForStorage,type MarkFeedback} from '../papers/practice-marking';
 import {requestExtendedFeedback,type ExtendedResponseFeedback} from './extended-response-feedback';
-export function MaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false,onSelfCheck}:{onSelfCheck?:(result:MaterialSelfCheck|undefined)=>void;question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false,onSelfCheck}:{onSelfCheck?:(result:MaterialSelfCheck|undefined)=>void;question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
  const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding,'',uncertainRecovery);
  const {mode,response,submitted,assistance}=draft;
  const [paperReady,setPaperReady]=useState(false);
@@ -115,4 +116,9 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
   </>}
   {busy&&<p role="status">Processing your attempt…</p>}{message&&<p role="status">{message}</p>}
  </section>;
+}
+
+
+export function MaterialQuestionActivity(props:Parameters<typeof WrittenMaterialQuestionActivity>[0]){
+ return props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery}/>:<WrittenMaterialQuestionActivity {...props}/>;
 }
