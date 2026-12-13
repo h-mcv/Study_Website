@@ -3,6 +3,7 @@ import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {ArchiveQuestionPage} from './ArchiveQuestionPage';
 import {ReviewedRubricActivity} from './ReviewedRubricActivity';
+import {ObjectiveTaskActivity} from './ObjectiveTaskActivity';
 import {indexedPaperComponent} from './exam-question-index';
 import {type MaterialSelfCheck} from './material-self-check';
 import {ArchiveSchemeReview} from './ArchiveSchemeReview';
@@ -120,5 +121,5 @@ function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftB
 
 
 export function MaterialQuestionActivity(props:Parameters<typeof WrittenMaterialQuestionActivity>[0]){
- return props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false}/>:<WrittenMaterialQuestionActivity {...props}/>;
+ return props.question?.objectiveTask?<ObjectiveTaskActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false}/>:props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false}/>:<WrittenMaterialQuestionActivity {...props}/>;
 }
