@@ -296,7 +296,16 @@ export async function checkPlannerParity(page,origin,variant){
  await audio.getByRole('button',{name:'Remove recording',exact:true}).click();
  assert.equal(await audio.locator('audio').count(),0);
  await guided.getByRole('button',{name:'Skip activity',exact:true}).click();
- await guided.getByRole('button',{name:'Choose next activity',exact:true}).click();
+ // The remaining candidate may be a deck-creation suggestion; explicitly
+ // skip any such task before asserting that the automatic session is exhausted.
+ for(let i=0;i<4;i++){
+  await guided.getByRole('button',{name:'Choose next activity',exact:true}).click();
+  const skip=guided.getByRole('button',{name:'Skip activity',exact:true});
+  const ended=guided.getByText('No further eligible activity fits the remaining time.',{exact:false});
+  await skip.or(ended).waitFor();
+  if(await ended.count())break;
+  await skip.click();
+ }
  await guided.getByText('No further eligible activity fits the remaining time.',{exact:false}).waitFor();
  assert.equal(await guided.getByRole('timer',{name:'Current task elapsed'}).count(),0);
  accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
