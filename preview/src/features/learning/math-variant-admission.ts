@@ -47,7 +47,10 @@ export function nextMathVariant(snapshot:LegacyStudySnapshot,scope:{deckId:strin
    attempts.push({at:row.at,session:evidence.reviewSessionId,score:row.score,eligible:evidence.firstAttempt&&evidence.marking==='matching',id:row.id});
   }
   const spaced=spacedFirstExposures(attempts).slice(-2);
-  if(spaced.length===2&&spaced.every(r=>r.score===1))return {card,variant:next};
+  const latest=[...attempts].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id)).at(-1);
+  // A later failure, assisted response or immediate retry invalidates
+  // the current progression signal even if two older successes remain.
+  if(spaced.length===2&&spaced.at(-1)?.id===latest?.id&&spaced.every(r=>r.score===1))return {card,variant:next};
  }
  return null;
 }
