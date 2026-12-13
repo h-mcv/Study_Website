@@ -125,3 +125,10 @@ test('disputed or remapped material attempts cannot trigger supported instructio
  assert.equal(rank([attempt(0),attempt(1,{disputed:true})]).methods[0].id,'problem');
  assert.equal(rank([attempt(0),attempt(1,{scopeKey:'["other"]'})]).methods[0].id,'problem');
 });
+
+
+test('a later successful same-day restart never substitutes for the first weaker comparable response',()=>{
+ const observations=[obs('recall',1,5),obs('recall',0,2),obs('recall',1,1.99)];
+ assert.equal(chooseQuestionIntent({kind:'term'},observations).reason,'initial-retrieval');
+ assert.equal(chooseQuestionIntent({kind:'term'},observations.slice().reverse()).reason,'initial-retrieval');
+});
