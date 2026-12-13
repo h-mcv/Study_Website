@@ -140,8 +140,8 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const m=materials.find(m=>m.id===q.materialId);
   return !!m&&compatibleArchive(data,m.subjectId,q.archive?.subjectKey)&&materialQuestionEligible(q,m,coverage);
  });
- const contrasts=practiceContrastIndex(eligibleQuestions,materials,attempts,context.date);
  const readiness=materialScopeReadiness(eligibleQuestions,materials,attempts,context.date);
+ const contrasts=practiceContrastIndex(eligibleQuestions,materials,attempts,context.date,readiness);
  for(const q of eligibleQuestions){
   const m=materials.find(m=>m.id===q.materialId);
   if(!m)continue;
