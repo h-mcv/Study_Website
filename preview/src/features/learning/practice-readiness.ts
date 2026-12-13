@@ -17,7 +17,7 @@ export function materialScopeReadiness(questions:readonly SourceQuestion[],mater
  for(const a of attempts)counts.set(a.id,(counts.get(a.id)??0)+1);
  for(const a of attempts){
   const q=byQuestion.get(a.questionId),subject=q&&owners.get(q.materialId);
-  if(!q||!subject||!q.sectionIds.length||!Number.isSafeInteger(a.at)||a.at<q.reviewedAt||counts.get(a.id)!==1)continue;
+  if(!q||q.rubric||!subject||!q.sectionIds.length||!Number.isSafeInteger(a.at)||a.at<q.reviewedAt||counts.get(a.id)!==1)continue;
   const d=new Date(a.at);if(!Number.isFinite(d.getTime()))continue;
   const elapsed=daysTo(date,dateKey(d));if(!Number.isFinite(elapsed)||elapsed<0||elapsed>30)continue;
   const key=practiceScopeKey(subject,q.sectionIds),rows=groups.get(key)??[];
@@ -36,5 +36,5 @@ export function materialScopeReadiness(questions:readonly SourceQuestion[],mater
  * A multi-section question might just contain unrelated subparts, so
  * membership alone is not evidence that synthesis is being assessed. */
 export function synthesisPracticeReady(question:SourceQuestion,subjectId:string,ready:ReadonlySet<string>,attempts:readonly MaterialAttempt[]){
- return question.practiceIntent?.kind==='synthesis'&&question.sectionIds.length>=2&&question.teacherMarks===null&&!attempts.some(a=>a.questionId===question.id)&&question.sectionIds.every(id=>ready.has(practiceScopeKey(subjectId,[id])));
+ return !question.rubric&&question.practiceIntent?.kind==='synthesis'&&question.sectionIds.length>=2&&question.teacherMarks===null&&!attempts.some(a=>a.questionId===question.id)&&question.sectionIds.every(id=>ready.has(practiceScopeKey(subjectId,[id])));
 }
