@@ -28,7 +28,7 @@ export function parseWorkingRows(text:string):WorkingCriterion|null{
   if(!points||!/^[1-5]$/.test(points))return null;
   if(kind==='number'&&args.length===3){
    steps.push({label,points:Number(points),criterion:{kind:'number',value:{version:1,value:args[0],absoluteTolerance:args[1],units:args[2]?args[2].split(';').map(s=>s.trim()):[]}}});
-  }else if((kind==='expression'||kind==='expanded'||kind==='factorised'||kind==='solutions')&&args.length===2){
+  }else if((kind==='expression'||kind==='expanded'||kind==='factorised'||kind==='solutions'||kind==='real-solutions')&&args.length===2){
    steps.push({label,points:Number(points),criterion:{kind:'algebra',value:{version:1,variable:args[0],expression:args[1],...(kind==='expression'?{}:{mode:kind})}}});
   }else return null;
  }
