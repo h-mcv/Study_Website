@@ -4,6 +4,7 @@ import {buildMathVariant,mathVariantDescriptor,mathVariantForQuestion,VARIANT_LI
 import {questionSourceCurrent,sourceContentIndex} from './question-source-version.ts';
 import {questionVersion,readReviewEvidence,sourceRefsKey} from './evidence-contract.ts';
 import {DAY} from './engine.ts';
+import {spacedFirstExposures} from './spaced-exposures.ts';
 /** Only introduce the next variant after two spaced, independent complete
  * results on the previous one. Due work and admission are checked by caller. */
 export function nextMathVariant(snapshot:LegacyStudySnapshot,scope:{deckId:string;subjectId:string},now:number):{card:StudyCard;variant:number}|null{
@@ -38,20 +39,15 @@ export function nextMathVariant(snapshot:LegacyStudySnapshot,scope:{deckId:strin
   if(!history||typeof previous.id!=='string')continue;
   const version=questionVersion(previous),refs=sourceRefsKey(previous.sourceRefs);
   if(!version||!refs)continue;
-  const attempts:{at:number;session:string;score:number;marking:string;id:string}[]=[];
+  const attempts:{at:number;session:string;score:number;eligible:boolean;id:string}[]=[];
   for(const row of historyByQuestion.get(previous.id)??[]){
    if(row.questionId!==previous.id||typeof row.id!=='string'||counts.get(row.id)!==1||typeof row.at!=='number'||!Number.isSafeInteger(row.at)||row.at<0||row.at>now||now-row.at>30*DAY||typeof row.score!=='number'||!Number.isFinite(row.score)||row.score<0||row.score>1||row.type!=='short'||row.dimension!=='application')continue;
    const evidence=readReviewEvidence(row.learningEvidence);
-   if(!evidence||!evidence.firstAttempt||evidence.questionVersion!==version||sourceRefsKey(row.sourceRefs)!==refs)continue;
-   attempts.push({at:row.at,session:evidence.reviewSessionId,score:row.score,marking:evidence.marking,id:row.id});
+   if(!evidence||evidence.questionVersion!==version||sourceRefsKey(row.sourceRefs)!==refs)continue;
+   attempts.push({at:row.at,session:evidence.reviewSessionId,score:row.score,eligible:evidence.firstAttempt&&evidence.marking==='matching',id:row.id});
   }
-  const seen=new Set<string>(),spaced:typeof attempts=[];
-  for(const attempt of attempts.sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id))){
-   if(seen.has(attempt.session))continue;seen.add(attempt.session);
-   if(spaced.length&&spaced[0]!.at-attempt.at<DAY)continue;
-   spaced.push(attempt);if(spaced.length===2)break;
-  }
-  if(spaced.length===2&&spaced.every(r=>r.score===1&&r.marking==='matching'))return {card,variant:next};
+  const spaced=spacedFirstExposures(attempts).slice(-2);
+  if(spaced.length===2&&spaced.every(r=>r.score===1))return {card,variant:next};
  }
  return null;
 }
