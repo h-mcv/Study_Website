@@ -36,3 +36,11 @@ export function studyModeTime(session:StudyModeSession){
  breakElapsed:session.phase==='break'?session.observedAt-session.phaseStartedAt:0,
  sessionTime:session.endAt===null?session.observedAt-session.startedAt:Math.max(0,session.endAt-session.observedAt)};
 }
+
+
+/** Resolve an adaptive transition without starting a phantom task when the
+ * engine has nothing eligible. Decision and break time are not focused work. */
+export function resolveGuidedNextTask(session:StudyModeSession,now:number,hasActivity:boolean){
+ if(!session.adaptive||session.phase!=='deciding'&&session.phase!=='break')return session;
+ return advanceStudyMode(session,hasActivity?'next-task':'finish',now);
+}
