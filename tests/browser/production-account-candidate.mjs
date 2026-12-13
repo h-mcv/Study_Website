@@ -112,7 +112,7 @@ try{
       assert.deepEqual(input,{question:'Explain the fixture concept',scheme:'Award two marks for the definition',answer:'A partial definition',max:2});
       assert.match(body.systemInstruction.parts[0].text,/untrusted/);
       markingRequests.push(input);
-      const points=[{criterion:'Definition',awarded:1,available:markingRequests.length===1?3:2,feedback:'Add the missing detail.'}];
+      const points=[{criterion:'Definition',awarded:1,available:markingRequests.length===1?3:2,feedback:'Add the missing detail.',schemeExcerpt:input.scheme,answerExcerpt:input.answer}];
       return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({points,workedAnswer:'Complete definition',next:'Revise the definition',mistakeType:'recall'})}]}}]}});
      }
      assert.equal(variant,'lc');
@@ -292,10 +292,12 @@ try{
    await marking.getByLabel('Available marks').fill('2');
    await marking.getByLabel('Your typed answer').fill('A partial definition');
    await marking.getByRole('button',{name:'Get estimated feedback'}).click();
-   await marking.getByText('The AI returned an inconsistent mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
+   await marking.getByText('The AI returned an inconsistent or unsupported mark breakdown. Check the scheme excerpt and try again.',{exact:true}).waitFor();
    assert.equal(await marking.getByRole('region',{name:'Estimated marking feedback'}).count(),0);
    await marking.getByRole('button',{name:'Get estimated feedback'}).click();
    await marking.getByText('Estimated mark: 1 / 2 (50%)',{exact:true}).waitFor();
+   await marking.getByText('Marking guidance: “Award two marks for the definition”',{exact:true}).waitFor();
+   await marking.getByText('Your answer: “A partial definition”',{exact:true}).waitFor();
    assert.equal(markingRequests.length,2);assert.equal(writes.length,2);
    await account.getByRole('button',{name:'Sign out',exact:true}).click();
    await account.getByText('Clear the open AI marking form before continuing.',{exact:true}).waitFor();
