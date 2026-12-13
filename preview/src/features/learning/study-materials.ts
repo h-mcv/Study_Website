@@ -5,21 +5,23 @@ import {readSubjectProfile} from '../../data/subject-profile.ts';
 import {archiveSubjectCompatible} from './archive-subject-scope.ts';
 import {readArchive,type ArchiveSelection} from './exam-evidence.ts';
 import {decodeMarkResponse,type MarkFeedback} from '../papers/practice-marking.ts';
+import {decodeObjectiveTask,assessObjectiveTask,objectiveFeedback,type ObjectiveTask,type ObjectiveOutcome,type ObjectiveResponse} from './objective-task.ts';
 import {decodeReviewedRubric,assessReviewedRubric,type ReviewedRubric,type RubricOrigin,type RubricScore} from './reviewed-rubric.ts';
 
 export type MaterialKind='textbook'|'solutions'|'worksheet'|'school-exam'|'notes'|'licensed'|'sec-paper';
 export type Material={id:string;subjectId:string;title:string;kind:MaterialKind;edition:string;permission:'private-authorised';createdAt:number};
 export type MarkLoss={category:MistakeCategory;marks:number;description:string};
 export type MaterialPracticeIntent={version:1;kind:'contrast';family:string;side:'a'|'b'}|{version:1;kind:'synthesis'};
-export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;practiceIntent?:MaterialPracticeIntent;rubric?:ReviewedRubric;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
-export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online'|'external';marking:'estimated-ai'|RubricOrigin;rubricScores?:RubricScore[];firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;scopeKey?:string;teacherComparison?:{earned:number;recordedAt:number};feedback:MarkFeedback};
+export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;practiceIntent?:MaterialPracticeIntent;rubric?:ReviewedRubric;objectiveTask?:ObjectiveTask;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
+export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online'|'external';marking:'estimated-ai'|RubricOrigin|'objective-key';rubricScores?:RubricScore[];objectiveOutcomes?:ObjectiveOutcome[];firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;scopeKey?:string;teacherComparison?:{earned:number;recordedAt:number};feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
- | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;practiceIntent?:MaterialPracticeIntent;rubric?:ReviewedRubric;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
+ | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;practiceIntent?:MaterialPracticeIntent;rubric?:ReviewedRubric;objectiveTask?:ObjectiveTask;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
  | {kind:'add-material-batch';questions:ReviewedQuestionInput[]}
  | {kind:'remap-material-question';questionId:string;sectionIds:string[];reviewed:boolean}
  | {kind:'record-material-attempt';questionId:string;questionReviewedAt:number;expectedSections?:string[];attemptId:string;sessionId:string;mode:'paper'|'online';assistance?:'none'|'cue';feedback:MarkFeedback}
+ | {kind:'record-material-objective-attempt';questionId:string;questionReviewedAt:number;expectedSections:string[];attemptId:string;sessionId:string;assistance:'none'|'cue';responses:ObjectiveResponse[]}
  | {kind:'record-material-rubric-attempt';questionId:string;questionReviewedAt:number;expectedSections:string[];attemptId:string;sessionId:string;assistance:'none'|'cue';origin:RubricOrigin;scores:RubricScore[];confirmedSameResponse:boolean}
  | {kind:'set-material-teacher-comparison';questionId:string;attemptId:string;earned:number|null;confirmedSameResponse:boolean}
  | {kind:'set-material-attempt-disputed';questionId:string;attemptId:string;disputed:boolean}
@@ -63,6 +65,8 @@ function decode(value:unknown):StudyMaterials|null{
   const archive=isRecord(q.archive)&&typeof q.archive.subjectKey==='string'?readArchive(q.archive,q.archive.subjectKey):null;
   if(q.archive!==undefined&&(!archive||byId.get(q.materialId)?.kind!=='sec-paper'||archive.paperPage===undefined)||byId.get(q.materialId)?.kind==='sec-paper'&&!archive)return null;
   if(q.referenceOnly!==undefined&&(q.referenceOnly!==true||!archive||q.prompt!==referenceOnlyPrompt(q.reference)||q.solution!==''||q.originalWorkings!==undefined||q.teacherMarks!==null||q.losses.length!==0))return null;
+  const objectiveTask=q.objectiveTask===undefined?null:decodeObjectiveTask(q.objectiveTask,q.maxMarks);
+  if(q.objectiveTask!==undefined&&(!objectiveTask||q.referenceOnly||archive||q.rubric!==undefined))return null;
   const rubric=q.rubric===undefined?null:decodeReviewedRubric(q.rubric,q.maxMarks);
   if(q.rubric!==undefined&&(!rubric||q.referenceOnly||archive))return null;
   const practiceIntent=q.practiceIntent===undefined?null:decodeMaterialPracticeIntent(q.practiceIntent,q.sectionIds.length);
@@ -74,21 +78,23 @@ function decode(value:unknown):StudyMaterials|null{
   }
   if(losses.length&&(q.teacherMarks===null||byId.get(q.materialId)?.kind!=='school-exam'||losses.reduce((n,l)=>n+l.marks,0)>(q.maxMarks as number)-(q.teacherMarks as number)))return null;
   if(q.teacherMarks!==null&&byId.get(q.materialId)?.kind!=='school-exam')return null;
-  characters+=(rubric?JSON.stringify(rubric).length:0)+q.prompt.length+q.solution.length+(typeof q.originalWorkings==='string'?q.originalWorkings.length:0)+losses.reduce((n,l)=>n+l.description.length,0);
+  characters+=(objectiveTask?JSON.stringify(objectiveTask).length:0)+(rubric?JSON.stringify(rubric).length:0)+q.prompt.length+q.solution.length+(typeof q.originalWorkings==='string'?q.originalWorkings.length:0)+losses.reduce((n,l)=>n+l.description.length,0);
   if(characters>240000)return null;
-  ids.add(q.id);questions.push({id:q.id,materialId:q.materialId,reference:q.reference,prompt:q.prompt,solution:q.solution,...(typeof q.originalWorkings==='string'?{originalWorkings:q.originalWorkings}:{}),...(archive?{archive}:{}),...(q.referenceOnly===true?{referenceOnly:true as const}:{}),...(practiceIntent?{practiceIntent}:{}),...(rubric?{rubric}:{}),sectionIds:[...q.sectionIds],minutes:q.minutes,maxMarks:q.maxMarks,teacherMarks:q.teacherMarks,losses,reviewedAt:q.reviewedAt});
+  ids.add(q.id);questions.push({id:q.id,materialId:q.materialId,reference:q.reference,prompt:q.prompt,solution:q.solution,...(typeof q.originalWorkings==='string'?{originalWorkings:q.originalWorkings}:{}),...(archive?{archive}:{}),...(q.referenceOnly===true?{referenceOnly:true as const}:{}),...(practiceIntent?{practiceIntent}:{}),...(rubric?{rubric}:{}),...(objectiveTask?{objectiveTask}:{}),sectionIds:[...q.sectionIds],minutes:q.minutes,maxMarks:q.maxMarks,teacherMarks:q.teacherMarks,losses,reviewedAt:q.reviewedAt});
  }
  const attempts:MaterialAttempt[]=[],attemptIds=new Set<string>(),sessions=new Set<string>();
  const byQuestion=new Map(questions.map(q=>[q.id,q]));
  const rawAttempts=value.attempts??[];
  if(!Array.isArray(rawAttempts)||rawAttempts.length>250)return null;
  for(const a of rawAttempts){
-  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online'||a.mode==='external')||!(a.marking==='estimated-ai'||a.marking==='self-rubric'||a.marking==='teacher-reported')||a.disputed!==undefined&&a.disputed!==true||a.scopeKey!==undefined&&!validScopeKey(a.scopeKey)||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
+  if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online'||a.mode==='external')||!(a.marking==='estimated-ai'||a.marking==='self-rubric'||a.marking==='teacher-reported'||a.marking==='objective-key')||a.disputed!==undefined&&a.disputed!==true||a.scopeKey!==undefined&&!validScopeKey(a.scopeKey)||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
   const q=byQuestion.get(a.questionId);
   if(!q||q.referenceOnly||a.at<q.reviewedAt||q.maxMarks===null||q.maxMarks>400)return null;
-  const rubricResult=q.rubric&&a.marking!=='estimated-ai'?assessReviewedRubric(q.rubric,a.rubricScores):null;
-  if(q.rubric?(!rubricResult||a.marking==='estimated-ai'||a.mode!=='external'||a.assistance===undefined||a.scopeKey===undefined):a.marking!=='estimated-ai'||a.mode==='external'||a.rubricScores!==undefined)return null;
-  const result=rubricResult??decodeMarkResponse(a.feedback,q.maxMarks);
+  const rubricResult=q.rubric&&(a.marking==='self-rubric'||a.marking==='teacher-reported')?assessReviewedRubric(q.rubric,a.rubricScores):null;
+  const objectiveResult=q.objectiveTask&&a.marking==='objective-key'?objectiveFeedback(q.objectiveTask,a.objectiveOutcomes):null;
+  if(q.objectiveTask?(!objectiveResult||a.mode!=='online'||a.assistance===undefined||a.scopeKey===undefined||a.rubricScores!==undefined):a.objectiveOutcomes!==undefined||a.marking==='objective-key')return null;
+  if(q.rubric?(!rubricResult||a.mode!=='external'||a.assistance===undefined||a.scopeKey===undefined):a.mode==='external'||a.rubricScores!==undefined||(!q.objectiveTask&&a.marking!=='estimated-ai'))return null;
+  const result=objectiveResult??rubricResult??decodeMarkResponse(a.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||!isRecord(a.feedback)||a.feedback.earned!==result.feedback.earned)return null;
   const comparison=a.teacherComparison;
   if(comparison!==undefined&&(a.marking!=='estimated-ai'||!isRecord(comparison)||!int(comparison.earned,0,q.maxMarks)||!int(comparison.recordedAt,a.at,8640000000000000)))return null;
@@ -96,7 +102,7 @@ function decode(value:unknown):StudyMaterials|null{
   if(characters>480000)return null;
   const sessionKey=JSON.stringify([a.questionId,a.sessionId]);
   if(a.firstInSession&&sessions.has(sessionKey))return null;
-  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:a.marking,...(rubricResult?{rubricScores:rubricResult.scores}:{}),firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),...(typeof a.scopeKey==='string'?{scopeKey:a.scopeKey}:{}),...(isRecord(comparison)&&typeof comparison.earned==='number'&&typeof comparison.recordedAt==='number'?{teacherComparison:{earned:comparison.earned,recordedAt:comparison.recordedAt}}:{}),feedback:result.feedback});
+  sessions.add(sessionKey);attemptIds.add(a.id);attempts.push({id:a.id,questionId:a.questionId,sessionId:a.sessionId,at:a.at,mode:a.mode,marking:a.marking,...(rubricResult?{rubricScores:rubricResult.scores}:{}),...(objectiveResult?{objectiveOutcomes:objectiveResult.outcomes}:{}),firstInSession:a.firstInSession,...(a.assistance===undefined?{}:{assistance:a.assistance}),...(a.disputed===true?{disputed:true as const}:{}),...(typeof a.scopeKey==='string'?{scopeKey:a.scopeKey}:{}),...(isRecord(comparison)&&typeof comparison.earned==='number'&&typeof comparison.recordedAt==='number'?{teacherComparison:{earned:comparison.earned,recordedAt:comparison.recordedAt}}:{}),feedback:result.feedback});
  }
  return {version:1,materials,questions,attempts};
 }
@@ -138,7 +144,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const sections=coverage?.chapters.filter(c=>c.subjectId===material?.subjectId).flatMap(c=>c.sections)??[];
   if(!material||!active(material.subjectId)||command.reviewed!==true||!Array.isArray(command.sectionIds)||command.sectionIds.some(id=>!sections.some(s=>s.id===id)))return {error:'Review the original question and choose only sections in the source subject.'};
   if(!archiveMatchesSubject(snapshot,material.subjectId,command.archive))return {error:'The examination archive does not match the selected material subject.'};
-  const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),...(command.archive?{archive:command.archive}:{}),...(command.referenceOnly!==undefined?{referenceOnly:command.referenceOnly}:{}),...(command.practiceIntent!==undefined?{practiceIntent:command.practiceIntent}:{}),...(command.rubric!==undefined?{rubric:command.rubric}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
+  const q={id:crypto.randomUUID(),materialId:material.id,reference:command.reference,prompt:command.prompt,solution:command.solution,...(typeof command.originalWorkings==='string'?{originalWorkings:command.originalWorkings}:{}),...(command.archive?{archive:command.archive}:{}),...(command.referenceOnly!==undefined?{referenceOnly:command.referenceOnly}:{}),...(command.practiceIntent!==undefined?{practiceIntent:command.practiceIntent}:{}),...(command.rubric!==undefined?{rubric:command.rubric}:{}),...(command.objectiveTask!==undefined?{objectiveTask:command.objectiveTask}:{}),sectionIds:command.sectionIds,minutes:command.minutes,maxMarks:command.maxMarks,teacherMarks:command.teacherMarks,losses:command.losses,reviewedAt:now};
   if(typeof q.reference!=='string'||typeof q.prompt!=='string'||prior.questions.some(old=>questionKey(old)===questionKey(q)||!!q.archive&&old.archive?.paperId===q.archive.paperId&&normalized(old.reference)===normalized(q.reference)&&(old.referenceOnly===true||q.referenceOnly===true)))return {error:'This question is already in your reviewed library, or its wording/reference is invalid.'};
   next={...prior,questions:[...prior.questions,q]};
  }else if(command.kind==='remap-material-question'){
@@ -153,12 +159,20 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   next={...prior,questions:prior.questions.map(row=>{if(row.id!==q.id)return row;const updated={...row,sectionIds:[...command.sectionIds]};if(scopeChanged)delete updated.practiceIntent;return updated;}),attempts:scopeChanged?prior.attempts.map(row=>row.questionId===q.id&&row.scopeKey===undefined?{...row,scopeKey:oldScope}:row):prior.attempts};
  }else if(command.kind==='record-material-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
-  if(!q||q.referenceOnly||q.rubric||!m||!active(m.subjectId)||!archiveMatchesSubject(snapshot,m.subjectId,q.archive)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||command.expectedSections!==undefined&&(!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds))||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode)||command.assistance!==undefined&&command.assistance!=='none'&&command.assistance!=='cue')return {error:'This question or attempt is unavailable or changed.'};
+  if(!q||q.referenceOnly||q.rubric||q.objectiveTask||!m||!active(m.subjectId)||!archiveMatchesSubject(snapshot,m.subjectId,q.archive)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||!q.solution.trim()||q.maxMarks===null||q.maxMarks>400||q.reviewedAt!==command.questionReviewedAt||command.expectedSections!==undefined&&(!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds))||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!['paper','online'].includes(command.mode)||command.assistance!==undefined&&command.assistance!=='none'&&command.assistance!=='cue')return {error:'This question or attempt is unavailable or changed.'};
   const result=decodeMarkResponse(command.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||command.feedback.earned!==result.feedback.earned)return {error:'Estimated mark breakdown is inconsistent.'};
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
   if(prior.attempts.length>=250)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,scopeKey:materialSectionKey(q.sectionIds),...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
+ }else if(command.kind==='record-material-objective-attempt'){
+  const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
+  if(!q?.objectiveTask||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||q.reviewedAt!==command.questionReviewedAt||!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds)||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!int(now,q.reviewedAt,8640000000000000)||!(command.assistance==='none'||command.assistance==='cue'))return {error:'The objective task or its reviewed scope is unavailable or changed.'};
+  const result=assessObjectiveTask(q.objectiveTask,command.responses);
+  if(!result)return {error:'Submit valid responses for every item, including explicit blanks.'};
+  if(prior.attempts.length>=250)return {error:'Material attempt storage is full.'};
+  const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
+  next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:'online',marking:'objective-key',objectiveOutcomes:result.outcomes,firstInSession,scopeKey:materialSectionKey(q.sectionIds),assistance:command.assistance,feedback:result.feedback}]};
  }else if(command.kind==='record-material-rubric-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   if(!q?.rubric||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||q.reviewedAt!==command.questionReviewedAt||!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds)||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!int(now,q.reviewedAt,8640000000000000)||!(command.assistance==='none'||command.assistance==='cue')||!(command.origin==='teacher-reported'||command.origin==='self-rubric')||command.confirmedSameResponse!==true)return {error:'Confirm the assessment of this exact completed response using its current reviewed rubric and scope.'};
@@ -202,7 +216,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
  * A disputed first response still occupies its original day/session; never
  * promote a later, potentially cued retry into independent evidence. */
 export function independentMaterialAttempt(a:MaterialAttempt){
- return a.marking!=='self-rubric'&&a.marking!=='teacher-reported'&&a.firstInSession&&a.assistance==='none'&&a.disputed!==true&&Number.isFinite(a.feedback.max)&&a.feedback.max>0&&Number.isFinite(a.feedback.earned)&&a.feedback.earned>=0&&a.feedback.earned<=a.feedback.max;
+ return a.marking!=='objective-key'&&a.marking!=='self-rubric'&&a.marking!=='teacher-reported'&&a.firstInSession&&a.assistance==='none'&&a.disputed!==true&&Number.isFinite(a.feedback.max)&&a.feedback.max>0&&Number.isFinite(a.feedback.earned)&&a.feedback.earned>=0&&a.feedback.earned<=a.feedback.max;
 }
 
 /** Legacy attempts without a scope key are compatible until a reviewed remap
