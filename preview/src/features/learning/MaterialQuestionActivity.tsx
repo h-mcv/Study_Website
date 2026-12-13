@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextArea} from '../../ui/controls';
 import {NativeInput} from '../../ui/native-controls';
 import {ArchiveQuestionPage} from './ArchiveQuestionPage';
+import {indexedPaperComponent} from './exam-question-index';
 import {type MaterialSelfCheck} from './material-self-check';
 import {ArchiveSchemeReview} from './ArchiveSchemeReview';
 import {type SourceQuestion} from './study-materials';
@@ -107,7 +108,7 @@ export function MaterialQuestionActivity({question,request,save,sessionId,draftB
    {!referenceOnly&&<><h5>Reviewed solution</h5><p style={{whiteSpace:'pre-wrap'}}>{question.solution||'No solution saved. Check your original resource or ask your teacher.'}</p></>}
    {question.archive&&<ArchiveSchemeReview archive={question.archive}/>}
    {referenceOnly&&assistance==='none'&&<div className="sl-card sl-stack"><p>After comparing your completed attempt with the full marking scheme, choose when you need to revisit this question.</p><RadioGroup label="After self-check" options={[{id:'compared',label:'I compared and corrected my work; revisit in three days'},{id:'retry',label:'I compared my work and need another attempt tomorrow'}]} value={draft.materialCheck??''} onChange={v=>{if(v==='compared'||v==='retry')update({materialCheck:v});}}/><Button variant="outline" disabled={!draft.materialCheck} onClick={()=>update({materialCheck:undefined})}>Clear self-check choice</Button><p className="sl-help">This is a self-reported next-step preference, not a score. Finish and save the study session to record it.</p></div>}
-   <p>Source reference: {question.reference}</p>
+   <p>Source reference: {question.archive&&indexedPaperComponent(question.archive.paperId)?`${indexedPaperComponent(question.archive.paperId)} · `:''}{question.reference}</p>
    {question.teacherMarks!==null&&<p>Original teacher-awarded marks: {question.teacherMarks}/{question.maxMarks}</p>}
    {question.losses.length>0&&<><h5>Previous lost marking points</h5><ul>{question.losses.map((l,i)=><li key={i}>{l.marks} marks · {l.category} · {l.description}</li>)}</ul></>}
    <p className="sl-help">Self-checks, qualitative written feedback and revealed solutions are not saved as marked evidence. Guided reminders are stored as assisted practice; they do not increase the independent repeat interval. An AI-marked repeat does not establish independent mastery of a new question.</p>
