@@ -143,7 +143,8 @@ try{
  await rubric.getByRole('button',{name:'Rubric result saved',exact:true}).waitFor();
  await page.getByText(/Saved rubric awards: .*"marking":"self-rubric","earned":2/).waitFor();
  await page.getByRole('button',{name:'New rubric practice session',exact:true}).click();
- await rubric.getByLabel('I used additional hints or a model during this attempt',{exact:true}).check();
+ await rubric.getByLabel('I used additional hints or a model during this attempt',{exact:true}).click();
+ await rubric.getByText('Assisted practice — this cannot extend an independent review interval.',{exact:true}).waitFor();
  await rubric.getByLabel('I have completed the attempt and am ready to compare it with the scoring criteria',{exact:true}).check();
  await rubric.getByRole('button',{name:'Submit attempt and open criteria'}).click();
  await awardA.fill('4');await awardB.fill('6');
