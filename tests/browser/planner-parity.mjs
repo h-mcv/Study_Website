@@ -152,6 +152,24 @@ export async function checkPlannerParity(page,origin,variant){
 
  await view('Focus timer');
  const guided=panel.getByRole('region',{name:'Guided study mode'});
+ // Empty subject has no assigned work or covered material. A failed
+ // automatic start must neither count timer time nor persist a session.
+ await guided.getByLabel('Subjects for this session',{exact:true}).selectOption('mu');
+ const preview=guided.getByLabel('Starting activity recommendation',{exact:true});
+ await preview.getByRole('heading',{name:'Ready when you are',exact:true}).waitFor();
+ const beforeEmpty=await stored(page,variant);
+ await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+ await guided.getByText('No eligible activity fits this session.',{exact:false}).waitFor();
+ assert.equal(await guided.getByRole('timer',{name:'Current task elapsed'}).count(),0);
+ assert.deepEqual(await stored(page,variant),beforeEmpty);
+ await guided.getByRole('button',{name:'Start manual timer instead',exact:true}).click();
+ await guided.getByRole('timer',{name:'Current task elapsed'}).waitFor();
+ accept(page);await guided.getByRole('button',{name:'Finish guided session',exact:true}).click();
+ accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
+ assert.deepEqual(await stored(page,variant),beforeEmpty);
+ await guided.getByLabel('Subjects for this session',{exact:true}).selectOption('');
+ await preview.getByRole('heading',{name:'Suggested starting activity',exact:true}).waitFor();
+
  await guided.getByText('Experimental recall scheduling',{exact:true}).click();
  const listPilot=guided.getByLabel('Use experimental FSRS scheduling for eligible list recall',{exact:true}),timelinePilot=guided.getByLabel('Use experimental FSRS scheduling for eligible timeline ordering',{exact:true});
  assert.equal(await listPilot.isChecked(),false);assert.equal(await timelinePilot.isChecked(),false);
@@ -278,7 +296,9 @@ export async function checkPlannerParity(page,origin,variant){
  await audio.getByRole('button',{name:'Remove recording',exact:true}).click();
  assert.equal(await audio.locator('audio').count(),0);
  await guided.getByRole('button',{name:'Skip activity',exact:true}).click();
- await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+ await guided.getByRole('button',{name:'Choose next activity',exact:true}).click();
+ await guided.getByText('No further eligible activity fits the remaining time.',{exact:false}).waitFor();
+ assert.equal(await guided.getByRole('timer',{name:'Current task elapsed'}).count(),0);
  accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
  // Indexed PDF-only practice, including a multi-page marking scheme. Use
  // deterministic local route fixtures rather than live copyrighted PDFs.
