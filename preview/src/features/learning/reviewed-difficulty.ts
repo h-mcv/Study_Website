@@ -3,7 +3,7 @@ import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 import {spacedFirstExposures} from './spaced-exposures.ts';
 
 type Decision={level:ReviewedDifficulty['level'];reason:'entry'|'maintain'|'step-down'|'step-up'};
-type Exposure={at:number;id:string;session:string;eligible:boolean;score:number;level:ReviewedDifficulty['level'];questionId:string};
+type Exposure={at:number;id:string;session:string;eligible:boolean;score:number;level:ReviewedDifficulty['level'];questionId:string;prompt:string};
 /** Explicitly reviewed tiers are comparable only in the same family,
  * subject, exact covered scope and response modality. A higher difficulty
  * is not a higher grade. Progression requires recent spaced successful
@@ -31,7 +31,7 @@ export function reviewedDifficultyPreferences(questions:readonly SourceQuestion[
   const score=a.feedback.earned/a.feedback.max;
   if(!Number.isFinite(score)||score<0||score>1)continue;
   const independent=q.objectiveTask?a.marking==='objective-key'&&!!a.objectiveOutcomes&&a.firstInSession&&a.assistance==='none'&&!a.disputed:independentMaterialAttempt(a);
-  groups.get(key)!.rows.push({at:a.at,id:a.id,session:a.sessionId,eligible:independent&&materialAttemptMatchesScope(a,q),score,level:q.reviewedDifficulty.level,questionId:q.id});
+  groups.get(key)!.rows.push({at:a.at,id:a.id,session:a.sessionId,eligible:independent&&materialAttemptMatchesScope(a,q),score,level:q.reviewedDifficulty.level,questionId:q.id,prompt:q.prompt.trim().replace(/\s+/g,' ').toLowerCase()});
  }
  const result=new Map<string,Decision>();
  for(const {questions:qs,rows} of groups.values()){
@@ -47,7 +47,7 @@ export function reviewedDifficultyPreferences(questions:readonly SourceQuestion[
    else if(latest?.id===recent.id&&higher!==undefined){
     const previous=accepted.at(-2);
     // Do not skip a reviewed level, even when the middle tier is missing.
-    if(higher===current+1&&previous&&previous.level===current&&previous.questionId!==recent.questionId&&previous.score>=.85&&recent.score>=.85){
+    if(higher===current+1&&previous&&previous.level===current&&previous.questionId!==recent.questionId&&previous.prompt!==recent.prompt&&previous.score>=.85&&recent.score>=.85){
      // No intervening failed, assisted or unclassified exposure can bridge the pair.
      const between=ordered.filter(r=>r.at>=previous.at&&r.at<=recent.at);
      if(between.length===2)decision={level:higher,reason:'step-up'};
