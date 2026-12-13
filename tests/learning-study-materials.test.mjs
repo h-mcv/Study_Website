@@ -436,3 +436,40 @@ test('generic practice roles support content-independent interleaving and synthe
  assert.equal(chooseStudyActivity([simple,synth],10,new Set()),null);
  assert.equal(chooseStudyActivity([simple,synth,{...simple,id:'hw',kind:'homework',essential:true}],30,new Set()).id,'hw');
 });
+
+
+test('synthetic student progresses from independent component practice to a reviewed synthesis through the actual writer and selector',()=>{
+ let {s,c,m}=setup();
+ const a=c.sections[0].id,b=c.sections[1].id;
+ s=write(s,{kind:'set-learning-section',chapterId:c.id,sectionId:b,status:'covered'});
+ const at=Date.UTC(2026,11,1,12),DAY=86400000;
+ function add(reference,sections,practiceIntent){
+  const command={kind:'add-material-question',materialId:m.id,reference,prompt:'Synthetic test prompt '+reference,solution:'Synthetic reviewed scoring guidance',sectionIds:sections,minutes:15,maxMarks:10,teacherMarks:null,losses:[],reviewed:true,...(practiceIntent?{practiceIntent}:{})};
+  const r=applyMaterialCommand(s,command,at);assert.ok(r.snapshot,r.error);s=r.snapshot;
+  return readStudyMaterials(s).questions.at(-1);
+ }
+ const left=add('Component A',[a],{version:1,kind:'contrast',family:'choose-method',side:'a'});
+ const right=add('Component B',[b],{version:1,kind:'contrast',family:'choose-method',side:'b'});
+ const combined=add('Integration A and B',[a,b],{version:1,kind:'synthesis'});
+ const ordinary=add('Ordinary two-part exercise',[a,b]);
+ const candidates=()=>studyActivityCandidates(readPlannerData(s),undefined,{date:today,subjectId:'p'});
+ const find=(q)=>candidates().find(a=>a.materialQuestionId===q.id);
+ assert.equal(find(combined).synthesisReady,undefined);
+ const feedback={earned:9,max:10,points:[{criterion:'Synthetic criterion',available:10,awarded:9,feedback:'Near-complete'}],workedAnswer:'Synthetic feedback',next:'Check the remaining step',mistakeType:'other'};
+ for(const q of [left,right])for(const offset of [2,4]){
+  const r=applyMaterialCommand(s,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:q.reviewedAt,expectedSections:q.sectionIds,attemptId:q.id+'-'+offset,sessionId:q.id+'-session-'+offset,mode:'online',assistance:'none',feedback},at+offset*DAY);
+  assert.ok(r.snapshot,r.error);s=r.snapshot;
+ }
+ assert.equal(find(combined).synthesisReady,true);
+ assert.equal(find(ordinary).synthesisReady,undefined);
+ const chosen=chooseStudyActivity([find(ordinary),find(combined)],30,new Set());
+ assert.equal(chosen.materialQuestionId,combined.id);
+ assert.match(chosen.reason,/synthesis/);
+ assert.equal(materialQuestionForActivity(readPlannerData(s),chosen).id,combined.id);
+ const disputed=applyMaterialCommand(s,{kind:'set-material-attempt-disputed',questionId:right.id,attemptId:right.id+'-4',disputed:true},at+6*DAY);
+ assert.ok(disputed.snapshot,disputed.error);s=disputed.snapshot;
+ assert.equal(find(combined).synthesisReady,undefined);
+ s=write(s,{kind:'set-learning-section',chapterId:c.id,sectionId:b,status:'in-progress'});
+ assert.equal(find(combined),undefined);
+ assert.equal(readStudyMaterials(s).attempts.length,4);
+});
