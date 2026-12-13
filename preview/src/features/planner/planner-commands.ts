@@ -260,6 +260,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'add-material-batch':
     case 'add-material-question':
     case 'remap-material-question':
+    case 'record-material-objective-attempt':
     case 'record-material-rubric-attempt':
     case 'record-material-attempt':
     case 'set-material-attempt-disputed':
