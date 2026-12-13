@@ -26,7 +26,7 @@ const lcMaths2025P1='lc/maths/2025/paper-paper-one-higher-level-ev.pdf';
 const lcMaths2025P2='lc/maths/2025/paper-paper-two-higher-level-ev.pdf';
 const lcMaths2025Scheme='lc/maths/2025/sec-marking-schemes/LC003ALP000EV.pdf';
 const lcMaths2025SourceP1='https://bunny-wp-pullzone-uopc8vt2si.b-cdn.net/wp-content/uploads/2023/10/Maths-LC-H-2025-P1.pdf';
-const lcMaths2025SourceP2='https://bunny-wp-pullzone-uopc8vt2si.b-cdn.net/wp-content/uploads/2023/10/Maths-LC-H-2025-P2.pdf';
+const lcMaths2025SourceP2='https://a.storyblok.com/f/152956/x/d45457df4e/2025-lc-maths-h-paper-2.pdf';
 const lcMaths2025SourceScheme='https://blob-static.studyclix.ie/cms/media/76c31c98-125d-4504-9d0e-9a245da13d57.pdf';
 /** Index of independently inspected SEC paper and marking-scheme
  * pages (physical PDF page numbers, not printed footer numbers). Topic tags
@@ -171,11 +171,17 @@ export function indexedQuestionDraft(entry:IndexedExamQuestion,documents:readonl
  if(!archive)return null;
  return {archive,minutes:entry.minutes,row:{reference:entry.reference,prompt:'',workings:'',solution:'',maxMarks:entry.marks,teacherMarks:null,uncertain:true,notes:'Copy only the selected question or subparts and corresponding marking guidance. Verify against original PDF pages.'}};
 }
+/** Keep the reference used by the marking scheme unchanged; distinguish
+ * numbered papers in discovery labels and search without changing saved IDs. */
+export function indexedPaperComponent(paperId:string){
+ const part=/\/paper-paper-(one|two|three)-/.exec(paperId)?.[1];
+ return part==='one'?'Paper 1':part==='two'?'Paper 2':part==='three'?'Paper 3':'';
+}
 export function findIndexedQuestions(documents:readonly PaperDocument[],subject:string,search:string){
  const query=search.trim().toLowerCase().split(/\s+/).filter(Boolean);
  return EXAM_QUESTION_INDEX.flatMap(entry=>{
   const resolved=resolveIndexedQuestion(entry,documents);
-  if(!resolved||subject&&resolved.paper.subjectId!==subject||!query.every(term=>[entry.reference,...entry.topics,resolved.paper.subjectName,String(resolved.paper.year)].join(' ').toLowerCase().includes(term)))return [];
+  if(!resolved||subject&&resolved.paper.subjectId!==subject||!query.every(term=>[entry.reference,...entry.topics,resolved.paper.subjectName,resolved.paper.label,indexedPaperComponent(entry.paperId),String(resolved.paper.year)].join(' ').toLowerCase().includes(term)))return [];
   return [resolved];
  });
 }
