@@ -24,7 +24,7 @@ export function materialPracticePolicy(q:SourceQuestion,m:Material,attempts:read
   for(const a of accepted.slice().reverse()){if(a.attempt.feedback.earned/a.attempt.feedback.max<.85)break;good++;}
   const interval=!valid(last)?1:independent?score<.5?1:score<.85?2:good>=3?28:good===2?14:7:score===1?3:1;
   const elapsed=daysTo(date,lastDay),eligible=elapsed>=interval;
-  return {eligible,priority:62+(valid(last)?24*(1-score):0)+(eligible?Math.min(10,Math.max(0,elapsed-interval)):0),intervalDays:interval,reason:independent?'teacher-reported-rubric':valid(last)?'self-assessed-rubric':'reviewed-rubric'};
+  return {eligible,priority:62+(valid(last)?24*(1-score):0)+(eligible?Math.min(10,Math.max(0,elapsed-interval)):0),intervalDays:interval,reason:valid(last)?last.marking==='teacher-reported'?'teacher-reported-rubric':'self-assessed-rubric':'reviewed-rubric'};
  }
  const byDay=new Map<string,MaterialAttempt>();
  for(const a of rows){
