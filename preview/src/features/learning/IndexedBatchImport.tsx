@@ -6,7 +6,7 @@ import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {documentUrl,type PaperDocument,type ExamCycle} from '../papers/paper-catalogue';
 import {loadMaterialArchive,readArchiveMaterialRange} from './archive-material';
 import {archiveSubjectKeys} from './archive-subject-scope';
-import {findIndexedQuestions} from './exam-question-index';
+import {findIndexedQuestions,indexedPaperComponent} from './exam-question-index';
 import {indexedSectionSuggestions,fullyCoveredIndexedSuggestion} from './indexed-section-suggestions';
 import {scopeOptions} from './material-classification';
 import {indexedAlreadySaved,prepareIndexedBatch,prepareCoveredIndexedBatch,reviewedIndexedBatch,MAX_INDEXED_BATCH,type IndexedBatchDraft} from './indexed-batch';
@@ -100,7 +100,7 @@ export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerK
  <Button variant="outline" disabled={locked||!coveredCandidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={prepareCovered}>Prepare covered original-paper questions for review</Button>
  <Button variant="outline" disabled={locked||!visibleCandidates.length||drafts.length>=MAX_INDEXED_BATCH} onClick={()=>setSelected(old=>[...new Set([...old,...visibleCandidates.map(r=>r.entry.id)])].slice(0,MAX_INDEXED_BATCH-drafts.length))}>Select matching questions up to limit</Button>
  <Button variant="outline" disabled={locked||!selected.length} onClick={()=>setSelected([])}>Clear selection</Button>
- {visibleCandidates.map(({entry,paper})=><Checkbox key={entry.id} label={paper.year+' · '+entry.reference+' · '+entry.topics[0]+' · '+entry.marks+' marks'} checked={selected.includes(entry.id)} disabled={locked||!selected.includes(entry.id)&&selected.length+drafts.length>=MAX_INDEXED_BATCH} onChange={checked=>setSelected(old=>checked?[...new Set([...old,entry.id])]:old.filter(id=>id!==entry.id))}/>)}
+ {visibleCandidates.map(({entry,paper})=><Checkbox key={entry.id} label={paper.year+' · '+(indexedPaperComponent(entry.paperId)?indexedPaperComponent(entry.paperId)+' · ':'')+entry.reference+' · '+entry.topics[0]+' · '+entry.marks+' marks'} checked={selected.includes(entry.id)} disabled={locked||!selected.includes(entry.id)&&selected.length+drafts.length>=MAX_INDEXED_BATCH} onChange={checked=>setSelected(old=>checked?[...new Set([...old,entry.id])]:old.filter(id=>id!==entry.id))}/>)}
  <Button disabled={locked||!selected.length||selected.length+drafts.length>MAX_INDEXED_BATCH} onClick={prepare}>Prepare {selected.length} question drafts</Button></>}
  {busy&&<Button variant="outline" onClick={cancel}>Cancel</Button>}
  {message&&<p role="status">{message}</p>}
@@ -111,7 +111,7 @@ export function IndexedBatchImport({material,data,save,request,ownerKey}:{ownerK
  {drafts.map(d=>{
  const paper=docs.find(p=>p.id===d.entry.paperId),scheme=docs.find(p=>p.id===d.entry.schemeId),row=d.source.row;
  const suggestions=indexedSectionSuggestions(d.entry,data.learningCoverage,material.subjectId);
- return <details key={d.entry.id} className="sl-disclosure"><summary>{d.reviewed?'Reviewed':'Needs review'} · {d.source.archive.paperYear} · {d.entry.reference}</summary><div className="sl-stack">
+ return <details key={d.entry.id} className="sl-disclosure"><summary>{d.reviewed?'Reviewed':'Needs review'} · {d.source.archive.paperYear} · {indexedPaperComponent(d.entry.paperId)?indexedPaperComponent(d.entry.paperId)+' · ':''}{d.entry.reference}</summary><div className="sl-stack">
  <p>{d.entry.topics.join(' · ')} · {d.entry.marks} indexed marks</p>
  {paper&&<a href={documentUrl(paper)+'#page='+d.entry.paperPage} target="_blank" rel="noreferrer">Open original question PDF page{d.entry.paperEndPage?'s':''} {d.entry.paperPage}{d.entry.paperEndPage?'–'+d.entry.paperEndPage:''}</a>}
  {scheme&&<a href={documentUrl(scheme)+'#page='+d.entry.schemePage} target="_blank" rel="noreferrer">Open marking scheme PDF page{d.entry.schemeEndPage?'s':''} {d.entry.schemePage}{d.entry.schemeEndPage?'–'+d.entry.schemeEndPage:''}</a>}
