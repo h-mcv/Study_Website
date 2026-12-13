@@ -22,12 +22,13 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  const [confirmed,setConfirmed]=useState(false),[recordingConfirmed,setRecordingConfirmed]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false),attemptId=useRef('');
  if(!task)return <p role="status">Reviewed objective task unavailable.</p>;
- const responses=task.items.map(i=>({id:i.id,value:values[i.id]??''}));
+ const valueFor=(id:string)=>Object.hasOwn(values,id)?values[id]??'':'';
+ const responses=task.items.map(i=>({id:i.id,value:valueFor(i.id)}));
  const result=invalidRecovery?null:assessObjectiveTask(task,responses);
  const change=(id:string,value:string)=>{
   const next={...values,[id]:value};
   setValues(next);setConfirmed(false);
-  update({response:JSON.stringify(task.items.map(i=>({id:i.id,value:next[i.id]??''})))});
+  update({response:JSON.stringify(task.items.map(i=>({id:i.id,value:Object.hasOwn(next,i.id)?next[i.id]??'':''})))});
  };
  const eligible=!invalidRecovery&&draft.submitted&&(draft.assistance==='none'||draft.assistance==='cue')&&!failed;
  async function record(){
@@ -53,14 +54,14 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  {draft.assistance==='none'&&<Button variant="outline" onClick={()=>update({assistance:'cue'})}>Record that I used hints or notes</Button>}
  {draft.assistance==='cue'&&<p>Assisted practice — no independent review extension.</p>}
  {task.items.map((i,n)=><div key={i.id} className="sl-stack"><p><strong>{n+1}. {i.prompt}</strong> · {i.marks} marks</p>
- {i.kind==='text'?<TextInput label={'Response '+(n+1)} value={values[i.id]??''} maxLength={250} onChange={e=>change(i.id,e.target.value)}/>:<SelectField label={'Response '+(n+1)} value={values[i.id]??''} options={[{id:'',label:'Leave blank'},...(i.kind==='match'?(task.options??[]).map(o=>({id:o.id,label:o.label,disabled:task.items.some(other=>other.id!==i.id&&values[other.id]===o.id)})):i.options.map(o=>({id:o,label:o})))]} onChange={v=>change(i.id,v)}/>}
+ {i.kind==='text'?<TextInput label={'Response '+(n+1)} value={valueFor(i.id)} maxLength={250} onChange={e=>change(i.id,e.target.value)}/>:<SelectField label={'Response '+(n+1)} value={valueFor(i.id)} options={[{id:'',label:'Leave blank'},...(i.kind==='match'?(task.options??[]).map(o=>({id:o.id,label:o.label,disabled:task.items.some(other=>other.id!==i.id&&valueFor(other.id)===o.id)})):i.options.map(o=>({id:o,label:o})))]} onChange={v=>change(i.id,v)}/>}
  </div>)}
  {task.kind==='listening'&&<Checkbox label="I used the correct authorised recording for these reviewed questions" checked={recordingConfirmed} onChange={v=>{setRecordingConfirmed(v);setConfirmed(false);}}/>}
  <Checkbox label="I finished this attempt and am ready to check the answers" checked={confirmed} onChange={setConfirmed}/>
  <Button disabled={!confirmed||!result||task.kind==='listening'&&!recordingConfirmed} onClick={()=>update({submitted:true,response:JSON.stringify(responses)})}>Submit and check answers</Button>
  </>:<>
  {result?<><h5>Reviewed key result: {result.feedback.earned}/{result.feedback.max}</h5>
- {task.items.map((i,n)=><div className="sl-card sl-stack" key={i.id}><strong>{n+1}. {i.prompt} · {result.outcomes[n]?.correct?i.marks:0}/{i.marks}</strong><p>Your response: {i.kind==='match'?task.options?.find(o=>o.id===values[i.id])?.label??'Blank':values[i.id]||'Blank'}</p><p>Reviewed answer: {objectiveKeyLabel(task,i)}</p>{!result.outcomes[n]?.correct&&<p>{i.repair}</p>}</div>)}
+ {task.items.map((i,n)=><div className="sl-card sl-stack" key={i.id}><strong>{n+1}. {i.prompt} · {result.outcomes[n]?.correct?i.marks:0}/{i.marks}</strong><p>Your response: {i.kind==='match'?task.options?.find(o=>o.id===valueFor(i.id))?.label??'Blank':valueFor(i.id)||'Blank'}</p><p>Reviewed answer: {objectiveKeyLabel(task,i)}</p>{!result.outcomes[n]?.correct&&<p>{i.repair}</p>}</div>)}
  <p><strong>Next step:</strong> {result.feedback.next}</p>
  {save&&<Button disabled={!eligible||busy||saved} onClick={()=>void record()}>{saved?'Objective result saved':'Save objective result'}</Button>}
  </>:<p role="status">Recovered responses are inconsistent. Skip this activity and try a fresh attempt.</p>}
