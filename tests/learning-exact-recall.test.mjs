@@ -37,6 +37,13 @@ test('native matching requires the current approved source, never arbitrary gene
  assert.equal(scoreStoredQuestion(question,{kind:'text',value:'NA'},s).score,0);
  assert.equal(scoreStoredQuestion(question,{kind:'text',value:'NA',selfScore:1},s).score,1);
  assert.equal(scoreStoredQuestion(question,{kind:'text',value:'Na'}),null);
+ const sessionId='55555555-5555-4555-8555-555555555555';
+ const due=structuredClone(s);due.flashcardDecks[0].aiQuiz.questions[0].dueAt=Date.now()-DAY;
+ const staged=applyStoredStudyCommand(due,{kind:'start-bank',sessionId,deckIds:['d'],mode:'mixed'});
+ assert.ok(staged.snapshot,staged.error);
+ const refused=applyStoredStudyCommand(staged.snapshot,{kind:'grade-ai',sessionId,questionId:question.id,answer:{kind:'text',value:'NA'},grade:{score:1,feedback:'Invented',missing:[]}});
+ assert.ok(refused.error);
+ assert.equal(staged.snapshot.flashcardLearning.reviewHistory.length,0);
  for(const q of [{...question,stagedCardRecall:false},{...question,taskData:{exactRecallAnswers:['NA']}},{...question,answer:'changed'},{...question,type:'short'}])assert.equal(exactQuestionAnswers(q,s),null);
  const changed=fixture();changed.flashcardDecks[0].cards[0].data.exactRecallV1.answers=['Na'];
  assert.equal(scoreStoredQuestion(question,{kind:'text',value:'sodium'},changed),null);
