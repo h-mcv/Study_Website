@@ -218,7 +218,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  <div className="sl-row"><Button onClick={()=>action('finish-task')}>Finish task</Button>{session.adaptive&&<Button variant="outline" onClick={()=>action('skip-task')}>Skip activity</Button>}</div>
  </>:session.phase==='deciding'?<>
  <h4>{canTakeBreak(session)?'Ready for the next activity?':'Planned activities complete'}</h4>
- {session.adaptive&&<Button variant={session.taskMs-sinceBreak>=2700000?'outline':undefined} onClick={()=>action('next-task')}>Choose next activity</Button>}{canTakeBreak(session)&&<Button variant={session.adaptive&&session.taskMs-sinceBreak<2700000?'outline':undefined} onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}
+ {session.adaptive&&<Button variant={session.taskMs-sinceBreak>=2700000?'outline':'primary'} onClick={()=>action('next-task')}>Choose next activity</Button>}{canTakeBreak(session)&&<Button variant={session.adaptive&&session.taskMs-sinceBreak<2700000?'outline':'primary'} onClick={()=>action('take-break')}>{session.adaptive&&session.taskMs-sinceBreak>=2700000?'Recommended: take a break':'Take a break, then next task'}</Button>}
  <Button variant="outline" onClick={()=>action('finish')}>Finish session</Button>
  </>:<>
  <h4>Break</h4><p>{suggestions[Math.max(0,session.completedTasks-1)%suggestions.length]}</p><output role="timer" aria-label="Suggested break remaining">{time!.breakElapsed>300000?'+'+clock(time!.breakElapsed-300000):clock(300000-time!.breakElapsed)}</output>
