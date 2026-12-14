@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,RadioGroup,TextInput} from '../../ui/controls';
 import {LocalPracticeAudio} from './LocalPracticeAudio';
 import {usePracticeDraft,type PracticeDraftBinding} from './usePracticeDraft';
@@ -6,10 +6,12 @@ import {assessReviewedRubric,rubricLabel,type RubricOrigin} from './reviewed-rub
 import type {SourceQuestion} from './study-materials';
 import type {SavePlanner} from '../planner/PlannerWorkspace';
 
-export function ReviewedRubricActivity({question,save,sessionId,draftBinding,uncertainRecovery=false}:{question:SourceQuestion;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+export function ReviewedRubricActivity({question,save,sessionId,draftBinding,uncertainRecovery=false,onExitWarning}:{onExitWarning?:((warning:string|undefined)=>void)|undefined;question:SourceQuestion;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
  const {draft,update,restored,failed}=usePracticeDraft(draftBinding,'',uncertainRecovery);
  const [ready,setReady]=useState(false),[scores,setScores]=useState<Record<string,string>>({}),[origin,setOrigin]=useState<RubricOrigin>('self-rubric'),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false),attemptId=useRef('');
+ const warning=busy?'These marks are still being saved. Leave this activity anyway?':!saved&&Object.values(scores).some(v=>v.trim())?'Your entered marks have not been saved. Leave this activity anyway?':undefined;
+ useEffect(()=>{onExitWarning?.(warning);return()=>onExitWarning?.(undefined);},[onExitWarning,warning]);
  const rubric=question.rubric;
  if(!rubric)return <p role="status">This reviewed rubric is unavailable.</p>;
  const result=assessReviewedRubric(rubric,rubric.criteria.map(c=>({id:c.id,awarded:scores[c.id]!==undefined&&scores[c.id]!.trim()!==''?Number(scores[c.id]):null})));
