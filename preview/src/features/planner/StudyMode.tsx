@@ -94,7 +94,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
   setCheckedMethod(undefined);setMaterialCheck(undefined);setHandled(restored.handled);setSinceBreak(restored.sinceBreak);setReviewId(restored.reviewId);setReturningReviewId(restored.reviewId);setRating(restored.rating);
   setTaskIds(restored.taskIds.filter(id=>data.tasks.some(t=>t.id===id&&!t.done&&t.type!=='test')));
   setTopicIds(restored.topicIds.filter(id=>data.reviewTopics?.some(t=>t.id===id)));
-  setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.measurement;setPrevious(last?{kind:last.kind,subjectId:last.subjectId,...(last.kind==='chapter-review'&&last.id.startsWith('section:')?{sectionId:last.id.slice(8),completedMethod:last.practiceMethod}: {})}:undefined);setMinimized(false);setRecovery(null);setSession(next);
+  setActivityLog(restored.activityLog);const last=restored.activityLog.at(-1)?.outcome==='finished'?restored.activityLog.at(-1)?.measurement:undefined;setPrevious(last?{kind:last.kind,subjectId:last.subjectId,...(last.kind==='chapter-review'&&last.id.startsWith('section:')?{sectionId:last.id.slice(8),completedMethod:last.practiceMethod}: {})}:undefined);setMinimized(false);setRecovery(null);setSession(next);
  }
  function begin(mode:'open'|'timed'|'scheduled',manual=false){
   if(session||recovery)return;
@@ -141,9 +141,9 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
      currentMaterial.referenceOnly?materialCheck==='compared':
      !!data.studyMaterials?.attempts.some(a=>a.questionId===currentMaterial.id&&a.sessionId===session.id&&independentMaterialAttempt(a)&&materialAttemptMatchesScope(a,currentMaterial)&&a.feedback.earned/a.feedback.max>=.85)
     );
-    setPrevious({...activity,completedMethod:method,practiceContrasts:completedIndependent?activity.practiceContrasts:undefined});
+    setPrevious(outcome==='finished'?{...activity,completedMethod:method,practiceContrasts:completedIndependent?activity.practiceContrasts:undefined}:undefined);
     const checked=outcome==='finished'&&activity.kind==='material-question'&&currentMaterial?.referenceOnly&&materialCheck&&activity.materialReviewedAt!==undefined&&activity.materialScopeKey?{result:materialCheck,reviewedAt:activity.materialReviewedAt,scopeKey:activity.materialScopeKey}:undefined;
-    const measurement=activityMeasurement(activity,Math.max(0,next.taskMs-session.taskMs),outcome,method,checked);
+    const measurement=activityMeasurement(returningReviewId===reviewId?{...activity,timingLimited:true}:activity,Math.max(0,next.taskMs-session.taskMs),outcome,method,checked);
     setActivityLog(old=>[...old,{title:activity.title,outcome,...(measurement?{measurement}:{})}]);
     if(value==='finish-task'&&activity.classTopicId)setTopicIds(old=>[...new Set([...old,activity.classTopicId!])]);
    }
