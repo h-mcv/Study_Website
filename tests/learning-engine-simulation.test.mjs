@@ -118,6 +118,8 @@ function simulate(profile){
  assert.equal(counts.sessions,28);
  assert.ok(counts.activities>20&&counts.attempts>0);
  assert.equal(counts.homework,4);
+ if(profile.name==='steady'){assert.ok(counts.objective>0&&counts.rubric>0);}
+ if(profile.name==='struggling')assert.ok(counts.supported>0);
  return counts;
 }
 for(const profile of profiles)test('28-day synthetic student: '+profile.name,t=>{t.diagnostic(JSON.stringify(simulate(profile)));});
