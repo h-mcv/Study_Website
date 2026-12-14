@@ -1,3 +1,4 @@
+import {currentReviewedCard,type ReviewedCardIndex} from './reviewed-card-index.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {parseNumericValue} from './numeric-recall.ts';
 type Fraction={n:bigint;d:bigint};
@@ -302,14 +303,12 @@ export function algebraResponseResult(criterion:AlgebraCriterion,response:string
 export function algebraResponseScore(criterion:AlgebraCriterion,response:string):number|null{
  const result=algebraResponseResult(criterion,response);return result==='unsupported'?null:Number(result==='correct');
 }
-export function algebraQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot):AlgebraCriterion|null{
+export function algebraQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot,index?:ReviewedCardIndex):AlgebraCriterion|null{
  if(q.type!=='short'||q.dimension!=='application'||q.stagedCardRecall!==true||!isRecord(q.taskData)||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
  const expected=validateAlgebraCriterion(q.taskData.algebraCriterion),ref=q.sourceRefs[0];
  if(!expected||!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string')return null;
- const decks=snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===ref.deckId),deck=decks[0];
- if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
- const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
- if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==q.question||card.back!==q.answer)return null;
+ const card=currentReviewedCard(snapshot,ref.deckId,ref.cardId,index);
+ if(!card||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==q.question||card.back!==q.answer)return null;
  const actual=readAlgebraCriterion(card.data);
  return actual&&JSON.stringify(actual)===JSON.stringify(expected)?actual:null;
 }
