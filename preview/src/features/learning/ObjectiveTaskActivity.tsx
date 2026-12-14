@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,SelectField,TextInput} from '../../ui/controls';
 import {LocalPracticeAudio} from './LocalPracticeAudio';
 import {usePracticeDraft,type PracticeDraftBinding} from './usePracticeDraft';
@@ -13,7 +13,7 @@ function restoreAnswers(task:ObjectiveTask,response:string){
   return Object.fromEntries(raw.map(r=>[r.id,r.value])) as Record<string,string>;
  }catch{return null;}
 }
-export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,uncertainRecovery=false}:{question:SourceQuestion;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,uncertainRecovery=false,onExitWarning}:{onExitWarning?:((warning:string|undefined)=>void)|undefined;question:SourceQuestion;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
  const {draft,update,restored,failed}=usePracticeDraft(draftBinding,'',uncertainRecovery);
  const task=question.objectiveTask;
  const [initial]=useState(()=>task&&draft.response?restoreAnswers(task,draft.response):null);
@@ -21,6 +21,8 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  const [invalidRecovery]=useState(()=>draft.submitted&&initial===null);
  const [confirmed,setConfirmed]=useState(false),[recordingConfirmed,setRecordingConfirmed]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false),attemptId=useRef('');
+ const warning=busy?'This result is still being saved. Leave this activity anyway?':draft.submitted&&!saved&&save&&!invalidRecovery?'This result has not been saved. Leave this activity anyway?':undefined;
+ useEffect(()=>{onExitWarning?.(warning);return()=>onExitWarning?.(undefined);},[onExitWarning,warning]);
  if(!task)return <p role="status">Reviewed objective task unavailable.</p>;
  const valueFor=(id:string)=>Object.hasOwn(values,id)?values[id]??'':'';
  const responses=task.items.map(i=>({id:i.id,value:valueFor(i.id)}));
