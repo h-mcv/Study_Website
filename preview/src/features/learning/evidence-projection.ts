@@ -8,7 +8,7 @@ type Dimension='recall'|'understanding'|'application';
 type Classification={format:QuestionFormat;level:TransferLevel;memory:MemoryType|null};
 type Question=NonNullable<ReturnType<typeof buildQuestionIndex>['questions'] extends Map<string,infer T>?T:never>;
 export type ObjectiveEvidence={
- id:string;deckIds:string[];label:string;dueAt:number|null;format:QuestionFormat;level:TransferLevel;
+ id:string;deckIds:string[];label:string;dueAt:number|null;format:QuestionFormat;level:TransferLevel;chanceGuess?:number;
  mastery:number;effectiveN:number;observations:number;recorded:number;unclassified:number;
  memory:MemoryState;transfer:TransferState[];lastExposureAt:number|null;lastModelledAt:number|null;
  provisionalPriority:number|null;status:'untested'|'limited'|'practise'|'positive';
@@ -35,8 +35,11 @@ function base(q:Question,deckLabels:ReadonlyMap<string,string>):ObjectiveEvidenc
  const deckIds=[...new Set(q.sourceRefs.flatMap(ref=>isRecord(ref)&&validId(ref.deckId)?[ref.deckId]:[]))].sort();
  if(!deckIds.length||deckIds.some(id=>!deckLabels.has(id)))return null;
  const c=classify(q);
+ // Uniform random-choice chance is a property of the question, not a
+ // fitted guess probability for the student. Do not infer it from scores.
+ const chanceGuess=q.type==='mcq'&&Array.isArray(q.choices)&&q.choices.length>=2&&q.choices.length<=12&&q.choices.every(x=>typeof x==='string'&&x.trim())&&new Set(q.choices).size===q.choices.length&&q.choices.includes(q.answer)?1/q.choices.length:undefined;
  return {id:q.id,deckIds,label:deckIds.map(id=>deckLabels.get(id)!).join(' / '),
-  dueAt:validTime(q.dueAt)?q.dueAt:null,format:c.format,level:c.level,
+  dueAt:validTime(q.dueAt)?q.dueAt:null,format:c.format,level:c.level,...(chanceGuess===undefined?{}:{chanceGuess}),
   mastery:.5,effectiveN:0,observations:0,recorded:0,unclassified:0,
   memory:emptyMemory(),transfer:Array.from({length:6},transferPrior),lastExposureAt:null,lastModelledAt:null,
   provisionalPriority:null,status:'untested'};
@@ -46,7 +49,7 @@ function scorePriority(model:ObjectiveEvidence,now:number){
  const recall=currentRecall(model.memory,now);
  const addresses:Benefit[]=['urgency','masteryGap','uncertainty'];
  if(model.level===2)addresses.push('transferGap');
- const parameters=model.format==='mcq'?{guess:.25,slip:.08}:model.format==='cued'?{guess:.12,slip:.08}:{guess:.03,slip:.1};
+ const parameters=model.format==='mcq'?{guess:model.chanceGuess??.25,slip:.08}:model.format==='cued'?{guess:.12,slip:.08}:{guess:.03,slip:.1};
  return priority({id:model.id,eligible:true,addresses,
   urgency:Math.max(reviewUrgency(recall,.88,true),Math.min(1,(now-model.dueAt)/(14*DAY))),
   masteryGap:Math.max(0,.9-model.mastery),
@@ -118,7 +121,7 @@ export function readObjectiveEvidence(snapshot:LegacyStudySnapshot,now:number,ex
   // Generated or user-supplied answer keys have not been independently audited,
   // even when an answer can be compared deterministically.
   const w=evidenceWeight({reliability:'unvalidatedAI',assistance:'none',novelty:'identical',elapsedMinutes:elapsed});
-  model.mastery=masteryUpdate(model.mastery,event.score,w,c.format);
+  model.mastery=masteryUpdate(model.mastery,event.score,w,c.format,model.chanceGuess);
   model.effectiveN+=w;model.observations++;model.lastModelledAt=event.at;
   model.transfer[c.level]=transferUpdate(model.transfer[c.level]!,event.score,w);
   observations.push({id:event.id,questionId:q.id,questionType:typeof q.type==='string'&&q.type?q.type:'short',dimension:dimension(q),marking:evidence.marking,previousExposureAt:previousExposure,reviewSessionId:evidence.reviewSessionId,at:event.at,score:event.score,weight:w,format:c.format,level:c.level,curriculum:event.row.learningCurriculum,...(evidence.responseMs===undefined?{}:{responseMs:evidence.responseMs})});
