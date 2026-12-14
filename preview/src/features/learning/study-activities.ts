@@ -98,15 +98,16 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const subjectId=d.planning?.subjectId??'';
   if(!subjectId||!coverageAllowsDeck(coverage,subjectId,d.deckId,d.coverageStamp)||!tracked.has(subjectId)&&context.allowUntrackedDecks===false)continue;
   if(d.repairPoints?.length)add({id:'audit:'+d.deckId,kind:'flashcard-audit',subjectId,title:'Check flashcards: '+d.topic,minutes:10,minimum:5,priority:43,essential:false,reason:'Repeated omissions suggest checking whether the existing cards actually contain the required information; a missed answer alone is not a deck defect',instructions:'Review your existing cards against these recurring missed requirements: '+d.repairPoints.join('; ')+'. If a card is incomplete, ambiguous or inaccurate, edit it in the normal editor. If the requirement is already covered, leave the card unchanged and practise retrieving it. This is a learning activity, not an independent test.',deckId:d.deckId});
-  if(!d.due){
+  const playableDue=d.playableDue??d.due;
+  if(!playableDue){
    if((d.readyUnseen??0)>0&&(review?.status!=='ready'||review.admission===undefined||review.admission.remaining>0))add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap((d.readyUnseen??0)*2,5,15),minimum:5,priority:51,essential:false,reason:(d.readyUnseen??0)+' playable questions with no previous review',instructions:'Practise newly available questions from the confirmed deck. Work independently, review feedback, then move to another activity. This is not a claim that the material is already mastered.',deckId:d.deckId});
    if(!d.readyUnseen&&d.readyMathVariant&&review?.status==='ready'&&(review.admission?.remaining??0)>0)add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Verified mathematical practice: '+d.topic,minutes:10,minimum:5,priority:50,essential:false,reason:'A reviewed mathematical variant is eligible within the new-question allowance',instructions:'Practise the locally verified exercise independently. Review any unmatched results. The engine only introduces the next variant after spaced successful results.',deckId:d.deckId});
-   else if(!d.scheduledLater&&!d.noSavedDate&&d.cards>0&&review?.status==='ready'&&(review.admission?.remaining??0)>0)add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Prepare Smart Test: '+d.topic,minutes:10,minimum:5,priority:50,essential:false,reason:'Covered deck has no current question bank; new questions can be prepared within the review allowance',instructions:'Generate questions from the confirmed source cards, then practise independently. If generation is unavailable, skip this activity without changing saved work.',deckId:d.deckId});
+   else if(!d.due&&!d.scheduledLater&&!d.noSavedDate&&d.cards>0&&review?.status==='ready'&&(review.admission?.remaining??0)>0)add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Prepare Smart Test: '+d.topic,minutes:10,minimum:5,priority:50,essential:false,reason:'Covered deck has no current question bank; new questions can be prepared within the review allowance',instructions:'Generate questions from the confirmed source cards, then practise independently. If generation is unavailable, skip this activity without changing saved work.',deckId:d.deckId});
    continue;
   }
   const effort=Math.max(1,Math.ceil(d.planning?.dueMinutes??d.due*2));
   const overload=review?.status==='ready'&&review.admission?.reason==='backlog';
-  add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap(effort,5,20),minimum:5,priority:55+Math.min(20,effort*.5)+(d.planning?.evidenceNeed??0)*15+(overload?10:0),essential:false,reason:d.due+' known due questions'+(tracked.has(subjectId)?' in confirmed covered sections':' in your existing deck'),instructions:'Use the existing Smart Test for this deck. Answer independently before asking for hints. Finish this review block when the allocated time is up; remaining questions keep their schedule.',deckId:d.deckId});
+  add({id:'deck:'+d.deckId,kind:'flashcard-review',subjectId,title:'Smart Test: '+d.topic,minutes:cap(effort,5,20),minimum:5,priority:55+Math.min(20,effort*.5)+(d.planning?.evidenceNeed??0)*15+(overload?10:0),essential:false,reason:playableDue+' playable due questions'+(tracked.has(subjectId)?' in confirmed covered sections':' in your existing deck'),instructions:'Use the existing Smart Test for this deck. Answer independently before asking for hints. Finish this review block when the allocated time is up; remaining questions keep their schedule.',deckId:d.deckId});
  }
  if(coverage){
   for(const chapter of coverage.chapters){
@@ -137,17 +138,20 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
  }
  const materialRecency=new Map((data.activityRecency??[]).filter(r=>r.kind==='material-question').map(r=>[JSON.stringify([r.id,r.subjectId]),r.materialCheck]));
  const materials=data.studyMaterials?.materials??[],attempts=data.studyMaterials?.attempts??[];
+ const materialById=new Map(materials.map(m=>[m.id,m])),attemptsByQuestion=new Map<string,typeof attempts>();
+ for(const a of attempts){const rows=attemptsByQuestion.get(a.questionId)??[];rows.push(a);attemptsByQuestion.set(a.questionId,rows);}
  const eligibleQuestions=(data.studyMaterials?.questions??[]).filter(q=>{
-  const m=materials.find(m=>m.id===q.materialId);
+  const m=materialById.get(q.materialId);
   return !!m&&compatibleArchive(data,m.subjectId,q.archive?.subjectKey)&&materialQuestionEligible(q,m,coverage);
  });
+ const eligibleById=new Map(eligibleQuestions.map(q=>[q.id,q]));
  const difficulty=reviewedDifficultyPreferences(eligibleQuestions,materials,attempts,context.date);
  const readiness=materialScopeReadiness(eligibleQuestions,materials,attempts,context.date);
  const contrasts=practiceContrastIndex(eligibleQuestions,materials,attempts,context.date,readiness);
  for(const q of eligibleQuestions){
-  const m=materials.find(m=>m.id===q.materialId);
+  const m=materialById.get(q.materialId);
   if(!m)continue;
-  const policy=materialPracticePolicy(q,m,attempts,context.date);
+  const policy=materialPracticePolicy(q,m,attemptsByQuestion.get(q.id)??[],context.date);
   if(!policy.eligible)continue;
   const selfCheck=q.referenceOnly?materialSelfCheckPolicy(materialRecency.get(JSON.stringify(['material:'+q.id,m.subjectId])),q.reviewedAt,materialSectionKey(q.sectionIds),context.date):undefined;
   if(selfCheck&&!selfCheck.eligible)continue;
@@ -177,7 +181,7 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const adjusted=recent?{...a,priority:a.priority-(elapsed===0?15:elapsed===1?8:4),reason:a.reason+' · recently studied; prioritise other covered material when suitable'}:recentMaintenance?{...a,priority:a.priority-15,reason:a.reason+' · recently worked on this deck or scope; prefer actual learning when possible'}:a;
   const dependency=a.kind==='chapter-review'&&a.sectionId?dependencies.get(a.sectionId):undefined;
   const prioritised=dependency?{...adjusted,priority:adjusted.priority+dependency.bonus,reason:adjusted.reason+' · recent weak independent estimated responses; prerequisite for '+dependency.dependents+' covered section(s)'}:adjusted;
-  const scopeIds=a.kind==='chapter-review'&&a.sectionId?[a.sectionId]:a.kind==='material-question'?eligibleQuestions.find(q=>q.id===a.materialQuestionId)?.sectionIds??[]:a.kind==='flashcard-review'&&a.deckId?linkedScopes.get(a.deckId)??[]:[];
+  const scopeIds=a.kind==='chapter-review'&&a.sectionId?[a.sectionId]:a.kind==='material-question'?eligibleById.get(a.materialQuestionId??'')?.sectionIds??[]:a.kind==='flashcard-review'&&a.deckId?linkedScopes.get(a.deckId)??[]:[];
   const examPriority=assessmentPriority(a.subjectId,scopeIds);
   const withExam=examPriority?{...prioritised,priority:prioritised.priority+examPriority.bonus,reason:prioritised.reason+' · within reviewed scope of '+examPriority.label+' ('+examPriority.days+' day(s) away)'}:prioritised;
   const timed=timing?{...withExam,minutes:cap(Math.round(a.minutes*timing.factor),a.minimum,Math.ceil(a.minutes*1.5)),reason:withExam.reason+' · duration adjusted from previous study timers'}:withExam;
