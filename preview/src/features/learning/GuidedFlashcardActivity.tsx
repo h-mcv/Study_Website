@@ -25,7 +25,7 @@ function ConfirmScope({snapshot,scope,revision,save,deckId}:{snapshot:LegacyStud
  return <div className="sl-card sl-stack">
   <h5>Confirm the entire deck’s current scope</h5>
   {confirmed&&<p role="status">This version has a confirmed, covered scope.</p>}
-  <p>Check every card, not just the one you added or edited. Select all represented sections. This will not change what has been taught.</p>
+  <p>Select every section covered by the deck.</p>
   <SelectField label="Chapter" value={chapterId} options={chapters.map(c=>({id:c.id,label:c.title}))} disabled={busy} onChange={v=>{setChapterId(v);setSelected(scope.kind==='flashcard-create'&&scope.sectionId?[scope.sectionId]:[]);setReviewed(false);}}/>
   {chapter?.sections.map(s=><Checkbox key={s.id} label={s.title+' · '+s.status} checked={selected.includes(s.id)} disabled={busy} onChange={checked=>{setSelected(old=>checked?[...new Set([...old,s.id])]:old.filter(id=>id!==s.id));setReviewed(false);}}/>)}
   <Checkbox label="I checked the entire current deck and selected every section it represents" checked={reviewed} disabled={busy} onChange={setReviewed}/>
@@ -44,6 +44,6 @@ export function GuidedFlashcardActivity({snapshot,revision,scope,save,owner,bran
   <AccountFlashcardEditor snapshot={snapshot} revision={revision} save={save} guidedScope={scope} guidedTopic={section?.title.slice(0,120)} draftOwner={owner} {...(brand?{draftBrand:brand}:{})}/>
   {decks.length>0&&<><SelectField label="Deck to confirm after editing" value={confirmDeck} options={[{id:'',label:'Choose the deck'},...decks.map(d=>({id:d.raw.id,label:String(d.raw.topic??'Untitled deck')}))]} onChange={setConfirmDeck}/>
   {target&&<ConfirmScope key={JSON.stringify([confirmDeck,stamp,coverage?.chapters,coverage?.links.find(l=>l.deckId===confirmDeck)])} snapshot={snapshot} scope={scope} revision={revision} save={save} deckId={confirmDeck}/>}</>}
-  <p className="sl-help">An edited deck must be confirmed again before automatic testing. Save any open card form before finishing this activity; recognised account drafts can be recovered in the full editor.</p>
+  <p className="sl-help">Save your cards and confirm the deck’s scope before finishing.</p>
  </section>;
 }
