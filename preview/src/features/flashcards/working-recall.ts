@@ -1,3 +1,4 @@
+import {currentReviewedCard,type ReviewedCardIndex} from './reviewed-card-index.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {validateNumericCriterion,numericResponseResult,numericCriterionLabel,type NumericCriterion} from './numeric-recall.ts';
 import {validateAlgebraCriterion,algebraResponseResult,algebraCriterionLabel,type AlgebraCriterion} from './algebra-recall.ts';
@@ -58,14 +59,12 @@ export function assessWorking(criterion:WorkingCriterion,response:string){
  const first=results.findIndex(r=>r!=='correct');
  return {earned,total,score:earned/total,results,first};
 }
-export function workingQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot):WorkingCriterion|null{
+export function workingQuestionCriterion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot,index?:ReviewedCardIndex):WorkingCriterion|null{
  if(q.type!=='short'||q.dimension!=='application'||q.stagedCardRecall!==true||!isRecord(q.taskData)||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
  const expected=validateWorkingCriterion(q.taskData.workingCriterion),ref=q.sourceRefs[0];
  if(!expected||!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string')return null;
- const decks=snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===ref.deckId),deck=decks[0];
- if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
- const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
- if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==q.question||card.back!==q.answer)return null;
+ const card=currentReviewedCard(snapshot,ref.deckId,ref.cardId,index);
+ if(!card||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==q.question||card.back!==q.answer)return null;
  const actual=readWorkingCriterion(card.data);
  return actual&&JSON.stringify(actual)===JSON.stringify(expected)?actual:null;
 }
