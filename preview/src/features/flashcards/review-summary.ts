@@ -81,7 +81,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number,contex
   if(timestamp(row.dueAt)){
    const model=models.get(row.id);
    const minutes=estimatedReviewMinutes(row.type,row.dimension)*(model?durations.get(model.format)??1:1);
-   const playable=(row.lastReviewed==null||timestamp(row.lastReviewed))&&isWritableQuestion(row)&&!!studyQuestion(index.questions.get(row.id)!,snapshot,rawCards)&&reviewRecording(index.questions.get(row.id)!,library.decks,decodedCards).kind!=='unavailable';
+   const playable=(row.lastReviewed==null||timestamp(row.lastReviewed))&&isWritableQuestion(row)&&!!studyQuestion(index.questions.get(row.id)!,snapshot,rawCards,decodedCards)&&reviewRecording(index.questions.get(row.id)!,library.decks,decodedCards).kind!=='unavailable';
    if(row.dueAt<=now){
     summary.due++;include(due,owner,refs);
     if(!playable){summary.unavailableDue=(summary.unavailableDue??0)+1;continue;}
@@ -97,7 +97,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number,contex
    // usable, never-reviewed questions with no due date enter this estimate.
    const question=index.questions.get(row.id);
    if(isUnseenQuestion(row)){
-    if(question&&isWritableQuestion(question)&&studyQuestion(question,snapshot,rawCards)&&reviewRecording(question,library.decks,decodedCards).kind!=='unavailable')summary.readyUnseen=(summary.readyUnseen??0)+1;
+    if(question&&isWritableQuestion(question)&&studyQuestion(question,snapshot,rawCards,decodedCards)&&reviewRecording(question,library.decks,decodedCards).kind!=='unavailable')summary.readyUnseen=(summary.readyUnseen??0)+1;
    }
   }
  }
