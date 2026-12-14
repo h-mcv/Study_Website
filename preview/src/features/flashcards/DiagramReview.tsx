@@ -72,11 +72,11 @@ export function DiagramReview({task,entry,save,close,advance,busy,message,cancel
    {busy&&<NativeButton type="button" onClick={cancel}>Cancel generation</NativeButton>}</div>
    {message&&<p role="status">{message}</p>}
   </div>:revealed?<div className="sl-stack">{comparison}
-   <p>{text}</p><p>Compare your answer with the original model and self-assess the essential features. No automatic visual mark is claimed.</p>
+   <p>{text}</p><p>Compare your diagram with the model, then assess your answer.</p>
    <div className="study-actions">{([[1,'Got it'],[0.5,'Partly'],[0,'Missed it']] as const).map(([score,label])=><NativeButton key={score} type="button" disabled={!ready} onClick={()=>void save({kind:'grade',...cursor,answer:answer(score)})}>{label}</NativeButton>)}
    <NativeButton type="button" onClick={()=>setRevealed(false)}>Edit answer</NativeButton></div>
   </div>:<div className="sl-stack">
-   {drawing?<><p>{task.kind==='complete'?'Add the missing components to the supplied partial diagram.':'Draw the diagram from memory.'}</p>{marking?<LegacyBoardPreview board={board}/>:<CardBoardEditor board={base} additions={additions} change={setAdditions} legend="Your answer drawing" allowImages={false}/>}<label>{task.requireDescription?'Required explanation':'Explanation (optional)'}<NativeTextArea rows={3} maxLength={3000} disabled={marking} value={text} onChange={event=>setText(event.currentTarget.value)}/></label></>:<>
+   {drawing?<><p>{task.kind==='complete'?'Complete the diagram.':'Draw the diagram.'}</p>{marking?<LegacyBoardPreview board={board}/>:<CardBoardEditor board={base} additions={additions} change={setAdditions} legend="Your answer drawing" allowImages={false}/>}<label>{task.requireDescription?'Required explanation':'Explanation (optional)'}<NativeTextArea rows={3} maxLength={3000} disabled={marking} value={text} onChange={event=>setText(event.currentTarget.value)}/></label></>:<>
     <LegacyBoardPreview board={task.preview}/>
     {task.kind==='labels'?<fieldset><legend>Enter the missing labels</legend>{task.targets.map((target,i)=><label key={target.shapeId}>Label {i+1}<NativeInput maxLength={500} value={labels[i]??''} onChange={event=>setLabels(previous=>previous.map((value,j)=>j===i?event.target.value:value))}/></label>)}</fieldset>:<label>Your answer<NativeTextArea rows={4} maxLength={3000} value={text} onChange={event=>setText(event.currentTarget.value)}/></label>}
    </>}
