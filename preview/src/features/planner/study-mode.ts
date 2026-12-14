@@ -24,7 +24,7 @@ export function advanceStudyMode(session:StudyModeSession,action:StudyModeAction
  const deadline=Math.min(session.endAt??Infinity,session.startedAt+MAX_SESSION);
  const at=Math.min(deadline,Math.max(session.observedAt,now));
  const current={...session,observedAt:at};
- if(at>=deadline||action==='finish')return {...current,...elapsed(session,at),phase:'review',phaseStartedAt:at};
+ if(at>=deadline||action==='finish')return {...current,...elapsed(session,at),phase:'review',phaseStartedAt:at,completedTasks:session.completedTasks+Number(action==='finish-task'&&session.phase==='task')};
  if(action==='finish-task'&&session.phase==='task')return {...current,...elapsed(session,at),phase:'deciding',phaseStartedAt:at,completedTasks:session.completedTasks+1};
  if(action==='skip-task'&&session.adaptive&&session.phase==='task')return {...current,...elapsed(session,at),phase:'deciding',phaseStartedAt:at};
  if(action==='take-break'&&session.phase==='deciding'&&canTakeBreak(session))return {...current,phase:'break',phaseStartedAt:at};
@@ -43,4 +43,15 @@ export function studyModeTime(session:StudyModeSession){
 export function resolveGuidedNextTask(session:StudyModeSession,now:number,hasActivity:boolean){
  if(!session.adaptive||session.phase!=='deciding'&&session.phase!=='break')return session;
  return advanceStudyMode(session,hasActivity?'next-task':'finish',now);
+}
+
+
+/** Keep an active guided answer on screen at a timed deadline. The clock
+ * is frozen at the deadline, so finishing or saving cannot add extra time.
+ * Manual timers, breaks and between-task decisions still end normally. */
+export function observeStudyMode(session:StudyModeSession,now:number,holdAnswer=false):StudyModeSession{
+ if(holdAnswer&&session.adaptive&&session.phase==='task'&&session.endAt!==null&&Number.isFinite(now)&&now>=session.endAt){
+  return session.observedAt===session.endAt?session:{...session,observedAt:session.endAt};
+ }
+ return advanceStudyMode(session,'tick',now);
 }
