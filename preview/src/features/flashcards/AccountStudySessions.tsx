@@ -49,7 +49,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=entry.raw.nativeBankFeed===true;
-  const parity=!!useContext(ParityContext)&&!location.pathname.startsWith('/mobile');
+  const parity=!!useContext(ParityContext);
   const adaptive=parity&&isAdaptiveReview(entry.raw);
   async function write(command:StoredStudyCommand){
     if(writing.current)return false;

@@ -1,0 +1,82 @@
+import {useEffect,useRef,useState} from 'react';
+import {variant} from '../../site';
+import type {StudyMutation} from '../../data/account-study-writer';
+import type {PracticeSection} from '../../workspace-navigation';
+import type {WorkspaceRoute} from '../../workspace-routes';
+import {StudyRecordSearch} from '../../parity/StudyRecordSearch';
+import {StudyRecordTarget} from '../../parity/StudyRecordTarget';
+import type {StudySearchRecord} from '../../parity/study-record-search';
+import {readPlannerData} from '../planner/backup-planner';
+import type {LocalPlannerRepository,LocalWorkspaceRead} from '../planner/planner-repository';
+import {AssessmentsView} from '../assessments/AssessmentsView';
+import {applyResultCommand,deleteAssessment} from '../assessments/assessment-model';
+import {applyExamSetup} from '../assessments/exam-setup-model';
+import {applyTestCommand} from '../assessments/test-model';
+import {applyCourseworkCommand} from '../assessments/coursework-model';
+import {ClassesView} from '../classes/ClassesView';
+import {applyTopicCommand} from '../classes/class-topic-commands';
+import {applyNoteCommand} from '../classes/note-commands';
+import {applyWordbankCommand} from '../classes/wordbank-commands';
+import {CaoView} from '../cao/CaoView';
+import {applyCourseCommand} from '../cao/cao-records';
+import {InsightsView} from '../insights/InsightsView';
+import {applyExamPrepCommand} from '../exam-prep/exam-prep-history';
+import {FlashcardStudy} from '../flashcards/FlashcardStudy';
+import {DesktopFlashcards} from '../flashcards/DesktopFlashcards';
+import {AccountFlashcardEditor} from '../flashcards/AccountFlashcardEditor';
+
+export default function GuestStudyWorkspace({repository,workspace,request,searchOpen,closeSearch,openSubject,practiceSection,onPendingChange,onSaved}:{
+ repository:LocalPlannerRepository;workspace:WorkspaceRoute|null;request:number;searchOpen:boolean;closeSearch:()=>void;
+ openSubject:(id:string)=>void;practiceSection:PracticeSection|null;onPendingChange:(pending:boolean)=>void;onSaved:()=>void;
+}){
+ const [read,setRead]=useState<LocalWorkspaceRead|null>(null),[record,setRecord]=useState<StudySearchRecord|null>(null);
+ const [busy,setBusy]=useState(false),[editing,setEditing]=useState(false),[language,setLanguage]=useState(false),[course,setCourse]=useState(false),[message,setMessage]=useState('');
+ const writing=useRef(false),writeEpoch=useRef(0);
+ useEffect(()=>{
+  let active=true;
+  const observed=writeEpoch.current;
+  void repository.readWorkspace().then(next=>{if(active&&!writing.current&&observed===writeEpoch.current)setRead(next);});
+  return()=>{active=false;};
+ },[repository,request,workspace,searchOpen]);
+ useEffect(()=>{onPendingChange(busy||editing||language||course||!!record);return()=>onPendingChange(false);},[busy,editing,language,course,record,onPendingChange]);
+ const owns=['classes','tests-and-exams','cao-planner','insights','flashcards'].includes(workspace??'')||!!practiceSection;
+ const snapshot=read?.status==='ready'?read.snapshot:null;
+ const version=read?.status==='ready'?read.revision:null;
+ async function save(change:StudyMutation,expected=version){
+  if(read?.status!=='ready'||writing.current)return false;
+  writing.current=true;writeEpoch.current++;setBusy(true);setMessage('');
+  try{
+   const result=await repository.commitWorkspace(expected,change);
+   if(result.status==='saved'){setRead({status:'ready',snapshot:result.snapshot,revision:result.revision});onSaved();return true;}
+   setMessage(result.status==='rejected'?result.message:'The change could not be confirmed. Reopen this page to review the saved browser copy.');
+   return false;
+  }finally{writing.current=false;setBusy(false);}
+ }
+ if(!snapshot)return owns||searchOpen?<p role="status">{read?'Your saved browser workspace is unavailable.':'Loading your browser workspace…'}</p>:null;
+ const deckRevision=version??'guest-new-workspace';
+ return <>
+  {message&&<p role="status">{message}</p>}
+  {workspace==='classes'&&!practiceSection&&<ClassesView snapshot={snapshot}
+   saveTopic={command=>save(current=>applyTopicCommand(current,command))} saveNote={command=>save(current=>applyNoteCommand(current,command))}
+   saveWordbank={command=>save(current=>applyWordbankCommand(current,command))} onPendingChange={setEditing} onLanguagePendingChange={setLanguage}/>}
+  {workspace==='tests-and-exams'&&<AssessmentsView snapshot={snapshot} saveTest={command=>save(current=>applyTestCommand(current,command))}
+   saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))}
+   saveCoursework={command=>save(current=>applyCourseworkCommand(current,command))} removeAssessment={id=>save(current=>deleteAssessment(current,id))}
+   onGradePendingChange={setEditing}/>}
+  {workspace==='cao-planner'&&variant==='lc'&&<CaoView snapshot={snapshot} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>}
+  {(workspace==='insights'||practiceSection)&&<InsightsView snapshot={snapshot} practiceSection={practiceSection} viewRequest={request}
+   saveExamPrep={command=>save(current=>applyExamPrepCommand(current,command))} onPracticePendingChange={setEditing} onCoursePendingChange={setCourse}/>}
+  {workspace==='flashcards'&&<DesktopFlashcards revision={deckRevision} offline={false} locked={busy} onUnbackedFormChange={setEditing}
+   save={(revision,mutation)=>save(mutation,revision===deckRevision?version:revision)}
+   renderEditor={(desktop,close)=><AccountFlashcardEditor snapshot={snapshot} revision={deckRevision} desktop={desktop} onClose={close}
+    save={(revision,mutation)=>save(mutation,revision===deckRevision?version:revision)}/>}>
+   <FlashcardStudy snapshot={snapshot}/>
+  </DesktopFlashcards>}
+  {searchOpen&&<StudyRecordSearch snapshot={snapshot} includeCao={variant==='lc'} close={closeSearch} select={result=>{
+   closeSearch();
+   if(result.kind==='subject')openSubject(result.id);
+   else setRecord(result);
+  }}/>}
+  {record&&<StudyRecordTarget snapshot={snapshot} data={readPlannerData(snapshot)} target={record} close={()=>setRecord(null)} save={save} onSaved={setMessage}/>}
+ </>;
+}

@@ -294,6 +294,16 @@ try{
   await localMaintenance.getByText('Sample timetable, tasks and topics added.',{exact:true}).waitFor();
   await guest.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Tasks',exact:true}).click();
   await guest.page.getByText('Complete algebra problem set',{exact:true}).waitFor();
+  await guest.page.getByRole('button',{name:'Search',exact:true}).click();
+  const localSearch=guest.page.getByRole('dialog',{name:'Search',exact:true});
+  await localSearch.getByRole('textbox',{name:'Search study records'}).fill('algebra problem set');
+  await localSearch.getByRole('button',{name:/Complete algebra problem set.*Task/}).click();
+  const localTask=guest.page.getByRole('dialog',{name:'Edit task',exact:true});
+  await localTask.getByLabel('Task',{exact:true}).fill('Complete revised algebra problem set');
+  await localTask.getByRole('button',{name:'Save changes',exact:true}).click();
+  await guest.page.getByText('Complete revised algebra problem set',{exact:true}).waitFor();
+  await guest.page.reload();
+  await guest.page.getByText('Complete revised algebra problem set',{exact:true}).waitFor();
   await guest.page.getByRole('button',{name:'Settings',exact:true}).click();
   await localMaintenance.getByRole('button',{name:'Reset planner',exact:true}).click();
   const resetReview=localMaintenance.getByRole('region',{name:'Review planner reset',exact:true});

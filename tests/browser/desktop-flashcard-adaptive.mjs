@@ -4,6 +4,9 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
+const mobile=process.env.STUDY_TEST_MOBILE==='1';
+const suit=process.env.SITE_VARIANT==='jc'?'jc':'lc';
+const entry=mobile?'/mobile/':'/flashcards';
 const now=new Date('2026-12-13T10:00:00Z');
 const project='https://qsvttqhjbrxoqynwvqwt.supabase.co';
 const user={id:'88a77c20-9564-4a60-9127-c403a26f0bcb',aud:'authenticated',role:'authenticated',
@@ -18,7 +21,7 @@ const question={id:'fixture-objective',type:'mcq',question:'What is two plus two
  choices:['One','Two','Four','Six'],rationale:'Adding two more to two makes four.',dimension:'recall',
  sourceRefs:[{deckId:'fixture-deck',cardId:'fixture-card-1'}],dueAt:now.getTime()-2000,lastReviewed:now.getTime()-86400000};
 const originalState={
- settings:{...base.settings,firstName:'Synthetic',sidebarMode:'expanded',theme:'light',tourVersion:3,studyEngineDisabled:true,yearGroup:'6th',graduationYear:2027,schoolId:'other'},
+ settings:{...base.settings,firstName:'Synthetic',sidebarMode:'expanded',theme:'light',tourVersion:3,studyEngineDisabled:true,yearGroup:suit==='jc'?'3rd':'6th',graduationYear:2027,schoolId:'other'},
  subjects:[{...base.subjects[0],active:true}],
  tasks:[{id:'independent-task',title:'Keep this independent fixture'}],
  flashcardDecks:[{...base.flashcardDecks[0],isPrivate:true,aiQuiz:{questions:[question]}}],
@@ -30,18 +33,18 @@ const evidence=process.env.STUDY_CAPTURE;
 if(evidence)await mkdir(evidence,{recursive:true});
 const reference=process.env.STUDY_REFERENCE_ORIGIN?new URL(process.env.STUDY_REFERENCE_ORIGIN):null;
 if(reference&&(reference.protocol!=='http:'||reference.hostname!=='127.0.0.1'||reference.pathname!=='/'||reference.username||reference.password))throw new Error('Use an HTTP loopback reference origin.');
-process.env.SITE_VARIANT='lc';
+process.env.SITE_VARIANT=suit;
 process.env.STUDY_PARITY_SHELL='1';
 process.env.VITE_STUDY_STAGING_PUBLIC_KEY='sb_publishable_synthetic_desktop_flashcards';
 const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true}});
 let browser;
 
 async function shot(page,name){
- await page.mouse.move(1100,105);
+ if(!mobile)await page.mouse.move(1100,105);
  if(evidence)await page.screenshot({path:join(evidence,name+'.png'),animations:'disabled'});
 }
 async function configure(origin,isOriginal=false){
- const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900},timezoneId:'Europe/Dublin',locale:'en-IE',colorScheme:'light'});
+ const context=await browser.newContext({serviceWorkers:'block',viewport:mobile?{width:390,height:844}:{width:1280,height:900},hasTouch:mobile,timezoneId:'Europe/Dublin',locale:'en-IE',colorScheme:'light'});
  await context.routeWebSocket('**/*',ws=>ws.close());
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),method=request.method();
@@ -79,7 +82,7 @@ async function configure(origin,isOriginal=false){
   if(method==='GET'&&url.pathname.startsWith('/rest/v1/'))return route.fulfill({headers,json:[]});
   return route.abort();
  });
- await context.addInitScript(({data,isOriginal,original,revision})=>{
+ await context.addInitScript(({data,isOriginal,original,revision,suit})=>{
   if(isOriginal){
    window.syntheticStudyRow={state:original,updated_at:revision};
    window.syntheticStudySession=data;
@@ -87,8 +90,8 @@ async function configure(origin,isOriginal=false){
    localStorage.setItem('simple-study-v1:userId',data.user.id);
    localStorage.setItem('simple-study-v1:updatedAt',String(Date.parse(revision)));
    localStorage.setItem('simple-study-v1:cloudRevision',revision);
-  }else localStorage.setItem('studylc-react-staging-lc',JSON.stringify(data));
- },{data:stored,isOriginal,original:originalState,revision});
+  }else localStorage.setItem('studylc-react-staging-'+suit,JSON.stringify(data));
+ },{data:stored,isOriginal,original:originalState,revision,suit});
  const page=await context.newPage();
  await page.clock.setFixedTime(now);
  page.setDefaultTimeout(7500);
@@ -113,8 +116,8 @@ try{
  if(reference){
   originalState.flashcardLearning.savedSessions=[legacySession];
   const {context,page}=await configure(reference.origin,true);
-  await page.goto(reference.origin+'/',{waitUntil:'domcontentloaded'});
-  await page.locator('[data-action=view][data-view=flashcards]').first().click();
+  await page.goto(reference.origin+(mobile?'/mobile/':'/'),{waitUntil:'domcontentloaded'});
+  if(!mobile)await page.locator('[data-action=view][data-view=flashcards]').first().click();
   await page.locator('[data-action=open-flashcard-deck][data-deck=fixture-deck]').first().click();
   await page.locator('[data-action=open-flashcard-adaptive-choice]').first().click();
   const chooser=page.getByRole('dialog',{name:'AI practice — Fixture Arithmetic',exact:true});
@@ -135,12 +138,13 @@ try{
  const {context,page}=await configure(origin);
  const errors=[];
  page.on('pageerror',error=>errors.push(error.message));
- await page.goto(origin+'/flashcards');
+ await page.goto(origin+entry);
  await page.getByRole('button',{name:/Study all subjects/}).click();
  const all=page.getByRole('dialog',{name:'AI practice — All subjects',exact:true});
  await assertModes(all);
  await all.getByRole('button',{name:'Cancel',exact:true}).click();
- await page.goto(origin+'/flashcards?subject=fixture-maths');
+ if(mobile)await page.getByRole('group',{name:'Filter decks by subject'}).getByRole('button',{name:'Mathematics',exact:true}).click();
+ else await page.goto(origin+'/flashcards?subject=fixture-maths');
  await page.getByRole('button',{name:/Study all Mathematics/}).click();
  const subject=page.getByRole('dialog',{name:'AI practice — Mathematics',exact:true});
  await assertModes(subject);
@@ -154,7 +158,7 @@ try{
  assert.equal(writes,0);
  await chooser.getByRole('button',{name:/Multiple choice only/}).click();
  await page.getByRole('heading',{name:question.question,exact:true}).waitFor();
- if(originalPanel){
+ if(originalPanel&&!mobile){
   const panel=await page.locator('.fc-adaptive-panel').boundingBox();
   assert.ok(panel);
   for(const key of ['x','y','width','height'])assert.ok(Math.abs(panel[key]-originalPanel[key])<=2,key+': original '+originalPanel[key]+', candidate '+panel[key]);
@@ -193,7 +197,7 @@ try{
  state.flashcardDecks[0].aiQuiz.questions.push(timeline);
  state.flashcardLearning.savedSessions=[{...legacySession,typeMode:'mixed'}];
  const restored=await configure(origin);
- await restored.page.goto(origin+'/flashcards');
+ await restored.page.goto(origin+entry);
  await restored.page.getByRole('region',{name:'Continue studying'}).getByRole('button',{name:'Resume',exact:true}).click();
  await restored.page.getByRole('button',{name:'Four',exact:true}).click();
  await restored.page.getByRole('button',{name:/Next question/}).click();
@@ -220,7 +224,7 @@ try{
  state.flashcardDecks[0].aiQuiz.questions=[diagram];
  state.flashcardLearning.savedSessions=[];
  const drawing=await configure(origin);
- await drawing.page.goto(origin+'/flashcards');
+ await drawing.page.goto(origin+entry);
  await drawing.page.locator('.fc-deck').getByText('Fixture Arithmetic',{exact:true}).click();
  await drawing.page.getByRole('button',{name:/Test yourself/}).click();
  await drawing.page.getByRole('button',{name:/Diagram focus/}).click();
@@ -241,7 +245,7 @@ try{
  await board.waitFor({state:'detached'});
  assert.equal(state.flashcardLearning.savedSessions[0].diagramAnswerBoard.shapes.length,2);
  await drawing.context.close();
- console.log('Desktop adaptive flashcards verified with synthetic transport. Launch, grading, pause, reload, resume, discard, legacy continuation, timeline order and drawing checkpoint passed.');
+ console.log(suit.toUpperCase()+' '+(mobile?'mobile':'desktop')+' adaptive flashcards verified with synthetic transport. Launch, grading, pause, reload, resume, discard, legacy continuation, timeline order and drawing checkpoint passed.');
 }finally{
  await browser?.close();
  await server.close();

@@ -2,7 +2,7 @@ import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-control
 import { useContext,useEffect,useLayoutEffect,useMemo, useRef, useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import {DesktopFlashcardContext,FlashcardDialog} from './DesktopFlashcards';
-import {DesktopDeckDetail} from './DesktopDeckDetail';
+import {DesktopDeckDetail,flashcardSubjectColor} from './DesktopDeckDetail';
 import {DesktopDeckLibrary} from './DesktopDeckLibrary';
 import './desktop-flashcards.css';
 import './legacy-flip.css';
@@ -162,15 +162,19 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
     </FlashcardDialog>}
     <div className="fc-wrap fc-prep-link"><a className="button" href="/study?section=mistakes">Mistake notebook</a></div>
   </>;
-  if(parity&&!test&&!testMenu&&!diagramPractice&&!insights)return <div className="fc-wrap narrow"><div className="fc-deck-toolbar"><NativeButton type="button" className="button ghost" onClick={close}>← All decks</NativeButton><NativeButton type="button" className="button ghost" onClick={()=>setInsights(true)}>📊 Insights</NativeButton></div><div style={{borderTop:'5px solid var(--primary)',paddingTop:12,marginBottom:20}}><h1>{deck.topic}</h1><p className="muted">{deck.subject}</p></div><section className="card section fc-deck-actions">
-   {scopes.length>1&&<label>Study section<NativeSelect value={scope.key} onChange={event=>setScopeKey(event.currentTarget.value)}>{scopes.map(entry=><option key={entry.key} value={entry.key}>{entry.label}</option>)}</NativeSelect></label>}
+  if(parity&&!test&&!diagramPractice&&!insights)return <div className="fc-wrap narrow"><div className="fc-deck-toolbar"><NativeButton type="button" className="button ghost" onClick={close}>← All decks</NativeButton><NativeButton type="button" className="button ghost" onClick={()=>setInsights(true)}>📊 Insights</NativeButton></div><div style={{borderTop:'5px solid '+flashcardSubjectColor(snapshot,deck.subjectId),paddingTop:12,marginBottom:20}}><h1>{deck.topic}</h1><p className="muted">{deck.subject}</p></div><section className="card section fc-deck-actions">
+   {!mobile&&scopes.length>1&&<label>Study section<NativeSelect value={scope.key} onChange={event=>setScopeKey(event.currentTarget.value)}>{scopes.map(entry=><option key={entry.key} value={entry.key}>{entry.label}</option>)}</NativeSelect></label>}
    <NativeButton type="button" className="button primary" disabled={!cards.length} onClick={()=>setFlipStarted(true)}>👀 Flip through</NativeButton>
    <NativeButton type="button" className="button primary" disabled={!cards.length} onClick={()=>setTestMenu(true)}>🧠 Test yourself</NativeButton>
    {!mobile&&!!deck.diagram?.points.length&&<NativeButton type="button" onClick={()=>setDiagramPractice(true)}>Study diagram labels</NativeButton>}
    {tutorRequest&&!mobile&&<NativeButton type="button" disabled={!tutorContext.cards.length} onClick={()=>setTutor(true)}>Ask Sparky about this deck</NativeButton>}
-   {!deck.keepOrder&&<NativeButton type="button" className="button ghost" onClick={()=>{setOrderIds(shuffleStudyCards(deck.cards).map(card=>card.id));setShuffles(count=>count+1);}}>🔀 Shuffle</NativeButton>}
+   {!mobile&&!deck.keepOrder&&<NativeButton type="button" className="button ghost" onClick={()=>{setOrderIds(shuffleStudyCards(deck.cards).map(card=>card.id));setShuffles(count=>count+1);}}>🔀 Shuffle</NativeButton>}
    {deck.skipped>0&&<p>Some cards could not be read ({deck.skipped} skipped).</p>}
-  </section></div>;
+  </section>
+  {testMenu&&<AdaptivePracticeChoice snapshot={snapshot} deckIds={deck.cards.length?[deck.id]:[]} label={deck.topic} scopeKind="deck"
+   close={()=>setTestMenu(false)} visible={visible} startBankReview={startBankReview} startSmartReview={startSmartReview}
+   {...(!startSmartReview&&!startBankReview&&testable.length?{offlinePractice:()=>{setTestMenu(false);setTest(true);}}:{})}/>}
+  </div>;
   if(parity&&insights){const summary=readReviewSummary(snapshot,Date.now()),row=summary.status==='ready'?summary.decks.find(item=>item.deckId===deck.id):undefined;return <div className="fc-wrap narrow"><NativeButton type="button" onClick={()=>setInsights(false)}>Back to deck</NativeButton><h2>{deck.topic} · Insights</h2><p>{deck.cards.length} cards · {row?.reviewedCards??0} reviewed · {row?.due??0} questions due</p></div>;}
   return (
     <>
@@ -277,14 +281,13 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
       </section>;
   if (originalWorkspace && !selected) return <>
     <DesktopDeckLibrary mobile={mobile} snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} onSubjectChange={id=>{setLibrarySubject(id);setMixedSubject(id);}} search={search} onSearch={setSearch} onOpen={setSelectedId} onWordBank={openWordBank}
-      onStudy={()=>setMixedOpen(true)} continuation={!mobile&&openSavedReview?<DesktopSavedReviews snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} open={openSavedReview}/>:undefined} insightContent={<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}/>
-    {mixedOpen&&(mobile?<FlashcardDialog title={'Study '+scopeLabel.toLowerCase()} close={()=>setMixedOpen(false)}>{mixedControls}</FlashcardDialog>
-      :<AdaptivePracticeChoice snapshot={snapshot} deckIds={scoped.filter(deck=>deck.cards.length).map(deck=>deck.id)}
+      onStudy={()=>setMixedOpen(true)} continuation={openSavedReview?<DesktopSavedReviews snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} open={openSavedReview}/>:undefined} insightContent={<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}/>
+    {mixedOpen&&<AdaptivePracticeChoice snapshot={snapshot} deckIds={scoped.filter(deck=>deck.cards.length).map(deck=>deck.id)}
         label={scopeLabel} scopeKind={scopeId?'subject':'all'} subjectId={scopeId} close={()=>setMixedOpen(false)} visible={visible} startBankReview={startBankReview} startSmartReview={startSmartReview}
         {...(!startSmartReview&&!startBankReview&&testableCount?{offlinePractice:()=>{
           const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));
           setMixedOpen(false);setMixedRound({label:scopeLabel,cards});
-        }}:{})}/>)}
+        }}:{})}/>}
 
     {!mobile&&<div className="fc-wrap fc-prep-link"><a className="button" href="/study?section=mistakes">Mistake notebook</a></div>}
   </>;

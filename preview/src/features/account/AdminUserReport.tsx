@@ -10,9 +10,27 @@ function Bars({title,rows}:{title:string;rows:{label:string;count:number;detail?
  const maximum=Math.max(1,...rows.map(row=>row.count));
  return <section className="sl-stack"><h5>{title}</h5>{rows.length?rows.map(row=><div key={row.label} className="sl-row" style={{flexWrap:'wrap'}}><span>{row.label}</span><progress aria-label={title+' '+row.label} max={maximum} value={row.count}/><span>{row.detail??row.count}</span></div>):<p>No recorded activity.</p>}</section>;
 }
-export function AdminUserDirectory({value,busy,open}:{value:unknown;busy:boolean;open:(id:string)=>void}){
+export function AdminUserDirectory({value,busy,open,create}:{value:unknown;busy:boolean;open:(id:string)=>void;create?:()=>void}){
  const [query,setQuery]=useState('');
  const {total,users}=useMemo(()=>filterAdminUsers(value,query),[value,query]);
+ if(create){
+  const format=(date:unknown)=>typeof date==='string'&&Number.isFinite(Date.parse(date))?new Date(date).toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'}):'Unknown';
+  return <section aria-label="User directory"><div className="row legacy-admin-search">
+   <NativeInput type="search" aria-label="Search users by email" placeholder="Search by email…" value={query} onChange={event=>setQuery(event.currentTarget.value)} maxLength={254}/>
+   <NativeButton type="button" className="button primary" disabled={busy} onClick={create}>+ New user</NativeButton>
+  </div><div className="list">{users.map(user=>{
+   const m=isRecord(user.metrics)?user.metrics:{};
+   const last=[m.lastEventAt,m.lastSessionDate,m.stateUpdatedAt].filter((v):v is string=>typeof v==='string'&&Number.isFinite(Date.parse(v))).sort().at(-1);
+   const count=typeof m.sessionCount==='number'?m.sessionCount:0;
+   return <NativeButton unstyled type="button" className="topic-row admin-user-row" key={String(user.id)} disabled={busy} onClick={()=>open(String(user.id))}>
+    <span><strong>{text(user.email)||String(user.id)}</strong>{user.bannedUntil?<span className="pill bad">Suspended</span>:null}<br/>
+     <span className="small">Joined {format(user.createdAt)} · {text(user.provider)||'Unknown provider'}</span></span>
+    <span className="small">{count} session{count===1?'':'s'} · {typeof m.totalMinutes==='number'?(m.totalMinutes/60).toFixed(1):'0.0'}h logged<br/>
+     {typeof m.eventTotal==='number'?m.eventTotal:0} actions{last?' · active '+format(last):''}</span>
+   </NativeButton>;
+  })}{!users.length&&<p className="empty">No users match.</p>}</div>
+  <p className="small">{users.length} of {total} user{total===1?'':'s'}.</p></section>;
+ }
  return <section className="sl-stack" aria-label="User directory"><label>Search users by email<NativeInput type="search" value={query} onChange={event=>setQuery(event.currentTarget.value)} maxLength={254}/></label>
  <p>{users.length} of {total} accounts</p>
  {users.map(user=>{const m=isRecord(user.metrics)?user.metrics:{},last=[m.lastEventAt,m.lastSessionDate,m.stateUpdatedAt].filter((v):v is string=>typeof v==='string'&&Number.isFinite(Date.parse(v))).sort().at(-1);return <article key={String(user.id)} className="study-panel sl-stack"><div className="study-actions"><strong>{text(user.email)||String(user.id)}</strong>{typeof user.bannedUntil==='string'&&user.bannedUntil&&<span>Suspended</span>}<NativeButton type="button" disabled={busy} onClick={()=>open(String(user.id))}>View account report</NativeButton></div><p>Joined {text(user.createdAt)||'Unknown'} · {text(user.provider)||'Unknown provider'}</p><p>{adminMetric(m.sessionCount)} sessions · {typeof m.totalMinutes==='number'?hour(m.totalMinutes):'—'} logged · {adminMetric(m.eventTotal)} actions{last?' · Last activity '+last:''}</p></article>;})}

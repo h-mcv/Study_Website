@@ -39,12 +39,8 @@ import { applyCourseCommand } from '../cao/cao-records.ts';
 import { ClassesView } from '../classes/ClassesView';
 import {StudyRecordSearch} from '../../parity/StudyRecordSearch';
 import type {StudySearchRecord} from '../../parity/study-record-search';
-import {LegacyTaskDialog} from '../planner/LegacyTaskDialog';
-import {readClassRecords} from '../classes/class-records';
-import {SubjectTopics} from '../classes/SubjectPage';
-import {LegacyAssessments} from '../assessments/LegacyAssessments';
-import {LegacyCoursework} from '../assessments/LegacyCoursework';
-import {AssessmentDialog} from '../assessments/AssessmentDialog';
+import {StudyRecordTarget} from '../../parity/StudyRecordTarget';
+import {TimetableDialog} from '../planner/TimetableDialog';
 import {applyDuplicateClassCleanup} from '../classes/duplicate-classes';
 import type {NotebookMathsDraft} from '../classes/NotebookOutput';
 import {lookupNotebookNote} from '../classes/notebook-blocks';
@@ -126,7 +122,6 @@ import { FileBackupPanel } from './FileBackupPanel';
 
 const LegacyWorkspaceDemo=lazy(()=>import('./LegacyWorkspaceDemo').then(module=>({default:module.LegacyWorkspaceDemo})));
 const AccountFormulaBook=variant==='lc'?lazy(()=>import('../formula/FormulaBook')):null;
-const ignoreSearchDraft=()=>{};
 const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
 type Session = ReturnType<typeof createStudySession>;
 type RecoveryFetch=ReturnType<typeof createRecoveryFetch>;
@@ -417,19 +412,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   }
   function searchOverlay(){
     if(!cloud||!presentation||!selectedSearch||!guidedData)return null;
-    const target=selectedSearch,close=closeSearchTarget;
-    if(target.kind==='task'){
-      const task=guidedData.tasks.find(item=>item.id===target.id);
-      if(task)return <LegacyTaskDialog task={task} data={guidedData} save={command=>saveStudy(cloud.revision,current=>applyPlannerCommand(current,command))} close={close} onSaved={setMessage}/>;
-    }
-    if(target.kind==='topic'){
-      const subject=readClassRecords(cloud.snapshot).find(item=>item.id===target.subjectId&&item.topics.some(topic=>topic.id===target.id));
-      if(subject)return <SubjectTopics subject={subject} detailOnly={target.id} onDetailClose={close} save={command=>saveStudy(cloud.revision,current=>applyTopicCommand(current,command))}/>;
-    }
-    if(target.kind==='test'||target.kind==='exam')return <LegacyAssessments snapshot={cloud.snapshot} searchTarget={{id:target.id,kind:target.kind,close}} saveTest={command=>saveStudy(cloud.revision,current=>applyTestCommand(current,command))} saveExamSetup={command=>saveStudy(cloud.revision,current=>applyExamSetup(current,command))} saveResult={command=>saveStudy(cloud.revision,current=>applyResultCommand(current,command))} photoRequest={mathsRequest}/>;
-    if(target.kind==='exam-task')return <LegacyCoursework snapshot={cloud.snapshot} searchTarget={{id:target.id,close}} onPendingChange={ignoreSearchDraft} save={command=>saveStudy(cloud.revision,current=>applyCourseworkCommand(current,command))}/>;
-    if(target.kind==='course'&&variant==='lc')return <CaoView snapshot={cloud.snapshot} searchTarget={{id:target.id,close}} saveCourse={command=>saveStudy(cloud.revision,current=>applyCourseCommand(current,command))}/>;
-    return <AssessmentDialog title="Record unavailable" close={close}><p>This record could not be opened.</p></AssessmentDialog>;
+    return <StudyRecordTarget snapshot={cloud.snapshot} data={guidedData} target={selectedSearch} close={closeSearchTarget}
+      save={change=>saveStudy(cloud.revision,change)} onSaved={setMessage} photoRequest={mathsRequest}/>;
   }
   const projectGuidedDay=useCallback((date:string)=>cloud?previewStudyPlan(cloud.snapshot,date,date)?.day??null:null,[cloud]);
   function returnGuided(){
@@ -444,7 +428,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     if(ok)record(plannerSaveEvent(command.kind));return ok;
   };
   const originalFlashcards=!!presentation;
-  const selectedReview=originalFlashcards&&!mobile&&view==='review'&&cloud&&selection&&selection.owner===activeOwner&&selection.id
+  const selectedReview=originalFlashcards&&view==='review'&&cloud&&selection&&selection.owner===activeOwner&&selection.id
     ?readLegacyReviewSessions(cloud.snapshot):null;
   const adaptiveReview=selectedReview?.status==='ready'&&selectedReview.entries.some(entry=>entry.status==='ready'&&entry.id===selection?.id&&isAdaptiveReview(entry.raw));
   const initialFlashcardSubject=originalFlashcards?new URLSearchParams(window.location.search).get('subject')??'':'';
@@ -470,7 +454,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
     recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
     editor:renderFlashcardEditor(),
-    study:<FlashcardStudy mobile={mobile} importedDeck={importedDeck?.owner===activeOwner?importedDeck:null} onImportedDeckOpened={()=>setImportedDeck(null)} snapshot={displayedDecks} initialSubject={initialFlashcardSubject} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={originalFlashcards||!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest,...(presentation&&!mobile?{openSavedReview:(id:string)=>{if(canLeaveAccountWork()){setSelection({owner:activeOwner,id});setView('review');}}}:{}), readRecording: async (path, signal) => {
+    study:<FlashcardStudy mobile={mobile} importedDeck={importedDeck?.owner===activeOwner?importedDeck:null} onImportedDeckOpened={()=>setImportedDeck(null)} snapshot={displayedDecks} initialSubject={initialFlashcardSubject} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={originalFlashcards||!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest,...(presentation?{openSavedReview:(id:string)=>{if(canLeaveAccountWork()){setSelection({owner:activeOwner,id});setView('review');}}}:{}), readRecording: async (path, signal) => {
               if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
@@ -706,7 +690,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </fieldset>}
           {view === 'review' && cloud && <fieldset className="planner-workspace" aria-label="Saved account tests"
             disabled={studyBusy || (studyStatus?.owner === activeOwner && studyStatus.reload)}>
-            <AccountStudySessions {...(presentation&&!mobile?{onPause:()=>{setSelection({owner:activeOwner,id:null});setView('flashcards');}}:{})} onStudyActiveChange={focusCallback} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{
+            <AccountStudySessions {...(presentation?{onPause:()=>{setSelection({owner:activeOwner,id:null});setView('flashcards');}}:{})} onStudyActiveChange={focusCallback} snapshot={cloud.snapshot} revision={cloud.revision} save={saveStudy} request={mathsRequest} courseReader={variant==='lc'?courseSpecReader:undefined} readRecording={async(path,signal)=>{
                 if(!isOwnedRecording(path,cloud.ownerId)||session.getSnapshot()!==account)return null;
                 const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});
                 return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;
@@ -742,6 +726,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
         if(record.kind==='subject')presentation.onSearchSubject?.(record.id);
         else setSearchTarget({owner:cloud.ownerId,record});
        }}/>}
+      {!cloud&&presentation?.searchOpen&&presentation.onCloseSearch&&!mobile&&<TimetableDialog label="Search" close={presentation.onCloseSearch}
+       actions={<NativeButton type="button" className="button" onClick={presentation.onCloseSearch}>Close</NativeButton>}>
+       <p className="empty">Reconnect to load your study records.</p>
+      </TimetableDialog>}
       {selectedSearch&&!mobile&&searchOverlay()}
       {cloud&&guidedData&&!busy&&!mobile&&<StudyMode key={'guided-study:'+cloud.ownerId} data={guidedData} visible={(!!presentation||view==='planner')&&guidedVisible&&!adminOpen} save={guidedSave} open={returnGuided} close={()=>setGuidedVisible(false)} projectDay={projectGuidedDay} onActiveChange={setGuidedActive} blocked={protectedPending||studyBusy||adminOpen}/>}
     </>
