@@ -55,7 +55,7 @@ test('chapter recommendations use repeated independent exact-section mistakes ra
  const at=Date.UTC(2026,11,8,12),reviewedAt=at-DAY;
  const material={id:'m',subjectId:'p',kind:'school-exam'};
  const q={id:'q',materialId:'m',sectionIds:['s'],reviewedAt,teacherMarks:null,maxMarks:10,losses:[]};
- const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'recall'},...patch});
+ const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',sessionId:'s'+i,at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'recall'},...patch});
  const input={subjectId:'p',sectionId:'s',date,materials:{materials:[material],questions:[q],attempts:[attempt(0),attempt(1)]}};
  const ranked=rankChapterMethods(methods,input);
  assert.equal(ranked.methods[0].id,'recall');assert.match(ranked.reason,/estimated recall weakness/);
@@ -94,7 +94,7 @@ test('repeated substantial independent method errors favour instruction, then in
  const methods=subjectPracticeMethods('Physics'),date='2026-12-12';
  const at=Date.UTC(2026,11,8,12),reviewedAt=at-DAY;
  const q={id:'q',materialId:'m',sectionIds:['s'],reviewedAt,teacherMarks:null,maxMarks:10,losses:[]};
- const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
+ const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',sessionId:'s'+i,at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
  const input={subjectId:'p',sectionId:'s',date,materials:{materials:[{id:'m',subjectId:'p',kind:'school-exam'}],questions:[q],attempts:[attempt(0),attempt(1)]}};
  const ranked=rankChapterMethods(methods,input);
  assert.equal(ranked.methods[0].id,'worked-example');assert.equal(ranked.methods[0].supported,true);assert.equal(ranked.repair,true);
@@ -119,11 +119,13 @@ test('guided generation uses recent intent without experimental difficulty goals
 test('disputed or remapped material attempts cannot trigger supported instruction',()=>{
  const methods=subjectPracticeMethods('Physics'),date='2026-12-12',at=Date.UTC(2026,11,8,12),reviewedAt=at-DAY;
  const q={id:'q',materialId:'m',sectionIds:['s'],reviewedAt,teacherMarks:null,maxMarks:10,losses:[]};
- const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
+ const attempt=(i,patch={})=>({id:'a'+i,questionId:'q',sessionId:'s'+i,at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
  const rank=attempts=>rankChapterMethods(methods,{subjectId:'p',sectionId:'s',date,materials:{materials:[{id:'m',subjectId:'p',kind:'worksheet'}],questions:[q],attempts}});
  assert.equal(rank([attempt(0),attempt(1)]).methods[0].id,'worked-example');
  assert.equal(rank([attempt(0),attempt(1,{disputed:true})]).methods[0].id,'problem');
  assert.equal(rank([attempt(0),attempt(1,{scopeKey:'["other"]'})]).methods[0].id,'problem');
+ assert.equal(rank([attempt(0),attempt(1),attempt(2,{assistance:'cue'})]).methods[0].id,'problem');
+ assert.equal(rank([attempt(0),attempt(1,{at:at+13*3600000})]).methods[0].id,'problem');
 });
 
 
