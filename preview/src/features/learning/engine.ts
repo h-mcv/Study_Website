@@ -67,10 +67,12 @@ export function reviewMemory(state:MemoryState,input:{at:number;outcome:'success
  const days=Math.max(fresh||state.needsRelearning?1:.25,reviewInterval(halfLife,target));
  return {halfLife,lastSuccessAt:at,dueAt:at+days*DAY,needsRelearning:false};
 }
-export function masteryUpdate(prior:number,score:number,weight:number,format:QuestionFormat){
+export function masteryUpdate(prior:number,score:number,weight:number,format:QuestionFormat,chanceGuess?:number){
  unit(prior);unit(score);unit(weight);
  if(!weight)return prior;
- const [g,s]=FORMATS[format],ll=score*Math.log((1-s)/g)+(1-score)*Math.log(s/(1-g));
+ const [defaultGuess,s]=FORMATS[format],g=chanceGuess===undefined?defaultGuess:unit(chanceGuess);
+ if(g<=0||g+s>=1)throw new RangeError('Guess and slip must leave a valid likelihood range');
+ const ll=score*Math.log((1-s)/g)+(1-score)*Math.log(s/(1-g));
  return clamp(logistic(logit(prior)+weight*ll),.02,.98);
 }
 export function learningTransition(prior:number,activity:LearningActivity,remaining=.2){
