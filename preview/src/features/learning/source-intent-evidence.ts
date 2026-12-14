@@ -21,10 +21,11 @@ export function sourceIntentEvidence(snapshot:LegacyStudySnapshot,scope:readonly
   const entry=result.get(key)??{observations:[],repairPoints:[]};
   result.set(key,entry);return entry;
  }
+ const current=new Set(projection.objectives.filter(o=>o.lastExposureAt===o.lastModelledAt).map(o=>o.id));
  for(const event of projection.observations){
   // Old observations remain in history and the scheduler, but do not
   // establish a current learning intent without a recent probe.
-  if(event.at<now-30*DAY)continue;
+  if(event.at<now-30*DAY||!current.has(event.questionId))continue;
   const ref=source(event.questionId);
   if(ref)row(ref.key).observations.push({...event,...(typeof ref.q.type==='string'?{type:ref.q.type}:{})});
  }
