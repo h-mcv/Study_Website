@@ -36,8 +36,9 @@ function linkedCards(value:unknown,deckId:string,validCards:ReadonlySet<string>)
 }
 
 /** Read-only projection. Does not reschedule, grade, repair, write, or infer mastery. */
-export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number,context?:{library:ReturnType<typeof readStudyDecks>;index:ReturnType<typeof buildQuestionIndex>;evidence:ReturnType<typeof readObjectiveEvidence>|null}):ReviewSummary{
+export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number,context?:{snapshot:LegacyStudySnapshot;asOf:number;library:ReturnType<typeof readStudyDecks>;index:ReturnType<typeof buildQuestionIndex>;evidence:ReturnType<typeof readObjectiveEvidence>|null}):ReviewSummary{
  if(!timestamp(now))throw RangeError('Invalid review summary date.');
+ if(context&&(context.snapshot!==snapshot||context.asOf!==now))context=undefined;
  const library=context?.library??readStudyDecks(snapshot);
  if(library.status!=='ready')return {status:library.status==='missing'?'missing':'unavailable'};
  const learning=snapshot.flashcardLearning;
@@ -80,7 +81,7 @@ export function readReviewSummary(snapshot:LegacyStudySnapshot,now:number,contex
   if(timestamp(row.dueAt)){
    const model=models.get(row.id);
    const minutes=estimatedReviewMinutes(row.type,row.dimension)*(model?durations.get(model.format)??1:1);
-   const playable=isWritableQuestion(row)&&!!studyQuestion(index.questions.get(row.id)!,snapshot,rawCards)&&reviewRecording(index.questions.get(row.id)!,library.decks,decodedCards).kind!=='unavailable';
+   const playable=(row.lastReviewed==null||timestamp(row.lastReviewed))&&isWritableQuestion(row)&&!!studyQuestion(index.questions.get(row.id)!,snapshot,rawCards)&&reviewRecording(index.questions.get(row.id)!,library.decks,decodedCards).kind!=='unavailable';
    if(row.dueAt<=now){
     summary.due++;include(due,owner,refs);
     if(!playable){summary.unavailableDue=(summary.unavailableDue??0)+1;continue;}
