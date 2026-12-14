@@ -47,7 +47,7 @@ test('only same-source supplied review evidence generates optional revision bloc
  assert.equal(result.studyMinutes,6);
  assert.equal(result.blocks[0].title,'Review Algebra');
  assert.equal(result.blocks[0].source,'review');
- assert.match(result.blocks[0].reasons.join(' '),/3 known due questions/);
+ assert.match(result.blocks[0].reasons.join(' '),/3 playable due questions/);
  assert.equal(recommendDailyStudy(planner,{...selection,includeDueReview:false},review).blocks.length,0);
  assert.equal(recommendDailyStudy(planner,selection,{status:'unavailable'}).blocks.length,0);
 });
