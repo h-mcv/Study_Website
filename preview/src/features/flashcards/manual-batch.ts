@@ -2,26 +2,58 @@ import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {applyFlashcardCommand,deckSyncStamp,editableFlashcardDecks} from './flashcard-commands.ts';
 import {folderSubjects} from './folder-commands.ts';
 import {buildStructuredCard,isBoardAddition,readCardFields,type CardFields} from './structured-card-editor.ts';
+import {isOwnedRecording,type Recording} from './music-file.ts';
 import type {BoardAddition} from './legacy-board.ts';
-export const manualFormats=['term','list','timeline','info','graph','music-set-work'] as const;
+export const manualFormats=['term','list','timeline','info','graph','music-set-work','music-extract'] as const;
 export type ManualFormat=typeof manualFormats[number];
-export type ManualRow={key:string;cardId?:string;format:ManualFormat;front:string;back:string;ordered:boolean;composer?:string;sourceNotes?:string;additions?:BoardAddition[];boardShapes?:unknown[];sectionId?:string;subId?:string};
+export type ManualExtract={
+ recording:Recording; piece:string; start:string; end:string; accepted:string; marking:string; uncertainties?:string[];
+};
+export type ManualRow={key:string;cardId?:string;format:ManualFormat;front:string;back:string;ordered:boolean;composer?:string;extract?:ManualExtract;sourceNotes?:string;additions?:BoardAddition[];boardShapes?:unknown[];sectionId?:string;subId?:string};
 export const maximumManualRows=100;
 const safe=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max;
+function validExtract(value:unknown):value is ManualExtract{
+ if(!isRecord(value)||!isRecord(value.recording))return false;
+ const {audioPath,audioName,durationSeconds}=value.recording;
+ return safe(audioPath,200)&&isOwnedRecording(audioPath,audioPath.split('/')[0]!)
+  &&safe(audioName,200)&&typeof durationSeconds==='number'&&Number.isFinite(durationSeconds)&&durationSeconds>0
+  &&safe(value.piece,180)&&safe(value.start,20)&&safe(value.end,20)&&safe(value.accepted,3000)&&safe(value.marking,3000)
+  &&(value.uncertainties===undefined||Array.isArray(value.uncertainties)&&value.uncertainties.length<=8&&value.uncertainties.every(item=>safe(item,600)));
+}
+export function batchExtractFromCard(fields:CardFields,data:unknown,owner:string|undefined){
+ if(!owner||!isRecord(data)||typeof data.audioPath!=='string'||!isOwnedRecording(data.audioPath,owner))return undefined;
+ const value={
+  recording:{audioPath:data.audioPath,audioName:data.audioName,durationSeconds:data.durationSeconds},
+  piece:fields.piece,start:fields.start,end:fields.end,accepted:fields.accepted,marking:fields.marking,
+  ...(Array.isArray(data.uncertainties)?{uncertainties:data.uncertainties}:{}),
+ };
+ return validExtract(value)?value:undefined;
+}
 export function readManualRows(raw:string):ManualRow[]|null{
  if(raw.length>1000000)return null;
  try{const rows:unknown=JSON.parse(raw);
   if(!Array.isArray(rows)||rows.length>maximumManualRows)return null;
   const keys=new Set<string>(),ids=new Set<string>(),result:ManualRow[]=[];
   for(const row of rows){
-   if(!isRecord(row)||!safe(row.key,80)||!row.key||keys.has(row.key)||!manualFormats.includes(row.format as ManualFormat)||!safe(row.front,2000)||!safe(row.back,20000)||typeof row.ordered!=='boolean'||row.composer!==undefined&&!safe(row.composer,200)||row.sourceNotes!==undefined&&!safe(row.sourceNotes,6000)||row.additions!==undefined&&(!Array.isArray(row.additions)||row.format!=='graph'&&row.additions.length>0||row.additions.length>1000||!row.additions.every(isBoardAddition))||row.boardShapes!==undefined&&(row.format!=='graph'||!Array.isArray(row.boardShapes)||row.boardShapes.length>1000)||row.sectionId!==undefined&&!safe(row.sectionId,300)||row.subId!==undefined&&(!safe(row.subId,300)||Boolean(row.subId)&&!row.sectionId)||row.cardId!==undefined&&(!safe(row.cardId,300)||!row.cardId||ids.has(row.cardId)))return null;
+   if(!isRecord(row)||!safe(row.key,80)||!row.key||keys.has(row.key)||!manualFormats.includes(row.format as ManualFormat)||!safe(row.front,2000)||!safe(row.back,20000)||typeof row.ordered!=='boolean'||row.extract!==undefined&&(row.format!=='music-extract'||!validExtract(row.extract))||row.composer!==undefined&&!safe(row.composer,200)||row.sourceNotes!==undefined&&!safe(row.sourceNotes,6000)||row.additions!==undefined&&(!Array.isArray(row.additions)||row.format!=='graph'&&row.additions.length>0||row.additions.length>1000||!row.additions.every(isBoardAddition))||row.boardShapes!==undefined&&(row.format!=='graph'||!Array.isArray(row.boardShapes)||row.boardShapes.length>1000)||row.sectionId!==undefined&&!safe(row.sectionId,300)||row.subId!==undefined&&(!safe(row.subId,300)||Boolean(row.subId)&&!row.sectionId)||row.cardId!==undefined&&(!safe(row.cardId,300)||!row.cardId||ids.has(row.cardId)))return null;
    keys.add(row.key);if(typeof row.cardId==='string')ids.add(row.cardId);
-   result.push({key:row.key,format:row.format as ManualFormat,front:row.front,back:row.back,ordered:row.ordered,...(typeof row.composer==='string'?{composer:row.composer}:{}),...(typeof row.sourceNotes==='string'?{sourceNotes:row.sourceNotes}:{}),...(Array.isArray(row.additions)?{additions:row.additions}:{}),...(Array.isArray(row.boardShapes)?{boardShapes:row.boardShapes}:{}),...(typeof row.sectionId==='string'?{sectionId:row.sectionId}:{}),...(typeof row.subId==='string'?{subId:row.subId}:{}),...(typeof row.cardId==='string'?{cardId:row.cardId}:{})});
+   result.push({key:row.key,format:row.format as ManualFormat,front:row.front,back:row.back,ordered:row.ordered,...(typeof row.composer==='string'?{composer:row.composer}:{}),...(validExtract(row.extract)?{extract:row.extract}:{}),...(typeof row.sourceNotes==='string'?{sourceNotes:row.sourceNotes}:{}),...(Array.isArray(row.additions)?{additions:row.additions}:{}),...(Array.isArray(row.boardShapes)?{boardShapes:row.boardShapes}:{}),...(typeof row.sectionId==='string'?{sectionId:row.sectionId}:{}),...(typeof row.subId==='string'?{subId:row.subId}:{}),...(typeof row.cardId==='string'?{cardId:row.cardId}:{})});
   }return result;
  }catch{return null;}
 }
-export function manualFields(row:ManualRow):CardFields{return {...readCardFields()!,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.format==='music-set-work'?{piece:row.front,composer:row.composer??'',sourceNotes:row.sourceNotes??''}:{}),additions:row.additions??[],...(row.boardShapes===undefined?{}:{boardShapes:row.boardShapes})};}
+export function manualFields(row:ManualRow):CardFields{return {...readCardFields()!,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.format==='music-set-work'?{piece:row.front,composer:row.composer??'',sourceNotes:row.sourceNotes??''}:{}),...row.extract,...(row.format==='music-extract'?{composer:row.composer??''}:{}),additions:row.additions??[],...(row.boardShapes===undefined?{}:{boardShapes:row.boardShapes})};}
 export function manualRowError(row:ManualRow){if(row.format==='graph'&&row.cardId)return row.front.trim()?'':'Enter a card prompt.';const result=buildStructuredCard(manualFields(row));return 'error' in result?result.error:'';}
+function unchangedExtract(row:ManualRow,raw:Readonly<Record<string,unknown>>,fields:CardFields,owner:string|undefined){
+ const previous=batchExtractFromCard(fields,raw.data,owner);
+ const current=row.extract;
+ if(!current||!previous)return false;
+ return row.front===fields.front&&row.back===fields.back&&row.composer===fields.composer
+  &&current.piece===previous.piece&&current.start===previous.start&&current.end===previous.end
+  &&current.accepted===previous.accepted&&current.marking===previous.marking
+  &&current.recording.audioPath===previous.recording.audioPath&&current.recording.audioName===previous.recording.audioName
+  &&current.recording.durationSeconds===previous.recording.durationSeconds
+  &&JSON.stringify(current.uncertainties)===JSON.stringify(previous.uncertainties);
+}
 type Target={deckId:string}|{subjectId:string;topic:string};
 export type ManualSection={id:string;name:string};
 function validManualSections(rows:unknown):rows is ManualSection[]{
@@ -38,10 +70,13 @@ export function readManualSections(raw:string):ManualSection[]|null{
  try{const rows:unknown=JSON.parse(raw);return validManualSections(rows)?rows:null;}catch{return null;}
 }
 export type ManualDeckEdit={remove:readonly string[]; topic:string; subjectId:string};
-export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows:readonly ManualRow[],edit?:ManualDeckEdit,newSections:readonly ManualSection[]=[]):{snapshot:LegacyStudySnapshot}|{error:string}{
+export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows:readonly ManualRow[],edit?:ManualDeckEdit,newSections:readonly ManualSection[]=[],owner?:string):{snapshot:LegacyStudySnapshot}|{error:string}{
  const checked=readManualRows(JSON.stringify(rows));
  if(!checked?.length)return {error:'Enter up to 100 complete card rows.'};
- for(const [index,row] of checked.entries()){const error=manualRowError(row);if(error)return {error:'Row '+(index+1)+': '+error};}
+ for(const [index,row] of checked.entries()){
+  if(row.format==='music-extract'&&(!owner||!row.extract||!isOwnedRecording(row.extract.recording.audioPath,owner)))
+   return {error:'Choose a recording uploaded by this account.'};
+  const error=manualRowError(row);if(error)return {error:'Row '+(index+1)+': '+error};}
  if(!validManualSections(newSections))
   return {error:'Choose unique, valid section names.'};
  let next=snapshot,deckId:string,remaining=checked;
@@ -57,7 +92,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
    const present=new Set(checked.flatMap(row=>row.cardId?[row.cardId]:[]));
    editedIds=new Set(positions.filter(raw=>{
     const format=readCardFields(raw)?.format as ManualFormat,id=String(raw.id);
-    return manualFormats.includes(format)&&(!['graph','music-set-work'].includes(format)||present.has(id)||edit.remove.includes(id));
+    return manualFormats.includes(format)&&(!['graph','music-set-work','music-extract'].includes(format)||present.has(id)||edit.remove.includes(id));
    }).map(raw=>String(raw.id)));
    if (new Set(edit.remove).size!==edit.remove.length || edit.remove.some(id=>!editedIds.has(id)||present.has(id)) ||
     [...editedIds].some(id=>!present.has(id)&&!edit.remove.includes(id))) return {error:'The deck cards changed. Reopen the editor before saving.'};
@@ -119,7 +154,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
  }
  // Build all changes in memory. A failed row returns no snapshot; only the caller's single revision-guarded save persists the batch.
  for(const row of remaining){
-  if(row.cardId){order.push(row.cardId);const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&(row.format==='music-set-work'?f.piece===row.front&&f.composer===(row.composer??'')&&(f.sourceNotes??'')===(row.sourceNotes??''):f.front===row.front)&&f.back===row.back&&f.ordered===row.ordered&&!row.additions?.length&&row.boardShapes===undefined){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
+  if(row.cardId){order.push(row.cardId);const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&old?.status==='identified'&&row.format==='music-extract'&&unchangedExtract(row,old.raw,f,owner)){const failed=place(row.cardId,row);if(failed)return failed;continue;}if(f&&row.format!=='music-extract'&&(row.format==='music-set-work'?f.piece===row.front&&f.composer===(row.composer??'')&&(f.sourceNotes??'')===(row.sourceNotes??''):f.front===row.front)&&f.back===row.back&&f.ordered===row.ordered&&!row.additions?.length&&row.boardShapes===undefined){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
   const result=applyFlashcardCommand(next,{kind:'save-card',deckId,front:row.front,back:row.back,fields:manualFields(row),...(row.cardId?{cardId:row.cardId}:{})});
   if('error' in result)return result;next=result.snapshot;
   if(row.cardId){const failed=place(row.cardId,row);if(failed)return failed;}

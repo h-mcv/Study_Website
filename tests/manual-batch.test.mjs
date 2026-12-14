@@ -80,3 +80,26 @@ test('set-work rows retain the piece, composer and source notes through a batch 
  assert.equal(result.snapshot.flashcardDecks[0].cards[0].id,card.id);
  assert.equal(result.snapshot.flashcardDecks[0].cards[0].data.composer,'Corrected name');
 });
+
+test('listening batches keep private recordings owner scoped and preserve earlier questions and card identities',()=>{
+ const owner='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+ const upload={audioPath:owner+'/sample.mp3',audioName:'Sample.mp3',durationSeconds:46};
+ const row={...term,format:'music-extract',front:'Which instrument plays first?',back:'# Texture\n- Solo opening',
+  composer:'Example composer',extract:{recording:upload,piece:'Sample piece',start:'2',end:'20',accepted:'Flute',marking:'Name the instrument.'}};
+ const target={subjectId:'m',topic:'Listening'};
+ assert.deepEqual(readManualRows(JSON.stringify([row])),[row]);
+ assert.ok(applyManualBatch(base,target,[row]).error);
+ assert.ok(applyManualBatch(base,target,[row],undefined,[],'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb').error);
+ assert.ok(applyManualBatch(base,target,[term,{...row,key:'d',extract:{...row.extract,end:'55'}}],undefined,[],owner).error);
+ assert.equal(base.flashcardDecks.length,0);
+ const result=applyManualBatch(base,target,[row,{...row,key:'b',front:'Describe the texture.'}],undefined,[],owner);
+ const deck=result.snapshot.flashcardDecks[0];
+ assert.equal(deck.cards[1].data.audioPath,upload.audioPath);
+ assert.equal(deck.cards[0].data.startSeconds,2);
+ assert.deepEqual(deck.cards[0].data.acceptedAnswers,['Flute']);
+ const edited=applyManualBatch(result.snapshot,{deckId:deck.id},
+  [{...row,cardId:deck.cards[0].id,extract:{...row.extract,marking:'Name the woodwind.'}}],undefined,[],owner);
+ assert.equal(edited.snapshot.flashcardDecks[0].cards[0].id,deck.cards[0].id);
+ assert.equal(edited.snapshot.flashcardDecks[0].cards[0].data.markingNotes,'Name the woodwind.');
+ assert.deepEqual(edited.snapshot.flashcardDecks[0].cards[1],deck.cards[1]);
+});

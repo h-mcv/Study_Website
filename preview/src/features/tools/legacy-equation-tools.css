@@ -28,3 +28,21 @@
 .legacy-equation-tool .legacy-chem-value { gap:8px; margin-top:10px; }
 .legacy-equation-tool .legacy-chem-value input { flex:1; min-width:90px; }
 .parity-surface .legacy-equation-tool .legacy-sig-inputs { grid-template-columns:2fr 1fr; }
+
+.parity-statistics textarea {
+  display:block;
+  margin-top:10px;
+  min-height:90px;
+  width:100%;
+}
+.parity-statistics-result,
+.parity-statistics-plot { margin-top:14px; }
+.parity-statistics-result .stats { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+.parity-statistics-result .stats + .stats { margin-top:13px; }
+.parity-statistics-result > .small { margin-top:10px; }
+.parity-statistics-plot h3 { margin:0 0 10px; font-size:15px; }
+.parity-statistics-plot svg { display:block; width:100%; height:auto; }
+.parity-statistics-plot path,
+.parity-statistics-plot rect { fill:none; stroke:var(--primary); stroke-width:2; }
+.parity-statistics-plot rect { fill:var(--primary-soft); }
+.parity-statistics-plot text { fill:var(--muted); font-size:11px; }

@@ -11,15 +11,17 @@ import {isRecord} from '../../data/legacy-snapshot';
 import {boardSize} from './legacy-board';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import {generateSetWorkAnalysis} from './music-analysis';
+import {MusicExtractRow,type ExtractServices} from './MusicExtractRow';
 import {cardFormats} from './structured-card-editor.ts';
 const fresh=():ManualRow=>({key:crypto.randomUUID(),format:'term',front:'',back:'',ordered:false});
 type Existing=Omit<ManualRow,'key'> & {cardId:string;originalBoard?:unknown};
 type Section=ManualSection&{subs?:readonly ManualSection[]};
 const sectionKey=(sectionId='',subId='')=>JSON.stringify([sectionId,subId]);
-type Props={aiRequest?:ReturnType<typeof createStudyAiJson>;restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
-export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel,legacyMode,editDeck,targetSections=[],aiRequest}:Props){
- const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(legacyMode==='edit'?existing.map(row=>({cardId:row.cardId,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.composer===undefined?{}:{composer:row.composer}),...(row.sourceNotes===undefined?{}:{sourceNotes:row.sourceNotes}),key:crypto.randomUUID(),...(row.sectionId===undefined?{}:{sectionId:row.sectionId}),...(row.subId===undefined?{}:{subId:row.subId})})):legacyMode==='create'?[fresh(),fresh(),fresh()]:newDeck?[fresh()]:[]));
+type Props={extractServices?:ExtractServices|undefined;aiRequest?:ReturnType<typeof createStudyAiJson>;restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
+export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel,legacyMode,editDeck,targetSections=[],aiRequest,extractServices}:Props){
+ const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(legacyMode==='edit'?existing.map(row=>({cardId:row.cardId,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.composer===undefined?{}:{composer:row.composer}),...(row.extract?{extract:row.extract}:{}),...(row.sourceNotes===undefined?{}:{sourceNotes:row.sourceNotes}),key:crypto.randomUUID(),...(row.sectionId===undefined?{}:{sectionId:row.sectionId}),...(row.subId===undefined?{}:{subId:row.subId})})):legacyMode==='create'?[fresh(),fresh(),fresh()]:newDeck?[fresh()]:[]));
  const [subject,setSubject]=useState(restored?.subject??newDeck?.initialSubject??editDeck?.subjectId??''),[topic,setTopic]=useState(restored?.topic??editDeck?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
+ const [mediaPending,setMediaPending]=useState<string[]>([]);
  const [drawing,setDrawing]=useState<string|null>(null);
  const [removed,setRemoved]=useState<string[]>(()=>existing.filter(card=>restored?.removedCards?.split('\n').includes(card.cardId)).map(card=>card.cardId));
  const [newSections,setNewSections]=useState<ManualSection[]>(()=>readManualSections(restored?.manualSections??'[]')??[]);
@@ -40,8 +42,9 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
   write.current(fields);
  },[fields]);
  const available=existing.filter(c=>!rows.some(r=>r.cardId===c.cardId));
- const selectedRows=legacyMode?rows.filter(row=>row.cardId||row.front.trim()||row.back.trim()||row.additions?.length||row.boardShapes?.length):rows;
- const canSave=!stale&&selectedRows.length>0&&!!readManualRows(JSON.stringify(selectedRows))&&selectedRows.every(r=>!manualRowError(r))&&(!(newDeck??editDeck)||topic.trim()&&((newDeck??editDeck)?.subjects.some(s=>s.id===subject)||editDeck?.subjectId===subject));
+ const rowsRef=useRef(rows);rowsRef.current=rows;
+ const selectedRows=legacyMode?rows.filter(row=>row.cardId||row.front.trim()||row.back.trim()||row.extract||row.additions?.length||row.boardShapes?.length):rows;
+ const canSave=!mediaPending.length&&!stale&&selectedRows.length>0&&!!readManualRows(JSON.stringify(selectedRows))&&selectedRows.every(r=>!manualRowError(r))&&(!(newDeck??editDeck)||topic.trim()&&((newDeck??editDeck)?.subjects.some(s=>s.id===subject)||editDeck?.subjectId===subject));
  function change(key:string,patch:Partial<ManualRow>){setRows(old=>old.map(r=>r.key===key?{...r,...patch}:r));}
  function move(index:number,step:number){setRows(old=>{const next=old.slice(),other=index+step;if(other<0||other>=next.length)return old;[next[index],next[other]]=[next[other]!,next[index]!];return next;});}
  if (legacyMode) {
@@ -69,7 +72,7 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
         if(!key||key===row.key)return;
         setRows(old=>{const from=old.findIndex(item=>item.key===key),to=old.findIndex(item=>item.key===row.key);if(from<0||to<0)return old;const next=old.slice(),[moved]=next.splice(from,1);if(moved)next.splice(to,0,moved);return next;});
       }}>
-       <div className="fc-editor-head" ><span className="fc-editor-number">{index+1}</span><NativeSelect aria-label={'Card '+(index+1)+' format'} value={row.format} disabled={!!row.cardId} onChange={event=>{const format=event.currentTarget.value as ManualFormat;setRows(old=>old.map(item=>item.key===row.key?{key:item.key,front:item.front,back:item.back,ordered:item.ordered,format,...(item.sectionId===undefined?{}:{sectionId:item.sectionId}),...(item.subId===undefined?{}:{subId:item.subId})}:item));}}>{manualFormats.map(format=><option key={format} value={format}>{format==='term'?'📝 Term & definition':cardFormats[format]}</option>)}</NativeSelect>
+       <div className="fc-editor-head" ><span className="fc-editor-number">{index+1}</span><NativeSelect aria-label={'Card '+(index+1)+' format'} value={row.format} disabled={!!row.cardId} onChange={event=>{const format=event.currentTarget.value as ManualFormat;setRows(old=>old.map(item=>item.key===row.key?{key:item.key,front:item.front,back:item.back,ordered:item.ordered,format,...(item.sectionId===undefined?{}:{sectionId:item.sectionId}),...(item.subId===undefined?{}:{subId:item.subId})}:item));}}>{manualFormats.filter(format=>format!=='music-extract'||extractServices||row.format==='music-extract').map(format=><option key={format} value={format}>{format==='term'?'📝 Term & definition':cardFormats[format]}</option>)}</NativeSelect>
         {!!sections.length&&<NativeSelect aria-label="Section" value={sectionKey(row.sectionId,row.subId??existing.find(card=>card.cardId===row.cardId&&card.sectionId===row.sectionId)?.subId)} onChange={event=>{
          const destination=placementOptions.find(item=>sectionKey(item.sectionId,item.subId)===event.currentTarget.value);
          if(destination)change(row.key,{sectionId:destination.sectionId,subId:destination.subId});
@@ -78,9 +81,21 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
         {legacyMode==='edit'&&<><NativeButton type="button" className="button ghost icon fc-editor-drag-handle" draggable aria-label="Drag to reorder" onDragStart={event=>{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('application/x-studylc-flashcard-row',row.key);}}>⠿</NativeButton>
          <NativeButton type="button" className="button ghost icon" aria-label="Move up" disabled={!index} onClick={()=>move(index,-1)}>↑</NativeButton><NativeButton type="button" className="button ghost icon" aria-label="Move down" disabled={index===rows.length-1} onClick={()=>move(index,1)}>↓</NativeButton></>}
         <NativeButton type="button" className="button ghost danger icon" aria-label="Remove" onClick={()=>{if(row.cardId&&!window.confirm('Delete this card when you save the deck? Its previous study history will be retained.'))return;if(row.cardId)setRemoved(old=>[...old,row.cardId!]);setRows(old=>old.filter(item=>item.key!==row.key));}}>✕</NativeButton></div>
+       {row.format==='music-extract'?<MusicExtractRow row={row} services={extractServices} change={patch=>change(row.key,patch)}
+        pending={active=>setMediaPending(old=>active?[...old,row.key]:old.filter(key=>key!==row.key))}
+        questions={drafts=>{
+         const [first,...rest]=drafts;
+         if(!first||rowsRef.current.length+rest.length>maximumManualRows)return false;
+         setRows(old=>old.flatMap(item=>item.key!==row.key?[item]:[{...item,...first},...rest.map(draft=>{
+          const {cardId,...source}=item;void cardId;
+          return {...source,...draft,key:crypto.randomUUID()};
+         })]));
+         return true;
+        }}/>:<>
        <NativeInput aria-label={'Card '+(index+1)+' prompt'} value={row.front} placeholder={row.format==='term'?'Term / cover word':row.format==='music-set-work'?'Set work title':'Title / prompt'} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/>
        {row.format==='music-set-work'&&<MusicSetWorkRow row={row} change={patch=>change(row.key,patch)} request={aiRequest}/>}
        {row.format==='graph'?<GraphRow board={boardFor(row)} row={row} open={()=>setDrawing(row.key)}/>:<NativeTextArea aria-label={'Card '+(index+1)+' answer'} value={row.back} placeholder={row.format==='music-set-work'?'Analysis · # headings, - points':row.format==='term'?'Definition':row.format==='list'?'Enter one item per line.':row.format==='timeline'?'One date - event per line.':'Use # headings, - points and indented subpoints.'} rows={row.format==='term'?2:4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/>}
+       </>}
        {row.format==='list'&&<label className="small"><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Order matters (items must be typed in this order)</label>}
        {row.front.trim()&&row.back.trim()&&manualRowError(row)&&<p className="small">{manualRowError(row)}</p>}
       </div>
@@ -98,7 +113,7 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
  <fieldset className="sl-stack" disabled={busy}>
  {newDeck&&<><label>Batch deck subject<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}><option value="">Choose subject</option>{newDeck.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>Batch deck name<NativeInput value={topic} maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></>}
  {!newDeck&&<div className="sl-stack"><label>Existing card to edit<NativeSelect value={selected} onChange={event=>setSelected(event.currentTarget.value)}><option value="">Select a saved card</option>{available.map(c=><option key={c.cardId} value={c.cardId}>{c.front}</option>)}</NativeSelect></label><NativeButton type="button" disabled={!selected||rows.length>=maximumManualRows} onClick={()=>{const card=available.find(c=>c.cardId===selected);if(card){setRows(old=>[...old,{...card,key:crypto.randomUUID()}]);setSelected('');}}}>Add existing card to batch</NativeButton></div>}
- {rows.map((row,index)=><article className="sl-card sl-stack" key={row.key}><strong>Card {index+1}{row.cardId?' · existing':''}</strong><label>Format {index+1}<NativeSelect aria-label={'Batch format '+(index+1)} value={row.format} disabled={!!row.cardId} onChange={event=>change(row.key,{format:event.currentTarget.value as ManualFormat})}>{manualFormats.filter(format=>format!=='graph'&&format!=='music-set-work').map(f=><option key={f} value={f}>{cardFormats[f]}</option>)}</NativeSelect></label><label>Prompt {index+1}<NativeTextArea aria-label={'Batch prompt '+(index+1)} value={row.front} rows={2} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/></label><label>Answer {index+1}<NativeTextArea aria-label={'Batch answer '+(index+1)} value={row.back} rows={4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/></label>
+ {rows.map((row,index)=><article className="sl-card sl-stack" key={row.key}><strong>Card {index+1}{row.cardId?' · existing':''}</strong><label>Format {index+1}<NativeSelect aria-label={'Batch format '+(index+1)} value={row.format} disabled={!!row.cardId} onChange={event=>change(row.key,{format:event.currentTarget.value as ManualFormat})}>{manualFormats.filter(format=>format!=='graph'&&format!=='music-set-work'&&format!=='music-extract').map(f=><option key={f} value={f}>{cardFormats[f]}</option>)}</NativeSelect></label><label>Prompt {index+1}<NativeTextArea aria-label={'Batch prompt '+(index+1)} value={row.front} rows={2} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/></label><label>Answer {index+1}<NativeTextArea aria-label={'Batch answer '+(index+1)} value={row.back} rows={4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/></label>
  {row.format==='list'&&<label><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Keep list order</label>}
  {row.format==='timeline'&&<p className="sl-help">One date - event per line.</p>}{row.format==='info'&&<p className="sl-help">Use # headings, - points and indented subpoints.</p>}
  {manualRowError(row)&&<p className="sl-help">{manualRowError(row)}</p>}

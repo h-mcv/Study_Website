@@ -2,7 +2,7 @@ import { useContext,useState, type FormEvent, type ReactNode } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { LineChart } from '../../../design-system/react-ui/charts';
-import { acidity, convertUnits, ELEMENTS, fleschLabel, molarity, numberValue, optionalNumber, PERIODIC_CATEGORIES, periodicPos, quadratic, readability, significantFigures, simultaneous, solveMotion, solveTriangle, statistics, UNIT_CATEGORIES, UNITS_DEFAULT_PAIR, unitOptions, type UnitCategory } from './legacy-calculations';
+import { acidity, convertUnits, ELEMENTS, fleschLabel, molarity, numberValue, optionalNumber, PERIODIC_CATEGORIES, periodicPos, quadratic, readability, significantFigures, simultaneous, solveMotion, solveTriangle, statistics, legacyStatistics, UNIT_CATEGORIES, UNITS_DEFAULT_PAIR, unitOptions, type UnitCategory } from './legacy-calculations';
 import {LegacyChemistryCalculator,LegacySignificantFigures,LegacyMotionSolver,LegacyQuadraticSolver,LegacySimultaneousSolver,LegacyTriangleSolver} from './LegacyEquationTools';
 const fmt=(n:number|null)=>n===null?'Unavailable':Number(n.toPrecision(8)).toString();
 type Field={name:string;label:string;initial?:string};
@@ -60,8 +60,45 @@ export function WordCounter(){
 export function StatisticsCalculator(){
  const parity=!!useContext(ParityContext);
  const [text,setText]=useState(parity?'':'4, 8, 15, 16, 23, 42'),[result,setResult]=useState<ReturnType<typeof statistics>|null>(null),[error,setError]=useState('');
- if(parity){let live:ReturnType<typeof statistics>|null=null,problem='';if(text.trim())try{live=statistics(text);}catch(e){problem=e instanceof Error?e.message:'Invalid data';}return <div className="parity-tool-page"><div className="page-header"><div><h1>Statistics Calculator</h1><p className="muted">Paste or type a list of numbers to get an instant summary.</p></div></div><section className="card section"><TextArea label="Data values" placeholder="e.g. 4, 8, 15, 16, 23, 42" value={text} onChange={event=>setText(event.target.value)} maxLength={100000} rows={5}/><p className="small">Separate values with commas, spaces or new lines.</p></section><section className="card section sl-stack" aria-live="polite">{problem?<p role="status">{problem}</p>:live?<><Results rows={[['Count',String(live.n)],['Mean',fmt(live.mean)],['Median',fmt(live.median)],['Mode',live.mode.join(', ')||'None'],['Sum',fmt(live.sum)],['Range',fmt(live.range)],['Population variance',fmt(live.variance)],['Population standard deviation',fmt(live.stdDev)],['Minimum',fmt(live.min)],['Lower quartile',fmt(live.q1)],['Upper quartile',fmt(live.q3)],['Maximum',fmt(live.max)],['IQR',fmt(live.iqr)]]}/>{live.n>=4&&live.q1!==null&&live.q3!==null&&<BoxPlot min={live.min} q1={live.q1} median={live.median} q3={live.q3} max={live.max}/>}<p className="small">Quartiles exclude the overall median for odd sample sizes. Population variance divides by n.</p></>:<p className="empty">Enter numbers above to see their statistics.</p>}</section></div>;}
+ if(parity)return <LegacyStatistics text={text} setText={setText}/>;
  return <><h1>Statistics calculator</h1><form className="study-panel sl-stack" onSubmit={e=>{e.preventDefault();try{setResult(statistics(text));setError('');}catch(e){setResult(null);setError(e instanceof Error?e.message:'Invalid data');}}}><TextArea label="Data values" value={text} onChange={e=>{setText(e.target.value);setResult(null);setError('');}} maxLength={100000} rows={5}/><Button type="submit">Calculate</Button></form>{error&&<p role="alert">{error}</p>}{result&&<section className="study-panel sl-stack"><Results rows={[['Count',String(result.n)],['Mean',fmt(result.mean)],['Median',fmt(result.median)],['Mode',result.mode.join(', ')||'None'],['Sum',fmt(result.sum)],['Range',fmt(result.range)],['Population variance',fmt(result.variance)],['Population standard deviation',fmt(result.stdDev)],['Minimum',fmt(result.min)],['Lower quartile',fmt(result.q1)],['Upper quartile',fmt(result.q3)],['Maximum',fmt(result.max)],['IQR',fmt(result.iqr)]]}/>{result.n>=4&&result.q1!==null&&result.q3!==null&&<BoxPlot min={result.min} q1={result.q1} median={result.median} q3={result.q3} max={result.max}/>}<p>Quartiles exclude the overall median for odd sample sizes. Population variance divides by n.</p>{result.outliers.length>0&&<p>Possible outliers (1.5 × IQR): {result.outliers.join(', ')}</p>}</section>}</>;
+}
+function LegacyStatistics({text,setText}:{text:string;setText:(value:string)=>void}){
+ let values:ReturnType<typeof legacyStatistics>|undefined;
+ try{values=legacyStatistics(text);}catch{/* The original uses the empty result for input with no finite numbers. */}
+ const display=(value:number|null)=>value===null||!Number.isFinite(value)?'—':String(Math.round(value*1e6)/1e6);
+ return <div className="parity-tool-page parity-statistics">
+  <div className="page-header"><div><h1>Statistics Calculator</h1><p className="muted">Paste or type a list of numbers to get an instant summary.</p></div></div>
+  <section className="card section">
+   <p className="small">Separate numbers with commas, spaces or new lines.</p>
+   <textarea aria-label="Data values" placeholder="e.g. 4, 8, 15, 16, 23, 42" value={text}
+    onChange={event=>setText(event.currentTarget.value)} maxLength={100000}/>
+  </section>
+  <section className="card section parity-statistics-result" aria-live="polite">
+   {values?<><Results rows={[['Count',String(values.n)],['Sum',display(values.sum)],['Mean',display(values.mean)],['Median',display(values.median)]]}/>
+    <Results rows={[['Mode',values.mode.map(display).join(', ')||'None'],['Range',display(values.range)],['Std. deviation',display(values.stdDev)],['Variance',display(values.variance)]]}/>
+    <Results rows={[['Min',display(values.min)],['Q1',display(values.q1)],['Q3',display(values.q3)],['Max',display(values.max)]]}/>
+    {values.n>=4&&values.q1!==null&&values.q3!==null?<LegacyBoxPlot min={values.min} q1={values.q1} median={values.median} q3={values.q3} max={values.max} display={display}/>
+     :<p className="small">Enter at least 4 numbers to see a box plot.</p>}
+    {!!values.outliers.length&&<p className="small">Possible outlier{values.outliers.length===1?'':'s'} (outside 1.5×IQR): {values.outliers.map(display).join(', ')}</p>}
+   </>:<p className="empty">Enter a list of numbers above (separated by commas, spaces or new lines) to see the stats.</p>}
+  </section>
+ </div>;
+}
+function LegacyBoxPlot({min,q1,median,q3,max,display}:{min:number;q1:number;median:number;q3:number;max:number;display:(value:number)=>string}){
+ const span=(max-min)||1,pad=span*.1,domainMin=min-pad,domainMax=max+pad;
+ const domain=domainMax-domainMin;
+ const x=(value:number)=>Number.isFinite(domain)&&domain>0?34+(value-domainMin)/domain*532:300;
+ const [left,lower,middle,upper,right]=[min,q1,median,q3,max].map(x) as [number,number,number,number,number];
+ return <section className="card section parity-statistics-plot">
+  <h3>Box plot</h3>
+  <svg viewBox="0 0 600 90" role="img" aria-label="Box plot using minimum, quartiles, median and maximum">
+   <path d={`M${left} 46H${lower} M${upper} 46H${right} M${left} 39V53 M${right} 39V53`}/>
+   <rect x={lower} y="32" width={Math.max(1,upper-lower)} height="28"/>
+   <path d={`M${middle} 32V60`}/>
+   {[min,q1,median,q3,max].map((value,index)=><text key={index} x={x(value)} y={index%2?24:76} textAnchor="middle">{display(value)}</text>)}
+  </svg>
+ </section>;
 }
 function BoxPlot({min,q1,median,q3,max}:{min:number;q1:number;median:number;q3:number;max:number}){const x=(v:number)=>30+(max===min?.5:(v-min)/(max-min))*300;return <svg viewBox="0 0 360 100" className="sl-chart-svg" role="img" aria-label="Box plot using minimum, quartiles, median and maximum"><path d={`M${x(min)} 50H${x(max)} M${x(min)} 36V64 M${x(max)} 36V64`} stroke="currentColor"/><rect x={x(q1)} y="30" width={Math.max(1,x(q3)-x(q1))} height="40" fill="var(--sl-chart-1)" fillOpacity=".2" stroke="var(--sl-chart-1)"/><path d={`M${x(median)} 30V70`} stroke="currentColor" strokeWidth="2"/>{[min,q1,median,q3,max].map((v,i)=><text key={i} x={x(v)} y={i%2?20:86} fill="currentColor" textAnchor="middle" fontSize="10">{fmt(v)}</text>)}</svg>;}
 export function PeriodicTable(){

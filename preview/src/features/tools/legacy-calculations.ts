@@ -246,8 +246,15 @@ function countSyllablesInWord(word:string) { word = word.toLowerCase().replace(/
                 if (score >= 0) return 'Difficult'; return 'Very difficult'; }
 export function readability(text:string){if(text.length>100000)throw Error('Use up to 100,000 characters.');return analyzeText(text);}
 export function statistics(raw:string){
+ return statisticsFromText(raw,false);
+}
+export function legacyStatistics(raw:string){
+ return statisticsFromText(raw,true);
+}
+function statisticsFromText(raw:string,skipInvalid:boolean){
  if(raw.length>100000)throw Error('Use up to 100,000 characters.');
- const values=raw.trim().split(/[\s,;]+/).filter(Boolean).map(numberValue);
+ const tokens=raw.trim().split(/[\s,;]+/).filter(Boolean);
+ const values=skipInvalid?tokens.map(Number).filter(Number.isFinite):tokens.map(numberValue);
  if(!values.length||values.length>10000)throw Error('Enter 1–10,000 numerical values.');
  const sorted=[...values].sort((a,b)=>a-b),n=values.length,sum=values.reduce((a,b)=>a+b,0),mean=sum/n;
  const median=(s:number[])=>s.length?s.length%2?s[(s.length-1)/2]!:(s[s.length/2-1]!+s[s.length/2]!)/2:null;
