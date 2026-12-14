@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {subjectPracticeMethods,recommendPracticeMethod,rotatePracticeMethods,sectionPracticeMethods,isPracticeMethodId} from '../preview/src/features/learning/subject-practice-methods.ts';
+import {subjectPracticeMethods,recommendPracticeMethod,recommendGuidedPracticeMethod,rotatePracticeMethods,sectionPracticeMethods,isPracticeMethodId} from '../preview/src/features/learning/subject-practice-methods.ts';
 import {studyActivityCandidates,chooseStudyActivity,flashcardCreationPolicy} from '../preview/src/features/learning/study-activities.ts';
 const ids=(name,profile)=>subjectPracticeMethods(name,profile).map(m=>m.id);
 test('subject methods follow exact taxonomy identity and preserve general retrieval alternatives',()=>{
@@ -142,4 +142,13 @@ test('specific learning methods follow exact section labels without suppressing 
  assert.equal(sectionPracticeMethods(subjectPracticeMethods('Spanish'),['Listening comprehension']).methods[0].id,'listening');
  const ranked=sectionPracticeMethods(physics,['Graph interpretation']);
  assert.deepEqual(new Set(ranked.methods.map(m=>m.id)),new Set(physics.map(m=>m.id)));
+});
+
+
+test('short guided study time does not imply a change to an unrelated format',()=>{
+ const maths=subjectPracticeMethods('Maths');
+ assert.equal(recommendGuidedPracticeMethod(maths,10).id,'exercise');
+ assert.equal(recommendGuidedPracticeMethod(maths,20).id,'problem');
+ const a={id:'section:s',kind:'chapter-review',subjectId:'m',title:'Practise: Algebra',minutes:20,minimum:10,priority:55,essential:false,reason:'Covered',instructions:'Practise',practiceMethods:maths,practiceReason:'Use the subject-relevant method'};
+ assert.equal(chooseStudyActivity([a],10,new Set()).practiceMethod.id,'exercise');
 });
