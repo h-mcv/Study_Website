@@ -586,10 +586,10 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {account&&!busy&&!mobile&&(account.cloud.status==='absent'&&view!=='settings'||view==='recovery')&&<FileBackupPanel key={'filebackuppanel:' + (account.accountId)} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}
       {account?.cloud.status==='absent'&&<NativeButton type="button" disabled={studyBusy||busy} onClick={()=>void initializeAccount()}>Create empty study workspace</NativeButton>}
       {view==='formula'&&!busy&&AccountFormulaBook&&<Suspense fallback={<p role="status">Loading formula book…</p>}><AccountFormulaBook key={'accountformulabook:' + (account?.accountId??'guest')} {...(account?{request:mathsRequest}:{})}/></Suspense>}
-      {view==='games'&&!busy&&!cloud&&(snapshot.status==='guest'||!!account)&&<Games key={'games:' + (account?.accountId??'guest')}/>}
+      {view==='games'&&!busy&&!cloud&&(!presentation||snapshot.status!=='guest')&&(snapshot.status==='guest'||!!account)&&<Games key={'games:' + (account?.accountId??'guest')}/>}
       {account&&!mobile&&spotifyEnabled&&<SpotifyConnectionPanel key={'spotifyconnectionpanel:' + (account.accountId)} owner={account.accountId} auth={client.auth} session={session} config={config} transport={recoveryFetch.fetch} returned={spotifyReturn} disabled={busy||studyBusy||protectedPending}/>}
       {spotifyReturn&&!spotifyEnabled&&!mobile&&<p role="status">Spotify authorization is unavailable in this build. No connection was changed.</p>}
-      {view==='closet'&&!busy&&!cloud&&<ClosetGuest originalUrl={site.origin}/>}
+      {view==='closet'&&!busy&&!cloud&&(!presentation||snapshot.status!=='guest')&&<ClosetGuest originalUrl={site.origin}/>}
       {view==='requests'&&!busy&&<FeatureRequests key={'featurerequests:' + (account?.accountId??'guest')} service={requests} session={session}/>}
       {view==='chat'&&!busy&&(account?<ChatWorkspace key={'chatworkspace:' + (account.accountId)} service={chat} owner={account.accountId} unreadRooms={socialBadges.roomIds} ownName={[cloud?.snapshot.settings.firstName,cloud?.snapshot.settings.lastName].filter((value):value is string=>typeof value==='string'&&value.trim().length>0).join(' ')} onPendingChange={setChatPending} onRoomChange={setActiveChatRoom}/>:<p>Sign in to open chat rooms.</p>)}
       {view==='community'&&!busy&&<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}/>}

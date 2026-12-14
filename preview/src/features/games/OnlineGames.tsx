@@ -1,4 +1,6 @@
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useContext,useEffect,useRef,useState} from 'react';
+import {ParityContext} from '../../parity/presentation';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {Button,Checkbox,TextInput} from '../../ui/controls';
 import {ultimateLegalBoards,ultimateResults} from './association-model';
 import {scoreGames,type ProgressGameId} from './game-progress';
@@ -20,6 +22,7 @@ function useOnlineOperation(port:LeaderboardOnlinePort|UltimateOnlinePort){
  return {busy,message,run,cancel};
 }
 export function GameLeaderboard({port,gameId}:{port:LeaderboardOnlinePort;gameId:ProgressGameId}){
+ const parity=!!useContext(ParityContext);
  const [data,setData]=useState<GameLeaderboardData|null>(null);
  const {busy,message,run}=useOnlineOperation(port);
  const refresh=useCallback(()=>run(signal=>port.leaderboard(gameId,signal),value=>setData(readLeaderboard(value,port.ownerId,gameId))),[port,gameId,run]);
@@ -33,6 +36,18 @@ export function GameLeaderboard({port,gameId}:{port:LeaderboardOnlinePort;gameId
   await run(signal=>port.publishSavedScore({gameId,expectedRevision:data.revision},signal),value=>setData(readLeaderboard(value,port.ownerId,gameId)));
  }
  const metric=(scoreGames as readonly string[]).includes(gameId)?'Best score':gameId==='wordassoc'?'Levels cleared':gameId==='blackjack'?'Hands won':'Wins';
+ if(parity)return <section className="lb-card" aria-label="Online game leaderboard">
+  <div className="lb-head"><strong>🏆 Leaderboard</strong><span className="small">{metric}</span></div>
+  {data?<>{data.entries.length?<ol className="lb-list">{data.entries.map((entry,index)=><li className={entry.mine?'me':''} key={entry.id}>
+   <span className="lb-rank">{['🥇','🥈','🥉'][index]??(index+1)+'.'}</span><span className="lb-name">{entry.name}{entry.mine?' (you)':''}</span>
+   <span className="lb-score">{entry.score.toLocaleString('en-IE')}</span>
+  </li>)}</ol>:<p className="small">No scores yet — be the first!</p>}
+   {data.visible&&data.ownRank!==null&&!data.entries.some(entry=>entry.mine)&&<div className="lb-you">You: <strong>#{data.ownRank}</strong> · {data.ownScore?.toLocaleString('en-IE')??0}</div>}
+   <label className="fc-check lb-opt"><NativeInput type="checkbox" checked={data.visible} disabled={busy} onChange={event=>void visibility(event.currentTarget.checked)}/> Show me on leaderboards</label>
+   {data.visible&&<NativeButton type="button" className="button ghost" disabled={busy} onClick={()=>void publish()}>Publish saved {metric.toLowerCase()}</NativeButton>}
+  </>:<><p className="small">{busy?'Loading…':'Couldn’t load the leaderboard.'}</p>{!busy&&<NativeButton type="button" className="button ghost" onClick={()=>void refresh()}>Retry</NativeButton>}</>}
+  {message&&<p className="small" role="status">{message}</p>}
+ </section>;
  return <section className="sl-card sl-stack" aria-label="Online game leaderboard">
   <h3>Leaderboard · {metric}</h3>
   {data?<><Checkbox label="Show me on leaderboards" checked={data.visible} disabled={busy} onChange={value=>void visibility(value)}/>

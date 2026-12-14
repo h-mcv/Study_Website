@@ -209,16 +209,9 @@ try{
    await game.getByRole('button',{name:'Snake',exact:true}).click();
    const speed=game.getByRole('group',{name:'Speed'});
    await speed.getByRole('button',{name:'Fast',exact:true}).click();
-   await game.getByText('Unsaved game progress: settings',{exact:true}).waitFor();
-   await nav.getByRole('link',{name:'Classes',exact:true}).click();
-   await page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
-   assert.equal(new URL(page.url()).pathname,'/games');
-   assert.equal(writes.length,0);
-   await game.getByRole('button',{name:'Save game progress'}).click();
    await game.getByText('Game progress saved.',{exact:true}).waitFor();
    assert.equal(writes.length,1);
    assert.equal(remoteSnapshot.gameSettings.snake.speed,'fast');
-   await page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor({state:'detached'});
    await nav.getByRole('link',{name:'Classes',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/classes');
    await nav.getByRole('link',{name:'Games',exact:true}).click();

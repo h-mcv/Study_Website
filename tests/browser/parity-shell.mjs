@@ -312,6 +312,17 @@ try{
   await guest.page.getByText('Complete revised algebra problem set',{exact:true}).waitFor();
   await guest.page.reload();
   await guest.page.getByText('Complete revised algebra problem set',{exact:true}).waitFor();
+  const guestNav=guest.page.getByRole('navigation',{name:'Main navigation'});
+  await guestNav.getByRole('link',{name:'Games',exact:true}).click();
+  const localGames=guest.page.getByRole('region',{name:'Games workspace'});
+  await localGames.getByRole('button',{name:'Snake',exact:true}).click();
+  await localGames.getByRole('group',{name:'Speed'}).getByRole('button',{name:'Fast',exact:true}).click();
+  await localGames.getByText('Game progress saved.',{exact:true}).waitFor();
+  await guest.page.reload();
+  await localGames.getByRole('button',{name:'Snake',exact:true}).click();
+  assert.equal(await localGames.getByRole('group',{name:'Speed'}).getByRole('button',{name:'Fast',exact:true}).getAttribute('aria-pressed'),'true');
+  await guestNav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
+  await guest.page.getByRole('region',{name:'Sparky’s Closet'}).getByRole('heading',{name:'Subject Expressions',exact:true}).waitFor();
   await guest.page.getByRole('button',{name:'Settings',exact:true}).click();
   await localMaintenance.getByRole('button',{name:'Reset planner',exact:true}).click();
   const resetReview=localMaintenance.getByRole('region',{name:'Review planner reset',exact:true});

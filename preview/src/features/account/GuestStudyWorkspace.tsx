@@ -18,6 +18,10 @@ import {ClassesView} from '../classes/ClassesView';
 import {applyTopicCommand} from '../classes/class-topic-commands';
 import {applyNoteCommand} from '../classes/note-commands';
 import {applyWordbankCommand} from '../classes/wordbank-commands';
+import {Games} from '../games/Games';
+import {applyGameProgressCommand} from '../games/game-progress';
+import {Closet} from '../rewards/Closet';
+import {applyClosetCommand} from '../rewards/closet-model';
 import {CaoView} from '../cao/CaoView';
 import {applyCourseCommand} from '../cao/cao-records';
 import {InsightsView} from '../insights/InsightsView';
@@ -40,7 +44,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
   return()=>{active=false;};
  },[repository,request,workspace,searchOpen]);
  useEffect(()=>{onPendingChange(busy||editing||language||course||!!record);return()=>onPendingChange(false);},[busy,editing,language,course,record,onPendingChange]);
- const owns=['classes','tests-and-exams','cao-planner','insights','flashcards'].includes(workspace??'')||!!practiceSection;
+ const owns=['classes','tests-and-exams','cao-planner','insights','flashcards','games','sparky-closet'].includes(workspace??'')||!!practiceSection;
  const snapshot=read?.status==='ready'?read.snapshot:null;
  const version=read?.status==='ready'?read.revision:null;
  async function save(change:StudyMutation,expected=version){
@@ -64,6 +68,8 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
    saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))}
    saveCoursework={command=>save(current=>applyCourseworkCommand(current,command))} removeAssessment={id=>save(current=>deleteAssessment(current,id))}
    onGradePendingChange={setEditing}/>}
+  {workspace==='games'&&<Games snapshot={snapshot} save={command=>save(current=>applyGameProgressCommand(current,command))} onPendingChange={setEditing}/>}
+  {workspace==='sparky-closet'&&<Closet snapshot={snapshot} save={command=>save(current=>applyClosetCommand(current,command))}/>}
   {workspace==='cao-planner'&&variant==='lc'&&<CaoView snapshot={snapshot} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>}
   {(workspace==='insights'||practiceSection)&&<InsightsView snapshot={snapshot} practiceSection={practiceSection} viewRequest={request}
    saveExamPrep={command=>save(current=>applyExamPrepCommand(current,command))} onPracticePendingChange={setEditing} onCoursePendingChange={setCourse}/>}

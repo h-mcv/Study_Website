@@ -1962,3 +1962,17 @@
 }
 .parity-surface .parity-cao .pill.mixed { background:var(--warning-soft); color:var(--warning); }
 .parity-surface .parity-cao .pill.attention { background:var(--danger-soft); color:var(--danger); }
+
+.parity-surface .parity-games .parity-game-leaderboard { position:sticky; top:16px; padding:0; }
+.parity-surface .parity-games .lb-card { border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); padding:14px 16px; }
+.parity-surface .parity-games .lb-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+.parity-surface .parity-games .lb-list { list-style:none; margin:0; padding:0; }
+.parity-surface .parity-games .lb-list li { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; font-size:14px; }
+.parity-surface .parity-games .lb-list li.me { background:var(--primary-soft); font-weight:700; }
+.parity-surface .parity-games .lb-rank { min-width:26px; text-align:center; }
+.parity-surface .parity-games .lb-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.parity-surface .parity-games .lb-score { font-variant-numeric:tabular-nums; font-weight:700; }
+.parity-surface .parity-games .lb-you { margin-top:8px; padding:6px 8px; border-top:1px dashed var(--line); font-size:13px; }
+.parity-surface .parity-games .lb-opt { display:flex; align-items:center; gap:6px; margin-top:10px; font-size:12px; color:var(--muted); }
+.parity-surface .parity-games .game-save-status p { color:var(--muted); font-size:12px; }
+@media(max-width:1050px) { .parity-surface .parity-games .parity-game-leaderboard { position:static; } }
