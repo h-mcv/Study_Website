@@ -165,8 +165,10 @@ try{
  await objective.getByLabel('I finished this attempt and am ready to check the answers',{exact:true}).check();
  await objective.getByRole('button',{name:'Submit and check answers',exact:true}).click();
  await objective.getByText('Reviewed key result: 5/5',{exact:true}).waitFor();
+ await page.getByLabel('Objective exit warning',{exact:true}).getByText('This result has not been saved. Leave this activity anyway?',{exact:true}).waitFor();
  await objective.getByRole('button',{name:'Save objective result',exact:true}).click();
  await objective.getByRole('button',{name:'Objective result saved',exact:true}).waitFor();
+ await page.getByLabel('Objective exit warning',{exact:true}).getByText('No warning',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Next objective task',exact:true}).click();
  await objective.getByText('Fill in the blanks',{exact:true}).waitFor();
  await objective.getByLabel('Response 1',{exact:true}).fill('si');
