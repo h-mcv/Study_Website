@@ -10,6 +10,13 @@ import {reviewedDifficultyPreferences} from '../preview/src/features/learning/re
 import {createStudyMode,advanceStudyMode,resolveGuidedNextTask} from '../preview/src/features/planner/study-mode.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
 import {dateKey} from '../preview/src/features/exam-prep/prep-model.ts';
+import {buildStructuredCard,readCardFields} from '../preview/src/features/flashcards/structured-card-editor.ts';
+import {startGuidedReview,guidedExactCard} from '../preview/src/features/learning/start-guided-review.ts';
+import {guidedBankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
+import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
+import {readLegacyReviewSessions} from '../preview/src/features/flashcards/legacy-review-sessions.ts';
+import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
+import {recentIntroductions} from '../preview/src/features/learning/guided-admission.ts';
 const DAY=86400000,MIN=60000,base=Date.UTC(2026,10,1,12),date=at=>dateKey(new Date(at));
 const profiles=[
  {name:'steady',score:(day,level)=>level===3?8:9,assistance:()=> 'none',duration:45},
@@ -113,4 +120,73 @@ function simulate(profile){
  assert.equal(counts.homework,4);
  return counts;
 }
-for(const profile of profiles)test('28-day synthetic student: '+profile.name,()=>{simulate(profile);});
+for(const profile of profiles)test('28-day synthetic student: '+profile.name,t=>{t.diagnostic(JSON.stringify(simulate(profile)));});
+
+
+test('28-day native guided recall simulation protects admission, due dates, source scope and grading provenance',t=>{
+ t.mock.timers.enable({apis:['Date'],now:base});
+ const cards=Array.from({length:8},(_,i)=>({id:'c'+i,...buildStructuredCard({...readCardFields(),front:'Synthetic recall '+i,back:'Answer '+i,accepted:'Answer '+i}).card}));
+ let state={settings:{guidedReviewBudgetV1:120},subjects:[{id:'p',name:'Physics',active:true}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Synthetic review',isPrivate:true,cards,aiQuiz:{questions:[]}}],flashcardLearning:{reviewHistory:[],savedSessions:[]}};
+ function planner(command){const r=applyPlannerCommand(state,command,date(Date.now()));assert.ok(r.snapshot,r.error);state=r.snapshot;}
+ function stored(command){const r=applyStoredStudyCommand(state,command);assert.ok(r.snapshot,r.error);state=r.snapshot;}
+ planner({kind:'add-learning-chapter',subjectId:'p',book:'Synthetic',edition:'',title:'Synthetic chapter',sections:['Skill']});
+ const chapter=readClassCoverage(state).chapters[0],sectionId=chapter.sections[0].id;
+ planner({kind:'set-learning-section',chapterId:chapter.id,sectionId,status:'covered'});
+ const link=()=>planner({kind:'link-learning-deck',deckId:'d',chapterId:chapter.id,sectionIds:[sectionId]});
+ link();
+ planner({kind:'set-recall-pilot',enabled:true,format:'typed'});
+ const counters={days:28,sessions:0,correct:0,incorrect:0,self:0,blockedScope:0};
+ for(let day=1;day<=28;day++){
+  t.mock.timers.setTime(base+day*DAY);
+  if(day===14){
+   // A source edit invalidates the previously confirmed deck coverage.
+   const copy=structuredClone(state);copy.flashcardDecks[0].cards[0].front+=' revised';state=copy;
+  }
+  if(day===15)link();
+  for(let turn=0;turn<6;turn++){
+   const now=Date.now(),scope={deckId:'d',subjectId:'p',reviewId:crypto.randomUUID()};
+   const before=structuredClone(state),summary=readReviewSummary(state,now);
+   const started=startGuidedReview(state,scope);
+   assert.deepEqual(state,before);
+   if(day===14){assert.ok(started.error);counters.blockedScope++;break;}
+   if(started.error){
+    assert.equal(guidedBankSelection(state,{deckIds:['d'],mode:'mixed'},now).length,0);
+    assert.equal(guidedExactCard(state,scope,now),null);break;
+   }
+   assert.ok(started.snapshot,started.error);state=started.snapshot;
+   const entry=readLegacyReviewSessions(state).entries.find(e=>e.id===scope.reviewId);
+   assert.equal(entry.status,'ready');
+   const q=entry.current,cursor={sessionId:scope.reviewId,questionId:q.id};
+   assert.ok(q.dueAt===undefined||q.dueAt===null||q.dueAt<=now);
+   const oldQ=before.flashcardDecks[0].aiQuiz.questions.find(old=>old.id===q.id);
+   if(!oldQ||oldQ.attempts==null||oldQ.attempts===0)assert.ok(summary.admission.remaining>0,'unseen admission requires available allowance');
+   assert.ok(applyStoredStudyCommand(state,{kind:'grade-ai',...cursor,answer:{kind:'text',value:'invented'},grade:{score:1,feedback:'Invented',missing:[]}}).error);
+   const answer=q.taskData.exactRecallAnswers[0],self=day%7===0,wrong=!self&&(day+turn)%5===0;
+   if(self){
+    stored({kind:'reveal',...cursor,answer:{kind:'text',value:'attempt'}});
+    assert.ok(applyStoredStudyCommand(state,{kind:'grade',...cursor,answer:{kind:'text',value:answer}}).error);
+    stored({kind:'grade',...cursor,answer:{kind:'text',value:'attempt',selfScore:1}});counters.self++;
+   }else{
+    stored({kind:'grade',...cursor,answer:{kind:'text',value:wrong?'incorrect':answer}});
+    if(wrong)counters.incorrect++;else counters.correct++;
+   }
+   const result=state.flashcardDecks[0].aiQuiz.questions.find(row=>row.id===q.id);
+   const evidence=state.flashcardLearning.reviewHistory.at(-1);
+   assert.equal(evidence.learningEvidence.marking,self?'self':'matching');
+   assert.equal(result.lastScore,wrong?0:1);
+   assert.ok(Number.isFinite(result.dueAt)&&result.dueAt>now);
+   if(oldQ?.lastReviewed!=null&&now-oldQ.lastReviewed<DAY)assert.ok((result.correctSessionCount??0)<=(oldQ.correctSessionCount??0));
+   assert.ok(recentIntroductions(state,now)<=6);
+   stored({kind:'finish-bank',...cursor});
+   counters.sessions++;
+   assert.equal(state.flashcardLearning.savedSessions.length,0);
+   t.mock.timers.setTime(now+10*MIN);
+  }
+  const projection=readObjectiveEvidence(state,Date.now());
+  assert.equal(projection.status,'ready');
+  assert.ok(projection.observations.every(o=>o.marking==='matching'));
+ }
+ assert.ok(counters.sessions>10&&counters.correct>0&&counters.incorrect>0&&counters.self>0);
+ assert.equal(counters.blockedScope,1);
+ t.diagnostic(JSON.stringify(counters));
+});
