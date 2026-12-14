@@ -45,12 +45,12 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
   }
  }
  if(options.includeDueReview&&review?.status==='ready'){
-  for(const deck of review.decks.filter(d=>d.due>0)){
+  for(const deck of review.decks.filter(d=>(d.playableDue??d.due)>0)){
    const subjectIds=data.subjects.filter(s=>s.name===deck.subject);
    const subjectId=deck.planning?.subjectId&&data.subjects.some(s=>s.id===deck.planning?.subjectId)?deck.planning.subjectId:subjectIds.length===1?subjectIds[0]!.id:'';
    const allowance=deck.planning?Math.max(1,Math.ceil(deck.planning.dueMinutes)):Math.min(25,Math.max(5,deck.due*2));
    candidates.push({id:'review:'+deck.deckId,subjectId,title:'Review '+deck.topic,subject:deck.subject||'Flashcards',kind:'recall',
-    minutes:Math.min(720,allowance),actualMinutes:allowance,source:'review',date:null,dueCount:deck.due,
+    minutes:Math.min(720,allowance),actualMinutes:allowance,source:'review',date:null,dueCount:deck.playableDue??deck.due,
     priority:Math.max(.7,priority(subjectId)),essential:false,daysUntilDeadline:null,evidenceNeed:deck.planning?.evidenceNeed??0});
   }
  }
@@ -66,7 +66,7 @@ export function recommendDailyStudy(data:PlannerData,options:DailyStudyOptions,r
   if(!candidate)continue;
   const length=Math.min(item.minutes,start+limit-cursor);
   if(length<=0)break;
-  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' known due questions in the saved schedule; '+candidate.actualMinutes+' minutes of estimated review work':'Upcoming personal exam; suggested 25-minute revision allowance'];
+  const reasons=[...item.reasons,candidate.source==='task'?'Existing task time estimate':candidate.source==='review'?candidate.dueCount+' playable due questions in the saved schedule; '+candidate.actualMinutes+' minutes of estimated review work':'Upcoming personal exam; suggested 25-minute revision allowance'];
   blocks.push({id:item.activityId,title:candidate.title,subjectId:candidate.subjectId,subject:item.subject,source:candidate.source,start:cursor,end:cursor+length,minutes:length,reasons});
   allocated.set(item.activityId,(allocated.get(item.activityId)??0)+length);
   cursor+=length+breakMinutes;
