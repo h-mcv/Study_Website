@@ -5,7 +5,7 @@ import {applyPlannerCommand} from '../preview/src/features/planner/planner-comma
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {coverageAllowsDeck,suggestDeckSection,readClassCoverage,deckCoverageStamp,embeddedDeckAllowed} from '../preview/src/features/learning/class-coverage.ts';
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
-import {studyActivityCandidates,chooseStudyActivity,coveredSectionForActivity} from '../preview/src/features/learning/study-activities.ts';
+import {studyActivityCandidates,chooseStudyActivity,studyActivityPresentation,coveredSectionForActivity} from '../preview/src/features/learning/study-activities.ts';
 import {practicePresentation,independentAttempt,escalateAssistance} from '../preview/src/features/learning/saved-practice.ts';
 import {createStudyMode,advanceStudyMode,resolveGuidedNextTask} from '../preview/src/features/planner/study-mode.ts';
 const date='2026-12-10',now=Date.now();
@@ -191,4 +191,34 @@ test('existing deck scope suggestions use unique exact titles and reviewed tags,
  const edited=structuredClone(state);edited.flashcardDecks[0].cards[0].back='Changed content';
  assert.ok(applyPlannerCommand(edited,command,date).error);
  assert.equal(readClassCoverage(edited).links.length,0);
+});
+
+
+test('guided sequencing protects subject continuity within a bounded priority margin, without blocking urgent work',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:15,minimum:10,priority:70,essential:false,reason:'Test',instructions:'Test'};
+ const prior={kind:'chapter-review',subjectId:'p'};
+ const same={...base,id:'same',kind:'chapter-review'},other={...base,id:'other',subjectId:'m',kind:'chapter-review',priority:74};
+ assert.equal(chooseStudyActivity([same,other],30,new Set(),prior).id,'same');
+ assert.equal(chooseStudyActivity([same,{...other,priority:78}],30,new Set(),prior).id,'other');
+ assert.equal(chooseStudyActivity([same,{...other,essential:true,kind:'homework'}],30,new Set(),prior).id,'other');
+ assert.equal(chooseStudyActivity([same,other],30,new Set(['same']),prior).id,'other');
+ const short=chooseStudyActivity([same],10,new Set());
+ assert.equal(short.timingLimited,true);
+ assert.equal(chooseStudyActivity([same],20,new Set()).timingLimited,undefined);
+});
+test('written repair deferral and follow-up do not suppress a different assessment modality',()=>{
+ const base={subjectId:'p',title:'Activity',minutes:15,minimum:10,priority:70,essential:false,reason:'Test',instructions:'Test'};
+ const support={...base,id:'support',kind:'chapter-review',sectionId:'s',priority:65,practiceMethods:[{id:'worked-example',supported:true,minimum:10}]};
+ const written={...base,id:'written',kind:'material-question',materialScopeKey:'["s"]'};
+ const objective={...written,id:'objective',nonWrittenAssessment:true,priority:71};
+ assert.equal(chooseStudyActivity([support,written],30,new Set()).id,'support');
+ assert.equal(chooseStudyActivity([support,written,objective],30,new Set()).id,'objective');
+ assert.doesNotMatch(chooseStudyActivity([objective],30,new Set(),{kind:'chapter-review',subjectId:'p',sectionId:'s',completedMethod:'worked-example'}).reason,/Independent follow-up/);
+});
+test('student-facing assessment presentation never reveals internal repair or method-selection hints',()=>{
+ const base={id:'q',kind:'material-question',subjectId:'p',title:'Independent practice',minutes:15,minimum:15,priority:80,essential:false,reason:'Use the quadratic method after weak factorisation',instructions:'Choose the quadratic method'};
+ const p=studyActivityPresentation(base);
+ assert.equal(p.detail,null);assert.doesNotMatch(p.prompt,/quadratic|factorisation/);
+ const chapter=studyActivityPresentation({...base,kind:'chapter-review'});
+ assert.equal(chapter.detail,base.reason);
 });
