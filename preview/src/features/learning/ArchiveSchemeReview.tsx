@@ -27,6 +27,6 @@ export function ArchiveSchemeReview({archive}:{archive:ArchiveSelection}){
  <h5>Original marking scheme</h5>
  {status==='loading'&&<p role="status">Checking the original scheme reference…</p>}
  {status==='error'&&<p role="status">The scheme could not be verified against the archive. Find the original marking scheme in Past Papers.</p>}
- {scheme&&<><p>Compare your work with the relevant marking guidance for this question. Ignore neighbouring questions.</p>{Array.from({length:(schemeEndPage??schemePage)-schemePage+1},(_,i)=>schemePage+i).map(p=><a key={p} href={documentUrl(scheme)+'#page='+p} target="_blank" rel="noreferrer">Open marking scheme PDF page {p}</a>)}<p className="sl-help">Check the current PDF page numbers and full marking criteria. Self-check does not establish a verified score.</p></>}
+ {scheme&&<><p>Check your answer against the marking scheme.</p>{Array.from({length:(schemeEndPage??schemePage)-schemePage+1},(_,i)=>schemePage+i).map(p=><a key={p} href={documentUrl(scheme)+'#page='+p} target="_blank" rel="noreferrer">Open marking scheme PDF page {p}</a>)}<p className="sl-help">Self-check only; no mark is saved.</p></>}
  </section>;
 }
