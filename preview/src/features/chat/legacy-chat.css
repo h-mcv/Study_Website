@@ -9,3 +9,8 @@
 .parity-chat .chat-composer { display:flex; align-items:center; gap:8px; }
 .parity-chat .chat-composer input { flex:1; min-width:0; }
 .parity-chat .chat-selected-file { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; overflow-wrap:anywhere; }
+
+.parity-surface .chat-search-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
+.parity-surface .chat-search-results { display:grid; gap:8px; margin-top:12px; }
+.parity-surface .chat-search-results .topic-row { align-items:center; justify-content:space-between; }
+@media(max-width:430px) { .parity-surface .chat-search-form { grid-template-columns:minmax(0,1fr); } }

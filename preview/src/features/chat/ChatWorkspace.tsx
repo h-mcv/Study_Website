@@ -1,6 +1,7 @@
-import {useContext,useEffect,useLayoutEffect,useRef,useState,type ChangeEvent,type KeyboardEvent} from 'react';
+import {useContext,useEffect,useId,useLayoutEffect,useRef,useState,type ChangeEvent,type FormEvent,type KeyboardEvent} from 'react';
 import {ParityContext} from '../../parity/presentation';
-import {LegacyDialog} from '../../parity/LegacyDialog';
+import {TimetableDialog} from '../planner/TimetableDialog';
+import '../planner/legacy-timetable.css';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {Button,TextInput,TextArea,Segmented} from '../../ui/controls';
 import './legacy-chat.css';
@@ -23,11 +24,12 @@ function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;
 
 export function ChatWorkspace({service,owner,ownName='',unreadRooms=[],onPendingChange,onRoomChange}:{service:StudyChat;owner:string;ownName?:string;unreadRooms?:readonly string[];onPendingChange:(pending:boolean)=>void;onRoomChange?:((roomId:string|null)=>void)|undefined}){
  const parity=!!useContext(ParityContext);const [composer,setComposer]=useState<'room'|'direct'|null>(null);
+ const dialogForm=useId();
  const [roomTab,setRoomTab]=useState('chat'),[leaderboard,setLeaderboard]=useState<ChatRoomScore[]|null>(null);
  const [rooms,setRooms]=useState<ChatRoom[]>([]),[invites,setInvites]=useState<ChatInvite[]>([]),[selected,setSelected]=useState<ChatRoom|null>(null);
  useEffect(()=>{onRoomChange?.(roomTab==='chat'?selected?.id??null:null);return()=>onRoomChange?.(null);},[selected?.id,roomTab,onRoomChange]);
  const [messages,setMessages]=useState<ChatMessage[]>([]),[next,setNext]=useState<string|null>(null),[members,setMembers]=useState<ChatPerson[]>([]);
- const [draft,setDraft]=useState(''),[name,setName]=useState(''),[query,setQuery]=useState(''),[people,setPeople]=useState<ChatPerson[]>([]);
+ const [draft,setDraft]=useState(''),[name,setName]=useState(''),[query,setQuery]=useState(''),[people,setPeople]=useState<ChatPerson[]>([]),[queried,setQueried]=useState(false);
  const [mention,setMention]=useState<ChatMentionQuery|null>(null),messageInput=useRef<HTMLInputElement>(null),messageArea=useRef<HTMLTextAreaElement>(null);
  const thread=useRef<HTMLDivElement>(null),keepBottom=useRef(true);
  useLayoutEffect(()=>{const node=thread.current;if(node&&keepBottom.current)node.scrollTop=node.scrollHeight;},[messages,selected?.id,roomTab]);
@@ -80,7 +82,7 @@ export function ChatWorkspace({service,owner,ownName='',unreadRooms=[],onPending
  function clearFile(){setFile(null);if(fileInput.current)fileInput.current.value='';}
  function clearRoom(){
   keepBottom.current=true;clearFile();setComposer(null);setRoomTab('chat');setLeaderboard(null);
-  setMention(null);setSelected(null);setMessages([]);setNext(null);setMembers([]);setPeople([]);setQuery('');setDraft('');setUncertain(false);
+  setMention(null);setSelected(null);setMessages([]);setNext(null);setMembers([]);changeQuery('');setDraft('');setUncertain(false);
  }
  async function loadRoom(room:ChatRoom,signal:AbortSignal,before:string|null=null){
   const result=await service.messages(owner,room.id,before,signal);
@@ -117,10 +119,51 @@ export function ChatWorkspace({service,owner,ownName='',unreadRooms=[],onPending
    void run(async signal=>{const result=await service.members(owner,selected.id,signal);if(signal.aborted)return;if(result.status==='ready')setMembers(result.value);else setNotice('Room members could not be verified.');});
   }
  }
- function closeComposer(){if(busy)return;setComposer(null);setName('');setQuery('');setPeople([]);}
- const roomForm=<form className="sl-stack" onSubmit={event=>{event.preventDefault();void run(async signal=>{const result=await service.createRoom(owner,name,signal);if(signal.aborted)return;if(result.status==='ready'){setName('');setComposer(null);await refreshLobby(signal);}else failure(result.status,'Room creation');});}}><TextInput label="New room name" value={name} onChange={event=>setName(event.target.value)} maxLength={60} disabled={busy}/><div className="study-actions"><Button type="submit" disabled={busy||!name.trim()}>Create room</Button>{name&&<Button variant="outline" disabled={busy} onClick={()=>setName('')}>Clear name</Button>}</div></form>;
- const personForm=<div className="sl-stack"><h3>{selected?'Invite someone':'Start a direct message'}</h3><form className="sl-stack" onSubmit={event=>{event.preventDefault();void run(async signal=>{const result=await service.search(owner,query,signal);if(signal.aborted)return;setPeople(result.status==='ready'?result.value:[]);if(result.status!=='ready')setNotice('Private account search is unavailable.');});}}><TextInput label="Exact name or email" value={query} maxLength={254} onChange={event=>{setQuery(event.target.value);setPeople([]);}} disabled={busy}/><Button type="submit" disabled={busy||query.trim().length<3}>Find account</Button></form>
-  {people.map(person=><div key={person.id} className="study-actions"><span>{person.name}</span><Button variant="outline" disabled={busy} onClick={()=>void run(async signal=>{if(selected){const result=await service.invite(owner,selected,person,signal);if(signal.aborted)return;if(result.status==='ready'){setPeople([]);setQuery('');setComposer(null);setNotice('Invitation sent.');}else failure(result.status,'Invitation');}else{const result=await service.startDirect(owner,person,signal);if(signal.aborted)return;if(result.status==='ready'){clearRoom();setSelected(result.value);await loadRoom(result.value,signal);await refreshLobby(signal);}else failure(result.status,'Direct message');}})}>{selected?'Invite':'Open conversation'}</Button></div>)}</div>;
+ function closeComposer(){if(busy)return;setComposer(null);setName('');setQuery('');setPeople([]);setQueried(false);}
+ function createRoom(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  void run(async signal=>{
+   const result=await service.createRoom(owner,name,signal);
+   if(signal.aborted)return;
+   if(result.status==='ready'){setName('');setComposer(null);await refreshLobby(signal);}
+   else failure(result.status,'Room creation');
+  });
+ }
+ function findPerson(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(query.trim().length<3)return;
+  void run(async signal=>{
+   const result=await service.search(owner,query,signal);
+   if(signal.aborted)return;
+   setQueried(true);setPeople(result.status==='ready'?result.value:[]);
+   if(result.status!=='ready')setNotice('Private account search is unavailable.');
+  });
+ }
+ function changeQuery(value:string){setQuery(value);setPeople([]);setQueried(false);}
+ function startConversation(person:ChatPerson){
+  void run(async signal=>{
+   if(selected){
+    const result=await service.invite(owner,selected,person,signal);
+    if(signal.aborted)return;
+    if(result.status==='ready'){changeQuery('');setComposer(null);setNotice('Invitation sent.');}
+    else failure(result.status,'Invitation');
+   }else{
+    const result=await service.startDirect(owner,person,signal);
+    if(signal.aborted)return;
+    if(result.status==='ready'){clearRoom();setSelected(result.value);await loadRoom(result.value,signal);await refreshLobby(signal);}
+    else failure(result.status,'Direct message');
+   }
+  });
+ }
+ const roomForm=<form className="sl-stack" onSubmit={createRoom}><TextInput label="New room name" value={name} onChange={event=>setName(event.target.value)} maxLength={60} disabled={busy}/>
+  <div className="study-actions"><Button type="submit" disabled={busy||!name.trim()}>Create room</Button>{name&&<Button variant="outline" disabled={busy} onClick={()=>setName('')}>Clear name</Button>}</div>
+ </form>;
+ const personForm=<div className="sl-stack"><h3>{selected?'Invite someone':'Start a direct message'}</h3>
+  <form className="sl-stack" onSubmit={findPerson}><TextInput label="Exact name or email" value={query} maxLength={254} onChange={event=>changeQuery(event.target.value)} disabled={busy}/>
+   <Button type="submit" disabled={busy||query.trim().length<3}>Find account</Button>
+  </form>
+  {people.map(person=><div key={person.id} className="study-actions"><span>{person.name}</span><Button variant="outline" disabled={busy} onClick={()=>startConversation(person)}>{selected?'Invite':'Open conversation'}</Button></div>)}
+ </div>;
  function pickImage(event:ChangeEvent<HTMLInputElement>){
   const chosen=event.currentTarget.files?.[0];
   if(chosen&&chosen.size<=8388608&&['image/png','image/jpeg','image/gif','image/webp'].includes(chosen.type)){setFile(chosen);setNotice('');}
@@ -194,6 +237,23 @@ export function ChatWorkspace({service,owner,ownName='',unreadRooms=[],onPending
    {!parity&&roomForm}
   </>}
   {(!selected||selected.kind==='group')&&!parity&&personForm}
-  {parity&&composer&&<LegacyDialog key={'chat-compose-'+composer} label={composer==='room'?'New room':selected?'Invite someone':'New message'} close={closeComposer}>{composer==='room'?roomForm:personForm}{notice&&<p role="status">{notice}</p>}<NativeButton type="button" className="button ghost" disabled={busy} onClick={closeComposer}>Cancel</NativeButton></LegacyDialog>}
+  {parity&&composer&&<TimetableDialog key={'chat-compose-'+composer} label={composer==='room'?'New chat room':selected?'Invite someone to “'+selected.name+'”':'New message'}
+   close={closeComposer} actions={<>
+    <NativeButton type="button" className="button ghost" disabled={busy} onClick={closeComposer}>{composer==='room'?'Cancel':'Close'}</NativeButton>
+    {composer==='room'&&<NativeButton type="submit" form={dialogForm} className="button primary" disabled={busy||!name.trim()}>{busy?'Creating…':'Create'}</NativeButton>}
+   </>}>
+   {composer==='room'?<form id={dialogForm} onSubmit={createRoom}><label className="tt-field">Room name
+    <NativeInput value={name} placeholder="e.g. Maths study group" maxLength={60} disabled={busy} onChange={event=>setName(event.currentTarget.value)}/></label>
+   </form>:<>
+    <form className="chat-search-form" onSubmit={findPerson}><label className="tt-field">Full name or email<NativeInput value={query} maxLength={254}
+      placeholder="e.g. Bob Smith or bob@example.com" disabled={busy} onChange={event=>changeQuery(event.currentTarget.value)}/></label>
+     <NativeButton type="submit" className="button primary" disabled={busy||query.trim().length<3}>Find account</NativeButton>
+    </form>
+    {busy?<p className="empty" role="status">Searching…</p>:people.length?<div className="chat-search-results">
+     {people.map(person=><div className="topic-row" key={person.id}><strong>{person.name}</strong><NativeButton type="button" className="button primary" onClick={()=>startConversation(person)}>{selected?'Invite':'Message'}</NativeButton></div>)}
+    </div>:queried?<p className="empty">No matches.</p>:<p className="small">Enter a full name or email to find an account.</p>}
+   </>}
+   {notice&&<p role="status">{notice}</p>}
+  </TimetableDialog>}
  </section>;
 }

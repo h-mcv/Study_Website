@@ -129,6 +129,11 @@ try{
     }
     // All room and score data below are fabricated browser fixtures.
     const demoRoom='33333333-3333-4333-8333-333333333333',demoMember='22222222-2222-4222-8222-222222222222';
+    if(url.pathname==='/rest/v1/rpc/study_find_chat_user'&&method==='POST'&&signedIn){
+     const payload=route.request().postDataJSON();
+     assert.deepEqual(payload,{p_query:'Fixture classmate'});
+     return route.fulfill({headers,json:[{user_id:demoMember,name:'Fixture classmate'}]});
+    }
     if(signedIn&&method==='GET'&&url.pathname==='/rest/v1/chat_messages'){
       if(url.searchParams.get('select')==='id::text,room_id,user_id')return route.fulfill({headers,json:[{id:'100',room_id:demoRoom,user_id:demoMember}]});
       assert.equal(url.searchParams.get('room_id'),'eq.'+demoRoom);
@@ -629,7 +634,9 @@ try{
   await paperEditor.getByRole('button',{name:'Turn off positioned PDF editor',exact:true}).waitFor();
   await paperEditor.getByText('Answer options',{exact:true}).click();
   await viewer.getByRole('button',{name:'Marking Scheme',exact:true}).click();
-  await viewer.getByRole('region',{name:'Selected marking scheme',exact:true}).waitFor();
+  const markingScheme=viewer.getByRole('region',{name:'Selected marking scheme',exact:true});
+  await markingScheme.getByRole('img',{name:'Rendered PDF page 1',exact:true}).waitFor();
+  await paperEditor.getByRole('group',{name:'Paper tool',exact:true}).waitFor();
   await viewer.getByRole('button',{name:'← Back to Past Papers',exact:true}).click();
   await papers.getByText('AI topic search',{exact:true}).click();
   await papers.getByRole('textbox',{name:'Search a topic across the papers',exact:true}).fill('finding x');
@@ -670,7 +677,7 @@ try{
   const uniqueChat=async(label)=>{const actual=await account.page.locator('[data-chat-workspace]').count();if(actual!==1)console.log(label,JSON.stringify(await account.page.locator('[data-chat-workspace]').evaluateAll(nodes=>nodes.map(node=>{const ancestors=[];let parent=node.parentElement;while(parent){ancestors.push({tag:parent.tagName,cls:parent.className,role:parent.getAttribute('aria-label')});parent=parent.parentElement;}return {ancestors,childCount:node.childElementCount};}))));assert.equal(actual,1,label);};
   await uniqueChat('One chat workspace before opening composer');
   await chat.getByRole('button',{name:'+ New room',exact:true}).click();
-  const roomDialog=account.page.getByRole('dialog',{name:'New room',exact:true});await roomDialog.getByLabel('New room name').fill('Unsaved synthetic room');
+  const roomDialog=account.page.getByRole('dialog',{name:'New chat room',exact:true});await roomDialog.getByLabel('Room name').fill('Unsaved synthetic room');
   await roomDialog.getByRole('button',{name:'Cancel',exact:true}).click();
   await uniqueChat('One chat workspace after cancelling composer');
   await oneAccount();
@@ -682,8 +689,12 @@ try{
   }
   assert.equal(composerCount,1,'One direct-message composer action must be rendered');
   await newDirect.click();
-  const dm=account.page.getByRole('dialog',{name:'New message',exact:true});await dm.getByLabel('Exact name or email').waitFor();
-  await dm.getByRole('button',{name:'Cancel',exact:true}).click();
+  const dm=account.page.getByRole('dialog',{name:'New message',exact:true});
+  await dm.getByLabel('Full name or email').fill('Fixture classmate');
+  await dm.getByRole('button',{name:'Find account',exact:true}).click();
+  await dm.getByText('Fixture classmate',{exact:true}).waitFor();
+  await dm.getByRole('button',{name:'Message',exact:true}).waitFor();
+  await dm.locator('footer').getByRole('button',{name:'Close',exact:true}).click();
   await nav.locator('a[href="/chat-rooms"] .nav-activity-badge').getByText('1',{exact:true}).waitFor();
   await chat.getByRole('button',{name:'Open Synthetic study room',exact:true}).getByText('New',{exact:true}).waitFor();
   await chat.getByRole('button',{name:'Open Synthetic study room',exact:true}).click();
@@ -704,7 +715,7 @@ try{
   const settings=chat.getByRole('region',{name:'Room settings',exact:true});
   await settings.getByText('Fixture classmate',{exact:true}).waitFor();
   await settings.getByRole('button',{name:'+ Invite someone',exact:true}).click();
-  await account.page.getByRole('dialog',{name:'Invite someone',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
+  await account.page.getByRole('dialog',{name:/Invite someone to/}).locator('footer').getByRole('button',{name:'Close',exact:true}).click();
   await chat.getByRole('button',{name:'← All chats',exact:true}).click();
   await oneAccount();
 

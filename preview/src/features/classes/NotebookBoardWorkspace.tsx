@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type RefObject} from 'react';
 import {createPortal} from 'react-dom';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import type {NotebookNote,NoteSave} from './Notes';
+import type {BoardAddition} from '../flashcards/legacy-board';
 import {NotebookDrawingSurface} from './NotebookDrawingSurface';
 import {NotebookQuestionCrop,type NotebookMathsHandoff} from './NotebookOutput';
 import {NotebookLegacyBlocks} from './NotebookLegacyBlocks';
@@ -22,14 +23,20 @@ export function NotebookBoardWorkspace({note,rawNote,subjectId,snapshot,apply,bu
  const pending=blockPending||drawingPending||reading||asking;
  const identity={subjectId,id:note.id,expectedBoard:note.board,expectedBlocks:blocks?.raw};
  useEffect(()=>{onPendingChange(pending);return ()=>onPendingChange(false);},[onPendingChange,pending]);
- async function image(file:File){
-  if(!apply||!size||!editable)return;
+ async function addImages(files:readonly File[]){
+  if(!apply||!size||!editable||!files.length||reading)return;
+  if(files.length>8){status('Choose up to eight images at a time.');return;}
   setReading(true);
   try{
-   const {src,width,height}=await readNotebookImage(file,1_000_000);
-   const scale=Math.min(1,Math.min(760,size.width*.42)/width,Math.min(560,size.height*.42)/height);
-   const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
-   await apply({...identity,kind:'append-board',expectedCount:count,additions:[{id:crypto.randomUUID(),t:'image',src,w,h,x:Math.round((size.width-w)/2),y:Math.round((size.height-h)/2)}]});
+   const additions:BoardAddition[]=[];
+   for(const [index,file] of files.entries()){
+    const {src,width,height}=await readNotebookImage(file,1_000_000);
+    const scale=Math.min(1,Math.min(760,size.width*.42)/width,Math.min(560,size.height*.42)/height);
+    const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale)),offset=index*18;
+    const x=Math.min(size.width-w,Math.round((size.width-w)/2)+offset),y=Math.min(size.height-h,Math.round((size.height-h)/2)+offset);
+    additions.push({id:crypto.randomUUID(),t:'image',src,w,h,x,y});
+   }
+   if(!await apply({...identity,kind:'append-board',expectedCount:count,additions}))status('The images could not be saved to this drawing.');
   }catch(error){status(error instanceof Error?error.message:'Could not open this image.');}
   finally{setReading(false);}
  }
@@ -40,7 +47,7 @@ export function NotebookBoardWorkspace({note,rawNote,subjectId,snapshot,apply,bu
     {maths&&<><label className="small" htmlFor="notebook-math-grid-size">Grid</label><NativeSelect unstyled id="notebook-math-grid-size" aria-label="Maths grid size" disabled={!apply||pending||busy} value={note.gridSize===18||note.gridSize===40?note.gridSize:28} onChange={event=>{
      const gridSize=Number(event.currentTarget.value);if(gridSize===18||gridSize===28||gridSize===40)void apply?.({kind:'maths-grid',subjectId,id:note.id,gridSize,expectedGridSize:note.gridSize});
     }}><option value="18">Fine</option><option value="28">Normal</option><option value="40">Wide</option></NativeSelect></>}
-    <NativeButton unstyled type="button" disabled={!editable||pending||busy} onClick={()=>imageInput.current?.click()}>＋ Image</NativeButton><NativeInput unstyled ref={imageInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void image(file);}}/>
+    <NativeButton unstyled type="button" disabled={!editable||pending||busy} onClick={()=>imageInput.current?.click()}>＋ Image</NativeButton><NativeInput unstyled ref={imageInput} type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden onChange={event=>{const files=Array.from(event.currentTarget.files??[]);event.currentTarget.value='';void addImages(files);}}/>
    </div>
   </div>
   <div className={'notes-editor-scroll '+(maths?'math-scroll':'whiteboard-scroll')}>

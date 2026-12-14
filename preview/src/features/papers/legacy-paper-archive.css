@@ -67,3 +67,11 @@
 .parity-surface .parity-papers .parity-paper-slot [data-paper-page-surface] {
   border-radius: 4px; box-shadow: var(--shadow);
 }
+
+.parity-paper-scheme-viewer { min-width:0; }
+.parity-scheme-header { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+.parity-scheme-header h3 { margin:0; }
+.parity-scheme-header .small { flex:1 1 180px; }
+.parity-scheme-pages { display:grid; gap:12px; max-height:72dvh; overflow:auto; padding:6px; background:var(--surface-2); }
+.parity-scheme-page { position:relative; background:white; box-shadow:0 1px 5px #0002; }
+.parity-scheme-page p { position:absolute; inset:12px auto auto 12px; color:#202235; }

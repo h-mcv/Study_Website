@@ -1,9 +1,10 @@
-import { useCallback,useContext,useEffect, useRef, useState, type PointerEvent,type ReactNode } from 'react';
+import { useCallback,useContext,useEffect, useRef, useState, type PointerEvent } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Checkbox, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { NativeButton, NativeInput, NativeTextArea } from '../../ui/native-controls';
 import { appendPaperAnswer, changePaperAnswer, createPaperDraft, readPaperDraft, movePaperAnswer, resizePaperAnswer, resizePaperAnswerHeight, paperAnswerLayout, removePaperAnswer, requestedAnswerPage, insertBlankPaperPage, removeBlankPaperPage, appendPaperInk, readablePaperInk, undoPaperInk, erasePaperInk, paperInkColors, type InkPoint, type PaperDraft } from './paper-workspace';
 import type { PaperDocument } from './paper-catalogue';
+import {NearbyPaperPage} from './NearbyPaperPage';
 import { openRenderedPdf, type RenderedPdf } from './pdf-renderer';
 import type {LegacyPaperReadPort} from '../../data/legacy-paper-device';
 import type { PaperAnswerService, PaperAnswerBaseline } from '../../data/paper-answer-service';
@@ -115,25 +116,6 @@ function InkPad({draft,pageId,pdf,onAdd,onUndo,onMove,onUpdate,controls}:{draft:
   {!controls&&<Button variant="outline" disabled={!strokes.length} onClick={onUndo}>Undo last visible stroke on this page</Button>}
   {!controls&&<p className="sl-help">{strokes.length} readable strokes on this page. Unrecognised imported ink is retained.</p>}
  </section>;
-}
-
-/** Keep only nearby PDF canvases mounted. All edits live in the parent draft,
- * so scrolling or changing pages never discards answer content. */
-function NearbyPaperPage({id,active,children,onActivate}:{id:string;active:boolean;children:ReactNode;onActivate:()=>void}){
- const ref=useRef<HTMLDivElement>(null),[near,setNear]=useState(false),[focused,setFocused]=useState(false);
- const [height,setHeight]=useState<number|null>(null);
- useEffect(()=>{
-  const el=ref.current;if(!el)return;
-  if(typeof IntersectionObserver==='undefined'){setNear(true);return;}
-  const observer=new IntersectionObserver(entries=>setNear(entries[0]?.isIntersecting??false),{rootMargin:'900px 0px'});
-  observer.observe(el);return()=>observer.disconnect();
- },[]);
- const shown=active||near||focused;
- useEffect(()=>{
-  const el=ref.current;if(!shown||!el||typeof ResizeObserver==='undefined')return;
-  const observer=new ResizeObserver(()=>{const h=el.getBoundingClientRect().height;if(h>0)setHeight(h);});observer.observe(el);return()=>observer.disconnect();
- },[shown]);
- return <div ref={ref} id={'paper-slot-'+id} className="parity-paper-slot" onPointerDownCapture={onActivate} onFocusCapture={()=>{setFocused(true);onActivate();}} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>{shown?children:<div className="parity-paper-placeholder" style={height?{minHeight:height}:undefined} aria-label="PDF page loads when nearby"/>}</div>;
 }
 
 export function PaperAnswers({document,dirty,onDirty,account,deviceOnly=false,requestedPage,legacyDeviceRead,localFile,onPdfFailed}:{document:PaperDocument;legacyDeviceRead?:LegacyPaperReadPort;dirty:boolean;onDirty:(value:boolean)=>void;account?:PaperAnswerService;deviceOnly?:boolean;requestedPage?:number;localFile?:File|undefined;onPdfFailed?:(value:boolean)=>void}){

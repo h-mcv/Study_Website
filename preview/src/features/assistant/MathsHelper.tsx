@@ -6,7 +6,6 @@ import { Button, Segmented, SelectField, Slider, TextArea } from '../../ui/contr
 import { type createStudyAiJson, type StudyAiImage } from '../../data/study-ai-json';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyEquationDialog} from './LegacyEquationDialog';
-import './legacy-maths-helper.css';
 import { NativeButton,NativeInput,NativeSelect,NativeTextArea } from '../../ui/native-controls';
 import { compressMathsPhoto } from './maths-photo';
 import type {NotebookMathsDraft} from '../classes/NotebookOutput';

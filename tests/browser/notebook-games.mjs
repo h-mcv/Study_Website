@@ -30,10 +30,21 @@ try{
  await workspace.getByRole('textbox',{name:'Document page'}).waitFor();
  const equation=workspace.locator('[aria-label="Equation: x^2"]');
  await equation.waitFor();
- page.once('dialog',dialog=>dialog.accept('x^3'));
  await equation.click();
+ const visualEditor=workspace.getByRole('dialog',{name:'Equation editor'});
+ const mathField=visualEditor.locator('math-field');
+ await mathField.waitFor();
+ assert.equal(await mathField.evaluate(node=>node.value),'x^2');
+ await mathField.evaluate(node=>{node.value='x^3';node.dispatchEvent(new Event('input',{bubbles:true}));});
+ await visualEditor.getByRole('button',{name:'Insert into question',exact:true}).click();
+ await visualEditor.waitFor({state:'hidden'});
  await page.waitForFunction(async filename=>(await import('/'+filename)).read().snapshot.subjectNotes[0].html.includes('value="x^3"'),entry.fileName);
  assert.equal((await read()).snapshot.subjectNotes[0].html.includes('data-note-equation'),false);
+ await workspace.locator('input[type="file"]').setInputFiles([
+  {name:'fixture-one.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR42mMAAQAABQABDQottAAAAABJRU5ErkJggg==','base64')},
+  {name:'fixture-two.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR42mMAAQAABQABDQottAAAAABJRU5ErkJggg==','base64')},
+ ]);
+ await page.waitForFunction(async filename=>((await import('/'+filename)).read().snapshot.subjectNotes[0].html.match(/<img /g)??[]).length===2,entry.fileName);
  await workspace.getByRole('button',{name:'Ruled',exact:true}).click();
  await workspace.getByRole('button',{name:'Red margin',exact:true}).click();
  await workspace.getByRole('textbox',{name:'Margin content'}).fill('Margin example');
