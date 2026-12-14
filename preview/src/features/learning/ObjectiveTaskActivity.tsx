@@ -42,7 +42,7 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
   finally{pending.current=false;setBusy(false);}
  }
  return <section className="sl-card sl-stack" aria-label="Reviewed objective practice">
- <h4>Reviewed {task.kind} assessment</h4>
+ <h4>{task.kind==='matching'?'Matching':task.kind==='cloze'?'Fill in the blanks':'Listening'}</h4>
  <p style={{whiteSpace:'pre-wrap'}}>{question.prompt}</p>
  <p>{question.maxMarks} available marks · {task.items.length} items</p>
  {restored&&<p className="sl-help">Local response restored; recordings are not retained.</p>}
@@ -50,9 +50,9 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  {draft.assistance==='unknown'&&<p role="status">Earlier assistance state is unknown. This recovered attempt cannot be saved as assessment evidence.</p>}
  {task.kind==='listening'&&<LocalPracticeAudio locked={draft.submitted||Object.values(values).some(v=>!!v)} review={draft.submitted} onChange={()=>{setConfirmed(false);setRecordingConfirmed(false);}}/>}
  {!draft.submitted?<>
- <p>{task.kind==='matching'?'Choose one distinct option for each item. Unused options may be distractors.':task.kind==='cloze'?'Complete each blank using your own recall.':'Listen to the appropriate authorised recording and respond to each item.'} Leave an unknown answer blank.</p>
+ <p>{task.kind==='matching'?'Choose one distinct option for each item. Unused options may be distractors.':task.kind==='cloze'?'Complete each blank using your own recall.':'Listen to the appropriate authorised recording and respond to each item.'} Leave unknown answers blank.</p>
  {draft.assistance==='none'&&<Button variant="outline" onClick={()=>update({assistance:'cue'})}>Record that I used hints or notes</Button>}
- {draft.assistance==='cue'&&<p>Assisted practice — no independent review extension.</p>}
+ {draft.assistance==='cue'&&<p>Hints or notes used.</p>}
  {task.items.map((i,n)=><div key={i.id} className="sl-stack"><p><strong>{n+1}. {i.prompt}</strong> · {i.marks} marks</p>
  {i.kind==='text'?<TextInput label={'Response '+(n+1)} value={valueFor(i.id)} maxLength={250} onChange={e=>change(i.id,e.target.value)}/>:<SelectField label={'Response '+(n+1)} value={valueFor(i.id)} options={[{id:'',label:'Leave blank'},...(i.kind==='match'?(task.options??[]).map(o=>({id:o.id,label:o.label,disabled:task.items.some(other=>other.id!==i.id&&valueFor(other.id)===o.id)})):i.options.map(o=>({id:o,label:o})))]} onChange={v=>change(i.id,v)}/>}
  </div>)}
@@ -64,7 +64,7 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  <details className="sl-disclosure" open={task.items.length<=3}><summary>Review individual answers</summary>{task.items.map((i,n)=><div className="sl-card sl-stack" key={i.id}><strong>{n+1}. {i.prompt} · {result.outcomes[n]?.correct?i.marks:0}/{i.marks}</strong><p>Your response: {i.kind==='match'?task.options?.find(o=>o.id===valueFor(i.id))?.label??'Blank':valueFor(i.id)||'Blank'}</p><p>Reviewed answer: {objectiveKeyLabel(task,i)}</p>{!result.outcomes[n]?.correct&&<p>{i.repair}</p>}</div>)}</details>
  {save&&<Button disabled={!eligible||busy||saved} onClick={()=>void record()}>{saved?'Objective result saved':'Save objective result'}</Button>}
  </>:<p role="status">Recovered responses are inconsistent. Skip this activity and try a fresh attempt.</p>}
- <p className="sl-help">Checked locally against reviewed keys, not AI. Exact text checks preserve spelling, case and accents; only explicitly reviewed alternatives count. This is task-specific practice evidence, not proof of unaided recall or unseen exam performance. Raw answers are not saved to your account.</p>
+ <p className="sl-help">Checked against the reviewed answers. Spelling, case and accents count.</p>
  </>}
  {message&&<p role="status">{message}</p>}
  </section>;
