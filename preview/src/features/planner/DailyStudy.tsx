@@ -22,7 +22,7 @@ export function DailyStudy({data,review,open,save}:{data:PlannerData;review:Revi
  const [dueReview,setDueReview]=useState(true);
  const [reviewBudget,setReviewBudget]=useState(15);
  const workload=review?.status==='ready'?workloadEstimate(review.decks,reviewBudget):null;
- const knownDue=review?.status==='ready'?review.decks.reduce((n,d)=>n+d.due,0):null;
+ const knownDue=review?.status==='ready'?review.decks.reduce((n,d)=>n+(d.playableDue??d.due),0):null;
  const [result,setResult]=useState<{data:PlannerData;review:ReviewSummary|undefined;date:string;plan:Result;options:DailyStudyOptions}|null>(null);
  const [error,setError]=useState('');
  const clear=()=>{setResult(null);setError('');};
@@ -53,7 +53,7 @@ export function DailyStudy({data,review,open,save}:{data:PlannerData;review:Revi
    <SelectField label="Prioritise a subject" options={[{id:'',label:'No additional priority'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={data.subjects.some(s=>s.id===priority)?priority:''} onChange={value=>{setPriority(value);clear();}}/>
    <Checkbox label="Include optional revision for exams in the next 14 days" checked={examRevision} onChange={value=>{setExamRevision(value);clear();}}/>
    {knownDue===null?<p className="sl-help">No readable saved review schedule in this planner source. Open a study backup or verified account to include its recorded revision evidence. The local planner does not copy flashcard data.</p>:<>
-    <p className="sl-help">{knownDue} known due questions as of the loaded snapshot. Missing dates are unknown. Refresh or reopen the source to update its schedule.</p>
+    <p className="sl-help">{knownDue} playable due questions as of the loaded snapshot. Missing dates and unavailable sources are not included. Refresh or reopen the source to update its schedule.</p>
     <Checkbox label="Include optional due flashcard revision" checked={dueReview} onChange={value=>{setDueReview(value);clear();}}/>
     {dueReview&&workload&&<section className="sl-card sl-stack" aria-label="Review workload estimate"><h4>Review workload</h4><TextInput label="Usual daily flashcard review budget (minutes)" type="number" min={5} max={120} step={5} value={reviewBudget} onChange={event=>{const n=Number(event.target.value);if(Number.isInteger(n)&&n>=5&&n<=120)setReviewBudget(n);}}/><p>{workload.dueMinutes} estimated minutes due now · {workload.upcomingMinutes} additional minutes already scheduled in the next 14 days.</p><p>{workload.status==='recovery'||workload.status==='priority-review'?'Large review backlog: prioritise existing reviews and pause optional new learning where practical.':workload.status==='reduce-new'?'Review demand is high relative to your budget. Reduce optional new learning.':workload.status==='balance'?'Balance review and new learning within your available time.':'Known review demand is within your selected daily budget.'}</p><p className="sl-help">{workload.unknownDates} questions have no saved date. Estimates use question formats, adjusted by recorded foreground response durations where sufficient evidence is available. Future repeat reviews not yet scheduled are excluded. This budget is advisory and does not change your timetable or review dates.</p></section>}
    </>}
