@@ -20,6 +20,8 @@ export type MaterialPracticeIntent={version:1;kind:'contrast';family:string;side
 export type SourceQuestion={id:string;materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;practiceIntent?:MaterialPracticeIntent;reviewedDifficulty?:ReviewedDifficulty;rubric?:ReviewedRubric;objectiveTask?:ObjectiveTask;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewedAt:number};
 export type MaterialAttempt={id:string;questionId:string;sessionId:string;at:number;mode:'paper'|'online'|'external';marking:'estimated-ai'|RubricOrigin|'objective-key';rubricScores?:RubricScore[];objectiveOutcomes?:ObjectiveOutcome[];firstInSession:boolean;assistance?:'none'|'cue';disputed?:true;scopeKey?:string;teacherComparison?:{earned:number;recordedAt:number};feedback:MarkFeedback};
 export type StudyMaterials={version:1;materials:Material[];questions:SourceQuestion[];attempts:MaterialAttempt[]};
+export const MATERIAL_ATTEMPT_LIMIT=250;
+export const materialAttemptCapacity=(library:StudyMaterials|null|undefined)=>Math.max(0,MATERIAL_ATTEMPT_LIMIT-(library?.attempts.length??0));
 export type MaterialCommand=
  | {kind:'add-study-material';subjectId:string;title:string;materialKind:MaterialKind;edition:string;authorised:boolean}
  | {kind:'add-material-question';materialId:string;reference:string;prompt:string;solution:string;originalWorkings?:string;archive?:ArchiveSelection;referenceOnly?:true;practiceIntent?:MaterialPracticeIntent;reviewedDifficulty?:ReviewedDifficulty;rubric?:ReviewedRubric;objectiveTask?:ObjectiveTask;sectionIds:string[];minutes:number;maxMarks:number|null;teacherMarks:number|null;losses:MarkLoss[];reviewed:boolean}
@@ -92,7 +94,7 @@ function decode(value:unknown):StudyMaterials|null{
  const attempts:MaterialAttempt[]=[],attemptIds=new Set<string>(),sessions=new Set<string>();
  const byQuestion=new Map(questions.map(q=>[q.id,q]));
  const rawAttempts=value.attempts??[];
- if(!Array.isArray(rawAttempts)||rawAttempts.length>250)return null;
+ if(!Array.isArray(rawAttempts)||rawAttempts.length>MATERIAL_ATTEMPT_LIMIT)return null;
  for(const a of rawAttempts){
   if(!isRecord(a)||!id(a.id)||attemptIds.has(a.id)||!id(a.questionId)||!id(a.sessionId)||!int(a.at,0,8640000000000000)||!(a.mode==='paper'||a.mode==='online'||a.mode==='external')||!(a.marking==='estimated-ai'||a.marking==='self-rubric'||a.marking==='teacher-reported'||a.marking==='objective-key')||a.disputed!==undefined&&a.disputed!==true||a.scopeKey!==undefined&&!validScopeKey(a.scopeKey)||typeof a.firstInSession!=='boolean'||a.assistance!==undefined&&a.assistance!=='none'&&a.assistance!=='cue')return null;
   const q=byQuestion.get(a.questionId);
@@ -170,14 +172,14 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   const result=decodeMarkResponse(command.feedback,q.maxMarks);
   if(!result||!('feedback' in result)||command.feedback.earned!==result.feedback.earned)return {error:'Estimated mark breakdown is inconsistent.'};
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
-  if(prior.attempts.length>=250)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
+  if(materialAttemptCapacity(prior)===0)return {error:'Material attempt storage is full. Export or remove obsolete question records first.'};
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:command.mode,marking:'estimated-ai',firstInSession,scopeKey:materialSectionKey(q.sectionIds),...(command.assistance===undefined?{}:{assistance:command.assistance}),feedback:result.feedback}]};
  }else if(command.kind==='record-material-objective-attempt'){
   const q=prior.questions.find(q=>q.id===command.questionId),m=q&&prior.materials.find(m=>m.id===q.materialId);
   if(!q?.objectiveTask||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||q.reviewedAt!==command.questionReviewedAt||!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds)||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId||a.questionId===q.id&&a.sessionId===command.sessionId)||!int(now,q.reviewedAt,8640000000000000)||!(command.assistance==='none'||command.assistance==='cue'))return {error:'The objective task or its reviewed scope is unavailable or changed.'};
   const result=assessObjectiveTask(q.objectiveTask,command.responses);
   if(!result)return {error:'Submit valid responses for every item, including explicit blanks.'};
-  if(prior.attempts.length>=250)return {error:'Material attempt storage is full.'};
+  if(materialAttemptCapacity(prior)===0)return {error:'Material attempt storage is full.'};
   const firstInSession=true;
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:'online',marking:'objective-key',objectiveOutcomes:result.outcomes,firstInSession,scopeKey:materialSectionKey(q.sectionIds),assistance:command.assistance,feedback:result.feedback}]};
  }else if(command.kind==='record-material-rubric-attempt'){
@@ -185,7 +187,7 @@ export function applyMaterialCommand(snapshot:LegacyStudySnapshot,command:Materi
   if(!q?.rubric||!m||!active(m.subjectId)||!materialQuestionEligible(q,m,readClassCoverage(snapshot))||q.reviewedAt!==command.questionReviewedAt||!Array.isArray(command.expectedSections)||!command.expectedSections.every(id)||materialSectionKey(command.expectedSections)!==materialSectionKey(q.sectionIds)||!id(command.attemptId)||!id(command.sessionId)||prior.attempts.some(a=>a.id===command.attemptId)||!int(now,q.reviewedAt,8640000000000000)||!(command.assistance==='none'||command.assistance==='cue')||!(command.origin==='teacher-reported'||command.origin==='self-rubric')||command.confirmedSameResponse!==true)return {error:'Confirm the assessment of this exact completed response using its current reviewed rubric and scope.'};
   const result=assessReviewedRubric(q.rubric,command.scores);
   if(!result)return {error:'Enter an explicit valid award for every reviewed criterion.'};
-  if(prior.attempts.length>=250)return {error:'Material attempt storage is full.'};
+  if(materialAttemptCapacity(prior)===0)return {error:'Material attempt storage is full.'};
   const firstInSession=!prior.attempts.some(a=>a.questionId===q.id&&a.sessionId===command.sessionId);
   next={...prior,attempts:[...prior.attempts,{id:command.attemptId,questionId:q.id,sessionId:command.sessionId,at:now,mode:'external',marking:command.origin,rubricScores:result.scores,firstInSession,scopeKey:materialSectionKey(q.sectionIds),assistance:command.assistance,feedback:result.feedback}]};
  }else if(command.kind==='set-material-teacher-comparison'){
