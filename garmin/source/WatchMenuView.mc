@@ -13,6 +13,7 @@ module WatchMenu {
         menu.addItem(new WatchUi.MenuItem("Today",null,:today,null));
         menu.addItem(new WatchUi.MenuItem("Reminders",null,:reminders,null));
         menu.addItem(new WatchUi.MenuItem("Tools","Offline tools",:tools,null));
+        menu.addItem(new WatchUi.MenuItem("Sync watch face","Send class data",:faceSync,null));
         menu.addItem(new WatchUi.MenuItem("Pair account",null,:pair,null));
         menu.addItem(new WatchUi.MenuItem(WatchCache.isDemo()?"Exit demo":"Demo account","Sample data",:demo,null));
         WatchUi.pushView(menu,new WatchMenuDelegate(parent),WatchUi.SLIDE_UP);
@@ -26,6 +27,7 @@ class WatchMenuDelegate extends WatchUi.Menu2InputDelegate {
         if(id==:subjects){var v=new SubjectBrowserView(null);WatchUi.pushView(v,new SubjectBrowserDelegate(v),WatchUi.SLIDE_UP);}
         else if(id==:reminders){var r=new ReminderView();WatchUi.pushView(r,new ReminderDelegate(r),WatchUi.SLIDE_UP);}
         else if(id==:tools){StudyTools.open();}
+        else if(id==:faceSync){var status=ScheduleStore.syncFace();var v=new FaceSyncView(status);WatchUi.pushView(v,new FaceSyncDelegate(v),WatchUi.SLIDE_UP);}
         else if(id==:pair){var p=new PairCodeView();WatchUi.pushView(p,new PairCodeDelegate(p),WatchUi.SLIDE_UP);}
         else if(id==:demo){if(WatchCache.isDemo()){ScheduleStore.leaveDemo();}else{ScheduleStore.enterDemo();}WatchUi.popView(WatchUi.SLIDE_DOWN);}
         else{if(id==:previous){_parent.changeDay(-1);}else if(id==:next){_parent.changeDay(1);}else{_parent.resetDay();}WatchUi.popView(WatchUi.SLIDE_DOWN);}
@@ -70,4 +72,24 @@ class ReminderDelegate extends WatchUi.BehaviorDelegate {
     function initialize(v as ReminderView){BehaviorDelegate.initialize();_v=v;}
     function onSwipe(e as WatchUi.SwipeEvent) as Boolean {if(e.getDirection()==WatchUi.SWIPE_UP){_v.scroll(1);return true;}if(e.getDirection()==WatchUi.SWIPE_DOWN){_v.scroll(-1);return true;}return false;}
     function onBack() as Boolean {WatchUi.popView(WatchUi.SLIDE_DOWN);return true;}
+}
+
+class FaceSyncView extends WatchUi.View {
+    private var _status as String;
+    function initialize(status as String){View.initialize();_status=status;}
+    function onUpdate(dc as Graphics.Dc) as Void {
+        dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);dc.clear();
+        var w=dc.getWidth();var h=dc.getHeight();
+        var latest=Storage.getValue("facePublishStatus");
+        var status=latest instanceof String&&ScheduleStore.hasToken()?latest:_status;
+        RoundText.draw(dc,"Watch face sync",w/2,h*23/100,w*80/100,55,Graphics.FONT_TINY);
+        RoundText.draw(dc,status,w/2,h*47/100,w*85/100,95,Graphics.FONT_TINY);
+        RoundText.draw(dc,"Sent = accepted by Garmin, not proof of receipt",w/2,h*70/100,w*78/100,70,Graphics.FONT_XTINY);
+    }
+}
+class FaceSyncDelegate extends WatchUi.BehaviorDelegate {
+    private var _v as FaceSyncView;
+    function initialize(v as FaceSyncView){BehaviorDelegate.initialize();_v=v;}
+    function onBack() as Boolean{WatchUi.popView(WatchUi.SLIDE_DOWN);return true;}
+    function onTap(e as WatchUi.ClickEvent) as Boolean{WatchUi.requestUpdate();return true;}
 }

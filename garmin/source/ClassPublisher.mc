@@ -1,9 +1,9 @@
 import Toybox.Lang;
 import Toybox.Complications;
 import Toybox.Application.Storage;
+import Toybox.System;
 
-// Only a small, same-day class projection is published. Never publish account
-// credentials, grades, homework or raw timetable state to other applications.
+// Private same-key complications. No credentials or raw account data.
 (:background)
 module ClassPublisher {
     function clean(value as String,limit as Number) as String {
@@ -14,30 +14,55 @@ module ClassPublisher {
         }
         return out;
     }
-    function clear() as Void {
+    function send(index as Number,value as String) as Boolean {
         try {
-            for(var i=0;i<4;i+=1){Complications.updateComplication(i,{:value=>"",:unit=>Complications.UNIT_INVALID});}
-        }catch(e){}
+            // Omit optional units: the value is already formatted text.
+            Complications.updateComplication(index,{:value=>value});
+            return true;
+        }catch(e){
+            System.println("StudyLC class publication failed at slot "+index);
+            return false;
+        }
     }
-    function publish(data as Dictionary) as Void {
-        if(!WatchCache.todayString().equals(data.get("date"))||!(data.get("classSchedule") instanceof Array)){return;}
+    function record(status as String) as Void {
+        try{Storage.setValue("facePublishStatus",status);}catch(e){}
+    }
+    function clear() as Void {
+        send(3,"cleared");
+        for(var i=0;i<3;i+=1){send(i,"cleared");}
+        record("Not published");
+    }
+    function publish(data as Dictionary) as String {
+        if(!WatchCache.todayString().equals(data.get("date"))||!(data.get("classSchedule") instanceof Array)){
+            record("No current class data");return "No current class data";
+        }
         var rows=data.get("classSchedule") as Array;
         var date=WatchCache.todayString();var now=WatchCache.nowMinutes();
-        var count=0;var more=data.get("classTruncated")==true;
-        try {
-            for(var i=0;i<rows.size();i+=1){
-                var row=rows[i] as Dictionary;
-                var start=row.get("start") as Number;
-                if(start<=now){continue;}
-                if(count>=3){more=true;break;}
-                var name=clean(row.get("name") as String,32);
-                var room=row.get("room") instanceof String?clean(row.get("room") as String,18):"";
-                var packed=date+"|"+start+"|"+name+"|"+room;
-                Complications.updateComplication(count,{:value=>packed,:unit=>Complications.UNIT_INVALID});
-                count+=1;
-            }
-            for(var j=count;j<3;j+=1){Complications.updateComplication(j,{:value=>"",:unit=>Complications.UNIT_INVALID});}
-            Complications.updateComplication(3,{:value=>date+"|"+(more?"more":"complete"),:unit=>Complications.UNIT_INVALID});
-        }catch(e){}
+        var count=0;var more=data.get("classTruncated")==true;var ok=true;
+        for(var i=0;i<rows.size();i+=1){
+            var row=rows[i] as Dictionary;
+            var start=row.get("start") as Number;
+            if(start<=now){continue;}
+            if(count>=3){more=true;break;}
+            var name=clean(row.get("name") as String,32);
+            var room=row.get("room") instanceof String?clean(row.get("room") as String,18):"";
+            if(!send(count,date+"|"+start+"|"+name+"|"+room)){ok=false;}
+            count+=1;
+        }
+        // Explicit nonempty sentinel prevents empty-string rejection from
+        // aborting the status update on days with no remaining classes.
+        for(var j=count;j<3;j+=1){if(!send(j,date+"|none")){ok=false;}}
+        if(!send(3,date+"|"+(!ok?"error":more?"more":"complete"))){ok=false;}
+        var message=ok?(count==0?(more?"More data needed":"No class sent"):count+" classes sent"):"Garmin send failed";
+        record(message);
+        return message;
+    }
+    function republishCached() as String {
+        var cache=Storage.getValue(WatchCache.isDemo()?"demoClassCache":"classCache");
+        if(!(cache instanceof Dictionary)||!WatchCache.todayString().equals(cache.get("date"))||!(cache.get("items") instanceof Array)){
+            record("No current class data");
+            return "No current class data";
+        }
+        return publish({"date"=>cache.get("date"),"classSchedule"=>cache.get("items"),"classTruncated"=>cache.get("truncated")});
     }
 }

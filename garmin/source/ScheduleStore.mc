@@ -58,6 +58,7 @@ module ScheduleStore {
             }
         }
         Storage.deleteValue("demoMode");
+        ClassPublisher.clear();
         pairingCodeInFlight = code;
         status = "Pairing...";
         WatchUi.requestUpdate();
@@ -99,6 +100,14 @@ module ScheduleStore {
             }
         }
         WatchUi.requestUpdate();
+    }
+
+    function syncFace() as String {
+        if(WatchCache.isDemo()){publishDemo();var result=Storage.getValue("facePublishStatus");return result instanceof String?result:"No current class data";}
+        if(!hasToken()){return "Pair account first";}
+        var result=ClassPublisher.republishCached();
+        requestRefresh();
+        return result;
     }
 
     function requestRefresh() as Void {

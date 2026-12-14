@@ -13,29 +13,45 @@ class StudyHexFace extends WatchUi.WatchFace {
     private var _slots as Array=[null,null,null,null];
     private var _scanMinute=-1;
     private var _scanDate="";
+    private var _foundSlots=0;
+    private var _scanError=false;
     function initialize(){WatchFace.initialize();}
     function onEnterSleep() as Void {_sleep=true;}
-    function onExitSleep() as Void {_sleep=false;}
+    function onExitSleep() as Void {_sleep=false;_scanMinute=-1;}
+    function onShow() as Void {_scanMinute=-1;}
     private function val(v as Lang.Object?) as String {return v==null?"--":v.toString();}
     private function dateKey(d as Gregorian.Info) as String {return d.year.format("%04d")+"-"+(d.month as Number).format("%02d")+"-"+d.day.format("%02d");}
     private function scan(minute as Number,date as String) as Void {
         if(minute==_scanMinute&&date.equals(_scanDate)){return;}
         _scanMinute=minute;_scanDate=date;
         _slots=[null,null,null,null];
+        _foundSlots=0;_scanError=false;
         try{
             var iter=Complications.getComplications();
             var c=iter.next();
             while(c!=null){
                 var label=c.longLabel;
-                if(label!=null && c.getType()==Complications.COMPLICATION_TYPE_INVALID){
-                    if(label.equals("StudyLC class 1")){_slots[0]=c.value;}
-                    else if(label.equals("StudyLC class 2")){_slots[1]=c.value;}
-                    else if(label.equals("StudyLC class 3")){_slots[2]=c.value;}
-                    else if(label.equals("StudyLC class status")){_slots[3]=c.value;}
+                var index=-1;
+                // Garmin exposes user complications by longLabel; do not
+                // discard an otherwise valid match because of an optional type.
+                if(label!=null){
+                    if(label.equals("StudyLC class 1")){index=0;}
+                    else if(label.equals("StudyLC class 2")){index=1;}
+                    else if(label.equals("StudyLC class 3")){index=2;}
+                    else if(label.equals("StudyLC class status")){index=3;}
+                }
+                if(index>=0){
+                    _foundSlots+=1;
+                    _slots[index]=c.value;
+                    // Request the current value by ID if available, rather
+                    // than depending on the iterator's value snapshot.
+                    if(c.complicationId!=null){
+                        try{_slots[index]=Complications.getComplication(c.complicationId).value;}catch(e){}
+                    }
                 }
                 c=iter.next();
             }
-        }catch(e){}
+        }catch(e){_scanError=true;}
     }
     private function split(text as String) as Array {
         var result=[];var rest=text;
@@ -58,7 +74,11 @@ class StudyHexFace extends WatchUi.WatchFace {
         }
         if(name.length()>0){return [name,room.length()>0?room:"Room not set"];}
         if(_slots[3] instanceof String && (date+"|complete").equals(_slots[3])){return ["No class",""];}
-        return ["Open StudyLC","To sync classes"];
+        if(_scanError){return ["Class link error","Check sync in app"];}
+        if(_foundSlots==0){return ["Class link missing","Check app install"];}
+        if((date+"|error").equals(_slots[3])){return ["Class send error","Sync in StudyLC"];}
+        if((date+"|more").equals(_slots[3])){return ["More classes","Open StudyLC"];}
+        return ["Class data stale","Sync in StudyLC"];
     }
     private function number(v as Lang.Object?) as String {
         if(v==null){return "--";}
