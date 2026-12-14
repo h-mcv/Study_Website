@@ -8,7 +8,7 @@ import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-p
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const now=1_800_000_000_000,date='2027-01-04';
-const q=(id,type,dimension,dueAt)=>({id,question:'Question '+id,answer:'Answer '+id,objective:'Objective '+id,type,dimension,dueAt,sourceRefs:[{deckId:'d',cardId:'c'}]});
+const q=(id,type,dimension,dueAt)=>({id,question:'Question '+id,answer:'Answer '+id,objective:'Objective '+id,type,dimension,dueAt,...(type==='mcq'?{choices:['Answer '+id,'Other']}:{}),sourceRefs:[{deckId:'d',cardId:'c'}]});
 const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Concept',back:'Answer'}],aiQuiz:{questions:[
  q('a','mcq','recall',now-1),q('b','definition','recall',now),q('c','short','application',now+DAY),q('d','diagram_draw','application',now+13*DAY),q('e','definition','recall',now+15*DAY),q('f','short','recall',null)
 ]}}],flashcardLearning:{reviewHistory:[]}});
@@ -17,10 +17,10 @@ test('review workload estimates question formats and scheduled first occurrences
  assert.equal(r.status,'ready');
  const deck=r.decks[0];
  assert.equal(deck.due,2);assert.equal(deck.noSavedDate,1);
- assert.equal(deck.planning.dueMinutes,1.5);assert.equal(deck.planning.next14Minutes,7);
+ assert.equal(deck.planning.dueMinutes,1.5);assert.equal(deck.planning.next14Minutes,3); // Invalid diagram source is not actionable.
  assert.equal(deck.planning.evidenceNeed,0);assert.equal(deck.planning.subjectId,'p');
  const workload=workloadEstimate(r.decks,15);
- assert.equal(workload.dueMinutes,2);assert.equal(workload.upcomingMinutes,7);
+ assert.equal(workload.dueMinutes,2);assert.equal(workload.upcomingMinutes,3);
  assert.equal(workload.unknownDates,1);assert.equal(workload.forecastComplete,false);
  assert.deepEqual(state,before);
  assert.equal(estimatedReviewMinutes('diagram_draw','application'),4);
