@@ -13,7 +13,7 @@ export function readMemoryPreview(snapshot:LegacyStudySnapshot,now:number,existi
  if(projection.status!=='ready'||projection.asOf!==now)return {status:'unavailable' as const};
  const states=new Map<string,FsrsMemory>(),predictions:PredictionObservation[]=[],baselinePredictions:PredictionObservation[]=[];
  const priorResults=new Map<string,{successes:number;count:number}>();
- let interrupted=0;
+ let interrupted=0,stale=0;
  for(const event of projection.observations){
   if(event.format!=='recall'||event.level!==1)continue;
   let previous=states.get(event.questionId)??null;
@@ -39,8 +39,9 @@ export function readMemoryPreview(snapshot:LegacyStudySnapshot,now:number,existi
  for(const objective of projection.objectives){
   const memory=states.get(objective.id);
   if(!memory)continue;
+  if(objective.lastExposureAt!==null&&objective.lastExposureAt>memory.lastReviewAt){stale++;continue;}
   rows.push({id:objective.id,label:objective.label,memory,recall:fsrsRetrievability(memory.stability,(now-memory.lastReviewAt)/DAY),proposedDue:fsrsProposedDue(memory),existingDue:objective.dueAt,observations:memory.reviews,minutes:estimatedReviewMinutes(byQuestion.get(objective.id)?.questionType,byQuestion.get(objective.id)?.dimension)*(durations.get(objective.format)??1)});
  }
  rows.sort((a,b)=>a.proposedDue-b.proposedDue||a.id.localeCompare(b.id));
- return {status:'ready' as const,rows,interrupted,predictionCount:predictions.length,brier:brier(predictions),crossEntropy:crossEntropy(predictions),baselineBrier:brier(baselinePredictions),baselineCrossEntropy:crossEntropy(baselinePredictions),existingDue:rows.filter(r=>r.existingDue!==null&&r.existingDue<=now).length,proposedDue:rows.filter(r=>r.proposedDue<=now).length};
+ return {status:'ready' as const,rows,interrupted,stale,predictionCount:predictions.length,brier:brier(predictions),crossEntropy:crossEntropy(predictions),baselineBrier:brier(baselinePredictions),baselineCrossEntropy:crossEntropy(baselinePredictions),existingDue:rows.filter(r=>r.existingDue!==null&&r.existingDue<=now).length,proposedDue:rows.filter(r=>r.proposedDue<=now).length};
 }
