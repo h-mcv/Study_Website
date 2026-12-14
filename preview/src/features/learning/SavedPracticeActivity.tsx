@@ -13,8 +13,8 @@ export function SavedPracticeActivity({item}:{item:SavedPracticeItem|undefined})
    <Button disabled={mode==='paper'?!paperReady:!response.trim()} onClick={()=>setSubmitted(true)}>Finish attempt and reveal saved correction</Button></>:<>
    {mode==='online'&&<><h5>Your attempt</h5><p style={{whiteSpace:'pre-wrap'}}>{response}</p></>}
    <h5>Previous saved correction</h5><p style={{whiteSpace:'pre-wrap'}}>{item.correction}</p>
-   <p className="sl-help">Compare your workings. The saved correction may itself need checking. This self-check is not an independently marked result and does not resolve the saved mistake or update mastery. Finish the activity after reviewing it.</p>
+   <p>Compare your work with the correction. Check any differences against your notes.</p>
   </>}
-  <p className="sl-help">No past marks or correction are shown before your attempt. Image upload and automatic marking of handwritten work are not yet available in this activity.</p>
+  {submitted&&<p className="sl-help">Self-check only; no new mark is saved.</p>}
  </section>;
 }
