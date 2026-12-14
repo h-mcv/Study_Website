@@ -238,3 +238,16 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  const minutes=Math.min(Math.floor(remaining),next.minutes);
  return {...next,minutes,...(minutes<next.minutes?{timingLimited:true as const}:{}),...(followUp(next)?{reason:next.reason+' · Independent follow-up to completed supported practice on this section'}:{}),...(contrast(next)?{reason:next.reason+' · Practise choosing the appropriate method independently',instructions:'Identify the relevant principle or approach from the question itself and explain why it applies. Then solve the question without notes or hints. Compare your reasoning with the reviewed solution afterwards.'}:{}),...(next.synthesisReady?{reason:next.reason+' · Integrate separately practised covered skills in a reviewed synthesis task',instructions:'Work independently. Identify how the required ideas connect and justify your approach without hints. Check against the reviewed solution afterwards.'}:{}),...(next.difficultyPreference?{reason:next.reason+' · '+({entry:'Start at the lowest available reviewed difficulty',maintain:'Continue at the evidenced difficulty', 'step-down':'Reinforce a lower reviewed difficulty after a weak independent attempt','step-up':'Try the next reviewed difficulty after two distinct spaced strong attempts'}[next.difficultyPreference])}:{}),...(next.practiceMethods?{practiceMethod:next.practiceReason?recommendGuidedPracticeMethod(next.practiceMethods,minutes):recommendPracticeMethod(next.practiceMethods,minutes)}:{})};
 }
+
+
+/** Keep pedagogical rationale available without exposing an answer cue or
+ * forcing students to read internal decision diagnostics before every task. */
+export function studyActivityPresentation(activity:StudyActivity){
+ if(activity.kind==='material-question'||activity.kind==='saved-practice')return {prompt:'Try the question on your own first. Check or mark your answer afterwards.',detail:null};
+ if(activity.kind==='chapter-review')return {prompt:activity.practiceMethod?.supported?'Study the example, then try to reconstruct a step.':'Complete the suggested practice below.',detail:activity.reason};
+ if(activity.kind==='flashcard-review')return {prompt:'Answer the questions below before checking the answers.',detail:activity.reason};
+ if(activity.kind==='flashcard-create'||activity.kind==='flashcard-audit')return {prompt:activity.kind==='flashcard-create'?'Create a few useful cards from this topic.':'Check and improve your existing cards.',detail:activity.reason+' · '+activity.instructions};
+ if(activity.kind==='homework'||activity.kind==='coursework')return {prompt:'Work on the assignment. Tick the box only when it is actually complete.',detail:activity.reason};
+ if(activity.kind==='exam-prep')return {prompt:'Choose the covered exam topics to practise.',detail:activity.reason};
+ return {prompt:activity.instructions,detail:activity.reason};
+}
