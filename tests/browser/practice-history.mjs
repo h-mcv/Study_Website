@@ -157,7 +157,7 @@ try{
  // Deterministic matching, cloze and keyed listening use the real guided player.
  await page.getByRole('button',{name:'Open objective practice',exact:true}).click();
  const objective=page.getByRole('region',{name:'Reviewed objective practice'});
- await objective.getByText('Reviewed matching assessment',{exact:true}).waitFor();
+ await objective.getByText('Matching',{exact:true}).waitFor();
  assert.equal(await objective.getByText('Reviewed answer:',{exact:false}).count(),0);
  await objective.getByLabel('Response 1',{exact:true}).selectOption('two');
  assert.equal(await objective.getByLabel('Response 2',{exact:true}).locator('option[value="two"]').isDisabled(),true);
@@ -168,7 +168,7 @@ try{
  await objective.getByRole('button',{name:'Save objective result',exact:true}).click();
  await objective.getByRole('button',{name:'Objective result saved',exact:true}).waitFor();
  await page.getByRole('button',{name:'Next objective task',exact:true}).click();
- await objective.getByText('Reviewed cloze assessment',{exact:true}).waitFor();
+ await objective.getByText('Fill in the blanks',{exact:true}).waitFor();
  await objective.getByLabel('Response 1',{exact:true}).fill('si');
  await objective.getByLabel('Response 2',{exact:true}).fill('correct');
  await objective.getByLabel('I finished this attempt and am ready to check the answers',{exact:true}).check();
@@ -178,7 +178,7 @@ try{
  await objective.getByRole('button',{name:'Save objective result',exact:true}).click();
  await objective.getByRole('button',{name:'Objective result saved',exact:true}).waitFor();
  await page.getByRole('button',{name:'Next objective task',exact:true}).click();
- await objective.getByText('Reviewed listening assessment',{exact:true}).waitFor();
+ await objective.getByText('Listening',{exact:true}).waitFor();
  await objective.getByRole('button',{name:'Record that I used hints or notes',exact:true}).click();
  await objective.getByLabel('Response 1',{exact:true}).selectOption('blue');
  await objective.getByLabel('I finished this attempt and am ready to check the answers',{exact:true}).check();
