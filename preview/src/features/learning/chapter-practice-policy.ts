@@ -1,4 +1,5 @@
-import {independentMaterialAttempt,materialAttemptMatchesScope,type StudyMaterials} from './study-materials.ts';
+import {type StudyMaterials} from './study-materials.ts';
+import {sectionWrittenExposures} from './section-exposures.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 import {sectionPracticeMethods,workedExample,type PracticeMethod} from './subject-practice-methods.ts';
 type Input={subjectId:string;sectionId:string;date:string;materials:StudyMaterials|null|undefined;lastMethod?:string|undefined;lastMethodDate?:string|undefined;topicLabels?:readonly string[]|undefined};
@@ -16,19 +17,8 @@ export function rankChapterMethods(methods:readonly PracticeMethod[],input:Input
  const owners=new Set(library.materials.filter(m=>m.subjectId===input.subjectId).map(m=>m.id));
  const teacherSources=new Set(library.materials.filter(m=>m.subjectId===input.subjectId&&m.kind==='school-exam').map(m=>m.id));
  const questions=new Map(library.questions.filter(q=>!q.objectiveTask&&!q.rubric&&owners.has(q.materialId)&&q.sectionIds.length===1&&q.sectionIds[0]===input.sectionId).map(q=>[q.id,q]));
- const observations=new Map<string,{date:string;score:number;kind:string}>();
- const seen=new Set<string>();
- const rows=library.attempts.filter(a=>questions.has(a.questionId)).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
- for(const a of rows){
-  const q=questions.get(a.questionId)!,d=dateOf(a.at);
-  if(!d||d>input.date||a.at<q.reviewedAt)continue;
-  const key=JSON.stringify([q.id,d]);if(seen.has(key))continue;seen.add(key);
-  if(!independentMaterialAttempt(a)||!materialAttemptMatchesScope(a,q))continue;
-  observations.set(q.id+':'+d,{date:d,score:a.feedback.earned/a.feedback.max,kind:a.feedback.mistakeType});
- }
- const recent=[...observations.values()].filter(r=>daysTo(input.date,r.date)<=30&&(!input.lastMethodDate||input.lastMethodDate>input.date||r.date>input.lastMethodDate)).sort((a,b)=>b.date.localeCompare(a.date));
- const dates=[...new Set(recent.map(r=>r.date))].slice(0,2);
- const lastTwo=dates.flatMap(date=>{const rows=recent.filter(r=>r.date===date);return rows.every(r=>r.kind===rows[0]!.kind&&r.score<.85)?[{...rows[0]!,score:Math.max(...rows.map(r=>r.score))}]:[];});
+ const rows=library.attempts.filter(a=>questions.has(a.questionId));
+ const {rows:recent,pair:lastTwo}=sectionWrittenExposures(library,input.subjectId,input.sectionId,input.date,input.lastMethodDate);
  let target:string|undefined,reason:string|undefined;
  if(lastTwo.length===2&&lastTwo.every(r=>r.score<.85&&r.kind===lastTwo[0]!.kind)&&formats[lastTwo[0]!.kind]){
   target=lastTwo[0]!.kind;reason='Two spaced independent attempts had the same estimated '+target+' weakness in this exact section. Practise that skill; AI marks remain provisional.';
