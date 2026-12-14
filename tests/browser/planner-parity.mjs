@@ -264,9 +264,12 @@ export async function checkPlannerParity(page,origin,variant){
  await practice.getByText('Compare and correct',{exact:true}).waitFor();
  await practice.getByLabel('I have compared my attempt with my materials and corrected any gaps',{exact:true}).check();
  await practice.getByText('Self-check complete.',{exact:false}).waitFor();
- await page.clock.fastForward(60000);
+ // The session must not destroy the currently open answer at the deadline.
+ await page.clock.fastForward(46*60000);
+ await guided.getByText('Time is up. Finish or skip this activity. Extra time is not counted.',{exact:true}).waitFor();
+ await practice.getByText('Compare and correct',{exact:true}).waitFor();
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
- await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+ await guided.getByRole('heading',{name:'What did you study?',exact:true}).waitFor();
  await guided.getByRole('button',{name:'Save study session log',exact:true}).click();await saved();
  state=(await stored(page,variant)).snapshot;
  assert.equal(state.studySessionLog.length,2);
@@ -307,12 +310,12 @@ export async function checkPlannerParity(page,origin,variant){
  for(let i=0;i<4;i++){
   await guided.getByRole('button',{name:'Choose next activity',exact:true}).click();
   const skip=guided.getByRole('button',{name:'Skip activity',exact:true});
-  const ended=guided.getByText('No further eligible activity fits the remaining time.',{exact:false});
+  const ended=guided.getByText('No more activities fit.',{exact:false});
   await skip.or(ended).waitFor();
   if(await ended.count())break;
   await skip.click();
  }
- await guided.getByText('No further eligible activity fits the remaining time.',{exact:false}).waitFor();
+ await guided.getByText('No more activities fit.',{exact:false}).waitFor();
  assert.equal(await guided.getByRole('timer',{name:'Current task elapsed'}).count(),0);
  accept(page);await guided.getByRole('button',{name:'Discard session',exact:true}).click();
  // Indexed PDF-only practice, including a multi-page marking scheme. Use
