@@ -53,6 +53,16 @@ export function recommendPracticeMethod(methods:readonly PracticeMethod[],availa
  return methods.find(m=>m.minimum<=availableMinutes)??methods.find(m=>m.id==='exercise')??exercise;
 }
 
+/** In guided practice a short time allowance is not a reason to switch
+ * to an unrelated subject-specific activity. Keep the preferred method
+ * if it fits; otherwise fall back to a general short exercise/retrieval.
+ * The manual method list and legacy picker remain unchanged. */
+export function recommendGuidedPracticeMethod(methods:readonly PracticeMethod[],availableMinutes:number){
+ const first=methods[0];
+ if(first&&first.minimum<=availableMinutes)return first;
+ return methods.find(m=>m.id==='exercise'&&m.minimum<=availableMinutes)??methods.find(m=>m.minimum<=availableMinutes)??exercise;
+}
+
 const knownMethods=new Set([workedExample,exercise,recall,explain,problem,diagram,practical,essay,source,timeline,languageWriting,speaking,listening,musicListening,composition,performance,accounting,economics,code,design].map(m=>m.id));
 export function isPracticeMethodId(value:unknown):value is string{
  return typeof value==='string'&&knownMethods.has(value);
