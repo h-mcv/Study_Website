@@ -60,9 +60,8 @@ export function ObjectiveTaskActivity({question,save,sessionId,draftBinding,unce
  <Checkbox label="I finished this attempt and am ready to check the answers" checked={confirmed} onChange={setConfirmed}/>
  <Button disabled={!confirmed||!result||task.kind==='listening'&&!recordingConfirmed} onClick={()=>update({submitted:true,response:JSON.stringify(responses)})}>Submit and check answers</Button>
  </>:<>
- {result?<><h5>Reviewed key result: {result.feedback.earned}/{result.feedback.max}</h5>
- {task.items.map((i,n)=><div className="sl-card sl-stack" key={i.id}><strong>{n+1}. {i.prompt} · {result.outcomes[n]?.correct?i.marks:0}/{i.marks}</strong><p>Your response: {i.kind==='match'?task.options?.find(o=>o.id===valueFor(i.id))?.label??'Blank':valueFor(i.id)||'Blank'}</p><p>Reviewed answer: {objectiveKeyLabel(task,i)}</p>{!result.outcomes[n]?.correct&&<p>{i.repair}</p>}</div>)}
- <p><strong>Next step:</strong> {result.feedback.next}</p>
+ {result?<><h5>Reviewed key result: {result.feedback.earned}/{result.feedback.max}</h5><p><strong>Next step:</strong> {result.feedback.next}</p>
+ <details className="sl-disclosure" open={task.items.length<=3}><summary>Review individual answers</summary>{task.items.map((i,n)=><div className="sl-card sl-stack" key={i.id}><strong>{n+1}. {i.prompt} · {result.outcomes[n]?.correct?i.marks:0}/{i.marks}</strong><p>Your response: {i.kind==='match'?task.options?.find(o=>o.id===valueFor(i.id))?.label??'Blank':valueFor(i.id)||'Blank'}</p><p>Reviewed answer: {objectiveKeyLabel(task,i)}</p>{!result.outcomes[n]?.correct&&<p>{i.repair}</p>}</div>)}</details>
  {save&&<Button disabled={!eligible||busy||saved} onClick={()=>void record()}>{saved?'Objective result saved':'Save objective result'}</Button>}
  </>:<p role="status">Recovered responses are inconsistent. Skip this activity and try a fresh attempt.</p>}
  <p className="sl-help">Checked locally against reviewed keys, not AI. Exact text checks preserve spelling, case and accents; only explicitly reviewed alternatives count. This is task-specific practice evidence, not proof of unaided recall or unseen exam performance. Raw answers are not saved to your account.</p>
