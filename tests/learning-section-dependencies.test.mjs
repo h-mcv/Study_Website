@@ -10,7 +10,7 @@ const coverage={version:1,chapters,links:[],dependencies:edges};
 const base={settings:{learningCoverageV1:coverage},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}]};
 const date='2026-12-12',at=Date.UTC(2026,11,8,12),DAY=86400000;
 const question={id:'q',materialId:'source',sectionIds:['a'],reviewedAt:at-DAY};
-const attempt=(i,patch={})=>({id:'r'+i,questionId:'q',at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
+const attempt=(i,patch={})=>({id:'r'+i,questionId:'q',sessionId:'s'+i,at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
 const library={version:1,materials:[{id:'source',subjectId:'p'}],questions:[question],attempts:[attempt(0),attempt(1)]};
 test('reviewed section graph rejects cycles, duplicates, unknown and cross-subject identities',()=>{
  assert.deepEqual(validateSectionDependencies(edges,chapters),edges);
@@ -32,6 +32,8 @@ test('only repeated independent, current, exact-section weakness prioritises cov
  assert.equal(priorities({...library,attempts:[]}).size,0);
  assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{assistance:'cue'})]}).size,0);
  assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{at:at+1000})]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{at:at+13*3600000})]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1),attempt(2,{assistance:'cue'})]}).size,0);
  assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{feedback:{earned:9,max:10,mistakeType:'calculation'}})]}).size,0);
  assert.equal(priorities({...library,questions:[{...question,sectionIds:['a','b']}]}).size,0);
  assert.equal(priorities({...library,questions:[{...question,reviewedAt:at+DAY}]}).size,0);
