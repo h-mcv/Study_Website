@@ -1,0 +1,74 @@
+        .mh-top-controls { display:flex; justify-content:flex-end; align-items:flex-end; flex-wrap:wrap; gap:8px; margin:8px 0 14px; }
+        .mh-toolbar { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:flex-end; gap:7px; margin:0; }
+        .mh-toolbar .field { margin:0; min-width:0; width:auto; flex:0 1 auto; }
+        .mh-toolbar .field label { display:block; margin:0 0 3px; font-size:10px; line-height:1.2; color:var(--muted); }
+        .mh-toolbar select { height:34px; min-height:34px; padding:5px 25px 5px 8px; font-size:12px; border-radius:8px; }
+        #mh-programme { width:132px; }
+        #mh-subject { width:158px; }
+        #mh-exam-level { width:140px; }
+        .mh-mode-control { width:205px; flex:0 0 205px; margin:0; padding:6px 9px 5px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+        .mh-mode-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:1px; }
+        .mh-mode-top label { font-size:10px; color:var(--muted); }
+        .mh-mode-top strong { color:var(--primary); font-size:11px; }
+        .mh-mode-range { display:block; width:100%; height:15px; margin:2px 0 1px; accent-color:var(--primary); cursor:pointer; }
+        .mh-mode-labels { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; }
+        .mh-mode-labels span { color:var(--muted); font-size:9px; text-align:center; white-space:nowrap; }
+        .mh-mode-labels span:first-child { text-align:left; }
+        .mh-mode-labels span:last-child { text-align:right; }
+        .mh-mode-labels span.active { color:var(--primary); font-weight:800; }
+        .mh-mode-description { display:none; }
+        .math-display { display:block; max-width:100%; overflow-x:auto; overflow-y:hidden; padding:5px 0; text-align:center; }
+        .mh-final .math-display { padding:3px 0; }
+        .mh-message-body mjx-container[jax="CHTML"][display="true"] { max-width:100%; overflow-x:auto; overflow-y:hidden; }
+        @media(max-width:760px) { .mh-top-controls { justify-content:flex-start; } .mh-toolbar { flex:1 1 100%; } .mh-mode-control { width:205px; flex-basis:205px; } }
+        @media(max-width:470px) { .mh-toolbar { width:100%; display:grid; grid-template-columns:1fr 1fr; } .mh-toolbar .field { width:100%; } #mh-programme,#mh-subject,#mh-exam-level { width:100%; max-width:100%; } .mh-toolbar .field:last-child:nth-child(3) { grid-column:1 / -1; } .mh-mode-control { width:205px; flex-basis:205px; } }
+        .mh-chat { display:flex; flex-direction:column; gap:14px; min-height:430px; }
+        .mh-message { max-width:100%; border:1px solid var(--line); border-radius:16px; padding:14px 16px; background:var(--surface); }
+        .mh-message.user { margin-left:auto; max-width:min(820px,92%); background:var(--primary-soft); border-color:transparent; }
+        .mh-message-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; color:var(--muted); font-size:12px; font-weight:700; }
+        .mh-message-body { line-height:1.65; overflow-wrap:anywhere; }
+        .mh-message-body p { margin:5px 0 10px; }
+        .mh-message-body .mh-final { font-size:1.12rem; font-weight:750; margin:10px 0; padding:12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line); }
+        .mh-steps { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+        .mh-step { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); }
+        .mh-step-toggle { display:flex; width:100%; align-items:center; gap:10px; padding:11px 12px; border:0; color:var(--text); text-align:left; background:transparent; cursor:pointer; }
+        .mh-step-number { display:grid; place-items:center; flex:0 0 26px; width:26px; height:26px; border-radius:50%; background:var(--primary-soft); color:var(--primary); font-size:12px; font-weight:800; }
+        .mh-step-title { flex:1; font-weight:700; }
+        .mh-step-math { padding:4px 14px 12px 48px; overflow-x:auto; }
+        .mh-step-detail { border-top:1px solid var(--line); padding:12px 14px 14px 48px; color:var(--text); background:var(--surface-2); }
+        .mh-step-detail p { margin:5px 0 10px; }
+        .mh-step-question { display:flex; gap:8px; margin-top:10px; }
+        .mh-step-question textarea { min-width:0; flex:1; min-height:42px; }
+        .mh-composer { position:sticky; bottom:0; background:var(--bg); padding:12px 0 max(8px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); margin-top:16px; }
+        .mh-compose-row { display:flex; gap:8px; align-items:flex-end; }
+        .mh-compose-row textarea { min-width:0; flex:1; min-height:64px; max-height:180px; resize:vertical; }
+        .mh-composer-tools { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+        .mh-reference-note { font-size:12px; color:var(--muted); margin:8px 0 0; }
+        .mh-empty { text-align:center; padding:40px 18px; border:1px dashed var(--line); border-radius:16px; background:var(--surface); }
+        .mh-equation-overlay { position:fixed; z-index:10020; inset:0; background:#11182799; display:grid; place-items:center; padding:14px; }
+        .mh-equation-dialog { width:min(900px,100%); max-height:min(90vh,900px); overflow:auto; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:18px; box-shadow:0 24px 80px #0004; padding:18px; }
+        .mh-equation-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        .mh-equation-field-wrap { padding:12px; margin:12px 0; border:1px solid var(--line); border-radius:13px; background:var(--surface-2); }
+        #mh-equation-field { display:block; min-height:54px; width:100%; font-size:25px; background:transparent; border:0; }
+        .mh-equation-tabs { display:flex; gap:7px; flex-wrap:wrap; margin:10px 0; }
+        .mh-equation-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; }
+        .mh-equation-grid button { min-height:46px; border:1px solid var(--line); border-radius:10px; color:var(--text); background:var(--surface-2); cursor:pointer; font-size:15px; font-weight:650; }
+        .mh-equation-grid button:hover { border-color:var(--primary); background:var(--primary-soft); }
+        .mh-equation-foot { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+
+@media (max-width:620px) {
+ .mh-equation-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .mh-step-math,.mh-step-detail { padding-left:14px; }
+}
+.parity-maths .mh-prepared-photo { max-height:220px; max-width:100%; object-fit:contain; }
+.parity-maths .mh-composer input[type=file] { max-width:100%; }
+dialog.mh-live-dialog { width:min(900px, calc(100vw - 28px)); }
+.mh-equation-field-wrap textarea { display:block; min-height:54px; width:100%; }
+.parity-maths .mh-toolbar label.field { font-size:10px; color:var(--muted); }
+.parity-maths .mh-toolbar select { display:block; margin-top:3px; }
+.parity-maths .mh-exchange { display:grid; gap:14px; }
+.parity-maths .mh-message.user { width:fit-content; }
+.parity-maths .mh-user-image { display:block; max-width:100%; max-height:420px; object-fit:contain; border-radius:10px; margin-top:10px; }
+.parity-maths .mh-empty-symbol { font-size:34px; margin-bottom:8px; }
+.parity-maths .mh-empty h3 { margin:0 0 6px; }
+.parity-maths .mh-empty .small { max-width:500px; margin:0 auto; }

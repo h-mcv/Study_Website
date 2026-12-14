@@ -99,6 +99,11 @@ try{
     if(url.pathname==='/functions/v1/ai-chat'&&method==='POST'&&signedIn){
      const payload=route.request().postDataJSON();
      const text=JSON.parse(payload.contents[0].parts[0].text);
+     if(typeof text.question==='string'&&text.question.includes('fixture tangent')){
+      assert.match(payload.systemInstruction.parts[0].text,/secondary-school Mathematics tutor/);
+      const data={summary:'A fixture worked solution.',steps:[{title:'Isolate the term',math:'x=3',explanation:'Subtract on both sides.',why:'Preserve equality.',rule:'Subtraction',check:'Substitute.',}],finalAnswer:'x=3',note:''};
+      return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify(data)}]}}]}});
+     }
      assert.equal(text.subject,'Mathematics');
      const data=text.pages?{hits:[{page:2,label:'Question 2',snippet:'Solve the fixture equation.'}]}:{topicKey:'equations'};
      return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify(data)}]}}]}});
@@ -223,9 +228,12 @@ try{
   await translator.locator('.translate-output').getByText('Synthetic translation input',{exact:true}).waitFor();
   if(variant==='lc'){
    await guest.page.goto(origin+'/leaving-cert-grade-explorer');
-   await guest.page.getByRole('group',{name:'Sort by grade bracket'}).getByRole('button',{name:'H1–H2',exact:true}).click();
-   await guest.page.getByRole('textbox',{name:'Search subjects'}).fill('Mathematics');
-   assert.equal(await guest.page.locator('.grade-explorer-row:not(.grade-explorer-head)').count(),1);
+   const bracket=guest.page.getByRole('group',{name:'Sort by grade bracket'}).getByRole('button',{name:'H1-H2',exact:true});
+   await bracket.click();
+   assert.equal(await bracket.getAttribute('aria-pressed'),'true');
+   await guest.page.getByLabel('My subjects',{exact:true}).check();
+   await guest.page.getByText('No subjects match those filters yet.',{exact:false}).waitFor();
+   await guest.page.getByLabel('My subjects',{exact:true}).uncheck();
    await guest.page.getByRole('button',{name:/Mathematics H1:/}).click();
    await guest.page.getByRole('status').getByText(/Mathematics · H1:.*estimated/).waitFor();
    await guest.page.goto(origin+'/formula-book');
@@ -636,6 +644,28 @@ try{
   await closet.getByRole('heading',{name:'Colours',exact:true}).waitFor();
   await closet.getByRole('img',{name:'Current Sparky preview'}).waitFor();
   assert.ok(await closet.locator('.closet-grid .closet-tile').count()>20);
+  await nav.getByRole('link',{name:'Tools',exact:true}).click();
+  await account.page.getByRole('link',{name:/Maths Helper/}).click();
+  const tutor=account.page.getByRole('region',{name:'Maths Helper workspace'});
+  await tutor.waitFor().catch(async error=>{throw Error('Maths Helper at '+account.page.url()+': '+(await account.page.locator('h1,h2').allTextContents()).join(' / '),{cause:error});});
+  assert.equal(await tutor.getByRole('combobox',{name:'Subject',exact:true}).inputValue(),'maths');
+  await tutor.getByRole('button',{name:'∑ Equations',exact:true}).click();
+  const equation=account.page.getByRole('dialog',{name:'Equation editor'});
+  await equation.locator('math-field').waitFor();
+  await equation.getByRole('button',{name:'Square root',exact:true}).click();
+  await equation.getByRole('button',{name:'Insert into question',exact:true}).click();
+  assert.match(await tutor.getByLabel('Maths question').inputValue(),/sqrt/);
+  await tutor.getByLabel('Maths question').fill('Solve the fixture tangent equation.');
+  await tutor.getByLabel('Maths question').press('Enter');
+  await tutor.getByText('A fixture worked solution.',{exact:true}).waitFor();
+  const working=tutor.getByRole('button',{name:/Isolate the term/}).last();
+  assert.equal(await working.getAttribute('aria-expanded'),'false');
+  await working.click();
+  const followup=tutor.getByLabel('Question about this step');
+  await followup.fill('Why does the fixture tangent operation preserve equality?');
+  await tutor.getByRole('button',{name:'Ask',exact:true}).click();
+  await tutor.getByText('A fixture worked solution.',{exact:true}).nth(1).waitFor();
+  assert.equal(await tutor.getByLabel('Maths question').inputValue(),'');
   await nav.getByRole('link',{name:'Tools',exact:true}).click();await account.page.getByRole('link',{name:/Scientific Calculator/}).click();await nav.getByRole('link',{name:'Chat',exact:true}).waitFor();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   const settingsUrl=account.page.url();

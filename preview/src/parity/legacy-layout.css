@@ -1936,3 +1936,29 @@
 .parity-surface .parity-settings-connections .settings-row > div:first-child { display:grid; gap:4px; }
 .parity-surface .parity-settings-connections .garmin-pairing { flex-direction:column; align-items:stretch; gap:8px; }
 .parity-surface .garmin-pairing-code { font-size:28px; font-weight:800; letter-spacing:4px; text-align:center; }
+
+.parity-grade-explorer .grade-explorer-toolbar { margin-bottom:12px; }
+.parity-grade-explorer .grade-explorer-toolbar h2 { margin:0; }
+.parity-grade-explorer .grade-explorer-toolbar p { margin:4px 0 0; }
+.parity-grade-explorer .grade-explorer-option-group + .grade-explorer-option-group { margin-top:8px; }
+.parity-grade-explorer .grade-explorer-toggle {
+  display:inline-flex; align-items:center; gap:7px; padding:8px 11px;
+  border:1px solid var(--line); border-radius:10px; background:var(--surface);
+}
+.parity-grade-explorer .grade-explorer-toggle input { accent-color:var(--primary); }
+.parity-grade-explorer .grade-explorer-select { width:95px; }
+.parity-grade-explorer .grade-explorer-scroll { margin-top:14px; }
+.parity-grade-explorer .grade-explorer-chart { min-width:0; }
+.parity-grade-explorer .grade-explorer-row {
+  grid-template-columns:minmax(120px,175px) minmax(430px,1fr) 64px 48px;
+  gap:12px; min-width:760px; padding:0;
+}
+.parity-grade-explorer .grade-explorer-average { height:24px; border-radius:7px; overflow:hidden; position:relative; }
+.parity-grade-explorer .grade-explorer-average::before { content:""; display:block; height:100%; width:var(--average); background:#a66dd4; }
+.parity-grade-explorer .grade-explorer-average span { position:absolute; inset:0; display:grid; place-items:center; background:none; font-size:10px; }
+.parity-grade-explorer .grade-explorer-source {
+  display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin-top:16px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted);
+}
+.parity-surface .parity-cao .pill.mixed { background:var(--warning-soft); color:var(--warning); }
+.parity-surface .parity-cao .pill.attention { background:var(--danger-soft); color:var(--danger); }
