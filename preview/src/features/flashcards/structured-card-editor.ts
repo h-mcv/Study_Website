@@ -1,5 +1,6 @@
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { readLegacyBoard, type BoardAddition } from './legacy-board.ts';
+import { restoreNoteShapes } from '../classes/note-board.ts';
 import { isOwnedRecording, type Recording } from './music-file.ts';
 
 export const cardFormats = {
@@ -14,6 +15,7 @@ export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
   recording?: Recording;
+  boardShapes?: unknown[];
 };
 
 const lines = (text: string) => text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -166,7 +168,10 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
         return { error: 'Add fewer or smaller images in one edit.' } as const;
       }
       if (shapes.length + additions.length > 1000 && additions.length) return { error: 'The drawing has too many elements.' } as const;
-      const next = additions.length ? { ...board, shapes: [...shapes, ...additions] } : board;
+      const next=fields.boardShapes===undefined
+        ? (additions.length ? {...board,shapes:[...shapes,...additions]} : board)
+        : !additions.length&&restoreNoteShapes(board,fields.boardShapes);
+      if(!next)return {error:'Some original drawing elements could not be changed safely.'} as const;
       const parsed = readLegacyBoard(next);
       if (!parsed?.shapes.length && !old) return { error: 'Draw a model answer or add an image.' } as const;
       const labels = parsed?.labels ?? [];

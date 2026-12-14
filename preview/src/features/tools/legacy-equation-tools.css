@@ -24,3 +24,7 @@
 .legacy-equation-tool .quad-graph-point { fill: var(--danger,#d64545); stroke: var(--surface); stroke-width: 1.5; }
 .legacy-equation-tool .quad-graph-label { font-size: 11px; fill: var(--text); }
 .legacy-equation-tool .quad-graph-axis-label { font-size: 11px; fill: var(--muted); }
+.legacy-equation-tool .legacy-chem-tabs { gap:8px; }
+.legacy-equation-tool .legacy-chem-value { gap:8px; margin-top:10px; }
+.legacy-equation-tool .legacy-chem-value input { flex:1; min-width:90px; }
+.parity-surface .legacy-equation-tool .legacy-sig-inputs { grid-template-columns:2fr 1fr; }

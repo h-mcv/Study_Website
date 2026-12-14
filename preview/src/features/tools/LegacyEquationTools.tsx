@@ -1,6 +1,6 @@
 import {useId,useState,type ReactNode} from 'react';
-import {NativeButton,NativeInput} from '../../ui/native-controls';
-import {optionalNumber,quadratic,simultaneous,solveMotion,solveTriangle} from './legacy-calculations';
+import {NativeButton,NativeInput,NativeSelect} from '../../ui/native-controls';
+import {acidity,molarity,numberValue,optionalNumber,quadratic,significantFigures,simultaneous,solveMotion,solveTriangle} from './legacy-calculations';
 import './legacy-equation-tools.css';
 
 type Format='fraction'|'decimal';
@@ -25,9 +25,9 @@ function InputRow({fields,values,change,wide=false,placeholder='0'}:{fields:read
  })}</div>;
 }
 
-function ToolPage({title,subtitle,description,children,result,graph}:{title:string;subtitle:string;description:string;children:ReactNode;result:ReactNode;graph?:ReactNode}){
+function ToolPage({title,subtitle,description,children,result,graph,toolbar}:{title:string;subtitle:string;description?:string;children:ReactNode;result:ReactNode;graph?:ReactNode;toolbar?:ReactNode}){
  return <div className="parity-tool-page legacy-equation-tool"><div className="page-header"><div><h1>{title}</h1><p className="muted">{subtitle}</p></div></div>
-  <section className="card section"><p className="small">{description}</p>{children}</section>
+  {toolbar}<section className="card section">{description&&<p className="small">{description}</p>}{children}</section>
   <section className="card section" aria-live="polite">{result}</section>{graph}</div>;
 }
 
@@ -167,4 +167,68 @@ export function LegacyTriangleSolver(){
  return <ToolPage title="Trigonometry Solver" subtitle="Solves a right-angled triangle using SOHCAHTOA."
   description={'Right-angled triangle — θ is the angle opposite the "opposite" side. Enter any 2 of the 4 values and the rest update automatically.'} result={result}>
   <InputRow fields={triangleFields} {...inputs} wide placeholder="?"/></ToolPage>;
+}
+
+const superscript=(number:number)=>String(number).replace(/[-0-9]/g,character=>character==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(character)]!);
+function scientific(value:number){
+ if(!value)return '0';
+ const exponent=Math.floor(Math.log10(Math.abs(value)));
+ return decimal(Math.round(value/10**exponent*1000)/1000)+' × 10'+superscript(exponent);
+}
+const molarityFields=[{name:'c',label:'Concentration',unit:'mol/L'},{name:'v',label:'Volume',unit:'L'},{name:'n',label:'Moles',unit:'mol'}];
+
+export function LegacyChemistryCalculator(){
+ const [mode,setMode]=useState<'ph'|'molarity'>('ph'),[field,setField]=useState('ph'),[value,setValue]=useState('');
+ const input=useInputs(),{parsed,invalid,count}=readValues(['c','v','n'] as const,input.values);
+ const ph=mode==='ph';
+ let result:ReactNode;
+ if(ph){
+  try{
+   if(value.trim()){
+    const output=acidity(field,numberValue(value));
+    result=<><Chips rows={[[ 'pH',decimal(output.ph)],['pOH',decimal(output.poh)],['[H⁺]',scientific(output.h)+' mol/L'],['[OH⁻]',scientific(output.oh)+' mol/L']]}/>
+     <p className="small equation-result-note">{output.ph<7?'Acidic':output.ph>7?'Basic (alkaline)':'Neutral'} at 25°C.</p></>;
+   }else result=empty('Enter a value above to see pH, pOH, [H⁺] and [OH⁻].');
+  }catch{result=empty('Enter a valid value (pH/pOH between 0–14, concentrations greater than 0).');}
+ }else if(invalid.length)result=empty(`Enter a valid number for ${invalid.join(', ')}, or leave it blank if you don't know it.`);
+ else if(count<2)result=empty(`Enter any 2 of the 3 values above to solve for the third (${count}/2 so far).`);
+ else if(count>2)result=empty('Clear a field — enter only the 2 you know, and the third will be solved for automatically.');
+ else{
+  try{
+   const output=molarity(parsed.c,parsed.v,parsed.n);
+   result=<Chips rows={[[ 'Concentration',decimal(output.c)+' mol/L'],['Volume',decimal(output.v)+' L'],['Moles',decimal(output.n)+' mol']]}/>;
+  }catch{result=empty('Check the numbers — volume must be greater than zero.');}
+ }
+ return <ToolPage title="Chemistry Calculator" subtitle="pH, pOH, concentration and molarity conversions."
+  description={ph?'Enter any one value — the other three are worked out automatically (assumes 25°C, Kw = 1×10⁻¹⁴).':'Concentration = moles ÷ volume. Enter any 2 of the 3 and the third updates automatically.'}
+  result={result} toolbar={<div className="row legacy-chem-tabs" role="group" aria-label="Chemistry calculation">{(['ph','molarity'] as const).map(tab=>
+   <NativeButton unstyled key={tab} type="button" className={'button '+(mode===tab?'primary':'ghost')} aria-pressed={mode===tab} onClick={()=>setMode(tab)}>{tab==='ph'?'pH / pOH':'Molarity'}</NativeButton>)}</div>}>
+  {ph?<div className="row legacy-chem-value"><NativeSelect aria-label="Known quantity" value={field} onChange={event=>setField(event.currentTarget.value)}>
+   <option value="ph">pH</option><option value="poh">pOH</option><option value="h">[H⁺] mol/L</option><option value="oh">[OH⁻] mol/L</option>
+  </NativeSelect><NativeInput aria-label="Known value" type="text" inputMode="decimal" autoComplete="off" placeholder="e.g. 7" value={value}
+   maxLength={60} onChange={event=>setValue(event.currentTarget.value)}/></div>:<InputRow fields={molarityFields} {...input} wide placeholder="?"/>}
+ </ToolPage>;
+}
+
+export function LegacySignificantFigures(){
+ const [value,setValue]=useState(''),[count,setCount]=useState('3');
+ let result:ReactNode=empty('Enter a number above to round it to the chosen number of significant figures.');
+ if(value.trim()){
+  try{
+   numberValue(value);
+   const digits=Number(count);
+   if(!Number.isInteger(digits)||digits<1||digits>15)result=empty('Choose between 1 and 15 significant figures.');
+   else{
+    const output=significantFigures(value,digits);
+    result=<Chips rows={[[digits+' sig. fig.',output.rounded],['Scientific notation',output.mantissa+' × 10'+superscript(output.exponent)]]}/>;
+   }
+  }catch{result=empty('Enter a valid number.');}
+ }
+ return <ToolPage title="Significant Figures" subtitle="Round any number and view it in scientific notation." result={result}>
+  <div className="form-grid legacy-sig-inputs">
+   <label className="field">Number<NativeInput type="text" inputMode="decimal" autoComplete="off" placeholder="e.g. 0.004821" value={value}
+    maxLength={60} onChange={event=>setValue(event.currentTarget.value)}/></label>
+   <label className="field">Sig. figures<NativeInput type="number" min={1} max={15} value={count} onChange={event=>setCount(event.currentTarget.value)}/></label>
+  </div>
+ </ToolPage>;
 }

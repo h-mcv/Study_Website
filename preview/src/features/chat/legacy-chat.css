@@ -1,0 +1,11 @@
+.parity-chat .chat-thread { display:flex; flex-direction:column; gap:10px; max-height:50vh; overflow-y:auto; padding:4px 2px; margin-bottom:12px; }
+.parity-chat .chat-thread > .button { align-self:center; }
+.parity-chat .chat-message { align-self:flex-start; max-width:78%; background:var(--surface-2); border-radius:14px; padding:8px 12px; }
+.parity-chat .chat-message.mine { align-self:flex-end; background:var(--primary-soft); }
+.parity-chat .chat-message.mentions-me { box-shadow:0 0 0 2px var(--primary); }
+.parity-chat .chat-message-meta { font-size:11px; color:var(--muted); margin-bottom:2px; }
+.chat-message-body { white-space:pre-wrap; overflow-wrap:anywhere; }
+.parity-chat .chat-composer-wrap { position:relative; }
+.parity-chat .chat-composer { display:flex; align-items:center; gap:8px; }
+.parity-chat .chat-composer input { flex:1; min-width:0; }
+.parity-chat .chat-selected-file { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; overflow-wrap:anywhere; }

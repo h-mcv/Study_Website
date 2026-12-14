@@ -21,7 +21,7 @@ test('editing existing cards keeps ids, metadata, position and unselected cards;
 test('drafts retain unfinished text and refuse duplicated identities or unsupported formats',()=>{
  const incomplete={...term,front:'',back:''};assert.deepEqual(readManualRows(JSON.stringify([incomplete])),[incomplete]);
  assert.equal(readManualRows(JSON.stringify([term,term])),null);
- assert.equal(readManualRows(JSON.stringify([{...term,format:'graph'}])),null);
+ assert.equal(readManualRows(JSON.stringify([{...term,format:'unsupported'}])),null);
 });
 test('the deck editor applies insertion, sections, removal and order in one mutation',()=>{
  const created=applyManualBatch(base,{subjectId:'m',topic:'Algebra'},[term,list,{...term,key:'third',front:'Third'}]).snapshot;
@@ -46,4 +46,25 @@ test('the deck editor applies insertion, sections, removal and order in one muta
  assert.equal(deck.cards.length,3);
  assert.ok(applyManualBatch(created,{deckId:deck.id},rows,{...edit,remove:[]}).error);
  assert.ok(applyManualBatch(created,{deckId:deck.id},rows,{...edit,remove:[first.id,second.id]}).error);
+});
+
+test('graph drafts create and extend model boards in a single deck edit',()=>{
+ const line={id:'axis',t:'line',x1:20,y1:30,x2:170,y2:30,color:'#335CFF',sw:2};
+ const graph={key:'diagram',format:'graph',front:'Draw the axis',back:'Label x',ordered:false,additions:[line]};
+ assert.deepEqual(readManualRows(JSON.stringify([graph])),[graph]);
+ assert.equal(readManualRows(JSON.stringify([{...graph,additions:[{...line,x1:null}]}])),null);
+ assert.ok(applyManualBatch(base,{subjectId:'m',topic:'Graphs'},[{...graph,additions:[]}]).error);
+ const created=applyManualBatch(base,{subjectId:'m',topic:'Graphs'},[graph,term]);
+ assert.ok(created.snapshot,created.error);
+ const [deck]=created.snapshot.flashcardDecks,[card,text]=deck.cards;
+ const added={...line,id:'vertical',x2:20,y2:100};
+ const result=applyManualBatch(created.snapshot,{deckId:deck.id},[{...term,cardId:text.id},{...graph,cardId:card.id,back:'Label x and y',additions:[added]}],{remove:[],topic:deck.topic,subjectId:'m'});
+ assert.ok(result.snapshot,result.error);
+ const saved=result.snapshot.flashcardDecks[0].cards;
+ assert.equal(saved[1].id,card.id);
+ assert.deepEqual(saved[1].data.board.shapes,[line,added]);
+ assert.equal(saved[1].data.notes,'Label x and y');
+ assert.deepEqual(deck.cards[0].data.board.shapes,[line]);
+ const oldDraft=applyManualBatch(created.snapshot,{deckId:deck.id},[{...term,cardId:text.id}],{remove:[],topic:deck.topic,subjectId:'m'});
+ assert.deepEqual(oldDraft.snapshot.flashcardDecks[0].cards[0],card);
 });

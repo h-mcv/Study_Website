@@ -233,7 +233,7 @@ try{
   }
   await guest.page.goto(origin+'/tools');
   const directory=guest.page.getByRole('region',{name:'Study tool directory',exact:true});
-  await directory.getByRole('heading',{name:'Organisation',exact:true}).waitFor();
+  await directory.getByRole('heading',{name:'Organisation',exact:true}).waitFor().catch(async error=>{throw Error('Tools directory at '+guest.page.url()+': '+(await guest.page.locator('h1,h2').allTextContents()).join(' / '),{cause:error});});
   await directory.getByRole('link',{name:/Graph plotter/}).getByText('Plot a function of x and inspect sampled values on the graph.',{exact:true}).waitFor();
   await guest.page.goto(origin+'/past-papers');
   const openGuestPaper=async()=>{
@@ -516,8 +516,7 @@ try{
   if(variant==='lc')await insights.getByRole('heading',{name:'CAO trajectory over time',exact:true}).waitFor();
   await insights.getByRole('link',{name:'Exam readiness',exact:true}).waitFor();
   assert.equal(await insights.getByRole('link',{name:'Exam readiness',exact:true}).getAttribute('href'),'/insights?section=readiness');
-  await insights.getByText(/View recorded results \(/).click();
-  await insights.getByRole('table',{name:/Recorded results/}).waitFor();
+  await insights.getByRole('img',{name:'Subject results over time',exact:true}).locator('title').filter({hasText:/90%/}).waitFor({state:'attached'});
   await nav.getByRole('link',{name:'Past Papers',exact:true}).click();
   const papers=account.page.getByRole('region',{name:'Past papers',exact:true});
   await papers.getByRole('heading',{name:variant==='lc'?'Leaving Certificate — Past Papers':'Junior Cycle — Past Papers',exact:true}).waitFor();
