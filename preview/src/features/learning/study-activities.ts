@@ -231,7 +231,7 @@ export function chooseStudyActivity(candidates:readonly StudyActivity[],remainin
  // scope always win. Related practice is not arbitrary subject switching.
  const ranked=pool.map(a=>({a,score:a.priority-(previous&&flashcards(previous)&&flashcards(a)?12:0)-(previous?.subjectId&&a.subjectId&&a.subjectId!==previous.subjectId?6:0)})).sort((a,b)=>{
   if(essential.length)return (a.a.dueDate??'9999-12-31').localeCompare(b.a.dueDate??'9999-12-31')||b.a.priority-a.a.priority||a.a.id.localeCompare(b.a.id);
-  return b.score-a.score||Number(!!followUp(b.a))-Number(!!followUp(a.a))||Number(contrast(b.a))-Number(contrast(a.a))||Number(b.a.synthesisReady===true)-Number(a.a.synthesisReady===true)||Number(!!b.a.difficultyPreference)-Number(!!a.a.difficultyPreference)||Number(a.a.subjectId===previous?.subjectId)-Number(b.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
+  return b.score-a.score||Number(!!followUp(b.a))-Number(!!followUp(a.a))||Number(contrast(b.a))-Number(contrast(a.a))||Number(b.a.synthesisReady===true)-Number(a.a.synthesisReady===true)||Number(!!b.a.difficultyPreference)-Number(!!a.a.difficultyPreference)||Number(b.a.subjectId===previous?.subjectId)-Number(a.a.subjectId===previous?.subjectId)||a.a.id.localeCompare(b.a.id);
  });
  const next=ranked[0]?.a;
  if(!next)return null;
