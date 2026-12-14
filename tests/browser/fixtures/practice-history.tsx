@@ -54,13 +54,14 @@ function initialObjectiveState():LegacyStudySnapshot{
 }
 function ObjectiveFixture(){
  const [snapshot,setSnapshot]=useState(initialObjectiveState),[index,setIndex]=useState(0);
+ const [exitWarning,setExitWarning]=useState<string|undefined>();
  const library=readStudyMaterials(snapshot)!;
  const tasks=library.questions.filter(q=>!!q.objectiveTask);
  const save:SavePlanner=async command=>{
   const result=applyPlannerCommand(snapshot,command,'2026-12-13');
   if('error' in result)return false;setSnapshot(result.snapshot);return true;
  };
- return <><Button disabled={index>=tasks.length-1} onClick={()=>setIndex(n=>n+1)}>Next objective task</Button><MaterialQuestionActivity key={index} question={tasks[index]} request={undefined} save={save} sessionId={'objective-'+index}/><p>Saved objective outcomes: {JSON.stringify(library.attempts.map(a=>({marking:a.marking,earned:a.feedback.earned,outcomes:a.objectiveOutcomes,assistance:a.assistance})))}</p></>;
+ return <><Button disabled={index>=tasks.length-1} onClick={()=>setIndex(n=>n+1)}>Next objective task</Button><MaterialQuestionActivity key={index} question={tasks[index]} request={undefined} save={save} sessionId={'objective-'+index} onExitWarning={setExitWarning}/><output aria-label="Objective exit warning">{exitWarning??'No warning'}</output><p>Saved objective outcomes: {JSON.stringify(library.attempts.map(a=>({marking:a.marking,earned:a.feedback.earned,outcomes:a.objectiveOutcomes,assistance:a.assistance})))}</p></>;
 }
 function Fixture(){
  const [snapshot,setSnapshot]=useState(initial),[pending,setPending]=useState(false),[view,setView]=useState('mark'),[waiting,setWaiting]=useState(false),[writes,setWrites]=useState(0);
