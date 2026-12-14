@@ -46,7 +46,7 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
  }
  return <section className="sl-card sl-stack" aria-label="What we covered in class">
   <h4>What we covered in class</h4>
-  <p>Track chapters and smaller sections in the edition you actually use. Mark only what has been taught. A partly covered section does not authorise testing the rest of it.</p>
+  <p>Mark the sections you have covered in class.</p>
   {coverage===null?<p role="status">Saved chapter progress needs recovery.</p>:<>
    {chapters.map(c=><details key={c.id} className="sl-disclosure"><summary>{data.subjects.find(s=>s.id===c.subjectId)?.name??'Previous subject'} · {c.title} · {c.sections.filter(s=>s.status==='covered').length}/{c.sections.length} covered</summary>
     <p>{c.book}{c.edition?' · '+c.edition:''}</p>
@@ -56,7 +56,7 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
     {split?.chapterId===c.id&&<div className="sl-card sl-stack"><p>Break a partly covered section into smaller headings. New headings start as unseen; existing deck confirmations, prerequisite relationships and question mappings for the replaced section need review.</p><TextArea label="Smaller sections, one per line" rows={4} value={parts} onChange={e=>setParts(e.target.value)}/><div className="sl-row"><Button disabled={busy||parts.split('\n').filter(p=>p.trim()).length<2} onClick={()=>{if(window.confirm('Replace this section and withdraw its existing scope confirmations?'))void commit({kind:'split-learning-section',chapterId:split.chapterId,sectionId:split.sectionId,sections:parts.split('\n').map(p=>p.trim()).filter(Boolean)}).then(ok=>{if(ok)setSplit(null);});}}>Split and review coverage</Button><Button variant="outline" onClick={()=>setSplit(null)}>Cancel</Button></div></div>}
    </details>)}
    {save&&chapters.length>0&&<details className="sl-disclosure"><summary>Reviewed section prerequisites ({coverage?.dependencies?.length??0})</summary><div className="sl-stack">
-    <p>Link sections where one genuinely supports the other. The engine can prioritise a weak prerequisite for covered material. It never assumes that untested material is weak, or blocks practice merely because a prerequisite has not been assessed.</p>
+    <p>Link a section to a topic that needs it.</p>
     <SelectField label="Prerequisite subject" options={[{id:'',label:'Choose a subject'},...data.subjects.map(s=>({id:s.id,label:s.name}))]} value={dependencySubject} onChange={v=>{setDependencySubject(v);setBefore('');setAfter('');setDependencyReviewed(false);}}/>
     {dependencySubject&&<><SelectField label="Section needed first" options={[{id:'',label:'Choose a section'},...sectionOptions]} value={before} onChange={v=>{setBefore(v);setDependencyReviewed(false);}}/><SelectField label="Section that depends on it" options={[{id:'',label:'Choose a section'},...sectionOptions.filter(s=>s.id!==before)]} value={after} onChange={v=>{setAfter(v);setDependencyReviewed(false);}}/><Checkbox label="I reviewed this prerequisite relationship" checked={dependencyReviewed} onChange={setDependencyReviewed}/><Button disabled={busy||!dependencyReviewed||before===after||!sectionOptions.some(s=>s.id===before)||!sectionOptions.some(s=>s.id===after)} onClick={()=>void commit({kind:'set-section-dependency',before,after,reviewed:dependencyReviewed}).then(ok=>{if(ok){setBefore('');setAfter('');setDependencyReviewed(false);}})}>Save section prerequisite</Button></>}
     {coverage?.dependencies?.map(e=><div key={JSON.stringify([e.before,e.after])} className="sl-row"><span>{sectionLabels.get(e.before)} → {sectionLabels.get(e.after)}</span><Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('Remove this prerequisite relationship?'))void commit({kind:'set-section-dependency',...e,reviewed:true,remove:true});}}>Remove prerequisite</Button></div>)}
@@ -72,7 +72,7 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
     <Button type="submit" disabled={busy||!subject||!book.trim()||!title.trim()||!sections.trim()}>Add chapter outline</Button>
    </form></details>}
    {save&&chapters.length>0&&review?.status==='ready'&&<details className="sl-disclosure"><summary>Confirm which sections a flashcard deck covers</summary>
-    <p className="sl-help">Choose all sections represented in the entire deck. Automatic Study Mode excludes unlinked decks for subjects with chapter tracking, and excludes linked decks until every linked section is covered. Split a mixed deck if needed. Manual flashcard access remains available.</p>
+    <p className="sl-help">Select every section covered by the deck. Split mixed decks if needed.</p>
     {matchingDecks.length>0&&<div className="sl-stack"><h5>Possible matches for your existing decks</h5><p className="sl-help">Exact deck title or topic-label matches. Check every card before confirming; the title alone does not establish its complete scope.</p>{matchingDecks.slice(0,20).map(({deck,suggestion})=><div className="sl-row" key={deck.deckId}><span>{deck.topic} → {suggestion.chapterTitle} · {suggestion.sectionTitle} ({suggestion.status==='covered'?'covered':suggestion.status==='in-progress'?'partly covered':'not covered'})</span><Button variant="outline" size="sm" disabled={busy} onClick={()=>{setChapterId(suggestion.chapterId);selectScopeDeck(deck.deckId,suggestion.chapterId);setSelected([suggestion.sectionId]);setSuggestionMessage('Suggested section selected. Check the entire deck and add any other represented sections before confirming.');}}>Review suggested scope</Button></div>)}{matchingDecks.length>20&&<p className="sl-help">Showing 20 possible matches. Other decks can be linked manually.</p>}</div>}
     <SelectField label="Chapter" options={[{id:'',label:'Choose chapter'},...chapters.map(c=>({id:c.id,label:c.title+' · '+(data.subjects.find(s=>s.id===c.subjectId)?.name??'Subject')}))]} value={chapterId} onChange={v=>{setChapterId(v);selectScopeDeck('',v);}}/>
     {chapter&&<><SelectField label="Deck" options={[{id:'',label:'Choose deck'},...decks.map(d=>({id:d.deckId,label:d.topic}))]} value={deckId} onChange={v=>{selectScopeDeck(v,chapter.id);}}/>
@@ -88,6 +88,6 @@ export function ClassCoverageEditor({data,review,save,request}:{data:PlannerData
    </details>}
   </>}
   {message&&<p role="status">{message}</p>}
-  <p className="sl-help">This stores chapter headings and your progress only; no textbook content is uploaded or shared.</p>
+  <p className="sl-help">Only headings and class progress are saved.</p>
  </section>;
 }
