@@ -6,6 +6,8 @@ import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts
 import {recommendDailyStudy,dailyStudyFingerprint} from '../preview/src/features/planner/daily-study.ts';
 import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
 import {createReviewEvidence} from '../preview/src/features/learning/evidence-contract.ts';
+import {studyActivityCandidates} from '../preview/src/features/learning/study-activities.ts';
+import {guidedBankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
 import {DAY} from '../preview/src/features/learning/engine.ts';
 const now=1_800_000_000_000,date='2027-01-04';
 const q=(id,type,dimension,dueAt)=>({id,question:'Question '+id,answer:'Answer '+id,objective:'Objective '+id,type,dimension,dueAt,...(type==='mcq'?{choices:['Answer '+id,'Other']}:{}),sourceRefs:[{deckId:'d',cardId:'c'}]});
@@ -85,4 +87,17 @@ test('timing adjusts relative to actual question format and excludes stale respo
  const factor=personalReviewMinutes(readObjectiveEvidence(state,now)).get('recall');
  assert.ok(Math.abs(factor-4/3)<1e-8);
  assert.ok(Math.abs(readReviewSummary(state,now).decks[0].planning.dueMinutes-16/3)<1e-8);
+});
+
+
+test('historical due questions with invalid task data are not actionable study work',()=>{
+ const s=fixture(),d=s.flashcardDecks[0];
+ d.aiQuiz.questions=[{...q('bad','mcq','recall',now),choices:['wrong','other']},q('diagram','diagram_draw','application',now)];
+ const before=structuredClone(s),review=readReviewSummary(s,now);
+ assert.equal(review.decks[0].due,2);assert.equal(review.decks[0].unavailableDue,2);assert.equal(review.decks[0].playableDue,0);
+ assert.equal(review.decks[0].planning.dueMinutes,0);
+ assert.equal(guidedBankSelection(s,{deckIds:['d'],mode:'mixed'},now).length,0);
+ assert.ok(studyActivityCandidates(readPlannerData(s),review,{date}).every(a=>a.kind!=='flashcard-review'));
+ const plan=recommendDailyStudy(readPlannerData(s),{date,nowMinute:480,start:480,end:510,minutes:30,blockMinutes:15,breakMinutes:5,prioritySubject:'',includeExamRevision:false,includeDueReview:true},review);
+ assert.equal(plan.reviewMinutes,0);assert.deepEqual(s,before);
 });
