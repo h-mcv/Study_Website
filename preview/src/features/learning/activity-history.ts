@@ -5,15 +5,16 @@ import {decodeMaterialCheck,type MaterialCheck,type DatedMaterialCheck} from './
 import {type ActivityKind} from './study-activities.ts';
 const kinds:readonly ActivityKind[]=['homework','coursework','flashcard-review','flashcard-create','flashcard-audit','chapter-review','saved-practice','material-question','topic-review','exam-prep','manual'];
 const measuredKinds:readonly ActivityKind[]=['flashcard-create','flashcard-audit','chapter-review','topic-review','exam-prep'];
-export type ActivityMeasurement={id:string;kind:ActivityKind;subjectId:string;plannedMinutes:number;observedMs:number;outcome:'finished'|'skipped';practiceMethod?:string;materialCheck?:MaterialCheck};
+export type ActivityMeasurement={id:string;kind:ActivityKind;subjectId:string;plannedMinutes:number;timingBaseMinutes?:number;timingLimited?:true;observedMs:number;outcome:'finished'|'skipped';practiceMethod?:string;materialCheck?:MaterialCheck};
 export type ActivityLogRow={title:string;outcome:'finished'|'skipped';measurement?:ActivityMeasurement};
 const text=(x:unknown,max:number):x is string=>typeof x==='string'&&x.length<=max;
 export function decodeActivityMeasurement(v:unknown):ActivityMeasurement|null{
  if(!isRecord(v)||!text(v.id,500)||!v.id.trim()||!kinds.includes(v.kind as ActivityKind)||!text(v.subjectId,200)||typeof v.plannedMinutes!=='number'||!Number.isFinite(v.plannedMinutes)||v.plannedMinutes<1||v.plannedMinutes>480||typeof v.observedMs!=='number'||!Number.isFinite(v.observedMs)||v.observedMs<0||v.observedMs>86400000||!(v.outcome==='finished'||v.outcome==='skipped'))return null;
+ if(v.timingBaseMinutes!==undefined&&(typeof v.timingBaseMinutes!=='number'||!Number.isFinite(v.timingBaseMinutes)||v.timingBaseMinutes<1||v.timingBaseMinutes>480)||v.timingLimited!==undefined&&v.timingLimited!==true)return null;
  if(v.practiceMethod!==undefined&&(v.kind!=='chapter-review'||v.outcome!=='finished'||!isPracticeMethodId(v.practiceMethod)))return null;
  const materialCheck=v.materialCheck===undefined?undefined:decodeMaterialCheck(v.materialCheck);
  if(v.materialCheck!==undefined&&(!materialCheck||v.kind!=='material-question'||v.outcome!=='finished'||!v.id.startsWith('material:')))return null;
- return {id:v.id,kind:v.kind as ActivityKind,subjectId:v.subjectId,plannedMinutes:v.plannedMinutes,observedMs:v.observedMs,outcome:v.outcome,...(typeof v.practiceMethod==='string'?{practiceMethod:v.practiceMethod}:{}),...(materialCheck?{materialCheck}:{})};
+ return {id:v.id,kind:v.kind as ActivityKind,subjectId:v.subjectId,plannedMinutes:v.plannedMinutes,...(typeof v.timingBaseMinutes==='number'?{timingBaseMinutes:v.timingBaseMinutes}:{}),...(v.timingLimited===true?{timingLimited:true as const}:{}),observedMs:v.observedMs,outcome:v.outcome,...(typeof v.practiceMethod==='string'?{practiceMethod:v.practiceMethod}:{}),...(materialCheck?{materialCheck}:{})};
 }
 export function decodeActivityMeasurements(raw:unknown,taskMs:number):ActivityMeasurement[]|null{
  if(!Array.isArray(raw)||raw.length>200||!Number.isFinite(taskMs)||taskMs<0)return null;
@@ -25,8 +26,8 @@ export function decodeActivityMeasurements(raw:unknown,taskMs:number):ActivityMe
  }
  return sum<=taskMs+1?rows:null;
 }
-export function activityMeasurement(activity:{id:string;kind:ActivityKind;subjectId:string;minutes:number},observedMs:number,outcome:'finished'|'skipped',practiceMethod?:string,materialCheck?:MaterialCheck){
- return decodeActivityMeasurement({id:activity.id,kind:activity.kind,subjectId:activity.subjectId,plannedMinutes:activity.minutes,observedMs,outcome,...(practiceMethod?{practiceMethod}:{}),...(materialCheck?{materialCheck}:{})});
+export function activityMeasurement(activity:{id:string;kind:ActivityKind;subjectId:string;minutes:number;timingBaseMinutes?:number;timingLimited?:true},observedMs:number,outcome:'finished'|'skipped',practiceMethod?:string,materialCheck?:MaterialCheck){
+ return decodeActivityMeasurement({id:activity.id,kind:activity.kind,subjectId:activity.subjectId,plannedMinutes:activity.minutes,...(activity.timingBaseMinutes!==undefined?{timingBaseMinutes:activity.timingBaseMinutes}:{}),...(activity.timingLimited?{timingLimited:true}:{}),observedMs,outcome,...(practiceMethod?{practiceMethod}:{}),...(materialCheck?{materialCheck}:{})});
 }
 export type ActivityTiming={kind:ActivityKind;samples:number;sessions:number;factor:number};
 /** Conservative estimates from recent finished timer activities. Time on a
@@ -43,9 +44,9 @@ export function readActivityTiming(snapshot:LegacyStudySnapshot):ActivityTiming[
   const activities=decodeActivityMeasurements(row.learningActivitiesV1,row.durationMinutes*60000+30000);
   if(!activities)continue;
   for(const a of activities){
-   if(a.outcome!=='finished'||!measuredKinds.includes(a.kind)||a.observedMs<60000)continue;
+   if(a.outcome!=='finished'||!measuredKinds.includes(a.kind)||a.observedMs<60000||a.timingLimited)continue;
    const group=groups.get(a.kind)??{ratios:[],sessions:new Set<string>()};
-   group.ratios.push(Math.max(.5,Math.min(2,a.observedMs/60000/a.plannedMinutes)));
+   group.ratios.push(Math.max(.5,Math.min(2,a.observedMs/60000/(a.timingBaseMinutes??a.plannedMinutes))));
    group.sessions.add(row.id);groups.set(a.kind,group);
   }
  }
