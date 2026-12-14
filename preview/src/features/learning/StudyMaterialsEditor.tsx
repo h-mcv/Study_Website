@@ -1,3 +1,4 @@
+import {MATERIAL_ATTEMPT_LIMIT} from './study-materials';
 import {rubricLabel} from './reviewed-rubric';
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
 import type {createStudyAiJson} from '../../data/study-ai-json';
@@ -75,7 +76,7 @@ export function StudyMaterialsEditor({data,save,request,ownerKey}:{ownerKey?:str
   if(questionLocked)return;
   if(await commit({kind:'add-material-question',materialId,reference,prompt:referenceOnly?referenceOnlyPrompt(reference):prompt,solution:referenceOnly?'':solution,...(referenceOnly?{referenceOnly:true as const}:{}),...(!referenceOnly&&workings.trim()?{originalWorkings:workings}:{}),...(archive?{archive}:{}),sectionIds:sections,minutes:Number(minutes),maxMarks:max.trim()?Number(max):null,teacherMarks:earned.trim()?Number(earned):null,losses,reviewed}))resetQuestion();
  }
- return <section className="sl-card sl-stack" aria-label="Private study materials"><h4>Study materials</h4>
+ return <section className="sl-card sl-stack" aria-label="Private study materials"><h4>Study materials</h4>{library&&<p className="sl-help">{library.attempts.length} / {MATERIAL_ATTEMPT_LIMIT} saved assessment attempts. {library.attempts.length>=MATERIAL_ATTEMPT_LIMIT?'History is full; further scored attempts require additional storage. No existing results are removed automatically.':'Original PDF self-checks do not use this assessment-attempt allowance.'}</p>}
   <p>Save reviewed questions from your own permitted resources. Only questions mapped to fully covered sections enter automatic Study Mode. You may extract a selected PDF page or photo for review. Original files are not retained or shared.</p>
   {library===null?<p role="status">Saved materials need recovery before editing.</p>:<>
    {library?.materials.map(m=><details key={m.id} className="sl-disclosure"><summary>{m.title} · {library.questions.filter(q=>q.materialId===m.id).length} reviewed questions</summary>
