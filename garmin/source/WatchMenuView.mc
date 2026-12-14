@@ -83,13 +83,14 @@ class FaceSyncView extends WatchUi.View {
         var latest=Storage.getValue("facePublishStatus");
         var status=latest instanceof String&&ScheduleStore.hasToken()?latest:_status;
         RoundText.draw(dc,"Watch face sync",w/2,h*23/100,w*80/100,55,Graphics.FONT_TINY);
-        RoundText.draw(dc,status,w/2,h*47/100,w*85/100,95,Graphics.FONT_TINY);
-        RoundText.draw(dc,"Sent = accepted by Garmin, not proof of receipt",w/2,h*70/100,w*78/100,70,Graphics.FONT_XTINY);
+        if(!WatchCache.isDemo() && !ScheduleStore.status.equals("") && !ScheduleStore.status.equals("More events on website")){status=status+"\n"+ScheduleStore.status;}
+        RoundText.draw(dc,status,w/2,h*47/100,w*85/100,105,Graphics.FONT_TINY);
+        RoundText.draw(dc,"Tap to refresh. Sent is not proof of receipt.",w/2,h*74/100,w*78/100,70,Graphics.FONT_XTINY);
     }
 }
 class FaceSyncDelegate extends WatchUi.BehaviorDelegate {
     private var _v as FaceSyncView;
     function initialize(v as FaceSyncView){BehaviorDelegate.initialize();_v=v;}
     function onBack() as Boolean{WatchUi.popView(WatchUi.SLIDE_DOWN);return true;}
-    function onTap(e as WatchUi.ClickEvent) as Boolean{WatchUi.requestUpdate();return true;}
+    function onTap(e as WatchUi.ClickEvent) as Boolean{ScheduleStore.syncFace();WatchUi.requestUpdate();return true;}
 }

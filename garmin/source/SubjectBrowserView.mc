@@ -113,9 +113,10 @@ class SubjectBrowserView extends WatchUi.View {
         _layoutWidth = 0;
         if (code == 401) {
             WatchCache.clearPairing();
+            ClassPublisher.clear();
             _message = "Pair again";
         } else if (code != 200 || data == null) {
-            _message = "Error " + code + ". Tap to retry";
+            _message = code==200?"Subject data error. Tap to retry":ApiClient.errorMessage(code);
         } else if (_id == null) {
             _title = "Subjects";
             var subjects = data.get("subjects") as Array?;

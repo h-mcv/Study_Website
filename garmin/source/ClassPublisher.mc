@@ -60,6 +60,22 @@ module ClassPublisher {
     function republishCached() as String {
         var cache=Storage.getValue(WatchCache.isDemo()?"demoClassCache":"classCache");
         if(!(cache instanceof Dictionary)||!WatchCache.todayString().equals(cache.get("date"))||!(cache.get("items") instanceof Array)){
+            // Older cached full schedules may lack the dedicated class projection.
+            // Use only explicitly typed classes from today's real cache, and never
+            // claim an empty/complete day from this less authoritative source.
+            if(!WatchCache.isDemo()){
+                var rows=WatchCache.cachedItems();
+                var classes=[];
+                if(rows!=null){
+                    for(var i=0;i<rows.size();i+=1){
+                        var row=rows[i] as Dictionary;
+                        if("class".equals(row.get("type")) && row.get("start") instanceof Number && row.get("name") instanceof String && (row.get("start") as Number)>WatchCache.nowMinutes()){
+                            classes.add({"start"=>row.get("start"),"name"=>row.get("name"),"room"=>""});
+                        }
+                    }
+                }
+                if(classes.size()>0){return publish({"date"=>WatchCache.todayString(),"classSchedule"=>classes,"classTruncated"=>true});}
+            }
             record("No current class data");
             return "No current class data";
         }

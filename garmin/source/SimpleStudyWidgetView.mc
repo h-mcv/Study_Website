@@ -42,7 +42,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     // service's job (ScheduleServiceDelegate, floored at 5 min by the OS).
     function onShow() as Void {
         if(_lastDemo!=WatchCache.isDemo()){_dayOffset=0;_dayItems=null;_dayItemsDate=null;_scrollOffset=0;_lastDemo=WatchCache.isDemo();}
-        ScheduleStore.requestRefresh();
+        if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();}
         _refreshTimer = new Timer.Timer();
         _refreshTimer.start(method(:onRefreshTick), 120000, true);
     }
@@ -70,7 +70,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
     }
     function changeDay(step as Number) as Void {
         _dayOffset += step;
-        _dayItems=null; _dayItemsDate=null; _scrollOffset=0; _visibleItems=[];
+        _dayItems=WatchCache.isDemo()?null:WatchCache.savedDay(selectedDate()); _dayItemsDate=_dayItems==null?null:selectedDate(); _scrollOffset=0; _visibleItems=[];
         if(_dayOffset==0){ScheduleStore.requestRefresh();}else{fetchDay();}
         WatchUi.requestUpdate();
     }
@@ -89,13 +89,13 @@ class SimpleStudyWidgetView extends WatchUi.View {
         if(_dayToken==null||!_dayToken.equals(WatchCache.activeToken())){return;}
         if(code==401){WatchCache.clearPairing();_dayItems=null;}
         else if(_dayOffset!=0 && !selectedDate().equals(_dayRequested)){fetchDay();}
-        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();_dayStatus="";}
-        else{_dayStatus="Offline - tap to retry";}
+        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();WatchCache.saveOtherDay(_dayItemsDate as String,_dayItems as Array);_dayStatus="";}
+        else{_dayStatus=code==200?"Schedule data error. Tap to retry":ApiClient.errorMessage(code);}
         WatchUi.requestUpdate();
     }
     function onRefreshTick() as Void {
         ScheduleStore.requestRefresh();
-        if(_dayOffset!=0 && !selectedDate().equals(_dayItemsDate)){fetchDay();}
+        if(_dayOffset!=0){if(!selectedDate().equals(_dayItemsDate)||!_dayStatus.equals("")){fetchDay();}}
     }
 
     function scrollBy(direction as Number) as Void {
@@ -126,7 +126,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var items = WatchCache.isDemo() ? DemoData.schedule(selectedDate()).get("items") as Array : (_dayOffset==0 ? ScheduleStore.cachedItems() : selectedDate().equals(_dayItemsDate) ? _dayItems : null);
         drawSubjectsHeader(dc);
         if (items == null) {
-            drawMessage(dc, _dayOffset==0 ? "No schedule cached\nTap to sync" : _dayStatus);
+            drawMessage(dc, _dayOffset==0 ? (ScheduleStore.status.equals("")?"No schedule cached\nTap to sync":ScheduleStore.status) : _dayStatus);
             return;
         }
         if (items.size() == 0) {
@@ -187,6 +187,8 @@ class SimpleStudyWidgetView extends WatchUi.View {
         var w=dc.getWidth();
         var center=Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         var label=_dayOffset==0?"Today":_dayOffset==1?"Tomorrow":_dayOffset==-1?"Yesterday":selectedDate();
+        var cached=_dayOffset==0?(!ScheduleStore.status.equals("")&&ScheduleStore.cachedItems()!=null):(!_dayStatus.equals("")&&_dayItems!=null&&selectedDate().equals(_dayItemsDate));
+        if(cached){label+="*";}
         RoundText.draw(dc,label,w/2,_dateY,w*36/100,dc.getFontHeight(Graphics.FONT_XTINY)+2,Graphics.FONT_XTINY);
         dc.drawText(w/2-82,_dateY,Graphics.FONT_XTINY,"<",center);
         dc.drawText(w/2+82,_dateY,Graphics.FONT_XTINY,">",center);

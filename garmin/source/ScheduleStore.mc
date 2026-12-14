@@ -77,6 +77,8 @@ module ScheduleStore {
         if (responseCode == 200 && data != null && data.get("token") instanceof String) {
             ClassPublisher.clear();
             Storage.deleteValue("classCache");
+            Storage.deleteValue("pastDayCache");
+            Storage.deleteValue("futureDayCache");
             Storage.deleteValue("scheduleCache");
             Storage.deleteValue("glanceCache");
             Storage.deleteValue("watchReminderSeen");
@@ -132,7 +134,11 @@ module ScheduleStore {
         if (responseCode == 200 && data != null && data.get("items") instanceof Array && WatchCache.todayString().equals(data.get("date"))) {
             try {
                 // Foreground schedule only; reminder payload is not persisted.
-                Storage.setValue("scheduleCache", {"date"=>data.get("date"),"items"=>data.get("items")});
+                var old=Storage.getValue("scheduleCache");
+                if(old instanceof Dictionary && old.get("date") instanceof String && old.get("items") instanceof Array && !WatchCache.todayString().equals(old.get("date"))){
+                    WatchCache.saveOtherDay(old.get("date") as String,old.get("items") as Array);
+                }
+                Storage.setValue("scheduleCache", {"date"=>data.get("date"),"items"=>data.get("items"),"truncated"=>data.get("truncated")});
                 WatchCache.saveGlance(data);
                 ClassPublisher.publish(data);
                 status = data.get("truncated")==true ? "More events on website" : "";
@@ -143,7 +149,7 @@ module ScheduleStore {
             ClassPublisher.clear();
             status = "Pair again";
         } else {
-            status = "Offline - tap to retry";
+            status = responseCode==200?"Schedule data error. Tap to retry":ApiClient.errorMessage(responseCode);
         }
         WatchUi.requestUpdate();
     }

@@ -10,6 +10,14 @@ import Toybox.Lang;
 (:background)
 module ApiClient {
 
+    function errorMessage(code as Number) as String {
+        if(code==Communications.BLE_CONNECTION_UNAVAILABLE){return "Open Garmin Connect on phone. Tap to retry";}
+        if(code==401){return "Pair again";}
+        if(code==429){return "Try again later";}
+        if(code>=500){return "Server unavailable. Tap to retry";}
+        return "Error "+code+". Tap to retry";
+    }
+
     const API_BASE = "https://rlwfxvnwekkyfslxltus.supabase.co/functions/v1";
 
     function exchangeCode(code as String, callback as Method) as Void {
