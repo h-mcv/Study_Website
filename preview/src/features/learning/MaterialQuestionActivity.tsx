@@ -14,7 +14,7 @@ import {type SavePlanner} from '../planner/PlannerWorkspace';
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {requestPracticeMark,markFeedbackForStorage,type MarkFeedback} from '../papers/practice-marking';
 import {requestExtendedFeedback,type ExtendedResponseFeedback} from './extended-response-feedback';
-function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false,onSelfCheck}:{onSelfCheck?:(result:MaterialSelfCheck|undefined)=>void;question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
+function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftBinding,uncertainRecovery=false,onSelfCheck,onExitWarning}:{onExitWarning?:((warning:string|undefined)=>void)|undefined;onSelfCheck?:(result:MaterialSelfCheck|undefined)=>void;question:SourceQuestion|undefined;request:ReturnType<typeof createStudyAiJson>|undefined;save:SavePlanner|undefined;sessionId:string;draftBinding?:PracticeDraftBinding|undefined;uncertainRecovery?:boolean}){
  const {draft,update,restored,failed,enabled}=usePracticeDraft(draftBinding,'',uncertainRecovery);
  const {mode,response,submitted,assistance}=draft;
  const [paperReady,setPaperReady]=useState(false);
@@ -35,6 +35,8 @@ function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftB
  const canWritten=assistance!=='unknown'&&writtenSupported&&mode==='online'&&(!question?.archive||archiveReady&&archiveContext&&!questionImage);
  useEffect(()=>{onSelfCheck?.(referenceOnly&&submitted&&assistance==='none'?draft.materialCheck:undefined);return()=>onSelfCheck?.(undefined);},[onSelfCheck,referenceOnly,submitted,assistance,draft.materialCheck]);
  const ready=mode==='paper'?paperReady:!!response.trim();
+ const exitWarning=busy?'This answer is still being processed. Leave this activity anyway?':feedback&&!saved?'This mark has not been saved. Leave this activity anyway?':writtenFeedback?'Your written feedback will be lost. Leave this activity anyway?':image&&!submitted?'Your uploaded answer photo will be lost. Leave this activity anyway?':undefined;
+ useEffect(()=>{onExitWarning?.(exitWarning);return()=>onExitWarning?.(undefined);},[onExitWarning,exitWarning]);
  function reveal(){update({assistance:'revealed',submitted:true});}
  async function choose(file:File){
   const current=++generation.current;setBusy(true);setMessage('');setImage(null);
@@ -122,5 +124,5 @@ function WrittenMaterialQuestionActivity({question,request,save,sessionId,draftB
 
 
 export function MaterialQuestionActivity(props:Parameters<typeof WrittenMaterialQuestionActivity>[0]){
- return props.question?.objectiveTask?<ObjectiveTaskActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false}/>:props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false}/>:<WrittenMaterialQuestionActivity {...props}/>;
+ return props.question?.objectiveTask?<ObjectiveTaskActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false} onExitWarning={props.onExitWarning}/>:props.question?.rubric?<ReviewedRubricActivity question={props.question} save={props.save} sessionId={props.sessionId} draftBinding={props.draftBinding} uncertainRecovery={props.uncertainRecovery??false} onExitWarning={props.onExitWarning}/>:<WrittenMaterialQuestionActivity {...props}/>;
 }
