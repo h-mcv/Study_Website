@@ -73,3 +73,15 @@ test('deck maintenance recency records only finished valid activities, not maste
  const snapshot={settings:{},studySessionLog:[{id:'one',date,durationMinutes:90,learningActivitiesV1:rows}]};
  assert.deepEqual(readActivityRecency(snapshot).map(r=>r.id),['audit:d','create:s']);
 });
+
+
+test('personal timing learns against a fixed baseline, not its own previous adjusted prediction',()=>{
+ const rows=Array.from({length:6},(_,i)=>({id:'s'+i,durationMinutes:40,learningActivitiesV1:[{...row('a'+i),plannedMinutes:i<3?20:30,timingBaseMinutes:20,observedMs:30*ms}]}));
+ const state={settings:{},studySessionLog:rows};
+ const expected=1+(.5*6/16);
+ assert.ok(Math.abs(readActivityTiming(state)[0].factor-expected)<1e-10);
+ const constrained=rows.map((r,i)=>i<2?{...r,learningActivitiesV1:[{...r.learningActivitiesV1[0],timingLimited:true}]}:r);
+ assert.deepEqual(readActivityTiming({...state,studySessionLog:constrained}),[]);
+ assert.equal(decodeActivityMeasurements([{...row('a'),timingBaseMinutes:0}],60*ms),null);
+ assert.equal(decodeActivityMeasurements([{...row('a'),timingLimited:false}],60*ms),null);
+});
