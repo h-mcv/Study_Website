@@ -15,13 +15,14 @@ export function sectionWrittenExposures(library:StudyMaterials,subjectId:string,
   const q=questions.get(a.questionId);if(!q||counts.get(a.id)!==1||!Number.isSafeInteger(a.at)||a.at<q.reviewedAt||!a.sessionId)continue;
   const d=new Date(a.at);if(!Number.isFinite(d.getTime()))continue;
   const key=dateKey(d),elapsed=daysTo(date,key);
-  if(!Number.isFinite(elapsed)||elapsed<0||elapsed>30||afterDate&&afterDate<=date&&key<=afterDate)continue;
+  if(!Number.isFinite(elapsed)||elapsed<0||elapsed>30)continue;
   rows.push({id:a.id,at:a.at,session:a.sessionId,eligible:independentMaterialAttempt(a)&&materialAttemptMatchesScope(a,q),score:a.feedback.earned/a.feedback.max,kind:a.feedback.mistakeType,date:key});
  }
  rows.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
  const accepted=spacedFirstExposures(rows),latest=rows.at(-1),recent=accepted.slice(-2);
  // A current repair signal requires two consecutive qualifying exposures.
  // If an intervening response was not independent, do not manufacture a pair.
- const pair=recent.length===2&&latest?.id===recent[1]!.id&&rows.at(-2)?.id===recent[0]!.id?recent:[];
- return {rows,accepted,pair};
+ const after=(r:SectionExposure)=>!afterDate||afterDate>date||r.date>afterDate;
+ const pair=recent.length===2&&latest?.id===recent[1]!.id&&rows.at(-2)?.id===recent[0]!.id&&recent.every(after)?recent:[];
+ return {rows:rows.filter(after),accepted:accepted.filter(after),pair};
 }
