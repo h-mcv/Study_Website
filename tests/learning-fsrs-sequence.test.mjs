@@ -44,11 +44,18 @@ function fixture(){
  return {settings:{},subjects:[{id:'p',name:'Physics'}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Concept',back:'Answer'}],aiQuiz:{questions:qs}}],flashcardLearning:{reviewHistory:rows.map(({q,id,at,score,marking})=>({id,sessionId:id,questionId:q.id,at,score,type:q.type,dimension:q.dimension,sourceRefs:q.sourceRefs,learningEvidence:createReviewEvidence(q,marking,true,id)}))}};
 }
 test('shadow scheduler only replays accepted recall observations and never mutates existing due dates',()=>{
- const s=fixture(),before=structuredClone(s),r=readMemoryPreview(s,now);
+ const s=fixture();
+ s.flashcardLearning.reviewHistory=s.flashcardLearning.reviewHistory.filter(row=>row.id!=='self');
+ const before=structuredClone(s),r=readMemoryPreview(s,now);
  assert.equal(r.status,'ready');assert.equal(r.rows.length,1);assert.equal(r.rows[0].id,'a');assert.equal(r.rows[0].observations,2);
  assert.equal(r.rows[0].memory.lastRating,1);assert.equal(r.predictionCount,1);
  near(r.brier,fsrsRetrievability(2.3065,4)**2);
  near(r.baselineBrier,(2/3)**2);assert.ok(r.baselineCrossEntropy>0);
+ assert.deepEqual(s,before);
+});
+test('a later unmodelled exposure makes shadow forecasts stale but preserves historical prediction comparisons',()=>{
+ const s=fixture(),before=structuredClone(s),r=readMemoryPreview(s,now);
+ assert.equal(r.status,'ready');assert.equal(r.stale,1);assert.equal(r.rows.length,0);assert.equal(r.predictionCount,1);
  assert.deepEqual(s,before);
 });
 test('interleaving retains every question and changes only consecutive same-source clusters',()=>{
