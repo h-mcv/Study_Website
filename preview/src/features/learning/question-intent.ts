@@ -78,7 +78,7 @@ export const intentDescription:Record<QuestionIntentReason,string>={
  'algebra-method-repair':'Repeated non-equivalent expressions or mixed solution errors: reconstruct the supported method without assuming a specific erroneous step.',
  'algebra-completeness-repair':'Repeated incomplete solution sets: practise how to find all distinct roots.',
  'algebra-validation-repair':'Repeated extra non-solutions: practise checking candidate roots by substitution.',
- 'algebra-solutions-check':'Find the complete set of rational solutions to a reviewed equation. A correct set does not establish how the student solved it.',
+ 'algebra-solutions-check':'Find the complete solution set of a reviewed equation in its specified domain. A correct set does not establish how the student solved it.',
  'algebra-result-check':'Practise a reviewed polynomial result using exact equivalence. Compare working separately; the result does not establish a method or transfer.',
  'numeric-result-check':'Practise a reviewed calculation with a single checkable numerical result. Compare your working separately; a correct result is not proof of method or transfer.',
  'numeric-unit-repair':'Repeated independently checked answers used missing or unaccepted units. Practise the supported unit and scale reasoning; the result alone does not establish a misconception.',
