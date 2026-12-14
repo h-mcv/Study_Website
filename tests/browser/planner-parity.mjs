@@ -201,6 +201,7 @@ export async function checkPlannerParity(page,origin,variant){
  await guided.getByRole('button',{name:'Finish task',exact:true}).click();
  await guided.getByRole('button',{name:'Finish session',exact:true}).click();
  await guided.getByLabel('How did the session go?',{exact:true}).selectOption('good');
+ await guided.getByText('Homework or projects completed',{exact:true}).click();
  await guided.getByLabel('Algebra worksheet · Maths',{exact:true}).check();
  await guided.getByRole('button',{name:'Save study session log',exact:true}).click();await saved();
  state=(await stored(page,variant)).snapshot;
@@ -217,7 +218,9 @@ export async function checkPlannerParity(page,origin,variant){
  // Use a reviewed chapter in the same local-only planner. The exercise
  // player must not expose a self-check before the first attempt.
  await view('Focus timer');
+ const openSetup=async()=>{const summary=guided.getByText('Manage study materials and class progress',{exact:true});if(!await summary.evaluate(el=>el.parentElement.open))await summary.click();};
  const coverage=guided.getByRole('region',{name:'What we covered in class'});
+ await openSetup();
  await coverage.getByText('Add chapter or textbook section outline',{exact:true}).click();
  await coverage.getByLabel('Subject',{exact:true}).selectOption('p');
  await coverage.getByLabel('Book or source name',{exact:true}).fill('Test textbook');
@@ -232,6 +235,8 @@ export async function checkPlannerParity(page,origin,variant){
  await guided.getByRole('button',{name:'Choose next activity',exact:true}).click();
  const practice=guided.getByRole('region',{name:'Covered section practice',exact:true});
  await practice.getByRole('heading',{name:'Motion · Speed',exact:true}).waitFor();
+ assert.equal(await guided.getByText('Why this activity?',{exact:true}).count(),0);
+ await practice.getByText('Change study method',{exact:true}).click();
  await practice.getByRole('radio',{name:'Recall from memory (blurting)',exact:true}).check();
  await practice.getByRole('radio',{name:'Type my response',exact:true}).check();
  const submit=practice.getByRole('button',{name:'Finish attempt and self-check',exact:true});
@@ -271,6 +276,7 @@ export async function checkPlannerParity(page,origin,variant){
  // Music listening uses a local recording; the binary never enters the
  // persisted planner snapshot or an AI request.
  await view('Focus timer');
+ await openSetup();
  await coverage.getByText('Add chapter or textbook section outline',{exact:true}).click();
  await coverage.getByLabel('Subject',{exact:true}).selectOption('mu');
  await coverage.getByLabel('Book or source name',{exact:true}).fill('Class music materials');
@@ -320,6 +326,7 @@ export async function checkPlannerParity(page,origin,variant){
  await page.route(archiveRoot+paperPath,r=>{paperReads++;return r.fulfill({contentType:'application/pdf',body:'%PDF-1.7 synthetic test fixture',headers});});
  await page.route(archiveRoot+schemePath,r=>{schemeReads++;return r.fulfill({contentType:'application/pdf',body:'%PDF-1.7 synthetic test fixture',headers});});
  await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',r=>r.fulfill({contentType:'application/javascript',headers,body:`export const GlobalWorkerOptions={};export function getDocument(){return {destroy:async()=>{},promise:Promise.resolve({numPages:28,destroy:async()=>{},getPage:async n=>({getViewport:({scale})=>({width:200*scale,height:280*scale}),render:({canvas})=>{const c=canvas.getContext('2d');c.fillRect(20,20,40,40);return {promise:Promise.resolve(),cancel(){}};},cleanup(){},getTextContent:async()=>({items:[{str:'Synthetic page '+n,hasEOL:true}]})})})};}`}));
+ await openSetup();
  await coverage.getByText('Add chapter or textbook section outline',{exact:true}).click();
  await coverage.getByLabel('Subject',{exact:true}).selectOption('m');
  await coverage.getByLabel('Book or source name',{exact:true}).fill('Synthetic geometry outline');
@@ -338,12 +345,14 @@ export async function checkPlannerParity(page,origin,variant){
   await coverage.getByLabel('Class progress for '+title,{exact:true}).selectOption('covered');await saved();
  }
  const library=guided.getByRole('region',{name:'Private study materials',exact:true});
+ await openSetup();
  await library.getByText('Add a private material source',{exact:true}).click();
  await library.getByLabel('Subject',{exact:true}).selectOption('m');
  await library.getByLabel('Source type',{exact:true}).selectOption('sec-paper');
  await library.getByLabel('Source title',{exact:true}).fill('Synthetic SEC practice');
  await library.getByLabel('I am authorised to use this material privately',{exact:true}).check();
  await library.getByRole('button',{name:'Save material source',exact:true}).click();await saved();
+ await openSetup();
  await library.getByText('Batch question import',{exact:true}).click();
  await library.getByLabel('Batch material source',{exact:true}).selectOption({label:'Synthetic SEC practice'});
  const batch=library.getByRole('region',{name:'Indexed exam question batch',exact:true});
@@ -361,6 +370,7 @@ export async function checkPlannerParity(page,origin,variant){
  await page.reload();
  await panel.getByRole('button',{name:'Open local planner',exact:true}).click();
  await view('Focus timer');
+ await openSetup();
  await library.getByText('Batch question import',{exact:true}).click();
  await library.getByLabel('Batch material source',{exact:true}).selectOption({label:'Synthetic SEC practice'});
  await batch.getByRole('button',{name:'Recover saved import drafts',exact:true}).click();
@@ -409,12 +419,14 @@ export async function checkPlannerParity(page,origin,variant){
  assert.deepEqual(state.studySessionLog.at(-1).learningActivitiesV1.find(a=>a.id==='material:'+q.id).materialCheck,{result:'retry',reviewedAt:q.reviewedAt,scopeKey:JSON.stringify([...q.sectionIds].sort())});
 
  // Opted-in single-question recovery works without an AI provider.
+ await openSetup();
  await library.getByText('Add a private material source',{exact:true}).click();
  await library.getByLabel('Subject',{exact:true}).selectOption('p');
  await library.getByLabel('Source type',{exact:true}).selectOption('school-exam');
  await library.getByLabel('Source title',{exact:true}).fill('Synthetic class test');
  await library.getByLabel('I am authorised to use this material privately',{exact:true}).check();
  await library.getByRole('button',{name:'Save material source',exact:true}).click();await saved();
+ await openSetup();
  await library.getByText('Add a reviewed question',{exact:true}).click();
  await library.getByLabel('Source',{exact:true}).selectOption({label:'Synthetic class test'});
  await library.getByLabel('Keep this unfinished question in this browser tab',{exact:true}).check();
@@ -431,6 +443,7 @@ export async function checkPlannerParity(page,origin,variant){
  await page.reload();
  await panel.getByRole('button',{name:'Open local planner',exact:true}).click();
  await view('Focus timer');
+ await openSetup();
  await library.getByText('Add a reviewed question',{exact:true}).click();
  await library.getByLabel('Source',{exact:true}).selectOption({label:'Synthetic class test'});
  await library.getByRole('button',{name:'Recover unfinished question',exact:true}).click();
@@ -445,6 +458,7 @@ export async function checkPlannerParity(page,origin,variant){
  const recovered=state.settings.studyMaterialsV1.questions.find(q=>q.reference==='Synthetic Q1');
  assert.equal(recovered.teacherMarks,2);assert.equal(recovered.originalWorkings,'Synthetic previous response');
  // A reviewed section dependency persists without changing class coverage.
+ await openSetup();
  const dependency=coverage.getByText('Reviewed section prerequisites (0)',{exact:true});
  await dependency.click();
  await coverage.getByLabel('Prerequisite subject',{exact:true}).selectOption('p');
