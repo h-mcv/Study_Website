@@ -105,7 +105,7 @@ test('supported instruction precedes a higher-scoring independent task in the ex
 
 test('confirmed supported practice favours an independent exact-section follow-up within an equal priority tier',()=>{
  const base={subjectId:'p',title:'Activity',minutes:15,minimum:10,priority:70,essential:false,reason:'Test',instructions:'Test',kind:'material-question'};
- const other={...base,id:'a',subjectId:'m',materialScopeKey:'["other"]'};
+ const other={...base,id:'a',materialScopeKey:'["other"]'};
  const same={...base,id:'b',materialScopeKey:'["s"]'};
  const previous={kind:'chapter-review',subjectId:'p',sectionId:'s',completedMethod:'worked-example'};
  assert.equal(chooseStudyActivity([other,same],30,new Set(),previous).id,'b');
@@ -119,7 +119,7 @@ test('contrasting methods influence equal-priority independent practice only, wi
  const base={subjectId:'p',title:'Independent practice',minutes:15,minimum:15,priority:70,essential:false,reason:'Reviewed question',instructions:'Work independently',kind:'material-question'};
  const previous={kind:'material-question',subjectId:'p',practiceContrasts:[{family:'optical-process',side:'a',sections:['a']}]};
  const contrast={...base,id:'z',practiceContrasts:[{family:'optical-process',side:'b',sections:['b']}]};
- const other={...base,id:'a',subjectId:'m'};
+ const other={...base,id:'a'};
  const next=chooseStudyActivity([contrast,other],30,new Set(),previous);
  assert.equal(next.id,'z');assert.match(next.instructions,/Identify the relevant principle/);
  assert.doesNotMatch(next.reason+' '+next.instructions,/reflection|refraction|optical-process/i);
