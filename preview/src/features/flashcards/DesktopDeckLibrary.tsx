@@ -3,6 +3,7 @@ import {NativeButton, NativeInput} from '../../ui/native-controls';
 import {isRecord, type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {readClassRecords} from '../classes/class-records';
 import {mobileDeckLibrary} from '../mobile/mobile-library-model';
+import {FlashcardCourseInsights} from './FlashcardCourseInsights';
 import {DesktopFlashcardContext} from './DesktopFlashcards';
 import {applyFolderCommand, folderSubjects} from './folder-commands';
 import {desktopDeckStatistics, flashcardSubjectColor} from './DesktopDeckDetail';
@@ -66,7 +67,7 @@ export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange,
       {([['mine','My decks'], ['insights','📊 Insights'], ['community','🌐 Community']] as const).map(([id,label]) => <NativeButton key={id} type="button"
         className={'fc-chip'+(tab === id ? ' active' : '')} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</NativeButton>)}
     </div>
-    {tab === 'community' ? actions?.community ?? <p className="empty">Reconnect to view Community.</p> : tab === 'insights' ? <>{chips}{insightContent}</>
+    {tab === 'community' ? actions?.community ?? <p className="empty">Reconnect to view Community.</p> : tab === 'insights' ? <>{chips}<FlashcardCourseInsights snapshot={snapshot} decks={decks} subjectId={subjectId} mobile={mobile}>{insightContent}</FlashcardCourseInsights></>
       : !decks.length && !missing ? <div className="fc-empty"><div className="fc-empty-emoji">🗂️</div><h2>No flashcards yet</h2>
         <p className="muted">Make your first deck by hand, from a photo of your notes, by pasting from Quizlet, or let Sparky turn your class notes into cards.</p>
         {!mobile&&<NativeButton type="button" className="button primary" onClick={() => create()}>+ Create your first deck</NativeButton>}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applyExamSetup,readEditableExamSchedules} from '../preview/src/features/assessments/exam-setup-model.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
+import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 import {calendarSegments} from '../preview/src/features/planner/planner-calendar.ts';
 const today='2026-12-08';
 const state={settings:{},subjects:[{id:'p',name:'Physics'},{id:'m',name:'Maths'}],classTopics:[{id:'f',subjectId:'p',label:'Forces'}],events:[{id:'keep',type:'class',name:'Class',slots:[{days:[1],start:'10:00',end:'11:00'}]}],studyPlans:{[today]:{blocks:[{items:[{logged:true},{logged:false}]}]}},extra:true};
@@ -46,4 +47,35 @@ test('new exam topics save in the same mutation and rejected schedules never cre
  assert.ok('error' in applyExamSetup(state,{...command,sittings:[{...first,newTopicLabels:['forces']}]},today));
  assert.ok('error' in applyExamSetup(state,{...command,sittings:[{...first,newTopicLabels:['Motion']}],supervised:[{date:today,start:'10:00',end:'11:00'}]},today));
  assert.equal(state.classTopics.length,1);
+});
+
+test('exam timetable events retain their parent scope, dates and editable schedule',()=>{
+ const snapshot=applyExamSetup(state,command,today).snapshot;
+ const examId=snapshot.exams[0].id;
+ const plan={kind:'save-event-series',examPeriodId:examId,event:{
+  type:'activity',title:'Quiet preparation',date:today,slots:[{days:[],start:'12:00',end:'13:00'}],
+  location:'',notes:'Bring notes',subjectId:'',inSchool:true,supervised:false,color:'#123456',
+ }};
+ const created=applyPlannerCommand(snapshot,plan,today);
+ assert.ok(created.snapshot,created.error);
+ const outside={...plan,event:{...plan.event,date:'2026-12-11'}};
+ const overlaps={...plan,event:{...plan.event,slots:[{days:[],start:'10:00',end:'11:00'}]}};
+ assert.ok(applyPlannerCommand(snapshot,outside,today).error);
+ assert.ok(applyPlannerCommand(snapshot,overlaps,today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...plan,examPeriodId:'other'},today).error);
+ const linked=created.snapshot.events.at(-1);
+ assert.equal(linked.examPeriodId,examId);
+ assert.equal(created.snapshot.events[0],snapshot.events[0]);
+ assert.deepEqual(created.snapshot.studyPlans,snapshot.studyPlans);
+ const draft=readEditableExamSchedules(created.snapshot)[0];
+ assert.equal(draft.supervised.length,1);
+ const amended=applyExamSetup(created.snapshot,{...draft,end:'2026-12-12'},today);
+ assert.ok(amended.snapshot,amended.error);
+ assert.equal(amended.snapshot.events.at(-1),linked);
+ const changed=applyPlannerCommand(amended.snapshot,{...plan,event:{...plan.event,id:linked.id,title:'Bring your revision notes',slots:linked.slots}},today);
+ assert.equal(changed.snapshot.events.at(-1).name,'Bring your revision notes');
+ assert.equal(changed.snapshot.events.at(-1).slots[0].id,linked.slots[0].id);
+ assert.ok(applyPlannerCommand(changed.snapshot,{kind:'delete-event',id:linked.id},today).error);
+ assert.ok(applyPlannerCommand(changed.snapshot,{kind:'delete-event',id:linked.id,examPeriodId:'other'},today).error);
+ assert.ok(!applyPlannerCommand(changed.snapshot,{kind:'delete-event',id:linked.id,examPeriodId:examId},today).snapshot.events.some(event=>event.id===linked.id));
 });

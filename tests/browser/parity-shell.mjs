@@ -3,6 +3,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {courseSpecs,parserVersion} from '../../preview/src/features/classes/course-catalogue.ts';
 import {build,preview} from 'vite';
 import sites from '../../config/site-variants.json' with {type:'json'};
 const production=process.env.STUDY_TEST_PRODUCTION_PARITY==='1';
@@ -95,6 +96,14 @@ try{
      storedState=payload.p_state;storedRevision='2026-01-01T10:01:00.123456+00:00';
      studyWrites.push(payload);
      return route.fulfill({headers,json:storedRevision});
+    }
+    if(url.pathname==='/functions/v1/course-spec-cache'&&method==='POST'&&signedIn){
+     const payload=route.request().postDataJSON(),spec=courseSpecs.find(row=>row.id==='lc-mathematics');
+     assert.deepEqual(payload,{action:'get',specId:spec.id,sourceSha:spec.sha,parserVersion});
+     return route.fulfill({headers,json:{record:{user_id:user.id,spec_id:spec.id,source_sha:spec.sha,source_path:spec.file,
+      parser_version:parserVersion,page_count:12,analysed_pages:8,outcomes:[{id:'sample-outcome',section:'Algebra',strand:'Mathematics',
+       officialText:'Use equations to solve problems.',page:5,kind:'outcome',flashcardSuitability:'flashcard',
+       subObjectives:[{id:'sample-objective',text:'Solve a linear equation.',dimension:'application',flashcardSuitability:'flashcard'}]}]}}});
     }
     if(url.pathname==='/functions/v1/ai-chat'&&method==='POST'&&signedIn){
      const payload=route.request().postDataJSON();
@@ -459,6 +468,18 @@ try{
   await guided.getByRole('button',{name:'Discard session',exact:true}).click();
   await guided.waitFor({state:'detached'});
   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+  if(variant==='lc'){
+   const libraryTabs=account.page.getByRole('group',{name:'Flashcard library tabs',exact:true});
+   await libraryTabs.getByRole('button',{name:/Insights/}).click();
+   await account.page.getByRole('button',{name:'Course specification',exact:true}).click();
+   const course=account.page.getByRole('region',{name:'Course specification',exact:true});
+   await course.getByRole('heading',{name:'Learning outcomes and intentions'}).waitFor();
+   await course.getByText('Algebra',{exact:true}).click();
+   await course.getByText('Use equations to solve problems.',{exact:true}).waitFor();
+   await course.getByText('Solve a linear equation.',{exact:true}).waitFor();
+   assert.match(await course.getByRole('link',{name:/Open original PDF/}).getAttribute('href'),/LC%20Specs/);
+   await libraryTabs.getByRole('button',{name:'My decks',exact:true}).click();
+  }
   await account.page.getByRole('button',{name:/Fixture Arithmetic/}).first().click();
   await account.page.getByRole('button',{name:/Flip through/}).click();
   const face=account.page.getByRole('button',{name:'Flip card',exact:true});await face.click();assert.equal(await face.getAttribute('aria-pressed'),'true');
@@ -518,13 +539,28 @@ try{
   assert.equal(await examSchedule.getByRole('button',{name:/Mathematics exam/}).count(),0);
   await examSchedule.getByRole('button',{name:'Previous week',exact:true}).click();
   await examSchedule.getByRole('button',{name:'＋ Add to this period',exact:true}).click();
+  const periodEvent=account.page.getByRole('dialog',{name:'Add to timetable',exact:true});
+  await periodEvent.getByRole('button',{name:/Supervised study/}).waitFor();
+  assert.equal(await periodEvent.getByRole('checkbox',{name:/Repeat weekly/}).isDisabled(),true);
+  await periodEvent.getByRole('button',{name:/^Activity/}).click();
+  await periodEvent.getByLabel('Name',{exact:true}).fill('Unsaved exam-period activity');
+  await periodEvent.getByRole('button',{name:'+ Another time',exact:true}).click();
+  await periodEvent.getByRole('button',{name:/Start time 2/}).waitFor();
+  await periodEvent.getByRole('button',{name:'Cancel',exact:true}).click();
+  await examSchedule.waitFor();
+  await examSchedule.getByRole('button',{name:'Edit exam details',exact:true}).click();
+  const examEdit=account.page.getByRole('dialog',{name:'Add an exam',exact:true});
+  await examEdit.getByRole('button',{name:'Continue →',exact:true}).click();
+  await examEdit.getByRole('button',{name:'Continue →',exact:true}).click();
+  await examEdit.getByRole('button',{name:'Finish',exact:true}).click();
+  await examEdit.getByRole('button',{name:'Yes, continue',exact:true}).click();
   const studyDialog=account.page.getByRole('dialog',{name:'Supervised study',exact:true});
   await studyDialog.getByText('Existing linked study block',{exact:true}).waitFor();
   const dates=studyDialog.getByRole('group',{name:'Supervised study dates',exact:true});
   await dates.getByRole('checkbox').nth(0).check();await dates.getByRole('checkbox').nth(1).check();
   await studyDialog.getByRole('button',{name:'＋ Add another time',exact:true}).click();
   await studyDialog.getByRole('group',{name:'Supervised study dates 2',exact:true}).waitFor();
-  await studyDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await studyDialog.getByRole('button',{name:'Close dialog',exact:true}).click();
   await manage.click();
   let selector=account.page.getByRole('dialog',{name:'Add a test or exam',exact:true});
   await selector.getByRole('button',{name:'Test',exact:true}).click();

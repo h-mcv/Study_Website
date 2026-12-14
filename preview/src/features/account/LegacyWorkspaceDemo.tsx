@@ -4,7 +4,7 @@ import {LegacyDialog} from '../../parity/LegacyDialog';
 import {LegacyNavigation} from '../../parity/LegacyNavigation';
 import {ParityContext} from '../../parity/presentation';
 import {variant} from '../../site';
-import {NativeButton} from '../../ui/native-controls';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {ToolDirectory} from '../../ui/ApplicationNavigation';
 import {isWorkspaceRoute,type WorkspaceRoute} from '../../workspace-routes';
 import {ClassesView} from '../classes/ClassesView';
@@ -157,7 +157,7 @@ function DemoChat(){
  return <section className="card section parity-chat"><h2>💬 Example study group</h2><div className="chat-thread">
   {messages.map((message,index)=><article className={'chat-message'+(index?' mine':'')} key={index}><div className="chat-message-meta">{index?'You':'Ciara'}</div>{message}</article>)}</div>
   <form className="chat-composer" onSubmit={event=>{event.preventDefault();if(draft.trim()){setMessages([...messages,draft.trim()]);setDraft('');}}}>
-   <input aria-label="Message" value={draft} maxLength={4000} placeholder="Message…" onChange={event=>setDraft(event.currentTarget.value)}/>
+   <NativeInput unstyled aria-label="Message" value={draft} maxLength={4000} placeholder="Message…" onChange={event=>setDraft(event.currentTarget.value)}/>
    <NativeButton type="submit" className="button primary" disabled={!draft.trim()}>Send</NativeButton>
   </form>
  </section>;

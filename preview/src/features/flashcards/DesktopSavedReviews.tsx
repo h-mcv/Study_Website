@@ -17,7 +17,7 @@ export function DesktopSavedReviews({snapshot,decks,subjectId,open}:{snapshot:Le
  const reviews=useMemo(()=>{
   const read=readLegacyReviewSessions(snapshot);
   const known=new Set(decks.filter(deck=>!subjectId||deck.subjectId===subjectId).map(deck=>deck.id));
-  return read.status==='ready'?read.entries.filter((entry):entry is ReadySavedReview=>entry.status==='ready'&&isAdaptiveReview(entry.raw)
+  return read.status==='ready'?read.entries.filter((entry):entry is ReadySavedReview=>entry.status==='ready'&&isAdaptiveReview(entry.raw,entry.queue)
    &&Array.isArray(entry.raw.scopeDeckIds)&&entry.raw.scopeDeckIds.some(id=>known.has(id)))
    .sort((a,b)=>timestamp(b.raw.updatedAt)-timestamp(a.raw.updatedAt)):[];
  },[snapshot,decks,subjectId]);

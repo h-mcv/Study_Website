@@ -9,7 +9,7 @@ import type {SavePlanner} from './PlannerWorkspace';
 import {TimetableDialog} from './TimetableDialog';
 import {TimetableDateField,TimetableTimeField} from './TimetablePickers';
 
-export type TimetableEditor = {segment?:Segment;date:string;timeOnly?:boolean;type?:EventKind};
+export type TimetableEditor = {segment?:Segment;date:string;timeOnly?:boolean;type?:EventKind;examPeriodId?:string};
 export const timetableTypes={
  class:{label:'Class',icon:'◫',description:'A school subject or lesson',color:'#335CFF'},
  activity:{label:'Activity',icon:'◌',description:'Gym, club, commute, or personal time',color:'#E38A27'},
@@ -44,7 +44,7 @@ export function TimetableEventEditor({editor,data,save,close}:{editor:TimetableE
  const type=event?.type??editor.type??'class';
  const [kind,setKind]=useState<EventKind>(()=>Object.hasOwn(timetableTypes,type)?type as EventKind:'class');
  const [title,setTitle]=useState(event?.title??'');
- const [recurring,setRecurring]=useState(!event?.date);
+ const [recurring,setRecurring]=useState(!event?.date&&!editor.examPeriodId);
  const [date,setDate]=useState(event?.date??editor.date);
  const [exam,setExam]=useState(profile?.examSubject??true);
  const [subjectChoice,setSubjectChoice]=useState(initialSubject);
@@ -79,7 +79,7 @@ export function TimetableEventEditor({editor,data,save,close}:{editor:TimetableE
    const first=items[0];
    const accepted=timeOnly&&event&&first?.id
     ?await save({kind:'save-event-slot',eventId:event.id,slot:{...first,id:first.id},yieldAutomatic:true})
-    :!timeOnly&&await save({kind:'save-event-series',yieldAutomatic:true,event:{
+    :!timeOnly&&await save({kind:'save-event-series',yieldAutomatic:true,...(editor.examPeriodId?{examPeriodId:editor.examPeriodId}:{}),event:{
      ...(event?{id:event.id}:{}),title:name,type:kind,date:recurring?'':date,slots:items,subjectId,
      notes:valueOf(form,'notes'),location:valueOf(form,'room'),inSchool:form.has('school'),
      supervised:kind==='study'&&supervised,color:colour,...(kind==='class'?{examSubject:exam}:{})
@@ -106,7 +106,7 @@ export function TimetableEventEditor({editor,data,save,close}:{editor:TimetableE
      {(kind==='study'||kind==='meal'||kind==='travel'?[colour]:palette).map(value=><NativeButton key={value} type="button" unstyled className="tt-color" style={{background:value}} aria-label={(kind==='study'||kind==='meal'||kind==='travel'?eventKinds[kind]+' colour':'Choose colour '+value)} aria-pressed={value.toLowerCase()===colour.toLowerCase()} onClick={()=>{if(kind==='class'||kind==='activity')setColor(value);}}/>)}
     </div></div>}
     <label className="tt-field tt-form-full">Details<NativeTextArea name="notes" placeholder="Optional notes, location, or study method" defaultValue={event?.notes??''} rows={2} maxLength={3000}/></label>
-    <label className="tt-check tt-form-full"><NativeInput type="checkbox" checked={recurring} disabled={!!event&&event.slots.length>1} onChange={event=>setRecurring(event.currentTarget.checked)}/>Repeat weekly <span>Turn off for a single dated session.</span></label>
+    <label className="tt-check tt-form-full"><NativeInput type="checkbox" checked={recurring} disabled={!!editor.examPeriodId||!!event&&event.slots.length>1} onChange={event=>setRecurring(event.currentTarget.checked)}/>Repeat weekly <span>Turn off for a single dated session.</span></label>
     {!recurring&&<div className="tt-form-full"><TimetableDateField label="Date" value={date} onChange={setDate}/></div>}
    </div></fieldset>
    {slots.map(({key,slot},index)=><div className="tt-slot" key={key}>

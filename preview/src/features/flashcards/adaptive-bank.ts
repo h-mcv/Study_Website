@@ -68,15 +68,18 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  return output;
 }
 
-export function isAdaptiveReview(row:Readonly<Record<string,unknown>>){
- return row.nativeBankFeed===true||bankMode(row.typeMode)&&Array.isArray(row.scopeDeckIds);
+export function isAdaptiveReview(row:Readonly<Record<string,unknown>>,queue:ReadySavedReview['queue']){
+ if(typeof row.nativeBankFeed==='boolean')return row.nativeBankFeed;
+ // Older React rounds used the same mode and scope fields as original adaptive
+ // sessions. Their saved prompts are marked as local card recall.
+ return bankMode(row.typeMode)&&Array.isArray(row.scopeDeckIds)&&queue.some(question=>question.stagedCardRecall!==true);
 }
-export function isAiAdaptiveReview(row:Readonly<Record<string,unknown>>){
- return isAdaptiveReview(row)&&(row.nativeBankFeed!==true||row.nativeAiFeed===true);
+export function isAiAdaptiveReview(row:Readonly<Record<string,unknown>>,queue:ReadySavedReview['queue']){
+ return isAdaptiveReview(row,queue)&&(row.nativeBankFeed!==true||row.nativeAiFeed===true);
 }
 
 export function adaptiveRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySavedReview,now:number):BankScope|null{
- if(!isAiAdaptiveReview(entry.raw)||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
+ if(!isAiAdaptiveReview(entry.raw,entry.queue)||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
  const scope={deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode};
  return bankSelection(snapshot,scope,now,12,entry.queue.map(question=>question.id)).length?null:scope;
 }

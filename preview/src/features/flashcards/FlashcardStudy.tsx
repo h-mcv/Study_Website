@@ -3,6 +3,7 @@ import { useContext,useEffect,useLayoutEffect,useMemo, useRef, useState } from '
 import {ParityContext} from '../../parity/presentation';
 import {DesktopFlashcardContext,FlashcardDialog} from './DesktopFlashcards';
 import {DesktopDeckDetail,flashcardSubjectColor} from './DesktopDeckDetail';
+import {FlashcardCourseInsights} from './FlashcardCourseInsights';
 import {DesktopDeckLibrary} from './DesktopDeckLibrary';
 import './desktop-flashcards.css';
 import './legacy-flip.css';
@@ -158,7 +159,7 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
       close={()=>setTestMenu(false)} visible={visible} startBankReview={startBankReview} startSmartReview={startSmartReview}
       {...(!startSmartReview&&!startBankReview&&testable.length?{offlinePractice:()=>{setTestMenu(false);setTest(true);}}:{})}/>}
     {insights&&<FlashcardDialog title="Deck insights" close={()=>setInsights(false)} wide>
-      <ReviewOverview summary={readReviewSummary(snapshot,Date.now())} dueOnly={false} onFilter={()=>{}} onRefresh={()=>{}}/>
+      <FlashcardCourseInsights snapshot={snapshot} decks={[deck]} subjectId={deck.subjectId}><ReviewOverview summary={readReviewSummary(snapshot,Date.now())} dueOnly={false} onFilter={()=>{}} onRefresh={()=>{}}/></FlashcardCourseInsights>
     </FlashcardDialog>}
     <div className="fc-wrap fc-prep-link"><a className="button" href="/study?section=mistakes">Mistake notebook</a></div>
   </>;

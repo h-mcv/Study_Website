@@ -1,4 +1,5 @@
 import { useContext,useState, type FormEvent, type ReactNode } from 'react';
+import {NativeTextArea} from '../../ui/native-controls';
 import {ParityContext} from '../../parity/presentation';
 import { Button, Segmented, SelectField, TextArea, TextInput } from '../../ui/controls';
 import { LineChart } from '../../../design-system/react-ui/charts';
@@ -71,7 +72,7 @@ function LegacyStatistics({text,setText}:{text:string;setText:(value:string)=>vo
   <div className="page-header"><div><h1>Statistics Calculator</h1><p className="muted">Paste or type a list of numbers to get an instant summary.</p></div></div>
   <section className="card section">
    <p className="small">Separate numbers with commas, spaces or new lines.</p>
-   <textarea aria-label="Data values" placeholder="e.g. 4, 8, 15, 16, 23, 42" value={text}
+   <NativeTextArea unstyled aria-label="Data values" placeholder="e.g. 4, 8, 15, 16, 23, 42" value={text}
     onChange={event=>setText(event.currentTarget.value)} maxLength={100000}/>
   </section>
   <section className="card section parity-statistics-result" aria-live="polite">

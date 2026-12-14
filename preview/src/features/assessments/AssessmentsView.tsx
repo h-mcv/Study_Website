@@ -3,6 +3,7 @@ import {ParityContext} from '../../parity/presentation';
 import {LegacyAssessments} from './LegacyAssessments';
 import {Button,SelectField} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import type {SavePlanner} from '../planner/PlannerWorkspace';
 import {dayLabel} from '../planner/planner-model.ts';
 import {gradeLabel,readAssessments,type ResultCommand,type TopicOutcomeCommand} from './assessment-model.ts';
 import {GradeResultEditor} from './GradeResultEditor';
@@ -21,7 +22,7 @@ import type {CalendarCommand} from './official-exam-calendar';
 import {PrepProjects} from '../exam-prep/PrepProjects';
 import type {PrepProjectSave} from '../exam-prep/prep-projects';
 import {type createStudyAiJson} from '../../data/study-ai-json';
-export type AssessmentProps={snapshot:LegacyStudySnapshot;saveCalendar?:(command:CalendarCommand)=>Promise<boolean>;onCalendarPendingChange?:((pending:boolean)=>void)|undefined;savePrepProject?:PrepProjectSave;onPrepProjectPendingChange?:((pending:boolean)=>void)|undefined;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>;saveExamSetup?:(command:ExamSetupCommand)=>Promise<boolean>;removeAssessment?:(id:string)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onGradePendingChange?:((pending:boolean)=>void)|undefined};
+export type AssessmentProps={snapshot:LegacyStudySnapshot;saveEvent?:SavePlanner;saveCalendar?:(command:CalendarCommand)=>Promise<boolean>;onCalendarPendingChange?:((pending:boolean)=>void)|undefined;savePrepProject?:PrepProjectSave;onPrepProjectPendingChange?:((pending:boolean)=>void)|undefined;saveResult?:(command:ResultCommand)=>Promise<boolean>;saveCoursework?:(command:CourseworkCommand)=>Promise<boolean>;saveTest?:(command:TestCommand)=>Promise<boolean>;saveTopicOutcome?:(command:TopicOutcomeCommand)=>Promise<boolean>;saveExamSetup?:(command:ExamSetupCommand)=>Promise<boolean>;removeAssessment?:(id:string)=>Promise<boolean>;photoRequest?:ReturnType<typeof createStudyAiJson>;onGradePendingChange?:((pending:boolean)=>void)|undefined};
 type Assessment=ReturnType<typeof readAssessments>['assessments'][number];
 type Sitting=Assessment['sittings'][number];
 function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save?: (command:TopicOutcomeCommand)=>Promise<boolean>}){

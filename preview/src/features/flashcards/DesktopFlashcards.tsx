@@ -1,5 +1,6 @@
 import {createContext, useCallback, useRef, useState, type ReactNode} from 'react';
 import {LegacyDialog} from '../../parity/LegacyDialog';
+import type {CourseSpecReader} from '../classes/course-spec-reader';
 import {CreationDestination} from './creation-destination';
 import {NativeButton} from '../../ui/native-controls';
 import type {StudyMutation} from '../../data/account-study-writer';
@@ -20,6 +21,7 @@ type DesktopActions = {
   revision: string;
   offline: boolean;
   reportUnbackedForm: (id: string, value: boolean) => void;
+  courseSpecReader?:CourseSpecReader|undefined;
   community?: ReactNode;
   utility?: ReactNode;
 };
@@ -42,6 +44,7 @@ type Props = {
   mobile?: boolean;
   defaultSubject?:string|undefined;
   recovery?: ReactNode;
+  courseSpecReader?:CourseSpecReader|undefined;
   community?: ReactNode;
   utility?: ReactNode;
   renderShared?: (subjectId: string) => ReactNode;
@@ -104,7 +107,7 @@ function CreateFlashcards({modal, renderEditor, renderGeneration, close, offline
     </div>}
   </FlashcardDialog></CreationDestination.Provider>;
 }
-export function DesktopFlashcards({children, mobile=false, defaultSubject, recovery, community, utility, renderShared, renderShare, renderVisibility, renderEditor, renderGeneration, offline, locked, onUnbackedFormChange, revision, save}: Props) {
+export function DesktopFlashcards({children, mobile=false, defaultSubject, recovery, community, courseSpecReader, utility, renderShared, renderShare, renderVisibility, renderEditor, renderGeneration, offline, locked, onUnbackedFormChange, revision, save}: Props) {
   const [modal, setModal] = useState<Modal | null>(null);
   const unbackedForms=useRef(new Set<string>());
   const reportUnbackedForm=useCallback((id:string,value:boolean)=>{
@@ -124,7 +127,7 @@ export function DesktopFlashcards({children, mobile=false, defaultSubject, recov
     ...(renderShare ? {share: (deckId: string) => setModal({kind: 'share', deckId})} : {}),
     ...(renderShared ? {importShared: (subjectId: string) => setModal({kind: 'shared', subjectId})} : {}),
     ...(renderVisibility ? {openVisibility: (deckId: string) => setModal({kind:'visibility', deckId})} : {}),
-    offline, revision, save, community, utility, reportUnbackedForm
+    offline, revision, save, community, courseSpecReader, utility, reportUnbackedForm
   };
   return <DesktopFlashcardContext.Provider value={actions}>
     <div className={mobile?"desktop-flashcards mobile-parity-flashcards":"desktop-flashcards"}>{children}</div>

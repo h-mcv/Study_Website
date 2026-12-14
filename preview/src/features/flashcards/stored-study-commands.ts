@@ -177,7 +177,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[...owners],
       scopeKind:command.kind==='start'?'deck':subjectId!==undefined?'subject':'all',
       scopeLabel:command.kind==='start'?selected[0]!.topic:subjectId!==undefined?(selected[0]!.subject||'Subject practice'):'All-subject practice',
-      typeMode:'mixed',status:'paused',stage:'first-pass',round:1,
+      typeMode:'mixed',status:'paused',stage:'first-pass',round:1,nativeBankFeed:false,
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:ids,retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
@@ -195,7 +195,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const read = readLegacyReviewSessions(snapshot);
   if(command.kind==='discard-bank'){
     const review=read.status==='ready'?read.entries.find(row=>row.status==='ready'&&row.id===command.sessionId):undefined;
-    if(!review||review.status!=='ready'||!isAdaptiveReview(review.raw))return {error:'This adaptive session is unavailable.'};
+    if(!review||review.status!=='ready'||!isAdaptiveReview(review.raw,review.queue))return {error:'This adaptive session is unavailable.'};
     const summary={...review.raw,status:'discarded',lastActivityAt:now};
     return {snapshot:{...snapshot,flashcardLearning:{...learning,reviewHistory:history,
       activeSession:learning.activeSession===review.raw?null:learning.activeSession??null,savedSessions:saved.filter(row=>!isRecord(row)||row.id!==review.id),
@@ -219,7 +219,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const active=learning.activeSession===entry.raw;
   const otherPaused=active&&pausing?saved.filter(row=>!isRecord(row)||row.id!==entry.id):saved;
   if(pausing){
-    if(!isAdaptiveReview(entry.raw)||active&&otherPaused.length>=20)
+    if(!isAdaptiveReview(entry.raw,entry.queue)||active&&otherPaused.length>=20)
       return {error:'The session cannot be paused until there is room in saved sessions.'};
     if(command.answer!==undefined){
       if(entry.raw.currentResult!=null)return {error:'This question already has a saved result.'};
@@ -230,7 +230,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   }else if (command.kind === 'advance'||command.kind==='finish-bank') {
     if (entry.raw.currentResult == null) return { error: 'Save a result before advancing.' };
     const end = entry.index + 1 >= entry.queue.length;
-    const feed=isAdaptiveReview(entry.raw);
+    const feed=isAdaptiveReview(entry.raw,entry.queue);
     if(command.kind==='finish-bank'&&!feed)return {error:'This is not an adaptive review.'};
     let nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
     if(command.kind==='advance'&&feed&&end&&!entry.retryQueue.length&&entry.raw.nativeLocalRecallFeed===true&&entry.raw.typeMode==='mixed'&&Array.isArray(entry.raw.scopeDeckIds)){
@@ -238,7 +238,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       captured=seeded.snapshot;nextBank=seeded.queue;
       if(Array.isArray(captured.flashcardDecks))nextDecks=captured.flashcardDecks;
     }
-    if(command.kind==='advance'&&isAiAdaptiveReview(entry.raw)&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
+    if(command.kind==='advance'&&isAiAdaptiveReview(entry.raw,entry.queue)&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
     changed = { ...entry.raw, currentResult: null, pendingAnswer: '',
       timelineOrder: [], timelineQuestionId: null, diagramLabelAnswers: [], diagramDescription: '',
@@ -271,7 +271,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
-          ...(score.score < passingReviewScore && !isAiAdaptiveReview(entry.raw) ? [entry.current.id] : [])])]
+          ...(score.score < passingReviewScore && !isAiAdaptiveReview(entry.raw,entry.queue) ? [entry.current.id] : [])])]
       };
       nextHistory = outcome.history;
       // The legacy adaptive test records the first resolved source deck as exam-preparation evidence.

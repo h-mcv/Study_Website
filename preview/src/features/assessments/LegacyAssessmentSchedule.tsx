@@ -2,8 +2,10 @@ import {useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
 import {NativeButton} from '../../ui/native-controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {readPlannerData} from '../planner/backup-planner';
-import {addDays,timeLabel,type Segment} from '../planner/planner-model';
+import {addDays,timeLabel,weekday,type Segment} from '../planner/planner-model';
 import {timetableSegmentKey} from '../planner/timetable-layout';
+import {TimetableEventEditor,type TimetableEditor} from '../planner/TimetableEventEditor';
+import type {SavePlanner} from '../planner/PlannerWorkspace';
 import {AssessmentDialog} from './AssessmentDialog';
 import {examScheduleBounds,examScheduleDays} from './exam-schedule-model';
 import {examPoints} from './exam-points-model';
@@ -35,11 +37,12 @@ function ExamGrid({snapshot,assessment,days,open}:{snapshot:LegacyStudySnapshot;
  </div></div>;
 }
 
-export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStudy,openResult}:{snapshot:LegacyStudySnapshot;assessment:Assessment;close:()=>void;edit?:()=>void;addStudy?:()=>void;openResult?:(sitting:Sitting)=>void}){
+export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStudy,openResult,saveEvent}:{snapshot:LegacyStudySnapshot;assessment:Assessment;close:()=>void;edit?:()=>void;addStudy?:()=>void;saveEvent?:SavePlanner;openResult?:(sitting:Sitting)=>void}){
  const data=useMemo(()=>readPlannerData(snapshot),[snapshot]);
  const exam=data.exams.find(item=>item.id===assessment.id),bounds=exam&&examScheduleBounds(exam);
  const [week,setWeek]=useState(bounds?.first??'');
  const [results,setResults]=useState(false);
+ const [eventEditor,setEventEditor]=useState<TimetableEditor|null>(null),[deleting,setDeleting]=useState(false),[eventMessage,setEventMessage]=useState('');
  const [event,setEvent]=useState<Segment|null>(null);
  const points=variant==='lc'?examPoints(snapshot,assessment.id):null;
  const current=bounds?(week<bounds.first?bounds.first:week>bounds.last?bounds.last:week):'';
@@ -47,7 +50,30 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
  const passed=assessment.sittings.length>0&&assessment.sittings.every(s=>sittingPassed(s));
  const notes=assessment.sittings.filter(s=>s.notes);
  const ready=points?.status==='ready';
- if(event)return <AssessmentDialog title={event.title} close={close} wide actions={<NativeButton type="button" className="button" onClick={()=>setEvent(null)}>← Back</NativeButton>}><div className="event-detail"><div className="event-preview">{event.title}</div><div className="topic-row"><span>{assessmentDate(event.sourceDate)}</span><strong>{timeLabel(event.start)} – {timeLabel(event.end)}</strong></div>{event.event.notes&&<p>{event.event.notes}</p>}</div></AssessmentDialog>;
+ if(eventEditor&&saveEvent)return <TimetableEventEditor editor={eventEditor} data={data} save={async command=>{
+  const saved=await saveEvent(command);
+  if(saved&&command.kind==='save-event-series'){
+   setEvent(null);
+   if(command.event.date)setWeek(addDays(command.event.date,-weekday(command.event.date)));
+  }
+  return saved;
+ }} close={()=>setEventEditor(null)}/>;
+ if(event)return <AssessmentDialog title={event.title} close={deleting?()=>{}:close} wide actions={<>
+  <NativeButton type="button" className="button" disabled={deleting} onClick={()=>{setEvent(null);setEventMessage('');}}>← Back</NativeButton>
+  {saveEvent&&event.event.examPeriodId===assessment.id&&<><NativeButton type="button" className="button" disabled={deleting}
+   onClick={()=>setEventEditor({segment:event,date:event.event.date??event.sourceDate,examPeriodId:assessment.id})}>Edit event</NativeButton>
+   <NativeButton type="button" className="button ghost danger" disabled={deleting} onClick={async()=>{
+    if(!window.confirm('Delete '+event.title+' from this exam period?'))return;
+    setDeleting(true);setEventMessage('');
+    try{if(await saveEvent({kind:'delete-event',id:event.eventId,examPeriodId:assessment.id}))setEvent(null);else setEventMessage('Deletion was not confirmed.');}
+    catch{setEventMessage('Deletion was not confirmed.');}
+    finally{setDeleting(false);}
+   }}>Delete</NativeButton></>}
+ </>}>
+  <div className="event-detail"><div className="small">{assessmentDate(event.sourceDate)} · {assessmentTime(event.start)} – {assessmentTime(event.end)}</div>{event.event.notes&&<p>{event.event.notes}</p>}</div>
+  {eventMessage&&<p role="status">{eventMessage}</p>}
+ </AssessmentDialog>;
+
  if(results&&points)return <AssessmentDialog title={assessment.name+' results'} close={close} wide actions={<NativeButton type="button" className="button" onClick={()=>setResults(false)}>← Back</NativeButton>}>
   {ready?<div className="assessment-points-total"><span className="small">Total CAO points (best 6)</span><h2>{points.total}</h2></div>:<p className="small assessment-points-note">{points.status==='pending'?"Waiting for results — "+points.done+" of "+points.rows.length+" subjects entered so far. Your best six will count once everything's in.":'Review the recorded grades before calculating CAO points.'}</p>}
   <div className="list">{points.rows.map((row,index)=>{
@@ -59,7 +85,10 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
  return <AssessmentDialog title={assessment.name} close={close} wide actions={<>
   {!passed&&edit&&<NativeButton type="button" className="button ghost" onClick={edit}>Edit exam details</NativeButton>}
   {openResult&&assessment.sittings.filter(s=>s.editable&&!s.result&&sittingPassed(s)).map(s=><NativeButton key={s.key} type="button" className="button primary" onClick={()=>openResult(s)}>Submit grade: {s.subject}</NativeButton>)}
-  {addStudy&&<NativeButton type="button" className="button primary" onClick={addStudy}>＋ Add to this period</NativeButton>}
+  {(saveEvent&&bounds||addStudy)&&<NativeButton type="button" className="button primary" onClick={()=>{
+   if(saveEvent&&assessment.start)setEventEditor({date:assessment.start,type:'study',examPeriodId:assessment.id});
+   else addStudy?.();
+  }}>＋ Add to this period</NativeButton>}
  </>}>
   {points&&<NativeButton type="button" className={'button assessment-results-link '+(ready?'primary':'ghost')} onClick={()=>setResults(true)}>{ready?'See results — '+points.total+' CAO points':points.status==='pending'?'See results — waiting ('+points.done+'/'+points.rows.length+' in)':'See results — review grades'}</NativeButton>}
   {!!notes.length&&<section className="card side-note assessment-exam-notes"><h3>Exam notes</h3><div className="list">{notes.map(s=><div className="topic-row" key={s.key}><span>{s.subject}</span><span className="small">{s.notes}</span></div>)}</div></section>}
@@ -73,7 +102,7 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
     if(sittingPassed(sitting)){if(sitting.editable)openResult?.(sitting);}
     else edit?.();
    }}/></section>
-   <div className="legend"><span><i style={{background:'#2D9B6C'}}/> Study</span><span>Tap ＋ to add study for this period, or tap a subject's exam block to edit it before it happens or submit its grade afterwards.</span></div>
+   <div className="legend"><span><i style={{background:'#2D9B6C'}}/> Study</span><span>Tap ＋ to add an event in this period, or tap a subject's exam block to edit it before it happens or submit its grade afterwards.</span></div>
   </div>:<p className="empty">The saved exam dates need review before a timetable can be displayed.</p>}
  </AssessmentDialog>;
 }

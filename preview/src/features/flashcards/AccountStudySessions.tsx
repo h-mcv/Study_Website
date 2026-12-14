@@ -50,7 +50,7 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=entry.raw.nativeBankFeed===true;
   const parity=!!useContext(ParityContext);
-  const adaptive=parity&&isAdaptiveReview(entry.raw);
+  const adaptive=parity&&isAdaptiveReview(entry.raw,entry.queue);
   async function write(command:StoredStudyCommand){
     if(writing.current)return false;
     writing.current=true;setSaving(true);setMarkMessage('');
@@ -235,7 +235,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
         const updated=applyGeneratedQuestions(state,plan,questions);
         if('error' in updated)return updated;
         return applyStoredStudyCommand(updated.snapshot,{kind:'advance',sessionId:current.id,questionId:current.current.id});
-      })} close={onPause&&isAdaptiveReview(current.raw)?onPause:() => select(null)} />
+      })} close={onPause&&isAdaptiveReview(current.raw,current.queue)?onPause:() => select(null)} />
   );
 
   return (

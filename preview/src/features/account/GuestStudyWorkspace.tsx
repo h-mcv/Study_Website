@@ -1,3 +1,4 @@
+import {applyPlannerCommand} from '../planner/planner-commands';
 import {folderSubjects} from '../flashcards/folder-commands';
 import {useEffect,useRef,useState} from 'react';
 import {variant} from '../../site';
@@ -64,7 +65,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
   {workspace==='classes'&&!practiceSection&&<ClassesView snapshot={snapshot}
    saveTopic={command=>save(current=>applyTopicCommand(current,command))} saveNote={command=>save(current=>applyNoteCommand(current,command))}
    saveWordbank={command=>save(current=>applyWordbankCommand(current,command))} onPendingChange={setEditing} onLanguagePendingChange={setLanguage}/>}
-  {workspace==='tests-and-exams'&&<AssessmentsView snapshot={snapshot} saveTest={command=>save(current=>applyTestCommand(current,command))}
+  {workspace==='tests-and-exams'&&<AssessmentsView snapshot={snapshot} saveEvent={command=>save(current=>applyPlannerCommand(current,command))} saveTest={command=>save(current=>applyTestCommand(current,command))}
    saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))}
    saveCoursework={command=>save(current=>applyCourseworkCommand(current,command))} removeAssessment={id=>save(current=>deleteAssessment(current,id))}
    onGradePendingChange={setEditing}/>}

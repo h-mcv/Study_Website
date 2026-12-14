@@ -1,5 +1,5 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {addDays,readDate,readTime,timeLabel} from '../planner/planner-model.ts';
+import {addDays,eventKinds,readDate,readTime,timeLabel} from '../planner/planner-model.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 import {todayInIreland} from './assessment-model.ts';
 import {testTopics} from './test-model.ts';
@@ -61,8 +61,13 @@ export function readEditableExamSchedules(snapshot:LegacyStudySnapshot): (ExamSe
   }
   const supervised:SupervisedDraft[]=[];
   for(const e of events.filter(e=>isRecord(e)&&e.examPeriodId===exam.id)){
-   if(!isRecord(e)||!str(e.id)||unique(events,str(e.id))!==e||e.type!=='study'||e.studyKind!=='supervised'||!readDate(e.date)||!Array.isArray(e.slots)||e.slots.length!==1||!isRecord(e.slots[0]))return [];
-   const s=e.slots[0],start=readTime(s.start),end=readTime(s.end);
+   if(!isRecord(e)||!str(e.id)||unique(events,str(e.id))!==e||!readDate(e.date)||!Array.isArray(e.slots)||!e.slots.length
+    ||typeof e.type!=='string'||!Object.hasOwn(eventKinds,e.type)||e.type==='holiday'||e.type==='examSitting')return [];
+   if(e.slots.some(slot=>!isRecord(slot)||!str(slot.id)||(readTime(slot.start)??1440)>=(readTime(slot.end)??0)))return [];
+   if(e.type!=='study'||e.studyKind!=='supervised'||e.slots.length!==1)continue;
+   const s=e.slots[0];
+   if(!isRecord(s))return [];
+   const start=readTime(s.start),end=readTime(s.end);
    if(!str(s.id)||start===null||end===null||end<=start||end>=1440)return [];
    supervised.push({existingEventId:str(e.id),date:str(e.date),start:timeLabel(start),end:timeLabel(end)});
   }
@@ -76,7 +81,10 @@ export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCom
  const prior=command.existingId?unique(exams,command.existingId):null;
  const editable=command.existingId?readEditableExamSchedules(snapshot).find(e=>e.existingId===command.existingId):null;
  if(command.existingId&&(!prior||!editable))return {error:'This exam schedule needs review before editing.'};
- const priorSittings=rows(prior?.sittings),priorEvents=prior?events.filter(e=>isRecord(e)&&e.examPeriodId===prior.id):[];
+ const priorSittings=rows(prior?.sittings);
+ const priorEvents=prior?events.filter(e=>isRecord(e)&&e.examPeriodId===prior.id&&editable?.supervised.some(row=>row.existingEventId===e.id)):[];
+ if(prior&&events.some(e=>isRecord(e)&&e.examPeriodId===prior.id&&!priorEvents.includes(e)&&(typeof e.date!=='string'||e.date<command.start||e.date>command.end)))
+  return {error:'Keep exam-linked events within the new date range or edit them in the timetable first.'};
  const retainedSubjects=new Set<string>(),retainedEvents=new Set<string>();
  const slots:{date:string;start:number;end:number}[]=[];
  const inRange=(date:string)=>!!readDate(date)&&date>=command.start&&date<=command.end;

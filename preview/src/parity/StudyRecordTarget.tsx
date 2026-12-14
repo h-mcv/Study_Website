@@ -33,7 +33,7 @@ export function StudyRecordTarget({snapshot,data,target,close,save,onSaved,photo
   if(subject)return <SubjectTopics subject={subject} detailOnly={target.id} onDetailClose={close} save={command=>save(current=>applyTopicCommand(current,command))}/>;
  }
  if(target.kind==='test'||target.kind==='exam')return <LegacyAssessments snapshot={snapshot} searchTarget={{id:target.id,kind:target.kind,close}} saveTest={command=>save(current=>applyTestCommand(current,command))}
-  saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))} {...(photoRequest?{photoRequest}:{})}/>;
+  saveEvent={command=>save(current=>applyPlannerCommand(current,command))} saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))} {...(photoRequest?{photoRequest}:{})}/>;
  if(target.kind==='exam-task')return <LegacyCoursework snapshot={snapshot} searchTarget={{id:target.id,close}} onPendingChange={ignorePending} save={command=>save(current=>applyCourseworkCommand(current,command))}/>;
  if(target.kind==='course'&&variant==='lc')return <CaoView snapshot={snapshot} searchTarget={{id:target.id,close}} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>;
  return <AssessmentDialog title="Record unavailable" close={close}><p>This record could not be opened.</p></AssessmentDialog>;
