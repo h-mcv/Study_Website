@@ -4,7 +4,7 @@ import type {ReviewSummary} from '../flashcards/review-summary.ts';
 import {dateKey,daysTo} from '../exam-prep/prep-model.ts';
 import {coverageAllowsDeck,type ClassCoverage} from './class-coverage.ts';
 import {archiveSubjectCompatible} from './archive-subject-scope.ts';
-import {materialQuestionEligible,materialSectionKey} from './study-materials.ts';
+import {materialQuestionEligible,materialSectionKey,materialAttemptCapacity} from './study-materials.ts';
 import {materialSelfCheckPolicy} from './material-self-check.ts';
 import {materialPracticePolicy,materialTransferBonus} from './material-practice-policy.ts';
 import {assessmentTargets,assessmentPracticePriorities,currentAssessmentScope,type AssessmentTarget} from './assessment-scope.ts';
@@ -144,11 +144,13 @@ export function studyActivityCandidates(data:PlannerData,review:ReviewSummary|un
   const m=materialById.get(q.materialId);
   return !!m&&compatibleArchive(data,m.subjectId,q.archive?.subjectKey)&&materialQuestionEligible(q,m,coverage);
  });
+ const canSaveMaterialAttempt=materialAttemptCapacity(data.studyMaterials)>0;
  const eligibleById=new Map(eligibleQuestions.map(q=>[q.id,q]));
  const difficulty=reviewedDifficultyPreferences(eligibleQuestions,materials,attempts,context.date);
  const readiness=materialScopeReadiness(eligibleQuestions,materials,attempts,context.date);
  const contrasts=practiceContrastIndex(eligibleQuestions,materials,attempts,context.date,readiness);
  for(const q of eligibleQuestions){
+  if(!q.referenceOnly&&!canSaveMaterialAttempt)continue;
   const m=materialById.get(q.materialId);
   if(!m)continue;
   const policy=materialPracticePolicy(q,m,attemptsByQuestion.get(q.id)??[],context.date);
