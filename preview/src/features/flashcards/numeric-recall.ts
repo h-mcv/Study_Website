@@ -1,3 +1,4 @@
+import {currentReviewedCard,type ReviewedCardIndex} from './reviewed-card-index.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 type Rational={n:bigint;d:bigint};
 export type NumericCriterion={version:1;value:string;absoluteTolerance:string;units:string[]};
@@ -56,14 +57,12 @@ export function numericResponseResult(criterion:NumericCriterion,response:string
 export function numericResponseScore(criterion:NumericCriterion,response:string):number|null{
  const result=numericResponseResult(criterion,response);return result==='unsupported'?null:Number(result==='correct');
 }
-export function numericQuestionCriterion(question:Record<string,unknown>,snapshot:LegacyStudySnapshot):NumericCriterion|null{
+export function numericQuestionCriterion(question:Record<string,unknown>,snapshot:LegacyStudySnapshot,index?:ReviewedCardIndex):NumericCriterion|null{
  if(question.type!=='short'||question.dimension!=='application'||question.stagedCardRecall!==true||!isRecord(question.taskData)||!Array.isArray(question.sourceRefs)||question.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
  const expected=validateNumericCriterion(question.taskData.numericCriterion),ref=question.sourceRefs[0];
  if(!expected||!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string')return null;
- const decks=snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===ref.deckId),deck=decks[0];
- if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
- const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
- if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==question.question||card.back!==question.answer)return null;
+ const card=currentReviewedCard(snapshot,ref.deckId,ref.cardId,index);
+ if(!card||card.type!=null&&card.type!=='term'||card.backHtml!=null||card.front!==question.question||card.back!==question.answer)return null;
  if(!isRecord(card.data)||Object.hasOwn(card.data,'exactRecallV1'))return null;
  const actual=readNumericCriterion(card.data);
  return actual&&JSON.stringify(actual)===JSON.stringify(expected)?actual:null;
