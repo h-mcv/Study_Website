@@ -18,6 +18,8 @@ let state={
   _syncUpdatedAt:100,sections:[{id:'s',name:'Functions',subs:[{id:'sub',name:'Polynomials'}]}],
   cards:[{id:'card-1',front:'First',back:'One',secId:'s',subId:'sub',custom:'retained'},{id:'card-2',front:'Second',back:'Two'}]}]
 };
+const published={id:'55555555-5555-4555-8555-555555555555',owner_id:'66666666-6666-4666-8666-666666666666',deck_id:'public-fixture',
+ owner_name:'Synthetic classmate',subject_name:'Mathematics',topic:'Community equations',card_count:1,copies:2,updated_at:'2026-01-01T10:00:00Z'};
 const independent=structuredClone(state.tasks);
 process.env.SITE_VARIANT='lc';
 process.env.STUDY_PARITY_SHELL='1';
@@ -49,6 +51,23 @@ try{
    state=body.p_state;
    revision='2026-01-01T10:00:00.'+String(123400+(++writes))+'+00:00';
    return route.fulfill({headers,json:revision});
+  }
+  if(method==='POST'&&url.pathname==='/functions/v1/ai-chat'){
+   const content=JSON.parse(request.postDataJSON().contents[0].parts[0].text);
+   assert.equal(content.topic,'Generated fixture');
+   assert.equal(content.format,'term');
+   return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify({outline:'Example summary',cards:[
+    {format:'term',front:'What does the slope represent?',back:'The rate of change.'},
+    {format:'term',front:'Unselected suggestion',back:'Not saved.'}
+   ]})}]}}]}});
+  }
+  if(method==='GET'&&url.pathname==='/rest/v1/community_decks'){
+   if(url.searchParams.get('id')==='eq.'+published.id)return route.fulfill({headers,json:{...published,snapshot:{sections:[],cards:[{front:'Public fixture prompt',back:'Public fixture answer'}]}}});
+   return route.fulfill({headers,json:[published]});
+  }
+  if(method==='POST'&&url.pathname==='/rest/v1/rpc/increment_community_copies'){
+   assert.deepEqual(request.postDataJSON(),{p_id:published.id});
+   return route.fulfill({headers,json:1});
   }
   if(method==='POST'&&url.pathname==='/rest/v1/feature_events')return route.fulfill({status:201,headers,body:''});
   if(method==='GET'&&url.pathname.startsWith('/rest/v1/'))return route.fulfill({headers,json:[]});
@@ -154,8 +173,39 @@ try{
  await page.reload();
  await deckByName('Graph model deck').click();
  await page.getByText('Show a labelled coordinate grid',{exact:true}).waitFor();
+ await page.getByRole('button',{name:/All decks/}).click();
+ await create.click();
+ await creation.getByRole('button',{name:/Magic Notes/}).click();
+ await creation.getByRole('combobox',{name:'Deck name',exact:true}).fill('Generated fixture');
+ await creation.getByRole('textbox',{name:'Source notes',exact:true}).fill('The slope represents the rate of change in y for each unit increase in x.');
+ await creation.getByRole('button',{name:/Generate with AI/}).click();
+ const review=creation.getByRole('region',{name:'Review generated flashcards',exact:true});
+ await review.getByRole('textbox',{name:'Prompt 1'}).waitFor();
+ assert.equal(writes,4);
+ await review.getByRole('checkbox',{name:'Include card 2'}).uncheck();
+ await review.getByRole('textbox',{name:'Answer 1'}).fill('Rate of change of y with respect to x.');
+ await review.getByRole('button',{name:'Add ticked cards'}).click();
+ await deckByName('Generated fixture').waitFor();
+ assert.equal(writes,5);
+ const generated=state.flashcardDecks.find(deck=>deck.topic==='Generated fixture');
+ assert.deepEqual(generated.cards.map(card=>card.back),['Rate of change of y with respect to x.']);
+ assert.equal(generated.isPrivate,true);
+ await page.getByRole('group',{name:'Flashcard library tabs'}).getByRole('button',{name:/Community/}).click();
+ const community=page.getByRole('region',{name:'Community flashcards',exact:true});
+ await community.getByText('Community equations',{exact:true}).waitFor();
+ await community.getByRole('button',{name:/Preview/}).click();
+ const publicPreview=page.getByRole('dialog',{name:'Community equations',exact:true});
+ await publicPreview.getByText('Public fixture prompt',{exact:true}).waitFor();
+ assert.equal(writes,5);
+ await publicPreview.getByRole('button',{name:/Add to my decks/}).click();
+ await page.getByRole('heading',{name:'Community equations',exact:true}).waitFor();
+ assert.equal(writes,6);
+ const copy=state.flashcardDecks.at(-1);
+ assert.equal(copy.isPrivate,true);
+ assert.equal(copy.cards[0].front,'Public fixture prompt');
+ assert.notEqual(copy.id,published.deck_id);
  assert.deepEqual(errors,[]);
- console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch, reconnect sync, and graph model save/reload passed.');
+ console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch, reconnect sync, graph model save/reload, reviewed generation and private Community copy passed.');
 }finally{
  await browser?.close();
  await server.close();

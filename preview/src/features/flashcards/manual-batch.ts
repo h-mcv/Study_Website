@@ -3,9 +3,9 @@ import {applyFlashcardCommand,deckSyncStamp,editableFlashcardDecks} from './flas
 import {folderSubjects} from './folder-commands.ts';
 import {buildStructuredCard,isBoardAddition,readCardFields,type CardFields} from './structured-card-editor.ts';
 import type {BoardAddition} from './legacy-board.ts';
-export const manualFormats=['term','list','timeline','info','graph'] as const;
+export const manualFormats=['term','list','timeline','info','graph','music-set-work'] as const;
 export type ManualFormat=typeof manualFormats[number];
-export type ManualRow={key:string;cardId?:string;format:ManualFormat;front:string;back:string;ordered:boolean;additions?:BoardAddition[];boardShapes?:unknown[];sectionId?:string;subId?:string};
+export type ManualRow={key:string;cardId?:string;format:ManualFormat;front:string;back:string;ordered:boolean;composer?:string;sourceNotes?:string;additions?:BoardAddition[];boardShapes?:unknown[];sectionId?:string;subId?:string};
 export const maximumManualRows=100;
 const safe=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max;
 export function readManualRows(raw:string):ManualRow[]|null{
@@ -14,13 +14,13 @@ export function readManualRows(raw:string):ManualRow[]|null{
   if(!Array.isArray(rows)||rows.length>maximumManualRows)return null;
   const keys=new Set<string>(),ids=new Set<string>(),result:ManualRow[]=[];
   for(const row of rows){
-   if(!isRecord(row)||!safe(row.key,80)||!row.key||keys.has(row.key)||!manualFormats.includes(row.format as ManualFormat)||!safe(row.front,2000)||!safe(row.back,20000)||typeof row.ordered!=='boolean'||row.additions!==undefined&&(!Array.isArray(row.additions)||row.format!=='graph'&&row.additions.length>0||row.additions.length>1000||!row.additions.every(isBoardAddition))||row.boardShapes!==undefined&&(row.format!=='graph'||!Array.isArray(row.boardShapes)||row.boardShapes.length>1000)||row.sectionId!==undefined&&!safe(row.sectionId,300)||row.subId!==undefined&&(!safe(row.subId,300)||Boolean(row.subId)&&!row.sectionId)||row.cardId!==undefined&&(!safe(row.cardId,300)||!row.cardId||ids.has(row.cardId)))return null;
+   if(!isRecord(row)||!safe(row.key,80)||!row.key||keys.has(row.key)||!manualFormats.includes(row.format as ManualFormat)||!safe(row.front,2000)||!safe(row.back,20000)||typeof row.ordered!=='boolean'||row.composer!==undefined&&!safe(row.composer,200)||row.sourceNotes!==undefined&&!safe(row.sourceNotes,6000)||row.additions!==undefined&&(!Array.isArray(row.additions)||row.format!=='graph'&&row.additions.length>0||row.additions.length>1000||!row.additions.every(isBoardAddition))||row.boardShapes!==undefined&&(row.format!=='graph'||!Array.isArray(row.boardShapes)||row.boardShapes.length>1000)||row.sectionId!==undefined&&!safe(row.sectionId,300)||row.subId!==undefined&&(!safe(row.subId,300)||Boolean(row.subId)&&!row.sectionId)||row.cardId!==undefined&&(!safe(row.cardId,300)||!row.cardId||ids.has(row.cardId)))return null;
    keys.add(row.key);if(typeof row.cardId==='string')ids.add(row.cardId);
-   result.push({key:row.key,format:row.format as ManualFormat,front:row.front,back:row.back,ordered:row.ordered,...(Array.isArray(row.additions)?{additions:row.additions}:{}),...(Array.isArray(row.boardShapes)?{boardShapes:row.boardShapes}:{}),...(typeof row.sectionId==='string'?{sectionId:row.sectionId}:{}),...(typeof row.subId==='string'?{subId:row.subId}:{}),...(typeof row.cardId==='string'?{cardId:row.cardId}:{})});
+   result.push({key:row.key,format:row.format as ManualFormat,front:row.front,back:row.back,ordered:row.ordered,...(typeof row.composer==='string'?{composer:row.composer}:{}),...(typeof row.sourceNotes==='string'?{sourceNotes:row.sourceNotes}:{}),...(Array.isArray(row.additions)?{additions:row.additions}:{}),...(Array.isArray(row.boardShapes)?{boardShapes:row.boardShapes}:{}),...(typeof row.sectionId==='string'?{sectionId:row.sectionId}:{}),...(typeof row.subId==='string'?{subId:row.subId}:{}),...(typeof row.cardId==='string'?{cardId:row.cardId}:{})});
   }return result;
  }catch{return null;}
 }
-export function manualFields(row:ManualRow):CardFields{return {...readCardFields()!,format:row.format,front:row.front,back:row.back,ordered:row.ordered,additions:row.additions??[],...(row.boardShapes===undefined?{}:{boardShapes:row.boardShapes})};}
+export function manualFields(row:ManualRow):CardFields{return {...readCardFields()!,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.format==='music-set-work'?{piece:row.front,composer:row.composer??'',sourceNotes:row.sourceNotes??''}:{}),additions:row.additions??[],...(row.boardShapes===undefined?{}:{boardShapes:row.boardShapes})};}
 export function manualRowError(row:ManualRow){if(row.format==='graph'&&row.cardId)return row.front.trim()?'':'Enter a card prompt.';const result=buildStructuredCard(manualFields(row));return 'error' in result?result.error:'';}
 type Target={deckId:string}|{subjectId:string;topic:string};
 export type ManualSection={id:string;name:string};
@@ -57,7 +57,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
    const present=new Set(checked.flatMap(row=>row.cardId?[row.cardId]:[]));
    editedIds=new Set(positions.filter(raw=>{
     const format=readCardFields(raw)?.format as ManualFormat,id=String(raw.id);
-    return manualFormats.includes(format)&&(format!=='graph'||present.has(id)||edit.remove.includes(id));
+    return manualFormats.includes(format)&&(!['graph','music-set-work'].includes(format)||present.has(id)||edit.remove.includes(id));
    }).map(raw=>String(raw.id)));
    if (new Set(edit.remove).size!==edit.remove.length || edit.remove.some(id=>!editedIds.has(id)||present.has(id)) ||
     [...editedIds].some(id=>!present.has(id)&&!edit.remove.includes(id))) return {error:'The deck cards changed. Reopen the editor before saving.'};
@@ -119,7 +119,7 @@ export function applyManualBatch(snapshot:LegacyStudySnapshot,target:Target,rows
  }
  // Build all changes in memory. A failed row returns no snapshot; only the caller's single revision-guarded save persists the batch.
  for(const row of remaining){
-  if(row.cardId){order.push(row.cardId);const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&f.front===row.front&&f.back===row.back&&f.ordered===row.ordered&&!row.additions?.length&&row.boardShapes===undefined){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
+  if(row.cardId){order.push(row.cardId);const old=editableFlashcardDecks(next).find(d=>d.raw.id===deckId)?.cards.find(c=>c.status==='identified'&&c.raw.id===row.cardId);const f=old?.status==='identified'?readCardFields(old.raw):null;if(f&&(row.format==='music-set-work'?f.piece===row.front&&f.composer===(row.composer??'')&&(f.sourceNotes??'')===(row.sourceNotes??''):f.front===row.front)&&f.back===row.back&&f.ordered===row.ordered&&!row.additions?.length&&row.boardShapes===undefined){const failed=place(row.cardId,row);if(failed)return failed;continue;}}
   const result=applyFlashcardCommand(next,{kind:'save-card',deckId,front:row.front,back:row.back,fields:manualFields(row),...(row.cardId?{cardId:row.cardId}:{})});
   if('error' in result)return result;next=result.snapshot;
   if(row.cardId){const failed=place(row.cardId,row);if(failed)return failed;}

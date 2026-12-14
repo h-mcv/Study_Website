@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 export type ReadRecording = (path: string, signal: AbortSignal) => Promise<Blob | null>;
 
-export function MusicRecording({ path, start, end, read }: { path: string; start: number; end: number | null; read?: ReadRecording }) {
+export function MusicRecording({ path, start, end, read,onPlayhead }: { path: string; start: number; end: number | null; read?: ReadRecording;onPlayhead?:(seconds:number)=>void }) {
   const controller = useRef<AbortController | null>(null);
   const objectUrl = useRef('');
   const [url, setUrl] = useState('');
@@ -58,6 +58,7 @@ export function MusicRecording({ path, start, end, read }: { path: string; start
         onTimeUpdate={event => {
           const player = event.currentTarget;
           if (end !== null && player.currentTime >= end && !player.paused) player.pause();
+          onPlayhead?.(player.currentTime);
         }}
         onError={() => setFeedback('This recording could not be played.')} />
         : <NativeButton type="button" disabled={loading} onClick={() => void load()}>{loading ? 'Loading recording…' : 'Load recording'}</NativeButton>}

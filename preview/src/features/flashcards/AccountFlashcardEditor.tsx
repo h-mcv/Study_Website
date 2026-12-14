@@ -8,6 +8,8 @@ import { CardBoardEditor } from './CardBoardEditor.tsx';
 import { readDeckSections } from './backup-decks.ts';
 import {DesktopFlashcardContext,type DeckEditorRequest} from './DesktopFlashcards';
 import { type BoardAddition } from './legacy-board.ts';
+import {MusicRecording,type ReadRecording} from './MusicRecording';
+import {generateSetWorkAnalysis,type AnalyseMusic,type MusicAnalysis} from './music-analysis';
 import { inspectMp3, type Recording, type UploadRecording } from './music-file.ts';
 
 import type { createMobileDraftGuard } from '../mobile/draft-leave-guard';
@@ -49,9 +51,10 @@ type Editor = EditorIdentity;
 type SectionOption = { label: string; sectionId: string; subId: string };
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
-function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard, restored, persist, subjectId }: {
+function CardForm({ editor, initial, board, topic, subjects, sections, placement, save, close, cancel, uploadRecording, guard, restored, persist, subjectId,originalRecording,readRecording,analyseMusic,aiRequest }: {
   editor: Editor; subjectId?:string | undefined; initial: CardFields; board: unknown; topic: string; subjects: unknown[];
-  sections: SectionOption[]; placement: number; save: (form: FormData, values: CardFields) => Promise<boolean>; close: () => void; cancel: () => void;
+  sections: SectionOption[]; placement: number; save: (form: FormData, values: CardFields, additional:CardFields[]) => Promise<boolean>; close: () => void; cancel: () => void;
+  originalRecording?:Recording|undefined;readRecording?:ReadRecording|undefined;analyseMusic?:AnalyseMusic|undefined;aiRequest?:ReturnType<typeof createStudyAiJson>|undefined;
   uploadRecording?: UploadRecording | undefined; guard?:DraftGuard|undefined; restored?:EditorFormValues|undefined; persist:(values:EditorFormValues)=>void;
 }) {
   const [format, setFormat] = useState(restored?.format??initial.format);
@@ -59,6 +62,17 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   const [requiresAudio,setRequiresAudio]=useState(restored?.requiresAudio??false);
   const formRef=useRef<HTMLFormElement>(null);
   const [picked, setPicked] = useState<{ file: File; duration: number; uploaded?: Recording } | null>(null);
+  const [playhead,setPlayhead]=useState(0),[audioUrl,setAudioUrl]=useState('');
+  const [analysis,setAnalysis]=useState<{value:MusicAnalysis;start:string;end:string}|null>(null);
+  const analysisRequest=useRef<AbortController|null>(null),fileInput=useRef<HTMLInputElement>(null);
+  useEffect(()=>()=>{request.current++;analysisRequest.current?.abort();},[]);
+  const selectedFile=picked?.file;
+  useEffect(()=>{
+   setPlayhead(0);
+   if(!selectedFile){setAudioUrl('');return;}
+   const url=URL.createObjectURL(selectedFile);setAudioUrl(url);
+   return()=>URL.revokeObjectURL(url);
+  },[selectedFile]);
   const [trimStart, setTrimStart] = useState(restored?.fields.start??(initial.start || '0'));
   const [trimEnd, setTrimEnd] = useState(restored?.fields.end??initial.end);
   const [audioBusy, setAudioBusy] = useState(false);
@@ -67,23 +81,66 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   const submission=useConfirmedEditorSave(guard);
   const music = format === 'music-extract' || format === 'music-set-work';
   const capture=useCallback(()=>{if(formRef.current&&!submission.busy&&!formRef.current.closest('fieldset:disabled')&&!formRef.current.querySelector(':scope > fieldset:disabled'))persist(captureEditorForm(formRef.current,format,additions,music&&requiresAudio));},[persist,format,additions,music,requiresAudio,submission.busy]);
-  useEffect(()=>{capture();},[capture,trimStart,trimEnd]);
+  useEffect(()=>{capture();},[capture,trimStart,trimEnd,audioBusy]);
   const instructions = format === 'timeline' ? 'One event per line. Put a date before a dash.'
     : format === 'info' || music ? 'Start headings with # and points with -. Indent sub-points two spaces.'
       : format === 'list' ? 'Enter one item per line.' : '';
   const label = format === 'graph' ? 'Drawing notes' : format === 'list' ? 'List items' : format === 'timeline' ? 'Timeline events'
     : format === 'info' || music ? 'Notes and headings' : 'Card answer';
 
+  async function runMusicAnalysis(){
+    const node=formRef.current;
+    if(!node||audioBusy||submission.busy||analysisRequest.current)return;
+    const form=new FormData(node),piece=field(form,'piece').trim().slice(0,180),composer=field(form,'composer').trim().slice(0,180);
+    const extract=format==='music-extract';
+    if(extract&&(!analyseMusic||!picked&&!originalRecording||requiresAudio&&!picked))return;
+    if(!extract&&(!aiRequest||!piece)){setAudioMessage('Enter the set-work title first.');return;}
+    const start=Number(trimStart),end=Number(trimEnd);
+    if(extract&&(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end-start>600||end>(picked?.duration??originalRecording?.durationSeconds??0))){
+      setAudioMessage('Choose a valid extract of up to 10 minutes.');return;
+    }
+    const controller=new AbortController();analysisRequest.current=controller;setAudioBusy(true);setAudioMessage('');
+    try{
+      let value:MusicAnalysis|null=null;
+      if(extract&&analyseMusic){
+        let recording=picked?.uploaded??(!picked?originalRecording:undefined);
+        if(!recording&&picked&&uploadRecording){
+          recording=await uploadRecording(picked.file,picked.duration)??undefined;
+          if(recording&&!controller.signal.aborted)setPicked({...picked,uploaded:recording});
+        }
+        if(recording&&!controller.signal.aborted)value=await analyseMusic({storagePath:recording.audioPath,startSeconds:start,endSeconds:end,pieceTitle:piece,composer},controller.signal);
+      }else if(aiRequest){
+        value=await generateSetWorkAnalysis(aiRequest,{piece,composer,sourceNotes:field(form,'sourceNotes')},controller.signal);
+      }
+      if(controller.signal.aborted)return;
+      if(!value){setAudioMessage('The analysis service did not return usable music questions or notes.');return;}
+      function fill(name:string,text:string){
+        const control=node?.elements.namedItem(name);
+        if(control instanceof HTMLInputElement||control instanceof HTMLTextAreaElement)control.value=text;
+      }
+      fill('back',value.analysis);
+      const first=value.questions[0];
+      if(first){fill('front',first.question);fill('accepted',first.acceptedAnswers.join('\n'));fill('marking',first.markingNotes);}
+      setAnalysis({value,start:trimStart,end:trimEnd});guard?.markEdited();capture();
+      setAudioMessage(first?'Analysis ready. '+value.questions.length+' questions will be saved after review.':'Set-work analysis generated. Check it before saving.');
+    }catch{if(!controller.signal.aborted)setAudioMessage('The music analysis service could not be reached.');}
+    finally{if(analysisRequest.current===controller){analysisRequest.current=null;if(!controller.signal.aborted)setAudioBusy(false);}}
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(audioBusy||submission.busy)return;
     if(music&&requiresAudio&&!picked){setAudioMessage('Choose the MP3 again before saving this recovered draft.');return;}
     const form = new FormData(event.currentTarget);
+    if(analysis&&format==='music-extract'&&(trimStart!==analysis.start||trimEnd!==analysis.end)){
+      setAudioMessage('The extract changed. Analyse this time range again before saving the generated questions.');return;
+    }
     const confirmed=await submission.run(async()=>{
     let values: CardFields = {
       format, front: field(form, 'front'), back: field(form, 'back'), additions, ordered: form.has('ordered'),
-      piece: field(form, 'piece'), composer: field(form, 'composer'), accepted: field(form, 'accepted'),
-      marking: field(form, 'marking'), start: field(form, 'start'), end: field(form, 'end')
+      piece: field(form, 'piece'),...(format==='music-set-work'?{sourceNotes:field(form,'sourceNotes')}:{}), composer: field(form, 'composer'), accepted: field(form, 'accepted'),
+      marking: field(form, 'marking'), start: field(form, 'start'), end: field(form, 'end'),
+      ...(analysis?{uncertainties:analysis.value.uncertainties}:{})
     };
     if (music && picked && uploadRecording) {
       const sample = buildStructuredCard({ ...values, recording: {
@@ -104,14 +161,16 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
       }
       values = { ...values, recording };
     }
-    return save(form, values);
+    if(music&&!values.recording&&originalRecording)values={...values,recording:originalRecording};
+    const additional=format==='music-extract'?(analysis?.value.questions.slice(1).map(question=>({...values,front:question.question,accepted:question.acceptedAnswers.join('\n'),marking:question.markingNotes}))??[]):[];
+    return save(form, values, additional);
     });
     if(confirmed)close();
   }
 
   return (
     <form ref={formRef} className="planner-form" onSubmit={submit} onChangeCapture={()=>{guard?.markEdited();capture();}}>
-      <fieldset className="sl-stack" disabled={submission.busy}>
+      <fieldset className="sl-stack" disabled={submission.busy||audioBusy}>
       {editor.kind !== 'card' && <label>Deck name<NativeInput name="topic" required maxLength={120} defaultValue={restored?.fields.topic??topic} /></label>}
       {editor.kind === 'new' && <label>Deck subject<NativeSelect name="subject" defaultValue={restored?.fields.subject??subjectId??''}>
         <option value="">General</option>
@@ -129,15 +188,16 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
         {sections.length > 1 && <label>Card section<NativeSelect name="section" defaultValue={restored?.fields.section??placement}>
           {sections.map((entry, index) => <option key={index} value={index}>{entry.label}</option>)}
         </NativeSelect></label>}
-        {format !== 'music-set-work' && <label>Card prompt<NativeTextArea name="front" rows={2} defaultValue={restored?.fields.front??initial.front} required maxLength={2000} /></label>}
+        {format==='music-extract'&&analyseMusic&&<p className="music-extract-prompt-note">The recording is the prompt. The AI creates questions for tests.</p>}
+        {format !== 'music-set-work' && <label>{format==='music-extract'?'Listening question':'Card prompt'}<NativeTextArea name="front" rows={2} defaultValue={restored?.fields.front??initial.front} required maxLength={2000} /></label>}
         {music && <>
           <label>Set work or piece<NativeInput name="piece" defaultValue={restored?.fields.piece??initial.piece} maxLength={200} required={format === 'music-set-work'} /></label>
           <label>Composer<NativeInput name="composer" defaultValue={restored?.fields.composer??initial.composer} maxLength={200} /></label>
-          {uploadRecording && <label>MP3 recording<NativeInput type="file" accept=".mp3,audio/mpeg" disabled={audioBusy}
+          {uploadRecording && <><NativeInput ref={fileInput} hidden aria-label="MP3 recording" type="file" accept=".mp3,audio/mpeg" disabled={audioBusy}
             onChange={async event => {
               const file = event.currentTarget.files?.[0];
               if (!file) return;
-              setRequiresAudio(true);
+              setRequiresAudio(true);setAnalysis(null);
               const version = ++request.current;
               setAudioBusy(true);
               setAudioMessage('');
@@ -155,14 +215,18 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
                 }
               } catch { setAudioMessage('The recording could not be read.'); }
               finally { if (version === request.current) setAudioBusy(false); }
-            }} /></label>}
-          {picked && <p>{picked.file.name}</p>}
+            }}/><div className="row music-upload-row"><NativeButton type="button" className="button" disabled={audioBusy} onClick={()=>fileInput.current?.click()}>🎵 {picked||originalRecording?'Replace MP3':'Upload MP3'}</NativeButton>
+             <span className="small">{picked?.file.name??originalRecording?.audioName??'MP3 only · max 25 MB'}</span></div></>}
+          {audioUrl?<audio controls preload="metadata" src={audioUrl} aria-label="Recording preview" onTimeUpdate={event=>setPlayhead(event.currentTarget.currentTime)}/>
+           :originalRecording&&readRecording?<MusicRecording path={originalRecording.audioPath} start={0} end={null} read={readRecording} onPlayhead={setPlayhead}/>:null}
+          {format==='music-set-work'&&aiRequest&&<>
+           <label>Source notes (optional)<NativeTextArea name="sourceNotes" maxLength={6000} rows={3} defaultValue={restored?.fields.sourceNotes??initial.sourceNotes??''}/></label>
+           <NativeButton type="button" className="button" disabled={audioBusy} onClick={()=>void runMusicAnalysis()}>{audioBusy?'Generating analysis…':'✨ Generate analysis'}</NativeButton>
+          </>}
           {requiresAudio&&!picked&&<p role="status">The draft fields are retained, but select the MP3 again before saving.</p>}
         </>}
         {format === 'list' && <label className="planner-check"><NativeInput name="ordered" type="checkbox" defaultChecked={restored?.ordered??initial.ordered} /> Keep answer order</label>}
         {format === 'graph' && <CardBoardEditor board={board} additions={additions} change={change=>{guard?.markEdited();setAdditions(change);}} />}
-        {instructions && <p>{instructions}</p>}
-        <label>{label}<NativeTextArea name="back" rows={4} defaultValue={restored?.fields.back??initial.back} required={format !== 'graph'} maxLength={20000} /></label>
         {format === 'music-extract' && <>
           <div className="planner-fields">
             <label>Start (seconds)<NativeInput name="start" type="number" step="any" min={0} required value={trimStart}
@@ -170,9 +234,18 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
             <label>End (seconds)<NativeInput name="end" type="number" step="any" min={0} required value={trimEnd}
               onChange={event => setTrimEnd(event.currentTarget.value)} /></label>
           </div>
+          <div className="row">
+           <NativeButton type="button" className="button ghost" disabled={!picked&&!originalRecording} onClick={()=>setTrimStart(String(Math.round(playhead*10)/10))}>Set start to playhead</NativeButton>
+           <NativeButton type="button" className="button ghost" disabled={!picked&&!originalRecording} onClick={()=>setTrimEnd(String(Math.round(playhead*10)/10))}>Set end to playhead</NativeButton>
+          </div>
+          {analyseMusic&&<NativeButton type="button" className="button primary" disabled={audioBusy||(!picked&&!originalRecording)||requiresAudio&&!picked} onClick={()=>void runMusicAnalysis()}>
+           {audioBusy?'Analysing…':'🤖 Analyse extract & generate test questions'}</NativeButton>}
+          {analysis?.value.questions.length?<details><summary>Generated test questions</summary><ol>{analysis.value.questions.map((question,index)=><li key={index}>{question.question}</li>)}</ol></details>:null}
           <label>Accepted answers, one per line<NativeTextArea name="accepted" rows={3} defaultValue={restored?.fields.accepted??initial.accepted} maxLength={3000} /></label>
           <label>Marking notes<NativeTextArea name="marking" rows={3} defaultValue={restored?.fields.marking??initial.marking} maxLength={3000} /></label>
         </>}
+        {instructions && <p>{instructions}</p>}
+        <label>{label}<NativeTextArea name="back" rows={4} defaultValue={restored?.fields.back??initial.back} required={format !== 'graph'} maxLength={20000} /></label>
       </>}
       {audioMessage && <p role="status">{audioMessage}</p>}
       {submission.failure&&<p role="status">{submission.failure}</p>}
@@ -185,9 +258,9 @@ function CardForm({ editor, initial, board, topic, subjects, sections, placement
   );
 }
 
-export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard, draftOwner, draftBrand, aiRequest,onGeneratedPendingChange,desktop, onClose }: {
+export function AccountFlashcardEditor({ snapshot, revision, save, offline = false, uploadRecording, guard, draftOwner, draftBrand, aiRequest,onGeneratedPendingChange,desktop, onClose,analyseMusic,readRecording }: {
   snapshot: LegacyStudySnapshot; revision: string; save: SaveAccountChange; offline?: boolean;
-  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;draftOwner?:string;draftBrand?:'lc'|'jc';aiRequest?:ReturnType<typeof createStudyAiJson>;onGeneratedPendingChange?:((pending:boolean)=>void)|undefined;desktop?:DeckEditorRequest|null|undefined;onClose?:()=>void;
+  uploadRecording?: UploadRecording | undefined;guard?:DraftGuard|undefined;draftOwner?:string;draftBrand?:'lc'|'jc';aiRequest?:ReturnType<typeof createStudyAiJson>;onGeneratedPendingChange?:((pending:boolean)=>void)|undefined;desktop?:DeckEditorRequest|null|undefined;onClose?:()=>void;analyseMusic?:AnalyseMusic;readRecording?:ReadRecording;
 }) {
   const decks = editableFlashcardDecks(snapshot);
   const [deckId, setDeckId] = useState(desktop?.deckId ?? '');
@@ -448,14 +521,16 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
         if(!window.confirm('Move this deck to the selected subject? Its cards and history stay unchanged; old folder memberships are removed.'))return;
         if(await submission.run(()=>submit(editor.revision,{kind:'move-deck-subject',deckId,subjectId})))closeEditor();
       }}><fieldset className="sl-stack" disabled={submission.busy}><label>New deck subject<NativeSelect name="subject" required defaultValue={restored?.fields.subject??''}><option value="">Choose a different subject</option>{folderSubjects(snapshot).filter(s=>s.id!==deck.raw.subjectId).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><NativeButton type="submit">Move deck</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton>{submission.failure&&<p role="status">{submission.failure}</p>}</fieldset></form>}
-      {(editor?.kind==='manual-new'||editor?.kind==='manual'&&deck)&&<ManualBatchEditor restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} existing={editor.kind==='manual'?cards.flatMap(c=>c.fields&&manualFormats.includes(c.fields.format as ManualFormat)&&(editor.manualMode==='edit'||c.fields.format!=='graph')?[{cardId:c.raw.id,format:c.fields.format as ManualFormat,front:c.fields.front,back:c.fields.back,ordered:c.fields.ordered,...(c.fields.format==='graph'&&isRecord(c.raw.data)?{originalBoard:c.raw.data.board}:{}),...(typeof c.raw.secId==='string'?{sectionId:c.raw.secId}:{}) ,...(typeof c.raw.subId==='string'?{subId:c.raw.subId}:{})}]:[]):[]} newDeck={editor.kind==='manual-new'?{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}:undefined} targetSections={sections} legacyMode={editor.manualMode} editDeck={editor.kind==='manual'&&editor.manualMode==='edit'&&deck?{subjectId:String(deck.raw.subjectId??''),topic:String(deck.raw.topic??''),subjects:folderSubjects(snapshot),sections}:undefined} busy={submission.busy} stale={editor.revision!==revision||offline&&editor.manualMode!=='create'} save={async(rows,destination,edit,sections)=>{if((!offline||editor.manualMode==='create'&&!edit)&&await submission.run(()=>save(editor.revision,current=>applyManualBatch(current,destination??{deckId},rows,edit,sections)))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
+      {(editor?.kind==='manual-new'||editor?.kind==='manual'&&deck)&&<ManualBatchEditor {...(aiRequest?{aiRequest}:{})} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} existing={editor.kind==='manual'?cards.flatMap(c=>c.fields&&manualFormats.includes(c.fields.format as ManualFormat)&&(editor.manualMode==='edit'||!['graph','music-set-work'].includes(c.fields.format))?[{cardId:c.raw.id,format:c.fields.format as ManualFormat,front:c.fields.format==='music-set-work'?c.fields.piece:c.fields.front,back:c.fields.back,ordered:c.fields.ordered,...(c.fields.format==='music-set-work'?{composer:c.fields.composer,sourceNotes:c.fields.sourceNotes??''}:{}),...(c.fields.format==='graph'&&isRecord(c.raw.data)?{originalBoard:c.raw.data.board}:{}),...(typeof c.raw.secId==='string'?{sectionId:c.raw.secId}:{}) ,...(typeof c.raw.subId==='string'?{subId:c.raw.subId}:{})}]:[]):[]} newDeck={editor.kind==='manual-new'?{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}:undefined} targetSections={sections} legacyMode={editor.manualMode} editDeck={editor.kind==='manual'&&editor.manualMode==='edit'&&deck?{subjectId:String(deck.raw.subjectId??''),topic:String(deck.raw.topic??''),subjects:folderSubjects(snapshot),sections}:undefined} busy={submission.busy} stale={editor.revision!==revision||offline&&editor.manualMode!=='create'} save={async(rows,destination,edit,sections)=>{if((!offline||editor.manualMode==='create'&&!edit)&&await submission.run(()=>save(editor.revision,current=>applyManualBatch(current,destination??{deckId},rows,edit,sections)))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet-new'&&<QuizletImport restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices.slice(0,1)} newDeck={{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}} busy={submission.busy} save={async(cards,_index,destination)=>{if(!destination)return false;if(await submission.run(()=>submit(editor.revision,{kind:'create-deck-terms',...destination,cards}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet'&&deck&&<QuizletImport key={deckId} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices} busy={submission.busy} save={async(cards,index)=>{const selected=choices[index];if(!selected)return false;if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards,placement:{sectionId:selected.sectionId,subId:selected.subId}}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='diagram'&&deck&&<DeckDiagramEditor key={deckId} original={deck.raw.diagram} restored={restored?.fields} persist={(diagram,fields)=>persist({...emptyEditorValues(),fields:{...fields,diagram:JSON.stringify(diagram)}})} busy={submission.busy} save={async diagram=>{if(await submission.run(()=>submit(editor.revision,{kind:'save-diagram',deckId,diagram})))closeEditor();else return false;return true;}} cancel={cancelEditor}/>}
       {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='import-new' && editor.kind!=='diagram' && editor.kind!=='quizlet' && editor.kind!=='quizlet-new' && editor.kind!=='move-deck' && editor.kind!=='manual' && editor.kind!=='manual-new' && (
         <CardForm editor={editor} initial={card?.fields ?? readCardFields()!} board={isRecord(card?.raw.data) ? card.raw.data.board : null}
           subjectId={desktop?.subjectId} topic={editor.kind === 'rename' ? String(deck?.raw.topic ?? '') : ''} subjects={subjects} sections={editor.kind === 'card' ? choices : []}
-          placement={placement} uploadRecording={uploadRecording} guard={guard} restored={restored} persist={persist} close={closeEditor} cancel={cancelEditor} save={(form, fields) => {
+          placement={placement} uploadRecording={uploadRecording} {...(analyseMusic?{analyseMusic}:{})} {...(readRecording?{readRecording}:{})}
+          {...(isRecord(card?.raw.data)&&typeof card.raw.data.audioPath==='string'&&typeof card.raw.data.durationSeconds==='number'
+            ?{originalRecording:{audioPath:card.raw.data.audioPath,audioName:typeof card.raw.data.audioName==='string'?card.raw.data.audioName:'Saved MP3',durationSeconds:card.raw.data.durationSeconds}}:{})} guard={guard} restored={restored} persist={persist} close={closeEditor} cancel={cancelEditor} save={(form, fields, additional) => {
             const topic = field(form, 'topic');
             const selected = choices[Number(field(form, 'section'))];
             const chosen = (selected && Number(field(form, 'section')) !== placement) ? selected : undefined;
@@ -466,7 +541,23 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
                   ...(editor.cardId ? { cardId: editor.cardId } : {}),
                   ...(editor.beforeCardId?{beforeCardId:editor.beforeCardId}:{}),
                   ...(chosen ? { placement: { sectionId: chosen.sectionId, subId: chosen.subId } } : {}) };
-            return submit(editor.revision, command);
+            if(!additional.length)return submit(editor.revision,command);
+            return save(editor.revision,current=>{
+              const first=applyFlashcardCommand(current,command);
+              if('error' in first)return first;
+              let next=first.snapshot;
+              const created=command.kind==='create-deck'&&Array.isArray(next.flashcardDecks)?next.flashcardDecks.at(-1):null;
+              const destination=isRecord(created)&&typeof created.id==='string'?created.id:deckId;
+              const place=chosen??(editor.cardId?choices[placement]:undefined);
+              if(!destination)return {error:'The recording deck is unavailable.'};
+              for(const values of additional){
+                const result=applyFlashcardCommand(next,{kind:'save-card',deckId:destination,front:values.front,back:values.back,fields:values,
+                  ...(place?{placement:{sectionId:place.sectionId,subId:place.subId}}:{})});
+                if('error' in result)return result;
+                next=result.snapshot;
+              }
+              return {snapshot:next};
+            });
           }} />
       )}
   </>;

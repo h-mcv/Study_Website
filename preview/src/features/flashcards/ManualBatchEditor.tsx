@@ -9,14 +9,16 @@ import '../classes/notebook.css';
 import {LegacyBoardPreview} from './LegacyBoardPreview';
 import {isRecord} from '../../data/legacy-snapshot';
 import {boardSize} from './legacy-board';
+import type {createStudyAiJson} from '../../data/study-ai-json';
+import {generateSetWorkAnalysis} from './music-analysis';
 import {cardFormats} from './structured-card-editor.ts';
 const fresh=():ManualRow=>({key:crypto.randomUUID(),format:'term',front:'',back:'',ordered:false});
 type Existing=Omit<ManualRow,'key'> & {cardId:string;originalBoard?:unknown};
 type Section=ManualSection&{subs?:readonly ManualSection[]};
 const sectionKey=(sectionId='',subId='')=>JSON.stringify([sectionId,subId]);
-type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
-export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel,legacyMode,editDeck,targetSections=[]}:Props){
- const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(legacyMode==='edit'?existing.map(row=>({cardId:row.cardId,format:row.format,front:row.front,back:row.back,ordered:row.ordered,key:crypto.randomUUID(),...(row.sectionId===undefined?{}:{sectionId:row.sectionId}),...(row.subId===undefined?{}:{subId:row.subId})})):legacyMode==='create'?[fresh(),fresh(),fresh()]:newDeck?[fresh()]:[]));
+type Props={aiRequest?:ReturnType<typeof createStudyAiJson>;restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
+export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel,legacyMode,editDeck,targetSections=[],aiRequest}:Props){
+ const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(legacyMode==='edit'?existing.map(row=>({cardId:row.cardId,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.composer===undefined?{}:{composer:row.composer}),...(row.sourceNotes===undefined?{}:{sourceNotes:row.sourceNotes}),key:crypto.randomUUID(),...(row.sectionId===undefined?{}:{sectionId:row.sectionId}),...(row.subId===undefined?{}:{subId:row.subId})})):legacyMode==='create'?[fresh(),fresh(),fresh()]:newDeck?[fresh()]:[]));
  const [subject,setSubject]=useState(restored?.subject??newDeck?.initialSubject??editDeck?.subjectId??''),[topic,setTopic]=useState(restored?.topic??editDeck?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
  const [drawing,setDrawing]=useState<string|null>(null);
  const [removed,setRemoved]=useState<string[]>(()=>existing.filter(card=>restored?.removedCards?.split('\n').includes(card.cardId)).map(card=>card.cardId));
@@ -76,8 +78,9 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
         {legacyMode==='edit'&&<><NativeButton type="button" className="button ghost icon fc-editor-drag-handle" draggable aria-label="Drag to reorder" onDragStart={event=>{event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('application/x-studylc-flashcard-row',row.key);}}>⠿</NativeButton>
          <NativeButton type="button" className="button ghost icon" aria-label="Move up" disabled={!index} onClick={()=>move(index,-1)}>↑</NativeButton><NativeButton type="button" className="button ghost icon" aria-label="Move down" disabled={index===rows.length-1} onClick={()=>move(index,1)}>↓</NativeButton></>}
         <NativeButton type="button" className="button ghost danger icon" aria-label="Remove" onClick={()=>{if(row.cardId&&!window.confirm('Delete this card when you save the deck? Its previous study history will be retained.'))return;if(row.cardId)setRemoved(old=>[...old,row.cardId!]);setRows(old=>old.filter(item=>item.key!==row.key));}}>✕</NativeButton></div>
-       <NativeInput aria-label={'Card '+(index+1)+' prompt'} value={row.front} placeholder={row.format==='term'?'Term / cover word':'Title / prompt'} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/>
-       {row.format==='graph'?<GraphRow board={boardFor(row)} row={row} open={()=>setDrawing(row.key)}/>:<NativeTextArea aria-label={'Card '+(index+1)+' answer'} value={row.back} placeholder={row.format==='term'?'Definition':row.format==='list'?'Enter one item per line.':row.format==='timeline'?'One date - event per line.':'Use # headings, - points and indented subpoints.'} rows={row.format==='term'?2:4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/>}
+       <NativeInput aria-label={'Card '+(index+1)+' prompt'} value={row.front} placeholder={row.format==='term'?'Term / cover word':row.format==='music-set-work'?'Set work title':'Title / prompt'} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/>
+       {row.format==='music-set-work'&&<MusicSetWorkRow row={row} change={patch=>change(row.key,patch)} request={aiRequest}/>}
+       {row.format==='graph'?<GraphRow board={boardFor(row)} row={row} open={()=>setDrawing(row.key)}/>:<NativeTextArea aria-label={'Card '+(index+1)+' answer'} value={row.back} placeholder={row.format==='music-set-work'?'Analysis · # headings, - points':row.format==='term'?'Definition':row.format==='list'?'Enter one item per line.':row.format==='timeline'?'One date - event per line.':'Use # headings, - points and indented subpoints.'} rows={row.format==='term'?2:4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/>}
        {row.format==='list'&&<label className="small"><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Order matters (items must be typed in this order)</label>}
        {row.front.trim()&&row.back.trim()&&manualRowError(row)&&<p className="small">{manualRowError(row)}</p>}
       </div>
@@ -95,7 +98,7 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
  <fieldset className="sl-stack" disabled={busy}>
  {newDeck&&<><label>Batch deck subject<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}><option value="">Choose subject</option>{newDeck.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>Batch deck name<NativeInput value={topic} maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></>}
  {!newDeck&&<div className="sl-stack"><label>Existing card to edit<NativeSelect value={selected} onChange={event=>setSelected(event.currentTarget.value)}><option value="">Select a saved card</option>{available.map(c=><option key={c.cardId} value={c.cardId}>{c.front}</option>)}</NativeSelect></label><NativeButton type="button" disabled={!selected||rows.length>=maximumManualRows} onClick={()=>{const card=available.find(c=>c.cardId===selected);if(card){setRows(old=>[...old,{...card,key:crypto.randomUUID()}]);setSelected('');}}}>Add existing card to batch</NativeButton></div>}
- {rows.map((row,index)=><article className="sl-card sl-stack" key={row.key}><strong>Card {index+1}{row.cardId?' · existing':''}</strong><label>Format {index+1}<NativeSelect aria-label={'Batch format '+(index+1)} value={row.format} disabled={!!row.cardId} onChange={event=>change(row.key,{format:event.currentTarget.value as ManualFormat})}>{manualFormats.filter(format=>format!=='graph').map(f=><option key={f} value={f}>{cardFormats[f]}</option>)}</NativeSelect></label><label>Prompt {index+1}<NativeTextArea aria-label={'Batch prompt '+(index+1)} value={row.front} rows={2} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/></label><label>Answer {index+1}<NativeTextArea aria-label={'Batch answer '+(index+1)} value={row.back} rows={4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/></label>
+ {rows.map((row,index)=><article className="sl-card sl-stack" key={row.key}><strong>Card {index+1}{row.cardId?' · existing':''}</strong><label>Format {index+1}<NativeSelect aria-label={'Batch format '+(index+1)} value={row.format} disabled={!!row.cardId} onChange={event=>change(row.key,{format:event.currentTarget.value as ManualFormat})}>{manualFormats.filter(format=>format!=='graph'&&format!=='music-set-work').map(f=><option key={f} value={f}>{cardFormats[f]}</option>)}</NativeSelect></label><label>Prompt {index+1}<NativeTextArea aria-label={'Batch prompt '+(index+1)} value={row.front} rows={2} maxLength={2000} onChange={event=>change(row.key,{front:event.currentTarget.value})}/></label><label>Answer {index+1}<NativeTextArea aria-label={'Batch answer '+(index+1)} value={row.back} rows={4} maxLength={20000} onChange={event=>change(row.key,{back:event.currentTarget.value})}/></label>
  {row.format==='list'&&<label><NativeInput type="checkbox" checked={row.ordered} onChange={event=>change(row.key,{ordered:event.currentTarget.checked})}/> Keep list order</label>}
  {row.format==='timeline'&&<p className="sl-help">One date - event per line.</p>}{row.format==='info'&&<p className="sl-help">Use # headings, - points and indented subpoints.</p>}
  {manualRowError(row)&&<p className="sl-help">{manualRowError(row)}</p>}
@@ -166,4 +169,32 @@ function GraphAnswerEditor({row,board,close,save}:{row:ManualRow;board:unknown;c
    </aside>
   </div>
  </section></LegacyDialog>;
+}
+
+function MusicSetWorkRow({row,change,request}:{row:ManualRow;change:(patch:Partial<ManualRow>)=>void;request:ReturnType<typeof createStudyAiJson>|undefined}){
+ const controller=useRef<AbortController|null>(null),latest=useRef(row);
+ latest.current=row;
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>()=>controller.current?.abort(),[]);
+ async function generate(){
+  if(!request||controller.current)return;
+  if(row.back.trim()&&!window.confirm('Replace the current analysis with a new draft?'))return;
+  const abort=new AbortController();controller.current=abort;setBusy(true);setMessage('');
+  try{
+   const result=await generateSetWorkAnalysis(request,{piece:row.front,composer:row.composer??'',sourceNotes:row.sourceNotes??''},abort.signal);
+   if(abort.signal.aborted)return;
+   if(row.front!==latest.current.front||row.composer!==latest.current.composer||row.sourceNotes!==latest.current.sourceNotes||row.back!==latest.current.back){
+    setMessage('The card changed during generation. Existing edits were retained.');return;
+   }
+   if(result){change({back:result.analysis});setMessage('Set-work analysis generated. Check it before saving.');}
+   else setMessage('The analysis service did not return usable music notes.');
+  }catch{if(!abort.signal.aborted)setMessage('The music analysis service could not be reached.');}
+  finally{if(controller.current===abort){controller.current=null;if(!abort.signal.aborted)setBusy(false);}}
+ }
+ return <div className="music-editor">
+  <label className="field">Composer (optional)<NativeInput value={row.composer??''} maxLength={200} onChange={event=>change({composer:event.currentTarget.value})}/></label>
+  <label className="field">Source notes (optional)<NativeTextArea rows={3} value={row.sourceNotes??''} maxLength={6000} onChange={event=>change({sourceNotes:event.currentTarget.value})}/></label>
+  {request&&<NativeButton type="button" className="button" disabled={busy||!row.front.trim()} onClick={()=>void generate()}>{busy?'Generating analysis…':'✨ Generate analysis'}</NativeButton>}
+  {message&&<p role="status">{message}</p>}
+ </div>;
 }

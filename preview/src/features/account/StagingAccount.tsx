@@ -3,6 +3,7 @@ import {SettingsDialog} from './SettingsDialog';
 import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
 import {SocialNotifications,emptySocialBadges,type SocialBadgeState} from './SocialNotifications';
 import {StudyNotifications} from './StudyNotifications';
+import {tourChapters} from './workspace-tour';
 import {WorkspaceTour} from './WorkspaceTour';
 import {readAccountAppearance,type AccountAppearance} from './account-appearance';
 import {createAnnouncements,dismissAnnouncement,applyAnnouncementAction} from '../../data/announcements';
@@ -10,7 +11,7 @@ import {Announcements} from './Announcements';
 import {AdminWorkspace} from './AdminWorkspace';
 import {spotifyReleaseEnabled,type SpotifyReturn} from '../../data/spotify-auth';
 import {SpotifyConnectionPanel} from './SpotifyConnectionPanel';
-import { NativeButton } from '../../ui/native-controls';
+import { NativeButton,NativeSelect } from '../../ui/native-controls';
 import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { StagingAuthForm, RecoveryPasswordForm } from './StagingAuthForm';
 import { createRecoveryFetch, readAuthReturn, readLegacyAuthReturn, createRecoveryLock, recoveryOwner, runExclusiveRecovery } from './auth-lifecycle';
@@ -63,6 +64,7 @@ import {DesktopFlashcards, type DeckEditorRequest} from '../flashcards/DesktopFl
 import {GeneratedCards} from '../flashcards/GeneratedCards';
 import {ShareDeck, ImportSharedDeck, createDeckShareCode, readSharedDeck} from '../flashcards/DeckSharing';
 import {importCommunityDeck, publicDeckDraft, setDeckCommunityVisibility} from '../flashcards/community-model';
+import {readMusicAnalysis,validMusicExtract} from '../flashcards/music-analysis';
 import { AccountFlashcardEditor } from '../flashcards/AccountFlashcardEditor.tsx';
 import { MobileFlashcardWorkspace } from '../mobile/MobileFlashcardWorkspace';
 import { useMobileDraftGuard } from '../mobile/use-mobile-draft-guard';
@@ -122,6 +124,7 @@ import { LocalCopyReviewPanel } from './LocalCopyReviewPanel';
 import { ForeignCachePanel } from './ForeignCachePanel';
 import { FileBackupPanel } from './FileBackupPanel';
 
+const LegacyWorkspaceDemo=lazy(()=>import('./LegacyWorkspaceDemo').then(module=>({default:module.LegacyWorkspaceDemo})));
 const AccountFormulaBook=variant==='lc'?lazy(()=>import('../formula/FormulaBook')):null;
 const ignoreSearchDraft=()=>{};
 const emptyLegacyStorage:Pick<Storage,'getItem'|'setItem'> = { getItem: () => null, setItem:()=>{} };
@@ -177,6 +180,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [mobileTool,setMobileTool]=useState<'study'|'edit'|'recover'>('study');
   const [setupTimetable,setSetupTimetable] = useState(false);
   const [setupPeriods,setSetupPeriods]=useState<string|null>(null);
+  const [demo,setDemo]=useState<{owner:string;chapter:string;onboarding:boolean}|null>(null);
+  const [demoChapter,setDemoChapter]=useState('welcome');
   const [setupWelcomeRequest,setSetupWelcomeRequest]=useState(0),[setupPhotoRequest,setSetupPhotoRequest]=useState(0),[setupPrefsOpen,setSetupPrefsOpen]=useState(false);
 
   const [setupGuided,setSetupGuided]=useState(false),[guidedVisible,setGuidedVisible]=useState(false),[guidedActive,setGuidedActive]=useState(false);
@@ -188,6 +193,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [studyStatus, setStudyStatus] = useState<{ owner: string; message: string; reload?: boolean } | null>(null);
   const [studyBusy, setStudyBusy] = useState(false);
   const saving = useRef(false);
+  const [importedDeck,setImportedDeck]=useState<{owner:string;id:string;subjectId:string}|null>(null);
   const [selection, setSelection] = useState<{ owner: string; id: string | null } | null>(null);
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
@@ -444,7 +450,15 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const initialFlashcardSubject=originalFlashcards?new URLSearchParams(window.location.search).get('subject')??'':'';
   const renderFlashcardEditor=(desktop?:DeckEditorRequest|null,onClose?:()=>void)=>activeOwner&&displayedDecks&&deckRevision?<AccountFlashcardEditor snapshot={displayedDecks} revision={deckRevision}
               {...(desktop!==undefined?{desktop}:{} )} {...(onClose?{onClose}:{} )}
-              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} {...(cloud?{aiRequest:createStudyAiJson(client.functions,session,activeOwner)}:{})} onGeneratedPendingChange={setGeneratedPending} guard={mobile?mobileDraft:undefined} draftOwner={activeOwner} {...(variant==='lc'||variant==='jc'?{draftBrand:variant}:{})} uploadRecording={cloud ? async (file, duration) => {
+              save={cloud ? saveStudy : drafts.saveOffline} offline={!cloud} {...(cloud?{aiRequest:createStudyAiJson(client.functions,session,activeOwner)}:{})} onGeneratedPendingChange={setGeneratedPending} {...(cloud&&!mobile&&presentation?{analyseMusic:async(input,signal)=>{
+               if(signal.aborted||session.getSnapshot()!==account||!validMusicExtract(input,cloud.ownerId))return null;
+               const result=await client.functions.invoke('music-analysis',{body:{...input,questionCount:4},signal});
+               return result.error||signal.aborted||session.getSnapshot()!==account?null:readMusicAnalysis(result.data);
+              },readRecording:async(path,signal)=>{
+               if(!isOwnedRecording(path,cloud.ownerId)||signal.aborted||session.getSnapshot()!==account)return null;
+               const {data,error}=await client.storage.from('music-audio').download(path,{}, {signal,cache:'no-store'});
+               return !error&&!signal.aborted&&session.getSnapshot()===account?data:null;
+              }}:{})} guard={mobile?mobileDraft:undefined} draftOwner={activeOwner} {...(variant==='lc'||variant==='jc'?{draftBrand:variant}:{})} uploadRecording={cloud ? async (file, duration) => {
                 if (session.getSnapshot() !== account) return null;
                 const path = cloud.ownerId + '/' + crypto.randomUUID() + '.mp3';
                 const { data, error } = await client.storage.from('music-audio').upload(path, file, {
@@ -456,7 +470,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const flashcardPanels=activeOwner&&displayedDecks&&deckRevision?{
     recovery:cloud?<AccountDraftRecovery key={cloud.ownerId} session={session} writer={writer} snapshot={cloud.snapshot}/>:undefined,
     editor:renderFlashcardEditor(),
-    study:<FlashcardStudy mobile={mobile} snapshot={displayedDecks} initialSubject={initialFlashcardSubject} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={originalFlashcards||!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest,...(presentation&&!mobile?{openSavedReview:(id:string)=>{if(canLeaveAccountWork()){setSelection({owner:activeOwner,id});setView('review');}}}:{}), readRecording: async (path, signal) => {
+    study:<FlashcardStudy mobile={mobile} importedDeck={importedDeck?.owner===activeOwner?importedDeck:null} onImportedDeckOpened={()=>setImportedDeck(null)} snapshot={displayedDecks} initialSubject={initialFlashcardSubject} speechEnabled={!!cloud&&cloud.snapshot.settings.flashcardTtsEnabled!==false} visible={originalFlashcards||!mobile||mobileTool==='study'} onStudyActiveChange={focusCallback} onTutorPendingChange={setTutorPending} {...(cloud ? {tutorRequest:mathsRequest,...(presentation&&!mobile?{openSavedReview:(id:string)=>{if(canLeaveAccountWork()){setSelection({owner:activeOwner,id});setView('review');}}}:{}), readRecording: async (path, signal) => {
               if (!isOwnedRecording(path, cloud.ownerId) || session.getSnapshot() !== account) return null;
               const { data, error } = await client.storage.from('music-audio').download(path, {}, { signal, cache: 'no-store' });
               return !error && !signal.aborted && session.getSnapshot() === account ? data : null;
@@ -525,7 +539,15 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     disabled={!!settingsBlocked||schoolPending||appearancePending||planningPending||maintenancePending}
     onPendingChange={setStudyPrefsPending} onClose={presentation.onCloseSettings}/>}
    {cloud&&!mobile&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={!!settingsBlocked||appearancePending}/>}
-   {cloud&&!mobile&&<WorkspaceTour key={'workspacetour:' + (cloud.ownerId)} yearGroup={cloud.snapshot.settings.yearGroup} slow={cloud.snapshot.settings.dyslexiaMode===true} disabled={busy||studyBusy||protectedPending}/>}
+   {cloud&&!mobile&&(settingsDialog?<section className="card section parity-settings-section" aria-label="Workspace walkthrough">
+    <div className="settings-row"><div><strong>Replay Sparky's tour</strong><p className="small">Take the full tour or revisit one part of the site.</p></div>
+     <label className="field">Tour chapter<NativeSelect value={demoChapter} onChange={event=>setDemoChapter(event.currentTarget.value)}>
+      <option value="welcome">Full walkthrough</option>{tourChapters(variant==='lc',cloud.snapshot.settings.yearGroup).filter(chapter=>chapter.id!=='welcome'&&chapter.id!=='finish').map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
+     </NativeSelect></label><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={()=>{
+      if(!canLeaveAccountWork())return;presentation?.onCloseSettings?.();setDemo({owner:cloud.ownerId,chapter:demoChapter,onboarding:false});
+     }}>Start walkthrough</NativeButton>
+    </div>
+   </section>:<WorkspaceTour key={'workspacetour:'+cloud.ownerId} yearGroup={cloud.snapshot.settings.yearGroup} slow={cloud.snapshot.settings.dyslexiaMode===true} disabled={busy||studyBusy||protectedPending}/>)}
    {presentation&&cloud&&!mobile&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={!!settingsBlocked||appearancePending}/>}
    {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section"><h3>Feature requests</h3><p className="small">Suggest an improvement or vote for an idea.</p><a className="button ghost" href="/feature-requests">View feature requests</a></section>}
   </>;
@@ -615,7 +637,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&<SchoolYearPanel onPendingChange={setYearPending} key={'schoolyearpanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
           {!settingsDialog&&view!=='settings'&&cloud&&!cloud.snapshot.settings.schoolId&&schoolChoice}
           {view==='settings'&&!mobile&&!settingsDialog&&accountSettings}
-          {cloud&&!mobile&&<GuidedAccountSetup onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setSetupWelcomeRequest(request=>request+1);}}}/>}
+          {cloud&&!mobile&&<GuidedAccountSetup onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setDemo({owner:cloud.ownerId,chapter:'welcome',onboarding:true});}}}/>}
           {!presentation?<nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>chooseView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>chooseView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>chooseView('community')}>Community</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='chat'} onClick={()=>chooseView('chat')}>Chat rooms</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>chooseView('sparky')}>Sparky</NativeButton>
@@ -671,7 +693,8 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
                 }}>Keep this deck private</NativeButton>
                   <Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending} initialPublishId={deckId}/></>,
               }:{})}
-              community={cloud?<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}/>:undefined}
+              community={cloud?<Community service={community} session={session} originalUrl={site.origin} onPendingChange={setCommunityPending}
+               onOpenImported={(id,subjectId)=>setImportedDeck({owner:cloud.ownerId,id,subjectId})}/>:undefined}
               utility={mobile?<details className="mobile-flashcard-account" data-no-card-swipe><summary>Account &amp; sync</summary>
                 <div className="study-actions"><NativeButton type="button" className="button" disabled={!cloud||studyBusy||busy} onClick={refresh}>Refresh account data</NativeButton>
                   <NativeButton type="button" className="button" disabled={!cloud||mobileDraftPending} onClick={()=>chooseView('review')}>Saved study sessions</NativeButton>
@@ -705,9 +728,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </>}
         </div>
       )}
-      {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&presentation?.navigateSetupTour&&!adminOpen&&setupPeriods!==cloud.ownerId&&<LegacySetupAssistant key={cloud.ownerId}
+      {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&presentation?.navigateSetupTour&&!adminOpen&&demo?.owner!==cloud.ownerId&&setupPeriods!==cloud.ownerId&&<LegacySetupAssistant key={cloud.ownerId}
        snapshot={cloud.snapshot} welcomeRequest={setupWelcomeRequest} disabled={protectedPending||studyBusy||Boolean(studyStatus?.reload)}
        openPhoto={()=>{setSetupPhotoRequest(request=>request+1);}} openPreferences={()=>setSetupPrefsOpen(true)} navigate={presentation.navigateSetupTour}/>}
+      {cloud&&!mobile&&demo?.owner===cloud.ownerId&&<Suspense fallback={<p role="status">Loading walkthrough…</p>}><LegacyWorkspaceDemo key={demo.owner} firstName={typeof cloud.snapshot.settings.firstName==='string'?cloud.snapshot.settings.firstName:''}
+       yearGroup={typeof cloud.snapshot.settings.yearGroup==='string'?cloud.snapshot.settings.yearGroup:''} slow={cloud.snapshot.settings.dyslexiaMode===true} initialChapter={demo.chapter}
+       close={()=>{setDemo(null);if(demo.onboarding)setSetupWelcomeRequest(request=>request+1);}}/></Suspense>}
       {cloud&&!mobile&&setupPrefsOpen&&<StudyPreferencesDialog snapshot={cloud.snapshot} revision={cloud.revision}
        writer={writer} disabled={!!settingsBlocked} onPendingChange={setStudyPrefsPending} onClose={()=>setSetupPrefsOpen(false)}/>}
       {cloud&&presentation?.searchOpen&&presentation.onCloseSearch&&!mobile&&<StudyRecordSearch snapshot={cloud.snapshot} includeCao={variant==='lc'} close={presentation.onCloseSearch}

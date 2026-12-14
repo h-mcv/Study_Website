@@ -213,8 +213,8 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange,initialSubject='',openSavedReview }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;initialSubject?:string;openSavedReview?:(id:string)=>void;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange,initialSubject='',openSavedReview,importedDeck,onImportedDeckOpened }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;initialSubject?:string;openSavedReview?:(id:string)=>void;importedDeck?:{id:string;subjectId:string}|null;onImportedDeckOpened?:()=>void;
 }) {
   const parity=!!useContext(ParityContext),[mixedOpen,setMixedOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false);
   const originalWorkspace=!!useContext(DesktopFlashcardContext);
@@ -226,6 +226,9 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
   const [mixedRound,setMixedRound]=useState<{label:string;cards:(StudyCard&{sourceLabel:string})[]}|null>(null);
   const [search, setSearch] = useState('');
   const [librarySubject,setLibrarySubject]=useState(initialSubject);
+  useEffect(()=>{
+   if(importedDeck){setSelectedId(importedDeck.id);setLibrarySubject(importedDeck.subjectId);setMixedSubject(importedDeck.subjectId);onImportedDeckOpened?.();}
+  },[importedDeck,onImportedDeckOpened]);
   const [dueOnly,setDueOnly]=useState(false);
   const [asOf,setAsOf]=useState(()=>Date.now());
   const summary=useMemo(()=>readReviewSummary(snapshot,asOf),[snapshot,asOf]);

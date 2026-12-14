@@ -68,3 +68,15 @@ test('graph drafts create and extend model boards in a single deck edit',()=>{
  const oldDraft=applyManualBatch(created.snapshot,{deckId:deck.id},[{...term,cardId:text.id}],{remove:[],topic:deck.topic,subjectId:'m'});
  assert.deepEqual(oldDraft.snapshot.flashcardDecks[0].cards[0],card);
 });
+test('set-work rows retain the piece, composer and source notes through a batch edit',()=>{
+ const row={...term,format:'music-set-work',front:'Example work',back:'# Tempo\n- Andante',composer:'Example composer',sourceNotes:'Class notes'};
+ const created=applyManualBatch(base,{subjectId:'m',topic:'Music'},[row]);
+ assert.ok(created.snapshot,created.error);
+ const [deck]=created.snapshot.flashcardDecks,[card]=deck.cards;
+ assert.equal(card.data.pieceTitle,'Example work');
+ assert.equal(card.data.sourceNotes,'Class notes');
+ const result=applyManualBatch(created.snapshot,{deckId:deck.id},[{...row,cardId:card.id,composer:'Corrected name'}],{remove:[],topic:deck.topic,subjectId:'m'});
+ assert.ok(result.snapshot,result.error);
+ assert.equal(result.snapshot.flashcardDecks[0].cards[0].id,card.id);
+ assert.equal(result.snapshot.flashcardDecks[0].cards[0].data.composer,'Corrected name');
+});

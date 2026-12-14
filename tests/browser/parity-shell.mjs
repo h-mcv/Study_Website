@@ -103,6 +103,10 @@ try{
      const data=text.pages?{hits:[{page:2,label:'Question 2',snippet:'Solve the fixture equation.'}]}:{topicKey:'equations'};
      return route.fulfill({headers,json:{candidates:[{content:{parts:[{text:JSON.stringify(data)}]}}]}});
     }
+    if(method==='HEAD'&&signedIn&&['/rest/v1/watch_tokens','/rest/v1/spotify_tokens'].includes(url.pathname)){
+      assert.equal(url.searchParams.get('user_id'),'eq.'+user.id);
+      return route.fulfill({status:200,headers:{...headers,'content-range':'*/0','access-control-expose-headers':'Content-Range'},body:''});
+    }
     if(url.pathname==='/rest/v1/announcements')return route.fulfill({headers,json:[]});
     if(url.pathname==='/rest/v1/feature_events'&&method==='POST')return route.fulfill({status:201,headers,body:''});
     // This RPC is a read, despite PostgREST using POST for its transport.
@@ -600,7 +604,8 @@ try{
   await composerInput.fill('Hello @Fixture');
   await chat.getByRole('group',{name:'Mention a room member'}).getByRole('button',{name:/Fixture classmate/}).click();
   assert.equal(await composerInput.inputValue(),'Hello @[Fixture classmate] ');
-  await chat.getByRole('button',{name:'Discard message',exact:true}).click();
+  await composerInput.fill('');
+  assert.equal(await chat.getByRole('button',{name:'Send',exact:true}).isDisabled(),true);
 
   const tabs=chat.getByRole('group',{name:'Room section',exact:true});
   await tabs.getByRole('button',{name:/Leaderboard/}).click();
@@ -744,6 +749,24 @@ try{
   await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
   await profileAccount.page.reload();
   await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
+  await profileAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
+  await profileAccount.page.getByRole('button',{name:'Start walkthrough',exact:true}).click();
+  const tour=profileAccount.page.getByRole('dialog',{name:'Workspace demonstration',exact:true});
+  await tour.getByRole('button',{name:"I'll click Next",exact:true}).click();
+  await tour.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
+  await tour.getByRole('link',{name:'Tasks',exact:true}).click();
+  await tour.getByText('Complete algebra problem set',{exact:true}).waitFor();
+  await tour.getByRole('button',{name:'+ Add task',exact:true}).click();
+  const demoTask=tour.getByRole('dialog',{name:'Add task',exact:true});
+  await demoTask.getByLabel('Task',{exact:true}).fill('Disposable demo task');
+  await demoTask.getByRole('button',{name:'Add task',exact:true}).click();
+  await tour.getByText('Disposable demo task',{exact:true}).waitFor();
+  assert.equal(profileAccount.studyWrites.length,1);
+  await tour.getByRole('button',{name:'Exit walkthrough',exact:true}).click();
+  await tour.waitFor({state:'detached'});
+  assert.equal(new URL(profileAccount.page.url()).pathname,'/');
+  await profileAccount.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Niamh/}).waitFor();
+  assert.equal(await profileAccount.page.getByText('Disposable demo task',{exact:true}).count(),0);
   await profileAccount.ctx.close();
   const duplicateClass={...snapshot.events[0],id:'class-copy',slots:[{...snapshot.events[0].slots[0],id:'copy-slot',days:[0,2]}]};
   const duplicateState={...snapshot,events:[...snapshot.events,duplicateClass]};
