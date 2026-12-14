@@ -7,7 +7,7 @@ import {coverageAllowsDeck,suggestDeckSection,readClassCoverage,deckCoverageStam
 import {readReviewSummary} from '../preview/src/features/flashcards/review-summary.ts';
 import {studyActivityCandidates,chooseStudyActivity,studyActivityPresentation,coveredSectionForActivity} from '../preview/src/features/learning/study-activities.ts';
 import {practicePresentation,independentAttempt,escalateAssistance} from '../preview/src/features/learning/saved-practice.ts';
-import {createStudyMode,advanceStudyMode,resolveGuidedNextTask} from '../preview/src/features/planner/study-mode.ts';
+import {createStudyMode,advanceStudyMode,observeStudyMode,resolveGuidedNextTask} from '../preview/src/features/planner/study-mode.ts';
 const date='2026-12-10',now=Date.now();
 const q={id:'q',question:'Define velocity',answer:'Rate of change of displacement',type:'definition',dimension:'recall',dueAt:now-60000,sourceRefs:[{deckId:'d',cardId:'c'}]};
 const fixture=()=>({settings:{},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}],tasks:[{id:'hw',subjectId:'m',type:'homework',title:'Worksheet',due:date,minutes:20,done:false}],events:[{id:'e',name:'Supervised study',type:'study',studyKind:'supervised',date,slots:[{id:'s',start:'16:00',end:'17:00',days:[]}]}],flashcardDecks:[{id:'d',subjectId:'p',topic:'Motion',cards:[{id:'c',front:'Define velocity',back:'Rate of change of displacement'}],aiQuiz:{questions:[q]}}]});
@@ -221,4 +221,20 @@ test('student-facing assessment presentation never reveals internal repair or me
  assert.equal(p.detail,null);assert.doesNotMatch(p.prompt,/quadratic|factorisation/);
  const chapter=studyActivityPresentation({...base,kind:'chapter-review'});
  assert.equal(chapter.detail,base.reason);
+});
+
+
+test('a timed guided answer remains on screen at expiry but no overtime is counted',()=>{
+ const s=createStudyMode('answer',0,10,[],false,true);
+ const held=observeStudyMode(s,700000,true);
+ assert.equal(held.phase,'task');assert.equal(held.observedAt,600000);
+ assert.equal(observeStudyMode(held,900000,true),held);
+ const finished=advanceStudyMode(held,'finish-task',900000);
+ assert.equal(finished.phase,'review');assert.equal(finished.taskMs,600000);assert.equal(finished.completedTasks,1);
+ const skipped=advanceStudyMode(held,'skip-task',900000);
+ assert.equal(skipped.phase,'review');assert.equal(skipped.taskMs,600000);assert.equal(skipped.completedTasks,0);
+ assert.equal(observeStudyMode(s,700000,false).phase,'review');
+ assert.equal(observeStudyMode(createStudyMode('manual',0,10),700000,true).phase,'review');
+ const deciding=advanceStudyMode(s,'finish-task',300000);
+ assert.equal(observeStudyMode(deciding,700000,true).phase,'review');
 });
