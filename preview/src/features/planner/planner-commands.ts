@@ -1,4 +1,4 @@
-import {makeSubject,linkClassSubject,editSubjectProfile,type SubjectChanges} from '../../data/subject-profile.ts';
+import {makeSubject,linkClassSubject,editSubjectProfile,subjectTaxonomy,type SubjectChanges} from '../../data/subject-profile.ts';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readPlannerData } from './backup-planner.ts';
 import { invalidatePlans } from '../classes/class-topic-commands.ts';
@@ -48,6 +48,7 @@ export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolP
   | { kind: 'delete-holiday'; id:string }
   | { kind: 'save-holiday'; id?: string; title: string; start: string; end: string; category: 'holiday' | 'dayoff' }
   | { kind: 'set-term'; start: string; end: string }
+  | { kind: 'save-period-class'; title: string; taxonomyId: string; color: string; examSubject: boolean }
   | { kind: 'save-subject'; title: string }
   | { kind: 'edit-subject'; id:string; changes:SubjectChanges }
   | { kind: 'save-task'; id?: string; title: string; category: 'homework' | 'project'; subjectId: string;
@@ -402,6 +403,19 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
     case 'set-term':
       if ((command.start || command.end) && !validRange(command.start, command.end)) return { error: 'Enter both term dates in order.' };
       return { snapshot: { ...snapshot, settings: { ...snapshot.settings, termStart: command.start, termEnd: command.end } } };
+    case 'save-period-class': {
+      const taxonomy=subjectTaxonomy.find(row=>row.id===command.taxonomyId);
+      if(!readPlannerData(snapshot).schoolPeriods||!validTitle(command.title)||!validTimetableColor(command.color)
+        ||typeof command.examSubject!=='boolean'||command.taxonomyId&&taxonomy?.name!==command.title)return {error:'Choose a valid school subject and colour.'};
+      const linked=linkClassSubject(snapshot,command.title,'');
+      if('error' in linked)return {error:linked.error??'Saved subjects need review.'};
+      const subjects=rowsOf(linked.snapshot.subjects),row=findUnique(subjects,linked.subjectId);
+      const existing=findUnique(rowsOf(snapshot.subjects),linked.subjectId);
+      if(!row)return {error:'Saved subject identity needs recovery.'};
+      return {snapshot:{...linked.snapshot,subjects:upsert(subjects,row,{...row,active:true,examSubject:command.examSubject,
+        color:existing?.color??command.color,
+        ...(taxonomy?{taxonomyId:taxonomy.id,category:taxonomy.category}:{})})}};
+    }
     case 'save-subject': {
       if(snapshot.subjects!==undefined&&!Array.isArray(snapshot.subjects))return {error:'Saved subjects need recovery.'};
       const subjects = rowsOf(snapshot.subjects);

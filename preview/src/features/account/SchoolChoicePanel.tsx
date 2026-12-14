@@ -6,7 +6,7 @@ import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
 import { applyAccountSchool, onboardingSchools } from './account-setup.ts';
 
 export function SchoolChoicePanel({snapshot,revision,writer,disabled=false,onSaved,onPendingChange}:{
- snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onSaved:()=>void;onPendingChange?:(pending:boolean)=>void;
+ snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onSaved:(schoolId:string)=>void;onPendingChange?:(pending:boolean)=>void;
 }){
  const parity=!!useContext(ParityContext);
  const [edit,setEdit]=useState<{revision:string;schoolId:string}|null>(null);
@@ -27,7 +27,7 @@ export function SchoolChoicePanel({snapshot,revision,writer,disabled=false,onSav
   pending.current=true;setBusy(true);setMessage('');
   try{
    const result=await writer.commit(edit.revision,current=>applyAccountSchool(current,edit.schoolId));
-   if(result.status==='saved'){setEdit(null);onSaved();}
+   if(result.status==='saved'){setEdit(null);onSaved(edit.schoolId);}
    else setMessage('message' in result?result.message:'The school choice could not be confirmed. Refresh and review your account.');
   }finally{pending.current=false;setBusy(false);}
  }

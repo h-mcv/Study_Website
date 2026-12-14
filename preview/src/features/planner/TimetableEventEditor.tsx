@@ -18,9 +18,12 @@ export const timetableTypes={
  study:{label:'Planned study',icon:'✦',description:'A focused study block',color:'#2D9B6C'},
  travel:{label:'Travel',icon:'✈',description:'Commuting or getting somewhere — kept free of self study',color:'#8B8D98'},
 } as const satisfies Record<EventKind,{label:string;icon:string;description:string;color:string}>;
-const colours=['#E5484D','#F76B15','#F5A623','#FFC53D','#94C93D','#30A46C','#12A594','#00A2C7','#335CFF','#5B5BD6','#8E4EC6','#A855F7','#E93D82','#EC4899','#E54666','#D9552C','#2DA44E','#0D9488','#5E45CE','#D447A9','#DC2626','#059669','#2563EB','#C026D3'];
+export const timetableClassColours=['#E5484D','#F76B15','#F5A623','#FFC53D','#94C93D','#30A46C','#12A594','#00A2C7','#335CFF','#5B5BD6','#8E4EC6','#A855F7','#E93D82','#EC4899','#E54666','#D9552C','#2DA44E','#0D9488','#5E45CE','#D447A9','#DC2626','#059669','#2563EB','#C026D3'];
 const jcSubjects=new Set(['maths', 'science', 'dcg', 'technology', 'english', 'irish', 'french', 'german', 'spanish', 'italian', 'latin', 'history', 'geography', 'business', 'religious-education', 'cspe', 'art', 'music', 'home-economics', 'materials-tech-wood', 'metalwork', 'sphe', 'ess']);
 const leavingSubjects=new Set(['maths', 'applied-maths', 'physics', 'chemistry', 'physics-chemistry', 'biology', 'agricultural-science', 'engineering', 'construction-studies', 'dcg', 'computer-science', 'english', 'irish', 'french', 'german', 'spanish', 'italian', 'japanese', 'mandarin', 'latin', 'ancient-greek', 'lote', 'history', 'geography', 'business', 'accounting', 'economics', 'politics-society', 'classical-studies', 'religious-education', 'philosophy', 'art', 'music', 'home-economics', 'drama', 'lcvp', 'pe']);
+export function timetableSubjectChoices(junior:boolean){
+ return subjectTaxonomy.filter(item=>junior?jcSubjects.has(item.id):leavingSubjects.has(item.id)).sort((a,b)=>a.name.localeCompare(b.name));
+}
 const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const newTime=():EventSlotDraft=>({start:'09:00',end:'10:00',days:[]});
 const valueOf=(form:FormData,key:string)=>String(form.get(key)??'');
@@ -36,7 +39,7 @@ export function TimetableEventEditor({editor,data,save,close}:{editor:TimetableE
  const profile=data.subjectProfiles?.find(item=>item.id===event?.subjectId);
  const year=useContext(ParityContext)?.identity.yearGroup;
  const junior=year?['1st','2nd','3rd'].includes(year):variant==='jc';
- const taxonomy=subjectTaxonomy.filter(item=>junior?jcSubjects.has(item.id):leavingSubjects.has(item.id)).sort((a,b)=>a.name.localeCompare(b.name));
+ const taxonomy=timetableSubjectChoices(junior);
  const initialSubject=taxonomy.find(item=>subjectNameKey(item.name)===subjectNameKey(event?.title??''))?.id??(event?.title?'__other__':'');
  const type=event?.type??editor.type??'class';
  const [kind,setKind]=useState<EventKind>(()=>Object.hasOwn(timetableTypes,type)?type as EventKind:'class');
@@ -51,7 +54,7 @@ export function TimetableEventEditor({editor,data,save,close}:{editor:TimetableE
  const [busy,setBusy]=useState(false),[error,setError]=useState('');
  const colour=kind==='study'?(supervised?'#1F8A7A':timetableTypes.study.color):kind==='meal'||kind==='travel'?timetableTypes[kind].color:kind==='sleep'?event?.color??timetableTypes.sleep.color:color;
  const used=new Set(data.events.filter(other=>other.id!==event?.id&&other.type!=='study').map(other=>other.color?.toLowerCase()));
- const palette=colours.filter(value=>value.toLowerCase()===color.toLowerCase()||!used.has(value.toLowerCase()));
+ const palette=timetableClassColours.filter(value=>value.toLowerCase()===color.toLowerCase()||!used.has(value.toLowerCase()));
  if(!palette.some(value=>value.toLowerCase()===color.toLowerCase()))palette.push(color);
  const heading=timeOnly?'Edit this time':event?'Edit timetable event':'Add to timetable';
  const onClose=()=>{if(!busy)close();};

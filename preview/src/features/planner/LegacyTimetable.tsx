@@ -6,7 +6,7 @@ import {dateKey} from '../exam-prep/prep-model';
 import {weeklyTimetable} from './planner-calendar';
 import {addDays,weekday,type PlannerData,type Segment} from './planner-model';
 import type {SavePlanner} from './PlannerWorkspace';
-import {SchoolPeriods} from './SchoolPeriods';
+import {LegacySchoolPeriodBuilder} from './LegacySchoolPeriodBuilder';
 import {schedulePrint,type SchedulePrintMode} from './schedule-print';
 import {validTimetableColor} from './timetable-layout';
 import {TimetableDialog} from './TimetableDialog';
@@ -17,18 +17,20 @@ import './legacy-timetable.css';
 const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const shortDate=(date:string)=>new Intl.DateTimeFormat('en-IE',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
 
-export function LegacyTimetable({data,save,onPendingChange,openStudyEvent=false}:{data:PlannerData;save:SavePlanner|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;openStudyEvent?:boolean}){
+export function LegacyTimetable({data,save,onPendingChange,openStudyEvent=false,openSchoolPeriods=false,onSchoolPeriodsClosed}:{data:PlannerData;save:SavePlanner|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;openStudyEvent?:boolean;openSchoolPeriods?:boolean;onSchoolPeriodsClosed?:()=>void}){
  const today=dateKey(),monday=addDays(today,-weekday(today));
  const [selected,setSelected]=useState<{slot:Segment;date:string}|null>(null);
  const [editor,setEditor]=useState<TimetableEditor|null>(()=>openStudyEvent&&save?{date:today,type:'study'}:null);
- const [holiday,setHoliday]=useState(false),[periods,setPeriods]=useState(false),[print,setPrint]=useState(false);
+ const [holiday,setHoliday]=useState(false),[periods,setPeriods]=useState(openSchoolPeriods),[print,setPrint]=useState(false);
  const [managed,setManaged]=useState<Segment|null>(null);
- const pending=!!editor||holiday||periods||!!managed;
+ const pending=!!editor||holiday||!!managed;
  useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
+ useEffect(()=>{if(openSchoolPeriods)setPeriods(true);},[openSchoolPeriods]);
  const days=useMemo(()=>weeklyTimetable(data).map((slots,index)=>({
   label:names[index]??'',date:addDays(monday,index),key:String(index),slots,
  })),[data,monday]);
  function closeEditor(){setEditor(null);setSelected(null);}
+ if(periods&&data.schoolPeriods)return <LegacySchoolPeriodBuilder data={data} save={save} onPendingChange={onPendingChange} done={()=>{setPeriods(false);onSchoolPeriodsClosed?.();}}/>;
  return <section className="parity-landing parity-dashboard parity-timetable">
   <header className="page-header">
    <div><h1>Timetable</h1><p className="muted">Your regular weekly classes, activities, and study blocks.</p></div>
@@ -51,7 +53,6 @@ export function LegacyTimetable({data,save,onPendingChange,openStudyEvent=false}
    </div>):<p className="empty">Add holidays or day-off dates here.</p>}</div>
   </section>
   {print&&<TimetablePrint data={data} date={today} close={()=>setPrint(false)}/>}
-  {periods&&data.schoolPeriods&&<TimetableDialog label="School periods" wide close={()=>setPeriods(false)} actions={<NativeButton type="button" className="button" onClick={()=>setPeriods(false)}>Done</NativeButton>}><SchoolPeriods data={data} save={save}/></TimetableDialog>}
   {holiday&&save&&<TimetableHoliday save={save} close={()=>setHoliday(false)}/>}
   {selected&&!editor&&!managed&&<TimetableEventDetails slot={selected.slot} date={selected.date} data={data} save={save} close={()=>setSelected(null)} edit={timeOnly=>setEditor({segment:selected.slot,date:today,timeOnly})} editManaged={()=>setManaged(selected.slot)}/>}
   {editor&&save&&<TimetableEventEditor editor={editor} data={data} save={save} close={closeEditor}/>}

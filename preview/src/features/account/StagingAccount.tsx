@@ -176,11 +176,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const receiveSocialBadges=useCallback((value:SocialBadgeState)=>{setSocialBadges(value);reportSocialBadges?.({chat:value.roomIds.length+value.chatInvites,games:value.games});},[reportSocialBadges]);
   const [mobileTool,setMobileTool]=useState<'study'|'edit'|'recover'>('study');
   const [setupTimetable,setSetupTimetable] = useState(false);
+  const [setupPeriods,setSetupPeriods]=useState<string|null>(null);
   const [setupWelcomeRequest,setSetupWelcomeRequest]=useState(0),[setupPhotoRequest,setSetupPhotoRequest]=useState(0),[setupPrefsOpen,setSetupPrefsOpen]=useState(false);
 
   const [setupGuided,setSetupGuided]=useState(false),[guidedVisible,setGuidedVisible]=useState(false),[guidedActive,setGuidedActive]=useState(false);
   useEffect(()=>{setSetupGuided(false);setGuidedVisible(false);},[initialView,viewRequest,plannerView,plannerRequest,mobile]);
-  useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);},[initialView,viewRequest,mobile]);
+  useEffect(()=>{setView(mobile?'flashcards':initialView);setSetupTimetable(false);setSetupPeriods(null);},[initialView,viewRequest,mobile]);
   useEffect(()=>setSetupTimetable(false),[plannerView,plannerRequest]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -515,7 +516,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
             } } : {})} />
   }:null;
   const accountProfile=cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&<AccountProfile onPendingChange={setProfilePending} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>;
-  const schoolChoice=cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&<SchoolChoicePanel onPendingChange={setSchoolPending} key={'schoolchoicepanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');presentation?.onCloseSettings?.();}}/>;
+  const schoolChoice=cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&<SchoolChoicePanel onPendingChange={setSchoolPending} key={'schoolchoicepanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'School choice saved. Review the timetable and school periods.'});setSetupTimetable(true);setView('planner');if(presentation&&schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);presentation?.onCloseSettings?.();}}/>;
   const settingsBlocked=studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud;
   const settingsPanelPending=schoolPending||appearancePending||planningPending||maintenancePending||studyPrefsPending;
   const profileInSettings=settingsDialog&&cloud&&cloud.snapshot.settings.onboarded===true;
@@ -614,7 +615,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&<SchoolYearPanel onPendingChange={setYearPending} key={'schoolyearpanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
           {!settingsDialog&&view!=='settings'&&cloud&&!cloud.snapshot.settings.schoolId&&schoolChoice}
           {view==='settings'&&!mobile&&!settingsDialog&&accountSettings}
-          {cloud&&!mobile&&<GuidedAccountSetup onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation)setSetupWelcomeRequest(request=>request+1);}}/>}
+          {cloud&&!mobile&&<GuidedAccountSetup onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setSetupWelcomeRequest(request=>request+1);}}}/>}
           {!presentation?<nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" disabled={!cloud} aria-pressed={view==='closet'} onClick={()=>chooseView('closet')}>Sparky’s Closet</NativeButton><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>chooseView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>chooseView('community')}>Community</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='chat'} onClick={()=>chooseView('chat')}>Chat rooms</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>chooseView('sparky')}>Sparky</NativeButton>
@@ -633,7 +634,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view!=='review'&&<NativeButton type="button" disabled={!cloud||mobileDraftPending} onClick={()=>chooseView('review')}>Saved study sessions</NativeButton>}
           {view!=='recovery'&&<NativeButton type="button" disabled={!cloud} onClick={()=>chooseView('recovery')}>Recovery copies</NativeButton>}
           </nav>}
-          {view === 'planner' && cloud && <PlannerWorkspace key={'planner:'+cloud.ownerId} repository={planner} externalGuided {...(presentation?{openInlineStudyMode:()=>setGuidedVisible(true),onOpenStudyTopic:openStudyTopic}:{})} onPendingChange={setPlannerPending} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:setupGuided?{initialView:'Focus timer' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
+          {view === 'planner' && cloud && <PlannerWorkspace key={'planner:'+cloud.ownerId} repository={planner} externalGuided openSchoolPeriods={setupPeriods===cloud.ownerId} onSchoolPeriodsClosed={()=>setSetupPeriods(null)} {...(presentation?{openInlineStudyMode:()=>setGuidedVisible(true),onOpenStudyTopic:openStudyTopic}:{})} onPendingChange={setPlannerPending} onViewActivity={recordPlannerView} {...(setupTimetable?{initialView:'Timetable' as const}:setupGuided?{initialView:'Focus timer' as const}:plannerView?{initialView:plannerView}:{})} viewRequest={plannerRequest}/>}
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
@@ -704,7 +705,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           </>}
         </div>
       )}
-      {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&presentation?.navigateSetupTour&&!adminOpen&&<LegacySetupAssistant key={cloud.ownerId}
+      {cloud&&!mobile&&cloud.snapshot.settings.onboarded===true&&presentation?.navigateSetupTour&&!adminOpen&&setupPeriods!==cloud.ownerId&&<LegacySetupAssistant key={cloud.ownerId}
        snapshot={cloud.snapshot} welcomeRequest={setupWelcomeRequest} disabled={protectedPending||studyBusy||Boolean(studyStatus?.reload)}
        openPhoto={()=>{setSetupPhotoRequest(request=>request+1);}} openPreferences={()=>setSetupPrefsOpen(true)} navigate={presentation.navigateSetupTour}/>}
       {cloud&&!mobile&&setupPrefsOpen&&<StudyPreferencesDialog snapshot={cloud.snapshot} revision={cloud.revision}

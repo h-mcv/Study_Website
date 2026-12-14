@@ -22,7 +22,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode,onOpenStudyTopic }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void;onOpenStudyTopic?:((subjectId:string,id:string)=>void)|undefined }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode,onOpenStudyTopic,openSchoolPeriods=false,onSchoolPeriodsClosed }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void;onOpenStudyTopic?:((subjectId:string,id:string)=>void)|undefined;openSchoolPeriods?:boolean;onSchoolPeriodsClosed?:()=>void }) {
   const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
@@ -130,7 +130,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
           :<SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} openTimetable={()=>setView('Timetable')}/>)}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&
-          <PlannerCalendar key={view} data={data} save={commands} onPendingChange={setDraftPending} weekly={view === 'Timetable'} openStudyEvent={openStudyEvent} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
+          <PlannerCalendar key={view} data={data} save={commands} onPendingChange={setDraftPending} weekly={view === 'Timetable'} openStudyEvent={openStudyEvent} openSchoolPeriods={openSchoolPeriods} {...(onSchoolPeriodsClosed?{onSchoolPeriodsClosed}:{})} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}
         {view === 'Tasks and study plan' && <PlannerTasks data={data} save={commands} onPendingChange={setDraftPending} />}
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} onPendingChange={setDraftPending} />}
         {view === 'Exams' && <PlannerExams data={data} save={commands} onPendingChange={setDraftPending} editPeriods={!repository.account} />}

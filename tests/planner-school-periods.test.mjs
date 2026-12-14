@@ -25,3 +25,19 @@ test('school timetable rejects malformed assignments and orphaning upcoming clas
  assert.ok(assign({...initial,settings:{...initial.settings,periodAssignments:{2:{p9:'m'}}}},0,'p1',null).error);
  assert.ok(assign({...initial,settings:{...initial.settings,periodAssignments:undefined}},0,'p1',null).error);
 });
+test('period class creation retains existing identities and rejects invalid or foreign writes',()=>{
+ const original=base();
+ const command={kind:'save-period-class',title:'Physics',taxonomyId:'physics',color:'#E5484D',examSubject:false};
+ const result=applyPlannerCommand(original,command,today);
+ assert.ok(result.snapshot,result.error);
+ assert.equal(result.snapshot.subjects.length,2);
+ assert.deepEqual(result.snapshot.subjects[1],{...original.subjects[1],examSubject:false,taxonomyId:'physics',category:'stem',color:'#E5484D'});
+ assert.deepEqual(result.snapshot.events,original.events);
+ const add=applyPlannerCommand(result.snapshot,{...command,title:'Robotics',taxonomyId:''},today);
+ assert.ok(add.snapshot,add.error);
+ assert.equal(add.snapshot.subjects[2].name,'Robotics');
+ assert.ok(add.snapshot.subjects[2].id);
+ assert.ok(applyPlannerCommand({...original,settings:{schoolId:'other'}},command,today).error);
+ assert.ok(applyPlannerCommand(original,{...command,color:'url(example)'},today).error);
+ assert.ok(applyPlannerCommand(original,{...command,title:'Counterfeit title'},today).error);
+});

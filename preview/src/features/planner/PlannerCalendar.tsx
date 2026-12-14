@@ -92,10 +92,10 @@ function EventForm({ editor, data, save, close }: { editor: EventEditor; data: P
   </form>;
 }
 
-type CalendarProps={data:PlannerData;save:SavePlanner|undefined;weekly:boolean;initialDate?:string;onPendingChange?:((pending:boolean)=>void)|undefined;openStudyEvent?:boolean|undefined};
+type CalendarProps={data:PlannerData;save:SavePlanner|undefined;weekly:boolean;initialDate?:string;onPendingChange?:((pending:boolean)=>void)|undefined;openStudyEvent?:boolean|undefined;openSchoolPeriods?:boolean;onSchoolPeriodsClosed?:()=>void};
 export function PlannerCalendar(props:CalendarProps){
   const legacy=!!useContext(ParityContext)&&props.weekly;
-  return legacy?<LegacyTimetable data={props.data} save={props.save} onPendingChange={props.onPendingChange} openStudyEvent={props.openStudyEvent===true}/>:<PlannerCalendarViews {...props}/>;
+  return legacy?<LegacyTimetable data={props.data} save={props.save} onPendingChange={props.onPendingChange} openStudyEvent={props.openStudyEvent===true} openSchoolPeriods={props.openSchoolPeriods===true} {...(props.onSchoolPeriodsClosed?{onSchoolPeriodsClosed:props.onSchoolPeriodsClosed}:{})}/>:<PlannerCalendarViews {...props}/>;
 }
 
 function PlannerCalendarViews({data,save,weekly,initialDate,onPendingChange}:CalendarProps){
