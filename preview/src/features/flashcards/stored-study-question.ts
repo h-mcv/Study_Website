@@ -1,3 +1,4 @@
+import type {ReviewedCardIndex} from './reviewed-card-index.ts';
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
 import {mathVariantForQuestion} from './math-variants.ts';
@@ -31,7 +32,7 @@ function strings(items: unknown): items is string[] {
     && items.every(item => typeof item === 'string' && item.trim());
 }
 
-export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnapshot) {
+export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnapshot,index?:ReviewedCardIndex) {
   const { answer, choices, taskData } = question;
   if(typeof question.type==='string'&&question.type.startsWith('diagram_'))return snapshot?readDiagramTask(snapshot,question):null;
   if (question.type === 'timeline' && isRecord(taskData) && strings(taskData.timelineItems)
@@ -45,15 +46,16 @@ export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnap
     return { kind: 'list', answer, items: taskData.items, ordered: taskData.ordered === true } as const;
   }
   if (question.type == null || question.type === 'short' || question.type === 'definition' || question.type === 'list') {
-    const variant=snapshot?mathVariantForQuestion(question,snapshot):null;
+    const variant=snapshot?mathVariantForQuestion(question,snapshot,index):null;
     if(isRecord(taskData)&&Object.hasOwn(taskData,'mathVariantV1')&&!variant)return null;
-    const working=variant?.workingCriterion??(snapshot?workingQuestionCriterion(question,snapshot):null);
+    const working=variant?.workingCriterion??(snapshot?workingQuestionCriterion(question,snapshot,index):null);
     if(isRecord(taskData)&&Object.hasOwn(taskData,'workingCriterion')&&!working)return null;
-    const algebra=variant?.algebraCriterion??(snapshot?algebraQuestionCriterion(question,snapshot):null);
+    const algebra=variant?.algebraCriterion??(snapshot?algebraQuestionCriterion(question,snapshot,index):null);
     if(isRecord(taskData)&&Object.hasOwn(taskData,'algebraCriterion')&&!algebra)return null;
-    const numeric=snapshot?numericQuestionCriterion(question,snapshot):null;
+    const numeric=snapshot?numericQuestionCriterion(question,snapshot,index):null;
     if(isRecord(taskData)&&Object.hasOwn(taskData,'numericCriterion')&&!numeric)return null;
-    const exactAnswers=snapshot?exactQuestionAnswers(question,snapshot):null;
+    const exactAnswers=snapshot?exactQuestionAnswers(question,snapshot,index):null;
+    if(snapshot&&isRecord(taskData)&&Object.hasOwn(taskData,'exactRecallAnswers')&&!exactAnswers)return null;
     return { kind: 'text', answer, ...(exactAnswers?{exactAnswers}:{}),...(numeric?{numericCriterion:numeric}:{}),...(algebra?{algebraCriterion:algebra}:{}),...(working?{workingCriterion:working}:{}) } as const;
   }
   return null;
