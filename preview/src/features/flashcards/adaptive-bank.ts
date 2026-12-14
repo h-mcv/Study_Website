@@ -69,7 +69,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const modelPriorities=new Map(!guided&&projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
  const observedNeeds=guided?recentQuestionNeed(projection,now):null;
  const sourceEvidence=guided&&projection?.status==='ready'?sourceIntentEvidence(snapshot,scope.deckIds,now,index,projection):null;
- const summary=guided?readReviewSummary(snapshot,now,{library,index,evidence:projection}):null;
+ const summary=guided?readReviewSummary(snapshot,now,{snapshot,asOf:now,library,index,evidence:projection}):null;
  const rawCards=reviewedCardIndex(snapshot),decodedCards=new Map(library.decks.flatMap(d=>d.cards.map(c=>[JSON.stringify([d.id,c.id]),c] as const)));
  const allowNew=summary?.status==='ready'&&(summary.admission?.remaining??0)>0;
  const groups=new Map<string,Map<string,BankRow[]>>();
