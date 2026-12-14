@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as e from '../preview/src/features/learning/engine.ts';
 import {createReviewEvidence,questionVersion,readReviewEvidence,sourceRefsKey} from '../preview/src/features/learning/evidence-contract.ts';
-import {readObjectiveEvidence} from '../preview/src/features/learning/evidence-projection.ts';
+import {readObjectiveEvidence,recentQuestionNeed} from '../preview/src/features/learning/evidence-projection.ts';
 import {recordFlashcardReview} from '../preview/src/features/flashcards/review-outcome.ts';
 import {bankSelection} from '../preview/src/features/flashcards/adaptive-bank.ts';
 import {applyStoredStudyCommand} from '../preview/src/features/flashcards/stored-study-commands.ts';
@@ -121,4 +121,50 @@ test('due-question ranking uses complete comparable evidence tiers, and falls ba
  assert.deepEqual(bankSelection(state,scope,now).map(q=>q.id),['c','a','b']);
  state.flashcardDecks[0].aiQuiz.questions[2].dueAt=now+day;
  assert.deepEqual(bankSelection(state,scope,now).map(q=>q.id),['b','a']);
+});
+
+
+test('formula inverses, monotonicity and probability bounds hold over a grid of inputs',()=>{
+ for(const half of [.25,1,5,50,3650])for(const target of [.5,.75,.9,.95,.99]){
+  const interval=e.reviewInterval(half,target);
+  near(e.memoryRecall(half,interval),target);
+  assert.ok(e.memoryRecall(half,interval+1)<target);
+ }
+ for(const guess of [1/2,1/3,1/4,1/8,.03])for(const slip of [.05,.1])for(const mastery of [.02,.2,.5,.8,.98]){
+  const target=guess+(1-guess-slip)*.65;
+  near(e.successProbability(mastery,e.idealDifficulty(mastery,target,{guess,slip}),{guess,slip}),target);
+  assert.ok(e.successProbability(mastery,2,{guess,slip})<e.successProbability(mastery,-2,{guess,slip}));
+ }
+ for(let days=0;days<=200;days++){
+  const weights=e.phaseWeights(days);near(weights.reduce((a,b)=>a+b,0),1);assert.ok(weights.every(w=>w>=0&&w<=1));
+ }
+ for(const hours of [0,.5,10,40])for(const priorities of [[0,0,0],[1,.5,0],[.1,.2,.3]]){
+  const allocation=e.allocateSubjects(priorities.map((priority,i)=>({id:String(i),priority})),hours);
+  near(allocation.reduce((n,r)=>n+r.hours,0),hours);
+  assert.ok(allocation.every(r=>r.hours>=hours*.3/3-1e-10));
+ }
+});
+test('recognition model uses structural chance from valid options, not an assumed student guessing rate',()=>{
+ const state=fixture(),[a,b]=state.flashcardDecks[0].aiQuiz.questions;
+ for(const [question,count] of [[a,2],[b,6]]){
+  question.type='mcq';question.choices=[question.answer,...Array.from({length:count-1},(_,i)=>'Distractor '+i)];
+ }
+ state.flashcardLearning.reviewHistory=[row(a,'a1',now-5*day),row(b,'b1',now-5*day)];
+ assert.equal(model(state,'a').chanceGuess,.5);
+ assert.equal(model(state,'b').chanceGuess,1/6);
+ assert.ok(model(state,'a').mastery<model(state,'b').mastery);
+ assert.equal(model(state,'a').memory.lastSuccessAt,null);
+ assert.throws(()=>e.masteryUpdate(.5,1,1,'mcq',0));
+});
+test('a later unclassified exposure withholds current priority without deleting accepted observations or changing due dates',()=>{
+ const state=fixture(),a=state.flashcardDecks[0].aiQuiz.questions[0];
+ state.flashcardLearning.reviewHistory=[row(a,'a1',now-5*day,0),row(a,'a2',now-3*day,0)];
+ const original=readObjectiveEvidence(state,now);
+ assert.equal(recentQuestionNeed(original,now).get('a'),1);
+ state.flashcardLearning.reviewHistory.push(row(a,'self',now-day,1,'self'));
+ const before=structuredClone(state),current=readObjectiveEvidence(state,now);
+ assert.equal(current.observations.length,2);
+ assert.equal(recentQuestionNeed(current,now).has('a'),false);
+ assert.equal(current.objectives.find(q=>q.id==='a').provisionalPriority,null);
+ assert.deepEqual(state,before);
 });
