@@ -1,3 +1,4 @@
+import {currentReviewedCard,type ReviewedCardIndex} from './reviewed-card-index.ts';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {polynomialKey,rationalSolutionSet,validateAlgebraCriterion,type AlgebraCriterion} from './algebra-recall.ts';
 import {validateWorkingCriterion,assessWorking,type WorkingCriterion} from './working-recall.ts';
@@ -64,14 +65,12 @@ export function mathVariantDescriptor(q:Record<string,unknown>){
  const v=q.taskData.mathVariantV1;
  return v.version===1&&isMathTemplate(v.template)&&typeof v.variant==='number'&&Number.isInteger(v.variant)&&v.variant>=0&&v.variant<VARIANT_LIMIT?{version:1 as const,template:v.template,variant:v.variant}:null;
 }
-export function mathVariantForQuestion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot):MathVariant|null{
+export function mathVariantForQuestion(q:Record<string,unknown>,snapshot:LegacyStudySnapshot,index?:ReviewedCardIndex):MathVariant|null{
  if(q.type!=='short'||q.dimension!=='application'||q.stagedCardRecall!==true||q.learningSourceRetired!==undefined||!Array.isArray(q.sourceRefs)||q.sourceRefs.length!==1||!Array.isArray(snapshot.flashcardDecks))return null;
  const descriptor=mathVariantDescriptor(q),ref=q.sourceRefs[0];
  if(!descriptor||!isRecord(ref)||typeof ref.deckId!=='string'||typeof ref.cardId!=='string')return null;
- const decks=snapshot.flashcardDecks.filter(d=>isRecord(d)&&d.id===ref.deckId),deck=decks[0];
- if(decks.length!==1||!isRecord(deck)||deck._flashcardCardsMissing||!Array.isArray(deck.cards)||isRecord(snapshot.flashcardDeckTombstones)&&Object.hasOwn(snapshot.flashcardDeckTombstones,ref.deckId))return null;
- const cards=deck.cards.filter(c=>isRecord(c)&&c.id===ref.cardId),card=cards[0];
- if(cards.length!==1||!isRecord(card)||card.type!=null&&card.type!=='term'||card.backHtml!=null||readMathTemplate(card.data)!==descriptor.template)return null;
+ const card=currentReviewedCard(snapshot,ref.deckId,ref.cardId,index);
+ if(!card||card.type!=null&&card.type!=='term'||card.backHtml!=null||readMathTemplate(card.data)!==descriptor.template)return null;
  const version=questionSourceVersion(q,new Map([[JSON.stringify([ref.deckId,ref.cardId]),cardContentVersion(card)]]));
  if(!version||q.learningSourceVersion!==version)return null;
  const model=buildMathVariant(descriptor.template,descriptor.variant);
