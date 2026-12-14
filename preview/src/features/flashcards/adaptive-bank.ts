@@ -1,4 +1,5 @@
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
+import {reviewedCardIndex} from './reviewed-card-index.ts';
 import { readStudyDecks } from './backup-decks.ts';
 import { buildQuestionIndex,type ReadySavedReview } from './legacy-review-sessions.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
@@ -68,18 +69,19 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  const modelPriorities=new Map(!guided&&projection?.status==='ready'?projection.objectives.map(o=>[o.id,o.provisionalPriority] as const):[]);
  const observedNeeds=guided?recentQuestionNeed(projection,now):null;
  const sourceEvidence=guided&&projection?.status==='ready'?sourceIntentEvidence(snapshot,scope.deckIds,now,index,projection):null;
- const summary=guided?readReviewSummary(snapshot,now):null;
+ const summary=guided?readReviewSummary(snapshot,now,{library,index,evidence:projection}):null;
+ const rawCards=reviewedCardIndex(snapshot),decodedCards=new Map(library.decks.flatMap(d=>d.cards.map(c=>[JSON.stringify([d.id,c.id]),c] as const)));
  const allowNew=summary?.status==='ready'&&(summary.admission?.remaining??0)>0;
  const groups=new Map<string,Map<string,BankRow[]>>();
  for(const question of questions.values()){
   if(!question||ignore.has(question.id)||only&&!only.has(question.id)||!isWritableQuestion(question))continue;
-  const model=studyQuestion(question,snapshot);
-  if(reviewRecording(question,library.decks).kind==='unavailable')continue;
-  if(!model||!bankModeAllows(scope.mode,question.type))continue;
+  if(!bankModeAllows(scope.mode,question.type))continue;
   if(!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.some(ref=>!isRecord(ref)||typeof ref.deckId!=='string'||!allowed.has(ref.deckId)))continue;
   if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
   if(question.lastReviewed!=null&&!validTime(question.lastReviewed))continue;
   if(guided&&!validTime(question.dueAt)&&(!allowNew||!isUnseenQuestion(question)))continue;
+  const model=studyQuestion(question,snapshot,rawCards);
+  if(!model||reviewRecording(question,library.decks,decodedCards).kind==='unavailable')continue;
   const source=question.sourceRefs[0];
   const deck=decks.get(source.deckId);
   if(!deck)continue;
@@ -89,7 +91,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   const priority=(validTime(question.dueAt)?2:0)+(question.struggling===true?1:0);
   let intentFit:number|undefined;
   if(guided&&scope.mode==='mixed'&&question.sourceRefs.length===1){
-   const card=deck.cards.find(c=>c.id===source.cardId),kind=card?.answer.kind;
+   const card=decodedCards.get(JSON.stringify([deck.id,source.cardId])),kind=card?.answer.kind;
    if(card&&kind&&kind!=='fallback'){
     const input:IntentSource={kind,...(card.mathTemplate?{mathTemplate:true}:{}),...(card.workingCriterion?{working:true}:{}),...(card.algebraCriterion?{algebra:true,algebraSolutions:card.algebraCriterion.mode==='solutions'||card.algebraCriterion.mode==='real-solutions',algebraRequiredForm:card.algebraCriterion.mode==='expanded'||card.algebraCriterion.mode==='factorised'}:{}),...(card.numericCriterion?{numeric:true}:{}),...(card.answer.kind==='graph'&&isRecord(card.answer.board)&&Array.isArray(card.answer.board.shapes)?{labelCount:card.answer.board.shapes.filter(s=>isRecord(s)&&typeof s.text==='string'&&s.text.trim()).length,removable:card.answer.board.shapes.length>1&&card.answer.board.shapes.some(s=>isRecord(s)&&s.t!=='text'&&s.t!=='image'),canDraw:true}:{}),...(card.answer.kind==='music'?{extract:card.answer.extract}:{}),...(card.answer.kind==='timeline'?{sequenceLength:new Set(card.answer.events.map(e=>e.label)).size}:{})};
     const evidence=sourceEvidence?.get(JSON.stringify([deck.id,card.id])),observations=evidence?.observations??[];
