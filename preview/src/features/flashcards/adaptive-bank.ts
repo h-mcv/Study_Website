@@ -80,7 +80,7 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
   if(question.dueAt!=null&&!validTime(question.dueAt)||validTime(question.dueAt)&&question.dueAt>now)continue;
   if(question.lastReviewed!=null&&!validTime(question.lastReviewed))continue;
   if(guided&&!validTime(question.dueAt)&&(!allowNew||!isUnseenQuestion(question)))continue;
-  const model=studyQuestion(question,snapshot,rawCards);
+  const model=studyQuestion(question,snapshot,rawCards,decodedCards);
   if(!model||reviewRecording(question,library.decks,decodedCards).kind==='unavailable')continue;
   const source=question.sourceRefs[0];
   const deck=decks.get(source.deckId);
