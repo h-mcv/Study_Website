@@ -42,7 +42,7 @@ function base(q:Question,deckLabels:ReadonlyMap<string,string>):ObjectiveEvidenc
   provisionalPriority:null,status:'untested'};
 }
 function scorePriority(model:ObjectiveEvidence,now:number){
- if(model.dueAt===null||model.dueAt>now||model.observations<2||model.effectiveN<.15)return null;
+ if(model.dueAt===null||model.dueAt>now||model.lastExposureAt!==model.lastModelledAt||model.observations<2||model.effectiveN<.15)return null;
  const recall=currentRecall(model.memory,now);
  const addresses:Benefit[]=['urgency','masteryGap','uncertainty'];
  if(model.level===2)addresses.push('transferGap');
@@ -145,6 +145,7 @@ export function recentQuestionNeed(projection:EvidenceProjection|null,now:number
   const rows=scores.get(event.questionId)??[];
   rows.push(event.score);if(rows.length>2)rows.shift();scores.set(event.questionId,rows);
  }
- for(const [id,rows] of scores)if(rows.length===2)result.set(id,1-(rows[0]!+rows[1]!)/2);
+ const current=new Set(projection.objectives.filter(o=>o.lastExposureAt===o.lastModelledAt).map(o=>o.id));
+ for(const [id,rows] of scores)if(rows.length===2&&current.has(id))result.set(id,1-(rows[0]!+rows[1]!)/2);
  return result;
 }
