@@ -35,17 +35,54 @@ export function readCustomStudyTemplate(settings:LegacyStudySnapshot['settings']
  }
  return output.sort((a,b)=>a.day-b.day||a.start-b.start);
 }
-export function saveCustomStudyTemplate(snapshot:LegacyStudySnapshot,key:string,entries:TemplateEntry[]):{snapshot:LegacyStudySnapshot}|{error:string}{
+export type TemplateChange={key:string;entries:TemplateEntry[]};
+export function saveCustomStudyTemplate(snapshot:LegacyStudySnapshot,key:string,entries:TemplateEntry[]){
+ return saveCustomStudyTimetable(snapshot,[{key,entries}]);
+}
+
+export function saveCustomStudyTimetable(snapshot:LegacyStudySnapshot,changes:readonly TemplateChange[]):{snapshot:LegacyStudySnapshot}|{error:string}{
  const slots=templateSlots(snapshot.settings);
  if(!slots)return {error:'Saved custom study timetable needs recovery.'};
- const data=readPlannerData(snapshot),matches=weeklyTimetable(data).flatMap((day,index)=>day.filter(s=>s.event.type==='study'&&s.event.slots.some(slot=>slot.index===s.slotIndex&&slot.id&&slot.end>slot.start&&key===index+'|'+s.eventId+'|'+slot.id)));
- const block=matches.length===1?matches[0]:undefined;
- const previous=readTemplateEntries(slots[key]),next=readTemplateEntries(entries);
+ if(!Array.isArray(changes)||!changes.length||changes.length>500)return {error:'Choose the recurring study blocks to save.'};
+ const data=readPlannerData(snapshot);
+ const durations=new Map<string,number>(),ambiguous=new Set<string>();
+ for(const [index,day] of weeklyTimetable(data).entries())for(const segment of day){
+  if(segment.event.type!=='study')continue;
+  const slot=segment.event.slots.find(slot=>slot.index===segment.slotIndex&&slot.id&&slot.end>slot.start);
+  if(!slot)continue;
+  const key=index+'|'+segment.eventId+'|'+slot.id;
+  if(durations.has(key))ambiguous.add(key);
+  durations.set(key,segment.end-segment.start);
+ }
  const subjects=new Set(distinctRecords(snapshot.subjects).filter(s=>s.active!==false).map(s=>s.id));
- if(!block||!previous||!next||next.some(e=>!subjects.has(e.subjectId))||next.reduce((n,e)=>n+e.minutes,0)>block.end-block.start)return {error:'Choose a valid recurring study block and unique subjects within its duration.'};
+ const nextSlots={...slots},seen=new Set<string>();
+ for(const change of changes){
+  if(!isRecord(change)||typeof change.key!=='string'||seen.has(change.key)||ambiguous.has(change.key))
+   return {error:'Review the selected recurring study blocks.'};
+  const {key}=change,duration=durations.get(key);
+  const previous=readTemplateEntries(slots[key]),next=readTemplateEntries(change.entries);
+  if(duration===undefined||!previous||!next||next.some(entry=>!subjects.has(entry.subjectId))||next.reduce((sum,entry)=>sum+entry.minutes,0)>duration)
+   return {error:'Choose a valid recurring study block and unique subjects within its duration.'};
+  seen.add(key);
+  if(next.length)nextSlots[key]=next;else delete nextSlots[key];
+ }
  const root=isRecord(snapshot.settings.customStudyTimetable)?snapshot.settings.customStudyTimetable:{};
- const nextSlots={...slots,[key]:next};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,customStudyTimetable:{...root,slots:nextSlots}}}};
+}
+
+export function fillTimetableAllocations(slots:readonly TemplateSlot[],rows:Readonly<Record<string,TemplateEntry[]>>,pool:readonly {id:string}[]){
+ if(!pool.length)return {};
+ const filled:Record<string,TemplateEntry[]>={};
+ let cursor=0;
+ for(const block of slots){
+  if((rows[block.key]??block.entries)?.length||block.entries===null)continue;
+  const duration=block.end-block.start;
+  if(duration<5)continue;
+  const count=Math.max(1,Math.min(pool.length,Math.floor(duration/30)));
+  const minutes=Math.floor(duration/count/5)*5;
+  filled[block.key]=Array.from({length:count},()=>({subjectId:pool[cursor++%pool.length]!.id,minutes}));
+ }
+ return filled;
 }
 
 
@@ -57,22 +94,12 @@ export function updateCustomStudyTemplate(snapshot:LegacyStudySnapshot,action:'f
  const active=distinctRecords(snapshot.subjects).filter(s=>s.active!==false&&typeof s.name==='string'&&s.name.trim());
  const exam=active.filter(s=>s.examSubject!==false),pool=exam.length?exam:active;
  if(action==='fill-empty'&&!pool.length)return {error:'Add an active subject before filling study blocks.'};
- const next={...slots};let cursor=0,changed=false;
- for(const block of blocks){
-  if(action==='clear'){
-   if(block.entries?.length){delete next[block.key];changed=true;}
-   continue;
-  }
-  if(block.entries?.length)continue;
-  const duration=block.end-block.start;
-  if(duration<5)continue;
-  const count=Math.max(1,Math.min(pool.length,Math.floor(duration/30)));
-  const minutes=Math.floor(duration/count/5)*5;
-  if(minutes<5)continue;
-  next[block.key]=Array.from({length:count},()=>({subjectId:pool[cursor++%pool.length]!.id,minutes}));
-  changed=true;
- }
- if(!changed)return {error:action==='clear'?'No recurring allocations to clear.':'No empty recurring study blocks to fill.'};
+ const next={...slots};
+ const fill=action==='fill-empty'?fillTimetableAllocations(blocks,{},pool):{};
+ const clearKeys=action==='clear'?blocks.filter(block=>!!block.entries?.length).map(block=>block.key):[];
+ if(!Object.keys(fill).length&&!clearKeys.length)return {error:action==='clear'?'No recurring allocations to clear.':'No empty recurring study blocks to fill.'};
+ for(const key of clearKeys)delete next[key];
+ Object.assign(next,fill);
  const previous=isRecord(snapshot.settings.customStudyTimetable)?snapshot.settings.customStudyTimetable:{};
  return {snapshot:{...snapshot,settings:{...snapshot.settings,customStudyTimetable:{...previous,slots:next}}}};
 }

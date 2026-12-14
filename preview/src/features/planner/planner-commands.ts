@@ -9,7 +9,7 @@ import { applyStudyLog,editStudyPlan,type StudyPlanCommand } from './saved-study
 
 import { generateSavedStudyPlan,previewStudyPlan,readPlanningMode,type PlanningMode } from './study-plan-generation.ts';
 
-import {saveCustomStudyTemplate,updateCustomStudyTemplate,type TemplateEntry} from './custom-study-template.ts';
+import {saveCustomStudyTemplate,saveCustomStudyTimetable,updateCustomStudyTemplate,type TemplateChange,type TemplateEntry} from './custom-study-template.ts';
 import {applySelfStudyPreview,plannerClock} from './self-study-automation.ts';
 import {saveStudySession,type StudySessionLogCommand} from './study-session-log.ts';
 import {applySchoolPeriod,type SchoolPeriodCommand} from './school-periods.ts';
@@ -39,6 +39,7 @@ export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolP
   | {kind:'regenerate-study-plan';date:string}
   | {kind:'apply-self-study-preview';date:string;cutoffMinute:number;fingerprint:string}
   | {kind:'update-custom-template';action:'fill-empty'|'clear'}
+  | {kind:'save-custom-timetable';changes:TemplateChange[]}
   | {kind:'save-custom-template';key:string;entries:TemplateEntry[]}
   | {kind:'set-planning-mode';mode:PlanningMode}
   | { kind: 'save-event'; event: EventDraft; yieldAutomatic?:boolean }
@@ -252,6 +253,7 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
       return {snapshot:result.snapshot};
     }
     case 'save-study-session': return saveStudySession(snapshot,command,today,(state,id)=>applyPlannerCommand(state,{kind:'complete-task',id,done:true},today,nowMinute));
+    case 'save-custom-timetable': return saveCustomStudyTimetable(snapshot,command.changes);
     case 'save-custom-template': return saveCustomStudyTemplate(snapshot,command.key,command.entries);
     case 'update-custom-template': return updateCustomStudyTemplate(snapshot,command.action);
     case 'generate-study-plan': return generateSavedStudyPlan(snapshot,command.date,today);

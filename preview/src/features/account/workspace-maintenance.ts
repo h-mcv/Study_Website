@@ -7,7 +7,10 @@ type Row=Readonly<Record<string,unknown>>;
 const scheduleKeys=['events','tasks','holidays','reminders'] as const;
 const emptyArray=(value:unknown)=>value===undefined||Array.isArray(value)&&value.length===0;
 const emptyObject=(value:unknown)=>value===undefined||isRecord(value)&&Object.keys(value).length===0;
-const emptyTemplate=(value:unknown)=>emptyObject(value)||Array.isArray(value)&&value.length===0;
+const emptyTemplate=(value:unknown)=>emptyObject(value)||Array.isArray(value)&&value.length===0
+ ||isRecord(value)&&isRecord(value.slots)&&Object.keys(value.slots).length===0
+  &&Object.keys(value).every(key=>key==='slots'||key==='updatedAt')
+  &&(value.updatedAt===undefined||typeof value.updatedAt==='number'&&Number.isFinite(value.updatedAt));
 const colors=['#335CFF','#E75866','#1E83C7','#E38A27','#D447A9','#5E45CE','#8FAA31','#4FB0A5','#C2564E'] as const;
 const periods=[['09:00','09:50'],['09:50','10:40'],['10:55','11:45'],['11:45','12:35'],['13:15','14:05'],['14:05','14:55']] as const;
 const week=[[0,1,2,3,4,5],[0,5,1,2,3,6],[0,1,7,4,2,8],[3,0,1,5,4,6],[2,3,0,1,8,4]] as const;

@@ -5,7 +5,7 @@ import {dateKey} from '../exam-prep/prep-model';
 import {addDays,type PlannerData} from './planner-model';
 import {calendarSegments} from './planner-calendar';
 import {validTimetableColor} from './timetable-layout';
-import {CustomStudyTemplate} from './CustomStudyTemplate';
+import {LegacyCustomTimetable} from './LegacyCustomTimetable';
 import type {SavePlanner} from './PlannerWorkspace';
 import type {SavedStudyBlock,SavedStudyDay,SavedStudyItem} from './saved-study-plans';
 import './legacy-study-plan.css';
@@ -91,7 +91,7 @@ export function LegacyStudyPlan({data,save,openGuided,openTimetable,onPendingCha
    <NativeButton unstyled type="button" className="button" disabled={!!draftBlock} aria-label="Next day" onClick={()=>setDate(addDays(date,1))}>{dateLabel(addDays(date,1),{weekday:'short'})} →</NativeButton>
   </div></div>
   {mode==='custom'&&!hasTemplate&&hasStudyBlocks&&save&&<p className="study-template-banner"><strong>You haven't built your study timetable yet.</strong> Choose which subjects go in each study session — it takes a minute and repeats every week. <NativeButton unstyled type="button" className="button primary" onClick={()=>setTemplateOpen(true)}>Build my timetable</NativeButton></p>}
-  {templateOpen&&save&&<LegacyDialog label="My study timetable" close={()=>setTemplateOpen(false)} wide><CustomStudyTemplate data={data} save={save}/><NativeButton unstyled type="button" className="button" onClick={()=>setTemplateOpen(false)}>Close</NativeButton></LegacyDialog>}
+  {templateOpen&&save&&<LegacyCustomTimetable data={data} save={save} close={()=>setTemplateOpen(false)} onPendingChange={onPendingChange}/>}
   {infoOpen&&<LegacyDialog label="How the Study page works" close={()=>setInfoOpen(false)}><h2>How the Study page works</h2><p>Each study block on your timetable is filled automatically using tasks due soon, topics due for review and how each subject is tracking. Subjects with an upcoming exam receive more weight. Log what you actually studied afterwards to schedule it for review.</p><NativeButton unstyled type="button" className="button primary" onClick={()=>setInfoOpen(false)}>Got it</NativeButton></LegacyDialog>}
   {data.studyDays===null||saved?.readable===false?<p role="status">Saved study data needs recovery before editing.</p>:<div className="study-blocks">
    {blocks.length?blocks.map((block,index)=>{

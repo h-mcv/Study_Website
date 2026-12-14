@@ -10,3 +10,10 @@
   border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer;
 }
 .parity-surface .parity-study .study-topic-link:disabled { cursor: default; }
+
+.parity-surface .legacy-custom-week { padding:0; border:0; margin:0; min-width:0; }
+.parity-surface .legacy-custom-week h3 { margin:14px 0 8px; }
+.parity-surface .legacy-custom-block { margin-bottom:10px; padding:12px 14px; }
+.parity-surface .legacy-custom-block-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.parity-surface .legacy-custom-allocation { display:grid; grid-template-columns:minmax(0,1fr) minmax(56px,84px) auto auto; align-items:center; gap:8px; margin-top:8px; }
+.parity-surface .legacy-custom-block > .button { margin-top:8px; }

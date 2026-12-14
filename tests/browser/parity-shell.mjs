@@ -324,6 +324,30 @@ try{
   await guestNav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
   await guest.page.getByRole('region',{name:'Sparky’s Closet'}).getByRole('heading',{name:'Subject Expressions',exact:true}).waitFor();
   await guest.page.getByRole('button',{name:'Settings',exact:true}).click();
+  {
+   const planning=localSettings.getByRole('region',{name:'Study planning preference',exact:true});
+   await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).click();
+   await planning.getByRole('button',{name:/My own timetable/}).click();
+   await planning.getByRole('button',{name:'Save planning mode',exact:true}).click();
+   await planning.getByText(/^Study planning mode saved/).waitFor();
+   await guestNav.getByRole('link',{name:'Study',exact:true}).click();
+   const localStudy=guest.page.getByRole('region',{name:'Dated study plan',exact:true});
+   await localStudy.getByRole('button',{name:'🗓 Build my timetable',exact:true}).click();
+   const timetable=guest.page.getByRole('dialog',{name:'My study timetable',exact:true});
+   await timetable.getByRole('button',{name:'Fill empty sessions evenly',exact:true}).click();
+   const firstSlot=timetable.getByRole('spinbutton',{name:'Minutes 1',exact:true}).first();
+   const minutes=await firstSlot.inputValue();
+   assert.ok(Number(minutes)>=5);
+   await timetable.getByRole('button',{name:'Save timetable',exact:true}).click();
+   await timetable.waitFor({state:'hidden'});
+   await guest.page.reload();
+   await localStudy.getByRole('button',{name:'🗓 Edit my timetable',exact:true}).click();
+   assert.equal(await firstSlot.inputValue(),minutes);
+   await timetable.getByRole('button',{name:'Clear all',exact:true}).click();
+   await timetable.getByRole('button',{name:'Save timetable',exact:true}).click();
+   await timetable.waitFor({state:'hidden'});
+   await guest.page.getByRole('button',{name:'Settings',exact:true}).click();
+  }
   await localMaintenance.getByRole('button',{name:'Reset planner',exact:true}).click();
   const resetReview=localMaintenance.getByRole('region',{name:'Review planner reset',exact:true});
   assert.equal(await resetReview.getByRole('button',{name:'Confirm planner reset',exact:true}).isEnabled(),false);
