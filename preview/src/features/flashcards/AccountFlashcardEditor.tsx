@@ -6,6 +6,7 @@ import { applyFlashcardCommand, editableFlashcardDecks, type FlashcardCommand } 
 import { buildStructuredCard, cardFormats, readCardFields, type CardFields, type CardFormat } from './structured-card-editor.ts';
 import { CardBoardEditor } from './CardBoardEditor.tsx';
 import { readDeckSections } from './backup-decks.ts';
+import {CreationDestination,privateCreationDeck,type DeckDestination} from './creation-destination';
 import {DesktopFlashcardContext,type DeckEditorRequest} from './DesktopFlashcards';
 import { type BoardAddition } from './legacy-board.ts';
 import {MusicRecording,type ReadRecording} from './MusicRecording';
@@ -274,6 +275,8 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
   const [importError,setImportError]=useState('');
   const parsedImport=useMemo(()=>parsePastedCards(importText),[importText]);
   const store=useMemo(()=>{try{return draftOwner&&draftBrand?createEditorDraftStore(window.localStorage,draftOwner,draftBrand):null;}catch{return null;}},[draftOwner,draftBrand]);
+  const creation=useContext(CreationDestination);
+  const topicOptionsId=useId();
   const reportUnbackedForm=useContext(DesktopFlashcardContext)?.reportUnbackedForm;
   const formId=useId();
   useEffect(()=>()=>reportUnbackedForm?.(formId,false),[reportUnbackedForm,formId]);
@@ -372,6 +375,10 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     if(!resumable(item.draft)||submission.busy||guard?.getSnapshot().saving)return;
     const latest=store?.list().records.find(record=>record.draft.id===item.draft.id);
     if(!latest||latest.raw!==item.raw){refreshForms();setDraftNotice('This device draft changed. Review it again.');return;}
+    if(creation&&isNewDeckEditor(item.draft.editor.kind)){
+      creation.setSubject(item.draft.values.fields.subject??creation.subjectId);
+      creation.setTopic(item.draft.values.fields.topic??'');
+    }
     activeForm.current=item;setDeckId(item.draft.deckId);setRestored(item.draft.values);setImportText(item.draft.values.fields.pairs??'');setImportError('');guard?.markEdited();setEditor(item.draft.editor);
   }
   useEffect(()=>{
@@ -386,6 +393,15 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
     if(match&&window.confirm('An unfinished flashcard form for this deck or subject was recovered. Restore it?'))resume(match);
     setCheckedDesktopDraft(true);
   },[checkedDesktopDraft,desktop,store]);
+  const matching=creation?privateCreationDeck(snapshot,creation):{};
+  const creationTopics=creation?[...new Set(decks.flatMap(deck=>deck.raw.subjectId===creation.subjectId&&typeof deck.raw.topic==='string'?[deck.raw.topic]:[]))]:[];
+  async function importDestination(expected:string,destination:DeckDestination,cards:{front:string;back:string}[]){
+    return save(expected,current=>{
+      const result=creation?privateCreationDeck(current,destination):{};
+      if(result.error)return {error:result.error};
+      return applyFlashcardCommand(current,result.deck?{kind:'import-terms',deckId:result.deck.raw.id,cards}:{kind:'create-deck-terms',...destination,cards});
+    });
+  }
   const unpublished=!!deck&&!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deckId));
   async function removeDeck(){
     if(!deck||offline||!unpublished||!window.confirm('Delete this private deck and all its cards? Its existing study history will be retained.'))return;
@@ -488,20 +504,22 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
           return;
         }
         const form=new FormData(event.currentTarget),selected=choices[Number(field(form,'section'))];
-        const command:FlashcardCommand=editor.kind==='import-new'
-          ?{kind:'create-deck-terms',subjectId:field(form,'subject'),topic:field(form,'topic'),cards}
-          :{kind:'import-terms',deckId,cards,...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})};
-        if(await submission.run(()=>submit(editor.revision,command)))closeEditor();
+        const run=editor.kind==='import-new'
+          ?()=>importDestination(editor.revision,{subjectId:field(form,'subject'),topic:field(form,'topic')},cards)
+          :()=>submit(editor.revision,{kind:'import-terms',deckId,cards,...(selected?{placement:{sectionId:selected.sectionId,subId:selected.subId}}:{})});
+        if(await submission.run(run))closeEditor();else setImportError('The destination could not be saved. Your text is retained.');
       }} onChangeCapture={event=>{guard?.markEdited();persist(captureEditorForm(event.currentTarget));}}>
         <fieldset className="sl-stack" disabled={submission.busy||editor.revision!==revision}>
           {editor.kind==='import-new'&&<>
             <div className="fc-create-topic">
-              <label className="field"><span>Subject</span><NativeSelect name="subject" required defaultValue={restored?.fields.subject??desktop?.subjectId}>
+              <label className="field"><span>Subject</span><NativeSelect name="subject" required {...(creation?{value:creation.subjectId,onChange:event=>creation.setSubject(event.currentTarget.value)}:{defaultValue:restored?.fields.subject??desktop?.subjectId})}>
                 <option value="">Choose subject</option>{folderSubjects(snapshot).map(subject=><option key={subject.id} value={subject.id}>{subject.name}</option>)}
               </NativeSelect></label>
-              <label className="field"><span>Deck name</span><NativeInput name="topic" required maxLength={120} placeholder="e.g. Cell Biology" defaultValue={restored?.fields.topic??''}/></label>
+              <label className="field"><span>Deck name</span><NativeInput name="topic" aria-label="Deck name" required maxLength={120} placeholder="e.g. Cell Biology" list={creationTopics.length?topicOptionsId:undefined} {...(creation?{value:creation.topic,onChange:event=>creation.setTopic(event.currentTarget.value)}:{defaultValue:restored?.fields.topic??''})}/>
+               {!!creationTopics.length&&<datalist id={topicOptionsId}>{creationTopics.map(name=><option key={name} value={name}/>)}</datalist>}</label>
             </div>
-            <label className="fc-check fc-new-private"><NativeInput type="checkbox" checked readOnly disabled/> 🔒 Keep this deck private</label>
+            {matching.deck?<p className="small">Cards will be added to {String(matching.deck.raw.topic)}.</p>:<label className="fc-check fc-new-private"><NativeInput type="checkbox" checked readOnly disabled/> 🔒 Keep this deck private</label>}
+            {matching.error&&<p role="status">{matching.error}</p>}
           </>}
           <p className="small">One card per line. Separate the term and definition with a spaced dash or comma, or paste tab-separated text from a spreadsheet.</p>
           <NativeTextArea aria-label="Text pairs" name="pairs" rows={8} maxLength={1000000} value={importText} onChange={event=>{setImportText(event.currentTarget.value);guard?.markEdited();}} placeholder={desktop===undefined?undefined:'Mitochondria - The powerhouse of the cell\nPhotosynthesis - The process plants use to convert light into energy'} required/>
@@ -523,8 +541,12 @@ export function AccountFlashcardEditor({ snapshot, revision, save, offline = fal
       }}><fieldset className="sl-stack" disabled={submission.busy}><label>New deck subject<NativeSelect name="subject" required defaultValue={restored?.fields.subject??''}><option value="">Choose a different subject</option>{folderSubjects(snapshot).filter(s=>s.id!==deck.raw.subjectId).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><NativeButton type="submit">Move deck</NativeButton><NativeButton type="button" onClick={cancelEditor}>Cancel</NativeButton>{submission.failure&&<p role="status">{submission.failure}</p>}</fieldset></form>}
       {(editor?.kind==='manual-new'||editor?.kind==='manual'&&deck)&&<ManualBatchEditor {...(aiRequest?{aiRequest}:{})} extractServices={uploadRecording&&readRecording&&analyseMusic?{upload:uploadRecording,read:readRecording,analyse:analyseMusic}:undefined} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} existing={editor.kind==='manual'?cards.flatMap(c=>{
        const extract=c.fields?.format==='music-extract'&&analyseMusic?batchExtractFromCard(c.fields,c.raw.data,draftOwner):undefined;
-       return c.fields&&manualFormats.includes(c.fields.format as ManualFormat)&&(c.fields.format!=='music-extract'||extract)&&(editor.manualMode==='edit'||!['graph','music-set-work','music-extract'].includes(c.fields.format))?[{cardId:c.raw.id,format:c.fields.format as ManualFormat,front:c.fields.format==='music-set-work'?c.fields.piece:c.fields.front,back:c.fields.back,ordered:c.fields.ordered,...(extract?{extract,composer:c.fields.composer}:{}),...(c.fields.format==='music-set-work'?{composer:c.fields.composer,sourceNotes:c.fields.sourceNotes??''}:{}),...(c.fields.format==='graph'&&isRecord(c.raw.data)?{originalBoard:c.raw.data.board}:{}),...(typeof c.raw.secId==='string'?{sectionId:c.raw.secId}:{}) ,...(typeof c.raw.subId==='string'?{subId:c.raw.subId}:{})}]:[];}):[]} newDeck={editor.kind==='manual-new'?{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}:undefined} targetSections={sections} legacyMode={editor.manualMode} editDeck={editor.kind==='manual'&&editor.manualMode==='edit'&&deck?{subjectId:String(deck.raw.subjectId??''),topic:String(deck.raw.topic??''),subjects:folderSubjects(snapshot),sections}:undefined} busy={submission.busy} stale={editor.revision!==revision||offline&&editor.manualMode!=='create'} save={async(rows,destination,edit,sections)=>{if((!offline||editor.manualMode==='create'&&!edit)&&await submission.run(()=>save(editor.revision,current=>applyManualBatch(current,destination??{deckId},rows,edit,sections,draftOwner)))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
-      {editor?.kind==='quizlet-new'&&<QuizletImport restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices.slice(0,1)} newDeck={{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}} busy={submission.busy} save={async(cards,_index,destination)=>{if(!destination)return false;if(await submission.run(()=>submit(editor.revision,{kind:'create-deck-terms',...destination,cards}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
+       return c.fields&&manualFormats.includes(c.fields.format as ManualFormat)&&(c.fields.format!=='music-extract'||extract)&&(editor.manualMode==='edit'||!['graph','music-set-work','music-extract'].includes(c.fields.format))?[{cardId:c.raw.id,format:c.fields.format as ManualFormat,front:c.fields.format==='music-set-work'?c.fields.piece:c.fields.front,back:c.fields.back,ordered:c.fields.ordered,...(extract?{extract,composer:c.fields.composer}:{}),...(c.fields.format==='music-set-work'?{composer:c.fields.composer,sourceNotes:c.fields.sourceNotes??''}:{}),...(c.fields.format==='graph'&&isRecord(c.raw.data)?{originalBoard:c.raw.data.board}:{}),...(typeof c.raw.secId==='string'?{sectionId:c.raw.secId}:{}) ,...(typeof c.raw.subId==='string'?{subId:c.raw.subId}:{})}]:[];}):[]} newDeck={editor.kind==='manual-new'?{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId,topics:creationTopics,existing:!!matching.deck,conflict:matching.error}:undefined} targetSections={matching.deck?readDeckSections(matching.deck.raw.sections):sections} legacyMode={editor.manualMode} editDeck={editor.kind==='manual'&&editor.manualMode==='edit'&&deck?{subjectId:String(deck.raw.subjectId??''),topic:String(deck.raw.topic??''),subjects:folderSubjects(snapshot),sections}:undefined} busy={submission.busy} stale={editor.revision!==revision||offline&&editor.manualMode!=='create'} save={async(rows,destination,edit,sections)=>{if((!offline||editor.manualMode==='create'&&!edit)&&await submission.run(()=>save(editor.revision,current=>{
+        const target=creation&&destination?privateCreationDeck(current,destination):{};
+        if(target.error)return {error:target.error};
+        return applyManualBatch(current,target.deck?{deckId:target.deck.raw.id}:destination??{deckId},rows,edit,sections,draftOwner);
+       }))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
+      {editor?.kind==='quizlet-new'&&<QuizletImport restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices.slice(0,1)} newDeck={{subjects:folderSubjects(snapshot),initialSubject:desktop?.subjectId}} busy={submission.busy} save={async(cards,_index,destination)=>{if(!destination)return false;if(await submission.run(()=>importDestination(editor.revision,destination,cards))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='quizlet'&&deck&&<QuizletImport key={deckId} restored={restored?.fields} persist={fields=>persist({...emptyEditorValues(),fields})} sections={choices} busy={submission.busy} save={async(cards,index)=>{const selected=choices[index];if(!selected)return false;if(await submission.run(()=>submit(editor.revision,{kind:'import-terms',deckId,cards,placement:{sectionId:selected.sectionId,subId:selected.subId}}))){closeEditor();return true;}return false;}} cancel={cancelEditor}/>}
       {editor?.kind==='diagram'&&deck&&<DeckDiagramEditor key={deckId} original={deck.raw.diagram} restored={restored?.fields} persist={(diagram,fields)=>persist({...emptyEditorValues(),fields:{...fields,diagram:JSON.stringify(diagram)}})} busy={submission.busy} save={async diagram=>{if(await submission.run(()=>submit(editor.revision,{kind:'save-diagram',deckId,diagram})))closeEditor();else return false;return true;}} cancel={cancelEditor}/>}
       {editor && editor.kind !== 'section' && editor.kind!=='import' && editor.kind!=='import-new' && editor.kind!=='diagram' && editor.kind!=='quizlet' && editor.kind!=='quizlet-new' && editor.kind!=='move-deck' && editor.kind!=='manual' && editor.kind!=='manual-new' && (

@@ -1,3 +1,4 @@
+import {folderSubjects} from '../flashcards/folder-commands';
 import {SettingsProfile,StudyPreferencesSettings,StudyPreferencesDialog,settingsProfileForm} from './SettingsProfile';
 import {SettingsDialog} from './SettingsDialog';
 import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
@@ -644,7 +645,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {view === 'flashcards' && flashcardPanels && <fieldset className="planner-workspace" aria-label="Account flashcards"
             disabled={studyBusy || drafts.working || (cloud
               ? studyStatus?.owner === activeOwner && studyStatus.reload : !drafts.offlineAvailable)}>
-            {originalFlashcards&&deckRevision?<DesktopFlashcards mobile={mobile} key={activeOwner+':'+initialFlashcardSubject} offline={!cloud} revision={deckRevision} save={cloud?saveStudy:drafts.saveOffline}
+            {originalFlashcards&&deckRevision?<DesktopFlashcards mobile={mobile} defaultSubject={folderSubjects(displayedDecks!)[0]?.id} key={activeOwner+':'+initialFlashcardSubject} offline={!cloud} revision={deckRevision} save={cloud?saveStudy:drafts.saveOffline}
               locked={studyBusy||communityPending} onUnbackedFormChange={setDesktopFlashcardPending} renderEditor={renderFlashcardEditor} recovery={flashcardPanels.recovery}
               {...(cloud?{
                 renderGeneration:(desktopMode,subjectId,deckId,onSaved)=><GeneratedCards snapshot={displayedDecks!} revision={deckRevision} save={saveStudy}

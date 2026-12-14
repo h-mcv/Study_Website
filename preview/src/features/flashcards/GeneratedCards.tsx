@@ -1,4 +1,5 @@
-import {useEffect,useId,useMemo,useRef,useState} from 'react';
+import {CreationDestination} from './creation-destination';
+import {useContext,useEffect,useId,useMemo,useRef,useState} from 'react';
 import {generatedDraftStore,type GeneratedDraftValues} from './generated-draft-store.ts';
 import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
@@ -13,7 +14,12 @@ import {downloadStudyBackup} from '../account/download-study-backup';
 type Draft=GeneratedCard&{include:boolean};
 export function GeneratedCards({snapshot,revision,save,request,onPendingChange,draftOwner,draftBrand,desktopMode,destination,onSaved}:{snapshot:LegacyStudySnapshot;revision:string;save:SaveAccountChange;request:ReturnType<typeof createStudyAiJson>;onPendingChange?:((value:boolean)=>void)|undefined;draftOwner?:string|undefined;draftBrand?:'lc'|'jc'|undefined;desktopMode?:'photo'|'notes'|'info-photo';destination?:{subjectId:string;deckId:string};onSaved?:()=>void}){
  const subjects=folderSubjects(snapshot),decks=editableFlashcardDecks(snapshot).filter(deck=>!deck.raw.communitySig&&!(Array.isArray(snapshot.settings.communityPublishedIds)&&snapshot.settings.communityPublishedIds.includes(deck.raw.id)));
- const [subject,setSubject]=useState(destination?.subjectId??''),[deckId,setDeckId]=useState(destination?.deckId??''),[topic,setTopic]=useState(''),[notes,setNotes]=useState(''),[format,setFormat]=useState<GenerateInput['format']>('mixed'),[count,setCount]=useState('10');
+ const creation=useContext(CreationDestination);
+ const [localSubject,changeSubject]=useState(destination?.subjectId??''),[deckId,setDeckId]=useState(destination?.deckId??''),[localTopic,changeTopic]=useState(''),[notes,setNotes]=useState(''),[format,setFormat]=useState<GenerateInput['format']>('mixed'),[count,setCount]=useState('10');
+ const [reviewDestination,setReviewDestination]=useState<{subjectId:string;topic:string;deckId:string}|null>(null);
+ const subject=reviewDestination?.subjectId??creation?.subjectId??localSubject;
+ const topic=reviewDestination?.topic??creation?.topic??localTopic;
+ const setSubject=creation?.setSubject??changeSubject,setTopic=creation?.setTopic??changeTopic;
  const [file,setFile]=useState<File|null>(null),[start,setStart]=useState('1'),[end,setEnd]=useState('1'),[images,setImages]=useState<StudyAiImage[]>([]);
  const [cards,setCards]=useState<Draft[]>([]),[outline,setOutline]=useState(''),[notices,setNotices]=useState<string[]>([]),[progress,setProgress]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[preparing,setPreparing]=useState(false),[baseline,setBaseline]=useState('');
  const store=useMemo(()=>{try{return draftOwner&&draftBrand?generatedDraftStore(window.localStorage,draftOwner,draftBrand):null;}catch{return null;}},[draftOwner,draftBrand]);
@@ -23,19 +29,19 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
  const pending=useRef<AbortController|null>(null),imageEpoch=useRef(0),savePending=useRef(false);
  useEffect(()=>()=>{pending.current?.abort();imageEpoch.current++;},[]);
  const effectiveFormat=desktopMode==='info-photo'?'info':desktopMode?'term':format;
- const dirty=!!(notes||images.length||file||cards.length||topic||busy||saving||preparing||missingImages);
- const draftValues=useMemo<GeneratedDraftValues>(()=>({subject,deckId,topic,notes,format,count,cards,outline,notices,baseline,hadImages:missingImages||images.length>0||!!file}),[subject,deckId,topic,notes,format,count,cards,outline,notices,baseline,missingImages,images,file]);
+ const dirty=!!(notes||images.length||file||cards.length||(!creation&&topic)||busy||saving||preparing||missingImages);
+ const draftValues=useMemo<GeneratedDraftValues>(()=>({subject,deckId:reviewDestination?.deckId??deckId,topic,notes,format,count,cards,outline,notices,baseline,hadImages:missingImages||images.length>0||!!file}),[subject,deckId,reviewDestination,topic,notes,format,count,cards,outline,notices,baseline,missingImages,images,file]);
  useEffect(()=>{
   if(!store||recoveryBlocked)return;
-  if(!draftValues.notes&&!draftValues.topic&&!draftValues.cards.length&&!draftValues.hadImages&&!(draftValues.subject&&!desktopMode)){return;}
+  if(!draftValues.notes&&(!draftValues.topic||creation)&&!draftValues.cards.length&&!draftValues.hadImages&&!(draftValues.subject&&!desktopMode)){return;}
   const raw=store.put(draftValues,expectedDraft.current);
   if(raw){expectedDraft.current=raw;setStorageMessage('Source text and reviewed cards saved on this device.');}
   else setStorageMessage('Device draft could not be updated. Storage may be full or another tab changed it. Keep this editor open or export the draft.');
- },[store,recoveryBlocked,draftValues,desktopMode]);
+ },[store,recoveryBlocked,draftValues,desktopMode,!!creation]);
  function resumeDraft(){
   if(!store||!recovery?.draft||!recovery.raw)return;
   const current=store.read();if(current.raw!==recovery.raw||!current.available){setRecovery(current);setStorageMessage('The device draft changed; review it again.');return;}
-  const v=recovery.draft.values;expectedDraft.current=recovery.raw;setSubject(v.subject);setDeckId(v.deckId);setTopic(v.topic);setNotes(v.notes);setFormat(v.format);setCount(v.count);setCards(v.cards);setOutline(v.outline);setNotices(v.notices);setBaseline(v.baseline);setMissingImages(v.hadImages);setRecovery(null);
+  const v=recovery.draft.values;expectedDraft.current=recovery.raw;setSubject(v.subject);setDeckId(v.deckId);setTopic(v.topic);setNotes(v.notes);setFormat(v.format);setCount(v.count);setCards(v.cards);setOutline(v.outline);setNotices(v.notices);setBaseline(v.baseline);setReviewDestination(v.cards.length?{subjectId:v.subject,topic:v.topic,deckId:v.deckId}:null);setMissingImages(v.hadImages);setRecovery(null);
  }
  function discardRecovery(){if(!store||!recovery?.raw||!window.confirm('Discard this saved device draft?'))return;if(store.remove(recovery.raw)){setRecovery(null);expectedDraft.current=null;}else{setRecovery(store.read());setStorageMessage('The device draft could not be removed. It may have changed in another tab.');}}
  function clearStoredDraft(){if(store&&expectedDraft.current&&!store.remove(expectedDraft.current)){setStorageMessage('The old device draft could not be cleared. Review it before reuse.');setRecovery(store.read());}else setStorageMessage('');expectedDraft.current=null;}
@@ -44,13 +50,14 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
  const selectedSubject=subjects.find(row=>row.id===subject);
  const eligible=decks.filter(deck=>deck.raw.subjectId===subject);
  const matching=desktopMode&&topic.trim()?eligible.filter(deck=>typeof deck.raw.topic==='string'&&deck.raw.topic.trim().toLowerCase()===topic.trim().toLowerCase()):[];
- const selectedDeck=eligible.find(deck=>deck.raw.id===deckId)??(!deckId&&matching.length===1?matching[0]:undefined);
+ const selectedId=reviewDestination?.deckId??deckId;
+ const selectedDeck=eligible.find(deck=>deck.raw.id===selectedId)??(!reviewDestination&&!selectedId&&matching.length===1?matching[0]:undefined);
  const fixedDeck=!!destination?.deckId;
  const photoInput=useRef<HTMLInputElement>(null);
  const originalReady=desktopMode==='notes'?Boolean(notes.trim()):images.length>0;
  const nameOptions=useId();
  const selectedTopic=selectedDeck?String(selectedDeck.raw.topic??''):topic;
- const targetAvailable=(!deckId||!!selectedDeck)&&matching.length<2;
+ const targetAvailable=(!selectedId||!!selectedDeck)&&matching.length<2;
  async function choosePhotos(photos:File[]){
   if(photos.length+images.length>maximumSourceImages){setMessage('Choose up to four source images in total.');return;}
   const epoch=++imageEpoch.current;setPreparing(true);setMessage('');
@@ -75,7 +82,7 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
   const controller=new AbortController();pending.current=controller;setBusy(true);setMessage('');
   try{const result=await generateReviewedSources({subject:selectedSubject.name,topic:selectedTopic,notes:desktopMode&&desktopMode!=='notes'?'':notes,format:effectiveFormat,maxCards:Number(count)},desktopMode==='notes'?[]:images,request,controller.signal,setProgress);
    if(controller.signal.aborted||pending.current!==controller)return;
-   if(result.status==='ready'){setCards(result.value.cards.map(card=>({...card,include:true})));setOutline(result.value.outline);setNotices(result.value.notices);setBaseline(revision);}
+   if(result.status==='ready'){setCards(result.value.cards.map(card=>({...card,include:true})));setOutline(result.value.outline);setNotices(result.value.notices);setBaseline(revision);setReviewDestination({subjectId:subject,topic:selectedTopic,deckId:selectedDeck?.raw.id??''});}
    else setMessage(result.status==='rate-limited'?'The AI service is busy. Try again later.':result.status==='invalid-request'?'Source material or selected options exceed the safe request limit. Shorten the notes.':'No valid card batch was returned. Try clearer or shorter source notes.');
   }catch{if(!controller.signal.aborted)setMessage('Card generation could not be completed.');}finally{if(pending.current===controller){pending.current=null;setBusy(false);setProgress('');}}
  }
@@ -88,11 +95,11 @@ export function GeneratedCards({snapshot,revision,save,request,onPendingChange,d
   if(saving||savePending.current||!selectedSubject||!targetAvailable||baseline!==revision||!chosen.length||chosen.some(row=>!validateGeneratedCard(row)))return;
   savePending.current=true;setSaving(true);setMessage('');
   try{const ok=await save(baseline,current=>applyGeneratedCards(current,{subjectId:subject,topic:selectedTopic,...(selectedDeck?{deckId:selectedDeck.raw.id}:{})},chosen));
-   if(ok){clearStoredDraft();setMissingImages(false);setSubject('');setCards([]);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('Selected cards saved. Open your flashcard library to study them.');onSaved?.();}
+   if(ok){clearStoredDraft();setMissingImages(false);setSubject('');setCards([]);setReviewDestination(null);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('Selected cards saved. Open your flashcard library to study them.');onSaved?.();}
    else setMessage('Save not confirmed. Retain the reviewed cards and check account status.');
   }catch{setMessage('Save could not be completed.');}finally{savePending.current=false;setSaving(false);}
  }
- function clear(){if(savePending.current)return;clearStoredDraft();setMissingImages(false);setSubject('');pending.current?.abort();pending.current=null;imageEpoch.current++;setBusy(false);setPreparing(false);setCards([]);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('');}
+ function clear(){if(savePending.current)return;clearStoredDraft();setMissingImages(false);setSubject('');pending.current?.abort();pending.current=null;imageEpoch.current++;setBusy(false);setPreparing(false);setCards([]);setReviewDestination(null);setOutline('');setNotices([]);setNotes('');setImages([]);setFile(null);setTopic('');setDeckId('');setMessage('');}
  if(desktopMode){
   const magic=desktopMode==='notes',info=desktopMode==='info-photo';
   const generating=magic?'Reading notes…':info?'Reading cards…':progress.includes('check')?'Double-checking cards…':'Reading files…';

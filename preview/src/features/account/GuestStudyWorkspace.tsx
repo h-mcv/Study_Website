@@ -1,3 +1,4 @@
+import {folderSubjects} from '../flashcards/folder-commands';
 import {useEffect,useRef,useState} from 'react';
 import {variant} from '../../site';
 import type {StudyMutation} from '../../data/account-study-writer';
@@ -66,7 +67,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
   {workspace==='cao-planner'&&variant==='lc'&&<CaoView snapshot={snapshot} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>}
   {(workspace==='insights'||practiceSection)&&<InsightsView snapshot={snapshot} practiceSection={practiceSection} viewRequest={request}
    saveExamPrep={command=>save(current=>applyExamPrepCommand(current,command))} onPracticePendingChange={setEditing} onCoursePendingChange={setCourse}/>}
-  {workspace==='flashcards'&&<DesktopFlashcards revision={deckRevision} offline={false} locked={busy} onUnbackedFormChange={setEditing}
+  {workspace==='flashcards'&&<DesktopFlashcards revision={deckRevision} defaultSubject={folderSubjects(snapshot)[0]?.id} offline={false} locked={busy} onUnbackedFormChange={setEditing}
    save={(revision,mutation)=>save(mutation,revision===deckRevision?version:revision)}
    renderEditor={(desktop,close)=><AccountFlashcardEditor snapshot={snapshot} revision={deckRevision} desktop={desktop} onClose={close}
     save={(revision,mutation)=>save(mutation,revision===deckRevision?version:revision)}/>}>

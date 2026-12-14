@@ -120,8 +120,9 @@ try{
  const create=page.getByRole('button',{name:'+ Create deck',exact:true});
  await create.click();
  const creation=page.getByRole('dialog',{name:'Create Flashcards',exact:true});
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Imported deck');
  await creation.getByRole('button',{name:/Paste \/ Import/}).click();
- await creation.getByRole('textbox',{name:'Deck name',exact:true}).fill('Imported deck');
+ assert.equal(await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).inputValue(),'Imported deck');
  const text=creation.getByRole('textbox',{name:'Text pairs',exact:true});
  await text.fill('Good - Yes\nMalformed');
  await creation.getByRole('button',{name:'Import 1 card',exact:true}).click();
@@ -137,7 +138,7 @@ try{
  await context.setOffline(true);
  await page.getByText('Reconnect to view staging account data.',{exact:true}).waitFor();
  await create.click();
- await creation.getByRole('textbox',{name:'Deck name',exact:true}).fill('Offline deck');
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Offline deck');
  await creation.getByRole('textbox',{name:'Card 1 prompt',exact:true}).fill('Offline question 1');
  await creation.getByRole('textbox',{name:'Card 1 answer',exact:true}).fill('Offline answer 1');
  await creation.getByRole('textbox',{name:'Card 2 prompt',exact:true}).fill('Offline question 2');
@@ -152,7 +153,7 @@ try{
  assert.equal(writes,3);
  assert.deepEqual(state.flashcardDecks[2].cards.map(card=>card.back),['Offline answer 1','Offline answer 2']);
  await create.click();
- await creation.getByRole('textbox',{name:'Deck name',exact:true}).fill('Graph model deck');
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Graph model deck');
  await creation.getByRole('combobox',{name:'Card 1 format',exact:true}).selectOption('graph');
  await creation.getByRole('textbox',{name:'Card 1 prompt',exact:true}).fill('Show a labelled coordinate grid');
  await creation.getByRole('button',{name:/Draw the model answer/}).click();
@@ -182,6 +183,9 @@ try{
  const review=creation.getByRole('region',{name:'Review generated flashcards',exact:true});
  await review.getByRole('textbox',{name:'Prompt 1'}).waitFor();
  assert.equal(writes,4);
+ await creation.getByRole('button',{name:/Manually/}).click();
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Unsaved new destination');
+ await creation.getByRole('button',{name:/Magic Notes/}).click();
  await review.getByRole('checkbox',{name:'Include card 2'}).uncheck();
  await review.getByRole('textbox',{name:'Answer 1'}).fill('Rate of change of y with respect to x.');
  await review.getByRole('button',{name:'Add ticked cards'}).click();
@@ -204,6 +208,18 @@ try{
  assert.equal(copy.isPrivate,true);
  assert.equal(copy.cards[0].front,'Public fixture prompt');
  assert.notEqual(copy.id,published.deck_id);
+ await page.getByRole('button',{name:/All decks/}).click();
+ await create.click();
+ await creation.getByLabel('Deck name',{exact:true}).filter({visible:true}).fill('Imported deck');
+ await creation.getByRole('button',{name:/Paste \/ Import/}).click();
+ await creation.getByText('Cards will be added to Imported deck.',{exact:true}).waitFor();
+ await creation.getByRole('textbox',{name:'Text pairs',exact:true}).fill('Appended - Existing deck');
+ await creation.getByRole('button',{name:'Import 1 card',exact:true}).click();
+ await creation.waitFor({state:'hidden'});
+ assert.equal(writes,7);
+ const imported=state.flashcardDecks.filter(deck=>deck.topic==='Imported deck');
+ assert.equal(imported.length,1);
+ assert.deepEqual(imported[0].cards.map(card=>card.front),['Good','Better','Appended']);
  assert.deepEqual(errors,[]);
  console.log('Desktop flashcards verified with synthetic transport. Draft resume, atomic reorder and subsection placement, paste validation, offline batch, reconnect sync, graph model save/reload, reviewed generation and private Community copy passed.');
 }finally{

@@ -1,5 +1,6 @@
 import {createContext, useCallback, useRef, useState, type ReactNode} from 'react';
 import {LegacyDialog} from '../../parity/LegacyDialog';
+import {CreationDestination} from './creation-destination';
 import {NativeButton} from '../../ui/native-controls';
 import type {StudyMutation} from '../../data/account-study-writer';
 import type {EditorIdentity} from './editor-draft-store';
@@ -39,6 +40,7 @@ const creationModes = [
 type Props = {
   children: ReactNode;
   mobile?: boolean;
+  defaultSubject?:string|undefined;
   recovery?: ReactNode;
   community?: ReactNode;
   utility?: ReactNode;
@@ -73,6 +75,7 @@ function CreateFlashcards({modal, renderEditor, renderGeneration, close, offline
   close: () => void;
   offline: boolean;
 }) {
+  const [subjectId,setSubject]=useState(modal.subjectId),[topic,setTopic]=useState('');
   const [mode, setMode] = useState(modal.initial);
   const [generationMode, setGenerationMode] = useState<'photo'|'notes'|'info-photo'>('photo');
   const [visited, setVisited] = useState<CreationMode[]>([modal.initial]);
@@ -81,7 +84,7 @@ function CreateFlashcards({modal, renderEditor, renderGeneration, close, offline
     if(next==='photo'||next==='notes'||next==='info-photo')setGenerationMode(next);
     setVisited(previous => previous.includes(next) ? previous : [...previous, next]);
   }
-  return <FlashcardDialog title="Create Flashcards" close={close} wide>
+  return <CreationDestination.Provider value={modal.deckId?null:{subjectId,topic,setSubject,setTopic}}><FlashcardDialog title="Create Flashcards" close={close} wide>
     <div className="row fc-create-modes" role="group" aria-label="Flashcard creation mode">
       {creationModes.map(([id, label]) => <NativeButton key={id} type="button" className={'button '+(mode === id ? 'primary' : 'ghost')}
         aria-pressed={mode === id} onClick={() => select(id)}>{label}</NativeButton>)}
@@ -99,9 +102,9 @@ function CreateFlashcards({modal, renderEditor, renderGeneration, close, offline
     {visited.some(id => id === 'photo' || id === 'notes' || id === 'info-photo') && <div hidden={mode !== 'photo' && mode !== 'notes' && mode !== 'info-photo'}>
       {renderGeneration?.(generationMode, modal.subjectId, modal.deckId ?? '', close) ?? <p>Reconnect to generate flashcards.</p>}
     </div>}
-  </FlashcardDialog>;
+  </FlashcardDialog></CreationDestination.Provider>;
 }
-export function DesktopFlashcards({children, mobile=false, recovery, community, utility, renderShared, renderShare, renderVisibility, renderEditor, renderGeneration, offline, locked, onUnbackedFormChange, revision, save}: Props) {
+export function DesktopFlashcards({children, mobile=false, defaultSubject, recovery, community, utility, renderShared, renderShare, renderVisibility, renderEditor, renderGeneration, offline, locked, onUnbackedFormChange, revision, save}: Props) {
   const [modal, setModal] = useState<Modal | null>(null);
   const unbackedForms=useRef(new Set<string>());
   const reportUnbackedForm=useCallback((id:string,value:boolean)=>{
@@ -116,7 +119,7 @@ export function DesktopFlashcards({children, mobile=false, recovery, community, 
   };
   const actions: DesktopActions = {
     openEditor: request => setModal({kind: 'editor', request}),
-    openCreation: (subjectId, deckId, quizlet) => setModal({kind: 'create', subjectId, ...(deckId ? {deckId} : {}), initial: quizlet ? 'quizlet' : 'manual'}),
+    openCreation: (subjectId, deckId, quizlet) => setModal({kind: 'create', subjectId:subjectId||defaultSubject||'', ...(deckId ? {deckId} : {}), initial: quizlet ? 'quizlet' : 'manual'}),
     recover: () => setModal({kind: 'recover'}),
     ...(renderShare ? {share: (deckId: string) => setModal({kind: 'share', deckId})} : {}),
     ...(renderShared ? {importShared: (subjectId: string) => setModal({kind: 'shared', subjectId})} : {}),

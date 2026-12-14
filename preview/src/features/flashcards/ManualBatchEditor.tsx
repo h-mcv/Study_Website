@@ -1,6 +1,7 @@
-import {Fragment,useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {Fragment,useCallback,useContext,useEffect,useId,useMemo,useRef,useState} from 'react';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
 import {manualFormats,manualRowError,maximumManualRows,readManualRows,readManualSections,type ManualRow,type ManualFormat,type ManualDeckEdit,type ManualSection} from './manual-batch.ts';
+import {CreationDestination} from './creation-destination';
 import {LegacyDialog} from '../../parity/LegacyDialog';
 import {readNotebookImage} from '../classes/NotebookDocument';
 import {NotebookDrawingSurface} from '../classes/NotebookDrawingSurface';
@@ -17,10 +18,13 @@ const fresh=():ManualRow=>({key:crypto.randomUUID(),format:'term',front:'',back:
 type Existing=Omit<ManualRow,'key'> & {cardId:string;originalBoard?:unknown};
 type Section=ManualSection&{subs?:readonly ManualSection[]};
 const sectionKey=(sectionId='',subId='')=>JSON.stringify([sectionId,subId]);
-type Props={extractServices?:ExtractServices|undefined;aiRequest?:ReturnType<typeof createStudyAiJson>;restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
+type Props={extractServices?:ExtractServices|undefined;aiRequest?:ReturnType<typeof createStudyAiJson>;restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;existing:Existing[];newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined;topics?:readonly string[];existing?:boolean;conflict?:string|undefined}|undefined;legacyMode?:'create'|'edit'|undefined;editDeck?:{subjects:readonly {id:string;name:string}[];subjectId:string;topic:string;sections:readonly {id:string;name:string}[]}|undefined;busy:boolean;stale:boolean;save:(rows:ManualRow[],destination?:{subjectId:string;topic:string},edit?:ManualDeckEdit,sections?:ManualSection[])=>Promise<boolean>;cancel:()=>void;targetSections?:readonly Section[]|undefined};
 export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,save,cancel,legacyMode,editDeck,targetSections=[],aiRequest,extractServices}:Props){
  const [rows,setRows]=useState<ManualRow[]>(()=>readManualRows(restored?.manualRows??'')??(legacyMode==='edit'?existing.map(row=>({cardId:row.cardId,format:row.format,front:row.front,back:row.back,ordered:row.ordered,...(row.composer===undefined?{}:{composer:row.composer}),...(row.extract?{extract:row.extract}:{}),...(row.sourceNotes===undefined?{}:{sourceNotes:row.sourceNotes}),key:crypto.randomUUID(),...(row.sectionId===undefined?{}:{sectionId:row.sectionId}),...(row.subId===undefined?{}:{subId:row.subId})})):legacyMode==='create'?[fresh(),fresh(),fresh()]:newDeck?[fresh()]:[]));
- const [subject,setSubject]=useState(restored?.subject??newDeck?.initialSubject??editDeck?.subjectId??''),[topic,setTopic]=useState(restored?.topic??editDeck?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
+ const destination=useContext(CreationDestination),topicId=useId();
+ const [localSubject,changeSubject]=useState(restored?.subject??newDeck?.initialSubject??editDeck?.subjectId??''),[localTopic,changeTopic]=useState(restored?.topic??editDeck?.topic??''),[selected,setSelected]=useState(''),[message,setMessage]=useState('');
+ const subject=destination?.subjectId??localSubject,topic=destination?.topic??localTopic;
+ const setSubject=destination?.setSubject??changeSubject,setTopic=destination?.setTopic??changeTopic;
  const [mediaPending,setMediaPending]=useState<string[]>([]);
  const [drawing,setDrawing]=useState<string|null>(null);
  const [removed,setRemoved]=useState<string[]>(()=>existing.filter(card=>restored?.removedCards?.split('\n').includes(card.cardId)).map(card=>card.cardId));
@@ -44,7 +48,7 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
  const available=existing.filter(c=>!rows.some(r=>r.cardId===c.cardId));
  const rowsRef=useRef(rows);rowsRef.current=rows;
  const selectedRows=legacyMode?rows.filter(row=>row.cardId||row.front.trim()||row.back.trim()||row.extract||row.additions?.length||row.boardShapes?.length):rows;
- const canSave=!mediaPending.length&&!stale&&selectedRows.length>0&&!!readManualRows(JSON.stringify(selectedRows))&&selectedRows.every(r=>!manualRowError(r))&&(!(newDeck??editDeck)||topic.trim()&&((newDeck??editDeck)?.subjects.some(s=>s.id===subject)||editDeck?.subjectId===subject));
+ const canSave=!newDeck?.conflict&&!mediaPending.length&&!stale&&selectedRows.length>0&&!!readManualRows(JSON.stringify(selectedRows))&&selectedRows.every(r=>!manualRowError(r))&&(!(newDeck??editDeck)||topic.trim()&&((newDeck??editDeck)?.subjects.some(s=>s.id===subject)||editDeck?.subjectId===subject));
  function change(key:string,patch:Partial<ManualRow>){setRows(old=>old.map(r=>r.key===key?{...r,...patch}:r));}
  function move(index:number,step:number){setRows(old=>{const next=old.slice(),other=index+step;if(other<0||other>=next.length)return old;[next[index],next[other]]=[next[other]!,next[index]!];return next;});}
  if (legacyMode) {
@@ -57,8 +61,9 @@ export function ManualBatchEditor({restored,persist,existing,newDeck,busy,stale,
    {stale&&<p role="alert">Your account revision changed. Export this form before reopening it.</p>}
    <fieldset disabled={busy}>
     {editDeck&&<p className="small fc-edit-intro">Edit the deck and organise its cards in one place.</p>}
-    {(newDeck??editDeck)&&<div className="fc-create-topic"><label className="field"><span>Subject</span><NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}>{(!(newDeck??editDeck)?.subjects.length||editDeck&&!editDeck.subjects.some(row=>row.id===editDeck.subjectId))&&<option value="">Choose subject</option>}{(newDeck??editDeck)?.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label className="field"><span>Deck name</span><NativeInput value={topic} placeholder="e.g. Cell Biology" maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></div>}
-    {newDeck&&<label className="fc-check fc-new-private"><NativeInput type="checkbox" checked readOnly disabled/> 🔒 Keep this deck private</label>}
+    {(newDeck??editDeck)&&<div className="fc-create-topic"><label className="field"><span>Subject</span><NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}>{(!(newDeck??editDeck)?.subjects.length||editDeck&&!editDeck.subjects.some(row=>row.id===editDeck.subjectId))&&<option value="">Choose subject</option>}{(newDeck??editDeck)?.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label className="field"><span>Deck name</span><NativeInput aria-label="Deck name" value={topic} list={newDeck?.topics?.length?topicId:undefined} placeholder="e.g. Cell Biology" maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/>{!!newDeck?.topics?.length&&<datalist id={topicId}>{newDeck.topics.map(name=><option key={name} value={name}/>)}</datalist>}</label></div>}
+    {newDeck?.conflict&&<p role="status">{newDeck.conflict}</p>}
+    {newDeck&&!newDeck.existing&&<label className="fc-check fc-new-private"><NativeInput type="checkbox" checked readOnly disabled/> 🔒 Keep this deck private</label>}
     <div className="fc-section-manager"><div><strong>Sections</strong><span className="small">Optional groups for organising this deck</span></div>
       <div className="fc-section-chips">{!sections.length&&<span className="small">No sections yet</span>}
         {sections.map(section=><span className="fc-section-chip" key={section.id}>{section.name}{newSections.includes(section)&&<NativeButton type="button" aria-label={'Remove '+section.name} onClick={()=>{setNewSections(old=>old.filter(item=>item.id!==section.id));setRows(old=>old.map(row=>row.sectionId===section.id?{...row,sectionId:'',subId:''}:row));}}>×</NativeButton>}</span>)}
