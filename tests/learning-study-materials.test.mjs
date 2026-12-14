@@ -9,7 +9,7 @@ import test from 'node:test';
 import {applyPlannerCommand} from '../preview/src/features/planner/planner-commands.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
 import {readClassCoverage} from '../preview/src/features/learning/class-coverage.ts';
-import {readStudyMaterials,materialQuestionEligible,applyMaterialCommand,referenceOnlyPrompt,materialSectionKey,materialAttemptMatchesScope} from '../preview/src/features/learning/study-materials.ts';
+import {MATERIAL_ATTEMPT_LIMIT,materialAttemptCapacity,readStudyMaterials,materialQuestionEligible,applyMaterialCommand,referenceOnlyPrompt,materialSectionKey,materialAttemptMatchesScope} from '../preview/src/features/learning/study-materials.ts';
 import {decodeMaterialExtraction} from '../preview/src/features/learning/material-extraction.ts';
 import {studyActivityCandidates,chooseStudyActivity,materialQuestionForActivity,workedExampleForActivity} from '../preview/src/features/learning/study-activities.ts';
 const today='2026-12-10',now=Date.parse(today+'T12:00:00Z');
@@ -472,4 +472,22 @@ test('synthetic student progresses from independent component practice to a revi
  s=write(s,{kind:'set-learning-section',chapterId:c.id,sectionId:b,status:'in-progress'});
  assert.equal(find(combined),undefined);
  assert.equal(readStudyMaterials(s).attempts.length,4);
+});
+
+
+test('full material history preserves attempts and other learning activities rather than offering unsavable assessments',()=>{
+ const {s,c,m}=setup(),saved=write(s,question(m,[c.sections[0].id]));
+ const q=readStudyMaterials(saved).questions[0],at=q.reviewedAt;
+ const feedback={earned:3,max:4,points:[{criterion:'Calculation',available:4,awarded:3,feedback:'Check units'}],workedAnswer:'Calculate speed',next:'Check units',mistakeType:'calculation'};
+ const full=structuredClone(saved);
+ full.settings.studyMaterialsV1.attempts=Array.from({length:MATERIAL_ATTEMPT_LIMIT},(_,i)=>({id:'a'+i,questionId:q.id,sessionId:'s'+i,at:at+i,mode:'online',marking:'estimated-ai',firstInSession:true,assistance:'none',scopeKey:materialSectionKey(q.sectionIds),feedback}));
+ const lib=readStudyMaterials(full);assert.ok(lib);assert.equal(materialAttemptCapacity(lib),0);
+ const before=structuredClone(full),rows=studyActivityCandidates(readPlannerData(full),undefined,{date:today});
+ assert.ok(rows.every(a=>a.materialQuestionId!==q.id));assert.ok(rows.some(a=>a.kind==='chapter-review'));assert.ok(rows.some(a=>a.kind==='homework'));
+ assert.ok(applyMaterialCommand(full,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:at,expectedSections:q.sectionIds,attemptId:'extra',sessionId:'extra',mode:'online',assistance:'none',feedback},at+1000).error);
+ assert.deepEqual(full,before);
+ const near=structuredClone(full);near.settings.studyMaterialsV1.attempts.pop();
+ assert.equal(materialAttemptCapacity(readStudyMaterials(near)),1);
+ const result=applyMaterialCommand(near,{kind:'record-material-attempt',questionId:q.id,questionReviewedAt:at,expectedSections:q.sectionIds,attemptId:'extra',sessionId:'extra',mode:'online',assistance:'none',feedback},at+1000);
+ assert.ok(result.snapshot,result.error);assert.equal(readStudyMaterials(result.snapshot).attempts.length,MATERIAL_ATTEMPT_LIMIT);
 });
