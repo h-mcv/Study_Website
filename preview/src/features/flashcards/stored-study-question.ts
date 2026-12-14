@@ -1,3 +1,4 @@
+import type {StudyDeck} from './backup-decks.ts';
 import type {ReviewedCardIndex} from './reviewed-card-index.ts';
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type StudyCard } from './backup-decks.ts';
@@ -32,9 +33,9 @@ function strings(items: unknown): items is string[] {
     && items.every(item => typeof item === 'string' && item.trim());
 }
 
-export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnapshot,index?:ReviewedCardIndex) {
+export function studyQuestion(question: StoredQuestion,snapshot?:LegacyStudySnapshot,index?:ReviewedCardIndex,cards?:ReadonlyMap<string,StudyDeck['cards'][number]>) {
   const { answer, choices, taskData } = question;
-  if(typeof question.type==='string'&&question.type.startsWith('diagram_'))return snapshot?readDiagramTask(snapshot,question):null;
+  if(typeof question.type==='string'&&question.type.startsWith('diagram_'))return snapshot?readDiagramTask(snapshot,question,cards):null;
   if (question.type === 'timeline' && isRecord(taskData) && strings(taskData.timelineItems)
     && new Set(taskData.timelineItems).size === taskData.timelineItems.length) {
     return { kind: 'timeline', items: taskData.timelineItems } as const;
