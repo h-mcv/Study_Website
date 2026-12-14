@@ -1,3 +1,13 @@
 .sl-guided-study-compact{position:fixed;inset-inline-end:16px;inset-block-end:16px;z-index:20;width:240px;max-width:calc(100vw - 32px);padding:12px;box-shadow:var(--sl-shadow,0 6px 24px rgb(0 0 0 / .15));border:1px solid var(--sl-border);border-radius:var(--sl-radius-lg);background:var(--sl-raised);color:var(--sl-text)}
 .sl-guided-study-compact output{font-variant-numeric:tabular-nums;font-weight:600;font-size:20px}
 @media(max-width:480px){.sl-guided-study-compact{inset-inline-end:8px;inset-block-end:8px;max-width:calc(100vw - 16px)}}
+
+/* Scoped study UI polish; uses the existing theme tokens. */
+[aria-label="Guided study mode"] .sl-study-toolbar{align-items:center;flex-wrap:wrap;gap:8px;padding-block:4px}
+[aria-label="Guided study mode"] .sl-study-actions{align-items:center;flex-wrap:wrap;gap:8px;padding-block:8px}
+[aria-label="Guided study mode"] .sl-study-utility{font-size:.875em}
+[aria-label="Guided study mode"] .sl-study-setup>div{padding-block-start:12px}
+[aria-label="Guided study mode"] output[role="timer"]{font-variant-numeric:tabular-nums;font-weight:600}
+[aria-label="Guided study mode"] .sl-card{min-width:0;overflow-wrap:anywhere}
+[aria-label="Guided study mode"] textarea{max-width:100%;resize:vertical}
+@media(max-width:480px){[aria-label="Guided study mode"] .sl-study-actions>button{flex:1 1 120px}[aria-label="Guided study mode"] .sl-study-toolbar>button{min-height:40px}}
