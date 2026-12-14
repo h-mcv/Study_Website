@@ -110,3 +110,9 @@
 .parity-surface .parity-timetable .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .parity-surface .parity-timetable .legend i.activity { background: linear-gradient(90deg, #9d9aaa, #dddbe7); border-radius: 50%; }
 .parity-surface .parity-timetable .legend i.meal { background: #e4a032; border-radius: 50%; }
+
+.parity-surface .legacy-task-form fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+.parity-surface .legacy-task-form .tt-field .sl-input { background: var(--surface); }
+.parity-surface .legacy-task-form .tt-check[hidden] { display: none; }
+.parity-surface .legacy-task-form .tt-check .sl-native-choice { width: 18px; height: 18px; flex: none; }
+.parity-surface .legacy-task-form .tt-picker-field span:first-child { font: inherit; }

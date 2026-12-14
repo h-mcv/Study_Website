@@ -7,7 +7,9 @@ import { dayLabel, timeLabel, readDate, type PlannerData, type PlannerTask } fro
 import { SubjectPicker } from './PlannerCalendar.tsx';
 import { type SavePlanner } from './PlannerWorkspace.tsx';
 import {ParityContext} from '../../parity/presentation';
-import {LegacyDialog} from '../../parity/LegacyDialog';
+import {LegacyTaskRow} from './LegacyTaskRow';
+import {LegacyTaskDialog} from './LegacyTaskDialog';
+import {TimetableDialog} from './TimetableDialog';
 import {groupPlannerTasks} from './planner-task-groups';
 
 type PlanItem = { id: string; title: string; minutes: number };
@@ -52,6 +54,7 @@ export function PlannerTasks({ data, save,onPendingChange }: { data: PlannerData
   const [rescheduling,setRescheduling]=useState<string|null>(null);
   const [budget, setBudget] = useState<number | null>(null);
   const [booked, setBooked] = useState<string[]>([]);
+  const [cushionHelp,setCushionHelp]=useState(false),[receipt,setReceipt]=useState('');
   const [editor, setEditor] = useState<PlannerTask | 'new' | null>(null);
   const draftPending=!!editor||!!rescheduling;
   useEffect(()=>{onPendingChange?.(draftPending);return()=>onPendingChange?.(false);},[draftPending,onPendingChange]);
@@ -95,18 +98,14 @@ export function PlannerTasks({ data, save,onPendingChange }: { data: PlannerData
 
   if(parity){
     const labels:Record<string,string>={overdue:'Nothing overdue.',today:'Nothing due today.',week:'Nothing due in the next 7 days.',later:'No later tasks yet.',undated:'No undated tasks.',done:'No completed tasks.'};
-    const duration=(minutes:number)=>minutes>=60?Math.floor(minutes/60)+'h '+minutes%60+'m':minutes+'m';
     return <section className="parity-landing parity-tasks" aria-label="Tasks">
-     <div className="page-header"><p className="muted">Everything due, grouped by when it's due.</p>{save&&<NativeButton type="button" className="button primary" onClick={()=>setEditor('new')}>+ Add task</NativeButton>}</div>
-     <div className="task-page-grid"><div>{groups.filter(group=>!['undated','done'].includes(group.id)||group.tasks.length).map(group=><section className="card task-group" key={group.id} aria-label={(group.id==='week'?'This week':group.title)+' tasks'}><div className="group-head"><h2>{group.id==='week'?'This week':group.title}</h2><span className="count">{group.tasks.length}</span></div><div className="list">{group.tasks.length?group.tasks.map(task=>{
-       const cushion=cushions.get(task.id),pill=task.done?'good':task.type==='test'||task.minutes===null||cushion===undefined?'neutral':cushion<0?'bad':cushion<120?'warn':'good';
-       const status=task.done?'Done':task.type==='test'?'Test':task.minutes===null||cushion===undefined?'No estimate':duration(Math.abs(cushion))+(cushion<0?' short':' cushion');
-       return <div key={task.id} className={'task-row'+(task.done?' done':'')}><NativeButton type="button" className={'check'+(task.done?' done':'')} disabled={!save} aria-label={'Mark '+task.title+(task.done?' incomplete':' complete')} onClick={()=>void save?.({kind:'complete-task',id:task.id,done:!task.done})}>{task.done?'✓':''}</NativeButton>
-       <NativeButton type="button" className="button ghost task-main" disabled={!save||task.type==='test'} onClick={()=>setEditor(task)}><span className="task-name"><i className={'task-indicator '+(task.important?'important':task.type==='test'?'test':'homework')} aria-hidden="true"/>{task.title}</span><span className="task-meta">{[task.subject,task.due?dayLabel(task.due):'No deadline',task.type==='test'?'test':task.minutes===null?'No estimate':duration(task.minutes)].filter(Boolean).join(' · ')}</span></NativeButton>
-       {save&&task.type!=='test'?<NativeButton type="button" className="button ghost" aria-label={'Edit '+task.title} onClick={()=>setEditor(task)}>Edit</NativeButton>:<span/>}<span className={'pill '+pill}>{status}</span></div>;
-     }):<p className="empty">{labels[group.id]}</p>}</div></section>)}</div>
-     <aside><section className="card side-note"><div className="section-title"><h2>How the cushion works</h2></div><p className="small">Each task's pill shows how much free time you actually have before it's due. Exam sittings count as busy time. Missing estimates are not counted as known work.</p></section></aside></div>
-     {save&&editor&&<LegacyDialog label={editor==='new'?'Add task':'Edit task'} close={()=>setEditor(null)}><TaskForm task={editor==='new'?null:editor} data={data} save={save} close={()=>setEditor(null)}/>{editor!=='new'&&<NativeButton type="button" className="button ghost danger" onClick={async()=>{if(window.confirm('Delete '+editor.title+'? Logged study history will be retained.')&&await save({kind:'delete-task',id:editor.id}))setEditor(null);}}>Delete task</NativeButton>}</LegacyDialog>}
+     <div className="page-header"><div><h1>Tasks</h1><p className="muted">Everything due, grouped by when it's due.</p></div>{save&&<NativeButton unstyled type="button" className="button primary" onClick={()=>setEditor('new')}>+ Add task</NativeButton>}</div>
+     <div className="task-page-grid"><div>{groups.filter(group=>!['undated','done'].includes(group.id)||group.tasks.length).map(group=><section className="card task-group" key={group.id} aria-label={(group.id==='week'?'This week':group.title)+' tasks'}><div className="group-head"><h2>{group.id==='week'?'This week':group.title}</h2><span className="count">{group.tasks.length}</span></div><div className="list">{group.tasks.length?group.tasks.map(task=><LegacyTaskRow key={task.id} task={task} cushion={cushions.get(task.id)} disabled={!save}
+       onOpen={()=>setEditor(task)} onToggle={()=>void save?.({kind:'complete-task',id:task.id,done:!task.done})}/>):<p className="empty">{labels[group.id]}</p>}</div></section>)}</div>
+     <aside><section className="card side-note"><div className="section-title"><h2>How the cushion works</h2><NativeButton unstyled type="button" className="button icon" aria-label="How the cushion works" onClick={()=>setCushionHelp(true)}>i</NativeButton></div><p className="small">Each task's pill shows how much free time you actually have before it's due.</p></section></aside></div>
+     {receipt&&<p role="status">{receipt}</p>}
+     {save&&editor&&<LegacyTaskDialog task={editor==='new'?null:editor} data={data} save={save} close={()=>setEditor(null)} onSaved={setReceipt}/>}
+     {cushionHelp&&<TimetableDialog label="How the workload check works" close={()=>setCushionHelp(false)}><p>Your “cushion” is how much free time you have left before a task is due, after earlier deadlines have already claimed their share. Negative means you're realistically short on time, under two hours is tight, and more than that is comfortable.</p></TimetableDialog>}
     </section>;
   }
   return (

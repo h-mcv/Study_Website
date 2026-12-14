@@ -1,9 +1,11 @@
-import { useEffect,useRef, useState, type FormEvent } from 'react';
+import { useContext,useEffect,useRef, useState, type FormEvent } from 'react';
 import { NativeButton, NativeInput, NativeSelect, NativeTextArea } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
 import { finishAccountOnboarding, onboardingSchools, parseSetupSubjects, type OnboardingDraft } from './account-setup.ts';
 import { applyAccountProfile, yearGroups } from './account-profile.ts';
+import {ParityContext} from '../../parity/presentation';
+import {LegacyOnboardingDialog} from './LegacyOnboardingDialog';
 
 function initialDraft(snapshot: LegacyStudySnapshot): OnboardingDraft {
   const value = (key: string) => typeof snapshot.settings[key] === 'string' ? String(snapshot.settings[key]) : '';
@@ -13,8 +15,9 @@ function initialDraft(snapshot: LegacyStudySnapshot): OnboardingDraft {
 }
 
 export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSaved,onPendingChange }: {
-  snapshot: LegacyStudySnapshot; revision: string; writer: AccountStudyWriter; disabled?: boolean; onSaved: () => void;onPendingChange?:((pending:boolean)=>void)|undefined;
+  snapshot: LegacyStudySnapshot; revision: string; writer: Pick<AccountStudyWriter,'commit'>; disabled?: boolean; onSaved: (schoolId:string) => void;onPendingChange?:((pending:boolean)=>void)|undefined;
 }) {
+  const parity=!!useContext(ParityContext);
   const [base,setBase] = useState(revision);
   const [draft,setDraft] = useState(()=>initialDraft(snapshot));
   const [step,setStep] = useState(1);
@@ -35,6 +38,7 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
     setMessage('');
   };
   function restart(){setBase(revision);setDraft(initialDraft(snapshot));setStep(1);setNames('');setMessage('');setChanged(false);setRequiresRefresh(false);}
+  function skipBirthday(){patch('dob','');setStep(3);}
   function discard(){const uncertain=requiresRefresh&&!stale;restart();if(uncertain)setRequiresRefresh(true);}
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,13 +59,20 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
     pending.current=true;setBusy(true);setMessage('');
     try {
       const result = await writer.commit(base,current=>finishAccountOnboarding(current,reviewed));
-      if (result.status==='saved') onSaved();
+      if (result.status==='saved') onSaved(draft.schoolId);
       else {
         setMessage('message' in result?result.message:'The setup could not be confirmed. Refresh account data before reviewing it again.');
         if (result.status!=='rejected') setRequiresRefresh(true);
       }
     } finally {pending.current=false;setBusy(false);}
   }
+  const notices=<>
+    {message&&<p role="status">{message}</p>}
+    {requiresRefresh&&!stale&&<p className="sl-help">Refresh verified account data before trying setup again.</p>}
+    {stale&&<><p role="status">Account data changed. Review the latest account information before continuing.</p><NativeButton type="button" disabled={busy||disabled} onClick={restart}>Restart from saved account data</NativeButton></>}
+  </>;
+  if(parity)return <LegacyOnboardingDialog draft={draft} step={step} disabled={!!disabled||busy||stale||requiresRefresh} dirty={dirty} busy={busy}
+   submit={submit} patch={patch} skipBirthday={skipBirthday} discard={discard} notices={notices}/>;
   return <section className="planner-form" aria-label="Guided account setup">
     <h3>Welcome · Step {step} of 6</h3>
     <p>Set up your study workspace. Your answers are saved together when you finish.</p>
@@ -92,14 +103,12 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
         </>}
         <div className="study-actions">
           {step>1&&<NativeButton type="button" onClick={()=>{setStep(value=>value-1);setMessage('');}}>Back</NativeButton>}
-          {step===2&&<NativeButton type="button" onClick={()=>{patch('dob','');setStep(3);}}>Skip birthday</NativeButton>}
+          {step===2&&<NativeButton type="button" onClick={skipBirthday}>Skip birthday</NativeButton>}
           <NativeButton type="submit">{step===6?'Finish setup and open timetable':'Continue'}</NativeButton>
         </div>
       </fieldset>
     </form>
     {dirty&&<NativeButton type="button" disabled={busy} onClick={discard}>Discard unfinished setup</NativeButton>}
-    {message&&<p role="status">{message}</p>}
-    {requiresRefresh&&!stale&&<p className="sl-help">Refresh verified account data before trying setup again.</p>}
-    {stale&&<><p role="status">Account data changed. Review the latest account information before continuing.</p><NativeButton type="button" disabled={busy||disabled} onClick={restart}>Restart from saved account data</NativeButton></>}
+    {notices}
   </section>;
 }

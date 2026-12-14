@@ -19,7 +19,7 @@ function duration(value:number){
  const hours=Math.floor(value/60),minutes=value%60;
  return hours&&minutes?hours+'h '+minutes+'m':hours?hours+'h':minutes+'m';
 }
-function StudyBlock({block,stored,data,date,index,save,onDraftChange}:{block:SavedStudyBlock;stored?:SavedStudyBlock|undefined;data:PlannerData;date:string;index:number;save?:SavePlanner|undefined;onDraftChange:(pending:boolean)=>void}){
+function StudyBlock({block,stored,data,date,index,save,onDraftChange,openTopic}:{block:SavedStudyBlock;stored?:SavedStudyBlock|undefined;data:PlannerData;date:string;index:number;save?:SavePlanner|undefined;onDraftChange:(pending:boolean)=>void;openTopic?:((subjectId:string,id:string)=>void)|undefined}){
  const [active,setActive]=useState(''),[actual,setActual]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const current=block.items.find(item=>item.id===active&&!item.logged);
  function start(item:SavedStudyItem){
@@ -43,11 +43,14 @@ function StudyBlock({block,stored,data,date,index,save,onDraftChange}:{block:Sav
    {block.items.map(item=>{
     const profile=data.subjectProfiles?.find(subject=>subject.id===item.subjectId);
     const subject=data.subjects.find(subject=>subject.id===item.subjectId);
+    const topicId=item.classTopicId;
+    const link=topicId&&openTopic?()=>openTopic(item.subjectId,topicId):undefined;
+    const topicContent=<><span className="subject-dot" style={{background:validTimetableColor(profile?.color)?profile.color:'#999'}}/>
+       <div className="study-item-text"><strong>{item.logged?item.loggedLabel:item.label}</strong><span className="small">{subject?subject.name+' · ':''}{duration(item.minutes)}{item.examName?' · ahead of '+item.examName:''}{link?' · tap for history':''}</span></div></>;
+
     return <div key={item.id}>
      <div className={'study-item'+(item.logged?' logged':'')}>
-      <div className="study-item-main"><span className="subject-dot" style={{background:validTimetableColor(profile?.color)?profile.color:'#999'}}/>
-       <div className="study-item-text"><strong>{item.logged?item.loggedLabel:item.label}</strong><span className="small">{subject?subject.name+' · ':''}{duration(item.minutes)}{item.examName?' · ahead of '+item.examName:''}</span></div>
-      </div>
+      {link?<NativeButton unstyled type="button" className="study-item-main study-topic-link" disabled={!!active} onClick={link}>{topicContent}</NativeButton>:<div className="study-item-main">{topicContent}</div>}
       {item.logged?<span className="pill good">Logged ✓</span>:save&&date<=dateKey()&&<NativeButton unstyled type="button" className="button ghost" disabled={busy||!!active} onClick={()=>start(item)}>Log this</NativeButton>}
      </div>
      {current?.id===item.id&&<form className="study-log-form" onSubmit={log}>
@@ -61,7 +64,7 @@ function StudyBlock({block,stored,data,date,index,save,onDraftChange}:{block:Sav
  </section>;
 }
 
-export function LegacyStudyPlan({data,save,openGuided,openTimetable,onPendingChange,projectStudyDay}:{projectStudyDay?:((date:string)=>SavedStudyDay|null)|undefined;data:PlannerData;save:SavePlanner|undefined;openGuided:()=>void;openTimetable:()=>void;onPendingChange:(pending:boolean)=>void}){
+export function LegacyStudyPlan({data,save,openGuided,openTimetable,onPendingChange,projectStudyDay,openTopic}:{projectStudyDay?:((date:string)=>SavedStudyDay|null)|undefined;data:PlannerData;save:SavePlanner|undefined;openGuided:()=>void;openTimetable:()=>void;openTopic?:((subjectId:string,id:string)=>void)|undefined;onPendingChange:(pending:boolean)=>void}){
  const [date,setDate]=useState(()=>dateKey()),[templateOpen,setTemplateOpen]=useState(false),[infoOpen,setInfoOpen]=useState(false);
  const [draftBlock,setDraftBlock]=useState('');
  const today=date===dateKey(),mode=data.planningMode??'topics';
@@ -93,7 +96,7 @@ export function LegacyStudyPlan({data,save,openGuided,openTimetable,onPendingCha
   {data.studyDays===null||saved?.readable===false?<p role="status">Saved study data needs recovery before editing.</p>:<div className="study-blocks">
    {blocks.length?blocks.map((block,index)=>{
     const key=JSON.stringify([date,block.eventId,block.slotId]);
-    return <StudyBlock key={key} index={index+1} block={block} stored={saved?.blocks.find(item=>item.eventId===block.eventId&&item.slotId===block.slotId)} data={data} date={date} save={!draftBlock||draftBlock===key?save:undefined} onDraftChange={pending=>{setDraftBlock(pending?key:'');onPendingChange(pending);}}/>;
+    return <StudyBlock key={key} index={index+1} block={block} stored={saved?.blocks.find(item=>item.eventId===block.eventId&&item.slotId===block.slotId)} data={data} date={date} openTopic={!draftBlock?openTopic:undefined} save={!draftBlock||draftBlock===key?save:undefined} onDraftChange={pending=>{setDraftBlock(pending?key:'');onPendingChange(pending);}}/>;
    }):<section className="card section"><p className="empty">{hasStudyBlocks?'No supervised study block is scheduled for this day.':'Add a study block to your timetable — e.g. after-school supervised study — and this page will automatically plan what to do in it.'}</p>{!hasStudyBlocks&&save&&<NativeButton unstyled type="button" className="button primary" onClick={openTimetable}>+ Add a study block</NativeButton>}</section>}
   </div>}
  </section>;

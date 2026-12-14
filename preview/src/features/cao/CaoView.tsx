@@ -10,9 +10,10 @@ import {upcomingCaoDeadlines,caoDeadlineSource} from './cao-deadlines';
 import {todayInIreland} from '../assessments/assessment-model';
 
 const blank={code:'',name:'',points:'',notes:''};
-export function CaoView({snapshot,saveCourse}:{snapshot:LegacyStudySnapshot;saveCourse?:(command:CourseCommand)=>Promise<boolean>}){
- const parity=!!useContext(ParityContext);const [formOpen,setFormOpen]=useState(false);
- const plan=useMemo(()=>readCaoPlan(snapshot),[snapshot]);const [draft,setDraft]=useState(blank);const [editing,setEditing]=useState<string|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
+export function CaoView({snapshot,saveCourse,searchTarget}:{snapshot:LegacyStudySnapshot;saveCourse?:(command:CourseCommand)=>Promise<boolean>;searchTarget?:{id:string;close:()=>void}}){
+ const parity=!!useContext(ParityContext);const [formOpen,setFormOpen]=useState(!!searchTarget);
+ const plan=useMemo(()=>readCaoPlan(snapshot),[snapshot]);const selected=plan.courses.find(row=>row.id===searchTarget?.id);
+ const [draft,setDraft]=useState(()=>selected?{code:selected.code,name:selected.name,points:selected.lastYearPoints===null?'':String(selected.lastYearPoints),notes:selected.notes}:blank);const [editing,setEditing]=useState<string|null>(selected?.id??null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
  const deadlines=upcomingCaoDeadlines(todayInIreland());
  const result=plan.result;const comparable=result&&result.eligible>=6?result.points:null;
  function edit(course:Course){setDraft({code:course.code,name:course.name,points:course.lastYearPoints===null?'':String(course.lastYearPoints),notes:course.notes});setEditing(course.id);setFormOpen(true);}
@@ -20,8 +21,8 @@ export function CaoView({snapshot,saveCourse}:{snapshot:LegacyStudySnapshot;save
   if(!saveCourse||busy)return false;setBusy(true);setMessage('');
   try{const ok=await saveCourse(command);if(!ok)setMessage('The change was not confirmed. Review the account status.');return ok;}catch{setMessage('Course change could not be saved.');return false;}finally{setBusy(false);}
  }
- function closeForm(){if(busy)return;setDraft(blank);setEditing(null);setFormOpen(false);}
- const courseForm=<form className="sl-card sl-stack" onSubmit={async e=>{e.preventDefault();if(await commit({kind:'save',...(editing?{id:editing}:{}),code:draft.code,name:draft.name,lastYearPoints:draft.points.trim()?Number(draft.points):null,notes:draft.notes})){setDraft(blank);setEditing(null);setFormOpen(false);}}}>
+ function closeForm(){if(busy)return;searchTarget?.close();setDraft(blank);setEditing(null);setFormOpen(false);}
+ const courseForm=<form className="sl-card sl-stack" onSubmit={async e=>{e.preventDefault();if(await commit({kind:'save',...(editing?{id:editing}:{}),code:draft.code,name:draft.name,lastYearPoints:draft.points.trim()?Number(draft.points):null,notes:draft.notes})){searchTarget?.close();setDraft(blank);setEditing(null);setFormOpen(false);}}}>
     <h4>{editing?'Edit choice':'Add a course'}</h4>
     <TextInput label="CAO code" value={draft.code} onChange={e=>setDraft({...draft,code:e.target.value})} required maxLength={20} disabled={busy}/>
     <TextInput label="Course name" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} required maxLength={200} disabled={busy}/>
@@ -29,6 +30,7 @@ export function CaoView({snapshot,saveCourse}:{snapshot:LegacyStudySnapshot;save
     <TextArea label="Notes" value={draft.notes} onChange={e=>setDraft({...draft,notes:e.target.value})} maxLength={3000} disabled={busy}/>
     <div className="sl-row"><Button type="submit" disabled={busy||!draft.code.trim()||!draft.name.trim()}>Save choice</Button>{(editing||parity)&&<Button variant="ghost" disabled={busy} onClick={closeForm}>{parity?'Cancel':'Cancel edit'}</Button>}</div>
   </form>;
+ if(searchTarget)return <LegacyDialog label="Edit course" close={closeForm}>{selected?courseForm:<p>This course could not be opened.</p>}{message&&<p role="status">{message}</p>}</LegacyDialog>;
  if(parity)return <section className="parity-landing parity-cao sl-stack" aria-label="Saved CAO planner">
   <div className="page-header"><p className="muted">Deadlines, your trajectory, and a shortlist to track — course details aren't hardcoded here, since points and requirements change every year.</p></div>
   <section className="card section" aria-label="Your CAO trajectory"><h2>Your CAO trajectory</h2>{comparable!==null?<p>Current best-6 total: <strong>{comparable} points</strong>{plan.target!==null?' · Target: '+plan.target:''}</p>:<p className="empty">No complete graded exam or mock yet — once you log one, your trajectory shows here.</p>}{result&&result.eligible<6&&<p className="small">Partial recorded total: {result.points} points from {result.eligible} eligible sittings. This is not a full six-subject estimate.</p>}</section>

@@ -1,5 +1,5 @@
 import {NativeButton} from '../../ui/native-controls';
-import { lazy, Suspense, useCallback, useContext, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { type createStudyAiJson } from '../../data/study-ai-json';
 import {ParityContext} from '../../parity/presentation';
 import { isRecord,type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -66,14 +66,18 @@ function TopicList({subject,save}:{subject:ClassRecord;save?:TopicSave}){
  })}</div>;
 }
 export function ClassesView({snapshot,saveTopic,saveWordbank,saveNote,saveDuplicateCleanup,courseSpecReader,courseSpecImporter,checkCoverage,wordbankRequest,saveEssay,savePaperResult,onPendingChange,onGradePendingChange,onCoursePendingChange,onLanguagePendingChange,mathsHandoff}:{snapshot:LegacyStudySnapshot;saveTopic?:TopicSave;saveWordbank?:WordbankSave;saveNote?:NoteSave;saveDuplicateCleanup?:DuplicateCleanupSave;courseSpecReader?:CourseSpecReader;courseSpecImporter?:CourseSpecImporter;checkCoverage?:CheckCoverage;wordbankRequest?:ReturnType<typeof createStudyAiJson>;saveEssay?:EssaySave;savePaperResult?:PaperResultSave;onPendingChange?:((pending:boolean)=>void)|undefined;onGradePendingChange?:((pending:boolean)=>void)|undefined;onCoursePendingChange?:((pending:boolean)=>void)|undefined;onLanguagePendingChange?:((pending:boolean)=>void)|undefined;mathsHandoff?:NotebookMathsHandoff|undefined}){
- const parity=!!useContext(ParityContext);
+ const presentation=useContext(ParityContext),parity=!!presentation;
  const classes=useMemo(()=>readClassRecords(snapshot),[snapshot]);
  const [selected,setSelected]=useState(()=>{
+  const selected=classes.find(item=>item.id===presentation?.searchedSubject?.id);
+  if(selected)return selected.id;
   const search=new URLSearchParams(location.search);
   const subject=classes.find(item=>item.id===search.get('subject')&&item.language);
   return parity&&search.get('section')==='wordbank'?subject?.id??'':'';
  });
- const [tab,setTab]=useState(()=>parity?(selected?'wordbank':'overview'):'topics');
+ const [tab,setTab]=useState(()=>parity?(selected&&!presentation?.searchedSubject?'wordbank':'overview'):'topics');
+ const request=presentation?.searchedSubject;
+ useEffect(()=>{if(request){setSelected(request.id);setTab('overview');}},[request]);
  const [query,setQuery]=useState('');
  const [notePending,setNotePending]=useState(false);
  const [languagePending,setLanguagePending]=useState(false);

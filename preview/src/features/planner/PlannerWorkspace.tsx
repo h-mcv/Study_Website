@@ -22,7 +22,7 @@ export type PlannerView=(typeof views)[number];
 const noSubscription = () => () => {};
 const localSource = () => null;
 
-export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void }) {
+export function PlannerWorkspace({ repository, initialView='Calendar', viewRequest=0,onViewActivity,onPendingChange,externalGuided=false,openInlineStudyMode,onOpenStudyTopic }: { repository: PlannerRepository; initialView?: (typeof views)[number];viewRequest?:number;onViewActivity?:((view:PlannerView)=>void)|undefined;onPendingChange?:((pending:boolean)=>void)|undefined;externalGuided?:boolean;openInlineStudyMode?:()=>void;onOpenStudyTopic?:((subjectId:string,id:string)=>void)|undefined }) {
   const parity=useContext(ParityContext)!==null;
   const source = useSyncExternalStore(repository.subscribe ?? noSubscription, repository.getSource ?? localSource);
   const [loaded, setLoaded] = useState<{ source: object | null; repository: PlannerRepository; result: PlannerRead } | null>(null);
@@ -119,14 +119,14 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
       </nav>;
   return (
     <>
-      {!parity?navigation:view!=='Overview'&&view!=='Study plan'&&view!=='Timetable'&&<details className="parity-planner-tools"><summary>More planner tools</summary>{navigation}</details>}
+      {!parity?navigation:view!=='Overview'&&view!=='Study plan'&&view!=='Timetable'&&view!=='Tasks and study plan'&&<details className="parity-planner-tools"><summary>More planner tools</summary>{navigation}</details>}
       {feedback && <p role="status">{feedback}</p>}
       {conflict && <><p className="sl-help">Saving is paused. Cancel or copy your open form before reloading the latest planner.</p><NativeButton type="button" disabled={draftPending||busy} onClick={reload}>Reload planner</NativeButton></>}
       <fieldset className="planner-workspace" disabled={busy} aria-label={view}>
-        {view==='Overview'&&parity&&<LegacyDashboard data={data} save={commands} refreshProposal={refreshProposal} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
+        {view==='Overview'&&parity&&<LegacyDashboard data={data} save={commands} refreshProposal={refreshProposal} onTaskPendingChange={setDraftPending} openRecommended={()=>setView('Recommended study')} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}}/>}
         {view === 'Overview' && !parity && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view==='Study plan'&&(parity
-          ?<LegacyStudyPlan data={data} save={commands} openGuided={openInlineStudyMode??(()=>setView('Focus timer'))} openTimetable={()=>{setOpenStudyEvent(true);setView('Timetable');}} onPendingChange={setDraftPending} projectStudyDay={read.projectStudyDay}/>
+          ?<LegacyStudyPlan data={data} save={commands} openGuided={openInlineStudyMode??(()=>setView('Focus timer'))} openTimetable={()=>{setOpenStudyEvent(true);setView('Timetable');}} onPendingChange={setDraftPending} projectStudyDay={read.projectStudyDay} openTopic={onOpenStudyTopic}/>
           :<SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} openTimetable={()=>setView('Timetable')}/>)}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&

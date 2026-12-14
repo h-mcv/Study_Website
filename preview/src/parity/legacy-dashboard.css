@@ -33,3 +33,4 @@
 .parity-surface .parity-dialog .dashboard-event-body section .empty { text-align: center; padding: 16px 0 22px; color: var(--muted); }
 .parity-surface .parity-dialog .dashboard-reminder-form label { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 650; }
 .parity-surface .parity-dialog .dashboard-reminder-form input[type=checkbox] { width: auto; margin: 0; }
+.parity-surface .dashboard-class-task-list { display: grid; gap: 8px; }

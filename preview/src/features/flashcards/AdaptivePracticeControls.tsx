@@ -1,10 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
 import {NativeButton,NativeSelect} from '../../ui/native-controls';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {bankSelection,bankMode,bankModes,bankModeLabels,unseenRecallCards,type BankMode} from './adaptive-bank.ts';
+import {bankSelection,bankMode,bankModes,bankModeLabels,unseenRecallCards,type AdaptiveScopeKind,type BankMode} from './adaptive-bank.ts';
 
 export type GenerateBank=(deckIds:string[],mode:BankMode,signal:AbortSignal)=>Promise<string>;
-export type StartSmartReview=(deckIds:string[],mode:BankMode,subjectId:string|undefined,signal:AbortSignal)=>Promise<string>;
+export type StartSmartReview=(deckIds:string[],mode:BankMode,subjectId:string|undefined,signal:AbortSignal,scopeKind?:AdaptiveScopeKind)=>Promise<string>;
 export type StartBankReview=(deckIds:string[],mode:BankMode,subjectId?:string,localRecall?:boolean)=>Promise<void>|void;
 
 /** Same question-mode controls for deck, subject and all-subject scopes.

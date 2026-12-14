@@ -8,9 +8,12 @@ import {upcomingCaoDeadlines} from '../features/cao/cao-deadlines';
 import './legacy-dashboard.css';
 import {calendarSegments,holidayOn} from '../features/planner/planner-calendar';
 import {studyStreak,workloadSummary,weekBreakdown} from '../features/planner/planner-summary';
-import {addDays,dayLabel,timeLabel,weekday,type PlannerData,type Segment} from '../features/planner/planner-model';
+import {addDays,dayLabel,timeLabel,weekday,type PlannerData,type PlannerTask,type Segment} from '../features/planner/planner-model';
 import {timetableLanes,timetableSegmentKey,validTimetableColor,type TimetableDay} from '../features/planner/timetable-layout';
 import {dateKey} from '../features/exam-prep/prep-model';
+import {taskCushions} from '../features/planner/planner-availability';
+import {LegacyTaskRow} from '../features/planner/LegacyTaskRow';
+import {LegacyTaskDialog} from '../features/planner/LegacyTaskDialog';
 import {TimetableVisual} from '../features/planner/TimetableVisual';
 import {SelfStudyAutomation} from '../features/planner/SelfStudyAutomation';
 import type {SavePlanner} from '../features/planner/PlannerWorkspace';
@@ -54,12 +57,15 @@ export function LegacyWeekGrid({data,days,onOpen,dashboard=false,template=false}
  </NativeButton>;
  })}</div>;})}</div></div>;
 }
-type Props={data:PlannerData;save:SavePlanner|undefined;refreshProposal:()=>Promise<boolean>;openRecommended:()=>void;openCalendar:(date:string)=>void};
-export function LegacyDashboard({data,save,refreshProposal,openRecommended,openCalendar}:Props){
+type Props={data:PlannerData;save:SavePlanner|undefined;refreshProposal:()=>Promise<boolean>;openRecommended:()=>void;openCalendar:(date:string)=>void;onTaskPendingChange?:((pending:boolean)=>void)|undefined};
+export function LegacyDashboard({data,save,refreshProposal,openRecommended,openCalendar,onTaskPendingChange}:Props){
  const identity=useContext(ParityContext)?.identity;
  const today=dateKey(),monday=addDays(today,-weekday(today));
  const [week,setWeek]=useState(monday),[zoom,setZoom]=useState(false),[proposalOpen,setProposalOpen]=useState(false);
  const [selected,setSelected]=useState<{day:TimetableDay;slot:Segment}|null>(null);
+ const [task,setTask]=useState<PlannerTask|null>(null);
+ const taskOpen=!!task;
+ useEffect(()=>{onTaskPendingChange?.(taskOpen);return()=>onTaskPendingChange?.(false);},[taskOpen,onTaskPendingChange]);
  const [workloadHelp,setWorkloadHelp]=useState(false);
  const [refreshing,setRefreshing]=useState(false),[status,setStatus]=useState('');
  const days=daysFor(data,week),streak=studyStreak(data,today),workload=workloadSummary(data,today),breakdown=weekBreakdown(data,week);
@@ -85,18 +91,20 @@ export function LegacyDashboard({data,save,refreshProposal,openRecommended,openC
  <section className="card timeline-card" aria-label="This week"><div className="weekbar"><h2>This week</h2><div className="row"><div className="toolbar"><NativeButton type="button" className="button icon" aria-label="Previous week" onClick={()=>setWeek(w=>addDays(w,-7))}>‹</NativeButton><NativeButton type="button" className="button" onClick={()=>setWeek(monday)}>Today</NativeButton><NativeButton type="button" className="button icon" aria-label="Next week" onClick={()=>setWeek(w=>addDays(w,7))}>›</NativeButton><span className="view-range">{shortDate(week)} – {shortDate(addDays(week,6))}</span></div><NativeButton type="button" className="button icon" aria-label={zoom?'Zoom in':'Zoom out'} onClick={()=>setZoom(v=>!v)}>{zoom?'⊕':'⊖'}</NativeButton></div></div>
  {zoom?<div className="mw-overview">{daysFor(data,week,28).map(day=>{const classes=day.slots.filter(s=>s.event.type==='class').length,study=day.slots.filter(s=>s.event.type==='study').reduce((n,s)=>n+s.end-s.start,0),holiday=holidayOn(data,day.date),exams=data.exams.filter(e=>e.sittings.some(s=>s.date===day.date));return <div key={day.key} className={'mw-day-row'+(day.date===today?' today':'')+(holiday?' off':'')}><div className="mw-day-date"><strong>{names[weekday(day.date)]}</strong><span className="small">{shortDate(day.date)}</span></div><div className="mw-day-summary">{holiday&&<span className="pill">{holiday.name}</span>}{exams.map(e=><span key={e.id} className="pill attention">{e.name}</span>)}{classes>0&&<span className="small">{classes} class{classes===1?'':'es'}</span>}{study>0&&<span className="small">{mins(study)} study</span>}{!holiday&&!classes&&!study&&!exams.length&&<span className="small">Nothing scheduled</span>}</div></div>;})}</div>:<><LegacyWeekGrid dashboard data={data} days={days} onOpen={(day,slot)=>setSelected({day,slot})}/><div className="legend">{[{label:'Class',color:categories.class},{label:'Activity',color:categories.activity},{label:'Sleep',color:categories.sleep},{label:'Meal',color:categories.meal},{label:'Study',color:categories.study}].map(item=><span key={item.label}><i style={{background:item.color}}/>{item.label}</span>)}<span>Click an event to see more.</span></div></>}
  </section>
- {selected&&<DashboardEvent data={data} entry={selected} save={save} close={()=>setSelected(null)} openCalendar={openCalendar}/>}
+ {selected&&<DashboardEvent data={data} entry={selected} save={save} close={()=>setSelected(null)} openCalendar={openCalendar} openTask={task=>{setSelected(null);setTask(task);}}/>}
+ {task&&save&&<LegacyTaskDialog task={task} data={data} save={save} close={()=>setTask(null)} onSaved={setStatus}/>}
  {proposalOpen&&<div className="parity-proposal">{status&&<p role="status">{status}</p>}<SelfStudyAutomation data={data} save={save} refresh={refreshProposal}/></div>}
  </div>;
 }
 
-function DashboardEvent({data,entry,save,close,openCalendar}:{data:PlannerData;entry:{day:TimetableDay;slot:Segment};save:SavePlanner|undefined;close:()=>void;openCalendar:(date:string)=>void}){
+function DashboardEvent({data,entry,save,close,openCalendar,openTask}:{data:PlannerData;entry:{day:TimetableDay;slot:Segment};save:SavePlanner|undefined;close:()=>void;openCalendar:(date:string)=>void;openTask:(task:PlannerTask)=>void}){
  const {day,slot}=entry,event=slot.event,date=day.date??slot.sourceDate;
  const subject=data.subjects.find(item=>item.id===event.subjectId);
  const [text,setText]=useState(''),[important,setImportant]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const remindable=event.type!=='sleep'&&event.type!=='study';
  const reminders=data.reminders?.filter(item=>item.eventId===event.id&&item.date===date&&!item.dismissed)??[];
  const tasks=event.subjectId?data.tasks.filter(task=>task.subjectId===event.subjectId&&task.due===date&&!task.done):[];
+ const cushions=tasks.length?taskCushions(data,dateKey()):undefined;
  const block=data.studyDays?.find(item=>item.date===date)?.blocks.find(item=>item.eventId===event.id&&item.slotId===event.slots[slot.slotIndex]?.id);
  const color=validTimetableColor(event.color)?event.color:categories[event.type as keyof typeof categories]??categories.class;
  const formId='dashboard-reminder';
@@ -118,7 +126,8 @@ function DashboardEvent({data,entry,save,close,openCalendar}:{data:PlannerData;e
     {slot.location&&<div><span>Teacher / room</span><strong>{slot.location}</strong></div>}
    </div>
    {event.notes&&<p>{event.notes}</p>}
-   {event.type==='class'&&<section><h3>Work due for this class</h3>{tasks.length?tasks.map(task=><div key={task.id} className="dashboard-event-row">{save&&<button type="button" className="button" disabled={busy} aria-label={'Mark '+task.title+' complete'} onClick={()=>void apply({kind:'complete-task',id:task.id,done:true})}>✓</button>}<a href="/tasks">{task.title}</a></div>):<p className="empty">Nothing is due the day of this class.</p>}</section>}
+   {event.type==='class'&&<section><h3>Work due for this class</h3>{tasks.length?<div className="dashboard-class-task-list">{tasks.map(task=><LegacyTaskRow key={task.id} task={task} cushion={cushions?.get(task.id)} disabled={!save||busy}
+    onOpen={()=>openTask(task)} onToggle={()=>void apply({kind:'complete-task',id:task.id,done:!task.done})}/>)}</div>:<p className="empty">Nothing is due the day of this class.</p>}</section>}
    {event.type==='study'&&<section><h3>What you'll be studying</h3>{block?.items.length?block.items.map((item,index)=><div className="dashboard-event-row" key={index}><span>{item.label}</span><span className="small">{mins(item.minutes)}</span></div>):<p className="empty">Nothing planned for this block yet.</p>}</section>}
    {remindable&&<section><h3>Reminders</h3>{reminders.length?reminders.map(item=><div className="dashboard-event-row" key={item.id}><span>{item.important?'❗ ':''}{item.text}</span>{save&&<button type="button" className="button ghost" aria-label={'Dismiss '+item.text} disabled={busy} onClick={()=>void apply({kind:'dismiss-reminder',id:item.id})}>×</button>}</div>):<p className="empty">No reminders yet.</p>}
     {save&&!slot.skipped&&<form id={formId} className="dashboard-reminder-form" onSubmit={async submit=>{submit.preventDefault();if(await apply({kind:'add-reminder',eventId:event.id,date,text,important})){setText('');setImportant(false);close();}}}>

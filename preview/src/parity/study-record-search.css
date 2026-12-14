@@ -1,0 +1,9 @@
+.parity-surface .study-record-search > input { width: 100%; margin-bottom: 14px; background: var(--surface); }
+.parity-surface .study-record-search .topic-row {
+  display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; text-align: left;
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.parity-surface .study-record-search .topic-row:hover { border-color: var(--primary); }
+.parity-surface .study-record-search .topic-row .small { text-align: right; }
+.parity-surface .study-record-search > input:focus-visible { outline: 3px solid color-mix(in srgb,var(--primary) 36%,transparent); outline-offset: 2px; }

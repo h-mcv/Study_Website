@@ -4,7 +4,7 @@ import {calendarSegments} from './planner-calendar.ts';
 import {addDays,readDate} from './planner-model.ts';
 
 type Row=Readonly<Record<string,unknown>>;
-export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string;linked?:boolean;examName?:string};
+export type SavedStudyItem={id:string;subjectId:string;label:string;minutes:number;logged:boolean;loggedLabel:string;linked?:boolean;classTopicId?:string;examName?:string};
 export type SavedStudyBlock={eventId:string;slotId:string;start:number;end:number;items:SavedStudyItem[]};
 export type SavedStudyDay={date:string;blocks:SavedStudyBlock[];readable:boolean};
 export type StudyPlanCommand={kind:'log-study-item';date:string;eventId:string;slotId:string;itemId:string;actualLabel:string;projected?:boolean}|{kind:'add-study-item';date:string;eventId:string;slotId:string;subjectId:string;label:string;minutes:number}|{kind:'remove-study-item';date:string;eventId:string;slotId:string;itemId:string}|{kind:'edit-study-item';date:string;eventId:string;slotId:string;itemId:string;label:string;minutes:number};
@@ -23,7 +23,7 @@ function decodeDay(value:unknown,date:string):SavedStudyDay{
   const items:SavedStudyItem[]=[];
   for(const item of raw.items){
    if(!isRecord(item)||!str(item.id)||!str(item.subjectId)||!label(item.label)||!integer(item.minutes,1,1440)||typeof item.logged!=='boolean'||item.logged===true&&!label(item.loggedLabel)||itemKeys.has(str(item.id)))return invalid;
-   itemKeys.add(str(item.id));items.push({id:str(item.id),subjectId:str(item.subjectId),label:item.label,minutes:item.minutes,logged:item.logged,loggedLabel:str(item.loggedLabel),linked:!!(item.taskId||item.topicId||item.classTopicId),...(typeof item.examName==='string'&&item.examName?{examName:item.examName}:{})});
+   itemKeys.add(str(item.id));items.push({id:str(item.id),subjectId:str(item.subjectId),label:item.label,minutes:item.minutes,logged:item.logged,loggedLabel:str(item.loggedLabel),linked:!!(item.taskId||item.topicId||item.classTopicId),...(typeof item.classTopicId==='string'&&item.classTopicId?{classTopicId:item.classTopicId}:{}),...(typeof item.examName==='string'&&item.examName?{examName:item.examName}:{})});
   }
   blocks.push({eventId,slotId,start:raw.start,end:raw.end,items});
  }

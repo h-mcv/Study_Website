@@ -9,10 +9,10 @@ import {desktopDeckStatistics, flashcardSubjectColor} from './DesktopDeckDetail'
 import type {StudyCard, StudyDeck} from './backup-decks';
 
 type Tab = 'mine' | 'insights' | 'community';
-export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange, search, onSearch, onOpen, onStudy, onWordBank, insightContent, mobile=false}: {
+export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange, search, onSearch, onOpen, onStudy, onWordBank, insightContent, continuation, mobile=false}: {
   snapshot: LegacyStudySnapshot; decks: StudyDeck[]; subjectId: string; onSubjectChange: (id: string) => void;
   search: string; onSearch: (query: string) => void; onOpen: (id: string) => void;
-  onStudy: () => void; onWordBank: (title: string, cards: StudyCard[], test: boolean) => void; insightContent: ReactNode; mobile?:boolean;
+  onStudy: () => void; onWordBank: (title: string, cards: StudyCard[], test: boolean) => void; insightContent: ReactNode; continuation?:ReactNode; mobile?:boolean;
 }) {
   const actions = useContext(DesktopFlashcardContext);
   const [tab, setTab] = useState<Tab>('mine');
@@ -71,6 +71,7 @@ export function DesktopDeckLibrary({snapshot, decks, subjectId, onSubjectChange,
         <p className="muted">Make your first deck by hand, from a photo of your notes, by pasting from Quizlet, or let Sparky turn your class notes into cards.</p>
         {!mobile&&<NativeButton type="button" className="button primary" onClick={() => create()}>+ Create your first deck</NativeButton>}
       </div> : <>
+        {continuation}
         <div className="field fc-search"><NativeInput type="search" autoComplete="off" placeholder="Search decks and cards…" aria-label="Search decks and cards" value={search} onChange={event => onSearch(event.currentTarget.value)}/></div>
         {chips}
         {folders.map(folder => <div className="card section fc-library-folder" key={folder.id}><div className="row fc-library-folder-head">

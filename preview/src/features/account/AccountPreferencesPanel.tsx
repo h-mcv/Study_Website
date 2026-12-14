@@ -7,6 +7,8 @@ import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
 import { accountPreferenceChoices, accountPreferenceFlags, accountPreferenceColors, applyAccountPreferences, readAccountPreferences, type AccountPreferences, type AccountPreferencePatch, type PreferenceKey } from './account-preferences.ts';
 
+export { LegacyAccountPreferencesPanel } from './LegacyAccountPreferencesPanel';
+
 const choiceLabels={theme:'Appearance',sidebarMode:'Sidebar',timetableStyle:'Timetable style'};
 const optionLabels:Record<string,string>={light:'Light',dark:'Dark',color:'Custom colour',hover:'Expand on hover',expanded:'Always expanded',collapsed:'Always collapsed',boxes:'Boxes',outline:'Outline',monochrome:'Monochrome',table:'Table',periods:'Periods',agenda:'Agenda',day:'Day view',subject:'By subject',gantt:'Timeline',clock:'Clock'};
 const flagLabels={

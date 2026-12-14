@@ -9,9 +9,10 @@ const OfficialExamCalendar=lazy(()=>import('./features/assessments/OfficialExamC
 import { ApplicationNavigation, SidebarFrame, ToolDirectory } from './ui/ApplicationNavigation';
 import { Button, SelectField } from './ui/controls';
 import { coreWorkspace, coreTitle, resolveCoreLocation, practiceSectionFor,type PracticeSection } from './workspace-navigation';
+import type {SetupTourPath} from './features/account/setup-assistant';
 import type { PlannerView } from './features/planner/PlannerWorkspace';
 import type { BackupView } from './features/StudyBackup';
-import { workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
+import {isWorkspaceRoute,workspaceRoutes, type WorkspaceRoute } from './workspace-routes';
 import './ui/tokens.css';
 
 
@@ -212,6 +213,8 @@ function nextNavigation(previous:NavigationState,workspace:WorkspaceRoute|null):
 export function App({ surface, tool, workspace:initialWorkspace=null,spotifyReturn=null }: { surface: Surface; tool: PreviewTool | null; workspace?:WorkspaceRoute|null;spotifyReturn?:SpotifyReturn|null }) {
   const [adminOpen,setAdminOpen]=useState(false);
   const [settingsOpen,setSettingsOpen]=useState(false);
+  const [searchOpen,setSearchOpen]=useState(false),[searchedSubject,setSearchedSubject]=useState<{id:string}|null>(null);
+  const closeSearch=useCallback(()=>setSearchOpen(false),[]);
   const closeSettings=useCallback(()=>setSettingsOpen(false),[]);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(parityShell?'light':'system');
   const [accountAppearance,setAccountAppearance]=useState<AccountAppearance|null>(null);
@@ -256,7 +259,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       if(active)setGuestAppearance(result.status==='ready'?readAccountAppearance(result.snapshot):null);
     });return()=>{active=false;};
   },[identity.status,planner,plannerVersion]);
-  useEffect(()=>{if(!parityAccount)setSettingsOpen(false);},[parityAccount]);
+  useEffect(()=>{if(!parityAccount){setSettingsOpen(false);setSearchOpen(false);setSearchedSubject(null);}},[parityAccount]);
   const Calculator = tool ? calculators[tool] : null;
   const applyLocation=useCallback((target:WorkspaceRoute|null)=>{
     // Never leave media playing in a view that is about to be hidden.
@@ -264,6 +267,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     setNavigationMessage('');
     setAdminOpen(false);
     setSettingsOpen(false);
+    setSearchOpen(false);
+    setSearchedSubject(null);
     setPrivacy(false);
     setAuthMode(null);
     setNavigation(previous=>nextNavigation(previous,target));
@@ -320,6 +325,26 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     if(!core&&route?.kind!=='papers'&&!parityShell){window.location.assign('/?auth='+mode);return;}
     setPrivacy(false);setAuthMode(mode);window.scrollTo(0,0);
   }
+  function openSearch(){
+    if(accountPending){setNavigationMessage('Save or cancel the open account work before searching.');return;}
+    setSearchOpen(true);
+  }
+  function navigateSetupTour(path:SetupTourPath){
+    if(!clientNavigation||accountPending)return false;
+    const target=path.slice(1);
+    if(path!=='/'&&!isWorkspaceRoute(target))return false;
+    if(window.location.pathname!==path||window.location.search)window.history.pushState(null,'',path);
+    applyLocation(isWorkspaceRoute(target)?target:null);
+    return true;
+  }
+  function searchSubject(id:string){
+    applyLocation('classes');
+    setSearchedSubject({id});
+  }
+  function openSearchAdmin(){
+    if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}
+    closeSearch();setAdminOpen(true);
+  }
   function openSettings(){
     if(accountPending){setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
     if(!parityAccount&&identity.status!=='guest'){openAuth('signin');return;}
@@ -341,7 +366,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner)&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   const showBackup=(!!navigation.practiceSection||!route||route.kind==='backup')&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   return (
-   <ParityContext.Provider value={parityShell?{identity,reportIdentity,authMode,authVisible:parityAuth,settingsOpen:settingsOpen&&parityAccount,onCloseSettings:closeSettings,reportSocialBadges}:null}>
+   <ParityContext.Provider value={parityShell?{identity,reportIdentity,authMode,authVisible:parityAuth,settingsOpen:settingsOpen&&parityAccount,onCloseSettings:closeSettings,searchOpen:searchOpen&&parityAccount,onCloseSearch:closeSearch,onSearchAdmin:openSearchAdmin,onSearchSubject:searchSubject,searchedSubject,navigateSetupTour,reportSocialBadges}:null}>
    <div className={'preview-shell sl-ui app-shell'+(parityShell?' parity-surface':'')} data-theme={activeTheme} data-study-focus={!!accountAppearance&&studyFocus} style={{...themeStyle,'--mascot-filter':appearance?.mascotFilter??'none'} as CSSProperties}>
     <a className="skip-link" href="#content">Skip to content</a>
     {!parityShell&&<header className="preview-header">
@@ -351,7 +376,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     {parityMarketing&&(privacy?<LegacyPrivacy onBack={()=>setPrivacy(false)}/>:<LegacyLanding onAuth={openAuth} onPrivacy={()=>{setPrivacy(true);window.scrollTo(0,0);}}/>)}
     {parityLoading&&<div className="parity-landing" role="status" style={{padding:30}}>Loading your data…</div>}
     <div hidden={parityMarketing||parityLoading} className={parityShell?'app-body parity-shell-frame '+(mobile?'parity-mobile ':'')+'sidebar-mode-'+sidebarMode+(parityAuth?' parity-auth':'')+(studyFocus&&parityAccount?' focus-mode':''):hub||mobile?'app-body app-hub':'app-body'} data-sidebar-mode={appearance?.sidebarMode??'expanded'}>
-      {parityDesktop&&!parityAuth&&<LegacyNavigation workspace={workspace} tool={tool} account={parityAccount} socialBadges={parityAccount?socialBadges:undefined} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
+      {parityDesktop&&!parityAuth&&<LegacyNavigation workspace={workspace} tool={tool} account={parityAccount} socialBadges={parityAccount?socialBadges:undefined} yearGroup={identity.yearGroup} mode={sidebarMode} onNavigate={navigate} onSettings={openSettings} {...(parityAccount?{onSearch:openSearch}:{})} onAdmin={()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}/>}
       {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
@@ -359,7 +384,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
        {parityAuth&&<button type="button" className="button ghost" onClick={()=>{if(accountPending)return;if(identity.status==='recovery'||identity.status==='unavailable')return;setAuthMode(null);}}>← Back</button>}
        {parityAuth&&!staging&&<p role="status">Account access is not configured in this isolated build. No production account is connected.</p>}
        {!core&&!(parityShell&&staging)&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}
-       {!parityAuth&&Calculator?<div className={parityShell?"parity-landing parity-standalone-tool":undefined}>{parityShell&&<a href="/tools" className="subject-page-back">← Back to Tools</a>}<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense></div>:route&&!hub&&!parityAuth?<><div className="app-page-heading" hidden={parityShell&&route.kind==='papers'}>{!parityDesktop&&<span className="app-nav-caption">Study workspace</span>}<h1 hidden={parityDesktop&&parityAccount&&(workspace==='study-planner'||(workspace==='study'&&!navigation.practiceSection)||workspace==='flashcards'||workspace==='timetable'||workspace==='tests-and-exams'||(workspace==='classes'&&navigation.practiceSection!=='syllabus'))}>{parityDesktop&&navigation.account.view==='settings'?'Settings':parityShell&&workspace==='tools'?'Tools':parityShell&&workspace==='tests-and-exams'?'Tests & Exams':parityShell&&workspace==='past-papers'?'Past Papers':parityShell&&workspace==='cao-planner'?'CAO Planning':parityShell&&workspace==='chat-rooms'?'Chat':parityShell&&workspace==='study'&&!navigation.practiceSection?'Study':navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
+       {!parityAuth&&Calculator?<div className={parityShell?"parity-landing parity-standalone-tool":undefined}>{parityShell&&<a href="/tools" className="subject-page-back">← Back to Tools</a>}<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense></div>:route&&!hub&&!parityAuth?<><div className="app-page-heading" hidden={parityShell&&(route.kind==='papers'||workspace==='tasks')}>{!parityDesktop&&<span className="app-nav-caption">Study workspace</span>}<h1 hidden={parityDesktop&&parityAccount&&(workspace==='study-planner'||(workspace==='study'&&!navigation.practiceSection)||workspace==='flashcards'||workspace==='timetable'||workspace==='tests-and-exams'||(workspace==='classes'&&navigation.practiceSection!=='syllabus'))}>{parityDesktop&&navigation.account.view==='settings'?'Settings':parityShell&&workspace==='tools'?'Tools':parityShell&&workspace==='tests-and-exams'?'Tests & Exams':parityShell&&workspace==='past-papers'?'Past Papers':parityShell&&workspace==='cao-planner'?'CAO Planning':parityShell&&workspace==='chat-rooms'?'Chat':parityShell&&workspace==='study'&&!navigation.practiceSection?'Study':navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
         {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}

@@ -25,6 +25,8 @@ import {buildDeckTutorContext} from './deck-tutor';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 
 import {AdaptivePracticeControls,type GenerateBank,type StartSmartReview,type StartBankReview} from './AdaptivePracticeControls';
+import {AdaptivePracticeChoice} from './AdaptivePracticeChoice';
+import {DesktopSavedReviews} from './DesktopSavedReviews';
 
 type StartSavedTest = (deck: StudyDeck, cards: StudyCard[]) => void;
 type StartMixedSavedTest=(refs:MixedRecallRef[],subjectId?:string)=>void;
@@ -152,11 +154,9 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
     <DesktopDeckDetail deck={deck} snapshot={snapshot} scope={scope} scopes={scopes} count={cards.length} setScope={setScopeKey}
       close={close} onFlip={()=>setFlipStarted(true)} onTest={()=>setTestMenu(true)} onInsights={()=>setInsights(true)}
       onTutor={tutorRequest&&tutorContext.cards.length?()=>setTutor(true):undefined} onDiagram={deck.diagram?.points.length?()=>setDiagramPractice(true):undefined}/>
-    {testMenu&&<FlashcardDialog title="Test yourself" close={()=>setTestMenu(false)}>
-      {startBankReview&&<AdaptivePracticeControls snapshot={snapshot} deckIds={[deck.id]} visible={visible} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview}/>}
-      <div className="row fc-study-actions"><NativeButton type="button" className="button ghost" disabled={!testable.length} onClick={()=>{setTestMenu(false);setTest(true);}}>Card-type test</NativeButton>
-      {startSavedTest&&<NativeButton type="button" className="button ghost" disabled={!storable.length} onClick={()=>startSavedTest(deck,storable)}>Start saved test ({storable.length} {storable.length===1?'card':'cards'})</NativeButton>}</div>
-    </FlashcardDialog>}
+    {testMenu&&<AdaptivePracticeChoice snapshot={snapshot} deckIds={deck.cards.length?[deck.id]:[]} label={deck.topic} scopeKind="deck"
+      close={()=>setTestMenu(false)} visible={visible} startBankReview={startBankReview} startSmartReview={startSmartReview}
+      {...(!startSmartReview&&!startBankReview&&testable.length?{offlinePractice:()=>{setTestMenu(false);setTest(true);}}:{})}/>}
     {insights&&<FlashcardDialog title="Deck insights" close={()=>setInsights(false)} wide>
       <ReviewOverview summary={readReviewSummary(snapshot,Date.now())} dueOnly={false} onFilter={()=>{}} onRefresh={()=>{}}/>
     </FlashcardDialog>}
@@ -213,8 +213,8 @@ function DeckStudy({ deck,snapshot,close,startSavedTest,startBankReview,generate
   );
 }
 
-export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange,initialSubject='' }: {
-  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;initialSubject?:string;
+export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, startBankReview, generateBank, startSmartReview, readRecording, tutorRequest,onTutorPendingChange,mobile=false,speechEnabled=false,visible=true,onStudyActiveChange,initialSubject='',openSavedReview }: {
+  snapshot: LegacyStudySnapshot; startSavedTest?: StartSavedTest;startMixedSavedTest?:StartMixedSavedTest;startBankReview?:StartBankReview;generateBank?:GenerateBank;startSmartReview?:StartSmartReview; readRecording?: ReadRecording | undefined;tutorRequest?:ReturnType<typeof createStudyAiJson>;onTutorPendingChange?:((pending:boolean)=>void)|undefined;mobile?:boolean;speechEnabled?:boolean;visible?:boolean;onStudyActiveChange?:((active:boolean)=>void)|undefined;initialSubject?:string;openSavedReview?:(id:string)=>void;
 }) {
   const parity=!!useContext(ParityContext),[mixedOpen,setMixedOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false);
   const originalWorkspace=!!useContext(DesktopFlashcardContext);
@@ -274,8 +274,15 @@ export function FlashcardStudy({ snapshot, startSavedTest, startMixedSavedTest, 
       </section>;
   if (originalWorkspace && !selected) return <>
     <DesktopDeckLibrary mobile={mobile} snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} onSubjectChange={id=>{setLibrarySubject(id);setMixedSubject(id);}} search={search} onSearch={setSearch} onOpen={setSelectedId} onWordBank={openWordBank}
-      onStudy={()=>setMixedOpen(true)} insightContent={<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}/>
-    {mixedOpen&&<FlashcardDialog title={'Study '+scopeLabel.toLowerCase()} close={()=>setMixedOpen(false)}>{mixedControls}</FlashcardDialog>}
+      onStudy={()=>setMixedOpen(true)} continuation={!mobile&&openSavedReview?<DesktopSavedReviews snapshot={snapshot} decks={backup.decks} subjectId={librarySubject} open={openSavedReview}/>:undefined} insightContent={<ReviewOverview summary={summary} dueOnly={dueOnly} onFilter={setDueOnly} onRefresh={()=>setAsOf(Date.now())}/>}/>
+    {mixedOpen&&(mobile?<FlashcardDialog title={'Study '+scopeLabel.toLowerCase()} close={()=>setMixedOpen(false)}>{mixedControls}</FlashcardDialog>
+      :<AdaptivePracticeChoice snapshot={snapshot} deckIds={scoped.filter(deck=>deck.cards.length).map(deck=>deck.id)}
+        label={scopeLabel} scopeKind={scopeId?'subject':'all'} subjectId={scopeId} close={()=>setMixedOpen(false)} visible={visible} startBankReview={startBankReview} startSmartReview={startSmartReview}
+        {...(!startSmartReview&&!startBankReview&&testableCount?{offlinePractice:()=>{
+          const cards=mixedRecallCards(scoped,card=>canTestCard(card,!!readRecording),80).map(({deck,card})=>({...card,id:JSON.stringify([deck.id,card.id]),sourceLabel:[deck.subject,deck.topic].filter(Boolean).join(' · ')}));
+          setMixedOpen(false);setMixedRound({label:scopeLabel,cards});
+        }}:{})}/>)}
+
     {!mobile&&<div className="fc-wrap fc-prep-link"><a className="button" href="/study?section=mistakes">Mistake notebook</a></div>}
   </>;
   return selected ? <DeckStudy key={selected.id} deck={selected} snapshot={snapshot} startBankReview={startBankReview} generateBank={generateBank} startSmartReview={startSmartReview} close={() => setSelectedId(null)} readRecording={readRecording} mobile={mobile} speechEnabled={speechEnabled} visible={visible}

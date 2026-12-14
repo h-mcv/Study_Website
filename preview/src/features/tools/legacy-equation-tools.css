@@ -1,0 +1,26 @@
+.parity-surface .legacy-equation-tool .equation-inputs {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin-top: 12px;
+}
+.parity-surface .legacy-equation-tool .equation-inputs-wide {
+  grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
+}
+.legacy-equation-tool .equation-group { margin-top: 10px; }
+.legacy-equation-tool .equation-group + .equation-group { margin-top: 12px; }
+.legacy-equation-tool .equation-group > p { font-weight: 700; }
+.parity-surface .legacy-equation-tool .equation-group .equation-inputs { margin-top: 6px; }
+.legacy-equation-tool .equation-format { gap: 8px; margin-top: 12px; }
+.legacy-equation-tool .equation-result-note { margin-top: 6px; }
+.legacy-equation-tool .equation-solutions { display: grid; gap: 8px; }
+.legacy-equation-tool .quadratic-graph-title { margin: 0 0 10px; font-size: 15px; }
+.legacy-equation-tool .quad-root { font-size: 22px; font-weight: 800; margin: 6px 0 0; display: flex; align-items: center; gap: 2px; }
+.legacy-equation-tool .quad-root + .quad-root { margin-top: 4px; }
+.legacy-equation-tool .quad-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: .7em; }
+.legacy-equation-tool .quad-frac-num { padding: 0 3px 2px; border-bottom: 2px solid currentColor; }
+.legacy-equation-tool .quad-frac-den { padding: 2px 3px 0; }
+.legacy-equation-tool .quad-graph { width: 100%; height: auto; display: block; }
+.legacy-equation-tool .quad-graph-curve { fill: none; stroke: var(--primary); stroke-width: 2.5; }
+.legacy-equation-tool .quad-graph-axis { stroke: var(--muted); stroke-width: 1; }
+.legacy-equation-tool .quad-graph-point { fill: var(--danger,#d64545); stroke: var(--surface); stroke-width: 1.5; }
+.legacy-equation-tool .quad-graph-label { font-size: 11px; fill: var(--text); }
+.legacy-equation-tool .quad-graph-axis-label { font-size: 11px; fill: var(--muted); }

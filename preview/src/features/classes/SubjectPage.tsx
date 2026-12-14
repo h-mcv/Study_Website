@@ -99,9 +99,9 @@ export function SubjectOverview({subject,snapshot}:{subject:ClassRecord;snapshot
  </>;
 }
 
-export function SubjectTopics({subject,save}:{subject:ClassRecord;save?:TopicSave}){
+export function SubjectTopics({subject,save,detailOnly,onDetailClose}:{subject:ClassRecord;save?:TopicSave;detailOnly?:string;onDetailClose?:()=>void}){
  const [label,setLabel]=useState(''),[edit,setEdit]=useState<Topic|null>(null),[draft,setDraft]=useState('');
- const [detail,setDetail]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [detail,setDetail]=useState(detailOnly??''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const active=subject.topics.find(topic=>topic.id===detail);
  async function commit(command:TopicCommand){
   if(!save||busy)return false;
@@ -131,6 +131,17 @@ export function SubjectTopics({subject,save}:{subject:ClassRecord;save?:TopicSav
  const learning=subject.topics.filter(topic=>topic.status==='learning'),paused=subject.topics.filter(topic=>topic.status==='paused');
  const done=subject.topics.filter(topic=>topic.status==='done').sort((a,b)=>b.completedDate.localeCompare(a.completedDate));
  const history=active?.difficultyRatings?[...active.difficultyRatings].reverse():undefined;
+ const detailDialog=active&&<SubjectDialog title={active.label} close={()=>{setDetail('');setError('');onDetailClose?.();}} locked={busy}>
+   <div className="subject-event-detail"><div className="subject-detail-grid">
+    {[['Subject',subject.name],['Status',active.status==='learning'?'Currently learning':active.status==='paused'?'Paused':'Completed'],['First noted',Number.isFinite(Date.parse(active.createdDate))?dateLabel(active.createdDate):'—'],['Last studied',Number.isFinite(Date.parse(active.lastStudied))?dateLabel(active.lastStudied):'Not yet']].map(([key,value])=><div key={key}><span>{key}</span><strong>{value}</strong></div>)}
+   </div>
+   {active.difficultyRatings===null?<p role="status">Saved difficulty history is unreadable. Recover it before editing.</p>:<div><h3>How challenging was it?</h3><p className="small">Optional — only fill this in if you want, it helps future study lean the right way.</p>
+    {save&&<div className="subject-row">{difficulty.map(([rating,name])=><NativeButton unstyled type="button" className={'button '+(history?.[0]?.rating===rating?'primary':'ghost')} key={rating} disabled={busy} onClick={()=>void commit({kind:'difficulty',subjectId:subject.id,id:active.id,rating})}>{name}</NativeButton>)}</div>}
+   </div>}
+   {history&&history.length>0&&<div><h3>Past check-ins</h3><div className="subject-list">{history.slice(0,5).map((item,index)=><div className="topic-row" key={item.date+index}><span>{dateLabel(item.date)}</span><span className="small">{item.rating}</span></div>)}</div></div>}
+   {error&&<p role="status">{error}</p>}</div>
+  </SubjectDialog>;
+ if(detailOnly)return detailDialog;
  return <>
   <h3>Currently learning in class</h3><div className="subject-list">{learning.length?learning.map(row):<p className="empty">Nothing added yet.</p>}</div>
   {save&&<form className="subject-topic-form" onSubmit={async event=>{event.preventDefault();if(await commit({kind:'add',subjectId:subject.id,label}))setLabel('');}}>
@@ -140,16 +151,7 @@ export function SubjectTopics({subject,save}:{subject:ClassRecord;save?:TopicSav
   {error&&!active&&<p role="status">{error}</p>}
   {paused.length>0&&<section className="subject-topic-group"><h3>Paused</h3><div className="subject-list">{paused.map(row)}</div></section>}
   <section className="subject-topic-group"><h3>Already learnt</h3><div className="subject-list">{done.length?done.map(row):<p className="empty">Nothing completed yet.</p>}</div></section>
-  {active&&<SubjectDialog title={active.label} close={()=>{setDetail('');setError('');}} locked={busy}>
-   <div className="subject-event-detail"><div className="subject-detail-grid">
-    {[['Subject',subject.name],['Status',active.status==='learning'?'Currently learning':active.status==='paused'?'Paused':'Completed'],['First noted',Number.isFinite(Date.parse(active.createdDate))?dateLabel(active.createdDate):'—'],['Last studied',Number.isFinite(Date.parse(active.lastStudied))?dateLabel(active.lastStudied):'Not yet']].map(([key,value])=><div key={key}><span>{key}</span><strong>{value}</strong></div>)}
-   </div>
-   {active.difficultyRatings===null?<p role="status">Saved difficulty history is unreadable. Recover it before editing.</p>:<div><h3>How challenging was it?</h3><p className="small">Optional — only fill this in if you want, it helps future study lean the right way.</p>
-    {save&&<div className="subject-row">{difficulty.map(([rating,name])=><NativeButton unstyled type="button" className={'button '+(history?.[0]?.rating===rating?'primary':'ghost')} key={rating} disabled={busy} onClick={()=>void commit({kind:'difficulty',subjectId:subject.id,id:active.id,rating})}>{name}</NativeButton>)}</div>}
-   </div>}
-   {history&&history.length>0&&<div><h3>Past check-ins</h3><div className="subject-list">{history.slice(0,5).map((item,index)=><div className="topic-row" key={item.date+index}><span>{dateLabel(item.date)}</span><span className="small">{item.rating}</span></div>)}</div></div>}
-   {error&&<p role="status">{error}</p>}</div>
-  </SubjectDialog>}
+  {detailDialog}
  </>;
 }
 

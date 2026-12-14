@@ -2,7 +2,7 @@ import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, TextArea } from '../../ui/controls';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
-import {SparkyDockClose} from './SparkyDock';
+import {SparkyDockClose,SparkySetupPhotoRequest} from './SparkyDock';
 import sparkyIcon from './sparky-icon.png';
 import { type createStudyAiJson } from '../../data/study-ai-json';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
@@ -17,8 +17,9 @@ const requestErrors:Record<string,string>={blocked:'Sign in to a verified study 
 
 export default function Sparky({request,source,originalUrl,onPendingChange,onUsed}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;onUsed?:(()=>void)|undefined}){
  const fallback=browserLegacyPreviewLink(originalUrl);
- const closeDock=useContext(SparkyDockClose),scroll=useRef<HTMLDivElement>(null);
+ const closeDock=useContext(SparkyDockClose),photoRequest=useContext(SparkySetupPhotoRequest),scroll=useRef<HTMLDivElement>(null);
  const [question,setQuestion]=useState(''),[history,setHistory]=useState<SparkyExchange[]>([]),[share,setShare]=useState(false);
+ const [photoHintAfter,setPhotoHintAfter]=useState<SparkyExchange|null|undefined>(undefined),lastPhotoRequest=useRef(0);
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [importPending,setImportPending]=useState(false);
  const [proposal,setProposal]=useState<{revision:string;task:SparkyProposal}|null>(null);
@@ -26,9 +27,14 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
  const sourceRef=useRef(source);sourceRef.current=source;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;pending.current?.abort();pending.current=null;};},[]);
  useEffect(()=>{onPendingChange?.(busy||saving||!!proposal||importPending);return()=>onPendingChange?.(false);},[busy,saving,proposal,importPending,onPendingChange]);
- useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[history,busy]);
+ useEffect(()=>{
+  if(!photoRequest||lastPhotoRequest.current===photoRequest)return;
+  lastPhotoRequest.current=photoRequest;
+  setPhotoHintAfter(history.at(-1)??null);
+ },[photoRequest,history]);
+ useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[history,busy,photoHintAfter]);
  function cancel(){pending.current?.abort();pending.current=null;setBusy(false);}
- function clear(){cancel();setHistory([]);setQuestion('');setProposal(null);setError('');setMessage('');}
+ function clear(){cancel();setHistory([]);setPhotoHintAfter(undefined);setQuestion('');setProposal(null);setError('');setMessage('');}
  async function send(){
   if(importPending||!request||pending.current||writePending.current||!question.trim())return;
   const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
@@ -73,6 +79,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
    {!command&&<p role="status">This proposal cannot be saved because the source revision changed, the details are ambiguous, or the requested time is unavailable. Refresh or ask Sparky for a new proposal.</p>}
    <div className="sl-row"><Button disabled={!command||saving||busy} onClick={()=>void confirm()}>{proposal.task.kind==='schedule-study'?'Confirm study session':proposal.task.kind==='complete-task'?'Confirm task completion':proposal.task.kind==='reschedule-task'?'Confirm deadline change':'Confirm task creation'}</Button><Button variant="outline" disabled={saving} onClick={()=>setProposal(null)}>Discard proposal</Button></div>
   </section>;
+ const photoHint=<p className="legacy-sparky-message assistant">Tap the 📷 button below, attach your photo, and I'll take it from there.</p>;
  if(closeDock)return <section className="legacy-sparky-content" aria-label="Sparky assistant">
   <header className="legacy-sparky-header"><h3><img src={sparkyIcon} alt=""/>Sparky</h3><div>
    <NativeButton unstyled type="button" aria-label="Clear chat" title="Clear chat" disabled={saving||importPending} onClick={()=>{if(!history.length||window.confirm('Clear this chat? This only clears the conversation — nothing in your planner changes.'))clear();}}>🗑</NativeButton>
@@ -80,7 +87,8 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
   </div></header>
   <div ref={scroll} className="legacy-sparky-history" aria-label="Sparky conversation" aria-live="polite">
    {!history.length&&<p className="legacy-sparky-message assistant">Hi, I'm Sparky! Ask me anything about your planner, or attach a photo of a timetable or exam schedule and I'll help you add it.</p>}
-   {history.map((exchange,index)=><div className="legacy-sparky-exchange" key={index}><p className="legacy-sparky-message user">{exchange.question}</p><p className="legacy-sparky-message assistant">{exchange.answer.reply}</p></div>)}
+   {photoHintAfter!==undefined&&(!photoHintAfter||!history.includes(photoHintAfter))&&photoHint}
+   {history.map((exchange,index)=><div className="legacy-sparky-exchange" key={index}><p className="legacy-sparky-message user">{exchange.question}</p><p className="legacy-sparky-message assistant">{exchange.answer.reply}</p>{photoHintAfter===exchange&&photoHint}</div>)}
    {busy&&<p className="legacy-sparky-message assistant" role="status">Sparky is thinking…</p>}
    {proposalCard}
    {saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}

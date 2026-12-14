@@ -111,3 +111,17 @@
 .parity-surface .fc-paste-form > fieldset { gap:8px; }
 .parity-surface .fc-paste-form textarea { min-height:180px; background:var(--surface); color:var(--text); }
 .parity-surface .fc-paste-form p { margin:0; }
+
+.parity-surface .fc-modal-body .fc-adaptive-modes-intro { margin:0 0 6px; }
+.parity-surface .fc-modal-body .fc-adaptive-modes-summary { margin:0 0 12px; }
+.parity-surface .fc-adaptive-modes { display:grid; gap:8px; margin-bottom:6px; }
+.parity-surface .fc-adaptive-modes > .button { display:flex; text-align:left; justify-content:flex-start; padding:15px; white-space:normal; }
+.parity-surface .fc-adaptive-modes > .button > span { display:grid; gap:3px; }
+.parity-surface .fc-adaptive-modes > .button .small { font-weight:400; }
+.parity-surface .fc-adaptive-modes-foot { justify-content:flex-end; }
+.parity-surface .fc-adaptive-loading { min-height:260px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.parity-surface .fc-adaptive-loading h2 { font-size:19px; margin:10px 0; }
+.parity-surface .fc-adaptive-loading p { max-width:420px; color:var(--muted); font-size:13px; }
+.parity-surface .fc-adaptive-spinner { width:30px; height:30px; border:3px solid var(--line); border-top-color:var(--primary); border-radius:50%; animation:fc-adaptive-spin .8s linear infinite; }
+@keyframes fc-adaptive-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .parity-surface .fc-adaptive-spinner { animation:none; } }

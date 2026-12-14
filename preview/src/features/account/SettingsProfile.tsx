@@ -63,13 +63,23 @@ const preferences=[
  ['sessionLength','Session length',[['short','Several shorter sessions through the week'],['long','One or two longer sessions'],['flexible','No strong preference']]],
 ] as const;
 
-export function StudyPreferencesSettings({snapshot,revision,writer,disabled,onPendingChange,onClose}:Props&{onClose:()=>void}){
- const [open,setOpen]=useState(false),[expected,setExpected]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+type StudyPreferencesProps=Props&{onClose:()=>void};
+
+export function StudyPreferencesSettings({onClose,...props}:StudyPreferencesProps){
+ const [open,setOpen]=useState(false);
+ return <>
+  <div className="settings-row card section"><div><strong>Study preferences</strong><p className="small">How much and when you'd like to study.</p></div><NativeButton unstyled type="button" className="button" disabled={props.disabled||open} onClick={()=>setOpen(true)}>Edit</NativeButton></div>
+  {open&&<StudyPreferencesDialog {...props} onClose={()=>{setOpen(false);onClose();}}/>}
+ </>;
+}
+
+export function StudyPreferencesDialog({snapshot,revision,writer,disabled,onPendingChange,onClose}:StudyPreferencesProps){
+ const [expected]=useState(revision),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [patch,setPatch]=useState<NonNullable<ProfilePatch['studyPreferences']>>({});
  const current=isRecord(snapshot.settings.studyPreferences)?snapshot.settings.studyPreferences:{};
  const eligible=snapshot.settings.yearGroup==='5th'||snapshot.settings.yearGroup==='6th';
- useEffect(()=>{onPendingChange(open||busy);return()=>onPendingChange(false);},[open,busy,onPendingChange]);
- function close(){if(!busy){setOpen(false);setPatch({});setError('');onClose();}}
+ useEffect(()=>{onPendingChange(true);return()=>onPendingChange(false);},[onPendingChange]);
+ function close(){if(!busy)onClose();}
  async function save(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(busy||disabled||expected!==revision)return;
@@ -77,14 +87,12 @@ export function StudyPreferencesSettings({snapshot,revision,writer,disabled,onPe
   setBusy(true);setError('');
   try{
    const result=await writer.commit(expected,current=>applyAccountProfile(current,{studyPreferences:patch}));
-   if(result.status==='saved'){setOpen(false);setPatch({});onClose();}
+   if(result.status==='saved')onClose();
    else setError('message' in result?result.message:'The changes were not confirmed. Your choices are still open.');
   }catch{setError('The changes were not confirmed. Your choices are still open.');}
   finally{setBusy(false);}
  }
- return <>
-  <div className="settings-row card section"><div><strong>Study preferences</strong><p className="small">How much and when you'd like to study.</p></div><NativeButton unstyled type="button" className="button" disabled={disabled} onClick={()=>{setExpected(revision);setPatch({});setOpen(true);}}>Edit</NativeButton></div>
-  {open&&<LegacyDialog label="Study preferences" close={close} wide>
+ return <LegacyDialog label="Study preferences" close={close} wide>
    <div className="settings-dialog-head"><h2>Study preferences</h2><NativeButton unstyled type="button" className="button icon" aria-label="Close study preferences" disabled={busy} onClick={close}>×</NativeButton></div>
    <form onSubmit={save} className="settings-preference-form"><div className="settings-dialog-body">
     <p className="settings-preferences-intro">A few quick questions so the Study page plans the right amount of self-directed study for you. Nothing here is locked in — change it anytime.</p>
@@ -93,6 +101,5 @@ export function StudyPreferencesSettings({snapshot,revision,writer,disabled,onPe
     {expected!==revision&&<p role="status">Account data changed. Reopen this dialog to review the latest choices.</p>}
     {error&&<p role="status">{error}</p>}
    </div><div className="settings-dialog-foot"><NativeButton unstyled type="button" className="button" disabled={busy} onClick={close}>Cancel</NativeButton><NativeButton unstyled type="submit" className="button primary" disabled={busy||disabled||expected!==revision}>Save</NativeButton></div></form>
-  </LegacyDialog>}
- </>;
+ </LegacyDialog>;
 }

@@ -14,7 +14,7 @@ const exp=Math.floor(Date.now()/1000)+3600;
 const token=[{alg:'HS256',typ:'JWT'},{sub:user.id,aud:'authenticated',role:'authenticated',exp}].map(v=>Buffer.from(JSON.stringify(v)).toString('base64url')).join('.')+'.synthetic-signature';
 const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_type:'bearer',expires_in:3600,expires_at:exp,user};
 const base=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
-const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'fixture-exam-study',name:'Synthetic supervised study',type:'study',studyKind:'supervised',skippable:false,inSchool:true,examPeriodId:'exam-schedule',date:'2099-06-02',slots:[{id:'exam-study-slot',days:[],start:'13:00',end:'14:30'}]}],tasks:[],holidays:[],classTopics:[{id:'review-topic',subjectId:'fixture-maths',label:'Fixture equations',status:'active'},{id:'paused-review-topic',subjectId:'fixture-maths',label:'Fixture paused topic',status:'paused'}],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
+const snapshot={...base,settings:{...base.settings,firstName:'Aoife',yearGroup:'6th',schoolId:'other',theme:'light',sidebarMode:'expanded'},events:[{id:'class',name:'Maths class',type:'class',subjectId:'fixture-maths',color:'#335CFF',slots:[{id:'slot',days:[0],start:'09:00',end:'10:00'}]},{id:'fixture-exam-study',name:'Synthetic supervised study',type:'study',studyKind:'supervised',skippable:false,inSchool:true,examPeriodId:'exam-schedule',date:'2099-06-02',slots:[{id:'exam-study-slot',days:[],start:'13:00',end:'14:30'}]}],tasks:[],holidays:[],classTopics:[{id:'review-topic',subjectId:'fixture-maths',label:'Fixture equations',status:'learning'},{id:'paused-review-topic',subjectId:'fixture-maths',label:'Fixture paused topic',status:'paused'}],caoCourses:[{id:'course-one',code:'TR032',name:'Synthetic engineering choice',lastYearPoints:550,notes:'Fixture only',order:0},{id:'course-two',code:'DN150',name:'Synthetic second choice',lastYearPoints:530,notes:'',order:1}],exams:[
  {id:'future-test',assessmentType:'test',name:'Synthetic upcoming test',start:'2099-01-15',end:'2099-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2099-01-15',time:'09:00',end:'10:00'}]},
  {id:'past-test',assessmentType:'test',name:'Synthetic waiting test',start:'2020-01-15',end:'2020-01-15',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-15',time:'09:00',end:'10:00'}]},
  {id:'graded-test',assessmentType:'test',name:'Synthetic completed test',start:'2020-01-12',end:'2020-01-12',sittings:[{subjectId:'fixture-maths',subjectName:'Mathematics',date:'2020-01-12',time:'09:00',end:'10:00',result:{markingType:'letter',letter:'A',percent:90}}]},
@@ -174,13 +174,13 @@ try{
   await guest.page.getByRole('link',{name:/Quadratic Solver/}).click();
   await guest.page.getByRole('heading',{name:'Quadratic Solver',exact:true}).waitFor();
   const quadratic=guest.page.locator('.parity-tool-page');
-  assert.equal(await quadratic.getByRole('textbox',{name:'Coefficient a'}).inputValue(),'');
-  await quadratic.getByRole('textbox',{name:'Coefficient a'}).fill('2');
-  await quadratic.getByRole('textbox',{name:'Coefficient b'}).fill('0');
-  await quadratic.getByRole('textbox',{name:'Coefficient c'}).fill('-1');
-  await quadratic.locator('.stat').filter({hasText:'Solution'}).getByText(/√/).waitFor();
-  await quadratic.getByRole('group',{name:'Answer format'}).getByRole('button',{name:'Decimal',exact:true}).click();
-  await quadratic.locator('.stat').filter({hasText:'Solution'}).getByText(/0\.707/).waitFor();
+  assert.equal(await quadratic.getByRole('textbox',{name:'a',exact:true}).inputValue(),'');
+  await quadratic.getByRole('textbox',{name:'a',exact:true}).fill('2');
+  await quadratic.getByRole('textbox',{name:'b',exact:true}).fill('0');
+  await quadratic.getByRole('textbox',{name:'c',exact:true}).fill('-1');
+  await quadratic.locator('.quad-root').filter({hasText:/√/}).first().waitFor();
+  await quadratic.getByRole('group',{name:'Answer format'}).getByRole('button',{name:'Decimals',exact:true}).click();
+  await quadratic.locator('.quad-root').filter({hasText:/0\.707/}).first().waitFor();
   await guest.page.goto(origin+'/unit-converter');
   const converter=guest.page.locator('.parity-tool-page');
   await converter.getByRole('group',{name:'Category'}).getByRole('button',{name:'Temperature',exact:true}).click();
@@ -412,14 +412,14 @@ try{
   await account.page.getByRole('heading',{name:/Good (morning|afternoon|evening), Aoife/}).waitFor();
   await account.page.getByRole('button',{name:'Search',exact:true}).click();
   const search=account.page.getByRole('dialog',{name:'Search'});
-  await search.getByRole('searchbox').fill('scientific');
-  await search.getByRole('link',{name:'Scientific calculator',exact:true}).waitFor();
-  await search.getByRole('button',{name:'Close',exact:true}).click();
+  await search.getByRole('textbox',{name:'Search study records'}).fill('scientific');
+  await search.getByText('No matches.',{exact:true}).waitFor();
+  await search.getByRole('button',{name:'Close',exact:true}).last().click();
   await nav.getByRole('link',{name:'Tasks',exact:true}).click();
   await account.page.getByRole('region',{name:'Overdue tasks',exact:true}).waitFor();await account.page.getByRole('region',{name:'This week tasks',exact:true}).waitFor();
-  await account.page.getByRole('button',{name:'+ Add task',exact:true}).click();const taskForm=account.page.getByRole('dialog',{name:'Add task'});await taskForm.getByLabel('Task name').fill('Synthetic unsaved task');
+  await account.page.getByRole('button',{name:'+ Add task',exact:true}).click();const taskForm=account.page.getByRole('dialog',{name:'Add task'});await taskForm.getByLabel('Task',{exact:true}).fill('Synthetic unsaved task');
   await account.page.waitForFunction(()=>{const event=new Event('beforeunload',{cancelable:true});return !window.dispatchEvent(event);});
-  assert.equal(await taskForm.getByLabel('Task name').inputValue(),'Synthetic unsaved task');
+  assert.equal(await taskForm.getByLabel('Task',{exact:true}).inputValue(),'Synthetic unsaved task');
   await taskForm.getByRole('button',{name:'Cancel',exact:true}).click();
   await account.page.waitForFunction(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
   await nav.getByRole('link',{name:'Classes',exact:true}).click();await account.page.getByRole('button',{name:'Mathematics',exact:true}).click();await account.page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();await account.page.getByRole('button',{name:'← Back to Classes'}).click();
@@ -652,13 +652,9 @@ try{
   await school.getByRole('button',{name:'Change school',exact:true}).click();
   await school.getByRole('group',{name:'School',exact:true}).waitFor();
   await school.getByRole('button',{name:'Cancel',exact:true}).click();
-  const preferences=account.page.getByRole('region',{name:'Saved appearance and accessibility preferences'});
-  await preferences.getByRole('button',{name:'Edit appearance and accessibility'}).click();
-  const theme=preferences.getByRole('group',{name:'Appearance',exact:true});
-  await theme.getByRole('button',{name:/Dark/}).click();
-  assert.equal(await theme.getByRole('button',{name:/Dark/}).getAttribute('aria-pressed'),'true');
-  await preferences.getByRole('group',{name:'Sidebar',exact:true}).getByRole('button',{name:'Always collapsed'}).click();
-  await preferences.getByRole('button',{name:'Close appearance editor'}).click();
+  const theme=settingsModal.getByRole('group',{name:'Appearance',exact:true});
+  await theme.getByRole('button',{name:/Light/,pressed:true}).waitFor();
+  await settingsModal.getByRole('group',{name:'Sidebar',exact:true}).getByRole('button',{name:'Always expanded',pressed:true}).waitFor();
   const planning=account.page.getByRole('region',{name:'Study planning preference',exact:true});
   await planning.getByRole('button',{name:'Edit study planning mode',exact:true}).click();
   const planningChoices=planning.getByRole('group',{name:'Study planning mode',exact:true});
@@ -686,6 +682,58 @@ try{
 
   if(production)assert.equal(await account.page.evaluate(()=>localStorage.getItem('simple-study-v1')),JSON.stringify(snapshot));
   await account.ctx.close();
+  const taskFixture={id:'fixture-worksheet',type:'homework',title:'Algebra worksheet',subjectId:'fixture-maths',due:'2099-01-15',minutes:30,details:'Questions one to eight',online:false,important:false,done:false};
+  const searchState={...snapshot,subjects:snapshot.subjects.map(subject=>({...subject,active:true})),tasks:[taskFixture],examTasks:[{id:'bright-coursework',subjectId:'fixture-maths',title:'Bright portfolio',dueDate:'2099-02-01',notes:''}]};
+  const expectedTask={...taskFixture,title:'Algebra worksheet revised'};
+  const searchAccount=await context(true,searchState,{...searchState,tasks:[expectedTask]});
+  await searchAccount.page.goto(origin);
+  const searchDialog=searchAccount.page.getByRole('dialog',{name:'Search',exact:true});
+  async function findRecord(query){
+   await searchAccount.page.getByRole('button',{name:'Search',exact:true}).click();
+   await searchDialog.getByRole('textbox',{name:'Search study records'}).fill(query);
+  }
+  await findRecord('a');
+  await searchDialog.getByText('Type at least 2 characters.',{exact:true}).waitFor();
+  await searchDialog.getByRole('textbox',{name:'Search study records'}).fill('no such fixture');
+  await searchDialog.getByText('No matches.',{exact:true}).waitFor();
+  await searchDialog.getByRole('textbox',{name:'Search study records'}).fill('worksheet');
+  await searchDialog.getByRole('button',{name:/Algebra worksheet.*Task/}).click();
+  const taskDialog=searchAccount.page.getByRole('dialog',{name:'Edit task',exact:true});
+  assert.equal(await taskDialog.getByLabel('Task',{exact:true}).inputValue(),'Algebra worksheet');
+  await taskDialog.getByLabel('Task',{exact:true}).fill(expectedTask.title);
+  await taskDialog.getByRole('button',{name:'Save changes',exact:true}).click();
+  await taskDialog.waitFor({state:'detached'});
+  assert.equal(searchAccount.studyWrites.length,1);
+  assert.equal(new URL(searchAccount.page.url()).pathname,'/');
+  await searchAccount.page.reload();
+  await findRecord('worksheet revised');
+  await searchDialog.getByRole('button',{name:/Algebra worksheet revised.*Task/}).click();
+  assert.equal(await taskDialog.getByLabel('Task',{exact:true}).inputValue(),expectedTask.title);
+  await taskDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(searchAccount.studyWrites.length,1);
+  await findRecord('equations');
+  await searchDialog.getByRole('button',{name:/Fixture equations.*Topic/}).click();
+  await searchAccount.page.getByRole('dialog',{name:'Fixture equations',exact:true}).getByRole('button',{name:'Close',exact:true}).click();
+  await findRecord('upcoming test');
+  await searchDialog.getByRole('button',{name:/Synthetic upcoming test.*Test/}).click();
+  const testDetails=searchAccount.page.getByRole('dialog',{name:'Mathematics test',exact:true});
+  await testDetails.getByRole('button',{name:'Close',exact:true}).last().click();
+  await findRecord('bright portfolio');
+  await searchDialog.getByRole('button',{name:/Bright portfolio.*Exam Task/}).click();
+  await searchAccount.page.getByRole('dialog',{name:'Edit exam task',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
+  await findRecord('tr032');
+  if(variant==='lc'){
+   await searchDialog.getByRole('button',{name:/Synthetic engineering choice.*CAO Course/}).click();
+   await searchAccount.page.getByRole('dialog',{name:'Edit course',exact:true}).getByRole('button',{name:'Cancel',exact:true}).click();
+  }else{
+   await searchDialog.getByText('No matches.',{exact:true}).waitFor();
+   await searchDialog.getByRole('button',{name:'Close',exact:true}).last().click();
+  }
+  await findRecord('mathematics');
+  await searchDialog.getByRole('button',{name:/^Mathematics.*Subject/}).click();
+  await searchAccount.page.getByRole('heading',{name:'Mathematics',exact:true}).waitFor();
+  assert.equal(new URL(searchAccount.page.url()).pathname,'/');
+  await searchAccount.ctx.close();
   const profileAccount=await context(true,snapshot,{...snapshot,settings:{...snapshot.settings,firstName:'Niamh'}});
   await profileAccount.page.goto(origin);
   await profileAccount.page.getByRole('button',{name:'Settings',exact:true}).click();
@@ -743,8 +791,12 @@ try{
   await onboarding.page.goto(origin);
   const setup=onboarding.page.getByRole('region',{name:'Guided account setup',exact:true});
   await setup.getByLabel('First name',{exact:true}).fill('Unfinished fixture');
-  await onboarding.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Tasks',exact:true}).click();
-  await onboarding.page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
+  const onboardingUrl=onboarding.page.url();
+  const welcome=onboarding.page.getByRole('dialog',{name:'Welcome · Step 1 of 6',exact:true});
+  await welcome.waitFor();
+  await onboarding.page.keyboard.press('Escape');
+  assert.equal(await welcome.isVisible(),true);
+  assert.equal(onboarding.page.url(),onboardingUrl);
   assert.equal(await setup.getByLabel('First name',{exact:true}).inputValue(),'Unfinished fixture');
   await setup.getByRole('button',{name:'Discard unfinished setup',exact:true}).click();
   assert.equal(await setup.getByLabel('First name',{exact:true}).inputValue(),'Aoife');
