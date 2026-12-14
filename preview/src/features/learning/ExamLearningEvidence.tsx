@@ -5,7 +5,7 @@ export function ExamLearningEvidence({snapshot}:{snapshot:LegacyStudySnapshot}){
  const evidence=useMemo(()=>readExamEvidence(snapshot,Date.now()),[snapshot]);
  return <section className="sl-card sl-stack" aria-label="Exam marking evidence">
   <h3>Exam marking evidence</h3>
-  <p>Estimated practice marks, with the original mark breakdown and archive context when available. These results do not prove independent examination transfer or predict an official grade.</p>
+  <p>Your estimated exam-practice marks. Open a result to see its breakdown.</p>
   {evidence.status==='unavailable'?<p>No readable exam marking history is available.</p>:<>
    <p>{evidence.results.length} classified marking results · {evidence.results.filter(row=>row.mark.archive).length} with archive context · {evidence.unclassified} older results without marking provenance.</p>
    {evidence.groups.length>0&&<div className="sl-table-scroll" role="region" aria-label="Exam marking evidence by topic"><table className="sl-data-table"><caption>Recorded AI-estimated marks by topic (includes repeated practice)</caption><thead><tr><th scope="col">Topic</th><th scope="col">Target year</th><th scope="col">Marks</th><th scope="col">Attempts</th><th scope="col">Archive-linked</th></tr></thead><tbody>{evidence.groups.slice(0,100).map(row=><tr key={JSON.stringify([row.subject,row.topic,row.targetYear])}><th scope="row">{row.subject} · {row.topic}</th><td>{row.targetYear}</td><td>{Math.round(row.earned*1000)/1000} / {Math.round(row.available*1000)/1000}</td><td>{row.attempts}</td><td>{row.archiveLinked}</td></tr>)}</tbody></table></div>}
