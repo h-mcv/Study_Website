@@ -118,9 +118,10 @@ export function buildSparkyRequest(question:string,today:string,history:readonly
   ...assistantToolDescriptions.split('\n').filter(line=>allowCao||!line.includes('cao_course')),
   'Return {"reply":"...","proposal":null,"tool":{"name":"one listed tool","args":{...}}} for a tool proposal, or the original reply/proposal format. All listed argument keys are mandatory. Never invent references. For flashcards supply actual front/back strings, at most 30 pairs. No arbitrary changes or replacement state.'
  ]:[]).join('\n');
- const payload={question:question.trim(),recent,...(context?{studyContext:context}:{}),...(toolContext&&allowTaskProposal?{toolContext}:{})};
+ const payload:{question:string;recent:typeof recent;studyContext?:ReturnType<typeof sparkyContext>;toolContext?:ReturnType<typeof assistantToolContext>}={question:question.trim(),recent,...(context?{studyContext:context}:{}),...(toolContext&&allowTaskProposal?{toolContext}:{})};
  let text=JSON.stringify(payload);
  while(system.length+text.length>22000&&recent.length){recent.shift();text=JSON.stringify(payload);}
+ if(system.length+text.length>22000&&payload.toolContext){delete payload.studyContext;text=JSON.stringify(payload);}
  if(system.length+text.length>22000)throw Error('The selected context is too large. Disable it or shorten the question.');
  return {system,text};
 }
