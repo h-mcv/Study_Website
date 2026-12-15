@@ -7,7 +7,7 @@ export type GoogleImport={profile?:GoogleProfile;activities?:GoogleActivity[];su
 const rows=(value:unknown)=>Array.isArray(value)?value.filter(isRecord):[];
 const normal=(value:unknown)=>typeof value==='string'?value.trim().toLowerCase():'';
 function activityEvent(row:GoogleActivity):EventSeriesDraft{
- return {title:row.title,type:'activity',date:row.date,subjectId:'',location:'',notes:'Imported from Google Calendar',inSchool:false,supervised:false,slots:[{start:row.start,end:row.end,days:[]}]};
+ return {title:row.title,type:'activity',date:row.date,subjectId:'',location:'',notes:'Imported from Google Calendar',inSchool:false,supervised:false,slots:[{start:row.start,end:row.end,days:row.weeklyDays??[]}]};
 }
 export function applyGoogleImport(snapshot:LegacyStudySnapshot,review:GoogleImport){
  if(['subjects','events','tasks'].some(key=>snapshot[key]!==undefined&&!Array.isArray(snapshot[key])))return {error:'Saved planner data needs review before importing.'} as const;
@@ -24,8 +24,8 @@ export function applyGoogleImport(snapshot:LegacyStudySnapshot,review:GoogleImpo
  const events:EventSeriesDraft[]=[];
  const seen=new Set<string>();
  for(const row of review.activities??[]){
-  const key=JSON.stringify([row.title,row.date,row.start,row.end]);
-  if(seen.has(key)||rows(current.events).some(event=>normal(event.name)===normal(row.title)&&event.date===row.date&&rows(event.slots).some(s=>s.start===row.start&&s.end===row.end)))continue;
+  const key=JSON.stringify([row.title,row.date,row.start,row.end,row.weeklyDays]);
+  if(seen.has(key)||rows(current.events).some(event=>normal(event.name)===normal(row.title)&&event.date===row.date&&rows(event.slots).some(s=>s.start===row.start&&s.end===row.end&&(!row.weeklyDays||JSON.stringify(s.days)===JSON.stringify(row.weeklyDays)))))continue;
   seen.add(key);events.push(activityEvent(row));
  }
  if(events.length){
