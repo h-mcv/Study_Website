@@ -4,7 +4,7 @@ import { type createStudySession } from './study-session.ts';
 export type StudyAiImage = { mimeType: 'image/jpeg'; data: string };
 export const MAX_STUDY_AI_IMAGE_BASE64=150_000;
 
-function validImage(value: unknown): value is StudyAiImage {
+export function validImage(value: unknown): value is StudyAiImage {
   return isRecord(value)&&value.mimeType==='image/jpeg'&&typeof value.data==='string'&&value.data.length<=MAX_STUDY_AI_IMAGE_BASE64&&value.data.length%4===0&&value.data.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(value.data);
 }
 

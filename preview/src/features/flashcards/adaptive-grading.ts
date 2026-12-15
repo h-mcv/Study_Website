@@ -9,7 +9,10 @@ export function decodeAdaptiveGrade(value:unknown):AdaptiveGrade|undefined{
  return {score:value.score,feedback:value.feedback.trim(),missing:value.missing.map(item=>item.trim())};
 }
 export function adaptiveGradingInput(snapshot:LegacyStudySnapshot,question:StoredQuestion,answer:string){
- if(studyQuestion(question)?.kind!=='text'||!bounded(answer,3000)||!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.length>6)return null;
+ const model=studyQuestion(question,snapshot);
+ // The native reviewed key is authoritative. Never let a provider or a
+ // direct writer command substitute an AI estimate for deterministic marks.
+ if(model?.kind!=='text'||model.exactAnswers||model.numericCriterion||model.algebraCriterion||model.workingCriterion||!bounded(answer,3000)||!Array.isArray(question.sourceRefs)||!question.sourceRefs.length||question.sourceRefs.length>6)return null;
  const library=readStudyDecks(snapshot);
  if(library.status!=='ready')return null;
  const sourceMaterial=[];

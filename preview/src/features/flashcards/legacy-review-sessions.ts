@@ -1,5 +1,6 @@
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { readLegacyFlashcardLibrary } from './legacy-library.ts';
+import {sourceContentIndex,questionSourceCurrent} from '../learning/question-source-version.ts';
 
 type Question = Readonly<Record<string, unknown>> & { id: string; question: string };
 type SavedSession = {
@@ -53,6 +54,7 @@ export function buildQuestionIndex(snapshot: LegacyStudySnapshot) {
     }
   }
 
+  const versions=sourceContentIndex(snapshot);
   const questions = new Map<string, Question | null>();
   const decks: unknown[] = Array.isArray(snapshot.flashcardDecks) ? snapshot.flashcardDecks : [];
   for (const deck of decks) {
@@ -63,7 +65,7 @@ export function buildQuestionIndex(snapshot: LegacyStudySnapshot) {
         && Array.isArray(row.sourceRefs) && row.sourceRefs.length > 0
         && row.sourceRefs.every(ref => isRecord(ref) && isId(ref.deckId) && isId(ref.cardId)
           && cardsByDeck.get(ref.deckId)?.has(ref.cardId));
-      questions.set(row.id, !questions.has(row.id) && linked && isQuestion(row) ? row : null);
+      questions.set(row.id, !questions.has(row.id) && linked && isQuestion(row)&&questionSourceCurrent(row,versions) ? row : null);
     }
   }
   return { cardsByDeck, questions };

@@ -1,4 +1,7 @@
-import { useEffect,useRef,useState } from 'react';
+import { useEffect,useMemo,useRef,useState } from 'react';
+import { readCurriculumEvidence } from '../learning/curriculum-evidence.ts';
+import { PrerequisiteEditor } from '../learning/PrerequisiteEditor';
+import type {PrerequisiteCommand} from '../learning/prerequisites.ts';
 import {CurriculumSummary} from './CurriculumSummary';
 import {isRecord} from '../../data/legacy-snapshot.ts';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
@@ -10,7 +13,7 @@ import { type CourseSpecImporter,type CourseSpecReview } from './course-spec-imp
 export type CheckCoverage=(subjectId:string,spec:CourseSpec,record:CachedCourseSpec,signal:AbortSignal,progress:(message:string)=>void)=>Promise<string>;
 
 const statusLabels={practical:'Practical or performance assessment',missing:'Missing from checked cards',unchecked:'Not yet checked',review:'Needs review',secure:'Secure',learning:'Learning',untested:'Covered · not practised'};
-export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage,onPendingChange}:{spec:CourseSpec;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
+export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCoverage,onPendingChange,savePrerequisite}:{spec:CourseSpec;savePrerequisite?:(command:PrerequisiteCommand)=>Promise<boolean>;subjectId:string;snapshot:LegacyStudySnapshot;reader?:CourseSpecReader;importer?:CourseSpecImporter;checkCoverage?:CheckCoverage;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const [record,setRecord]=useState<CachedCourseSpec|null>(null),[status,setStatus]=useState('idle'),[refresh,setRefresh]=useState(0),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[draft,setDraft]=useState<CourseSpecReview|null>(null),[draftPage,setDraftPage]=useState(0);
  const draftRef=useRef<CourseSpecReview|null>(null);
@@ -35,6 +38,7 @@ export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCov
   return ()=>controller.abort();
  },[reader,spec,refresh]);
  const coverage=record?courseCoverage(snapshot,subjectId,spec,record):null;
+ const evidence=useMemo(()=>record?readCurriculumEvidence(snapshot,subjectId,spec,record,Date.now()):null,[snapshot,subjectId,spec,record]);
  const groups=coverage?.groups.filter(g=>filter==='all'||g.objectives.some(o=>o.status===filter))??[];
  const url=courseSpecUrl(spec);
  const subjects=Array.isArray(snapshot.subjects)?snapshot.subjects.filter(s=>isRecord(s)&&s.id===subjectId):[];
@@ -59,15 +63,17 @@ export function CourseSpecView({spec,subjectId,snapshot,reader,importer,checkCov
   {record&&coverage&&<>
    <p className="sl-help">Cached AI extraction: {record.analysedPages} of {record.pageCount} source pages analysed. Review statements against the PDF. Sub-objectives are AI-generated, not official text.</p>
    <div className="sl-grid"><div><strong>{coverage.covered}/{coverage.eligible}</strong><p>Covered objectives</p></div><div><strong>{coverage.practised}/{coverage.eligible}</strong><p>Practised objectives</p></div><div><strong>{coverage.secure}/{coverage.eligible}</strong><p>Secure objectives</p></div></div>
+   {evidence?.status==='ready'&&<p className="sl-help">{evidence.linked} first-response observations linked to current curriculum objectives by the learning engine. Recognition, recall and application are kept separate. These are provisional estimates, not verified exam mastery.</p>}
    <p>{coverage.checked} of {coverage.total} cards checked against this specification. {coverage.complete?'Coverage check complete for the saved cards.':'Missing coverage is not inferred until all cards are checked.'}</p>
    {checkCoverage&&<Button disabled={busy||coverage.complete} onClick={()=>void run(async signal=>{const result=await checkCoverage(subjectId,spec,record,signal,value=>{if(!signal.aborted)setMessage(value);});if(!signal.aborted)setMessage(result);})}>Check flashcard coverage</Button>}
    <p className="sl-help">Each check prepares up to 96 supported cards in bounded batches. AI matching uses a shortlist of likely objectives; missing means no match found among checked cards, not proof that the topic is absent. Unsupported cards remain unchecked.</p>
+   <PrerequisiteEditor snapshot={snapshot} subjectId={subjectId} spec={spec} record={record} components={evidence?.status==='ready'?evidence.components:undefined} save={savePrerequisite}/>
    <SelectField label="Filter curriculum objectives" value={filter} onChange={v=>{setFilter(v);setPage(0);}} options={[{id:'all',label:'All objectives'},...Object.entries(statusLabels).map(([id,label])=>({id,label}))]}/>
    {!groups.length&&<p>No outcomes match this filter.</p>}
    {groups.slice(page*12,page*12+12).map(g=><details className="sl-disclosure" key={g.id}>
     <summary>{g.section||g.strand||'Learning outcome'} · {g.objectives.filter(o=>o.cards>0&&o.status!=='practical').length} covered</summary>
     <div className="sl-stack"><p>{g.officialText}</p>{g.page&&<a href={url+'#page='+g.page} target="_blank" rel="noreferrer">Check source page {g.page}</a>}
-    <ul>{g.objectives.filter(o=>filter==='all'||o.status===filter).map(o=><li key={o.id}><strong>{o.text}</strong><p className="sl-help">{statusLabels[o.status as keyof typeof statusLabels]} · {o.cards} linked cards · {o.dimension}</p></li>)}</ul></div>
+    <ul>{g.objectives.filter(o=>filter==='all'||o.status===filter).map(o=><li key={o.id}><strong>{o.text}</strong><p className="sl-help">{statusLabels[o.status as keyof typeof statusLabels]} · {o.cards} linked cards · {o.dimension}</p>{evidence?.status==='ready'&&(()=>{const model=evidence.components.get(o.id);return model&&model.status!=='practical'?<p className="sl-help">Learning evidence: {model.status==='untested'?'No classified responses':model.status==='limited'?'Limited evidence':model.status==='review'?'Review recommended':'Developing'} · Recognition {model.levels[0].observations} · Recall {model.levels[1].observations} · Application {model.levels[2].observations}</p>:null;})()}</li>)}</ul></div>
    </details>)}
    {groups.length>12&&<div className="sl-row"><Button variant="outline" disabled={page===0} onClick={()=>setPage(n=>n-1)}>Previous outcomes</Button><span>Page {page+1} of {Math.ceil(groups.length/12)}</span><Button variant="outline" disabled={(page+1)*12>=groups.length} onClick={()=>setPage(n=>n+1)}>Next outcomes</Button></div>}
   </>}
