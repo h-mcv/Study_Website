@@ -217,3 +217,15 @@ Owner requested full rather than substantial expansion. Focus on fewer courses p
 
 - Recovered five ACYR=2026 archived minor tables (Chinese, French, German, Italian, Spanish) through programme index after direct current links failed. Added 139 language-specific records, beginner/advanced pathways, option selection and constraints, 18 additional stage-four group C electives. Recorded Chinese replacement for European abroad module and first-stage credit discrepancy. Seven shared first-year business assessment tables and both European abroad assessments recorded, dated where applicable. Open Learning PDF visually verified; exchange terms text retrieved but screenshot failed. Two award records have distinct classification rules; cohort applicability requires confirmation.
 - Read-back 231 module rows, 21 sections, 22 sources; validated unique pathway/year/code and source membership. Remaining later individual assessments, current minor confirmation, exact host credit pass rules, exemptions, fees and outcome evidence. Not fully expanded. No build/browser/deployment verification. Counts unchanged: 35 previously fully expanded, 75 partial, 36 awaiting initial expansion, 110/146 reached.
+
+## Batch 81 — rotating multi-course follow-up
+
+Owner requested a few courses per pass, not repeated exclusive focus on one course. Rotate 3–4 profiles where practical, mix initial expansion and completion follow-ups, and retain unresolved evidence gaps for future checks. This pass updated three previously partial profiles.
+
+- DN660: 8 newly verified assessment tables, 17 total assessed records, 23 sections, 231 module rows; read back and source-validated on main.
+- DN410: 14 newly verified assessment tables, 14 total assessed records, 13 sections, 45 module rows; read back and source-validated on main.
+- DC208: 10 newly verified assessment tables, 10 total assessed records, 14 sections, 53 module rows; read back and source-validated on main.
+- DN660: shared taught business core assessment audit complete, European abroad assessments already mapped; language/options, exemptions and cohort rules still need work. FIN20010 and MKT20020 use ACYR=2026; new other modules ACYR=2027.
+- DN410: all first-year core, standard clinical placement and research project assessment tables recorded; remaining taught/optional assessments and total placement hours unresolved. All new descriptors ACYR=2027.
+- DC208: ten second-year core assessment and exam/coursework splits verified from 2026/27 specs; INTRA 14 weeks, PSY1095 effort-hour discrepancy. Other years and options remain outstanding.
+- Total 32 new assessed records across three profiles. Component sums verified to 100%; no catalogue or comparison changes, no build/browser/deployment verification. Counts unchanged: 35 previously fully expanded, 75 partial, 36 awaiting initial expansion; 110/146 reached. Next rotate to DC205 and other earlier partial/new courses rather than focus exclusively on DN660.
