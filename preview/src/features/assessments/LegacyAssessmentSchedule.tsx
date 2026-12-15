@@ -47,7 +47,6 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
  const points=variant==='lc'?examPoints(snapshot,assessment.id):null;
  const current=bounds?(week<bounds.first?bounds.first:week>bounds.last?bounds.last:week):'';
  const days=exam&&bounds?examScheduleDays(data,exam,current):[];
- const passed=assessment.sittings.length>0&&assessment.sittings.every(s=>sittingPassed(s));
  const notes=assessment.sittings.filter(s=>s.notes);
  const ready=points?.status==='ready';
  if(eventEditor&&saveEvent)return <TimetableEventEditor editor={eventEditor} data={data} save={async command=>{
@@ -83,7 +82,7 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
   {ready&&<p className="small assessment-topics">Only your six highest-scoring subjects count toward the total — the rest are shown for reference.</p>}
  </AssessmentDialog>;
  return <AssessmentDialog title={assessment.name} close={close} wide actions={<>
-  {!passed&&edit&&<NativeButton type="button" className="button ghost" onClick={edit}>Edit exam details</NativeButton>}
+  {edit&&<NativeButton type="button" className="button ghost" onClick={edit}>Edit exam details</NativeButton>}
   {openResult&&assessment.sittings.filter(s=>s.editable&&!s.result&&sittingPassed(s)).map(s=><NativeButton key={s.key} type="button" className="button primary" onClick={()=>openResult(s)}>Submit grade: {s.subject}</NativeButton>)}
   {(saveEvent&&bounds||addStudy)&&<NativeButton type="button" className="button primary" onClick={()=>{
    if(saveEvent&&assessment.start)setEventEditor({date:assessment.start,type:'study',examPeriodId:assessment.id});

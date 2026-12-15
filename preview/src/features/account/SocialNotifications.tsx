@@ -65,11 +65,8 @@ export function SocialNotifications({owner,session,service,activeRoom,view,block
   try{const p=await Notification.requestPermission();const a=session.getSnapshot();if(a.status==='account'&&a.accountId===owner)setPermission(p);}
   catch{setStatus('Browser notification permission could not be opened.');}
  }
- if(blocked)return null;
- const chat=counts.rooms+counts.chatInvites,games=counts.gameInvites+counts.turns;
+ if(blocked||!showPermission)return null;
  return <section className="sl-stack" aria-label="Chat and multiplayer notifications">
-  {(chat>0||games>0)&&<div className="study-actions" role="status">{chat>0&&<NativeButton type="button" onClick={openChat}>Chat activity · {counts.rooms} unread rooms · {counts.chatInvites} invitations</NativeButton>}
-   {games>0&&<NativeButton type="button" onClick={openGames}>Game activity · {counts.gameInvites} invitations · {counts.turns} your moves</NativeButton>}</div>}
   {showPermission&&<div className="sl-card sl-stack"><h4>Chat and multiplayer alerts</h4><p>Checks membership-filtered activity while the workspace is open. Message text, attachment paths and opponent names are not requested for alerts. Browser notifications are optional. In-app unread badges remain available even when desktop alerts are off.</p>
    <p role="status">{permission==='granted'?'Browser permission granted.':permission==='denied'?'Browser permission blocked.':permission==='unsupported'?'Desktop notifications unavailable.':'Browser permission not granted.'}</p>
    {desktopEnabled&&permission==='default'&&<NativeButton type="button" onClick={()=>void allow()}>Allow chat and game desktop alerts</NativeButton>}{status&&<p role="status">{status}</p>}</div>}

@@ -298,3 +298,21 @@ test('guest settings share the planner revision and cannot overwrite a concurren
  assert.equal((await one.commitWorkspace(reviewed.revision,current=>({snapshot:{...current,events:null}}))).status,'rejected');
  assert.equal((await one.readWorkspace()).revision,reviewed.revision);
 });
+
+test('general reminders persist independently of tasks and timetable events',()=>{
+ const snapshot={settings:{},reminders:[],tasks:[],events:[]};
+ const today='2026-12-15';
+ const added=applyPlannerCommand(snapshot,{kind:'save-general-reminder',date:today,time:'17:30',text:'Bring guitar',important:false},today).snapshot;
+ assert.ok(added);
+ assert.equal(added.tasks.length,0);
+ const [reminder]=readPlannerData(added).reminders;
+ assert.equal(reminder.general,true);
+ assert.equal(reminder.time,'17:30');
+ assert.equal(reminder.text,'Bring guitar');
+ const updated=applyPlannerCommand(added,{kind:'save-general-reminder',id:reminder.id,date:today,time:'',text:'Bring guitar book',important:true},today).snapshot;
+ assert.equal(readPlannerData(updated).reminders[0].time,undefined);
+ assert.ok(applyPlannerCommand(updated,{kind:'save-general-reminder',date:today,time:'25:00',text:'Invalid',important:false},today).error);
+ const done=applyPlannerCommand(updated,{kind:'dismiss-reminder',id:reminder.id},today).snapshot;
+ assert.equal(readPlannerData(done).reminders[0].dismissed,true);
+ assert.deepEqual(snapshot.reminders,[]);
+});

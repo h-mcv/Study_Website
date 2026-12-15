@@ -1,9 +1,10 @@
 import {type readLegacyInsights} from './legacy-insights';
+import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
+import {assessmentSubjectColor} from '../assessments/legacy-assessment-display';
 
 type Point={x:number;y:number;label?:string};
 type Series={label:string;color:string;points:Point[]};
 type Insights=ReturnType<typeof readLegacyInsights>;
-const palette=['#335CFF','#E5484D','#F76B15','#F5A623','#FFC53D','#94C93D','#30A46C','#12A594','#00A2C7','#5B5BD6','#8E4EC6','#A855F7','#E93D82','#EC4899','#E54666','#D9552C','#2DA44E','#0D9488','#5E45CE','#D447A9'];
 
 function ResultsChart({label,series,height,maximum=100,scatter=false}:{label:string;series:Series[];height:number;maximum?:number;scatter?:boolean}){
  const left=scatter?38:34, right=628, top=10, bottom=height-(scatter?30:22);
@@ -25,7 +26,7 @@ function ResultsChart({label,series,height,maximum=100,scatter=false}:{label:str
  </svg>;
 }
 
-export function LegacyResultsInsights({result}:{result:Insights|null}){
+export function LegacyResultsInsights({result,snapshot}:{result:Insights|null;snapshot:LegacyStudySnapshot}){
  if(!result)return <p role="status">Saved results could not be read safely.</p>;
  const recent=result.observations.slice(-2500);
  const dates=[...new Set(recent.map(point=>point.date))];
@@ -34,7 +35,7 @@ export function LegacyResultsInsights({result}:{result:Insights|null}){
  for(const point of recent){
   let group=groups.get(point.subjectId);
   if(!group){
-   group={label:point.subject,color:palette[groups.size%palette.length]!,points:[]};
+   group={label:point.subject,color:assessmentSubjectColor(snapshot,point.subjectId),points:[]};
    groups.set(point.subjectId,group);
   }
   group.points.push({x:dateIndexes.get(point.date)??0,y:point.percent,label:point.label+' · '+point.date+' · '+point.percent+'%'});
@@ -43,7 +44,7 @@ export function LegacyResultsInsights({result}:{result:Insights|null}){
  const cao=result.cao.slice(-500);
  const pairs=recent.filter(point=>point.source==='exam'&&point.loggedMinutes!==null).map(point=>({x:point.loggedMinutes!,y:point.percent,label:point.subject+' · '+point.percent+'%'}));
  return <section className="parity-landing parity-insights sl-stack" aria-label="Saved study insights">
-  <div className="page-header"><p className="muted">Trends from your own logged data — the more you use the app, the more useful this becomes.</p><a className="button" href="/insights?section=readiness">Exam readiness</a></div>
+  <div className="page-header"><p className="muted">Trends from your own logged data — the more you use the app, the more useful this becomes.</p></div>
   <section className="card section"><h2>CAO trajectory over time</h2>{cao.length>=2?<>
    <ResultsChart label="CAO trajectory over time" height={200} maximum={625} series={[{label:'CAO',color:'#2D9B6C',points:cao.map((row,index)=>({x:index,y:row.points,label:row.label+' · '+row.points+' points'}))}]}/>
    <p className="small">{cao.map(row=>row.label).join(' → ')}</p>
