@@ -1,0 +1,262 @@
+{
+  "code": "TR055",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Ther. Rad.) Honours, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "533"
+    },
+    {
+      "label": "Places",
+      "value": "50"
+    },
+    {
+      "label": "Clinical hours",
+      "value": "35 per week during placement"
+    },
+    {
+      "label": "Professional recognition",
+      "value": "CORU approved qualification"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional role",
+      "text": "Radiation therapists plan and deliver radiation treatment for cancer, care for patients and verify treatment accuracy. This is different from diagnostic radiography.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Early curriculum",
+      "text": "Foundations in life science, anatomy/physiology, radiation physics, oncology and communication accompany supervised clinical work.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Advanced curriculum",
+      "text": "Treatment planning, radiobiology, localisation and verification, quality assurance and research develop into independent clinical judgement.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement calendar",
+      "text": "Admissions page lists approximately 4, 5, 13 and 15 weeks across the four years, or 37 weeks in total. The clinical education page describes second-year placement and labs over two months. Confirm cohort dates and distinction between labs and placement.",
+      "source_url": "https://www.tcd.ie/medicine/radiation-therapy/undergraduate/clinical-education/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Teaching workload",
+      "text": "Early years typically involve 20–30 classroom hours weekly; placements are 35 hours weekly and can run in vacations.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment",
+      "text": "Written and oral examinations, continuous work, group projects, reflective documentation and practice assessment. Final-year clinical competence and dissertation are substantial components.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical sites",
+      "text": "Placements take place nationwide, including Dublin, Cork, Galway, Limerick and Waterford centres; travel and accommodation expenses may fall to the student.",
+      "source_url": "https://www.tcd.ie/medicine/radiation-therapy/undergraduate/clinical-education/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Simulation",
+      "text": "The discipline describes a virtual radiotherapy treatment environment to rehearse aspects of treatment before or alongside clinical practice.",
+      "source_url": "https://www.tcd.ie/medicine/radiation-therapy/overview/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Registration",
+      "text": "CORU lists Trinity's four-year BSc as an approved qualification for the Radiation Therapists division. Graduates must apply for registration.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/radiographers-and-radiation-therapists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry and international options",
+      "text": "H4 in physics, chemistry, biology or combined physics/chemistry, plus Trinity's general requirements; vetting and health screening apply. An optional European clinical exchange may be possible after third year.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Curriculum coverage",
+      "value": "Public grouped years 1–2 and 3–4 topics; not a current module registration table."
+    },
+    {
+      "title": "Placement caveat",
+      "value": "Published second-year descriptions differ; no asserted exact cumulative hours."
+    },
+    {
+      "title": "Comparison",
+      "value": "DN410 is diagnostic imaging; TR055 is radiation treatment."
+    }
+  ],
+  "caveats": [
+    "Exact current ECTS, module codes and numerical assessment weights not available in retrieved sources.",
+    "No course-specific independent student reviews verified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Molecular and cellular science",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Chemistry for life sciences",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Physics",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Principles of cancer care",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Psychology and communication",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Physiology",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Research and statistics",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 1,
+      "title": "Clinical practice",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 1–2 grouped topics; exact year not confirmed",
+      "pathway": "Early years (1–2)"
+    },
+    {
+      "year": 3,
+      "title": "Cancer care",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Physics",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Radiobiology",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Radiation treatment planning",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Treatment localisation and verification",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Research and statistics",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Radiation therapy in practice",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Quality and patient safety",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Clinical practice",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    },
+    {
+      "year": 3,
+      "title": "Capstone research project",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+      "cohort": "Years 3–4 grouped topics; exact year not confirmed",
+      "pathway": "Advanced years (3–4)"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/radiation-therapy/",
+    "https://www.tcd.ie/medicine/radiation-therapy/undergraduate/clinical-education/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/radiographers-and-radiation-therapists/",
+    "https://www.tcd.ie/medicine/radiation-therapy/overview/"
+  ]
+}
