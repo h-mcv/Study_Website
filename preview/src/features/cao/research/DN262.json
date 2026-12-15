@@ -12,7 +12,7 @@
     },
     {
       "label": "2026 Round 1",
-      "value": "532"
+      "value": "532 (CAO verified)"
     },
     {
       "label": "Placement",
@@ -21,6 +21,10 @@
     {
       "label": "Placement workload",
       "value": "1,600 hours (module descriptor)"
+    },
+    {
+      "label": "Degree weighting",
+      "value": "30% stage 2 / 70% stage 4"
     }
   ],
   "sections": [
@@ -50,7 +54,7 @@
     },
     {
       "title": "Placement eligibility",
-      "text": "Complete specified nutrition research, nutrition and safety prerequisites. A signed host agreement must precede placement; unapproved hours do not count.",
+      "text": "Mandatory ten-month stage 3 placement; 1,600 hours. Pass prerequisites HNUT10020, HNUT20060, HNUT20070, HNUT20080 and RDEV20140. Apply for approved host; a signed contract must reach UCD before commencing; monthly learning reviews and competency mapping. Placement can be in Ireland, UK, Europe or further afield; pay and location not guaranteed.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
       "kind": "verified_summary"
     },
@@ -68,8 +72,8 @@
     },
     {
       "title": "Recognition and professional distinction",
-      "text": "UCD reports AfN accreditation. Confirm graduating-cohort eligibility with the association; this BSc is not itself a dietitian registration qualification.",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "text": "UCD advertises AfN accreditation, but neither University College Dublin nor AC211 was found in the current AfN public list of programmes open to new students. This is a material unresolved discrepancy, not proof of withdrawal. Ask UCD/AfN to confirm graduation-cohort eligibility before relying on direct entry.",
+      "source_url": "https://www.associationfornutrition.org/degree-accreditation/accredited-programmes",
       "kind": "verified_summary"
     },
     {
@@ -83,12 +87,78 @@
       "text": "Potential directions include food industry, nutrition research and health promotion. Compare DN425 for exercise physiology, and an approved dietetics programme for clinical dietitian registration.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
       "kind": "analysis"
+    },
+    {
+      "title": "Official CAO points",
+      "text": "2026 Round 1 was 532 and the later round shown is 531; course catalogue 532 retained.",
+      "source_url": "https://www2.cao.ie/points/l8.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment audit",
+      "text": "All 36 named modules have published assessment weightings recorded; six use older or undated descriptors. General electives outside the named menu are not enumerated.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Award classification",
+      "text": "The non-archive programme record BHLSC005 confirms 30% stage 2, 70% stage 4, with GPA bands 3.68 first, 3.08 second upper, 2.48 second lower, 2.00 pass. The placement stage is mandatory but not included in the weighted GPA.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?PROG=BHLSC005&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final-year research",
+      "text": "DIET40030 is a 15-credit, 446-hour project requiring placement. Thesis, draft, presentation, literature review, project report and supervisor assessment all contribute. The final thesis alone is 55%.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40030&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Elective eligibility warning",
+      "text": "PERS30010 names PERS20020 as a prerequisite even though the course menu offers it as a final-year option. Confirm whether an equivalence or permission applies; do not assume automatic enrolment.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30010&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "AfN registration pathway",
+      "text": "Eligible graduates of currently accredited programmes can apply for ANutr direct entry within three years of graduation; registration is not automatic. Other international applicants may use the portfolio route. RNutr usually requires about three years of post-degree professional practice.",
+      "source_url": "https://www.associationfornutrition.org/register/apply-registration/apply-anutr",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Dietetics comparison",
+      "text": "CORU lists UCD's MSc Clinical Nutrition and Dietetics, not the standalone BSc Human Nutrition, as an approved dietitian qualification. DN262 therefore is not itself a qualifying dietetics degree.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/dietitians/",
+      "kind": "analysis"
+    },
+    {
+      "title": "Postgraduate entry",
+      "text": "The UCD MSc Clinical Nutrition and Dietetics lists a relevant Level 8 science degree with 2.1 or higher among entry requirements; Human Nutrition is explicitly included. Admission is separate and competitive; check all additional requirements.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=X820&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Other school qualifications",
+      "text": "Indicative A-level grades A*AA, AAAD or AAA plus AS D, IB 37; maths and laboratory science GCSE C/A-level E or AS D, IB SL4/HL3. These are not guaranteed offers.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career evidence",
+      "text": "Food industry, nutrition research, health promotion and regulatory work are named potential destinations. UCD highlights MSc and PhD opportunities; university-selected graduate accounts describe research and sports nutrition placement experience. These are examples rather than representative outcomes.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=HMS1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Independent evidence limits",
+      "text": "A 2026 Reddit thread asks about commuting, transfer and award weighting but provides no independently verified current student experience. Older applicant questions also cannot establish employment or salary outcomes.",
+      "source_url": "https://www.reddit.com/r/UCD/comments/1xvfwrd/human_nutrition_students/",
+      "kind": "student_perspective"
     }
   ],
   "details": [
     {
       "title": "Module coverage",
-      "value": "Complete published named core and option rows, with terms and credit values."
+      "value": "All 36 named registration rows, including all listed options, now have assessment breakdowns."
     },
     {
       "title": "Placement",
@@ -97,12 +167,18 @@
     {
       "title": "Credit validation",
       "value": "50/50/60/50 fixed core; chemistry choice and electives complete 240 credits."
+    },
+    {
+      "title": "Completion audit",
+      "value": "All named assessments and current degree weighting mapped. Current AfN recognition, alternative-entry details, exact course-specific fees, programme-specific progression exceptions and independent outcome evidence remain unresolved."
     }
   ],
   "caveats": [
-    "AfN course listing not independently matched in its current directory; university claim retained with qualification.",
-    "Individual taught module assessment weights not established.",
-    "No verified independent course-specific student feedback."
+    "Six assessment descriptors older or undated; 30 use ACYR=2027. Assessment arrangements can change.",
+    "AfN current list does not show UCD/AC211 although UCD advertises accreditation; verify cohort directly.",
+    "PERS30010 prerequisite is not core; verify eligibility.",
+    "No representative course-specific employment figures or substantive current independent reviews established.",
+    "Full fee and alternative-entry audit, current progression exceptions outstanding."
   ],
   "modules": [
     {
@@ -112,7 +188,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT10020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Three supervised quizzes 10/30/30%; participation 10%; two tutorial reports 10% each",
+      "description": "FDSC10010 listed as learning requirement; introductory nutrient science",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -121,7 +200,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&ARCHIVE=Y&MODULE=MATH10230&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Three quizzes 20%; two-hour written final 70%; tutorial worksheets 10%",
+      "description": "Introductory mathematics; archived ACYR=2026 descriptor",
+      "assessment_components_verified": true,
+      "cohort": "ACYR=2026&ARCHIVE=Y descriptor; confirm current cohort"
     },
     {
       "year": 1,
@@ -130,7 +213,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=MICR20010&p_tag=MODULE",
+      "assessment": "Practical MCQ 10%; two-hour final MCQ 70%; two lab reports 20%",
+      "description": "Microbial laboratory methods; 112 hours",
+      "assessment_components_verified": true,
+      "cohort": "Undated live descriptor; confirm cohort"
     },
     {
       "year": 1,
@@ -139,7 +226,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDEV10020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Literature review 34%; computer-task portfolio 33%; article-summary reflection 33%",
+      "description": "Research literacy and supported computer tutorials",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -148,7 +238,11 @@
       "ects": 5,
       "term": "Autumn or Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&ARCHIVE=Y&MODULE=FDSC10010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Online final 70%; two online quizzes 15% each",
+      "description": "Food, diet and health; archived ACYR=2026 descriptor",
+      "assessment_components_verified": true,
+      "cohort": "ACYR=2026&ARCHIVE=Y descriptor; confirm current cohort"
     },
     {
       "year": 1,
@@ -157,7 +251,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BIOL10110&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Five practical reports 20%; two-hour MCQ final 60%; ten quizzes 20%",
+      "description": "Cell and genetic science; 125 hours; school biology recommended",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -166,7 +263,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMOL10030&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm quiz 30%; final MCQ/true-false 70%",
+      "description": "Descriptor specifies former C3 or equivalent school biology, or BIOL00010; verify equivalence with current grading",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -175,7 +275,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=CHEM10010&p_tag=MODULE",
+      "assessment": "Online midterm 20%; final 35%; quizzes/tutorial tests 20%; lab work and reports 25% (must achieve 40%)",
+      "description": "Organic/biomolecular chemistry; descriptor specifies school honours chemistry or introductory chemistry",
+      "assessment_components_verified": true,
+      "cohort": "Undated live descriptor; confirm cohort"
     },
     {
       "year": 1,
@@ -184,7 +288,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT10030&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour open-book written final (no electronic materials) 40%; individual/team exercises 60%",
+      "description": "Physiology and nutritional integration",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -193,7 +300,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHYC10190&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Four in-person MCQs 60%; laboratory experiments 40%",
+      "description": "Use published assessment table; descriptive paragraph mentions end-of-term exam but table specifies four tests",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -202,9 +312,13 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=CHEM00020&p_tag=MODULE",
       "selection_group": "Chemistry",
-      "selection_rule": "Choose one; introductory route recommended without HL Chemistry honours"
+      "selection_rule": "Choose one; introductory route recommended without HL Chemistry honours",
+      "assessment": "Final MCQ 40%; four lab experiments 25%; online quizzes 15%; in-class quizzes 20%",
+      "description": "Introductory chemistry for agricultural sciences",
+      "assessment_components_verified": true,
+      "cohort": "Undated live descriptor; confirm cohort"
     },
     {
       "year": 1,
@@ -213,9 +327,12 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=CHEM10040&TERMCODE=202600&p_tag=MODULE",
       "selection_group": "Chemistry",
-      "selection_rule": "Choose one; introductory route recommended without HL Chemistry honours"
+      "selection_rule": "Choose one; introductory route recommended without HL Chemistry honours",
+      "assessment": "Final exam 50%; tutorial/homework tasks 20%; lab assessment 30%",
+      "description": "H5 or O1 school chemistry or equivalent in descriptor; programme recommends introductory chemistry without HL honours",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -224,7 +341,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Multimedia group project 30%; participation 25%; three MCQs 45%",
+      "description": "Pass one approved first-year chemistry module",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -233,7 +353,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Individual assignment 50%; search strategy/publication summary 10%; two MCQs 20% each",
+      "description": "Prerequisite HNUT10020",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -242,7 +365,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20070&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour written final 60%; research proposal group report 20%; SPSS data analysis test 20%",
+      "description": "Prerequisite HNUT10020; 133 hours",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -251,7 +377,10 @@
       "ects": 5,
       "term": "Autumn or Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=STAT10050&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour final 60%; computer lab exam 20%; online quizzes 20%",
+      "description": "School mathematics with statistics expected",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -260,7 +389,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMOL30020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour essay-based final 70%; laboratory reports 30%",
+      "description": "Earlier biomolecular study or equivalent recommended",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -269,7 +401,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Final MCQ 60%; two online MCQs 10% each; four lab reports 20%",
+      "description": "Attempt one of specified chemistry modules; descriptor's required and recommended lists differ",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -278,7 +413,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20030&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour final 60%; paired laboratory reports 25%; calculation quizzes 15%",
+      "description": "Prerequisites include first-year chemistry; co-requisite nutritional energy metabolism or agricultural biochemistry",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -287,7 +425,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20060&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Essay exam 50%; group resource/presentation 20%; MCQ 30%",
+      "description": "HNUT10020 listed as co-requisite",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -296,7 +437,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20080&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour exam 60%; MCQ 20%; laboratory reports 20% (must pass)",
+      "description": "Prerequisite HNUT10020",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -305,7 +449,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDEV20140&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Final MCQ 60%; group risk assessment report 40%",
+      "description": "Health and safety; risk assessment relevant to degree major",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -314,7 +461,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=FDSC20240&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Reflective assignment including informational interview 100%, pass/fail",
+      "description": "RDEV10020 prerequisite; ACYR=2026 descriptor",
+      "assessment_components_verified": true,
+      "cohort": "ACYR=2026 descriptor; confirm current cohort"
     },
     {
       "year": 2,
@@ -323,7 +474,10 @@
       "ects": 5,
       "term": "Autumn or Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20110&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group poster 20%; research portfolio 20% (must pass); four quizzes 60% (must pass)",
+      "description": "Portfolio includes critical appraisal of eight or more studies; self-assessment required",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -333,8 +487,10 @@
       "term": "Full year",
       "status": "core",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
-      "assessment": "Project 50%; host assessment 20%; tutor reports 30% (must pass)",
-      "workload": "1600 placement hours"
+      "assessment": "Individual research project 50%; host supervisor evaluation 20%; tutor competency reports 30% (must pass); pass/fail scales",
+      "workload": "1600 placement hours",
+      "description": "1,600 hours; prerequisites HNUT10020, HNUT20060, HNUT20070, HNUT20080, RDEV20140; approved host contract before starting",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -343,7 +499,10 @@
       "ects": 15,
       "term": "Autumn–Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40030&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Literature review 10%; supervisor 10%; project report 5%; final thesis 55%; draft thesis 10%; presentation 10%",
+      "description": "446 hours; HNUT30170 required",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -352,7 +511,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT40020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two MCQs 25% each; two-hour final 50%",
+      "description": "Nutritional metabolism",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -361,7 +523,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHPS40610&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Online final 80%; midterm 20%; both must pass",
+      "description": "100 hours; food safety risk analysis",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -370,7 +535,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHPS40740&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group concept map 40%; three problem-based exercises 20% each",
+      "description": "FDSC10010 and HNUT20060 listed as learning requirements",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -379,7 +547,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Individual report 60%; group report 40%; both must pass; unweighted Make Every Contact Count activity",
+      "description": "114 hours; nutrition communication",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -388,7 +559,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40040&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Commentary/presentation 25%; two-hour final 75%",
+      "description": "Molecular nutrition",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -397,7 +571,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT40220&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group presentation 10%; group factsheet 20%; individual case study 50%; quizzes 20%",
+      "description": "Prerequisite HNUT20060",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -406,7 +583,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT40240&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour final 45%; group debate/critique 20%; food product proposal 35%",
+      "description": "125 hours; HNUT20060 or HNUT20010 prerequisite",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -415,7 +595,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC30040&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour final 60%; participation 10%; MCQs 30%",
+      "description": "116 hours; food macronutrient/metabolism prerequisites",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -424,7 +607,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDEV30160&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Final 50%; group food poverty project 25%; in-class test 25%",
+      "description": "110 hours; Irish/EU and international food poverty",
+      "assessment_components_verified": true
     },
     {
       "year": 4,
@@ -433,12 +619,57 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm MCQ 20%; food diary/meal plan 40%; individual report 15%; group presentation 25%",
+      "description": "PERS20020 prerequisite is not in DN262 core; confirm permission or elective preparation before registration",
+      "assessment_components_verified": true
     }
   ],
   "sources": [
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=HMS1&p_tag=COURSE",
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT30170&TERMCODE=202600&p_tag=MODULE",
-    "https://www.associationfornutrition.org/degree-accreditation/accredited-programmes"
+    "https://www.associationfornutrition.org/degree-accreditation/accredited-programmes",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT10020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&ARCHIVE=Y&MODULE=MATH10230&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=MICR20010&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDEV10020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&ARCHIVE=Y&MODULE=FDSC10010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BIOL10110&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMOL10030&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=CHEM10010&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT10030&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHYC10190&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=CHEM00020&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=CHEM10040&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20070&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=STAT10050&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMOL30020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20030&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20060&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT20080&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDEV20140&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=FDSC20240&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC20110&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40030&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT40020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHPS40610&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHPS40740&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=DIET40040&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT40220&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HNUT40240&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=FDSC30040&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDEV30160&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30010&TERMCODE=202600&p_tag=MODULE",
+    "https://www2.cao.ie/points/l8.php",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=HMS1&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?PROG=BHLSC005&p_tag=COURSE",
+    "https://www.associationfornutrition.org/register/apply-registration/apply-anutr",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/dietitians/",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=X820&p_tag=PROG",
+    "https://www.reddit.com/r/UCD/comments/1xvfwrd/human_nutrition_students/"
   ]
 }
