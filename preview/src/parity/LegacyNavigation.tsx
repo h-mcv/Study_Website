@@ -33,7 +33,7 @@ export function LegacyNavigation({workspace,tool,account,socialBadges,mode,onNav
  const input=useRef<HTMLInputElement>(null),searchButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(searchOpen)input.current?.focus();},[searchOpen]);
  function close(){setSearchOpen(false);setQuery('');searchButton.current?.focus();}
- const visible=entries.filter(([href])=>(href!='/university-tools'||variant==='lc')&&(href!='/chat-rooms'||account));
+ const visible=entries.filter(([href])=>(href!='/university-tools'||variant==='lc')&&(href!='/chat-rooms'||account||variant==='lc'));
  const current=tool?'/tools':workspace==='sparky-closet'?'/games':workspace==='cao-planner'?'/university-tools':workspace?'/'+workspace:'/';
  const routes=Object.entries(workspaceRoutes).filter(([id,item])=>id!=='account-preview'&&id!=='cao-planner'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=>({href:'/'+id,label:item.label}));
  const tools=Object.entries(previewTools).filter(([id])=>toolVisible(id as PreviewTool,variant)).map(([id,label])=>({href:previewToolPath(id as PreviewTool),label}));
