@@ -1,3 +1,6 @@
+import {GoogleBackgroundPanel} from './GoogleBackgroundPanel';
+import {googleProfileDefaults} from './google-background-model';
+import type {GoogleBackground} from './use-google-background';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {GoogleImportPanel} from './GoogleImportPanel';
 import {applyGoogleImport,type GoogleImport} from './google-import';
@@ -17,8 +20,8 @@ function initialDraft(snapshot: LegacyStudySnapshot): OnboardingDraft {
     termEnd: value('termEnd'), subjects: [] };
 }
 
-export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSaved,onPendingChange,googleIdentity }: {
-  snapshot: LegacyStudySnapshot; revision: string; writer: Pick<AccountStudyWriter,'commit'>; disabled?: boolean; onSaved: (schoolId:string) => void;onPendingChange?:((pending:boolean)=>void)|undefined; googleIdentity?:{client:SupabaseClient;owner:string};
+export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSaved,onPendingChange,googleIdentity,googleBackground }: {
+  snapshot: LegacyStudySnapshot; revision: string; writer: Pick<AccountStudyWriter,'commit'>; disabled?: boolean; onSaved: (schoolId:string) => void;onPendingChange?:((pending:boolean)=>void)|undefined; googleIdentity?:{client:SupabaseClient;owner:string}; googleBackground?:GoogleBackground;
 }) {
   const parity=!!useContext(ParityContext);
   const [base,setBase] = useState(revision);
@@ -38,6 +41,14 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
     }).catch(()=>{});
     return()=>{active=false;};
   },[identityClient,identityOwner,snapshot.settings.onboarded]);
+  const prefilled=useRef(new Set<string>());
+  useEffect(()=>{
+    if(snapshot.settings.onboarded===true||!googleBackground?.enabled)return;
+    const available=googleBackground.connections.filter(row=>row.status==='connected'&&!prefilled.current.has(row.generation)&&Object.hasOwn(row.snapshot,'profile'));
+    if(!available.length)return;
+    for(const row of available)prefilled.current.add(row.generation);
+    setDraft(old=>({...old,...googleProfileDefaults(available,{firstName:old.firstName,lastName:old.lastName,dob:old.dob})}));
+  },[googleBackground?.connections,googleBackground?.enabled,snapshot.settings.onboarded]);
   const [names,setNames] = useState('');
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
@@ -92,11 +103,12 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
     const next={...googleDraft};
     if(review.activities)next.activities=[...next.activities??[],...review.activities].filter((activity,i,all)=>all.findIndex(row=>row.series===activity.series&&row.id===activity.id)===i);
     if(review.subjects)next.subjects=[...new Set([...next.subjects??[],...review.subjects])];
+    if(review.reviewedCalendarKeys)next.reviewedCalendarKeys=[...new Set([...next.reviewedCalendarKeys??[],...review.reviewedCalendarKeys])];
     if(review.tasks)next.tasks=[...next.tasks??[],...review.tasks].filter((task,i,all)=>all.findIndex(t=>t.id===task.id)===i);
     if((next.tasks?.length??0)>100||(next.activities?.length??0)>40||(next.subjects?.length??0)>30)return 'Choose fewer pending imports before finishing setup.';
     setGoogleDraft(next);return '';
   }
-  const googlePanel=step===1||step===2||step===6?<GoogleImportPanel key={step} disabled={!!disabled||busy||stale||requiresRefresh} services={step===6?['calendar','classroom','tasks']:['profile']} onImport={reviewGoogle}/>:null;
+  const googlePanel=step===1||step===2||step===6?(googleBackground?.enabled?<GoogleBackgroundPanel key={step} background={googleBackground} snapshot={snapshot} stage={step===6?'timetable':'profile'} disabled={!!disabled||busy||stale||requiresRefresh} onImport={reviewGoogle}/>:<GoogleImportPanel key={step} disabled={!!disabled||busy||stale||requiresRefresh} services={step===6?['calendar','classroom','tasks']:['profile']} onImport={reviewGoogle}/>):null;
   const googleSummary=step===6&&Object.keys(googleDraft).length>0?<p className="small">Ready to import: {googleDraft.activities?.length??0} calendar occurrences, {googleDraft.subjects?.length??0} subjects, {googleDraft.tasks?.length??0} tasks. <NativeButton type="button" onClick={()=>setGoogleDraft({})}>Remove pending imports</NativeButton></p>:null;
   const notices=<>
     {message&&<p role="status">{message}</p>}
