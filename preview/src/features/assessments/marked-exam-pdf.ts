@@ -2,7 +2,7 @@
  * Image dimensions are kept proportional; no edges are cropped. */
 export type ExamJpegPage={bytes:Uint8Array;width:number;height:number};
 const enc=new TextEncoder();
-export function buildExamPdf(pages:readonly ExamJpegPage[]):Uint8Array{
+export function buildExamPdf(pages:readonly ExamJpegPage[]):Uint8Array<ArrayBuffer>{
  if(!pages.length||pages.length>60)throw Error('Choose between one and 60 pages.');
  const chunks:Uint8Array[]=[],offsets:number[]=[0];let length=0;
  function add(value:string|Uint8Array){const b=typeof value==='string'?enc.encode(value):value;chunks.push(b);length+=b.length;}

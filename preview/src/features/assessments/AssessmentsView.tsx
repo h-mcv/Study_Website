@@ -47,7 +47,7 @@ export function AssessmentsView(props:AssessmentProps){
  const reportAssessment=useCallback((pending:boolean)=>setAssessmentPending(pending),[]);
  useEffect(()=>{props.onGradePendingChange?.(assessmentPending||uploadPending);return()=>props.onGradePendingChange?.(false);},[assessmentPending,uploadPending,props.onGradePendingChange]);
  const childProps={...props,onGradePendingChange:reportAssessment};
- return <>{props.saveMarkedExam&&<MarkedExamUpload snapshot={props.snapshot} save={props.saveMarkedExam} request={props.photoRequest} demo={props.markedExamDemo===true} disabled={assessmentPending} onPendingChange={setUploadPending}/>} {parity?<LegacyAssessments {...childProps}/>:<WorkspaceAssessments {...childProps}/>}</>;
+ return <>{props.saveMarkedExam&&<MarkedExamUpload snapshot={props.snapshot} save={props.saveMarkedExam} request={props.photoRequest} demo={props.markedExamDemo===true} disabled={assessmentPending} onPendingChange={setUploadPending}/>} <fieldset disabled={uploadPending} style={{display:'contents'}}>{parity?<LegacyAssessments {...childProps}/>:<WorkspaceAssessments {...childProps}/>}</fieldset></>;
 }
 function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange}:AssessmentProps){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);const [removing,setRemoving]=useState(false),[removeMessage,setRemoveMessage]=useState('');

@@ -101,6 +101,25 @@ try{
  await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true}).waitFor();
  await explorer.getByText('Foundations of Law I',{exact:true}).first().waitFor();
  assert.equal(await explorer.locator('a[href^="https://"]').count(),0);
+ await page.goto(origin+base+'tests-and-exams/');
+ const importer=page.getByRole('region',{name:'Marked exam import',exact:true});
+ await importer.getByRole('button',{name:'Upload marked exam',exact:true}).click();
+ const samplePng=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=160;canvas.height=240;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,160,240);ctx.fillStyle='black';ctx.fillText('Example exam',15,30);return canvas.toDataURL('image/png').split(',')[1];});
+ await importer.getByLabel('Subject',{exact:true}).selectOption({label:'Mathematics'});
+ await importer.getByLabel('Exam title',{exact:true}).fill('Photo assembly test');
+ await importer.locator('input[type=file]').setInputFiles([{name:'page-1.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')},{name:'page-2.png',mimeType:'image/png',buffer:Buffer.from(samplePng,'base64')}]);
+ await importer.getByRole('checkbox',{name:/I may process this exam/}).check();
+ await importer.getByRole('button',{name:'Prepare combined PDF',exact:true}).click();
+ await importer.getByText('2 pages prepared.',{exact:false}).waitFor();
+ const pdfLink=importer.getByRole('link',{name:'Download combined exam PDF'});
+ assert.ok(await pdfLink.evaluate(async a=>(await (await fetch(a.href)).text()).includes('/Count 2 /Kids')));
+ await importer.getByRole('button',{name:'Load sample analysis',exact:true}).click();
+ await importer.getByText(/Fictional example only/).waitFor();
+ page.once('dialog',dialog=>dialog.accept());
+ await importer.getByRole('button',{name:'Confirm all reviewed topics were taught'}).click();
+ await importer.getByRole('checkbox',{name:/I checked every included question and mark/}).check();
+ await importer.getByRole('button',{name:'Save exam to learning system'}).click();
+ await importer.getByText(/Exam saved. Confirmed covered questions/).waitFor();
  await page.goto(origin+base+'study/');
  await page.getByRole('button',{name:'▶ Start Study Mode'}).click();
  const setup=page.getByRole('dialog',{name:'Start Study Mode'});
@@ -118,6 +137,7 @@ try{
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  // The browser-only sample snapshot and its changes survive a reload.
  const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
+ const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.title.startsWith('Demo marked exam')));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));
  assert.equal(demo.subjects.length,7);assert.equal(demo.flashcardDecks.length,7);assert.ok(demo.flashcardDecks.every(d=>d.aiQuiz.questions.length>0));
  assert.deepEqual(failures,[]);
  console.log('Verified GitHub Pages guest navigation, course details, query refresh and prefixed assets.');
