@@ -263,7 +263,7 @@ jobs:
 
   local-staging-acceptance-package:
     name: Downloadable original-style staging account preview
-    if: github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[local-staging-preview]')
+    if: (github.ref_name == 'migration/parity-first' || github.ref_name == 'migration/stage-one-faithful-recovery') && contains(github.event.head_commit.message, '[local-staging-preview]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -280,7 +280,7 @@ jobs:
       - name: Build exact parity shell with isolated public staging account access
         env:
           VERCEL_ENV: preview
-          VERCEL_GIT_COMMIT_REF: migration/parity-first
+          VERCEL_GIT_COMMIT_REF: ${{ github.ref_name }}
           VITE_STUDY_STAGING_PUBLIC_KEY: 'sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e'
           STUDY_REACT_PRODUCTION_PUBLIC_KEY: ''
           STUDY_REACT_PRODUCTION_CANDIDATE: ''

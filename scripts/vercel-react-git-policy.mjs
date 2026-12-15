@@ -4,9 +4,16 @@ import {stageVercelOutput} from './react-vercel-output.mjs';
 import {releaseCatalogue} from './react-release-seo.mjs';
 import sites from '../config/site-variants.json' with {type:'json'};
 
+export function isParityPreviewBranch(ref){
+ return ref==='migration/parity-first'||ref==='migration/stage-one-faithful-recovery';
+}
+export function isHostedPreviewBranch(ref){
+ return isParityPreviewBranch(ref)||ref==='chatgpt/react-hosted-staging';
+}
+
 export function vercelGitBuildPolicy(env){
  if(!Object.hasOwn(sites,env.SITE_VARIANT??''))throw Error('Explicit Vercel site variant required.');
- if(env.VERCEL_ENV==='preview'&&['migration/parity-first','chatgpt/react-hosted-staging'].includes(env.VERCEL_GIT_COMMIT_REF)){
+ if(env.VERCEL_ENV==='preview'&&isHostedPreviewBranch(env.VERCEL_GIT_COMMIT_REF)){
   if(env.STUDY_REACT_PRODUCTION_PUBLIC_KEY||env.STUDY_REACT_RELEASE_APPROVAL||env.STUDY_REACT_RELEASE_MODE||env.STUDY_REACT_RELEASE_BUILD==='1'||env.STUDY_REACT_PRODUCTION_CANDIDATE==='1')throw Error('Preview cannot inherit release credentials or approval.');
   return {kind:'preview',variant:env.SITE_VARIANT};
  }
