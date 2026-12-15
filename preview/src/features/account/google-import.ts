@@ -35,10 +35,12 @@ export function applyGoogleImport(snapshot:LegacyStudySnapshot,review:GoogleImpo
   const subject=rows(current.subjects).find(row=>normal(row.name)===normal(task.source));
   const subjectId=typeof subject?.id==='string'?subject.id:'';
   const provider=task.provider;
-  const linked=provider?rows(current.tasks).filter(row=>isRecord(row.googleSource)&&row.googleSource.provider===provider&&row.googleSource.id===task.id):[];
+  if(provider!==undefined&&provider!=='tasks'&&provider!=='classroom')return {error:'Unknown Google task source.'} as const;
+  if(typeof task.id!=='string'||!task.id||task.id.length>500||task.accountKey!==undefined&&!/^[a-f0-9]{64}$/.test(task.accountKey))return {error:'Invalid Google task identity.'} as const;
+  const linked=provider?rows(current.tasks).filter(row=>isRecord(row.googleSource)&&row.googleSource.provider===provider&&row.googleSource.id===task.id&&row.googleSource.accountKey===task.accountKey):[];
   if(linked.length>1)return {error:'Duplicate linked task records need review before importing.'} as const;
   const existing=linked[0];
-  const source={provider,id:task.id,title:task.title.trim(),due:task.due};
+  const source={provider,id:task.id,title:task.title.trim(),due:task.due,...(task.accountKey?{accountKey:task.accountKey}:{})};
   if(existing&&isRecord(existing.googleSource)){
    const baseline=existing.googleSource;
    if(baseline.title===source.title&&baseline.due===source.due)continue;
