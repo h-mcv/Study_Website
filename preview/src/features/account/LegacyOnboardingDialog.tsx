@@ -19,6 +19,7 @@ type Props={
  skipBirthday:()=>void;
  discard:()=>void;
  notices:ReactNode;
+ googleImport?:ReactNode;
 };
 
 function Choices({current,select,choices,label,school=false}:{
@@ -29,7 +30,7 @@ function Choices({current,select,choices,label,school=false}:{
  </div>;
 }
 
-export function LegacyOnboardingDialog({draft,step,disabled,dirty,busy,submit,patch,skipBirthday,discard,notices}:Props){
+export function LegacyOnboardingDialog({draft,step,disabled,dirty,busy,submit,patch,skipBirthday,discard,notices,googleImport}:Props){
  const title='Welcome · Step '+step+' of 6',heading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{if(step>1)heading.current?.focus({preventScroll:true});},[step]);
  const school=onboardingSchools.find(option=>option.id===draft.schoolId);
@@ -71,6 +72,7 @@ export function LegacyOnboardingDialog({draft,step,disabled,dirty,busy,submit,pa
       </>}
       {step===6&&<p>{hasPeriods?"I'll take you through "+school.name+"'s periods so you can quickly set up your classes and school blocks.":
        "I'll take you to your Timetable page, where an assistant will help you set everything up — whether you've got a photo of your timetable or want to build it by hand."}</p>}
+      {googleImport}
      </fieldset>
      {notices}
     </div>
