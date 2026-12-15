@@ -62,7 +62,7 @@ export function resemblesSource(text:string,source:string){
  return shared/a.size>=0.65;
 }
 const questionText=(q:ExamQuestion)=>q.stimulus+' '+q.parts.map(p=>p.prompt).join(' ');
-const compatibleLabel=(label:string)=>label.toLowerCase().replace(/\b(one|two|three)\b/g,m=>({one:'1',two:'2',three:'3'}[m]??m)).replace(/[^a-z0-9]+/g,' ').trim();
+const compatibleLabel=(label:string)=>label.toLowerCase().replace(/\b(one|two|three)\b/g,m=>(({one:'1',two:'2',three:'3'} as Record<string,string>)[m]??m)).replace(/[^a-z0-9]+/g,' ').trim();
 export function examReferencePairs(paper:PaperDocument,docs:readonly PaperDocument[],preferred?:string){
  const pair=(p:PaperDocument)=>{
   const candidates=schemeMatches(p,docs).filter(m=>m.sameLanguage&&!m.specialCode&&m.part!=='unconfirmed-component');
@@ -154,7 +154,10 @@ export async function generateExam(input:{paper:PaperDocument;docs:readonly Pape
    const context=identity+'\nSLOT '+JSON.stringify(slot)+'\nSECTION '+JSON.stringify(plan.sections.find(s=>s.questions.includes(slot))?.title)+'\nOTHER QUESTION TOPICS '+questions.map(q=>q.topic+' — '+q.outcome).join('; ').slice(0,2000)+'\nCURRICULUM\n'+curriculum+'\nREFERENCE EXCERPTS\n'+referenceContext;
    const candidate=await call(request,base+' Write one fully self-contained question in the selected paper language, matching the slot style and marks exactly. Use a fresh stimulus, reasoning path and combination of skills, not a reskin. Spread syllabus coverage. Supply original data/tables as plain text with all required information; never depend on an unavailable diagram, audio, text, formula or extract. Use readable Unicode maths. Provide a worked answer and realistic SEC-style mark breakdown for every part including partial credit and alternatives. Cite a curriculum outcome by short description, do not invent outcome codes. Schema: {"id":"slot id","topic":"...","outcome":"...","stimulus":"... or empty","parts":[{"label":"(a)","prompt":"...","marks":5,"answer":"...","criteria":[{"marks":5,"description":"..."}]}]}. '+(attempt?'The previous question failed originality or review. Create a different approach.':''),context,v=>decodeExamQuestion(v,slot),signal);
    if(resemblesSource(questionText(candidate),rawSource)||candidate.parts.some(p=>resemblesSource(p.prompt,rawSource))||questions.some(q=>resemblesSource(questionText(candidate),questionText(q))))continue;
-   const review=await call(request,base+' Independently audit this candidate against the given slot, curriculum and references. Check calculations, completeness, realism, language, mark allocations, difficulty and novelty (including disguised number changes). Reject if a diagram/audio/other resource is missing or if curriculum alignment is uncertain. Return {"pass":true} only if all checks pass; otherwise {"pass":false}.',context.slice(0,17000)+'\nCANDIDATE\n'+JSON.stringify(candidate).slice(0,5000),v=>isRecord(v)&&typeof v.pass==='boolean'?{pass:v.pass}:undefined,signal);
+   const candidateJson=JSON.stringify(candidate);
+   if(candidateJson.length>10000)continue;
+   const reviewContext=identity+'\nSLOT '+JSON.stringify(slot)+'\nCURRICULUM\n'+sample(specText,4000)+'\nREFERENCE EXCERPTS\n'+sample(referenceContext,6500);
+   const review=await call(request,base+' Independently audit this candidate against the given slot, curriculum and references. Check calculations, completeness, realism, language, mark allocations, difficulty and novelty (including disguised number changes). Reject if a diagram/audio/other resource is missing or if curriculum alignment is uncertain. Return {"pass":true} only if all checks pass; otherwise {"pass":false}.',reviewContext+'\nCANDIDATE\n'+candidateJson,v=>isRecord(v)&&typeof v.pass==='boolean'?{pass:v.pass}:undefined,signal);
    if(review.pass)accepted=candidate;
   }
   if(!accepted)throw Error('Question '+slot.id+' failed originality or quality checks. No partial exam was published.');
