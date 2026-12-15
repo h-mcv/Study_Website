@@ -1,0 +1,143 @@
+{
+  "code": "LM104",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Occupational Therapy, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "542"
+    },
+    {
+      "label": "Practice education",
+      "value": "1,000 hours"
+    },
+    {
+      "label": "Science",
+      "value": "O3/H7 in specified subjects including Physical Education"
+    },
+    {
+      "label": "CORU status",
+      "value": "Programme approved; approved-qualification bye-law process ongoing"
+    }
+  ],
+  "sections": [
+    {
+      "title": "New undergraduate route",
+      "text": "UL launched this route alongside its established graduate-entry programme. Interprofessional learning is incorporated across the degree.",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional approval status",
+      "text": "CORU's applications register records the BSc programme as approved, with the approved-qualification bye-law process ongoing. Its current approved qualifications list names UL's MSc, not the new BSc. Check the status before graduation; programme approval and statutory listing are distinct.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/applications-for-programme-approval/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year focus",
+      "text": "Human anatomy and physiology as applied to occupational performance, with lifespan development.",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Later study",
+      "text": "Clinical themes include children, mental health, musculoskeletal and neurological conditions, chronic illness and older adults; skills in advocacy, reasoning and evidence develop throughout.",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final year",
+      "text": "Health-service leadership and management and a research project are identified in the published description. Exact codes and credits are not available in the retrieved course page.",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement",
+      "text": "1,000 hours across national sites, coordinated by the School of Allied Health; travel and accommodation expenses may arise.",
+      "source_url": "https://www.ul.ie/study/undergraduate/practice-education",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Pre-placement requirements",
+      "text": "Health screening, immunisation, CPR certification, uniform and Garda vetting; screening and equipment costs are borne by students.",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "School-leaving admission",
+      "text": "Two H5 and four O6/H7; mathematics F6/O6/H7, English and second language O6/H7. Science O3/H7 can be Physics, Chemistry, joint Physics/Chemistry, Biology, PE or Agricultural Science.",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/entry-requirements",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Galway and Trinity have established statutory approved qualifications; UL's BSc programme has received approval but is awaiting the bye-law process. UL also accepts Physical Education for the specified science requirement, unlike Galway's laboratory-science list.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Official broad curricular themes only; detailed semester-by-semester BSc module menu not located."
+    },
+    {
+      "title": "Placement",
+      "value": "1,000 hours; nationwide sites, travel and accommodation costs possible."
+    },
+    {
+      "title": "Important distinction",
+      "value": "No MSc module codes or regulations reused for this undergraduate award."
+    }
+  ],
+  "caveats": [
+    "Exact BSc module codes, credits, semester sequence and individual assessments unavailable.",
+    "Approval bye-law status may change; verify with CORU.",
+    "No independent undergraduate course-specific reviews or graduate outcomes located."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Anatomy and physiology for human performance",
+      "status": "indicative",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "cohort": "Published broad curricular themes, not exact module titles"
+    },
+    {
+      "year": 1,
+      "title": "Human development across the lifespan",
+      "status": "indicative",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "cohort": "Published broad curricular themes, not exact module titles"
+    },
+    {
+      "year": 4,
+      "title": "Leadership and management in health and social care",
+      "status": "indicative",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "cohort": "Published broad curricular themes, not exact module titles"
+    },
+    {
+      "year": 4,
+      "title": "Research project",
+      "status": "indicative",
+      "source_url": "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+      "cohort": "Published broad curricular themes, not exact module titles"
+    }
+  ],
+  "sources": [
+    "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc",
+    "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/course-content",
+    "https://www.ul.ie/study/undergraduate/occupational-therapy-bsc/entry-requirements",
+    "https://www.ul.ie/study/undergraduate/practice-education",
+    "https://www.coru.ie/health-and-social-care-professionals/education/applications-for-programme-approval/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/"
+  ]
+}
