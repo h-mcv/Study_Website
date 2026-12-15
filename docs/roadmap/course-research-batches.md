@@ -63,3 +63,10 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - DN720: full core module list, selected option rows and dissertation marking and hours. International year distinguished from normal three-year curriculum.
 - Four profiles substantially expanded; 35 fully expanded (earlier checkpoint), 24 further partial, 87 awaiting expansion (59/146 touched). Next TR023, CK304, TR063, TR064, subject to prior coverage.
 - Validation: JSON parse, canonical course code/points, unique year/pathway module rows, credit checks, verified section/module source URLs, unrelated catalogue rows unchanged. No local build/browser test. Remaining evidence gaps explicitly recorded.
+
+## 2026-12-15 — batch 60
+
+- Four public research profiles TR023, CK304, TR063, TR064. English includes dated modules, capstone models and assessment splits. Law and Irish current year 1 plus explicitly historical 2022/23 year 2–4 plan. Physics includes two handbook menus, open-module patterns, allocation, resit gates and conflicting entry wording. Environmental Science and Engineering includes five-year menus, years 1, 2, 4 and 5 credit/assessment tables, stream rules and an explicitly flagged fourth-year credit discrepancy. Year 3 credits remain unverified.
+- Catalogue admissions clarified for CK304, TR064; TR063 H3 mathematics added and contradictory additional-subject requirement flagged. No canonical points or comparison changes.
+- Credit reconciliation and unique module rows, JSON parsing, course identity and source mappings checked. Relevant PDF screenshots inspected. No local build or browser test.
+- Prior checkpoint 35 fully expanded; 28 further partial; 83 awaiting expansion (63/146 touched). Next descending 544-point courses; check earlier expanded list first (AU975, CK606, DC119, DC190, DC204, DN710, GY303, LM077, LM106, SE525).

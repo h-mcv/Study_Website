@@ -1,0 +1,914 @@
+{
+  "code": "CK304",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BCL (Hons) Law and Irish"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "LC Irish",
+      "value": "H3"
+    },
+    {
+      "label": "Typical scheduled teaching",
+      "value": "About 12 contact hours per week plus independent study"
+    },
+    {
+      "label": "2026 indicative overall/mature/QQI places",
+      "value": "16 / 1 / 1"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course identity and language",
+      "text": "A joint programme covering Irish legal study and Irish language, culture and literature. Most law classes use English, with selected legal subjects taught through Irish. This makes it distinct from a standalone Irish degree or generic BCL.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "title": "Entry requirements",
+      "text": "Six subjects with H3 Irish, one other H5 and four O6/H7; English and a third language at O6/H7. The specific Irish minimum must not be reduced to the general matriculation threshold.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "title": "First year",
+      "text": "Eight core units total 60 ECTS: 20 in Irish-labelled subjects and 40 in legal subjects including constitutional law through Irish. Contract and criminal law each carry ten credits.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "title": "Assessment and workload",
+      "text": "UCC describes written examinations at the end of each teaching semester, essays and case notes, and pass/fail professional-skills activities such as advocacy and presentations. Around 12 contact hours does not include required reading or preparation.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "title": "Second year historical structure",
+      "text": "The 2022/23 calendar requires 50 core and 10 Irish elective credits. Legal subjects include torts, property, EU economic law and constitutional rights; Irish options include phonetics, broadcasting, literature and the Gaeltacht.",
+      "kind": "verified_summary",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html"
+    },
+    {
+      "title": "Third year routes",
+      "text": "The historical programme provides three 60-credit alternatives: approved placements, one semester placement and one overseas study, or a full overseas year. The placement-only modules total 60; the mixed route uses GA3010, GA3011 and LW3365 for 30 plus 30 approved host credits.",
+      "kind": "verified_summary",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html"
+    },
+    {
+      "title": "Fourth-year choices",
+      "text": "The historical plan has 20 core and 40 optional credits. Choose law/Irish option splits of 25/15, 30/10 or 35/5. Equity, company law, translation and modern literature are among the menu; prior-credit restrictions apply.",
+      "kind": "verified_summary",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html"
+    },
+    {
+      "title": "Placement examples",
+      "text": "The current programme page names the Oireachtas, Attorney General's Office, translation projects and law practices as possible settings. A Montana exchange may combine law study, Irish-language teaching and judicial internship. These are examples rather than assured allocations.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "title": "Professional pathways",
+      "text": "UCC's accreditation register identifies the Law Society of Ireland. Solicitor and barrister qualification require separate professional stages. Teaching also requires the applicable recognised teaching qualification and subject eligibility; a historical HDip reference is not sufficient.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/academicgov/accreditation/"
+    },
+    {
+      "title": "Alternative admission",
+      "text": "Four distinctions in an eligible FET award are the published competitive threshold, not a guaranteed offer. The entry table lists one QQI place.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/study/undergrad/fetac/businesslaw/"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Choose this if fluent legal Irish is a genuine academic and professional interest. Compare CK301 for a less language-constrained legal menu and Trinity Law and German/French for a different cross-border language focus. Ask about current placements, legal translation work and the actual number of modules taught in Irish.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Historical credit reconciliation",
+      "value": "Year 2 50 + 10, full placement year 60, year 4 20 + 40. Mixed or overseas year replaces placement credits."
+    },
+    {
+      "title": "Published places",
+      "value": "UCC 2026 admissions table lists 16 overall, one mature and one QQI; these are indicative and not added together."
+    },
+    {
+      "title": "Historical option restrictions",
+      "value": "2022/23 calendar excludes LW3303/3305 after LW3352, LW3312 after LW3301, LW3313 after LW3302. Current applicability unknown."
+    }
+  ],
+  "caveats": [
+    "Only first-year module plan verified against current page; years 2–4 deliberately labelled 2022/23.",
+    "Current individual module assessment weights, grade classification, and placement eligibility not confirmed.",
+    "No representative graduate or student survey data."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "GA1003",
+      "title": "Irish Language and Culture: Foundations",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 1,
+      "code": "GA1030",
+      "title": "Constitution of Ireland: Irish-language text",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 1,
+      "code": "LW1001",
+      "title": "Legal Writing",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/",
+      "exam_coursework": "Skills assessment pass/fail"
+    },
+    {
+      "year": 1,
+      "code": "LW1104",
+      "title": "Foundations of the Legal System",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 1,
+      "code": "LW1112",
+      "title": "EU Constitutional and Institutional Law",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 1,
+      "code": "LW1153",
+      "title": "Criminal Law",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 1,
+      "code": "LW1154",
+      "title": "Contract Law",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 1,
+      "code": "LW1164",
+      "title": "Dlí Bunreachtúil: Institiúidí an Rialtais",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck304/"
+    },
+    {
+      "year": 2,
+      "code": "GA2010",
+      "title": "Úsáid agus Cruinneas na Gaeilge II",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "GA2030",
+      "title": "Cásanna Dlí agus an Ghaeilge",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW1106",
+      "title": "Torts I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW1107",
+      "title": "Torts II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW1163",
+      "title": "Dlí Bunreachtúil: Bunchearta",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW2204",
+      "title": "EU Economic Law",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW2214",
+      "title": "Clinical Legal Skills",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW2249",
+      "title": "Property I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "LW2250",
+      "title": "Property II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 2,
+      "code": "GA2003",
+      "title": "Eighteenth-century poetry",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2012",
+      "title": "Seventeenth-century prose",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2013",
+      "title": "Irish manuscripts",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2014",
+      "title": "Irish placenames",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2016",
+      "title": "Irish diaries",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2019",
+      "title": "Oral and literary storytelling",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2023",
+      "title": "Irish phonetics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2024",
+      "title": "An Ghaeltacht",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2025",
+      "title": "Early Modern Irish",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2026",
+      "title": "Irish journalism",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2027",
+      "title": "Irish broadcasting",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2035",
+      "title": "Seán Ó Ríordáin",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 2,
+      "code": "GA2036",
+      "title": "Fenian lays",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "selection_rule": "Choose 10 ECTS"
+    },
+    {
+      "year": 3,
+      "code": "GA3010",
+      "title": "Work experience I",
+      "ects": 15,
+      "status": "pathway core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "pathway": "Full placement year"
+    },
+    {
+      "year": 3,
+      "code": "GA3011",
+      "title": "Work experience project I",
+      "ects": 10,
+      "status": "pathway core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "pathway": "Full placement year"
+    },
+    {
+      "year": 3,
+      "code": "GA3012",
+      "title": "Work experience II",
+      "ects": 15,
+      "status": "pathway core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "pathway": "Full placement year"
+    },
+    {
+      "year": 3,
+      "code": "GA3013",
+      "title": "Work experience project II",
+      "ects": 10,
+      "status": "pathway core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "pathway": "Full placement year"
+    },
+    {
+      "year": 3,
+      "code": "LW3363",
+      "title": "Placement II Project",
+      "ects": 5,
+      "status": "pathway core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "pathway": "Full placement year"
+    },
+    {
+      "year": 3,
+      "code": "LW3365",
+      "title": "Legal work experience project I",
+      "ects": 5,
+      "status": "pathway core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "pathway": "Full placement year"
+    },
+    {
+      "year": 4,
+      "code": "GA3001",
+      "title": "Úsáid agus Cruinneas na Gaeilge",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "GA3030",
+      "title": "Modern Irish Literature and Law",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "LW3367",
+      "title": "Jurisprudence",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical"
+    },
+    {
+      "year": 4,
+      "code": "LW2006",
+      "title": "Evidence I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2007",
+      "title": "Evidence II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2207",
+      "title": "International Human Rights Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2208",
+      "title": "European Convention on Human Rights",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2211",
+      "title": "Public International Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2216",
+      "title": "Humanitarianism and Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2263",
+      "title": "Public Administration Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2264",
+      "title": "Judicial Review",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2269",
+      "title": "Privacy and Data Protection",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2275",
+      "title": "Child Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW2276",
+      "title": "Family Relationships",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3303",
+      "title": "Equity: Doctrines and Remedies",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3305",
+      "title": "Trusts",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3308",
+      "title": "Alternative Dispute Resolution",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3312",
+      "title": "Employment Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3313",
+      "title": "Employment Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3316",
+      "title": "Financial Services Regulation",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3345",
+      "title": "Company Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3346",
+      "title": "Company Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3347",
+      "title": "Contemporary Corporate Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3368",
+      "title": "Revenue Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3369",
+      "title": "Income Tax",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3370",
+      "title": "Sports Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3371",
+      "title": "Environmental Law Foundations",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3372",
+      "title": "Environmental Governance and Enforcement",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3404",
+      "title": "Medical Law and Ethics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "LW3405",
+      "title": "Healthcare Regulation",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Law",
+      "selection_rule": "25, 30 or 35 ECTS law within 40 option credits"
+    },
+    {
+      "year": 4,
+      "code": "GA3003",
+      "title": "Seventeenth-century poetry",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3004",
+      "title": "Modern Irish poetry",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3007",
+      "title": "Modern Irish storytelling",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3008",
+      "title": "Irish novel",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3016",
+      "title": "Early Modern Irish poetry",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3017",
+      "title": "Reading and spelling Irish",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3022",
+      "title": "Irish letters",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3023",
+      "title": "Irish language structure",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3027",
+      "title": "Early Modern Irish prose",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3029",
+      "title": "Translation skills",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3037",
+      "title": "Love poems",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    },
+    {
+      "year": 4,
+      "code": "GA3038",
+      "title": "Great Blasket literature",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+      "cohort": "2022/23 historical",
+      "subject": "Irish",
+      "selection_rule": "15, 10 or 5 ECTS Irish paired with law quota"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck304/",
+    "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law007.html",
+    "https://www.ucc.ie/en/study/undergrad/entryreqs/",
+    "https://www.ucc.ie/en/study/undergrad/fetac/businesslaw/",
+    "https://www.ucc.ie/en/academicgov/accreditation/"
+  ]
+}

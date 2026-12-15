@@ -1,0 +1,359 @@
+{
+  "code": "TR063",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA (Moderatorship) NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Places",
+      "value": 72
+    },
+    {
+      "label": "2027 mathematics threshold",
+      "value": "H3"
+    },
+    {
+      "label": "Year 1 and 2 core credits",
+      "value": "40 per year"
+    },
+    {
+      "label": "Final research project",
+      "value": "Nine-week full-time project (JF handbook)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "2027 admission change",
+      "text": "The newer course page specifies H3 Mathematics and H4 in one accepted additional subject, while an older captured version and canonical catalogue say H4 in two from the list. Both agree on H3 Mathematics and the removal of Agricultural Science for 2027. Verify the definitive admissions note before automatic eligibility decisions; do not silently resolve the conflict.",
+      "kind": "verification_note",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/physical-sciences/"
+    },
+    {
+      "title": "Core physics and mathematics",
+      "text": "The first year pairs 20 physics credits with 20 mathematical credits; 20 open credits complete the year. Second year similarly uses 40 core credits, including multivariable and vector calculus, Fourier analysis and philosophy of science.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "title": "Open module patterns",
+      "text": "A: chemistry all four semesters. B: chemistry then geology, followed by earth-science options. C: earth science throughout. D: biology throughout. E: biology then geology, followed by earth science. First-year decisions constrain the second-year menu.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "title": "Specialisation eligibility",
+      "text": "Only chemistry pattern A preserves eligibility for Nanoscience; Physics and Physics/Astrophysics are open to every valid pattern. Allocation is competitive and ranked by the full weighted second-year average. The handbook lists 30 physics, 24 astrophysics and 26 nanoscience places, ten of the last for Chemical Sciences.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "title": "Physics assessment",
+      "text": "Senior Fresh PYU22P10: exam 60%, laboratories 25%, group project 5%, tutorials 10%. PYU22P20: exam 60%, laboratories 30%, tutorials 10%. Both use 2.5-hour papers and weekly three-hour lab sessions.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "title": "Reassessment gate",
+      "text": "The exam and lab components each require at least 30% for a pass/qualified pass; reassessed components are capped at 60%, except deferred first attempts. Other components retain earned marks according to handbook rules.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "title": "Mathematical depth",
+      "text": "The multivariable calculus module covers partial differentiation, constrained optimisation and integration in multiple dimensions. Physics includes computational experiments and analysis using Python and Origin.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "title": "Research and professional recognition",
+      "text": "The school states Institute of Physics recognition as an academic basis for Chartered Physicist status. The final research experience can include external labs; astrophysics may involve observatory work. External destination is not assured.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/science/undergraduate/tr063-physical-sciences/"
+    },
+    {
+      "title": "Comparison with related degrees",
+      "text": "Compare TR035 Theoretical Physics for deeper mathematical abstraction, TR061 for chemistry-based nanoscience entry, and engineering for product/system design. TR063 retains experimental and observational physics; its astrophysics specialisation has a separate advanced curriculum.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/physics-and-astrophysics-physical-sciences/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "Year 1 40 core + 20 options; year 2 40 core + 20 options. Options are patterns, not independently selectable."
+    },
+    {
+      "title": "Cohort discrepancy",
+      "value": "Current SF 2026/27 selection table lists GSU22204 and GSU22205, while JF 2026/27 prospective year-two diagram lists GSU22201 and GSU22205. Store distinct cohort rows. Some code variants also appear in handbook diagrams."
+    },
+    {
+      "title": "CAO discrepancy",
+      "value": "Catalogue 545/544, course page 544 with no round. Preserve catalogue."
+    }
+  ],
+  "caveats": [
+    "Current official admission wording conflicts with older source; avoid automated eligibility conclusion until clarified.",
+    "Complete years 3–4 specialisation tables and degree classification outstanding.",
+    "No representative employment or student-experience dataset verified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "PYU11P10",
+      "title": "Physics 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "year": 1,
+      "code": "MAU11S01",
+      "title": "Mathematics for Scientists 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "year": 1,
+      "code": "PYU11P20",
+      "title": "Physics 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "year": 1,
+      "code": "MAU11S02",
+      "title": "Mathematics for Scientists 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf"
+    },
+    {
+      "year": 1,
+      "code": "BYU11101",
+      "title": "From Molecules to Cells",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "selection_rule": "Choose one within pattern A–E"
+    },
+    {
+      "year": 1,
+      "code": "CHU11101",
+      "title": "General and Physical Chemistry",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "selection_rule": "Choose one within pattern A–E"
+    },
+    {
+      "year": 1,
+      "code": "GSU11001",
+      "title": "Spaceship Earth",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "selection_rule": "Choose one within pattern A–E"
+    },
+    {
+      "year": 1,
+      "code": "BYU11102",
+      "title": "From Organisms to Ecosystems",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "selection_rule": "Choose one within pattern A–E"
+    },
+    {
+      "year": 1,
+      "code": "CHU11102",
+      "title": "Inorganic and Organic Chemistry",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "selection_rule": "Choose one within pattern A–E"
+    },
+    {
+      "year": 1,
+      "code": "GSU11005",
+      "title": "Introduction to Geology",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "selection_rule": "Choose one within pattern A–E"
+    },
+    {
+      "year": 2,
+      "code": "PYU22P10",
+      "title": "Physics 1 (Senior Fresh)",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "exam_coursework": {
+        "exam": 60,
+        "labs": 25,
+        "project": 5,
+        "tutorials": 10
+      },
+      "exam_duration_hours": 2.5
+    },
+    {
+      "year": 2,
+      "code": "MAU22S01",
+      "title": "Multivariable Calculus",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "MAU22S03",
+      "title": "Fourier Analysis",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "PYU22P20",
+      "title": "Physics 2 (Senior Fresh)",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "exam_coursework": {
+        "exam": 60,
+        "labs": 30,
+        "tutorials": 10
+      },
+      "exam_duration_hours": 2.5
+    },
+    {
+      "year": 2,
+      "code": "MAU22S02",
+      "title": "Vector Calculus",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "PIU22992",
+      "title": "History, Philosophy and Ethics of Science",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "BYU22201",
+      "title": "From Molecules to Cells II",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1; current SF cohort table"
+    },
+    {
+      "year": 2,
+      "code": "CHU22201",
+      "title": "Chemistry 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1; current SF cohort table"
+    },
+    {
+      "year": 2,
+      "code": "GSU22204",
+      "title": "Senior Fresh Field Course",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1; current SF cohort table",
+      "verification_note": "JF booklet for incoming cohort instead lists GSU22201 geochemistry; confirm applicable cohort."
+    },
+    {
+      "year": 2,
+      "code": "GSU22205",
+      "title": "Sedimentary Processes and Environments",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1; current SF cohort table"
+    },
+    {
+      "year": 2,
+      "code": "BYU22202",
+      "title": "From Cells to Organisms",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1"
+    },
+    {
+      "year": 2,
+      "code": "CHU22202",
+      "title": "Chemistry 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1"
+    },
+    {
+      "year": 2,
+      "code": "GGU22006",
+      "title": "Dynamic Earth",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+      "selection_rule": "Predetermined by year 1"
+    },
+    {
+      "year": 2,
+      "code": "GSU22201",
+      "title": "From Atoms to Rocks: Geochemistry",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "future-cohort option",
+      "source_url": "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+      "cohort": "2026/27 JF plan for subsequent year",
+      "verification_note": "JF booklet differs from current SF table; confirm before registration"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/physical-sciences/",
+    "https://www.tcd.ie/media/tcd/science/pdfs/JF-TR063-Booklet-2026-2027---Final.pdf",
+    "https://www.tcd.ie/media/tcd/science/pdfs/TR063-SF-Programme-Handbook-26-27.pdf",
+    "https://www.tcd.ie/science/undergraduate/tr063-physical-sciences/",
+    "https://www.tcd.ie/courses/undergraduate/courses/physics-and-astrophysics-physical-sciences/"
+  ]
+}

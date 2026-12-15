@@ -1,0 +1,895 @@
+{
+  "code": "TR023",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA honours, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Advertised places",
+      "value": 45
+    },
+    {
+      "label": "Leaving Certificate English",
+      "value": "H4"
+    },
+    {
+      "label": "Year 1 compulsory credits",
+      "value": 60
+    },
+    {
+      "label": "Year 2 compulsory English credits",
+      "value": 40
+    },
+    {
+      "label": "Final-year capstone credits",
+      "value": 20
+    }
+  ],
+  "sections": [
+    {
+      "title": "Single honours versus joint honours",
+      "text": "TR023 has a broader compulsory historical and genre range than the joint-honours English route, including early English and childhood literature. Do not mix the joint honours credit requirements with this course.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/"
+    },
+    {
+      "title": "First-year study",
+      "text": "Eight compulsory modules cover genre, medieval texts, American writing, childhood, Irish literature, retelling, early modern literature and Old English. The first-year total is 60 ECTS, split evenly between semesters.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "title": "Second-year structure",
+      "text": "Six compulsory English units supply 40 ECTS. The other 20 credits are approved/open choices. Romantic literature is listed with an older linked descriptor; use the cohort's actual assessment notice.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/"
+    },
+    {
+      "title": "Genre assessment",
+      "text": "ENU11008 has a 30% midterm assignment and 70% exam. Its approach spans poetry, classical drama, novels and modern experimental forms; the reading list includes examples from Virgil, Sophocles and Beckett.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/english/pdfs/Genre-An-Introduction-to-Literary-Studies-TW-JF-MT-2026-27.pdf"
+    },
+    {
+      "title": "Old English skills",
+      "text": "ENU11012 teaches basic grammar and translation with weekly tutorials. Grammar tests count for 25%; a translation with commentary or critical translation analysis of 1,500–2,000 words supplies 75%. This is more language-focused than a typical Leaving Certificate essay.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/english/pdfs/Origins-of-English-Introduction-to-English-Language-and-Literature-before-1100-AJ-MF-HT-JF-2026-27.pdf"
+    },
+    {
+      "title": "Advanced study",
+      "text": "Third- and fourth-year specialist seminars normally meet for two hours weekly per 10-credit module. Selected modules include literary technology, detective fiction, Shakespeare, Irish theatre and contemporary fiction. Some creative-writing options require early applications.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/"
+    },
+    {
+      "title": "Fourth-year research",
+      "text": "The 20-credit capstone has three alternatives: traditional dissertation, creative portfolio, or archival work with a public digital output. Students cannot assume their preferred supervisor will be allocated.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/"
+    },
+    {
+      "title": "Capstone assessment detail",
+      "text": "For 2026/27 the dissertation is 10,000–12,000 words. Creative prose and stage play portfolios are 10,000–12,000 words and fully portfolio assessed. Poetry combines 70% creative work with 30% reflection. Open Collections combines a roughly 5,000-word essay (40%), project journal (20%) and digital exhibit or similar output (40%).",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/english/pdfs/Capstone-Project-Handbook-2026-27.pdf"
+    },
+    {
+      "title": "Study abroad and dual award",
+      "text": "Optional third-year exchange includes European and non-European partners. The Trinity–Columbia dual degree is a distinct single-honours route, not an automatic transfer.",
+      "kind": "verified_summary",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/english-studies/"
+    },
+    {
+      "title": "Student fit",
+      "text": "Consider this course if sustained reading, interpretation and independent writing appeal more than vocational communications training. Compare joint honours if a second academic discipline matters, or language and literature programmes if multilingual study is central. Ask about reading workload, access to library texts and feedback turnaround.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/"
+    },
+    {
+      "title": "Career evidence",
+      "text": "The course page reports around 30% of its graduates pursue a further English degree each year, but supplies no cohort denominator or survey year. It also names prominent writers among alumni; this is not evidence that a creative-writing career is typical.",
+      "kind": "verified_summary",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/english-studies/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "Year 1 60 core, year 2 40 core plus 20 approved/elective, final year 20 capstone. Advanced modules listed as choices, not a cumulative timetable."
+    },
+    {
+      "title": "Points discrepancy",
+      "value": "Catalogue 546 Round 1 / 532 Round 2; course page 522 for 2026 without round. Do not replace canonical values."
+    },
+    {
+      "title": "Module listing scope",
+      "value": "Selected 2026/27 advanced seminar options; titles shortened. Older explicitly marked electives excluded."
+    }
+  ],
+  "caveats": [
+    "Full advanced compulsory-option rules, comprehensive assessment percentages and classification not independently verified.",
+    "Capstone formats and elective menus are dated; future cohorts may differ.",
+    "Selected testimonial and alumni examples are not representative student outcome data."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ENU11008",
+      "title": "Genre: An Introduction to Literary Studies",
+      "ects": 10,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/",
+      "exam_coursework": {
+        "midterm": 30,
+        "exam": 70
+      },
+      "assessment_source": "https://www.tcd.ie/media/tcd/english/pdfs/Genre-An-Introduction-to-Literary-Studies-TW-JF-MT-2026-27.pdf"
+    },
+    {
+      "year": 1,
+      "code": "ENU11009",
+      "title": "Imagining the Middle Ages",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 1,
+      "code": "ENU11011",
+      "title": "US American Identities",
+      "ects": 10,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 1,
+      "code": "ENU11002",
+      "title": "Writing Childhoods",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 1,
+      "code": "ENU11006",
+      "title": "Cultures of Retelling",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 1,
+      "code": "ENU11004",
+      "title": "Early Modern Literature 1500–1660",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 1,
+      "code": "ENU11003",
+      "title": "Irish Writing",
+      "ects": 10,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 1,
+      "code": "ENU11012",
+      "title": "Origins of English: Language and Literature before 1100",
+      "ects": 10,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/",
+      "exam_coursework": {
+        "grammar_tests": 25,
+        "translation_or_analysis": 75
+      },
+      "assessment_source": "https://www.tcd.ie/media/tcd/english/pdfs/Origins-of-English-Introduction-to-English-Language-and-Literature-before-1100-AJ-MF-HT-JF-2026-27.pdf",
+      "assignment_words": "1500–2000"
+    },
+    {
+      "year": 2,
+      "code": "ENU22027",
+      "title": "Fundamentals of Literary Theory",
+      "ects": 10,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 2,
+      "code": "ENU22006",
+      "title": "Modernisms",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 2,
+      "code": "ENU22005",
+      "title": "Reading the Victorians",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 2,
+      "code": "ENU22002",
+      "title": "British Romantic Literature",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/",
+      "cohort": "2025/26 descriptor linked in 2026/27 list"
+    },
+    {
+      "year": 2,
+      "code": "ENU22028",
+      "title": "Postcolonial Literature",
+      "ects": 10,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 2,
+      "code": "ENU22001",
+      "title": "Writing the Body, 1690–1800",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/"
+    },
+    {
+      "year": 2,
+      "title": "Travel and English Literature",
+      "ects": 5,
+      "term": "MT or HT",
+      "status": "elective",
+      "source_url": "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/",
+      "selection_rule": "TEU00291 or TEU00292; check elective availability"
+    },
+    {
+      "year": 3,
+      "code": "ENU33051",
+      "title": "Genders and Sexualities in Children's Literature",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33065",
+      "title": "Literature and Writing Technologies",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33026",
+      "title": "The Victorian Gothic",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU34094",
+      "title": "Yeats and Modern Irish Theatre",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33086",
+      "title": "Shirley Jackson and Post-War America",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33072",
+      "title": "Censorship and Irish Writing",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33028",
+      "title": "Ulysses",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33049",
+      "title": "Violence and Contemporary Irish Fiction",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU34091",
+      "title": "Humans, Other Animals, and Literary Genres",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33031",
+      "title": "Surviving Trauma in the Middle Ages",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33032",
+      "title": "Writing from Canada, South America and Australasia",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33079",
+      "title": "Early American Writing",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33058",
+      "title": "Modernist Essayisms",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33060",
+      "title": "Irish Theatre since 1964",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Timetable groups apply"
+    },
+    {
+      "year": 3,
+      "code": "ENU33083",
+      "title": "The Uses of Satire",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33089",
+      "title": "The Postcolonial Zombie",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33034",
+      "title": "The Seven Basic Plots",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33068",
+      "title": "How to Sell a Children's Book",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33057",
+      "title": "Marriage, Sex and Genre in Eighteenth-Century Ireland",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU34097",
+      "title": "Medieval Manuscripts",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33025",
+      "title": "Nineteenth-Century Detective Fiction",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33082",
+      "title": "Reading the Bible as Literature",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33067",
+      "title": "The Ghost Story",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33039",
+      "title": "The Literature of Eating",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33088",
+      "title": "Computational Literary Studies",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33054",
+      "title": "Poetry in Practice",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Restricted places; apply in advance"
+    },
+    {
+      "year": 3,
+      "code": "ENU33075",
+      "title": "Reading at the Margins",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ENU33069",
+      "title": "Otherness in Early Modern English Drama",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44118",
+      "title": "Arthur Conan Doyle",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44106",
+      "title": "Global Eighteenth-Century Cultural Encounters",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44146",
+      "title": "Elizabeth Bowen",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44138",
+      "title": "Writing Postwar England",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44144",
+      "title": "Revolutionary Women in the Americas",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44017",
+      "title": "Global Shakespeare",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44140",
+      "title": "Early Twentieth-Century Life Writing",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44044",
+      "title": "Beowulf",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44126",
+      "title": "Slow Shakespeare: Henry V",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44015",
+      "title": "Children's Literature",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44065",
+      "title": "Irish Poetry after Yeats",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44023",
+      "title": "The Art of Non-Fiction",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44143",
+      "title": "Phantasmatic Properties and Literature",
+      "ects": 10,
+      "term": "MT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44141",
+      "title": "Human Connection in Chaucer",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44105",
+      "title": "Creative Writing: How the Weather Was",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Apply in advance"
+    },
+    {
+      "year": 4,
+      "code": "ENU44085",
+      "title": "Irish Short Fiction",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44131",
+      "title": "Writing Prose Fiction",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27",
+      "selection_rule": "Apply in advance"
+    },
+    {
+      "year": 4,
+      "code": "ENU44137",
+      "title": "Seamus Heaney and Artistic Commitment",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44119",
+      "title": "Nineteenth-Century Art Writing",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44121",
+      "title": "Long Poems",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44145",
+      "title": "Virginia Woolf: Literature at War",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44022",
+      "title": "Childhood, Youth and Irish Writing",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44045",
+      "title": "Contemporary US Fiction and Film",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44007",
+      "title": "Reading the Irish City",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44142",
+      "title": "Modern Drama and the Play of Ideas",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44077",
+      "title": "Writing from the Creole Americas",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44147",
+      "title": "Writing Partitions",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44103",
+      "title": "The Supernatural in Contemporary Fiction and Film",
+      "ects": 10,
+      "term": "HT",
+      "status": "selected option",
+      "source_url": "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 4,
+      "code": "ENU44024",
+      "title": "Dissertation",
+      "ects": 20,
+      "term": "Full year",
+      "status": "capstone choice",
+      "source_url": "https://www.tcd.ie/media/tcd/english/pdfs/Capstone-Project-Handbook-2026-27.pdf",
+      "selection_rule": "Choose one; supervision allocation applies",
+      "assignment_words": "10000–12000"
+    },
+    {
+      "year": 4,
+      "code": "ENU44025",
+      "title": "Open Collections",
+      "ects": 20,
+      "term": "Full year",
+      "status": "capstone choice",
+      "source_url": "https://www.tcd.ie/media/tcd/english/pdfs/Capstone-Project-Handbook-2026-27.pdf",
+      "selection_rule": "Choose one; supervision allocation applies",
+      "exam_coursework": {
+        "analytical_essay": 40,
+        "reflection": 20,
+        "digital_output": 40
+      }
+    },
+    {
+      "year": 4,
+      "code": "ENU44026",
+      "title": "Creative Writing",
+      "ects": 20,
+      "term": "Full year",
+      "status": "capstone choice",
+      "source_url": "https://www.tcd.ie/media/tcd/english/pdfs/Capstone-Project-Handbook-2026-27.pdf",
+      "selection_rule": "Choose one; supervision allocation applies",
+      "exam_coursework": "Fiction/non-fiction/play portfolio 100%; poetry 70% + reflection 30%"
+    }
+  ],
+  "sources": [
+    "https://t4hosting.tcd.ie/courses/undergraduate/courses/english-studies/",
+    "https://www.tcd.ie/english/undergraduate/fresher/",
+    "https://www.tcd.ie/english/undergraduate/fresher/junior-fresh-modules-2026-27/",
+    "https://www.tcd.ie/english/undergraduate/fresher/senior-fresh-modules-2026-27/",
+    "https://www.tcd.ie/english/undergraduate/sophister/junior-sophister-modules/",
+    "https://www.tcd.ie/english/undergraduate/sophister/senior-sophister-modules/",
+    "https://www.tcd.ie/media/tcd/english/pdfs/Genre-An-Introduction-to-Literary-Studies-TW-JF-MT-2026-27.pdf",
+    "https://www.tcd.ie/media/tcd/english/pdfs/Origins-of-English-Introduction-to-English-Language-and-Literature-before-1100-AJ-MF-HT-JF-2026-27.pdf",
+    "https://www.tcd.ie/media/tcd/english/pdfs/Capstone-Project-Handbook-2026-27.pdf"
+  ]
+}

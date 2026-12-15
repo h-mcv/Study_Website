@@ -1,0 +1,1180 @@
+{
+  "code": "TR064",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Awards",
+      "value": "BSc (NFQ 8); optional fifth-year environmental engineering or applied environmental science masters"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "Advertised places",
+      "value": 30
+    },
+    {
+      "label": "Leaving Certificate",
+      "value": "H4 Mathematics and H4 in one listed science/geography/computing subject"
+    },
+    {
+      "label": "Year 4 internship/research credits",
+      "value": "30 / 20 respectively"
+    },
+    {
+      "label": "Year 5 research credits",
+      "value": 30
+    }
+  ],
+  "sections": [
+    {
+      "title": "Integrated course structure",
+      "text": "Two foundation years combine engineering and natural sciences, then students specialise in environmental engineering or applied environmental science. Four-year BSc and fifth-year masters pathways have different professional implications; verify accredited award and cohort before assuming chartered eligibility.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/"
+    },
+    {
+      "title": "Year 1",
+      "text": "The 60-credit first year includes mathematics, statistics, chemistry, physics, materials, biology, earth science and team design. The two ten-credit earth science modules have substantial weight in the year.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf"
+    },
+    {
+      "title": "Year 2",
+      "text": "The second-year plan totals 60 credits. Mathematics III and IV use 90% formal examination; fluid dynamics 75%; climate science 50%; sustainability design and sedimentary processes are coursework-only.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf"
+    },
+    {
+      "title": "Year 3 stream selection",
+      "text": "The listed third-year modules combine energy, process engineering, soil, environmental monitoring, hydrology, experiment design and spatial analysis. Choose one option in semester one and two in semester two; at least one of those three must match the chosen stream.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/"
+    },
+    {
+      "title": "Year 4 route choices",
+      "text": "The campus route uses a 20-credit research project plus two spring choices. Internship or semester exchange supplies 30 credits instead; at least one of two autumn options must align with the stream. Campus students need at least two stream-aligned options across both semesters. UNITECH is a distinct year-long competitive option.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf"
+    },
+    {
+      "title": "Year 4 assessment examples",
+      "text": "Environmental Engineering 1 is 75% formal exam and 25% coursework; environmental impact assessment is 50/50. Internship and research project are fully coursework assessed. The selection table gives BOU44110 five credits, but the assessment overview says 20; no silent resolution.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf"
+    },
+    {
+      "title": "Year 5 workload and specialisation",
+      "text": "The masters consists of 30 research credits, five team design credits and 25 optional credits. Three autumn and two spring options are selected, with at least three matching the chosen stream. Environmental Policy and Smart-Eco Cities have limited capacity.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf"
+    },
+    {
+      "title": "Research project",
+      "text": "The fifth-year project spans both semesters, with individual research, dissertation and oral defence. Students rank possible topics and are assigned supervisors; not every topic is available to every student.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf"
+    },
+    {
+      "title": "Assessment style",
+      "text": "The programme integrates lectures, labs, fieldwork and group design; peer and self-assessment can complement exams. Industry projects may have both a workplace and university supervisor.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/environmental-science-and-engineering/"
+    },
+    {
+      "title": "Admissions",
+      "text": "H4 Mathematics plus H4 in one of Physics, Chemistry, Biology, combined Physics/Chemistry, Geology, Geography, Agricultural Science or Computer Science. General matriculation applies. The course page indicates advanced entry is not ordinarily available.",
+      "kind": "verified_summary",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/environmental-science-and-engineering/"
+    },
+    {
+      "title": "Student fit and alternatives",
+      "text": "Compare environmental science through TR060 for deeper ecology/biology or civil engineering through TR032 for broader infrastructure design. This route demands mathematical modelling and field investigation alongside sustainability. Ask about route selection criteria, accreditation, field-trip costs, placement access and coding/GIS expectations.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit audit",
+      "value": "Years 1 and 2 60 each; year 4 autumn 20 core + 10 choice, then 30 internship/exchange or 20 project + 10 options; year 5 35 core + 25 options. Year 3 credits not assigned from webpage alone."
+    },
+    {
+      "title": "BOU44110 inconsistency",
+      "value": "5 ECTS in year-four module selection table; 20 in assessment overview. Structured row uses selection-table value with flag; verify."
+    },
+    {
+      "title": "Assessment data",
+      "value": "Formal exam/coursework percentages transcribed from 2026/27 year handbooks. Elective assessment varies by selection; year 3 assessment data still missing."
+    }
+  ],
+  "caveats": [
+    "Exact year-three credits and marks, masters progression threshold and final award classification not verified.",
+    "Year 4 and 5 option menus depend on stream, capacity and cohort; no guaranteed placement.",
+    "Independent accreditation register, current graduate outcome data and representative student experiences outstanding."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ESU11001",
+      "title": "Team Design: Global Environmental Challenges",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 1,
+      "code": "MAU11E01",
+      "title": "Engineering Mathematics I",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 1,
+      "code": "MEU11E16",
+      "title": "Materials Science",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 1,
+      "code": "CHU11E05",
+      "title": "Chemistry for Engineers",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 1,
+      "code": "GSU11001",
+      "title": "Spaceship Earth",
+      "ects": 10,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEU11E21",
+      "title": "Probability, Statistics and Data Centric Engineering",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      }
+    },
+    {
+      "year": 1,
+      "code": "CEU11E13",
+      "title": "Biology for Environmental Engineering",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      }
+    },
+    {
+      "year": 1,
+      "code": "MAU11E02",
+      "title": "Engineering Mathematics II",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 1,
+      "code": "PYU11E04",
+      "title": "Physics",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 60,
+        "coursework": 40
+      }
+    },
+    {
+      "year": 1,
+      "code": "GSU11005",
+      "title": "Introduction to Geology",
+      "ects": 10,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 60,
+        "coursework": 40
+      }
+    },
+    {
+      "year": 2,
+      "code": "ESU22002",
+      "title": "Team Design: Sustainability and Nature-Based Solutions",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 2,
+      "code": "CEU22E07",
+      "title": "Engineering and the Environment",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 2,
+      "code": "MAU22E01",
+      "title": "Engineering Mathematics III",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 90,
+        "coursework": 10
+      }
+    },
+    {
+      "year": 2,
+      "code": "BYU22210",
+      "title": "Sustainable Agriculture and the Bioeconomy",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      }
+    },
+    {
+      "year": 2,
+      "code": "GSU22201",
+      "title": "Introduction to Geochemistry",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      }
+    },
+    {
+      "year": 2,
+      "code": "GSU22205",
+      "title": "Sedimentary Processes and Environment",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 2,
+      "code": "CEU22E05",
+      "title": "Fluid Dynamics for Environmental Engineering",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 75,
+        "coursework": 25
+      }
+    },
+    {
+      "year": 2,
+      "code": "MAU22E02",
+      "title": "Engineering Mathematics IV",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 90,
+        "coursework": 10
+      }
+    },
+    {
+      "year": 2,
+      "code": "ESU22001",
+      "title": "Climate Science",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      }
+    },
+    {
+      "year": 2,
+      "code": "BYU22203",
+      "title": "From Organisms to Ecosystems",
+      "ects": 10,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 65,
+        "coursework": 35
+      }
+    },
+    {
+      "year": 2,
+      "title": "Trinity Elective",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 3,
+      "code": "CEU33A13",
+      "title": "Process Engineering for Environmental Applications",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "CEU33A14",
+      "title": "Sustainable Energy",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ESU33040",
+      "title": "Environmental Monitoring",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "BOU33123",
+      "title": "Soil Science",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "title": "Trinity Elective",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "CEU33A05",
+      "title": "Soil Mechanics",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 3,
+      "code": "ZOU33010",
+      "title": "Fundamentals of Ecology",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 3,
+      "code": "GGU33020",
+      "title": "Research Skills and Data Analysis in Geomorphology 1",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 3,
+      "code": "GLU33002",
+      "title": "Blue Earth: Marine Ecosystems",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 3,
+      "code": "GLU33009",
+      "title": "Hydrology and Groundwater Quality",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ZOU33070",
+      "title": "Experimental Design and Analysis",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ESU33006",
+      "title": "Team Design: Nature-Based Solutions",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "CEU33A10",
+      "title": "Surveying and Geo-Spatial Analysis",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "GGU33931",
+      "title": "Environmental Governance 1",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; at least one of three yearly choices stream-aligned"
+    },
+    {
+      "year": 3,
+      "code": "GGU33915",
+      "title": "Globalisation and Geopolitics",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; at least one of three yearly choices stream-aligned"
+    },
+    {
+      "year": 3,
+      "code": "CEU33A08",
+      "title": "Geology for Engineers",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; at least one of three yearly choices stream-aligned"
+    },
+    {
+      "year": 3,
+      "code": "CEU33A11",
+      "title": "Fluids and Environment",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; at least one of three yearly choices stream-aligned"
+    },
+    {
+      "year": 4,
+      "code": "ZOU44092",
+      "title": "Environmental Impact Assessment",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      }
+    },
+    {
+      "year": 4,
+      "code": "ZOU44030",
+      "title": "Data Handling",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 65,
+        "coursework": 35
+      }
+    },
+    {
+      "year": 4,
+      "code": "CEU44A31",
+      "title": "Environmental Engineering 1",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 75,
+        "coursework": 25
+      }
+    },
+    {
+      "year": 4,
+      "code": "ESU44002",
+      "title": "Catchment Science",
+      "ects": 5,
+      "term": "MT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      }
+    },
+    {
+      "year": 4,
+      "code": "BOU44108",
+      "title": "Plant Environment Interactions",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 4,
+      "code": "CEU44A15",
+      "title": "Hydraulics and Hydrology",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two",
+      "exam_coursework": {
+        "formal_exam": 75,
+        "coursework": 25
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 4,
+      "code": "CEU44A16",
+      "title": "Transport Engineering and Modelling",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 4,
+      "code": "EEU33C01",
+      "title": "Signals and Systems",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 4,
+      "code": "ZOU44021",
+      "title": "Tropical Ecology and Conservation",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 4,
+      "code": "BOU44111",
+      "title": "Restoration Ecology and Rewilding",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 4,
+      "code": "ESU44003",
+      "title": "Industry Internship",
+      "ects": 30,
+      "term": "HT",
+      "status": "pathway choice",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one route, not all",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 4,
+      "code": "ESU44004",
+      "title": "Research Project",
+      "ects": 20,
+      "term": "HT",
+      "status": "pathway choice",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one route, not all",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 4,
+      "title": "Erasmus exchange",
+      "ects": 30,
+      "term": "HT",
+      "status": "pathway choice",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one route, not all"
+    },
+    {
+      "year": 4,
+      "title": "UNITECH (year-long, if awarded)",
+      "term": "HT",
+      "status": "pathway choice",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose one route, not all"
+    },
+    {
+      "year": 4,
+      "code": "CEU44A01",
+      "title": "Civil Engineering Materials",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 4,
+      "code": "CEU44A02",
+      "title": "Groundwater and Pollution Control",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 100,
+        "coursework": 0
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 4,
+      "code": "CEU44E06",
+      "title": "Water Resource Planning and Climate Change",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 4,
+      "code": "BOU44103",
+      "title": "Plant Conservation and Biodiversity",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 50,
+        "coursework": 50
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 4,
+      "code": "BOU44110",
+      "title": "Evolution of Plants and Plant-Atmosphere Interactions",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Applied Environmental Science",
+      "verification_note": "Selection table 5 ECTS; assessment overview prints 20. Confirm before registration."
+    },
+    {
+      "year": 4,
+      "code": "GGU44977",
+      "title": "Environmental Governance 2",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 4,
+      "code": "GGU44979",
+      "title": "Living on the Edge: Estuaries and Coasts",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Only campus research route: choose two",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 5,
+      "code": "ES7047",
+      "title": "Research Project",
+      "ects": 30,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 5,
+      "code": "ES7046",
+      "title": "Team Design",
+      "ects": 5,
+      "term": "HT",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      }
+    },
+    {
+      "year": 5,
+      "code": "CE7J02",
+      "title": "Solar Energy Conservation and Applications",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 60,
+        "coursework": 40
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "CE7J04",
+      "title": "Energy Policy and Energy Storage",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 75,
+        "coursework": 25
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "CE7E07",
+      "title": "Sustainable Water Supply and Sanitation",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "CEP55E03",
+      "title": "Air Pollution: Monitoring, Assessment and Control",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "CE7E04",
+      "title": "Waste Management and Energy Recovery",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "DP7023",
+      "title": "Climate Change: Science, Development and Justice",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 5,
+      "code": "CE7C05",
+      "title": "Advanced Spatial Analysis using GIS",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "ES7057",
+      "title": "Navigating Complexity for Sustainable Futures",
+      "ects": 5,
+      "term": "MT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose three",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 5,
+      "code": "CE7E05",
+      "title": "Water Quality and Hydrological Modelling",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; three of five annual choices must align with stream",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "CE7E06",
+      "title": "Water Resource Planning and Climate Change",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; three of five annual choices must align with stream",
+      "exam_coursework": {
+        "formal_exam": 80,
+        "coursework": 20
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "CE7J01",
+      "title": "Wind Energy",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; three of five annual choices must align with stream",
+      "exam_coursework": {
+        "formal_exam": 70,
+        "coursework": 30
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "ES7027",
+      "title": "Environmental Policy",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Cap of five students",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 5,
+      "code": "CEP55E06",
+      "title": "Groundwater and Pollution Control",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; three of five annual choices must align with stream",
+      "exam_coursework": {
+        "formal_exam": 100,
+        "coursework": 0
+      },
+      "subject": "Environmental Engineering"
+    },
+    {
+      "year": 5,
+      "code": "DP8017",
+      "title": "Smart-Eco Cities of the Future",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Cap of six students",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 5,
+      "code": "BD7056",
+      "title": "Human Impact with Biodiversity",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; three of five annual choices must align with stream",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science"
+    },
+    {
+      "year": 5,
+      "code": "CSP7001",
+      "title": "Introduction to Machine Learning",
+      "ects": 5,
+      "term": "HT",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf",
+      "cohort": "2026/27",
+      "selection_rule": "Choose two; three of five annual choices must align with stream",
+      "exam_coursework": {
+        "formal_exam": 0,
+        "coursework": 100
+      },
+      "subject": "Applied Environmental Science",
+      "prerequisite": "EEU33C01 recommended, not required"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/",
+    "https://www.tcd.ie/courses/undergraduate/courses/environmental-science-and-engineering/",
+    "https://www.tcd.ie/media/tcd/natural-science/pdf/Y1_JF_Handbook-2627_V1.pdf",
+    "https://www.tcd.ie/media/tcd/natural-science/pdf/Y2_SF_Handbook-2627_V1.pdf",
+    "https://www.tcd.ie/naturalscience/courses/undergraduate/environmental-science-and-engineering-tr064/year-3/",
+    "https://www.tcd.ie/media/tcd/natural-science/pdf/Y4_SS_Handbook-2627_V1.pdf",
+    "https://www.tcd.ie/media/tcd/natural-science/pdf/Y5-Masters_Handbook-2627_V1.pdf"
+  ]
+}
