@@ -23,10 +23,10 @@ export function loadGoogle(){
  }).catch(error=>{loading=undefined;throw error;});
  return loading;
 }
-export function authoriseGoogle(service:GoogleService){
+export function authoriseGoogle(service:GoogleService|'calendar-export'|'drive'){
  return new Promise<string>((resolve,reject)=>{
   const api=oauth();if(!api||!googleClientId){reject(Error('Google authorisation is not ready.'));return;}
-  api.initTokenClient({client_id:googleClientId,scope:googleScopes[service],include_granted_scopes:false,
+  api.initTokenClient({client_id:googleClientId,scope:service==='calendar-export'?root+'calendar.app.created':service==='drive'?root+'drive.file':googleScopes[service],include_granted_scopes:false,
    callback:response=>response.access_token&&!response.error?resolve(response.access_token):reject(Error('Google permission was not granted.')),
    error_callback:()=>reject(Error('Google authorisation was cancelled or blocked.'))
   }).requestAccessToken({prompt:'select_account'});
@@ -82,13 +82,16 @@ export async function readGoogleCalendar(token:string,now=new Date()){
 }
 export type GoogleTask={id:string;title:string;due:string;source:string};
 type Course={id?:string;name?:string};
+type Submission={courseWorkId?:string;state?:string;assignedGrade?:number};
 type Coursework={id?:string;title?:string;dueDate?:{year?:number;month?:number;day?:number};state?:string};
 export async function readGoogleClassroom(token:string){
  const courses=(await pages<Course>(token,'https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE&studentId=me&pageSize=50','courses',30)).filter(c=>c.id&&c.name);
  const tasks:GoogleTask[]=[];
  for(const course of courses){
   const work=await pages<Coursework>(token,'https://classroom.googleapis.com/v1/courses/'+encodeURIComponent(course.id!)+'/courseWork?courseWorkStates=PUBLISHED&pageSize=50','courseWork',100);
-  for(const item of work){const d=item.dueDate;if(item.id&&item.title&&d?.year&&d.month&&d.day)tasks.push({id:course.id+':'+item.id,title:item.title.slice(0,160),due:[d.year,String(d.month).padStart(2,'0'),String(d.day).padStart(2,'0')].join('-'),source:course.name!});}
+  const submissions=await pages<Submission>(token,'https://classroom.googleapis.com/v1/courses/'+encodeURIComponent(course.id!)+'/courseWork/-/studentSubmissions?userId=me&pageSize=100','studentSubmissions',500);
+  const completed=new Set(submissions.filter(row=>row.state==='TURNED_IN'||row.state==='RETURNED').map(row=>row.courseWorkId));
+  for(const item of work){const d=item.dueDate;if(item.id&&!completed.has(item.id)&&item.title&&d?.year&&d.month&&d.day)tasks.push({id:course.id+':'+item.id,title:item.title.slice(0,160),due:[d.year,String(d.month).padStart(2,'0'),String(d.day).padStart(2,'0')].join('-'),source:course.name!});}
  }
  return {subjects:[...new Set(courses.map(c=>c.name!.trim().slice(0,160)).filter(Boolean))],tasks};
 }
