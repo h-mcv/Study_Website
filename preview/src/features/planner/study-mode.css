@@ -96,3 +96,13 @@
   background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 700;
 }
 .parity-surface .study-mode-checklist-row > span { display: flex; align-items: center; gap: 6px; }
+
+/* Scoped study UI polish; uses the existing theme tokens. */
+[aria-label="Guided study mode"] .sl-study-toolbar{align-items:center;flex-wrap:wrap;gap:8px;padding-block:4px}
+[aria-label="Guided study mode"] .sl-study-actions{align-items:center;flex-wrap:wrap;gap:8px;padding-block:8px}
+[aria-label="Guided study mode"] .sl-study-utility{font-size:.875em}
+[aria-label="Guided study mode"] .sl-study-setup>div{padding-block-start:12px}
+[aria-label="Guided study mode"] output[role="timer"]{font-variant-numeric:tabular-nums;font-weight:600}
+[aria-label="Guided study mode"] .sl-card{min-width:0;overflow-wrap:anywhere}
+[aria-label="Guided study mode"] textarea{max-width:100%;resize:vertical}
+@media(max-width:480px){[aria-label="Guided study mode"] .sl-study-actions>button{flex:1 1 120px}[aria-label="Guided study mode"] .sl-study-toolbar>button{min-height:40px}}
