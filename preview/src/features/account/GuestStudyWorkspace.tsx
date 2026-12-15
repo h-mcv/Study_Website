@@ -45,7 +45,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
   return()=>{active=false;};
  },[repository,request,workspace,searchOpen]);
  useEffect(()=>{onPendingChange(busy||editing||language||course||!!record);return()=>onPendingChange(false);},[busy,editing,language,course,record,onPendingChange]);
- const owns=['classes','tests-and-exams','cao-planner','insights','flashcards','games','sparky-closet'].includes(workspace??'')||!!practiceSection;
+ const owns=['classes','tests-and-exams','cao-planner','university-tools','insights','flashcards','games','sparky-closet'].includes(workspace??'')||!!practiceSection;
  const snapshot=read?.status==='ready'?read.snapshot:null;
  const version=read?.status==='ready'?read.revision:null;
  async function save(change:StudyMutation,expected=version){
@@ -71,7 +71,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
    onGradePendingChange={setEditing}/>}
   {workspace==='games'&&<><h1>Fun</h1><details className="card section"><summary>Sparky’s Closet</summary><Closet snapshot={snapshot} save={command=>save(current=>applyClosetCommand(current,command))}/></details><Games snapshot={snapshot} save={command=>save(current=>applyGameProgressCommand(current,command))} onPendingChange={setEditing}/></>}
   {workspace==='sparky-closet'&&<Closet snapshot={snapshot} save={command=>save(current=>applyClosetCommand(current,command))}/>}
-  {workspace==='cao-planner'&&variant==='lc'&&<CaoView snapshot={snapshot} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>}
+  {(workspace==='cao-planner'||workspace==='university-tools')&&variant==='lc'&&<CaoView snapshot={snapshot} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>}
   {(workspace==='insights'||practiceSection)&&<InsightsView snapshot={snapshot} practiceSection={practiceSection} viewRequest={request}
    saveExamPrep={command=>save(current=>applyExamPrepCommand(current,command))} onPracticePendingChange={setEditing} onCoursePendingChange={setCourse}/>}
   {workspace==='flashcards'&&<DesktopFlashcards revision={deckRevision} defaultSubject={folderSubjects(snapshot)[0]?.id} offline={false} locked={busy} onUnbackedFormChange={setEditing}

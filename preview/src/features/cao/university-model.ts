@@ -105,5 +105,5 @@ export function retrieveCourses(catalogue:UniversityCatalogue,question:string,co
  return [...unique.values()].slice(0,16);
 }
 export function aiEvidence(courses:readonly UniversityCourse[]){
- const evidence:unknown[]=[];for(const c of courses){const row={code:c.code,title:c.title,college:c.college,location:c.location,level:c.level,points2026Round1:scoreLabel(c),points2026Round2:scoreLabel(c,2),ordinaryPoints:c.points,duration:c.duration,category:c.category,restricted:c.restricted,requirements:c.requirements,summary:c.summary,sections:c.sections.slice(0,5).map(s=>({title:s.title,text:s.text.slice(0,500),source:s.url??s.source})),officialLink:c.link,linkKind:c.linkKind};if(JSON.stringify([...evidence,row]).length>17500)break;evidence.push(row);}return evidence;
+ const evidence:unknown[]=[];for(const c of courses){const row={code:c.code,title:c.title,college:c.college,location:c.location,level:c.level,points2026Round1:scoreLabel(c),points2026Round2:scoreLabel(c,2),ordinaryPoints:c.points,duration:c.duration,category:c.category,restricted:c.restricted,requirements:c.requirements,summary:c.summary,sections:c.sections.slice(0,5).map(s=>({title:s.title,text:s.text.slice(0,500),source:s.url??s.source})),officialLink:c.link,linkKind:c.linkKind};if(JSON.stringify([...evidence,row]).length>15000)break;evidence.push(row);}return evidence;
 }

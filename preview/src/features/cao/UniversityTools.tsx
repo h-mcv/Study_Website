@@ -19,7 +19,7 @@ const choices=(values:string[],empty:string)=>[{id:'',label:empty},...unique(val
 const label=(value:string)=>value.replaceAll('_',' ').replace(/^\w/,c=>c.toUpperCase());
 const courseLink=(c:UniversityCourse)=>c.linkKind.includes('directory')?'Official course directory':'Official course information';
 function External({url,children}:{url:string|null;children:ReactNode}){return url&&url.startsWith('https://')?<a href={url} target="_blank" rel="noopener noreferrer">{children} ↗</a>:<span>{children}</span>;}
-function initialRoute(){const params=new URLSearchParams(window.location.search),course=params.get('course'),college=params.get('college'),tab=params.get('tab');return {course,college,tab:course?'courses':college?'colleges':tabs.some(t=>t.id===tab)?tab as Tab:'courses' as Tab};}
+function initialRoute():{course:string|null;college:string|null;tab:Tab}{const params=new URLSearchParams(window.location.search),course=params.get('course'),college=params.get('college'),tab=params.get('tab');return {course,college,tab:course?'courses':college?'colleges':tabs.some(t=>t.id===tab)?tab as Tab:'courses' as Tab};}
 function updateUrl(tab:Tab,course:string|null=null,college:string|null=null){if(!/^\/university-tools\/?$/.test(window.location.pathname))return;const params=new URLSearchParams();if(course)params.set('course',course);else if(college)params.set('college',college);else if(tab!=='courses')params.set('tab',tab);try{window.history.replaceState(window.history.state,'','/university-tools'+(params.size?'?'+params.toString():''));}catch{/* navigation remains usable */}}
 type Actions={open:(code:string)=>void;favourite:(c:UniversityCourse)=>void;compare:(c:UniversityCourse)=>void;add:(c:UniversityCourse)=>void;favourites:ReadonlySet<string>;compared:ReadonlySet<string>;saved:ReadonlySet<string>;saving:boolean;canSave:boolean};
 function CourseActions({course:c,actions:a}:{course:UniversityCourse;actions:Actions}){
@@ -34,7 +34,7 @@ function CourseTile({course:c,actions:a,reason,gap}:{course:UniversityCourse;act
  </article>;
 }
 function SourceSection({section:s}:{section:UniversityCourse['sections'][number]}){
- return <section className="university-text-section"><h3>{label(s.title)}</h3><p>{s.text}</p>{s.scope==='shared_family'&&<p className="small">Shared programme information; check the individual pathway.</p>}{(s.url||s.source)&&<p className="small university-source"><External url={s.url}>{s.source||'Source'}{s.page?' · p. '+s.page:''}</External></p>}</section>;
+ return <section className="university-text-section"><h3>{label(s.title)}</h3><p>{s.text}</p>{/shared|family/i.test(s.scope??'')&&<p className="small">Shared programme information; check the individual pathway.</p>}{(s.url||s.source)&&<p className="small university-source"><External url={s.url}>{s.source||'Source'}{s.page?' · p. '+s.page:''}</External></p>}</section>;
 }
 function CourseDetail({course:c,catalogue,actions,onBack,onCollege,onAi}:{course:UniversityCourse;catalogue:UniversityCatalogue;actions:Actions;onBack:()=>void;onCollege:(id:string)=>void;onAi:()=>void}){
  const [direction,setDirection]=useState<'similar'|'higher'|'lower'>('similar');

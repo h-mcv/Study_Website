@@ -6,6 +6,7 @@ export const workspaceRoutes = {
   'study': {label:'Study plan',kind:'planner',view:'Study plan'},
   'flashcards': {label:'Flashcards',kind:'backup',view:'flashcards'},
   'tests-and-exams': {label:'Tests and exams',kind:'backup',view:'assessments'},
+  'university-tools': {label:'University Tools',kind:'backup',view:'cao',lcOnly:true},
   'cao-planner': {label:'CAO planner',kind:'backup',view:'cao',lcOnly:true},
   'formula-book': {label:'Formula book',kind:'formula',view:null,lcOnly:true},
   'classes': {label:'Classes',kind:'backup',view:'classes'},
@@ -32,6 +33,6 @@ export const toolGroups=[
  {label:'Economics',slugs:['economics-simulator','economics-graph-generator','accounting-worksheet']},
  {label:'Languages',slugs:['irish-verb-conjugator','spanish-verb-conjugator','sraith-pictiur-randomiser','oral-practice','listening-practice','translate']},
  {label:'Music',slugs:['music-interval-trainer','music-chord-trainer','music-theory-trainer']},
- {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter','cao-points-calculator',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","marks-needed-calculator","leaving-cert-grade-explorer"]}
+ {label:'Study and coursework',slugs:['exam-countdown','exam-time-allocation','printable-study-timetable','bibliography-generator','word-counter',"grade-boundaries","study-catch-up-planner","essay-planner","pomodoro-timer","coursework-deadlines","subject-choice-adviser","marks-needed-calculator","leaving-cert-grade-explorer"]}
 ] as const;
 export const legacyRoutes: readonly {label:string;path:string;lcOnly?:boolean}[]=[];
