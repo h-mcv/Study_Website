@@ -252,7 +252,8 @@
     "Packet 004: all 5 papers and 3 distinct schemes verified against SHA256 and page counts. Four papers have base scales mapped, 2021 Foundation (58 printed subparts) has no supplied scheme. 2022/2021 HL raw maximum 220, 2021 Foundation 230, 2020 HL P1 compulsory 300 with unequal Section B question weights (50,45,55). Topic and base scale pass only; visual crop, full conditional rubric and independent source review outstanding. Resume packet 005.",
     "Packet 005 topic pass complete. All five paper and two scheme PDF hashes and page counts match supplied manifests. Two higher papers have base scales mapped; 2020 OL P1/P2 and Foundation have no scheme in packet. 2020 HL P2 Q4 summary (10C,15D) contradicts detailed notes (15D,10D); detailed marks provisionally recorded, grading blocked. All five papers are compulsory 300-mark structures. No more attached unprocessed papers; request packets 006–010. Exact crop and full rubric review pending.",
     "Owner requires original question AND scheme clips, separate extracted text and figures, question types and skills, plus original answer-region mapping for reuse of full-paper editor. HANDOFF.md updated. Two v2 source-rendered examples checked; 1,041 earlier entries still need complete content enrichment. No packets 006–010 attached yet; topic progress unchanged. Full rubrics and frontend integration not complete.",
-    "Enriched eight further 2026 HL P1 entries Q1B–Q3BII with original source-linked question and scheme clips (including Q1C two scheme pages), normalized solution and marking notes, exact working-grid coordinates, types/skills and linked context/dependencies. All eight question/scheme crops re-rendered and visually inspected. Raw PDF text fields not yet populated; normalized scheme text is not claimed as verbatim extraction. Q1C standalone array extraction pending. Ten crop pairs in total, two prior v2 examples, eight partial packages. No next ZIPs supplied. Continue with raw-text backfill and further enrichment or packet 006 once supplied."
+    "Enriched eight further 2026 HL P1 entries Q1B–Q3BII with original source-linked question and scheme clips (including Q1C two scheme pages), normalized solution and marking notes, exact working-grid coordinates, types/skills and linked context/dependencies. All eight question/scheme crops re-rendered and visually inspected. Raw PDF text fields not yet populated; normalized scheme text is not claimed as verbatim extraction. Q1C standalone array extraction pending. Ten crop pairs in total, two prior v2 examples, eight partial packages. No next ZIPs supplied. Continue with raw-text backfill and further enrichment or packet 006 once supplied.",
+    "Section A 2026 HL P1 content pass completed: 18 independently marked units with original clipped question and scheme images referenced by hash/page/rect, raw extracted text, normalized text, visual figure regions, types/skills, and mapped answer areas. Q5A three distinct writing cells; Q5B two question and two scheme pages, diagram and answer grids; Q1C standalone long-division and array regions. Nine new crop pairs rendered and visually checked; eight earlier entries raw text backfilled. Including one P2 example, 19 content packages populated. Structural reread checks passed. Raw text retains PDF glyph artefacts, normalized transcription and full marking criteria/general instructions require independent verification; frontend integration not yet built. Next Q7A."
   ],
   "completedTopicOnlyPapers": 5,
   "completedTopicPapers": 25,
@@ -262,12 +263,80 @@
   "lastCompletedPacket": 5,
   "nextPacket": 6,
   "contentPackageVersion": 2,
-  "completedContentEntries": 2,
-  "contentEnrichmentRemaining": 1041,
+  "completedContentEntries": 19,
+  "contentEnrichmentRemaining": 1024,
   "contentExamples": [
     {
       "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
       "key": "Q1A"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q1B"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q1C"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q2A"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q2BI"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q2BII"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q3A"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q3BI"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q3BII"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q4A"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q4B"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q4C"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q5A"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q5B"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q5C"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q6A"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q6B"
+    },
+    {
+      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+      "key": "Q6C"
     },
     {
       "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-2.json",
@@ -275,80 +344,13 @@
     }
   ],
   "editorIntegratedEntries": 0,
-  "checkedOriginalCropPairs": 10,
-  "partialContentEntries": 8,
-  "partialContentRecords": [
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q1B",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q1C",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "exact array crop pending",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q2A",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q2BI",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q2BII",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q3A",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q3BI",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    },
-    {
-      "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
-      "key": "Q3BII",
-      "originalQuestionAndSchemeClips": "rendered and visually checked",
-      "normalizedText": "recorded",
-      "rawText": "pending",
-      "standaloneFigure": "none required",
-      "editorIntegrated": false
-    }
-  ]
+  "checkedOriginalCropPairs": 19,
+  "partialContentEntries": 0,
+  "partialContentRecords": [],
+  "nextContent": {
+    "sourcePacket": 1,
+    "indexFile": "exam-archive/index/lc/maths/2026/higher-paper-1.json",
+    "key": "Q7A",
+    "note": "Complete Section B content packages Q7–Q10, then the remaining 2026 Higher Paper 2 entries and other papers. Continue with original source crops and raw/normalized text; no next ZIP needed for existing papers."
+  }
 }
