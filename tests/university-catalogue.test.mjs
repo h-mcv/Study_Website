@@ -36,3 +36,12 @@ test('AI retrieval is bounded and retains explicit course context',()=>{
  assert.ok(relevant.some(c=>c.code==='DN650'));assert.ok(relevant.some(c=>c.code==='DN670'));
  assert.ok(JSON.stringify(aiEvidence(relevant)).length<=15000);
 });
+
+import {validateComparisons} from '../preview/src/features/cao/written-comparison-model.ts';
+const comparisonDirectory=new URL('../preview/src/features/cao/comparisons/',import.meta.url);
+test('all 29 written comparisons are linked only to their profiled course groups',()=>{
+ const written=readdirSync(comparisonDirectory).filter(name=>/^part-.*\.json$/.test(name)).flatMap(name=>JSON.parse(readFileSync(new URL(name,comparisonDirectory),'utf8')));
+ assert.equal(written.length,29);assert.doesNotThrow(()=>validateComparisons(written,groups));
+ assert.ok(written.find(row=>row.id==='business-bess-vs-commerce').sections.some(s=>s.entries.some(e=>e.values.some(v=>v.label==='DN650')&&e.note)));
+ assert.ok(written.every(row=>row.sources.every(s=>s.url.startsWith('https://'))));
+});

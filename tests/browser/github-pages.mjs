@@ -29,6 +29,7 @@ try{
  assert.ok(page.url().startsWith(origin+base),'Primary homepage action must stay on GitHub Pages');
  await page.getByRole('link',{name:'University Tools',exact:true}).click();
  const explorer=page.getByRole('region',{name:'University Tools',exact:true});
+ await explorer.getByRole('link',{name:'Course Explorer',exact:true}).click();
  await explorer.getByLabel('Search courses',{exact:true}).fill('DN650');
  await explorer.getByRole('button',{name:'Commerce',exact:true}).click();
  await explorer.getByRole('heading',{name:'Entry requirements',exact:true}).waitFor();
@@ -37,7 +38,15 @@ try{
  await page.reload();
  await explorer.getByRole('heading',{name:'Entry requirements',exact:true}).waitFor();
  await explorer.getByRole('button',{name:'Lower points ↓',exact:true}).click();
- await explorer.getByRole('button',{name:'Points tools',exact:true}).click();
+ await explorer.getByRole('button',{name:/Read comparison:.*Business.*Commerce|Read comparison:.*Commerce.*Business/i}).first().click();
+ await explorer.getByRole('heading',{name:'Key differences',exact:true}).waitFor();
+ await explorer.getByRole('button',{name:'← Back to course',exact:true}).click();
+ await explorer.getByRole('heading',{name:'Entry requirements',exact:true}).waitFor();
+ await explorer.getByRole('link',{name:'University Tools',exact:true}).click();
+ await explorer.getByRole('link',{name:'Target grades',exact:true}).click();
+ await explorer.getByLabel('Target CAO points',{exact:true}).fill('550');
+ await explorer.getByRole('button',{name:'Find grade combinations',exact:true}).click();
+ await explorer.getByText('550 points',{exact:true}).waitFor();
  assert.ok(page.url().startsWith(origin+base));
  await page.goto(origin+base+'tools/');
  await page.getByRole('region',{name:'Study tool directory',exact:true}).waitFor();

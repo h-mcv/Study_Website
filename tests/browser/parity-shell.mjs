@@ -596,13 +596,16 @@ try{
   if(variant==='lc'){
    await nav.getByRole('link',{name:'University Tools',exact:true}).click();
    const university=account.page.getByRole('region',{name:'University Tools',exact:true});
+   await university.getByRole('link',{name:'Course Explorer',exact:true}).click();
    await university.getByLabel('Search courses',{exact:true}).fill('DN650');
    await university.getByRole('button',{name:'Commerce',exact:true}).click();
    await university.getByRole('heading',{name:'Entry requirements',exact:true}).waitFor();
    await university.getByRole('button',{name:'Lower points ↓',exact:true}).click();
-   await university.getByRole('button',{name:'CAO resources',exact:true}).click();
+   await university.getByRole('link',{name:'University Tools',exact:true}).click();
+   await university.getByRole('link',{name:'CAO resources',exact:true}).click();
    await university.getByRole('region',{name:'Deadlines',exact:true}).waitFor();
-   await university.getByRole('button',{name:'My CAO list',exact:true}).click();
+   await university.getByRole('link',{name:'University Tools',exact:true}).click();
+   await university.getByRole('link',{name:'My CAO list',exact:true}).click();
    await university.getByRole('link',{name:'Edit notes or manually entered choices',exact:true}).click();
    const cao=account.page.getByRole('region',{name:'Saved CAO planner'});await cao.getByRole('region',{name:'Your CAO trajectory'}).waitFor();
    await cao.getByRole('region',{name:'Deadlines',exact:true}).waitFor();

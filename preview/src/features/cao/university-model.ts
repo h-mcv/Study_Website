@@ -25,7 +25,7 @@ export function searchRank(course:UniversityCourse,query:string,loose=false){
  if(clean===normal(course.code))return 1000;
  if(!terms.length)return 0;
  let score=0, matched=0;
- for(const t of terms){const weight=hasWord(f.title,t)?10:hasWord(f.identity,t)?8:hasWord(f.category,t)?6:hasWord(f.content,t)?2:0;if(weight){matched++;score+=weight;}}
+ for(const t of terms){const weight=hasWord(f.title,t)?10:hasWord(f.identity,t)?8:hasWord(f.category,t)?6:loose&&hasWord(f.content,t)?2:0;if(weight){matched++;score+=weight;}}
  if(!matched||!loose&&matched<terms.length)return -1;
  return score+(f.title.includes(clean)?12:0)+matched*2;
 }
