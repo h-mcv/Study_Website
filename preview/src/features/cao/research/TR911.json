@@ -1,0 +1,337 @@
+{
+  "code": "TR911",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Cur.) Honours, NFQ 8"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "541 (catalogue)"
+    },
+    {
+      "label": "Duration",
+      "value": "4.5 years (NMBI); confirm 2027 cohort"
+    },
+    {
+      "label": "Places",
+      "value": "26 (Trinity course page)"
+    },
+    {
+      "label": "Clinical partner",
+      "value": "Children’s Health Ireland"
+    },
+    {
+      "label": "Registration",
+      "value": "Eligible to apply for both children's and general nursing registers"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Dual registration",
+      "text": "The integrated route prepares graduates to seek registration in both general and children's nursing, unlike a general nursing-only degree.",
+      "source_url": "https://www.nmbi.ie/Careers-in-Nursing-Midwifery/About-Nursing/Children-s-and-General-Nursing",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Course duration discrepancy",
+      "text": "NMBI describes a four-and-a-half-year integrated degree. Trinity’s main school page currently says four years, while its placement page describes year five. Confirm the structure applicable to the 2027 intake before accepting.",
+      "source_url": "https://www.nmbi.ie/Careers-in-Nursing-Midwifery/About-Nursing/Children-s-and-General-Nursing",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement schedule discrepancy",
+      "text": "The school’s placement page says the final year involves 36 continuous paid weeks. The main admissions page describes 26 supernumerary weeks in years 1–2 and paid blocks of 12 and 24 weeks in years 3–4. These descriptions do not establish the same timetable; the student's cohort planner is needed.",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/bachelor-in-science-nursing-childrens-and-general-nursing-integrated/student-placement-information/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical settings",
+      "text": "Paediatric and adult care are combined, including child and family health, surgical and medical wards, emergency, community and neonatal experience. Placements are linked to CHI and additional clinical settings.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/integrated-childrens-and-general-nursing/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Learning progression",
+      "text": "The dated 2024 module outline moves from foundational biology and nursing skills through acute and chronic conditions, progressively supervised practice, and evidence-based capstone work.",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment",
+      "text": "The admissions page describes written assessments, reflective work, skills testing and clinical assessment; the individual weighting and credit allocation were not published in the retrieved outline.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/integrated-childrens-and-general-nursing/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical simulation",
+      "text": "Simulation facilities support practice before patient contact; the school describes interdisciplinary learning before internship, reflective workshops and practical procedures training.",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/clinical-skills-centre/undergraduate/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry",
+      "text": "O6/H6 maths and one accepted lab science (Biology, Physics, Chemistry, joint Physics/Chemistry or Agricultural Science), in addition to Trinity general admission requirements. Health screening and Garda vetting apply; non-EU applicants are excluded according to the current course page.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/integrated-childrens-and-general-nursing/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "2027 change",
+      "text": "NMBI's new clinical assessment documents will apply when approved revised programmes commence, expected September 2027. Do not assume the 2024 outline is the final 2027 curriculum.",
+      "source_url": "https://www.nmbi.ie/Education/Education-Bodies/NCAD/NCAD-for-2025-Standards",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparing routes",
+      "text": "Compared with general nursing, this programme requires broader age-specific preparation and leads to eligibility for two registration divisions. Consider placement scheduling, travel and professional workload, not just the points.",
+      "source_url": "https://www.nmbi.ie/Careers-in-Nursing-Midwifery/About-Nursing/Children-s-and-General-Nursing",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Published July 2024 outline for years 1–4, selected electives and final internship."
+    },
+    {
+      "title": "Conflicting points",
+      "value": "Trinity's admissions page states 522 for 2026 without round; retain catalogue Round 1 541."
+    },
+    {
+      "title": "Applicant action",
+      "value": "Confirm exact 2027 duration and clinical calendar with the school."
+    }
+  ],
+  "caveats": [
+    "No current ECTS/module codes or assessment percentages retrieved.",
+    "Published duration and placement schedules conflict; 2027 programme revision pending.",
+    "No independent course-specific student accounts or verified employment statistics."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Foundation in Children's Nursing Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to General Nursing in Acute Settings",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 1,
+      "title": "General Nursing: Care Across the Lifespan",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 1,
+      "title": "Biological Sciences Underpinning Health and Wellbeing",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 1,
+      "title": "Health Promotion, Essential Knowledge for Skills and Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 1,
+      "title": "Psychosocial Foundations for Care",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 1,
+      "title": "Foundations for Professional Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Principles of Children's Nursing Care",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Principles of Adult Nursing Care",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Nursing Care of Adults with Altered Health 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Practice Placement",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Enhancing Professional Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Managing Care in Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 2,
+      "title": "Global Health Engagement",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective"
+    },
+    {
+      "year": 2,
+      "title": "Perspectives on Deafness",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective"
+    },
+    {
+      "year": 2,
+      "title": "Statistics for Healthcare Professionals",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective"
+    },
+    {
+      "year": 2,
+      "title": "Introduction to Race and Ethnicity",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective"
+    },
+    {
+      "year": 2,
+      "title": "Contribution to Society",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective"
+    },
+    {
+      "year": 3,
+      "title": "Nursing Care of Children with Altered Health",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 3,
+      "title": "Nursing Care of Adults with Altered Health 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 3,
+      "title": "Nursing Care of the Deteriorating and Critical Ill Adult",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 3,
+      "title": "Practice Placement",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 3,
+      "title": "Clinical Judgement, Professional Practice and Foundations of Management",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 3,
+      "title": "Patient Safety & Human Factors in Healthcare",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective; selected menu"
+    },
+    {
+      "year": 3,
+      "title": "An Appreciation of Contemporary Poetry in English",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective; selected menu"
+    },
+    {
+      "year": 3,
+      "title": "Contribution to Society",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective; selected menu"
+    },
+    {
+      "year": 3,
+      "title": "Nutrition and Wellness",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective; selected menu"
+    },
+    {
+      "year": 3,
+      "title": "Understanding Drug and Alcohol Addiction",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective; selected menu"
+    },
+    {
+      "year": 3,
+      "title": "Global Health Engagement",
+      "status": "option",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+      "selection_rule": "Choose one elective; selected menu"
+    },
+    {
+      "year": 4,
+      "title": "Applied Children's Nursing",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 4,
+      "title": "Practice Placement",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 4,
+      "title": "Using Research to Enhance Nursing and Midwifery Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 4,
+      "title": "Applied Clinical Management and Interprofessional Practice",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen"
+    },
+    {
+      "year": 5,
+      "title": "Continuous paid internship (placement page)",
+      "status": "indicative",
+      "source_url": "https://www.tcd.ie/nursing-midwifery/undergraduate/bachelor-in-science-nursing-childrens-and-general-nursing-integrated/student-placement-information/",
+      "cohort": "Published school placement page; timing disputed elsewhere"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/integrated-childrens-and-general-nursing/",
+    "https://www.tcd.ie/nursing-midwifery/undergraduate/module-descriptors/bsc-cur-childrens-gen",
+    "https://www.tcd.ie/nursing-midwifery/undergraduate/bachelor-in-science-nursing-childrens-and-general-nursing-integrated/student-placement-information/",
+    "https://www.nmbi.ie/Careers-in-Nursing-Midwifery/About-Nursing/Children-s-and-General-Nursing",
+    "https://www.nmbi.ie/Education/Education-Bodies/NCAD/NCAD-for-2025-Standards",
+    "https://www.tcd.ie/nursing-midwifery/clinical-skills-centre/undergraduate/"
+  ]
+}
