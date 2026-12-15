@@ -101,6 +101,7 @@ test('subject filters distinguish compulsory subjects, alternatives and unknown 
  assert.equal(assessMissingSubjects(course('DN670'),['maths']).status,'required');
  assert.equal(assessMissingSubjects(course('DN670'),['third-language']).status,'required');
  assert.equal(assessMissingSubjects(course('DN670'),['physics']).status,'not-listed');
+ assert.equal(assessMissingSubjects(course('DN670'),['irish']).status,'alternative');
  assert.equal(assessMissingSubjects(course('CK701'),['chemistry']).status,'required');
  assert.equal(assessMissingSubjects(course('CK701'),['physics']).status,'alternative');
  assert.equal(assessMissingSubjects(course('CK701'),['physics','biology']).status,'required');

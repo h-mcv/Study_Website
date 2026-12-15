@@ -48,7 +48,7 @@ function rules(c:UniversityCourse):Rules{
   if(/approved alternative/i.test(maths))add(['maths','other-option'],'Mathematics: '+maths);
   else add(['maths'],'Mathematics: '+maths);
  }else if(maths&&maths!=='-')uncertain(['maths'],'Mathematics: '+maths);
- for(const [id,val] of [['english',english],['irish',irish]] as const){if(grade.test(val)||val==='P')add([id],names[id]+': '+val,id==='irish'&&/exempt/i.test(val));else if(val&&val!=='-')uncertain([id],names[id]+': '+val);}
+ for(const [id,val] of [['english',english],['irish',irish]] as const){if(grade.test(val)||val==='P')add([id],names[id]+': '+val,id==='irish'&&/exempt/i.test(val+' '+general+' '+text('requirements_notes')));else if(val&&val!=='-')uncertain([id],names[id]+': '+val);}
  if(grade.test(either)){
   const englishOnly=/english specifically required|english only|^english\s+[HOF]\d|^F3\/O6\/H7 English/i.test(either)&&!/\bor Irish\b/i.test(either);
   add(englishOnly?['english']:['english','irish'],'English / Irish: '+either);
@@ -118,6 +118,6 @@ export function assessMissingSubjects(course:UniversityCourse,missing:readonly s
  if(blocked.length)return {status:'required',reasons:dedupe([...blocked,...alternatives,...unknown])};
  if(alternatives.length)return {status:'alternative',reasons:dedupe([...alternatives,...unknown])};
  if(unknown.length)return {status:'unknown',reasons:dedupe(unknown)};
- if(course.requirements.entry_requirements_status!=='course_summary')return {status:'unknown',reasons:['Course-specific requirements are incomplete.']};
+ if(course.requirements.entry_requirements_status!=='course_summary'||/^(?:see|refer to)\s+(?:notes?|programme|course|table)/i.test(clean(course.requirements.entry_requirements_specific)))return {status:'unknown',reasons:['Course-specific requirements are incomplete.']};
  return {status:'not-listed',reasons:['No matching requirement identified in the available course summary; verify the full entry rules.']};
 }
