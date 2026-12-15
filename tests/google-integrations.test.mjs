@@ -88,3 +88,15 @@ test('reviewed repeat Google task imports refresh deadlines without duplicating 
  assert.ok(applyGoogleImport(edited,{tasks:[{...task,due:'2027-01-09'}]}).error);
  assert.equal(edited.tasks[0].title,'My worksheet');
 });
+
+import {applyGoogleTaskCompletion} from '../preview/src/features/account/google-tasks-sync.ts';
+test('linked task completion updates only the reviewed local task with matching Google account',()=>{
+ const key='a'.repeat(64),task={provider:'tasks',accountKey:key,id:'list:task',title:'Worksheet',due:'2027-01-05',source:'School'};
+ const snapshot=applyGoogleImport({settings:{},subjects:[],tasks:[],events:[]},{tasks:[task]}).snapshot;
+ const row={localId:snapshot.tasks[0].id,sourceId:task.id,accountKey:key,title:task.title,remoteTitle:task.title,localDone:false,remoteDone:true,etag:'v1'};
+ assert.ok(applyGoogleTaskCompletion(snapshot,[{...row,accountKey:'b'.repeat(64)}]).error);
+ const result=applyGoogleTaskCompletion(snapshot,[row]);
+ assert.equal(result.snapshot.tasks[0].done,true);
+ assert.equal(snapshot.tasks[0].done,false);
+ assert.ok(applyGoogleTaskCompletion(result.snapshot,[row]).error);
+});
