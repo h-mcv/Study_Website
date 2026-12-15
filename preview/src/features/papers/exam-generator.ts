@@ -182,23 +182,25 @@ export async function generateExam(input:{paper:PaperDocument;docs:readonly Pape
   const section=plan.sections.find(s=>s.questions.includes(slot))!;
   const query=section.title+' '+slot.style;
   const patterns=rankEvidence(questionEvidence.filter(e=>e.questionType.toLowerCase()!=='format'),query,usedPatterns);
-  const patternText=evidenceContext(patterns,6000);
+  const patternText=evidenceContext(patterns,4300);
   const allowedPatterns=patterns.filter(e=>patternText.includes(JSON.stringify(e)));
-  const patternIds=await call(request,base+' Select one to three past-question evidence IDs whose assessed skill, command verb, subpart type and difficulty fit this slot. Prefer different topics/approaches across the new paper. These are models for the testing method only, never copy or reskin their question. Return {"ids":["..."]}.',identity+'\nSLOT '+JSON.stringify(slot)+'\n'+patternText,v=>decodeEvidenceSelection(v,allowedPatterns,1,3),signal);
-  const selectedPatterns=allowedPatterns.filter(e=>patternIds.includes(e.id));
-  const outcomeQuery=query+' '+selectedPatterns.map(e=>e.topic+' '+e.questionType+' '+e.guidance).join(' ');
   const eligible=outcomes.filter(e=>!/^(oral only|coursework only|practical only|performance only)$/i.test(e.questionType));
-  const rankedOutcomes=rankEvidence(eligible,outcomeQuery,usedOutcomes);
-  // A new outcome can be selected even when it has never appeared in a past paper.
-  const outcomeText=evidenceContext(rankedOutcomes,9000);
+  const rankedOutcomes=rankEvidence(eligible,query+' '+allowedPatterns.map(e=>e.topic+' '+e.questionType).join(' '),usedOutcomes);
+  const outcomeText=evidenceContext(rankedOutcomes,6500);
   const allowedOutcomes=rankedOutcomes.filter(e=>outcomeText.includes(JSON.stringify(e)));
-  const outcomeIds=await call(request,base+' Select one to four actual course outcomes that this slot can validly assess. The question must remain in syllabus, including level-specific limits, but may test outcomes not previously examined. Choose appropriate difficulty and prefer outcomes not already assessed. Do not select oral/coursework-only outcomes for written practice. Return {"ids":["..."]}.',identity+'\nSLOT '+JSON.stringify(slot)+'\nPAST QUESTION MODELS\n'+evidenceContext(selectedPatterns,3500)+'\nOUTCOMES\n'+outcomeText,v=>decodeEvidenceSelection(v,allowedOutcomes,1,4),signal);
-  const selectedOutcomes=allowedOutcomes.filter(e=>outcomeIds.includes(e.id));
-  const markingQuery=outcomeQuery+' '+selectedOutcomes.map(e=>e.topic+' '+e.questionType).join(' ');
-  const rankedMarking=rankEvidence(markingEvidence,markingQuery);
-  const markingText=evidenceContext(rankedMarking,10000);
+  const rankedMarking=rankEvidence(markingEvidence,query+' '+allowedPatterns.map(e=>e.topic+' '+e.questionType).join(' '));
+  const markingText=evidenceContext(rankedMarking,6500);
   const allowedMarking=rankedMarking.filter(e=>markingText.includes(JSON.stringify(e)));
-  const markingIds=await call(request,base+' Select one to five marking rules or examples that actually apply to the question style and skills being tested. Prefer rules from the selected year when conflicting. Look for actual mark ladders, alternative paths, method/accuracy marks, criteria, command verbs, caps and partial-credit boundaries. Do not choose irrelevant rules merely because the same topic occurs. Return {"ids":["..."]}.',identity+'\nSLOT '+JSON.stringify(slot)+'\nQUESTION MODELS\n'+evidenceContext(selectedPatterns,2800)+'\nOUTCOMES\n'+evidenceContext(selectedOutcomes,3500)+'\nMARKING EVIDENCE\n'+markingText,v=>decodeEvidenceSelection(v,allowedMarking,1,5),signal);
+  const assignment=await call(request,base+' Plan a fresh question for this slot before writing it. Select 1–3 past-question models matching the tested skills and structure (not to copy), 1–4 actual curriculum outcomes within the correct level and written component, and 1–5 marking rules/examples matching the question style and planned skill. Prefer unused outcomes and models, while respecting the blueprint. Outcomes need not have appeared before. Check exact mark ladders, examiner terminology, alternatives, rounding, consequential error, caps and partial-credit boundaries when supported; prioritise the selected year if schemes conflict. Choose compatible evidence across all three categories. Return {"questionIds":["..."],"outcomeIds":["..."],"markingIds":["..."]}.',identity+'\nSLOT '+JSON.stringify(slot)+'\nPAST QUESTION MODELS\n'+patternText+'\nCURRICULUM\n'+outcomeText+'\nMARKING EVIDENCE\n'+markingText,v=>{
+   if(!isRecord(v))return;
+   const patternIds=decodeEvidenceSelection({ids:v.questionIds},allowedPatterns,1,3);
+   const outcomeIds=decodeEvidenceSelection({ids:v.outcomeIds},allowedOutcomes,1,4);
+   const markingIds=decodeEvidenceSelection({ids:v.markingIds},allowedMarking,1,5);
+   return patternIds&&outcomeIds&&markingIds?{patternIds,outcomeIds,markingIds}:undefined;
+  },signal);
+  const {patternIds,outcomeIds,markingIds}=assignment;
+  const selectedPatterns=allowedPatterns.filter(e=>patternIds.includes(e.id));
+  const selectedOutcomes=allowedOutcomes.filter(e=>outcomeIds.includes(e.id));
   const selectedMarking=allowedMarking.filter(e=>markingIds.includes(e.id));
   const selectedEvidence=[...selectedPatterns,...selectedOutcomes,...selectedMarking];
   const evidenceText=JSON.stringify(selectedEvidence);
