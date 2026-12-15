@@ -1,0 +1,500 @@
+{
+  "code": "DC194",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BEng (Hons) with optional integrated MEng"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "542"
+    },
+    {
+      "label": "Maths",
+      "value": "H4 Mathematics or H4 Applied Maths plus H5 Maths"
+    },
+    {
+      "label": "Placement",
+      "value": "Paid INTRA in year 3"
+    },
+    {
+      "label": "MEng progression",
+      "value": "50% aggregate over years 1 and 2"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Technical orientation",
+      "text": "Mechanical design is combined with environmental performance, energy conversion and sustainable industrial processes. This is a quantitative engineering programme, not an environmental policy degree.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/Sustainability-Engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Foundation",
+      "text": "Common engineering curriculum: 60 credits; the published introductory table includes individual assessment weights. Confirm the current registration table.",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Curriculum sequence",
+      "text": "Years two and three develop mechanics, thermofluids, renewable energy and process design. Advanced BEng topics cover buildings, energy management and waste; the integrated pathway has additional placement and a fifth-year project.",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression",
+      "text": "The 2026/27 rules require 60 credits in normal progression. A board can permit a single outstanding module up to 10 credits in exceptional circumstances on the BEng route. MEng transfer requires a 50% average across the first two years.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Award classification",
+      "text": "Integrated weights for years 1–5 are 0/5/10/20/65; the exceptional BEng exit uses 0/10/15/75 and a 15-credit summer project, yielding 255 credits. Standalone BEng regulations specify 10% and 15% contributions from years 2 and 3.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment rule",
+      "text": "For the BEng, EEG1009 and PHY1037 use the better of the normal combined mark or examination result. PHY1037 is also specified in integrated regulations.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Industry and careers",
+      "text": "Year-three paid placement is compulsory; industry mentors and projects support applied learning. Potential areas include plant efficiency, low-carbon design and energy auditing; salary and employer allocation are not guaranteed.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/Sustainability-Engineering",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Example of project work",
+      "text": "The 2026 expo lists a project examining end-of-life routes for electric vehicle batteries. This is one example of work, not a compulsory project topic.",
+      "source_url": "https://www.dcu.ie/fec-expo/2026/141531",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Accreditation evidence",
+      "text": "DCU's older 2026 prospectus anticipated accreditation after the first graduating cohort in 2025/26. The current website makes a general engineering accreditation claim. Confirm the specific award and cohort on the professional register rather than assuming accreditation from either statement alone.",
+      "source_url": "https://www.engineersireland.ie/Professionals/Membership/Become-a-member/Accredited-third-level-courses",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Compare DC195 for a broader mechanical manufacturing emphasis and GY413 for greater emphasis on cross-disciplinary energy conversion, electrical systems and buildings.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/Sustainability-Engineering",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Common-year credits and assessment table, indicative prospectus topics for both paths."
+    },
+    {
+      "title": "Classification",
+      "value": "Integrated award weights sum to 100%."
+    },
+    {
+      "title": "Decision point",
+      "value": "Strong mathematics and physics preparation; sustainability is implemented through technical design."
+    }
+  ],
+  "caveats": [
+    "Exact later-year current registration tables and module assessment percentages not established.",
+    "Specific Engineers Ireland accreditation cohort not independently confirmed.",
+    "No reliable independent course-specific student account established."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "EEG1000",
+      "title": "Fundamentals of Professional Development",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 70,
+        "exam": 30
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1001",
+      "title": "Project and Technical Drawing",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1002",
+      "title": "Software Development for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1003",
+      "title": "Engineering Mechanics: Statics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 40,
+        "exam": 60
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1004",
+      "title": "Introduction to Electronics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1005",
+      "title": "Numerical Problem Solving for Engineers",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1006",
+      "title": "Materials Engineering",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1007",
+      "title": "Engineering Mathematics 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 1,
+      "code": "EEG1008",
+      "title": "Engineering Mathematics 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 30,
+        "exam": 70
+      }
+    },
+    {
+      "year": 1,
+      "code": "FSH104",
+      "title": "Basic Sciences for Engineering",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/getting-started",
+      "cohort": "Published Getting Started table; verify registration",
+      "exam_coursework": {
+        "coursework": 100,
+        "exam": 0
+      }
+    },
+    {
+      "year": 2,
+      "title": "Engineering Mathematics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Design and Solid Modelling",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Thermodynamics: Energy",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Electrical Power and Electromechanical Systems",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Fluid Mechanics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Engineering Mechanics: Dynamics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Pneumatics and Hydraulics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Data Analytics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Renewable Energy",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Pollution and Biosphere",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 2,
+      "title": "Mechanics of Materials",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Life Cycle Assessment and Decarbonisation",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Measurement and Signal Processing",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Fundamentals of Control",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Environmental Legislation, Standards and Risk",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Thermodynamics: Exergy",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Sustainable Process Design Project",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Process and System Modelling",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "Project and Quality Management",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 3,
+      "title": "INTRA",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/"
+    },
+    {
+      "year": 4,
+      "title": "Building Physics and Systems",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Energy Auditing and Management",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Water and Waste Management",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Smart Energy Systems",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Emerging Sustainable Technologies",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Heat and Mass Transfer",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Year 4 Project",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "BEng"
+    },
+    {
+      "year": 4,
+      "title": "Entrepreneurship for Engineers",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 4,
+      "title": "Project",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 4,
+      "title": "INTRA 2",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Whole Life Cycle Assessment",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Turbomachinery",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Computational Thermofluid Dynamics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Building Physics and Systems",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Energy Auditing and Management",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Heat and Mass Transfer",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    },
+    {
+      "year": 5,
+      "title": "Year 5 Project",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+      "pathway": "Integrated MEng"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-mechanical-and-manufacturing-engineering/Sustainability-Engineering",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/getting-started",
+    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/99/",
+    "https://www.dcu.ie/fec-expo/2026/141531",
+    "https://www.engineersireland.ie/Professionals/Membership/Become-a-member/Accredited-third-level-courses"
+  ]
+}
