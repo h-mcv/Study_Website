@@ -37,3 +37,10 @@
 .poker-lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .poker-lobby>div{border:1px solid currentColor;border-radius:8px;padding:10px;font-weight:600}
 @media(max-width:500px){.poker-felt{border-width:4px;border-radius:20px;padding:12px 6px}.poker-seat{flex:0 1 92px;padding:6px 3px}.poker-center{padding-top:12px}.poker-community{gap:4px}.poker-actions>button{flex:1 1 auto}.poker-own{padding:9px}.poker-top{gap:6px}}
+
+.poker-room-list{display:grid;gap:8px}
+.poker-room-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--sl-border, #85858566);border-radius:8px}
+.poker-room-list-item>div{min-width:0}
+.poker-room-list-item small{display:block;margin-top:3px}
+.poker-room-bar h3{margin:0}
+@media(max-width:500px){.poker-room-list-item{padding:9px;gap:8px}}
