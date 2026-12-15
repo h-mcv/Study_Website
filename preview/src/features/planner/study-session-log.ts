@@ -1,8 +1,9 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
+import {decodeActivityMeasurements,type ActivityMeasurement} from '../learning/activity-history.ts';
 import {readDate} from './planner-model.ts';
 import {readSavedStudyPlans} from './saved-study-plans.ts';
 
-export type StudySessionLogCommand={kind:'save-study-session';sessionId:string;date:string;taskMs:number;rating:'good'|'ok'|'bad'|null;taskIds:string[];topicIds:string[]};
+export type StudySessionLogCommand={kind:'save-study-session';sessionId:string;date:string;taskMs:number;rating:'good'|'ok'|'bad'|null;taskIds:string[];topicIds:string[];activities?:ActivityMeasurement[]};
 type Result={snapshot:LegacyStudySnapshot}|{error:string};
 type CompleteTask=(snapshot:LegacyStudySnapshot,id:string)=>Result;
 const rows=(value:unknown)=>Array.isArray(value)?value:[];
@@ -16,6 +17,8 @@ export function saveStudySession(snapshot:LegacyStudySnapshot,command:StudySessi
  if(!readDate(today)||!readDate(command.date)||command.date!==today||typeof command.sessionId!=='string'||!command.sessionId.trim()||command.sessionId.length>128||
   !Number.isFinite(command.taskMs)||command.taskMs<0||command.taskMs>86400000||!uniqueIds(command.taskIds)||!uniqueIds(command.topicIds)||
   command.rating!==null&&!['good','ok','bad'].includes(command.rating))return {error:'Review a valid current study session.'};
+ const activities=command.activities===undefined?undefined:decodeActivityMeasurements(command.activities,command.taskMs);
+ if(activities===null)return {error:'Review the session activity durations before saving.'};
  if(!command.taskMs&&!command.rating&&!command.taskIds.length&&!command.topicIds.length)return {error:'There is no session activity to save.'};
  if(snapshot.studySessionLog!==undefined&&!Array.isArray(snapshot.studySessionLog))return {error:'Saved session history needs recovery.'};
  const history=rows(snapshot.studySessionLog);
@@ -52,5 +55,5 @@ export function saveStudySession(snapshot:LegacyStudySnapshot,command:StudySessi
    next={...next,studyPlans:plans};
   }
  }
- return {snapshot:{...next,coins:coins+earned,studySessionLog:[...history,{id:command.sessionId,date:today,overallRating:command.rating,itemCount:command.taskIds.length+command.topicIds.length,isSupervised:false,durationMinutes:Math.round(command.taskMs/60000)}]}};
+ return {snapshot:{...next,coins:coins+earned,studySessionLog:[...history,{id:command.sessionId,date:today,overallRating:command.rating,itemCount:command.taskIds.length+command.topicIds.length,isSupervised:false,durationMinutes:Math.round(command.taskMs/60000),...(activities?.length?{learningActivitiesV1:activities}:{})}]}};
 }
