@@ -63,3 +63,15 @@ test('original deep-research profiles remain intact and new profiles are validat
  }
  const extras=JSON.parse(readFileSync(new URL('extra-facts.json',researchDirectory),'utf8'));assert.equal(extras.length,632);assert.ok(extras.every(row=>courses.some(c=>c.code===row.code)&&row.facts.length));
 });
+
+const deepDirectory=new URL('../preview/src/features/cao/deep-research/',import.meta.url);
+test('master deep_research is not lost: all 146 active records and DN670 detail are indexed',()=>{
+ const index=JSON.parse(readFileSync(new URL('manifest.json',deepDirectory),'utf8'));
+ const rows=readdirSync(deepDirectory).filter(n=>/^part-.*\.json$/.test(n)).flatMap(n=>JSON.parse(readFileSync(new URL(n,deepDirectory),'utf8')));
+ assert.equal(rows.length,146);assert.equal(Object.keys(index).length,146);assert.equal(new Set(rows.map(r=>r.code)).size,146);
+ assert.equal(rows.reduce((n,r)=>n+r.sections.length,0),968);assert.equal(rows.reduce((n,r)=>n+r.modules.length,0),553);
+ for(const row of rows){assert.ok(courses.some(c=>c.code===row.code));assert.ok(JSON.parse(readFileSync(new URL(index[row.code],deepDirectory),'utf8')).some(r=>r.code===row.code));assert.ok(row.sections.every(s=>s.title&&s.text&&s.kind));assert.ok(!Object.hasOwn(row,'sources'));}
+ const ef=rows.find(r=>r.code==='DN670');assert.equal(ef.sections.length,21);assert.equal(ef.modules.length,74);assert.ok(ef.modules.some(m=>m.code==='MATH10130'&&m.exam_coursework?.some(a=>a.components.some(c=>c.weight_percent===85))));assert.equal(ef.details.find(d=>d.title==='Assessments').value.length,3);
+ const links=JSON.parse(readFileSync(new URL('comparison-links.json',deepDirectory),'utf8'));assert.deepEqual(links['ucd-economics-ems-economics-finance'],['DN670','DN700','DN710']);
+ assert.ok(Object.entries(links).every(([id,codes])=>groups.some(g=>g.id===id&&g.codes.every(code=>codes.includes(code)))&&codes.every(code=>courses.some(c=>c.code===code))));
+});
