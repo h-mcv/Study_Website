@@ -132,3 +132,13 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - TR003: 2026/27 first-year menu, second-year credit configurations, advanced specialist menus and all 13 linked List I pairs, 20-credit dissertation. Duplicate published HIU33110 code omitted pending clarification; exchange directory assessment example distinguished from dated current menu. Remaining year-three credit allocation and full assessment weights outstanding.
 - Four profiles read back from main: 40 sections and 163 module/option/grouped entries. JSON parsing, semester/pathway key uniqueness, source URL mapping and known core totals checked. Conflicting unspecified-round institution points retained as caveats without changing catalogue Round 1 values. No local build/browser test; all four profiles remain partial.
 - Prior baseline 35 fully expanded; 57 further partial; 54 awaiting expansion (92/146 touched). Next CK301, GY104, TR061 (534), then TR055, TR086 (533), subject to prior coverage.
+
+## 2026-12-15 — batch 69
+
+- CK301: current first-year core, constitutional alternatives and electives, three degree pathways and placement choices; explicitly historical 2022/23 advanced ordinary BCL tables because live catalogue redirects. Qualified independent graduate anecdote.
+- GY104: current core and selected optional rows; four-year overview contradicts numbered three-year curriculum table, and second-year visible core totals 50 rather than 60. Preserved original labels and flagged gaps. PSI accreditation through February 2030, placement and research routes.
+- TR061: current first- and second-year module patterns, prerequisites, nanoscience allocation, maths assessment and independent first-year workload anecdote. Handbook screenshots checked; five advanced specialisation tables outstanding.
+- TR055: grouped curriculum topics, CORU approved qualification, placements and assessment; second-year duration difference between course and clinical education pages flagged. No invented credits or codes.
+- TR086: all nine coded German modules, verified 60-credit stage blocks, Erasmus credit and progression rules, 30/70 degree weighting, German case study and 2027 entry requirements. Business topics indicative; individual business module tables outstanding.
+- Five files read back on main: 49 sections, 166 module/option/grouped entries; JSON, module key uniqueness, source mapping and known credit sums checked. No catalogue or comparison changes, no local build/browser test. All remain partial.
+- Prior baseline 35 fully expanded; 62 further partial; 49 awaiting expansion (97/146 touched). Next CK125, CK302, DC205, DC208, DN262, DN425, GY318, LM056, TU867 (532), subject to prior coverage.
