@@ -1,4 +1,4 @@
-import { asLegacyStudySnapshot, type LegacyStudySnapshot } from './legacy-snapshot.ts';
+import { asLegacyStudySnapshot, isRecord, type LegacyStudySnapshot } from './legacy-snapshot.ts';
 import { type createStudySession } from './study-session.ts';
 import { readLegacyRecoveryStorage, readLegacyStudyStorage } from './legacy-storage.ts';
 import { otherCacheOwner, readReviewableLegacyCopy, type createLegacyCacheBaseline } from './legacy-cache-baseline.ts';
@@ -24,10 +24,34 @@ export type ForeignCacheReview=Readonly<{destination:'empty'|'existing'}>;
 type Retention = { status: 'retained' } | { status: 'unavailable' | 'superseded' | 'reload' };
 type Session = Pick<ReturnType<typeof createStudySession>, 'getSnapshot' | 'refreshAccount' | 'acceptConfirmedWrite'>;
 
+/** Merge only provably independent changes against a common account revision.
+ * Arrays and scalar values are atomic; conflicting edits are never guessed.
+ * Missing top-level domains in an old browser snapshot are not deletions.
+ */
+function mergeIndependentChanges(base:LegacyStudySnapshot,local:LegacyStudySnapshot,next:LegacyStudySnapshot):LegacyStudySnapshot|null {
+  if(Object.keys(base).some(key=>!Object.hasOwn(local,key)))return null;
+  const missing=Symbol('missing'), conflict=Symbol('conflict');
+  function merge(a:unknown,b:unknown,c:unknown,depth:number):unknown {
+    if(sameStudyData(b,a))return c;
+    if(sameStudyData(c,a)||sameStudyData(b,c))return b;
+    if(depth>=32||!isRecord(a)||!isRecord(b)||!isRecord(c))return conflict;
+    const entries:[string,unknown][]=[];
+    for(const key of new Set([...Object.keys(a),...Object.keys(b),...Object.keys(c)])){
+      const read=(record:Readonly<Record<string,unknown>>)=>Object.hasOwn(record,key)?record[key]:missing;
+      const value=merge(read(a),read(b),read(c),depth+1);
+      if(value===conflict)return conflict;
+      if(value!==missing)entries.push([key,value]);
+    }
+    return Object.fromEntries(entries);
+  }
+  return asLegacyStudySnapshot(merge(base,local,next,0));
+}
+
 /** Coordinate planner and flashcard commands over one verified account revision. */
 export function createAccountStudyWriter(
   client: StudyStateWriteClient, session: Session, storage: Pick<Storage, 'getItem'>,
-  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'> & Partial<Pick<ReturnType<typeof createLegacyCacheBaseline>,'approveRetainedCopy'|'approveForeignCache'>>
+  baseline?: Pick<ReturnType<typeof createLegacyCacheBaseline>,'verify'> & Partial<Pick<ReturnType<typeof createLegacyCacheBaseline>,'approveRetainedCopy'|'approveForeignCache'>>,
+  automaticRecovery=false
 ) {
   const submitted = new WeakSet();
   let dispatching = false;
@@ -44,9 +68,39 @@ export function createAccountStudyWriter(
   async function compatibleLocal(account:ReturnType<Session['getSnapshot']>) {
     if(account.status!=='account'||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return false;
     try {
-      const compatible=baseline?await baseline.verify(account.cloud):hasCompatibleLocalBaseline(storage,account.cloud);
-      return compatible&&session.getSnapshot()===account;
+      const cloud=account.cloud;
+      const isCurrent=()=>session.getSnapshot()===account;
+      const compatible=baseline?await baseline.verify(cloud):hasCompatibleLocalBaseline(storage,cloud);
+      if(!isCurrent())return false;
+      if(compatible)return true;
+      if(!automaticRecovery||!baseline)return false;
+      const local=readLegacyStudyStorage(storage,account.accountId);
+      // A foreign cache is never opened, copied or modified by this account.
+      if(local.status==='other-account'){
+        const other=otherCacheOwner(storage,account.accountId);
+        return !!other&&isCurrent()&&otherCacheOwner(storage,account.accountId)===other;
+      }
+      if(local.status!=='ready'||local.sync.ownerId!==account.accountId||!baseline.approveRetainedCopy)return false;
+      const copy=readReviewableLegacyCopy(storage,account.accountId);
+      if(!copy||copy.kind!=='account'||copy.fingerprint!==JSON.stringify(['account',local.sync,local.snapshot]))return false;
+      // Exact content is safe even if an old dirty flag was left behind.
+      // For older copies require an explicit clean marker and valid timestamps.
+      const previous=Date.parse(local.sync.cloudRevision??''),current=Date.parse(cloud.revision);
+      const cleanOlder=local.sync.dirty===false&&storage.getItem('simple-study-v1:dirty')==='0'
+        &&Number.isFinite(previous)&&Number.isFinite(current)&&previous<current
+        &&local.sync.updatedAt!==null&&local.sync.updatedAt<=previous;
+      if(!cleanOlder&&!sameStudyData(local.snapshot,cloud.snapshot))return false;
+      return await baseline.approveRetainedCopy(cloud,copy.fingerprint,isCurrent)&&isCurrent();
     } catch { return false; }
+  }
+  function pendingLocal(account:ReturnType<Session['getSnapshot']>){
+    if(!automaticRecovery||!baseline?.approveRetainedCopy||account.status!=='account'||account.cloud.status!=='ready'||account.cloud.ownerId!==account.accountId)return null;
+    const local=readLegacyStudyStorage(storage,account.accountId);
+    if(local.status!=='ready'||local.sync.ownerId!==account.accountId||local.sync.dirty!==true
+      ||local.sync.cloudRevision!==account.cloud.revision||local.sync.updatedAt===null
+      ||!Number.isFinite(Date.parse(account.cloud.revision))||local.sync.updatedAt<Date.parse(account.cloud.revision))return null;
+    const copy=readReviewableLegacyCopy(storage,account.accountId);
+    return copy?.kind==='account'&&copy.fingerprint===JSON.stringify(['account',local.sync,local.snapshot])?copy:null;
   }
   const writer = {
     reviewFileBackup(raw:string,expected:ReturnType<Session['getSnapshot']>):FileBackupReview|null {
@@ -231,7 +285,9 @@ export function createAccountStudyWriter(
       const account = session.getSnapshot();
       if (account.status !== 'account' || account.cloud.status !== 'absent') return { status: 'unavailable' };
       if (dispatching || submitted.has(account.cloud)) return { status: 'reload' };
-      if (readLegacyStudyStorage(storage, account.accountId).status !== 'absent'
+      const local=readLegacyStudyStorage(storage,account.accountId);
+      const isolated=automaticRecovery&&local.status==='other-account'&&otherCacheOwner(storage,account.accountId)!==null;
+      if ((local.status !== 'absent'&&!isolated)
         || readLegacyRecoveryStorage(storage, account.accountId).status !== 'absent') {
         return { status: 'rejected', message: 'Review existing device work before starting an empty account.' };
       }
@@ -261,7 +317,8 @@ export function createAccountStudyWriter(
       catch { /* An unavailable cache proof must not permit a write. */ }
       if(session.getSnapshot()!==account)return {status:'superseded'};
       if(dispatching||submitted.has(cloud))return {status:'reload'};
-      if(!compatible)return {status:'rejected',message:'Local study data needs review before saving to this account.'};
+      const pending=compatible?null:pendingLocal(account);
+      if(!compatible&&!pending)return {status:'rejected',message:automaticRecovery?'Browser and account data could not be reconciled safely. No save was sent. Open Settings → Advanced recovery to review both copies.':'Local study data needs review before saving to this account.'};
       const isCurrent = () => session.getSnapshot() === account;
       dispatching = true;
       try {
@@ -273,16 +330,23 @@ export function createAccountStudyWriter(
           if ('error' in changeResult) return { status: 'rejected', message: changeResult.error };
           const detached = asLegacyStudySnapshot(structuredClone(changeResult.snapshot));
           if (!detached) return { status: 'rejected', message: 'This change produced invalid study data.' };
-          next = detached;
+          if(pending){
+            const merged=mergeIndependentChanges(cloud.snapshot,pending.snapshot,detached);
+            if(!merged)return {status:'rejected',message:'The browser and this change edit the same study data. Both copies have been kept. Open Settings → Advanced recovery.'};
+            next=merged;
+          }else next = detached;
         } catch {
           return { status: 'rejected', message: 'This change could not be applied to the saved account data.' };
         }
-        if (!isCurrent()) return { status: 'superseded' };
+        if (!isCurrent()||(pending&&pendingLocal(account)?.fingerprint!==pending.fingerprint)) return { status: 'superseded' };
         submitted.add(cloud);
         const result = await writeStudySnapshot(client, accountId, next, cloud.revision, isCurrent);
         if (result.status !== 'saved') return result;
-        return session.acceptConfirmedWrite(account, next, result.revision)
-          ? { ...result, snapshot: next } : { status: 'superseded' };
+        if(!session.acceptConfirmedWrite(account,next,result.revision))return {status:'superseded'};
+        const confirmed=session.getSnapshot();
+        if(pending&&confirmed.status==='account'&&confirmed.accountId===accountId&&confirmed.cloud.status==='ready'&&confirmed.cloud.revision===result.revision)
+          await baseline?.approveRetainedCopy?.(confirmed.cloud,pending.fingerprint,()=>session.getSnapshot()===confirmed);
+        return { ...result, snapshot: next };
       } finally { dispatching = false; }
     }
   };

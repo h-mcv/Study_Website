@@ -805,7 +805,9 @@ async function checkScientificAndCao(page,site,origin,variant){
   await page.getByLabel('Grade 2',{exact:true}).selectOption('H2');
   await page.getByText('213 points',{exact:true}).first().waitFor();
   assert.equal(await page.getByLabel('Target points',{exact:true}).count(),0);
-  await page.goto(origin+'/university-tools?tab=target');
+  // Isolated preview requires an explicit synthetic backup; production has a public guest workspace.
+  await page.goto(origin+'/university-tools?view=target');
+  await page.getByLabel('Open study backup').setInputFiles({name:'cao-fixture.json',mimeType:'application/json',buffer:flashcardBackup});
   await page.getByLabel('Target CAO points',{exact:true}).fill('625');
   await page.getByRole('button',{name:'Find grade combinations'}).click();
   await page.getByText('6×H1 (+25 eligible HL Maths bonus)',{exact:true}).waitFor();

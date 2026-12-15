@@ -152,7 +152,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const production=config.mode==='production';
   const baseline=useMemo(()=>production?createLegacyCacheBaseline(storage):undefined,[production,storage]);
   const writer = useMemo(() => createAccountStudyWriter(client as unknown as StudyStateWriteClient, session,
-    storage,baseline), [client, session,storage,baseline]);
+    storage,baseline,production), [client, session,storage,baseline,production]);
   const activity=useMemo(()=>createAccountActivity(client.auth,session,config,recoveryFetch.fetch),[client,session,config,recoveryFetch]);
   const adminActive=useRef(adminOpen);adminActive.current=adminOpen;
   const record=useCallback((event:string|undefined)=>{
@@ -351,6 +351,25 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       return false;
     } finally { saving.current = false; setStudyBusy(false); }
   }
+
+  // Refresh in the background only when no editor, save or study session can
+  // be interrupted. A known remote change still blocks writes while editing.
+  useEffect(()=>{
+    if(!production||!cloud||!account||remoteChange!==cloud||busy||studyBusy||protectedPending||guidedActive||adminOpen||studyStatus?.reload||drafts.working||writer.isBusy()||session.getSnapshot()!==account)return;
+    if(writer.refresh())setRemoteChange(null);
+  },[production,cloud,account,remoteChange,busy,studyBusy,protectedPending,guidedActive,adminOpen,studyStatus?.reload,drafts.working,writer,session]);
+
+  // The offline deck journal already checks the original per-deck baseline
+  // and uses compare-and-swap on both the server and the local journal.
+  // Try once per owner/draft/revision; genuine conflicts keep both copies.
+  const automaticDeckAttempt=useRef<string|null>(null);
+  useEffect(()=>{
+    if(!production||!cloud||!account||!drafts.pending||drafts.working||busy||studyBusy||protectedPending||guidedActive||adminOpen||studyStatus?.reload||remoteChange===cloud||writer.isBusy()||session.getSnapshot()!==account)return;
+    const key=JSON.stringify([cloud.ownerId,drafts.pending.id,cloud.revision]);
+    if(automaticDeckAttempt.current===key)return;
+    automaticDeckAttempt.current=key;
+    void drafts.sync(saveStudy);
+  },[production,cloud,account,drafts.pending,drafts.working,busy,studyBusy,protectedPending,guidedActive,adminOpen,studyStatus?.reload,remoteChange,writer,session,drafts.sync,saveStudy]);
 
   const checkCourseCoverage:CheckCoverage=async(subjectId,spec,record,signal,progress)=>{
     if(!cloud||!account)return 'Verified account required.';
@@ -659,7 +678,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
       {(!mobile||presentation)&&account&&!busy&&<SparkyDock key={'sparkydock:' + (account.accountId)} inline={view==='sparky'} legacyStyle={!!presentation} blocked={protectedPending||studyBusy||adminOpen||Boolean(studyStatus?.reload)} pending={sparkyPending} openRequest={setupPhotoRequest}><Sparky originalUrl={site.origin} onUsed={()=>record('ai_study_assistant_chat')} onPendingChange={setSparkyPending} {...(!otherPending?{request:mathsRequest}:{})} {...(cloud&&!studyBusy&&!studyStatus?.reload&&remoteChange!==cloud&&!otherPending?{source:{snapshot:cloud.snapshot,revision:cloud.revision,commit:planner.commit}}:{})}/></SparkyDock>}
       {view==='sparky'&&!account&&!busy&&<Sparky key="sparky:guest" originalUrl={site.origin}/>}
       {view==='maths'&&!busy&&<MathsHelper key={(account?.accountId??'guest')+':'+(mathsDraft?.id??'new')} {...(mathsDraft?{initialDraft:mathsDraft.draft}:{})} initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'} {...(account?{request:mathsRequest}:{})}/>}
-      {production&&!busy&&<>{account&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}</>}
+      {production&&!busy&&<>{account&&account.cloud.status!=='ready'&&<ForeignCachePanel key={'foreign-'+account.accountId} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}</>}
       {production&&!busy&&!settingsDialog&&view==='recovery'&&recoveryPanels}
       {production&&!busy&&snapshot.status==='account-offline'&&view!=='recovery'&&<details><summary>Advanced recovery</summary>{recoveryPanels}</details>}
       {view==='assessments'&&snapshot.status==='guest'&&!presentation&&<p>Set up your exam year and subjects to receive your official exam timetable automatically.</p>}
