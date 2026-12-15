@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import {buildControlReference} from './scripts/website-control-reference.ts';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import {reactStartupReport} from './scripts/react-startup-report.ts';
@@ -45,6 +46,7 @@ export default defineConfig(({ command }) => {
       }
     }, react(),reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
+      __STUDY_CONTROL_REFERENCE__: JSON.stringify(variant==='hub'?[]:buildControlReference(fromRoot('./preview/src')).filter(row=>variant==='lc'||!row.lcOnly)),
       __STUDY_SITE_VARIANT__: JSON.stringify(variant),
       __STUDY_PARITY_SHELL__: JSON.stringify(process.env.STUDY_PARITY_SHELL==='1'),
       __STUDY_DESIGN_PREVIEW__: JSON.stringify(designPreview),
