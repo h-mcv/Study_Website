@@ -559,44 +559,28 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
     onPendingChange={setStudyPrefsPending} onClose={presentation.onCloseSettings}/>}
    {presentation&&cloud&&!mobile&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={!!settingsBlocked||appearancePending}/>}
   </>;
+  const googleAdvancedTools=<>
+   {cloud&&!mobile&&<GoogleCalendarExport key={'google-export:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account}/>}
+   {cloud&&!mobile&&<GoogleClassroomGrades key={'google-grades:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} onSave={async(add,remove)=>{
+    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
+    const result=await writer.commit(cloud.revision,current=>applyGoogleGradeChanges(current,add,remove));
+    return result.status==='saved'?'':'message' in result?result.message:'The grades could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+   {cloud&&!mobile&&<GoogleTasksSync key={'google-task-sync:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account} onPull={async review=>{
+    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Compare again.';
+    const result=await writer.commit(cloud.revision,current=>applyGoogleTaskCompletion(current,review));
+    return result.status==='saved'?'':'message' in result?result.message:'The task updates could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+   {cloud&&!mobile&&<GoogleImportPanel key={'google-import:'+cloud.ownerId} disabled={!!settingsBlocked||appearancePending||protectedPending} onImport={async review=>{
+     if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
+     const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
+     return result.status==='saved'?'':'message' in result?result.message:'The Google import could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+  </>;
   const connectionSettings=<SettingsSection title="Connected apps">
    {cloud&&!mobile&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={!!settingsBlocked||appearancePending}/>}
    {cloud&&!mobile&&googleBackground.enabled&&<GoogleBackgroundPanel background={googleBackground} snapshot={cloud.snapshot} stage="settings" disabled={!!settingsBlocked||protectedPending} onImport={reviewGoogleBackground}/>}
-   {googleBackground.enabled?<details><summary>Advanced Google tools</summary>
-   {cloud&&!mobile&&<GoogleCalendarExport key={'google-export:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account}/>}
-   {cloud&&!mobile&&<GoogleClassroomGrades key={'google-grades:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} onSave={async(add,remove)=>{
-    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
-    const result=await writer.commit(cloud.revision,current=>applyGoogleGradeChanges(current,add,remove));
-    return result.status==='saved'?'':'message' in result?result.message:'The grades could not be confirmed. Refresh account data before retrying.';
-   }}/>}
-   {cloud&&!mobile&&<GoogleTasksSync key={'google-task-sync:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account} onPull={async review=>{
-    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Compare again.';
-    const result=await writer.commit(cloud.revision,current=>applyGoogleTaskCompletion(current,review));
-    return result.status==='saved'?'':'message' in result?result.message:'The task updates could not be confirmed. Refresh account data before retrying.';
-   }}/>}
-   {cloud&&!mobile&&<GoogleImportPanel key={'google-import:'+cloud.ownerId} disabled={!!settingsBlocked||appearancePending||protectedPending} onImport={async review=>{
-     if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
-     const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
-     return result.status==='saved'?'':'message' in result?result.message:'The Google import could not be confirmed. Refresh account data before retrying.';
-   }}/>}
-   </details>:<>
-   {cloud&&!mobile&&<GoogleCalendarExport key={'google-export:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account}/>}
-   {cloud&&!mobile&&<GoogleClassroomGrades key={'google-grades:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} onSave={async(add,remove)=>{
-    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
-    const result=await writer.commit(cloud.revision,current=>applyGoogleGradeChanges(current,add,remove));
-    return result.status==='saved'?'':'message' in result?result.message:'The grades could not be confirmed. Refresh account data before retrying.';
-   }}/>}
-   {cloud&&!mobile&&<GoogleTasksSync key={'google-task-sync:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account} onPull={async review=>{
-    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Compare again.';
-    const result=await writer.commit(cloud.revision,current=>applyGoogleTaskCompletion(current,review));
-    return result.status==='saved'?'':'message' in result?result.message:'The task updates could not be confirmed. Refresh account data before retrying.';
-   }}/>}
-   {cloud&&!mobile&&<GoogleImportPanel key={'google-import:'+cloud.ownerId} disabled={!!settingsBlocked||appearancePending||protectedPending} onImport={async review=>{
-     if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
-     const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
-     return result.status==='saved'?'':'message' in result?result.message:'The Google import could not be confirmed. Refresh account data before retrying.';
-   }}/>}
-   </>}
+   {googleBackground.enabled?<details><summary>Advanced Google tools</summary>{googleAdvancedTools}</details>:googleAdvancedTools}
   </SettingsSection>;
   const helpSettings=<SettingsSection title="Help and feedback">
    {cloud&&!mobile&&(settingsDialog?<section className="card section parity-settings-section" aria-label="Workspace walkthrough">
