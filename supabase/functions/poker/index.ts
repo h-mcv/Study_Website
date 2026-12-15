@@ -1,5 +1,5 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
-import {transitionRoom,roomView,type Room,type RoomState,type Visibility} from './room-model.ts';
+import {transitionRoom,roomView,STARTING_CHIPS,type Room,type RoomState,type Visibility} from './room-model.ts';
 
 const origins=new Set(['https://studylc.vercel.app','https://studyjc.vercel.app','https://h-mcv.github.io']);
 const permittedOrigin=(origin:string)=>origins.has(origin)||/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(origin);
@@ -31,24 +31,38 @@ Deno.serve(async(req:Request)=>{
   }
   if(body.op==='create'){
    const visibility:Visibility=body.visibility==='public'?'public':'private';
-   const {data:existing,error:lookupError}=await db.from('poker_rooms').select('*').contains('members',[uid]).gte('updated_at',cutoff).order('updated_at',{ascending:false}).limit(12);
-   if(lookupError)throw lookupError;
-   const owned=(existing as Room[]).find(r=>r.state.host===uid&&!r.state.hand&&r.visibility===visibility);
-   if(owned){
-    const {error}=await db.rpc('poker_heartbeat',{p_room:owned.id,p_user:uid});if(error)throw error;
-    return reply({room:roomView(owned,uid)});
+   const permanent=body.permanent===true;
+   // At most one permanent room per creator and visibility, even if the
+   // creator is no longer seated. Creating again resumes that same table.
+   const findPermanent=()=>db.from('poker_rooms').select('code').eq('created_by',uid).eq('visibility',visibility).eq('permanent',true).maybeSingle();
+   let resume:string|undefined;
+   if(permanent){
+    const {data,error}=await findPermanent();if(error)throw error;
+    resume=data?.code;
+   }else{
+    const {data:existing,error:lookupError}=await db.from('poker_rooms').select('*').contains('members',[uid]).eq('permanent',false).gte('updated_at',cutoff).order('updated_at',{ascending:false}).limit(12);
+    if(lookupError)throw lookupError;
+    const owned=(existing as Room[]).find(r=>r.state.host===uid&&!r.state.hand&&r.visibility===visibility);
+    if(owned)resume=owned.code;
+    else if((existing as Room[]).filter(r=>r.state.host===uid).length>=5)return reply({error:'You already have several recent rooms. Resume or leave one first.'});
    }
-   if((existing as Room[]).filter(r=>r.state.host===uid).length>=5)return reply({error:'You already have several recent rooms. Resume or leave one first.'});
-   const code=crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
-   const state:RoomState={host:uid,players:[{id:uid,name:'Player 1',stack:1000}],hand:null};
-   const {data,error}=await db.from('poker_rooms').insert({code,state,members:[uid],visibility}).select('*').single();
-   if(error)throw error;
-   return reply({room:roomView(data as Room,uid)});
+   if(!resume){
+    const code=crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
+    const state:RoomState={host:uid,players:[{id:uid,name:'Player 1',stack:STARTING_CHIPS}],hand:null,...(permanent?{balances:{[uid]:STARTING_CHIPS}}:{})};
+    const {data,error}=await db.from('poker_rooms').insert({code,state,members:[uid],visibility,permanent,created_by:uid}).select('*').single();
+    if(!error)return reply({room:roomView(data as Room,uid)});
+    if(!permanent||error.code!=='23505')throw error;
+    const {data:existing,error:lookupError}=await findPermanent();if(lookupError||!existing)throw lookupError??error;
+    resume=existing.code;
+   }
+   // The normal join transition restores the ledger, applies timeouts and
+   // checks capacity; it cannot reissue the first-time allocation.
+   body.op='join';body.code=resume;
   }
   const code=typeof body.code==='string'?body.code.replace(/[\s-]/g,'').toUpperCase():'';
   if(!/^[A-F0-9]{12}$/.test(code))return reply({error:'Enter a valid room code'});
   for(let attempt=0;attempt<5;attempt++){
-   const {data,error}=await db.from('poker_rooms').select('*').eq('code',code).gte('updated_at',cutoff).maybeSingle();
+   const {data,error}=await db.from('poker_rooms').select('*').eq('code',code).or('permanent.eq.true,updated_at.gte.'+cutoff).maybeSingle();
    if(error)throw error;
    if(!data)return reply({error:'Room not found or expired'});
    const r=data as Room,member=r.members.includes(uid);
