@@ -618,7 +618,12 @@
     },
     {
       "source": "/practice/cao-eligibility-checker",
-      "destination": "/tools/cao-eligibility-checker",
+      "destination": "/university-tools?tab=courses",
+      "permanent": false
+    },
+    {
+      "source": "/tools/cao-eligibility-checker",
+      "destination": "/university-tools?tab=courses",
       "permanent": false
     },
     {

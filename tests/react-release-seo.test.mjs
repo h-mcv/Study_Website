@@ -75,6 +75,7 @@ test('all packaging modes share exact legacy tool aliases and the static hosted 
   assert.deepEqual(aliases.find(([source])=>source==='/practice/scientific-calculator'),['/practice/scientific-calculator','/scientific-calculator']);
   assert.deepEqual(aliases.find(([source])=>source==='/tools/translate'),['/tools/translate','/translate']);
   assert.equal(aliases.some(([source])=>source==='/practice/cao-points-calculator'),variant==='lc');
+  assert.equal(aliases.some(([source,destination])=>source==='/tools/cao-eligibility-checker'&&destination==='/university-tools?tab=courses'),variant==='lc');
   assert.equal(aliases.some(([source])=>source.includes(':tool')),false);
  }
  assert.deepEqual(releaseAliases('hub'),[['/hub','/'],['/hub.html','/']]);

@@ -18,6 +18,12 @@ export function releaseAliases(variant){
  ];
  if(variant==='lc')aliases.push(['/marks-needed-calculator','/tools/marks-needed-calculator']);
  for(const slug of Object.keys(previewTools)){
+  // The standalone eligibility checker was retired; preserve old LC links
+  // by opening the subject-requirements filters in the current course explorer.
+  if(slug==='cao-eligibility-checker'&&variant==='lc'){
+   aliases.push(['/practice/'+slug,'/university-tools?tab=courses'],['/tools/'+slug,'/university-tools?tab=courses']);
+   continue;
+  }
   if(!toolAvailable(slug,variant))continue;
   const target=previewToolPath(slug),nested='/tools/'+slug;
   aliases.push(['/practice/'+slug,target]);
