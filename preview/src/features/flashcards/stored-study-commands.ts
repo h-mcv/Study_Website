@@ -6,24 +6,29 @@ import { deckSyncStamp } from './flashcard-commands.ts';
 import { isWritableQuestion } from './review-checkpoint.ts';
 import { readLegacyReviewSessions } from './legacy-review-sessions.ts';
 import { recordFlashcardReview } from './review-outcome.ts';
+import { curriculumBinding } from '../learning/curriculum-binding.ts';
 import {defaultPrepYear,recordPrepEvidence,prepSubjects} from '../exam-prep/exam-prep-history.ts';
-import { passingReviewScore } from './review-scheduling.ts';
+import { passingReviewScore,guidedReviewSchedule,isSpacedFirstReview } from './review-scheduling.ts';
+import {sourceContentIndex,questionSourceCurrent,questionSourceVersion} from '../learning/question-source-version.ts';
+import {recallPilotTransition,retainRecallPilotOnRetry,type PilotAttempt} from '../learning/recall-pilot.ts';
+import {DAY} from '../learning/engine.ts';
 import { canStoreStudyCard, scoreStoredQuestion, studyQuestion, type StoredQuestion, type StudyAnswer } from './stored-study-question.ts';
 
-import { bankMode,bankSelection,isAdaptiveReview,isAiAdaptiveReview,unseenRecallCards,type AdaptiveScopeKind,type BankMode } from './adaptive-bank.ts';
+import { bankMode,bankSelection,guidedBankSelection,guidedGenerationAllowed,replanAdaptiveTail,isAdaptiveReview,isAiAdaptiveReview,unseenRecallCards,type AdaptiveScopeKind,type BankMode } from './adaptive-bank.ts';
 
 import { adaptiveGradingInput,decodeAdaptiveGrade,type AdaptiveGrade } from './adaptive-grading.ts';
 
 import { validStudentBoard,readDiagramTask } from './stored-diagram-task.ts';
 
-type Cursor = { sessionId: string; questionId: string };
+type Cursor = { sessionId: string; questionId: string; responseMs?:number };
 export type StoredStudyCommand =
   | { kind: 'start'; sessionId: string; deckId: string; cardIds: string[] }
   | { kind: 'start-mixed'; sessionId:string; refs:MixedRecallRef[]; subjectId?:string }
   | (Cursor & { kind: 'checkpoint' | 'grade'; answer: StudyAnswer })
+  | (Cursor & {kind:'reveal';answer:{kind:'text';value:string}})
   | (Cursor & {kind:'grade-ai';answer:{kind:'text';value:string};grade:AdaptiveGrade})
   | (Cursor & {kind:'grade-diagram-ai';answer:{kind:'diagram';board:unknown;description:string};grade:AdaptiveGrade})
-  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;scopeKind?:AdaptiveScopeKind;aiFeed?:boolean;localRecall?:boolean }
+  | { kind:'start-bank';sessionId:string;deckIds:string[];mode:BankMode;subjectId?:string;scopeKind?:AdaptiveScopeKind;aiFeed?:boolean;guidedReview?:boolean;localRecall?:boolean }
   | (Cursor & {kind:'pause-bank';answer?:StudyAnswer})
   | {kind:'discard-bank';sessionId:string}
   | (Cursor & { kind: 'advance' })
@@ -32,17 +37,17 @@ export type StoredStudyCommand =
 const maxQuestions = 80;
 const reviewSessionGap = 6 * 60 * 60 * 1000;
 
-function recallQuestion(card: StudyCard, deckId: string): StoredQuestion {
+export function recallQuestion(card: StudyCard, deckId: string): StoredQuestion {
   const { answer } = card;
   const details = answer.kind === 'timeline' ? {
     type: 'timeline', answer: JSON.stringify(answer.events.map(event => event.label)),
     taskData: { timelineItems: answer.events.map(event => event.label), ordered: true }
   } : answer.kind === 'list' ? {
     type: 'list', answer: answer.items.join('\n'), taskData: { items: answer.items, ordered: answer.ordered }
-  } : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back };
+  } : card.workingCriterion ? {type:'short',answer:card.back,taskData:{workingCriterion:card.workingCriterion}} : card.algebraCriterion ? {type:'short',answer:card.back,taskData:{algebraCriterion:card.algebraCriterion}} : card.numericCriterion ? {type:'short',answer:card.back,taskData:{numericCriterion:card.numericCriterion}} : { type: card.answer.kind === 'term' ? 'definition' : 'short', answer: card.back,...(card.answer.kind==='term'&&card.exactRecallAnswers?{taskData:{exactRecallAnswers:card.exactRecallAnswers}}:{}) };
   return {
-    ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: 'recall',
-    difficulty: 'recall', sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
+    ...details, id: crypto.randomUUID(), question: card.front, objective: card.front, dimension: card.numericCriterion||card.algebraCriterion||card.workingCriterion?'application':'recall',
+    difficulty: card.numericCriterion||card.algebraCriterion||card.workingCriterion?'application':'recall', ...(card.workingCriterion?{learningIntentV1:{version:1,reason:'working-check',type:'short',dimension:'application'}}:card.algebraCriterion?{learningIntentV1:{version:1,reason:(card.algebraCriterion.mode==='solutions'||card.algebraCriterion.mode==='real-solutions')?'algebra-solutions-check':card.algebraCriterion.mode==='expanded'||card.algebraCriterion.mode==='factorised'?'algebra-form-check':'algebra-result-check',type:'short',dimension:'application'}}:card.numericCriterion?{learningIntentV1:{version:1,reason:'numeric-result-check',type:'short',dimension:'application'}}:{}), sourceRefs: [{ deckId, cardId: card.id }], stagedCardRecall: true
   };
 }
 
@@ -101,23 +106,24 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
   const now = Date.now();
 
   if(command.kind==='start-bank'){
-    if(command.localRecall===true&&(command.mode!=='mixed'||command.aiFeed===true)||!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||saved.length>=20||
+    if(command.localRecall===true&&(command.mode!=='mixed'||command.aiFeed===true||command.guidedReview===true)||!/^[a-f0-9-]{36}$/.test(command.sessionId)||!bankMode(command.mode)||!Array.isArray(command.deckIds)||!command.deckIds.length||saved.length>=20||
       [learning.activeSession,...saved,...sessions].some(row=>isRecord(row)&&row.id===command.sessionId))return {error:'Cannot start this saved review.'};
     const library=readStudyDecks(snapshot);
     if(library.status!=='ready')return {error:'The deck library needs recovery.'};
     const selected=library.decks.filter(deck=>command.deckIds.includes(deck.id));
     if(selected.length!==command.deckIds.length||command.subjectId!==undefined&&selected.some(deck=>deck.subjectId!==command.subjectId))return {error:'Invalid review scope.'};
+    const scope={deckIds:command.deckIds,mode:command.mode};
     const scopeKind=command.scopeKind??(command.deckIds.length===1?'deck':command.subjectId!==undefined?'subject':'all');
     if(scopeKind==='deck'&&selected.length!==1||scopeKind==='subject'&&command.subjectId===undefined)
       return {error:'Invalid review scope.'};
     const scopeLabel=scopeKind==='deck'?selected[0]?.topic||'Deck':scopeKind==='subject'?selected[0]?.subject||'Subject':'All subjects';
-    const savedQueue=bankSelection(snapshot,{deckIds:command.deckIds,mode:command.mode},now);
+    const savedQueue=command.guidedReview===true?guidedBankSelection(snapshot,scope,now):bankSelection(snapshot,scope,now);
     const {snapshot:seeded,queue}=command.localRecall===true?seedLocalRecall(snapshot,command.deckIds,savedQueue,now):{snapshot,queue:savedQueue};
     if(!queue.length)return {error:'No compatible due or unseen saved questions in this scope.'};
     const session={
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:command.deckIds.slice(),
       scopeKind,scopeLabel:command.scopeKind?scopeLabel:scopeLabel+' · adaptive review',
-      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),...(command.localRecall===true?{nativeLocalRecallFeed:true}:{}),
+      typeMode:command.mode,status:'paused',stage:'first-pass',round:1,nativeBankFeed:true,...(command.aiFeed===true?{nativeAiFeed:true}:{}),...(command.guidedReview===true?{nativeGuidedFeed:true}:{}),...(command.localRecall===true?{nativeLocalRecallFeed:true}:{}),
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:queue.map(q=>q.id),retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
@@ -152,12 +158,15 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const quiz=isRecord(raw.aiQuiz)?raw.aiQuiz:{};
       banks.set(deck.id,{raw,quiz,bank:Array.isArray(quiz.questions)?quiz.questions:[],additions:[]});
     }
+    const versions=sourceContentIndex(snapshot);
     const ids:string[]=[];
     for(const ref of refs){
       const deck=byId.get(ref.deckId),entry=banks.get(ref.deckId),card=deck?.cards.find(card=>card.id===ref.cardId);
       if(!deck||!entry||!card||!canStoreStudyCard(card))return {error:'A card in this selection is unavailable for saved practice.'};
       const question=recallQuestion(card,deck.id);
-      const prior=entry.bank.filter((row:unknown)=>isRecord(row)&&row.stagedCardRecall===true&&typeof row.id==='string'
+      const version=questionSourceVersion(question,versions);
+      if(!version)return {error:'Current source content could not be verified.'};
+      const prior=entry.bank.filter((row:unknown)=>isRecord(row)&&row.stagedCardRecall===true&&questionSourceCurrent(row,versions)&&typeof row.id==='string'
         &&row.question===question.question&&row.type===question.type&&row.answer===question.answer
         &&sameStudyData(row.taskData,question.taskData)&&sameStudyData(row.sourceRefs,question.sourceRefs));
       if(prior.length>1)return {error:'This deck needs recovery before testing.'};
@@ -168,7 +177,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       }else{
         if(globalCounts.has(question.id))return {error:'Could not create a unique question.'};
         globalCounts.set(question.id,1);
-        entry.additions.push(question);
+        entry.additions.push({...question,learningSourceVersion:version});
         ids.push(question.id);
       }
     }
@@ -177,7 +186,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       id:command.sessionId,reviewSessionId:command.sessionId,scopeDeckIds:[...owners],
       scopeKind:command.kind==='start'?'deck':subjectId!==undefined?'subject':'all',
       scopeLabel:command.kind==='start'?selected[0]!.topic:subjectId!==undefined?(selected[0]!.subject||'Subject practice'):'All-subject practice',
-      typeMode:'mixed',status:'paused',stage:'first-pass',round:1,nativeBankFeed:false,
+      typeMode:'mixed',status:'paused',stage:'first-pass',round:1,
       startedAt:now,updatedAt:now,lastActivityAt:now,totalAnswered:0,
       queueIds:ids,retryQueueIds:[],index:0,pendingAnswer:'',currentResult:null
     };
@@ -232,29 +241,37 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
     const end = entry.index + 1 >= entry.queue.length;
     const feed=isAdaptiveReview(entry.raw,entry.queue);
     if(command.kind==='finish-bank'&&!feed)return {error:'This is not an adaptive review.'};
-    let nextBank=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?bankSelection(snapshot,{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode},now,12,entry.queue.map(q=>q.id)):[];
+    const guided=entry.raw.nativeGuidedFeed===true;
+    const scope=feed&&end&&!entry.retryQueue.length&&command.kind==='advance'&&bankMode(entry.raw.typeMode)&&Array.isArray(entry.raw.scopeDeckIds)?{deckIds:entry.raw.scopeDeckIds,mode:entry.raw.typeMode}:null;
+    const excluded=entry.queue.map(q=>q.id);
+    let nextBank=scope?(guided?guidedBankSelection(snapshot,scope,now,excluded):bankSelection(snapshot,scope,now,12,excluded)):[];
     if(command.kind==='advance'&&feed&&end&&!entry.retryQueue.length&&entry.raw.nativeLocalRecallFeed===true&&entry.raw.typeMode==='mixed'&&Array.isArray(entry.raw.scopeDeckIds)){
       const seeded=seedLocalRecall(snapshot,entry.raw.scopeDeckIds,nextBank,now);
       captured=seeded.snapshot;nextBank=seeded.queue;
       if(Array.isArray(captured.flashcardDecks))nextDecks=captured.flashcardDecks;
     }
-    if(command.kind==='advance'&&isAiAdaptiveReview(entry.raw,entry.queue)&&end&&!entry.retryQueue.length&&!nextBank.length)return {error:'Generate more questions before continuing, or finish this review.'};
+    if(command.kind==='advance'&&isAiAdaptiveReview(entry.raw,entry.queue)&&end&&!entry.retryQueue.length&&!nextBank.length&&(!guided||guidedGenerationAllowed(snapshot,now)))return {error:'Generate more questions before continuing, or finish this review.'};
     completed = command.kind==='finish-bank'||end&&!entry.retryQueue.length&&!nextBank.length;
-    changed = { ...entry.raw, currentResult: null, pendingAnswer: '',
+    const replanned=command.kind==='advance'&&!end?replanAdaptiveTail(snapshot,entry,now):null;
+    changed = { ...entry.raw, currentResult: null, pendingAnswer: '', learningRevealedQuestionId:null,
       timelineOrder: [], timelineQuestionId: null, diagramLabelAnswers: [], diagramDescription: '',
       diagramAnswerBoard: null, diagramAnswerBoardQuestionId: null,
       ...(end||completed ? {
         queueIds: completed?[]:nextBank.length?nextBank.map(question=>question.id):entry.retryQueue.map(question => question.id), index: 0, retryQueueIds: [],
         stage: nextBank.length?'first-pass':'retry', round: typeof entry.raw.round === 'number' ? entry.raw.round + 1 : 2
-      } : { index: entry.index + 1 })
+      } : { index: entry.index + 1,...(replanned?{queueIds:replanned}:{}) })
     };
   } else {
     if (entry.raw.currentResult != null) return { error: 'This question already has a saved result.' };
     const response = savedAnswer(entry.current, command.answer,snapshot);
-    if (command.kind === 'checkpoint') {
+    if(command.kind==='reveal'){
+      if(!response||studyQuestion(entry.current,snapshot)?.kind!=='text'||!command.answer.value.trim())return {error:'Save an attempt before revealing its reviewed answer.'};
+      changed={...entry.raw,...response,learningRevealedQuestionId:entry.current.id};
+    }else if (command.kind === 'checkpoint') {
       if (!response) return { error: 'This response could not be saved.' };
       changed = { ...entry.raw, ...response };
     } else {
+      if(entry.raw.learningRevealedQuestionId===entry.current.id&&(command.kind!=='grade'||command.answer.kind!=='text'||command.answer.selfScore===undefined))return {error:'The model answer was revealed. Compare and self-grade this response instead.'};
       const aiGrade=command.kind==='grade-ai'||command.kind==='grade-diagram-ai'?decodeAdaptiveGrade(command.grade):undefined;
       const task=command.kind==='grade-diagram-ai'?readDiagramTask(snapshot,entry.current):null;
       const score=command.kind==='grade-ai'
@@ -262,16 +279,25 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         :command.kind==='grade-diagram-ai'
         ?aiGrade&&task&&(task.kind==='draw'||task.kind==='complete')&&validStudentBoard(task,command.answer.board)&&command.answer.board.shapes.length>task.preview.shapes.length&&typeof command.answer.description==='string'&&command.answer.description.length<=3000&&(!task.requireDescription||!!command.answer.description.trim())?{score:aiGrade.score,value:command.answer.description,missing:aiGrade.missing,feedback:aiGrade.feedback,selected:undefined}:null
         :scoreStoredQuestion(entry.current,command.answer,snapshot);
-      if (!score || !isWritableQuestion(entry.current)) return { error: 'This response could not be scored.' };
-      const outcome = recordFlashcardReview(entry.current, {
+      const priorQuestion=entry.current;
+      if (!score || !isWritableQuestion(priorQuestion)) return { error: 'This response could not be scored.' };
+      const markingOrigin = aiGrade ? 'ai' : command.answer.kind === 'diagram' || (command.answer.kind === 'text' && 'selfScore' in command.answer && command.answer.selfScore !== undefined) ? 'self' : 'matching';
+      const binding=curriculumBinding(snapshot,entry.current);
+      const outcome = recordFlashcardReview(priorQuestion, {
         ...entry.raw, id: entry.id, reviewSessionId, scopeLabel: entry.label,
         scopeKind: typeof entry.raw.scopeKind === 'string' ? entry.raw.scopeKind : 'all',
         totalAnswered: typeof entry.raw.totalAnswered === 'number' ? entry.raw.totalAnswered : 0
-      }, history, { score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:{}), now, entryId: crypto.randomUUID() });
+      }, history, { ...(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1'))?{requireFullScore:true}:{}),score: score.score, missing: score.missing, ...(aiGrade?{feedback:aiGrade.feedback}:'feedback' in score&&typeof score.feedback==='string'?{feedback:score.feedback}:{}), now, entryId: crypto.randomUUID(), markingOrigin,...('numericResult' in score&&(score.numericResult==='correct'||score.numericResult==='wrong-value'||score.numericResult==='wrong-unit')?{numericResult:score.numericResult}:{}), ...('algebraResult' in score&&(score.algebraResult==='correct'||score.algebraResult==='non-equivalent'||score.algebraResult==='missing-solutions'||score.algebraResult==='extra-solutions'||score.algebraResult==='mixed-solutions'||score.algebraResult==='wrong-form')?{algebraResult:score.algebraResult}:{}), ...('workingResult' in score&&Array.isArray(score.workingResult)?{workingResult:score.workingResult}:{}), ...(command.responseMs!==undefined?{responseMs:command.responseMs}:{}), ...(binding?{curriculumBinding:binding}:{}) });
+      const pilotAttempt:PilotAttempt={marking:markingOrigin,firstAttempt:entry.current.lastSessionId!==reviewSessionId||(!entry.current.failedThisSession&&!entry.current.correctThisSession),score:score.score,now,answerKind:command.answer.kind,selfScored:'selfScore' in command.answer&&command.answer.selfScore!==undefined,...(command.answer.kind==='text'?{answerText:command.answer.value}:command.answer.kind==='timeline'?{answerOrder:command.answer.order}:{})};
+      const guidedSchedule=entry.raw.nativeGuidedFeed===true?guidedReviewSchedule(priorQuestion,outcome.question,{reviewSessionId,now,score:score.score,...(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1'))?{requireFullScore:true}:{})},markingOrigin):outcome.question;
+      const pilot=recallPilotTransition(snapshot,entry.current,pilotAttempt);
+      const retained=pilot?null:retainRecallPilotOnRetry(snapshot,entry.current,pilotAttempt,guidedSchedule.dueAt);
+      const interval=pilot?Math.floor((pilot.dueAt-now)/DAY):0;
+      const scheduled=pilot?{...guidedSchedule,dueAt:pilot.dueAt,intervalDays:interval,mastered:guidedSchedule.mastered&&interval>=7,learningRecallPilot:pilot}:retained?{...guidedSchedule,learningRecallPilot:retained}:guidedSchedule;
       changed = { ...outcome.session, ...response, pendingAnswer: score.value,
         currentResult: { ...outcome.session.currentResult, ...(score.selected ? { selected: score.selected } : {}) },
         retryQueueIds: [...new Set([...entry.retryQueue.map(question => question.id).filter(id => id !== entry.current.id),
-          ...(score.score < passingReviewScore && !isAiAdaptiveReview(entry.raw,entry.queue) ? [entry.current.id] : [])])]
+          ...(!outcome.session.currentResult.correct && !isAiAdaptiveReview(entry.raw,entry.queue) ? [entry.current.id] : [])])]
       };
       nextHistory = outcome.history;
       // The legacy adaptive test records the first resolved source deck as exam-preparation evidence.
@@ -279,7 +305,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
       const library=readStudyDecks(snapshot);
       const source=isRecord(first)&&library.status==='ready'?library.decks.find(deck=>deck.id===first.deckId&&deck.cards.some(card=>card.id===first.cardId)):undefined;
       const subject=source?prepSubjects(snapshot).find(row=>row.id===source.subjectId):undefined;
-      if(source&&subject){
+      if(source&&subject&&(entry.raw.nativeGuidedFeed!==true||isSpacedFirstReview(priorQuestion,{reviewSessionId,now},markingOrigin))&&!(isRecord(entry.current.taskData)&&(Object.hasOwn(entry.current.taskData,'numericCriterion')||Object.hasOwn(entry.current.taskData,'algebraCriterion')||Object.hasOwn(entry.current.taskData,'workingCriterion')||Object.hasOwn(entry.current.taskData,'mathVariantV1')))){
         let answer=typeof entry.current.answer==='string'?entry.current.answer:'';
         if(entry.current.type==='timeline'){try{const items:unknown=JSON.parse(answer);if(Array.isArray(items)&&items.every(item=>typeof item==='string'))answer=items.join(' → ');}catch{/* retain the original answer */}}
         if(entry.current.type==='diagram_label'&&isRecord(entry.current.taskData)&&Array.isArray(entry.current.taskData.labelTargets))answer=entry.current.taskData.labelTargets.flatMap((item,index)=>isRecord(item)&&typeof item.label==='string'?[`${index+1}. ${item.label}`]:[]).join('\n');
@@ -291,7 +317,7 @@ export function applyStoredStudyCommand(snapshot: LegacyStudySnapshot, command: 
         if (!isRecord(deck) || !isRecord(deck.aiQuiz) || !Array.isArray(deck.aiQuiz.questions)
           || !deck.aiQuiz.questions.includes(entry.current)) return deck;
         return { ...deck, _syncUpdatedAt: deckSyncStamp(deck, now), aiQuiz: { ...deck.aiQuiz, questions: deck.aiQuiz.questions.map((question: unknown) =>
-          question === entry.current ? outcome.question : question) } };
+          question === entry.current ? scheduled : question) } };
       });
     }
   }
