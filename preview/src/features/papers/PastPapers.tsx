@@ -10,6 +10,7 @@ import {ArchiveTopicSearch} from './ArchiveTopicSearch';
 import { QuestionFinder } from './QuestionFinder';
 import {NativeSchemeViewer} from './NativeSchemeViewer';
 import { PaperAnswers } from './PaperAnswers';
+import {ExamGenerator} from './ExamGenerator';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
 import {PaperResults} from './PaperResults';
 import {PracticeMarking} from './PracticeMarking';
@@ -75,6 +76,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const reportGrade=useCallback((pending:boolean)=>{setGradePending(pending);onGradePendingChange?.(pending);},[onGradePendingChange]);
  const [markingPending,setMarkingPending]=useState(false);
  const reportMarking=useCallback((pending:boolean)=>{setMarkingPending(pending);onMarkingPendingChange?.(pending);},[onMarkingPendingChange]);
+ const [generatorPaper,setGeneratorPaper]=useState<string|null>(null);
  const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
  const [workspace,setWorkspace]=useState<string>(()=>paperSectionFor(location.search));
  const [markingSource,setMarkingSource]=useState<MarkingSource|undefined>(undefined);
@@ -133,7 +135,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
   const next=touchRecent(recents,doc,docs,Date.now());
   setRecents(next);
   try{localStorage.setItem(recentKey,JSON.stringify(next));}catch{/* In-memory recents still work. */}
-  setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
+  setGeneratorPaper(null);setPaper(doc);setScheme(null);setPdfFailed(false);setDirty(false);
  };
  const section=new URLSearchParams(location.search).get('section');
  function chooseSubject(next:string){setSubject(next);setYear('');setLevel('');setLanguage('');setKind('paper');setQuery('');clearPage();}
@@ -142,10 +144,10 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const browseName=subjects.find(([id])=>id===subject)?.[1];
  const levelName=cycle==='lc'?'Leaving Certificate':'Junior Cycle';
  const displayName=(subject&&browseName?browseName:levelName)+' — Past Papers';
- const closeViewer=()=>{if(canLeave()){setPaper(null);setScheme(null);setDirty(false);}};
+ const closeViewer=()=>{if(canLeave()){setGeneratorPaper(null);setPaper(null);setScheme(null);setDirty(false);}};
  const subjectsShown=subjects.filter(([,label])=>label.toLocaleLowerCase().includes(subjectSearch.trim().toLocaleLowerCase()));
  const paperOptions=<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.explicit?'archive-linked':match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p>{parity&&paper&&<div className="row"><a href={documentUrl(paper)+(pdfPage?'#page='+pdfPage:'')} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab</a><Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button></div>}</>;
- const paperActions=paper?.kind==='paper'&&<div className="archive-viewer-actions row">{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}{parity?<details><summary>Paper options</summary>{paperOptions}</details>:paperOptions}</div>;
+ const paperActions=paper?.kind==='paper'&&<div className="archive-viewer-actions row"><Button variant="outline" onClick={()=>setGeneratorPaper(paper.id)}>Create exam</Button>{suggestion&&<Button variant="outline" onClick={()=>setScheme(scheme?.id===suggestion.id?null:suggestion)}>{parity?(scheme?.id===suggestion.id?'Close Marking Scheme':'Marking Scheme'):(scheme?.id===suggestion.id?'Close suggested marking scheme':'Open suggested marking scheme')}</Button>}{parity?<details><summary>Paper options</summary>{paperOptions}</details>:paperOptions}</div>;
  return <section className={parity?'parity-landing parity-papers sl-stack':'study-panel sl-stack'} aria-label="Past papers">
   {!parity&&<p>Browse the existing SEC document mirror for {cycle==='lc'?'Leaving Certificate':'Junior Cycle'}. The archive may not contain every document or edition.</p>}
   {parity&&!paper&&workspace!=='papers'&&<><a href="/past-papers" className="subject-page-back">← Browse papers</a><header className="page-header"><div><h1>Past Papers</h1></div></header></>}
@@ -186,6 +188,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
    </div>}
    {paper&&<section className={parity?'archive-viewer':'sl-card sl-stack'} aria-label="Selected exam document">
     {parity?<><NativeButton unstyled type="button" className="subject-page-back" onClick={closeViewer}>← Back to Past Papers</NativeButton><header className="page-header"><div><h1>{heading}</h1><p className="muted">{paper.cycle.toUpperCase()} · {paper.year}</p></div>{paperActions}</header></>:<div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={closeViewer}>Close document viewer</Button></div>}{!parity&&paperActions}
+    {paper.kind==='paper'&&generatorPaper===paper.id&&<ExamGenerator key={paper.id} paper={paper} docs={docs} preferred={scheme?.id??suggestion?.id} folder={folder} request={markingRequest} onClose={()=>setGeneratorPaper(null)}/>}
     {parity&&paper.kind==='paper'?<>{pdfFailed&&folderControl}<div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} localFile={folder?.get(paper.id)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><NativeSchemeViewer document={scheme} title="Selected marking scheme" localFile={folder?.get(scheme.id)}/></aside>}</div></>:parity?<NativeSchemeViewer document={paper} title="Marking scheme" localFile={folder?.get(paper.id)}/>:<>
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} localFile={folder?.get(paper.id)} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme" localFile={folder?.get(scheme.id)}/>}</div>
     {paper.kind==='paper'&&<Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button>}
