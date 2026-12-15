@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.watch-schedule]
 verify_jwt = false
+
+[functions.poker]
+verify_jwt = true
