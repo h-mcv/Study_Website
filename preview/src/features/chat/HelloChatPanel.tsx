@@ -1,7 +1,7 @@
 import {useContext,useEffect,useRef,useState,type ReactNode} from 'react';
-import {Segmented} from '../../ui/controls';
+import {Button,Segmented} from '../../ui/controls';
 import {ParityContext} from '../../parity/presentation';
-import {attachHello,HELLO_URL,SANDBOX,STUDYLC_ORIGIN,UNKNOWN,type HelloState} from './hello-sdk/bridge.js';
+import {attachHello,HELLO_URL,SANDBOX,STUDYLC_ORIGIN,UNKNOWN,type HelloState} from './hello-sdk/bridge';
 import './legacy-chat.css';
 
 export const HELLO_CHAT_URL='https://hello-private-connections.lovable.app/app/chat/';
@@ -27,7 +27,7 @@ function HelloFrame(){
   <p className="hello-chat-note">{connected&&state.authStatus==='signed_in'?'Signed in to Hello.':connected&&state.authStatus==='signed_out'?'Sign in with your Hello account.':'If Hello does not load or sign in here, open it in a new tab.'}</p>
   {!supported&&<p className="hello-chat-note">Hello account status and unread updates are available only on the official StudyLC website.</p>}
   <iframe ref={frame} className="hello-chat-frame" title="Hello chat" src={HELLO_EMBED_URL} referrerPolicy="no-referrer" sandbox={SANDBOX}/>
-  {supported&&!connected&&<div><button type="button" className="button ghost" onClick={()=>bridge.current?.reconnect()}>Retry connection</button></div>}
+  {supported&&!connected&&<div><Button variant="ghost" onClick={()=>bridge.current?.reconnect()}>Retry connection</Button></div>}
  </section>;
 }
 
