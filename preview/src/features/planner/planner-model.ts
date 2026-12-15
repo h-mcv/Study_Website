@@ -1,4 +1,7 @@
 import type {SubjectProfile} from '../../data/subject-profile.ts';
+import type {StudyMaterials} from '../learning/study-materials.ts';
+import type {SavedPracticeItem} from '../learning/saved-practice.ts';
+import type {ClassCoverage} from '../learning/class-coverage.ts';
 import type { SavedStudyDay } from './saved-study-plans.ts';
 
 import type { PlanningMode } from './study-plan-generation.ts';
@@ -31,6 +34,15 @@ export type Sitting = { id: string; subjectId?: string; editable?: boolean; subj
 export type ExamPeriod = { id: string; name: string; start: string | null; end: string | null; sittings: Sitting[] };
 export type PlannerReminder = {id:string;eventId:string;date:string;text:string;important:boolean;taskId:string;dismissed:boolean;general?:boolean;time?:string};
 export type PlannerData = {
+  learningCoverage?:ClassCoverage|null;
+  assessmentScopes?:import('../learning/assessment-scope.ts').AssessmentScope[]|null;
+  savedPractice?:SavedPracticeItem[];
+  studyMaterials?:StudyMaterials|null;
+  recallPilotEnabled?:boolean;
+  timelinePilotEnabled?:boolean;
+  typedPilotEnabled?:boolean;
+  activityTiming?:import('../learning/activity-history.ts').ActivityTiming[];
+  activityRecency?:import('../learning/activity-history.ts').ActivityRecency[];
   reminders?: PlannerReminder[];
   timetableStyle?:TimetableStyle;
   timetableAccent?:string;
