@@ -1,3 +1,4 @@
+import {ClassroomGradeSummary} from './ClassroomGradeSummary';
 import { useCallback,useContext, useEffect,useMemo, useState } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
@@ -39,7 +40,7 @@ export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,check
  if(tab==='learning')return <section className={panelClass} aria-label="Saved study insights">{tabs}<LearningEvidence snapshot={snapshot}/><ExamLearningEvidence snapshot={snapshot}/><MaterialLearningEvidence snapshot={snapshot}/></section>;
  if(tab==='practice')return <section className={panelClass} aria-label="Saved study insights">{tabs}<ExamPrepHistory snapshot={snapshot} onPendingChange={reportPending} {...(saveExamPrep?{save:saveExamPrep}:{})}/></section>;
  if(variant==='lc'&&tab==='curriculum')return <section className={panelClass} aria-label="Saved study insights"><h3>Course specification insights</h3>{tabs}{current?<><SelectField label="Curriculum subject" options={specs.map(({subject})=>({id:subject.id,label:subject.name}))} value={current.subject.id} disabled={coursePending} onChange={setCurriculumSubject}/><CourseSpecView onPendingChange={reportCourse} key={current.subject.id} spec={current.spec} subjectId={current.subject.id} snapshot={snapshot} {...(courseSpecReader?{reader:courseSpecReader}:{})} {...(courseSpecImporter?{importer:courseSpecImporter}:{})} {...(checkCoverage?{checkCoverage}:{})}/></>:<p>No archived specification matches your active subjects.</p>}</section>;
- if(parity)return <LegacyResultsInsights result={result} snapshot={snapshot}/>;
+ if(parity)return <><LegacyResultsInsights result={result} snapshot={snapshot}/><ClassroomGradeSummary snapshot={snapshot}/></>;
  if(!result)return <section>{tabs}<p role="status">Saved results could not be read safely.</p></section>;
  const subjects=[...new Map(result.observations.map(row=>[row.subjectId,row.subject]))];
  const subject=subjects.some(([id])=>id===selected)?selected:'';
@@ -68,6 +69,7 @@ export function InsightsView({snapshot,courseSpecReader,courseSpecImporter,check
    {pairs.length>=3?<ScatterChart title="Logged minutes vs recorded percentage" points={pairs.map(row=>({id:row.id,x:row.loggedMinutes,y:row.percent,group:row.subject,label:row.label+' · '+row.date}))}/>:<p className={parity?'empty':undefined}>{parity?'Need a few more logged results with study history behind them.':'Need at least three recorded exam results with readable study history.'}</p>}
    <p className="sl-help">Preserves the original inclusive 21-day look-back window. Only logged study items are counted; zero logged minutes does not mean no study occurred. This is not evidence that study time causes a particular result.</p>
   </div>
+  <ClassroomGradeSummary snapshot={snapshot}/>
   {result.ignored>0&&<p role="status">{result.ignored} incomplete or invalid records excluded.</p>}
  </section>;
 }
