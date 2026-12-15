@@ -1,0 +1,467 @@
+{
+  "code": "RC004",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Physiotherapy (Hons), NFQ 8"
+    },
+    {
+      "label": "School-leaver duration",
+      "value": 4
+    },
+    {
+      "label": "Graduate-entry duration",
+      "value": 3
+    },
+    {
+      "label": "Clinical education",
+      "value": "Over 1,000 hours"
+    },
+    {
+      "label": "Published second/final placement blocks",
+      "value": "6 + 8 + 8 + 8 weeks (30 weeks)"
+    },
+    {
+      "label": "2027 published places",
+      "value": "68 EU; 10 non-EU, across routes (RCSI page)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Entry routes",
+      "text": "Four years for school leavers and mature applicants; three for graduate entry. The latter is not a three-year school-leaver option.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/why-rcsi-dublin"
+    },
+    {
+      "title": "Leaving Certificate subjects",
+      "text": "Six subjects with 2 H5 and 4 O6/H7, including English, Irish unless exempt, maths, a third language and a recognised laboratory science. RCSI includes Agricultural Science among acceptable sciences for this route.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/entry-requirements"
+    },
+    {
+      "title": "Alternative entry",
+      "text": "EU graduate entry requires at least a 2.2 in a first NFQ Level 8 honours degree; non-science graduates also need the relevant matriculation requirements. Mature entry uses a separate assessment and application process.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/entry-requirements"
+    },
+    {
+      "title": "Foundation and First Physiotherapy",
+      "text": "Initial biomedical study precedes movement science, anatomy, neuromusculoskeletal management and psychology. Cadaveric anatomy and clinical simulation distinguish RCSI's published teaching model.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "title": "Second Physiotherapy",
+      "text": "The 60-credit menu alternates classroom and clinical study: two 5-credit placements, with respiratory/cardiovascular, neurological and musculoskeletal modules across both semesters.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "title": "Final Physiotherapy",
+      "text": "Specialist and complex care is paired with research protocol work and two 10-credit clinical placements. The web module listing totals 65 rather than 60 after counting the continuing research module once; the discrepancy is preserved pending handbook confirmation.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "title": "Assessment methods",
+      "text": "Examples include practical exams, objective structured clinical exams, oral presentation, anatomy checks, written tests and reflective clinical portfolios. These are verified assessment formats, not invented percentages.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "title": "Clinical education",
+      "text": "The school describes clinical education as roughly one-third of the programme. Registered physiotherapists supervise practical competency, judgement, communication, ethical conduct and teamwork, giving structured feedback and documenting performance.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/about/faculty-of-medicine-and-health-sciences/school-of-physiotherapy/teaching-and-education/clinical-placements"
+    },
+    {
+      "title": "Research opportunities",
+      "text": "Optional research experience and clinical electives may enhance a student's CV. Access depends on application and availability; these are not guaranteed external placements.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/your-future"
+    },
+    {
+      "title": "Professional registration",
+      "text": "CORU lists the RCSI honours physiotherapy degree as approved. Graduates apply for registration; international practice requires checking the destination regulator.",
+      "kind": "verified_summary",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/physiotherapists/"
+    },
+    {
+      "title": "Places and class size",
+      "text": "RCSI's 2027 course header advertises 68 EU and 10 non-EU places but its careers text refers to 35 entrants annually. These are inconsistent; neither should be silently treated as a definitive school-leaver quota. Verify route-specific seats.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/your-future"
+    },
+    {
+      "title": "Access and finance",
+      "text": "Applicants can review DARE/HEAR eligibility and RCSI support, and should check Free Fees eligibility and student contribution for their entry route. Graduate-entry funding can differ from school-leaver funding.",
+      "kind": "verified_summary",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/application-information/access-and-disability"
+    },
+    {
+      "title": "Comparison and suitability",
+      "text": "Analysis: all approved Irish undergraduate routes require clinical competence. Compare RCSI's specialist health-sciences environment with UCD's larger university campus and Trinity's clinical placement model. Focus on the practical assessments, class size, placement travel, funding and support rather than CAO points alone. Physiotherapy covers much more than sport and requires repeated direct patient interaction.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/physiotherapists/"
+    },
+    {
+      "title": "Questions to ask",
+      "text": "Ask for the current credit handbook, the exact pass rules for OSCE and clinical placement, guaranteed versus competitive electives, placement travel or accommodation costs, and the supports available for practical skills development.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.rcsi.com/dublin/about/faculty-of-medicine-and-health-sciences/school-of-physiotherapy/teaching-and-education/clinical-placements"
+    }
+  ],
+  "details": [
+    {
+      "title": "Foundation credit total",
+      "value": "60 ECTS from the published list."
+    },
+    {
+      "title": "First Physiotherapy credit audit",
+      "value": "65 ECTS after excluding the repeated 7.5-credit Clinical Movement Science line. Unreconciled; no adjustment made."
+    },
+    {
+      "title": "Second Physiotherapy credit audit",
+      "value": "60 ECTS."
+    },
+    {
+      "title": "Final Physiotherapy credit audit",
+      "value": "65 ECTS after counting Generating Evidence for Practice once. Unreconciled."
+    },
+    {
+      "title": "Placement block schedule",
+      "value": "Second: academic 10 weeks / clinical 6 weeks, then academic 11 / clinical 8. Final: two 8-week clinical blocks each paired with an 8-week academic block. Actual annual dates may change."
+    }
+  ],
+  "caveats": [
+    "Published module credits for First and Final Physiotherapy do not reconcile to standard 60; exact official handbook needed. Duplicate source entry removed but no invented correction.",
+    "Module codes, numeric assessment splits, classification and repeat rules are not available in the accessible public course details.",
+    "Class-size statement and current places header differ; no inferred quota."
+  ],
+  "modules": [
+    {
+      "year": "Foundation",
+      "title": "Medical Applications of Physics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Fundamentals of Medicinal and Pharmaceutical Chemistry",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Fundamentals of Human Biology",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Musculoskeletal, Nervous System and Bioelectricity",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Communication and Professionalism in the Health Sciences I",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Thermoregulation, Special Senses, Endocrine System, Reproductive System",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Introduction to Human Disease",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Respiratory System, Gastrointestinal System",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Cardiovascular System, Biological Fluids, Renal Function",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Communication and Professionalism in the Health Sciences II",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Introduction to Physiotherapy Practice",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Foundation",
+      "title": "Biomedical Laboratory Sciences",
+      "ects": 5,
+      "term": "Full year",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Anatomy 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Neuromusculoskeletal 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Clinical Movement Science",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Physiology",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Anatomy 2",
+      "ects": 7.5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Neuromusculoskeletal 2",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Health Psychology",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "First Physiotherapy",
+      "title": "Professional Practice 1",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Advanced Musculoskeletal 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Respiratory Cardiovascular 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Clinical Neurology & Rehabilitation 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Mental Health & Well-being",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Professional Practice 2",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Clinical Placement 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Advanced Musculoskeletal 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Respiratory Cardiovascular 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Clinical Neurology & Rehabilitation 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Ageing and Health",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Research Evidence for Practice",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Second Physiotherapy",
+      "title": "Clinical Placement 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Clinical Placement 3",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Women's, Men's & Child Health",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Sport & Physical Activity for Health",
+      "ects": 7.5,
+      "term": "Semester 1",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Generating Evidence for Practice",
+      "ects": 15,
+      "term": "Full year",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Clinical Placement 4",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Complex Clinical Case Management",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    },
+    {
+      "year": "Final Physiotherapy",
+      "title": "Leadership in Professional Practice",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "published module",
+      "source_url": "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details"
+    }
+  ],
+  "sources": [
+    "https://www.rcsi.com/dublin/undergraduate/physiotherapy/course-details",
+    "https://www.rcsi.com/dublin/undergraduate/physiotherapy/entry-requirements",
+    "https://www.rcsi.com/dublin/undergraduate/physiotherapy/why-rcsi-dublin",
+    "https://www.rcsi.com/dublin/about/faculty-of-medicine-and-health-sciences/school-of-physiotherapy/teaching-and-education/clinical-placements",
+    "https://www.rcsi.com/dublin/undergraduate/physiotherapy/your-future",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/physiotherapists/",
+    "https://www.rcsi.com/dublin/undergraduate/application-information/access-and-disability",
+    "https://www.rcsi.com/dublin/undergraduate/physiotherapy/fees-and-funding"
+  ]
+}

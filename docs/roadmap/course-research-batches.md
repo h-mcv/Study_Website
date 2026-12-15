@@ -29,3 +29,11 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - DN600 and DN610: current catalogue module selections and shared LAW10420 assessment. CK705: 2022/23 historical credit table (each year 60 ECTS) alongside current course, placements and CORU recognition. DC200: current 2026/27 progression, academic allocation and reassessment conditions.
 - Still partial: full advanced option menus, complete current module weights and graduate destination figures not established. Prior fully expanded baseline 35/146; ten further courses partially expanded through batch 55 (45/146 touched). Next tied 555 courses: GY408, MT871, RC004, TR007, TR019, TR085; check prior coverage first.
 - Validation: target codes and canonical points checked, unique module rows, required profile fields, HTTPS source references and four historical UCC credit totals verified. No build/browser test in connector session.
+
+## 2026-12-15 — batch 56
+
+- GY408: 84 pathway-tagged module rows from the 2026/27 official syllabus (pages 1–8), including examination modes/durations, placement non-compensation, both BE and BE+ME routes and ME option groups. Six undergraduate year/pathway totals verified at 60 ECTS. Distinguish placement calendar from credit-recording stage.
+- MT871: verified first-year 60 ECTS, two-campus arrangement, admissions and the separate professional diploma requirement confirmed with CORU. Akari and CourseLeaf blocked; later modules not fabricated.
+- RC004: foundation and three professional stages, placement calendar and accreditation. First/final module totals conflict with standard 60-credit expectation; retain published values with caveats; duplicate listing excluded. Intake and class-size descriptions differ.
+- All three have expanded public profiles but verification gaps remain. Prior baseline 35/146 fully expanded; 13 additional partial profiles (48/146 touched). Next TR007, TR019, TR085. Counts are research workflow checkpoints, not independently audited completeness claims.
+- Validation: canonical code/points, unique module rows, six Galway credit tables, MTU year-one total, per-section source URLs and valid JSON. No build/browser test in connector session.

@@ -1,0 +1,230 @@
+{
+  "code": "MT871",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons), NFQ 8"
+    },
+    {
+      "label": "BSc duration",
+      "value": 4
+    },
+    {
+      "label": "Additional clinical diploma duration",
+      "value": "One academic year"
+    },
+    {
+      "label": "CAO range 2026",
+      "value": "555*–625 (UCC)"
+    },
+    {
+      "label": "Advanced entry",
+      "value": "Not available after year-one CAO intake"
+    },
+    {
+      "label": "Indicative places",
+      "value": "41 in UCC entry table; course narrative says approximately 35"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Two qualifications, not one",
+      "text": "The joint degree alone is not the approved professional route to medical scientist registration. Students who intend to practise in hospital laboratories need the clinical laboratory practice diploma as well, then must apply to CORU.",
+      "kind": "verified_summary",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/"
+    },
+    {
+      "title": "What biomedical science involves",
+      "text": "Laboratory investigation of disease integrates cell pathology, clinical chemistry, blood science, infectious disease and transfusion work. This differs from a patient-facing clinical course.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mtu.ie/courses/mt871/"
+    },
+    {
+      "title": "Admissions",
+      "text": "Six subjects include H4 in chemistry, physics, biology or combined physics/chemistry and at least one additional H5, with English, Irish (unless exempt) and mathematics at O6/H7. Agricultural Science counts for points but not the specified science requirement.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mtu.ie/courses/mt871/"
+    },
+    {
+      "title": "First-year module structure",
+      "text": "Eleven units total 60 ECTS; physics is worth ten and the remainder five each. Calculus and two chemistry modules mean the course is not confined to biology. See the structured module table.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "title": "Learning across two campuses",
+      "text": "Teaching is split between Bishopstown and UCC, with scheduling intended to limit transfers. Students have access to facilities in both institutions; plan commuting before choosing accommodation.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mtu.ie/courses/mt871/"
+    },
+    {
+      "title": "Assessment and research",
+      "text": "UCC lists written tests, practical competency assessment, laboratory reports and an independent research project with presentation and oral assessment. No individual percentage splits are published on the accessible course page.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "title": "Placement distinction",
+      "text": "MTU explicitly says workplace placement is not built into the four-year degree. The later diploma contains clinical placement; undergraduate summer lab experiences may be pursued separately.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mtu.ie/courses/mt871/"
+    },
+    {
+      "title": "Placement supervision",
+      "text": "The MTU clinical placement teaching community includes about 25 hospital-based trainers and university staff working on training and assessment. This is a separate diploma-level network, not an undergraduate guaranteed placement.",
+      "kind": "verified_summary",
+      "source_url": "https://lta.mtu.ie/-clinical-placement-training-learning-community"
+    },
+    {
+      "title": "Professional portability",
+      "text": "The combined qualification is listed by CORU. MTU also describes Irish and UK professional accreditation; overseas registration is governed by each jurisdiction's requirements.",
+      "kind": "verified_summary",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/"
+    },
+    {
+      "title": "Graduate destination examples",
+      "text": "UCC identifies graduates in analytical chemistry, laboratory support and medical science, with past employers including Cork University Hospital and the HSE. These are examples rather than verified employment percentages.",
+      "kind": "verified_summary",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "title": "Health clearance and costs",
+      "text": "MTU describes occupational vaccinations arranged through its medical centre and paid by students. Historical costs on the site should not be used as current prices; ask for the intake-year schedule and alternatives if medically indicated.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mtu.ie/courses/mt871/"
+    },
+    {
+      "title": "Choosing between similar degrees",
+      "text": "Analysis: compared with GY303 Biomedical Science, MT871 has a defined additional professional diploma pathway. Compare with direct CORU-approved medical science awards if you want to qualify after four years. If interested primarily in drug development or fundamental biology, compare laboratory project opportunities and optional modules rather than paying for a clinical diploma you do not need.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/"
+    },
+    {
+      "title": "Questions before applying",
+      "text": "Ask about diploma admission and capacity, clinical placement hospitals, actual teaching days on each campus, practical-hour expectations, project allocation, and current fees for the additional year. The degree and diploma route must not be presented as a guaranteed five-year progression without verifying admissions.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.mtu.ie/courses/mt871/"
+    }
+  ],
+  "details": [
+    {
+      "title": "Verified credit total",
+      "value": "Year 1 = 60 ECTS."
+    },
+    {
+      "title": "Later-year disciplinary areas",
+      "value": "Clinical biochemistry; haematology; diagnostic microbiology; histopathology; transfusion science. These are subject areas, not verified module-code rows."
+    },
+    {
+      "title": "Entry snapshot",
+      "value": "UCC entry requirements table gives 41 overall and 1 mature place; QQI N/A. Figures are indicative."
+    },
+    {
+      "title": "Registration pathway",
+      "value": "Four-year BSc → separate one-year clinical diploma → application to CORU."
+    }
+  ],
+  "caveats": [
+    "MTU Akari module directory and UCC CourseLeaf programme catalogue were inaccessible. Years 2–4 exact module codes and assessment weights not invented.",
+    "Current diploma progression, fees, placement capacity and graduate outcomes not verified.",
+    "UCC course narrative and admissions table differ on places; keep the two figures separate."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BM1001",
+      "title": "Introduction to Biomedical Science I",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1002",
+      "title": "Introduction to Biomedical Science II",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1003",
+      "title": "Cell Biology",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1004",
+      "title": "Creativity, Innovation & Teamwork",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1007",
+      "title": "Introduction to Health Science",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1008",
+      "title": "Introduction to Human Biology",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1009",
+      "title": "Chemistry for Biological Science I",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "BM1010",
+      "title": "Chemistry for Biological Science II",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "MA1001",
+      "title": "Calculus for Science I",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "MA1002",
+      "title": "Calculus for Science II",
+      "ects": 5,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    },
+    {
+      "year": 1,
+      "code": "PY1008",
+      "title": "Physics for Biomedical, Environmental, Food and Nutritional Sciences",
+      "ects": 10,
+      "status": "published year-one module",
+      "source_url": "https://www.ucc.ie/en/mt871/"
+    }
+  ],
+  "sources": [
+    "https://www.mtu.ie/courses/mt871/",
+    "https://www.ucc.ie/en/mt871/",
+    "https://www.ucc.ie/en/study/undergrad/entryreqs/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/medical-scientists/",
+    "https://lta.mtu.ie/-clinical-placement-training-learning-community"
+  ]
+}
