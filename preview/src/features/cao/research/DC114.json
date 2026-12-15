@@ -1,0 +1,326 @@
+{
+  "code": "DC114",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA Global Business plus partner degree in Spain on standard route"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Host",
+      "value": "ICADE, Universidad Pontificia Comillas, Madrid"
+    },
+    {
+      "label": "Language",
+      "value": "Spanish at host institution"
+    },
+    {
+      "label": "Placements",
+      "value": "4 months in Ireland and 6 months abroad (DCU FAQ)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Dual degree and location",
+      "text": "The standard route requires two years in Dublin followed by two years in Madrid. Graduates completing the partner requirements receive two qualifications, rather than a single degree with a brief Erasmus exchange.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-spain",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year one registration",
+      "text": "DCU publishes 55 compulsory credits plus 20 language and culture credits for Irish entrants. The unusually high 75-credit total is explicitly stated in the registration sheet; the first two years together total 120.",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year two registration",
+      "text": "The 45-credit year includes 20 business credits, 10 placement credits and 15 Spanish business-language credits. Across years one and two the combined published credit requirement is 120.",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Madrid years",
+      "text": "The DCU schedule records the overseas year as a 60-ECTS registration placeholder, not a list of the host's actual modules. Madrid teaching is conducted in Spanish. The programme provides opportunities to specialise in business during the final year.",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-3-full-time",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fourth-year route",
+      "text": "Students finishing abroad register for the 60-credit overseas placeholder BAA1025. DCU also publishes a distinct local fourth-year option menu; those modules should not be mistaken for the Madrid curriculum.",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-4-full-time",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Work experience",
+      "text": "DCU's course FAQ describes two paid placements, in second year in Ireland and third year abroad. These provide opportunities for business experience in different working languages and cultures; individual employers and remuneration are not guaranteed.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-spain",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "School-leaving admissions",
+      "text": "In addition to DCU general entry requirements, applicants need O4/H6 mathematics and H4 Spanish. Language preparation is central because the standard overseas route is taught through Spanish.",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/30/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison with Business Studies International",
+      "text": "DCU's international business route normally returns to Dublin for year four and awards a DCU degree. The standard Global Business route has two overseas years and two awards, with a second placement. Consider duration abroad, language competence and living costs.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-spain",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career planning",
+      "text": "Potential directions include international finance, business development and European-facing organisations. The dual-degree structure provides international work exposure, but a course-specific employment rate or salary was not established.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-spain",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Learning environment",
+      "text": "DCU describes shared large business lectures supported by smaller tutorial groups of around 30. This is a general Business School description rather than a verified class size for every DC114 module.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/business-school/global-business-spain",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Registration credits",
+      "value": "75 in year one + 45 in year two = 120; 60-credit overseas placeholders for years three and four."
+    },
+    {
+      "title": "Host award",
+      "value": "Partner degree in business administration with an international focus."
+    },
+    {
+      "title": "Applicant planning",
+      "value": "Budget for Madrid accommodation and travel; verify placement calendar, partner assessment and degree-award conditions before accepting."
+    }
+  ],
+  "caveats": [
+    "The ICADE-specific module list and assessment methods were not verified.",
+    "Published internship durations are indicative; current placement terms should be confirmed.",
+    "No independent student reviews or course-specific outcomes verified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ECO1001",
+      "title": "Introduction to Microeconomics",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "MNA1008",
+      "title": "The Global Business Environment",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "PSY1093",
+      "title": "Psychology in Organisations",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "BAA1012",
+      "title": "Business Analytics 1",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "BAA1041",
+      "title": "Critical Thinking for Business",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "ENI1012",
+      "title": "Life",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "ACC1001",
+      "title": "Financial Accounting for Decision Making",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "ECO1002",
+      "title": "Introduction to Macroeconomics",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "FBA1040",
+      "title": "Principles of Finance 1",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "MAD1001",
+      "title": "Introduction to Marketing",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time"
+    },
+    {
+      "year": 1,
+      "code": "SPA1004",
+      "title": "Intermediate Spanish 1",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time",
+      "pathway": "Irish entrants"
+    },
+    {
+      "year": 1,
+      "code": "SPA1007",
+      "title": "Spanish Society & Literature (Intermediate)",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time",
+      "pathway": "Irish entrants"
+    },
+    {
+      "year": 1,
+      "code": "SPA1005",
+      "title": "Intermediate Spanish 1A",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-1-full-time",
+      "pathway": "Irish entrants"
+    },
+    {
+      "year": 2,
+      "code": "ACC1000",
+      "title": "Management Accounting for Decision Making",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "BAA1014",
+      "title": "Business Analytics 2",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "FBA1005",
+      "title": "Principles of Finance 2",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "MAD1004",
+      "title": "Marketing Research & Customer Experience in Action",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "BAA1013",
+      "title": "INTRA",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time"
+    },
+    {
+      "year": 2,
+      "code": "SPA1016",
+      "title": "Spanish Language & Business 1",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time",
+      "pathway": "Irish entrants"
+    },
+    {
+      "year": 2,
+      "code": "SPA1020",
+      "title": "Spanish Language & Business 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-2-full-time",
+      "pathway": "Irish entrants"
+    },
+    {
+      "year": 3,
+      "code": "BAA1021",
+      "title": "Year Abroad (EB)",
+      "ects": 60,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-3-full-time",
+      "pathway": "Madrid registration placeholder"
+    },
+    {
+      "year": 4,
+      "code": "BAA1025",
+      "title": "Year Abroad (EB level 4)",
+      "ects": 60,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/special-instructions/ebs-4-full-time",
+      "pathway": "Madrid registration placeholder"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/business-school/global-business-spain",
+    "https://www.dcu.ie/special-instructions/ebs-1-full-time",
+    "https://www.dcu.ie/special-instructions/ebs-2-full-time",
+    "https://www.dcu.ie/special-instructions/ebs-3-full-time",
+    "https://www.dcu.ie/special-instructions/ebs-4-full-time",
+    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/30/"
+  ]
+}
