@@ -1,0 +1,1180 @@
+{
+  "code": "LM056",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA International Business, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 points",
+      "value": "532* (UL)"
+    },
+    {
+      "label": "Normal year 3",
+      "value": "30 ECTS study abroad + 30 ECTS international work placement"
+    },
+    {
+      "label": "Alternative",
+      "value": "Optional dual award pathway"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Flexible degree",
+      "text": "Business, humanities and language choices combine across five modules each taught semester; option minima and maxima apply.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Business choices",
+      "text": "Students can emphasise accounting, economics, finance, risk, management, marketing or HR. Check prerequisite chains before selecting later options.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Humanities and languages",
+      "text": "Political, social and legal subjects complement business. French/German are advanced; Spanish can be beginner or advanced and Japanese beginner. Language options are not mandatory.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year abroad",
+      "text": "The normal pathway allocates semester five to 30-credit academic mobility and semester six to 30-credit international work placement.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Dual-degree option",
+      "text": "The business school confirms LM056 students, including those without a language elective, may pursue the optional partner degree route. This is distinct from the ordinary one-year-abroad pathway.",
+      "source_url": "https://www.ul.ie/business/about-kbs/resources-for-future-students",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final-year research",
+      "text": "Two confirmation papers are listed as compulsory in semesters seven and eight; the remaining choices are selected from business and other streams.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Language entry",
+      "text": "Beginners Japanese requires H4 in a non-English language. Confirm precise general and language-specific admission grades with UL before applying.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Student perspective",
+      "text": "UL-selected alumni describe using the flexible choices and overseas experience to explore career interests, including a banking placement in Luxembourg. These are curated individual examples, not placement guarantees.",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/careers",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Comparison",
+      "text": "Unlike DN660, language is optional. Unlike DC114, a dual award is an optional pathway rather than the standard structure. Consider overseas duration, placement and desired language depth.",
+      "source_url": "https://www.ul.ie/business/about-kbs/resources-for-future-students",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Published normal-pathway business/humanities/language options across all taught semesters; 30-credit abroad blocks."
+    },
+    {
+      "title": "Choice rules",
+      "value": "Five modules overall; group maxima are not additive."
+    },
+    {
+      "title": "Points",
+      "value": "532* indicates not every applicant at the threshold received an offer."
+    }
+  ],
+  "caveats": [
+    "Individual taught module credit and assessment breakdowns not verified.",
+    "Dual-degree selection rules and host-specific curricula outstanding.",
+    "No independent course-specific student feedback established.",
+    "UL lists MK4017 for two differently named topics in semesters 7 and 8; semester 8 Marketing Leadership omitted pending confirmation."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BS4001",
+      "title": "Principles of International Business",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content"
+    },
+    {
+      "year": 1,
+      "code": "AC4001",
+      "title": "Principles of Accounting",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 1,
+      "code": "EC4101",
+      "title": "Microeconomics",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 1,
+      "code": "IN4003",
+      "title": "Principles of Risk Management",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 1,
+      "code": "BS4711",
+      "title": "Management Principles",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 1,
+      "code": "MI4001",
+      "title": "Business Information Management",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 1,
+      "code": "CM4203",
+      "title": "Communications",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 1,
+      "code": "LA4801",
+      "title": "Principles of Law",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "PO4051",
+      "title": "Introduction to Politics and International Relations 1",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "SO4001",
+      "title": "Introduction to Sociology",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "HI4071",
+      "title": "Doing History: Past, Present and Practice",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "FR4921",
+      "title": "French for Business 1A",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "GE4921",
+      "title": "German for Business 1A",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "JA4911",
+      "title": "Japanese for Business 1",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "SP4151",
+      "title": "Spanish for Business 1 (Beginners)",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "SP4161",
+      "title": "Spanish for Business 1",
+      "term": "Semester 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "AC4002",
+      "title": "Managerial Accounting",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 1,
+      "code": "EC4034",
+      "title": "Macroeconomics",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 1,
+      "code": "IN4004",
+      "title": "Insurance Law & Claims",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 1,
+      "code": "EP4003",
+      "title": "Entrepreneurship and Innovation",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 1,
+      "code": "PM4022",
+      "title": "Principles of Organisational Behaviour",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 1,
+      "code": "BS4721",
+      "title": "Marketing",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 1,
+      "code": "LA4012",
+      "title": "Comparative Legal Systems",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "PO4112",
+      "title": "Introduction to Politics and International Relations 2",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "PO4004",
+      "title": "Global Political Economy",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 1,
+      "code": "FR4922",
+      "title": "French for Business 2A",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "GE4922",
+      "title": "German for Business 2A",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "JA4912",
+      "title": "Japanese for Business 2",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "SP4152",
+      "title": "Spanish for Business 2 (Beginners)",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "SP4162",
+      "title": "Spanish for Business 2",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "BR4001",
+      "title": "Social and Civic Engagement",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "D",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "BR4031",
+      "title": "Understanding and Controlling Crisis and Risk",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "D",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "BR4041",
+      "title": "Social Media for Social Good",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "D",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "BR4061",
+      "title": "Awareness, Activism and the Arts",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "D",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "BR4071",
+      "title": "Exploring the Brain and Understanding Behaviour",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "D",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 1,
+      "code": "BR4081",
+      "title": "Active Body, Active Mind",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "D",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "AC4305",
+      "title": "Financial Information Analysis",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "EC4004",
+      "title": "Economics for Business",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "FI4905",
+      "title": "Finance",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "IN4015",
+      "title": "Risk and Insurance",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "PM4013",
+      "title": "Principles of Human Resource Management",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "MG4035",
+      "title": "International Management",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "MA4113",
+      "title": "Applied Business Mathematics",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "SO4067",
+      "title": "Sociology of Work",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "PO4023",
+      "title": "Comparative European Politics",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "LA4022",
+      "title": "Commercial Law",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "PS4031",
+      "title": "Psychology and Everyday Life",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "FR4923",
+      "title": "French for Business 3A",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "GE4923",
+      "title": "German for Business 3A",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "JA4913",
+      "title": "Japanese for Business 3",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "SP4153",
+      "title": "Spanish for Business 3 (Beginners)",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "SP4163",
+      "title": "Spanish for Business 3",
+      "term": "Semester 3",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "AC4034",
+      "title": "Auditing & Accounting Frameworks",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "AC4024",
+      "title": "Financial Accounting and Reporting",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "IN4014",
+      "title": "Life Insurance",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "MK3004",
+      "title": "Marketing Communications",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "PM2132",
+      "title": "Employment Relations",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "PM4054",
+      "title": "Applied Organisational Behaviour",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "MA4114",
+      "title": "Applied Business Statistics",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "3–4"
+    },
+    {
+      "year": 2,
+      "code": "SO4088",
+      "title": "Sociology of Globalisation",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "MK4004",
+      "title": "Consumption and Consumer Culture",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "MG3601",
+      "title": "Human Resource Development",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "EC4014",
+      "title": "International Economics",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 2,
+      "code": "FR4924",
+      "title": "French for Business 4A",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "GE4924",
+      "title": "German for Business 4A",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "JA4914",
+      "title": "Japanese for Business 4",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "SP4156",
+      "title": "Spanish for Business 4 (Beginners)",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 2,
+      "code": "SP4166",
+      "title": "Spanish for Business 4",
+      "term": "Semester 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 3,
+      "title": "International academic placement",
+      "ects": 30,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content"
+    },
+    {
+      "year": 3,
+      "title": "International work placement",
+      "ects": 30,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content"
+    },
+    {
+      "year": 4,
+      "code": "BS4007",
+      "title": "Confirmation Paper 1",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content"
+    },
+    {
+      "year": 4,
+      "code": "AC4417",
+      "title": "Management Accounting 1",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "AC4007",
+      "title": "Advanced Financial Reporting",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "TX4305",
+      "title": "Taxation Theory and Practice",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "EC4437",
+      "title": "International Political Economy",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "EC4427",
+      "title": "Managerial Economics",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "FI4007",
+      "title": "Investments: Analysis and Management",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "IN4427",
+      "title": "Insurance Organisations and Markets",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "MN4007",
+      "title": "Project Management Theory and Practice",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "MK4017",
+      "title": "Marketing Intelligence",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "MK4027",
+      "title": "Strategic Brand Management",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "PM4027",
+      "title": "Social Psychology of Organisations",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4"
+    },
+    {
+      "year": 4,
+      "code": "IN4007",
+      "title": "Governance and Risk",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "EC4027",
+      "title": "The European Economy",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "BS4723",
+      "title": "Legal Environment of Business",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "EP4007",
+      "title": "Enterprise Management and Growth",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "FR4927",
+      "title": "French for Business 7A",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "GE4927",
+      "title": "German for Business 7A",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "JA4917",
+      "title": "Japanese for Business 7",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "SP4157",
+      "title": "Spanish for Business 6",
+      "term": "Semester 7",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "BS4008",
+      "title": "Confirmation Paper 2",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content"
+    },
+    {
+      "year": 4,
+      "code": "AC4418",
+      "title": "Management Accounting 2",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "TX4407",
+      "title": "Corporate Taxation",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "EC4408",
+      "title": "Public Finance",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "EC4018",
+      "title": "Monetary Economics",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "FI4008",
+      "title": "Empirical Finance",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "IN4008",
+      "title": "Reinsurance and Alternative Markets",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "BS4718",
+      "title": "Strategic Management",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "MK4038",
+      "title": "Marketing Relationships and Networks",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "PM4098",
+      "title": "Contemporary Human Resource Management: Context and Strategy",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "A",
+      "selection_rule": "2–4; ambiguous repeated MK4017 omitted"
+    },
+    {
+      "year": 4,
+      "code": "PO4048",
+      "title": "Issues in World Politics",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "EC4108",
+      "title": "Contemporary Issues in the Global Economy",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "LA4008",
+      "title": "Company & Partnership Law",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "MG4058",
+      "title": "Management Consulting",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "B",
+      "selection_rule": "0–2"
+    },
+    {
+      "year": 4,
+      "code": "FR4928",
+      "title": "French for Business 8A",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "GE4928",
+      "title": "German for Business 8A",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "JA4918",
+      "title": "Japanese for Business 8",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    },
+    {
+      "year": 4,
+      "code": "SP4158",
+      "title": "Spanish for Business 7",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+      "selection_group": "C",
+      "selection_rule": "0–1"
+    }
+  ],
+  "sources": [
+    "https://www.ul.ie/study/undergraduate/international-business-ba/course-content",
+    "https://www.ul.ie/study/undergraduate/international-business-ba/how-to-apply",
+    "https://www.ul.ie/business/about-kbs/resources-for-future-students",
+    "https://www.ul.ie/study/undergraduate/international-business-ba/careers"
+  ]
+}
