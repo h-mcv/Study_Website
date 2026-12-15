@@ -11,6 +11,7 @@ import { QuestionFinder } from './QuestionFinder';
 import {NativeSchemeViewer} from './NativeSchemeViewer';
 import { PaperAnswers } from './PaperAnswers';
 import {ExamGenerator} from './ExamGenerator';
+import type {AiPaperCloud} from './generated-exam-cloud.ts';
 import {listAiPapers,aiPaperFiles,type SavedAiPaper} from './generated-exam-store.ts';
 import { recentPapers, touchRecent, type RecentPaper } from './paper-workspace';
 import {PaperResults} from './PaperResults';
@@ -47,7 +48,7 @@ function PdfPanel({document,title,page,localFile}:{document:PaperDocument;title:
   <p className="sl-help">If your browser cannot display this PDF inline, use the direct link.</p>
  </section>;
 }
-export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange,savePracticeResult,saveMock,onMockPendingChange,legacyDeviceRead,legacyRecentsRead,recentScope='guest'}:{account?:PaperAnswerService;legacyDeviceRead?:LegacyPaperReadPort;legacyRecentsRead?:LegacyPaperRecentsPort;recentScope?:string;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined;savePracticeResult?:ExamPrepSave;saveMock?:(command:MockCommand,documents:readonly PaperDocument[])=>Promise<boolean>;onMockPendingChange?:((pending:boolean)=>void)|undefined}={}){
+export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGradePendingChange,markingRequest,onMarkingPendingChange,savePracticeResult,saveMock,onMockPendingChange,legacyDeviceRead,legacyRecentsRead,aiPaperCloud,recentScope='guest'}:{account?:PaperAnswerService;legacyDeviceRead?:LegacyPaperReadPort;legacyRecentsRead?:LegacyPaperRecentsPort;recentScope?:string;aiPaperCloud?:AiPaperCloud;onDirtyChange?:(dirty:boolean)=>void;snapshot?:LegacyStudySnapshot;savePaperResult?:PaperResultSave;onGradePendingChange?:((pending:boolean)=>void)|undefined;markingRequest?:ReturnType<typeof createStudyAiJson>;onMarkingPendingChange?:((pending:boolean)=>void)|undefined;savePracticeResult?:ExamPrepSave;saveMock?:(command:MockCommand,documents:readonly PaperDocument[])=>Promise<boolean>;onMockPendingChange?:((pending:boolean)=>void)|undefined}={}){
  const parity=!!useContext(ParityContext);
  const guestAnswers=useMemo(()=>parity&&!account?createGuestPaperService({getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value)},(liveRelease?'live:':'preview:')+variant,typeof navigator.locks==='undefined'?undefined:(key,action)=>navigator.locks.request(key,action)):undefined,[parity,account]);
  const answerStore=account??guestAnswers;
@@ -81,7 +82,17 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const [generatorPaper,setGeneratorPaper]=useState<string|null>(null);
  const aiScope=(liveRelease?'live:':'preview:')+cycle+':'+recentScope;
  const [aiPapers,setAiPapers]=useState<SavedAiPaper[]>([]),[aiMessage,setAiMessage]=useState('');
- useEffect(()=>{let active=true;setAiPapers([]);setAiMessage('');void listAiPapers(aiScope).then(rows=>{if(active)setAiPapers(rows);},()=>{if(active)setAiMessage('Saved AI papers could not be loaded from this browser.');});return()=>{active=false;};},[aiScope]);
+ useEffect(()=>{
+  const controller=new AbortController();let active=true;setAiPapers([]);setAiMessage('');
+  void (async()=>{
+   try{
+    const rows=await listAiPapers(aiScope);if(!active)return;
+    const merge=(incoming:SavedAiPaper[])=>setAiPapers(previous=>[...new Map([...previous,...incoming].map(row=>[row.id,row])).values()].sort((a,b)=>b.createdAt-a.createdAt));
+    merge(rows);
+    if(aiPaperCloud){try{await aiPaperCloud.sync(aiScope,cycle,rows,controller.signal,row=>{if(active)merge([row]);});}catch{if(active)setAiMessage('Account sync unavailable. Saved browser copies remain accessible.');}}
+   }catch{if(active)setAiMessage('Saved AI papers could not be loaded from this browser.');}
+  })();return()=>{active=false;controller.abort();};
+ },[aiScope,aiPaperCloud,cycle]);
  const aiFiles=useMemo(()=>aiPaperFiles(aiPapers),[aiPapers]);
  const fileFor=(doc:PaperDocument)=>doc.generated?aiFiles.get(doc.id):folder?.get(doc.id);
  const [pdfPage,setPdfPage]=useState<number|undefined>(undefined);
@@ -155,9 +166,9 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
  const closeViewer=()=>{if(canLeave()){setGeneratorPaper(null);setPaper(null);setScheme(null);setDirty(false);}};
  const subjectsShown=subjects.filter(([,label])=>label.toLocaleLowerCase().includes(subjectSearch.trim().toLocaleLowerCase()));
  const paperOptions=<><SelectField label="Possible marking schemes" options={[{id:'',label:'Choose a scheme'},...matches.map(match=>({id:match.document.id,label:match.document.label+' · '+match.document.language+' · '+(match.explicit?'archive-linked':match.part==='same-component'?'matching component':match.part==='unnumbered'?'unnumbered scheme':'component unconfirmed')+' · '+match.document.id.split('/').at(-1)}))]} value={scheme?.id??''} onChange={v=>setScheme(candidates.find(doc=>doc.id===v)??null)}/><p className="sl-help">{candidates.length?(matches[0]?.sameLanguage?'Matches prefer the same language and paper component.':'Only other language editions are available. ' )+' Check the printed paper number, component and SEC code before marking. An unnumbered scheme may cover multiple papers.':'No compatible scheme is identified. Browse marking schemes separately or open the SEC archive.'}</p>{parity&&paper&&<div className="row"><a href={documentUrl(paper)+(pdfPage?'#page='+pdfPage:'')} target="_blank" rel="noopener noreferrer">Open original PDF in a new tab</a><Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button></div>}</>;
- function savedAi(row:SavedAiPaper){
+ function savedAi(row:SavedAiPaper,synced:boolean){
   setAiPapers(previous=>[row,...previous.filter(p=>p.id!==row.id)]);
-  setGeneratorPaper(null);setAiMessage('New AI paper saved to '+row.paper.subjectName+'.');
+  setGeneratorPaper(null);setAiMessage('New AI paper saved to '+row.paper.subjectName+(synced?' and synced to your account.':'. Browser copy retained; account sync will retry when you reopen Past Papers.'));
   if(!canLeave())return;
   setSubject(row.paper.subjectId);setPdfPage(undefined);setPaper(row.paper);setScheme(null);setPdfFailed(false);setDirty(false);
  }
@@ -205,7 +216,7 @@ export function PastPapers({account,onDirtyChange,snapshot,savePaperResult,onGra
    </div>}
    {paper&&<section className={parity?'archive-viewer':'sl-card sl-stack'} aria-label="Selected exam document">
     {parity?<><NativeButton unstyled type="button" className="subject-page-back" onClick={closeViewer}>← Back to Past Papers</NativeButton><header className="page-header"><div><h1>{heading}</h1><p className="muted">{paper.cycle.toUpperCase()} · {paper.year}</p></div>{paperActions}</header></>:<div className="sl-row"><h2>Selected document</h2><span className="sl-grow"/><Button variant="outline" onClick={closeViewer}>Close document viewer</Button></div>}{!parity&&paperActions}
-    {paper.kind==='paper'&&generatorPaper===paper.id&&<ExamGenerator key={paper.id} paper={paper} docs={docs} preferred={scheme?.id??suggestion?.id} folder={folder} request={markingRequest} scope={aiScope} onSaved={savedAi} onClose={()=>setGeneratorPaper(null)}/>}
+    {paper.kind==='paper'&&generatorPaper===paper.id&&<ExamGenerator key={paper.id} paper={paper} docs={docs} preferred={scheme?.id??suggestion?.id} folder={folder} request={markingRequest} scope={aiScope} cloud={aiPaperCloud} onSaved={savedAi} onClose={()=>setGeneratorPaper(null)}/>}
     {parity&&paper.kind==='paper'?<>{pdfFailed&&!paper.generated&&folderControl}<div className={'parity-paper-viewers'+(scheme?' parity-paper-viewers-split':'')}><div className="parity-paper-editor"><PaperAnswers key={(account?'account:':'guest:')+paper.id} document={paper} localFile={fileFor(paper)} onPdfFailed={setPdfFailed} {...(pdfPage?{requestedPage:pdfPage}:{})} dirty={dirty} onDirty={setDirty} {...(answerStore?{account:answerStore}:{})} deviceOnly={!!guestAnswers} {...(legacyDeviceRead&&!paper.generated?{legacyDeviceRead}:{})}/></div>{scheme&&<aside className="parity-paper-scheme"><NativeSchemeViewer document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/></aside>}</div></>:parity?<NativeSchemeViewer document={paper} title="Marking scheme" localFile={fileFor(paper)}/>:<>
     <div className={'paper-viewers'+(scheme?' paper-viewers-split':'')}><PdfPanel document={paper} localFile={fileFor(paper)} title={paper.kind==='paper'?'Exam paper':'Marking scheme'} {...(pdfPage?{page:pdfPage}:{})}/>{scheme&&<PdfPanel document={scheme} title="Selected marking scheme" localFile={fileFor(scheme)}/>}</div>
     {paper.kind==='paper'&&!paper.generated&&<Button variant="outline" disabled={gradePending||markingPending} onClick={()=>markFrom(paper,pdfPage,scheme?.id)}>Mark a question from this paper</Button>}
