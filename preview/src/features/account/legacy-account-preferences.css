@@ -18,8 +18,8 @@
 }
 
 .parity-surface .settings-dialog-body .settings-original-preferences .type-option {
-  min-height: 94px;
-  padding: 16px 10px;
+  min-height: 38px;
+  padding: 7px 9px;
 }
 
 .parity-surface .settings-original-preferences .type-option span {
@@ -113,5 +113,5 @@
 }
 
 @media (max-width: 400px) {
-  .parity-surface .settings-dialog-body .settings-original-preferences .type-picker { grid-template-columns: 1fr; }
+  .parity-surface .settings-dialog-body .settings-original-preferences .type-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -1,3 +1,4 @@
+import {SettingsHelp} from './SettingsHelp';
 import { useContext,useEffect,useRef, useState, type FormEvent } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { NativeButton, NativeSelect } from '../../ui/native-controls';
@@ -32,12 +33,11 @@ export function SchoolChoicePanel({snapshot,revision,writer,disabled=false,onSav
   }finally{pending.current=false;setBusy(false);}
  }
  return <section className={parity?"planner-form card parity-settings-section":"planner-form"} aria-label="School choice">
-  <h3>School</h3><p>Current school: {savedLabel}</p>
-  {!saved&&<p>Choose your school to review the available period timetable and presets. Existing classes and study work will be retained.</p>}
+  <div className="settings-title"><h3>School</h3><SettingsHelp label="School">Choosing a school loads matching period times and study presets for review. Existing classes and study work are retained.</SettingsHelp></div><p>Current school: {savedLabel}</p>
   {snapshot.settings.needsScheduleSync===true&&<p role="status">School schedule matching needs review in the timetable.</p>}
   {!edit?<NativeButton type="button" disabled={disabled} onClick={open}>{saved?'Change school':'Choose your school'}</NativeButton>:<form onSubmit={submit}>
    <fieldset disabled={disabled||busy||edit.revision!==revision}>
-    {parity?<div className="settings-row parity-settings-choice"><strong>School</strong><span className="small">Choose your school to review the matching periods and study blocks.</span><div className="type-picker" role="group" aria-label="School">{onboardingSchools.map(item=><NativeButton type="button" className={'type-option'+(edit.schoolId===item.id?' selected':'')} aria-pressed={edit.schoolId===item.id} key={item.id} onClick={()=>setEdit({...edit,schoolId:item.id})}>{item.name}</NativeButton>)}</div></div>:<label>School<NativeSelect required value={edit.schoolId} onChange={event=>setEdit({...edit,schoolId:event.currentTarget.value})}>
+    {parity?<div className="settings-row parity-settings-choice"><strong>School</strong><div className="type-picker" role="group" aria-label="School">{onboardingSchools.map(item=><NativeButton type="button" className={'type-option'+(edit.schoolId===item.id?' selected':'')} aria-pressed={edit.schoolId===item.id} key={item.id} onClick={()=>setEdit({...edit,schoolId:item.id})}>{item.name}</NativeButton>)}</div></div>:<label>School<NativeSelect required value={edit.schoolId} onChange={event=>setEdit({...edit,schoolId:event.currentTarget.value})}>
      <option value="">Choose your school</option>
      {onboardingSchools.map(school=><option key={school.id} value={school.id}>{school.name}</option>)}
     </NativeSelect></label>}

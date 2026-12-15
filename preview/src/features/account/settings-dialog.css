@@ -9,7 +9,7 @@
 .parity-surface .settings-dialog-head { padding-block: 18px; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .parity-surface .settings-dialog-head h2 { margin: 0; font-size: 20px; }
 .parity-surface .settings-dialog-foot { border-top: 1px solid var(--line); justify-content: flex-end; }
-.parity-surface .settings-dialog-body { display: grid; gap: 10px; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+.parity-surface .settings-dialog-body { display: grid; gap: 10px; padding: 14px 18px; overflow-y: auto; overscroll-behavior: contain; }
 .parity-surface .settings-dialog-body .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .parity-surface .settings-dialog-body .settings-row p { margin: 2px 0 0; }
 .parity-surface .parity-dialog:has(.settings-dialog-head):not(:has(.settings-preference-form)) { width: min(680px,calc(100% - 36px)); }
@@ -42,7 +42,7 @@
   min-height: 42px; padding: 9px 10px; color: var(--text); background: var(--surface);
 }
 .parity-surface .settings-dialog-body .type-picker { gap: 10px; }
-.parity-surface .settings-dialog-body .type-option { min-height: 56px; padding: 10px; border-radius: 13px; }
+.parity-surface .settings-dialog-body .type-option { min-height: 38px; padding: 7px 9px; border-radius: 13px; }
 .parity-surface .settings-original-profile .type-option { text-align: center; font-weight: 800; }
 .parity-surface .settings-prefs-group legend { margin-bottom: 5px; padding: 0; color: var(--muted); font-weight: 750; font-size: 13px; }
 .parity-surface .settings-preference-form .settings-dialog-body { gap: 14px; }

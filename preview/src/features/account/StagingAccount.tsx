@@ -1,6 +1,8 @@
+import {SettingsHelp} from './SettingsHelp';
 import {folderSubjects} from '../flashcards/folder-commands';
 import {SettingsProfile,StudyPreferencesSettings,StudyPreferencesDialog,settingsProfileForm} from './SettingsProfile';
 import {SettingsDialog} from './SettingsDialog';
+import {SettingsSection} from './SettingsSection';
 import {createAccountActivity,accountViewEvent,plannerViewEvent,plannerSaveEvent} from '../../data/account-activity';
 import {SocialNotifications,emptySocialBadges,type SocialBadgeState} from './SocialNotifications';
 import {StudyNotifications} from './StudyNotifications';
@@ -519,13 +521,18 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const settingsBlocked=studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud;
   const settingsPanelPending=schoolPending||appearancePending||planningPending||maintenancePending||studyPrefsPending;
   const profileInSettings=settingsDialog&&cloud&&cloud.snapshot.settings.onboarded===true;
-  const settingsOptions=<>
+  const studySettings=<>
    {profileInSettings&&presentation?.onCloseSettings&&<StudyPreferencesSettings snapshot={cloud.snapshot} revision={cloud.revision} writer={writer}
     disabled={!!settingsBlocked||schoolPending||appearancePending||planningPending||maintenancePending}
     onPendingChange={setStudyPrefsPending} onClose={presentation.onCloseSettings}/>}
+   {presentation&&cloud&&!mobile&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={!!settingsBlocked||appearancePending}/>}
+  </>;
+  const connectionSettings=<SettingsSection title="Connected apps">
    {cloud&&!mobile&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={!!settingsBlocked||appearancePending}/>}
+  </SettingsSection>;
+  const helpSettings=<SettingsSection title="Help and feedback">
    {cloud&&!mobile&&(settingsDialog?<section className="card section parity-settings-section" aria-label="Workspace walkthrough">
-    <div className="settings-row"><div><strong>Replay Sparky's tour</strong><p className="small">Take the full tour or revisit one part of the site.</p></div>
+    <div className="settings-row"><div className="settings-title"><strong>Replay Sparky's tour</strong></div>
      <label className="field">Tour chapter<NativeSelect value={demoChapter} onChange={event=>setDemoChapter(event.currentTarget.value)}>
       <option value="welcome">Full walkthrough</option>{tourChapters(variant==='lc',cloud.snapshot.settings.yearGroup).filter(chapter=>chapter.id!=='welcome'&&chapter.id!=='finish').map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
      </NativeSelect></label><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={()=>{
@@ -533,27 +540,31 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
      }}>Start walkthrough</NativeButton>
     </div>
    </section>:<WorkspaceTour key={'workspacetour:'+cloud.ownerId} yearGroup={cloud.snapshot.settings.yearGroup} slow={cloud.snapshot.settings.dyslexiaMode===true} disabled={busy||studyBusy||protectedPending}/>)}
-   {presentation&&cloud&&!mobile&&<AccountPlanningModePanel key={'planning-mode:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setPlanningPending} disabled={!!settingsBlocked||appearancePending}/>}
-   {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section"><h3>Feature requests</h3><p className="small">Suggest an improvement or vote for an idea.</p><a className="button ghost" href="/feature-requests">View feature requests</a></section>}
-  </>;
+   {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section"><div className="settings-title"><h3>Feature requests</h3></div><a className="button ghost" href="/feature-requests">View feature requests</a></section>}
+  </SettingsSection>;
   const recoveryPanels=<>{account&&<LocalCopyReviewPanel key={'localcopyreviewpanel:' + (account.accountId)} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}<StudyRecoveryPanel recovery={recovery} session={session}/><DeviceBackupPanel recovery={recovery} session={session} deckRecovery={deckRecovery}/></>;
   const accountSettings=<>
-   {settingsDialog&&<div className="settings-row card section"><div><strong>Account &amp; sync</strong><p className="small">Signed in to your study account.</p></div><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={refresh}>Refresh account data</NativeButton></div>}
+   <SettingsSection title="Account and profile">
+   {settingsDialog&&<div className="settings-row card section"><div className="settings-title"><strong>Account &amp; sync</strong></div><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={refresh}>Refresh account data</NativeButton></div>}
    {profileInSettings&&presentation?.onCloseSettings?<SettingsProfile snapshot={cloud.snapshot} revision={cloud.revision}
     writer={writer} disabled={!!settingsBlocked||settingsPanelPending} onPendingChange={setInlineProfilePending} onSaved={presentation.onCloseSettings}/>:accountProfile}
+   </SettingsSection>
    <fieldset className="settings-other-controls" disabled={inlineProfilePending}>
-   {schoolChoice}
    {settingsDialog&&cloud&&!mobile?<LegacyAccountPreferencesPanel snapshot={cloud.snapshot} revision={cloud.revision}
     writer={writer} onPendingChange={setAppearancePending} disabled={!!settingsBlocked||schoolPending||planningPending||maintenancePending||studyPrefsPending}
-    between={settingsOptions}/>:<>{settingsOptions}
+    grouped between={<>{schoolChoice}{studySettings}</>}/>:<><SettingsSection title="School and study settings">{schoolChoice}{studySettings}</SettingsSection>
    {cloud&&!mobile&&<AccountPreferencesPanel onPendingChange={setAppearancePending} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
    </>}
+   {cloud&&!mobile&&connectionSettings}
+   {cloud&&!mobile&&helpSettings}
+   <SettingsSection title="Data and privacy">
    {presentation&&cloud&&!mobile&&<WorkspaceMaintenancePanel key={'workspace-maintenance:'+cloud.ownerId} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} onPendingChange={setMaintenancePending} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud}/>}
-   {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section" aria-label="Privacy settings"><div className="settings-row"><div><strong>Privacy</strong><p className="small">What we collect and how to control your data.</p></div><NativeButton type="button" aria-expanded={privacyOpen} onClick={()=>setPrivacyOpen(value=>!value)}>{privacyOpen?'Close privacy notice':'View privacy notice'}</NativeButton></div>{privacyOpen&&<LegacyPrivacy embedded onBack={()=>setPrivacyOpen(false)}/>}</section>}
-   {cloud&&!mobile&&<NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton>}
+   {presentation&&cloud&&!mobile&&<section className="card section parity-settings-section" aria-label="Privacy settings"><div className="settings-row"><div className="settings-title"><strong>Privacy</strong></div><NativeButton type="button" aria-expanded={privacyOpen} onClick={()=>setPrivacyOpen(value=>!value)}>{privacyOpen?'Close privacy notice':'View privacy notice'}</NativeButton></div>{privacyOpen&&<LegacyPrivacy embedded onBack={()=>setPrivacyOpen(false)}/>}</section>}
+   {cloud&&!mobile&&<div className="settings-row"><div className="settings-title"><strong>Account backup</strong><SettingsHelp label="Account backup">Download a JSON copy of the saved study workspace. Separate service records such as chat messages or PDF answers are not included.</SettingsHelp></div><NativeButton type="button" onClick={()=>downloadStudyBackup(JSON.stringify(cloud.snapshot,null,2),'studylc-account-backup.json')}>Export account backup</NativeButton></div>}
    {account&&!busy&&!mobile&&<FileBackupPanel key={'filebackuppanel:' + (account.accountId)} account={account} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===account.accountId&&studyStatus?.reload)||remoteChange===cloud&&cloud!==null}/>}
    {production&&account&&!busy&&!mobile&&<details className="card section"><summary>Advanced recovery</summary>{recoveryPanels}</details>}
-   {settingsDialog&&<div className="settings-row card section"><div><strong>Sign out</strong><p className="small">You can always sign back in with the same account.</p></div><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={()=>void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton></div>}
+   </SettingsSection>
+   {settingsDialog&&<SettingsSection title="Session"><div className="settings-row card section"><div className="settings-title"><strong>Sign out</strong></div><NativeButton type="button" className="button" disabled={busy||studyBusy||protectedPending} onClick={()=>void signOut()}>{production?'Sign out':'Sign out of staging'}</NativeButton></div></SettingsSection>}
    </fieldset>
   </>;
   const signedIn = snapshot.status === 'account' || snapshot.status === 'account-offline'
