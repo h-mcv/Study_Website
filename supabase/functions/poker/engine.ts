@@ -165,14 +165,14 @@ function callLayers(o:BotObservation):Layer[]{
   return {size,opponents:contributors.filter(p=>p.id!==o.id&&p.active).map(p=>p.id),contested:contributors.length>1};
  });
 }
-export type BotEstimate={equity:number;callReturn:number;contestablePot:number;samples:number};
+export type BotEstimate={equity:number;nonLossRate:number;callReturn:number;contestablePot:number;samples:number};
 export function estimateBot(o:BotObservation,random=Math.random,samples=384):BotEstimate{
  if(!o.legal.fold||o.hole.length!==2)throw Error('Not bot turn');
  samples=Math.max(1,Math.min(1500,Math.floor(samples)));
  const known=[...o.hole,...o.board],unseen=Array.from({length:52},(_,i)=>i).filter(c=>!known.includes(c));
  const others=o.seats.filter(p=>p.id!==o.id&&p.active),layers=callLayers(o);
  const pick=(max:number)=>Math.min(max-1,Math.max(0,Math.floor(random()*max)));
- let equity=0,expected=0;
+ let equity=0,expected=0,nonLoss=0;
  for(let i=0;i<samples;i++){
   const pool=[...unseen],hands=new Map<string,Card[]>();
   // Sample broad opponent ranges from publicly observed actions before drawing
@@ -191,20 +191,27 @@ export function estimateBot(o:BotObservation,random=Math.random,samples=384):Bot
   const own=bestHand([...o.hole,...board]),scores=new Map([...hands].map(([id,cards])=>[id,bestHand([...cards,...board])]));
   let best=own,ties=1;
   for(const score of scores.values()){if(score>best){best=score;ties=1;}else if(score===best)ties++;}
-  if(own===best)equity+=1/ties;
+  if(own===best){equity+=1/ties;nonLoss++;}
   for(const layer of layers){
    const eligible=layer.opponents.map(id=>scores.get(id)!).filter(v=>v!==undefined);
    const top=Math.max(own,...eligible);
    if(own===top)expected+=layer.size/(1+eligible.filter(v=>v===own).length);
   }
  }
- return {equity:equity/samples,callReturn:expected/samples,contestablePot:layers.filter(l=>l.contested).reduce((sum,l)=>sum+l.size,0),samples};
+ return {equity:equity/samples,nonLossRate:nonLoss/samples,callReturn:expected/samples,contestablePot:layers.filter(l=>l.contested).reduce((sum,l)=>sum+l.size,0),samples};
+}
+function unbeatableOnRiver(o:BotObservation){
+ if(o.board.length!==5)return false;
+ const known=[...o.hole,...o.board],remaining=Array.from({length:52},(_,i)=>i).filter(c=>!known.includes(c));
+ const score=bestHand(known);
+ for(let i=0;i<remaining.length-1;i++)for(let j=i+1;j<remaining.length;j++)if(bestHand([remaining[i]!,remaining[j]!,...o.board])>score)return false;
+ return true;
 }
 export function chooseBotAction(o:BotObservation,random=Math.random):{action:Action;amount?:number}{
  const opts=o.legal,own=o.seats.find(p=>p.id===o.id)!;
  if(!opts.fold)throw Error('Not bot turn');
  const others=o.seats.filter(p=>p.id!==o.id&&p.active).length;
- const {equity,callReturn,contestablePot}=estimateBot(o,random);
+ const {equity,nonLossRate,callReturn,contestablePot}=estimateBot(o,random);
  const profile=[...o.id].reduce((n,c)=>n+c.charCodeAt(0),0)%5;
  const caution=(profile-2)*0.025;
  const valueThreshold=clamp(1/(others+1)+0.13+caution,0.31,0.68);
@@ -225,7 +232,7 @@ export function chooseBotAction(o:BotObservation,random=Math.random):{action:Act
  // Only the pots the player can actually win count toward the call price.
  // A small margin models future bets and estimation uncertainty.
  const margin=opts.call*(preflop?0.13:0.06)+o.bigBlind*(0.08+caution);
- if(callReturn>=opts.call+margin||strong||premium&&equity>=0.45)return {action:'call'};
+ if(callReturn>=opts.call+margin||o.street==='river'&&(callReturn>=opts.call||nonLossRate===1&&unbeatableOnRiver(o))||strong||premium&&equity>=0.45)return {action:'call'};
  return {action:'fold'};
 }
 export function botAction(h:Hand,id:string,random=Math.random){return chooseBotAction(observeBot(h,id),random);}
