@@ -538,14 +538,14 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const googleBackground=useGoogleBackground(client,cloud?.ownerId??null);
   const lastGoogleApply=useRef('');
   useEffect(()=>{
-   if(!googleBackground.enabled||!cloud||!account||cloud.snapshot.settings.onboarded!==true||!googleBackground.connections.length||settingsBlocked||busy||protectedPending||adminOpen||writer.isBusy()||session.getSnapshot()!==account)return;
+   if(!googleBackground.enabled||!cloud||!account||cloud.snapshot.settings.onboarded!==true||!googleBackground.connections.length||settingsBlocked||busy||protectedPending||adminOpen||guidedActive||writer.isBusy()||session.getSnapshot()!==account)return;
    const fingerprint=cloud.ownerId+':'+cloud.revision+':'+googleBackground.connections.map(row=>row.generation+':'+row.updated_at+':'+row.status).join(',');
    if(lastGoogleApply.current===fingerprint)return;
    const prepared=applyBackgroundGoogle(cloud.snapshot,googleBackground.connections);
    lastGoogleApply.current=fingerprint;
    if('error' in prepared||prepared.snapshot===cloud.snapshot)return;
    void saveStudy(cloud.revision,current=>applyBackgroundGoogle(current,googleBackground.connections));
-  },[googleBackground.connections,googleBackground.enabled,cloud,account,settingsBlocked,busy,protectedPending,adminOpen,writer,session]);
+  },[googleBackground.connections,googleBackground.enabled,cloud,account,settingsBlocked,busy,protectedPending,adminOpen,guidedActive,writer,session]);
   async function reviewGoogleBackground(review:Parameters<typeof applyGoogleImport>[1]){
    if(!cloud||!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Review the suggestions again.';
    const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
