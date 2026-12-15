@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newHand,play,legal,publicHand,scoreFive,bestHand,handLabel,expire,shuffledDeck} from '../supabase/functions/poker/engine.ts';
+import {newHand,play,legal,publicHand,scoreFive,bestHand,handLabel,expire,shuffledDeck,observeBot,estimateBot,chooseBotAction,botAction} from '../supabase/functions/poker/engine.ts';
 const players=(stacks)=>stacks.map((stack,i)=>({id:String.fromCharCode(97+i),name:'Player '+(i+1),stack}));
 const c=(rank,suit)=>13*suit+rank-2;
 function arranged(draws){assert.equal(new Set(draws).size,draws.length);return [...Array.from({length:52},(_,i)=>i).filter(i=>!draws.includes(i)),...draws.toReversed()];}
@@ -51,4 +51,68 @@ test('random legal hands terminate and preserve chips',()=>{
   assert.ok(h.seats.every(p=>p.stack>=0));
  }
  assert.equal(new Set(shuffledDeck()).size,52);
+});
+
+function seeded(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function exhaustive(cards){let score=0;for(let a=0;a<cards.length-4;a++)for(let b=a+1;b<cards.length-3;b++)for(let c=b+1;c<cards.length-2;c++)for(let d=c+1;d<cards.length-1;d++)for(let e=d+1;e<cards.length;e++)score=Math.max(score,scoreFive([cards[a],cards[b],cards[c],cards[d],cards[e]]));return score;}
+test('optimized evaluator exactly matches exhaustive five-card ranking across 3,000 hands',()=>{
+ const random=seeded(71);
+ for(let i=0;i<3000;i++){const cards=shuffledDeck(n=>Math.floor(random()*n)).slice(0,5+i%3);assert.equal(bestHand(cards),exhaustive(cards),JSON.stringify(cards));}
+});
+test('short heads-up blind does not create an imaginary call',()=>{
+ const h=newHand(players([1000,5]),-1,0);
+ assert.equal(h.street,'showdown');
+ assert.equal(h.seats.reduce((sum,s)=>sum+s.stack,0),1005);
+ assert.equal(h.returned.a,5);
+});
+test('AI sees only its own cards and is invariant to opponent cards and deck',()=>{
+ const h=newHand(players([1000,1000,1000]),-1,0);
+ const id=h.seats[h.turn].id,observation=observeBot(h,id);
+ assert.equal('deck' in observation,false);
+ assert.ok(observation.seats.every(p=>!('hole' in p)));
+ const altered=structuredClone(h);
+ const opponents=altered.seats.filter(p=>p.id!==id);
+ [opponents[0].hole,opponents[1].hole]=[opponents[1].hole,opponents[0].hole];
+ altered.deck.reverse();
+ assert.deepEqual(observeBot(altered,id),observation);
+ assert.deepEqual(botAction(h,id,seeded(19)),botAction(altered,id,seeded(19)));
+});
+test('AI estimates strong cards above weak cards and responds to large raises',()=>{
+ const strong=newHand(players([1000,1000]),-1,0,arranged([c(9,0),c(14,0),c(5,1),c(14,1)]));
+ let weak=newHand(players([1000,1000]),-1,0,arranged([c(14,0),c(7,0),c(13,1),c(2,1)]));
+ const high=estimateBot(observeBot(strong,'a'),seeded(33),1200),low=estimateBot(observeBot(weak,'a'),seeded(33),1200);
+ assert.ok(high.equity>0.72);assert.ok(low.equity<0.44);assert.ok(high.equity-low.equity>0.35);
+ assert.equal(botAction(strong,'a',seeded(42)).action,'raise');
+ weak=play(weak,'a','call',0,1);weak=play(weak,'b','all-in',0,2);
+ assert.equal(botAction(weak,'a',seeded(42)).action,'fold');
+});
+test('AI excludes opponent side pots and never folds a guaranteed split river',()=>{
+ const h=newHand(players([100,1000,1000]),-1,0);
+ const o=observeBot(h,'a');
+ o.seats[0].total=20;o.seats[0].stack=80;o.seats[1].total=1000;o.seats[2].total=1000;o.legal.call=80;
+ const result=estimateBot(o,seeded(9),100);
+ assert.equal(result.contestablePot,300);assert.ok(result.callReturn<=300);
+ let tied=newHand(players([1000,1000]),-1,0,arranged([c(3,0),c(4,0),c(5,1),c(6,1),c(2,0),c(10,3),c(11,3),c(12,3),c(7,0),c(13,3),c(8,0),c(14,3)]));
+ tied=play(tied,'a','call',0,1);tied=play(tied,'b','check',0,2);
+ for(let i=0;i<2;i++){tied=play(tied,'b','check',0,3+i*2);tied=play(tied,'a','check',0,4+i*2);}
+ assert.equal(tied.street,'river');tied=play(tied,'b','all-in',0,8);
+ assert.equal(botAction(tied,'a',seeded(10)).action,'call');
+ tied=play(tied,'a','call',0,9);assert.deepEqual(tied.seats.map(s=>s.stack),[1000,1000]);
+});
+test('AI-only games complete legally and conserve every chip',t=>{
+ const rng=seeded(233),times=[];let moves=0;
+ for(let round=0;round<12;round++){
+  const initial=round%2===0?[1000,1000]:[85,200,450,700,1000,1500];
+  let h=newHand(players(initial),-1,0,shuffledDeck(n=>Math.floor(rng()*n)));
+  let actions=0;
+  while(h.street!=='showdown'){
+   const id=h.seats[h.turn].id,observation=observeBot(h,id),start=performance.now();
+   const move=chooseBotAction(observation,rng);times.push(performance.now()-start);
+   assert.doesNotThrow(()=>{h=play(h,id,move.action,move.amount,actions+1);});
+   assert.ok(++actions<200,'AI hand did not terminate');
+  }
+  moves+=actions;assert.equal(h.seats.reduce((sum,s)=>sum+s.stack,0),initial.reduce((a,b)=>a+b,0));
+ }
+ times.sort((a,b)=>a-b);
+ t.diagnostic('AI decisions: '+moves+'; median '+times[Math.floor(times.length/2)].toFixed(1)+'ms; p95 '+times[Math.floor(times.length*0.95)].toFixed(1)+'ms');
 });
