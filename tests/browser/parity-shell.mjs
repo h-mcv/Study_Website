@@ -184,6 +184,22 @@ try{
   await guest.page.getByRole('button',{name:'← Back'}).click();
   await guest.page.getByRole('link',{name:/Scientific calculator/}).click();
   await guest.page.getByRole('navigation',{name:'Main navigation'}).waitFor();
+  if(variant==='lc'){
+   const guestChatUrl='https://hello-private-connections.lovable.app/chat?embed=true';
+   await guest.page.route(guestChatUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><h1>Hello guest fixture</h1>'}));
+   const guestSidebar=guest.page.getByRole('navigation',{name:'Main navigation'});
+   await guestSidebar.getByRole('link',{name:'Chat',exact:true}).click();
+   await guest.page.frameLocator('iframe[title="Hello chat"]').getByRole('heading',{name:'Hello guest fixture'}).waitFor();
+   const guestServices=guest.page.getByRole('group',{name:'Chat service',exact:true});
+   await guestServices.getByRole('button',{name:'StudyLC Chat',exact:true}).click();
+   await guest.page.getByRole('button',{name:'Sign in to StudyLC',exact:true}).waitFor();
+   assert.equal(await guest.page.locator('[data-chat-workspace]').count(),0);
+   await guestServices.getByRole('button',{name:'Hello',exact:true}).click();
+   await guest.page.locator('iframe[title="Hello chat"]').waitFor();
+   await guest.page.goto(origin+'/scientific-calculator');
+  }else{
+   assert.equal(await guest.page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Chat',exact:true}).count(),0);
+  }
   assert.equal(await guest.page.getByRole('link',{name:'Web',exact:true}).count(),0);
   await guest.page.getByRole('heading',{name:'Scientific Calculator',exact:true}).waitFor();
   await guest.page.getByRole('group',{name:'Calculator layout'}).getByRole('button',{name:'Casio fx-85GT CW',exact:true}).click();
@@ -682,7 +698,8 @@ try{
   await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).waitFor();
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();
   const helloUrl='https://hello-private-connections.lovable.app/app/chat/';
-  if(variant==='lc')await account.page.route(helloUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
+  const helloEmbedUrl='https://hello-private-connections.lovable.app/chat?embed=true';
+  if(variant==='lc')await account.page.route(helloEmbedUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
   if(variant==='lc'){
    const services=account.page.getByRole('group',{name:'Chat service',exact:true});
@@ -691,7 +708,11 @@ try{
    const frame=account.page.locator('iframe[title="Hello chat"]');
    await frame.waitFor();
    assert.equal(await hello.getAttribute('aria-pressed'),'true');
-   assert.equal(await frame.getAttribute('src'),helloUrl);
+   assert.equal(await frame.getAttribute('src'),helloEmbedUrl);
+   const sandbox=(await frame.getAttribute('sandbox')).split(/\s+/);
+   assert.ok(sandbox.includes('allow-storage-access-by-user-activation'));
+   assert.ok(sandbox.includes('allow-downloads'));
+   assert.ok(!sandbox.includes('allow-top-navigation'));
    assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer');
    const external=account.page.getByRole('link',{name:/Open Hello in new tab/});
    assert.equal(await external.getAttribute('href'),helloUrl);

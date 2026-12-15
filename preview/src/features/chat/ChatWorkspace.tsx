@@ -6,6 +6,7 @@ import '../planner/legacy-timetable.css';
 import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {Button,TextInput,TextArea,Segmented} from '../../ui/controls';
 import './legacy-chat.css';
+import {HelloChatPanel} from './HelloChatPanel';
 import {chatMentionQuery,chatMentionChoices,insertChatMention,chatMessageParts,type ChatMentionQuery,type StudyChat,type ChatRoom,type ChatMessage,type ChatInvite,type ChatPerson,type ChatRoomScore} from '../../data/study-chat';
 
 function Attachment({service,owner,roomId,path}:{service:StudyChat;owner:string;roomId:string;path:string}){
@@ -260,24 +261,10 @@ function StudyChatWorkspace({service,owner,ownName='',unreadRooms=[],onPendingCh
 }
 
 
-const HELLO_CHAT_URL='https://hello-private-connections.lovable.app/app/chat/';
-
-/** Hello is a separate service: never forward StudyLC credentials or account data. */
 function HelloChatSwitcher(props:Parameters<typeof StudyChatWorkspace>[0]){
- const [mode,setMode]=useState<'hello'|'study'>('hello');
  const [pending,setPending]=useState(false);
  const onPendingChange=useCallback((value:boolean)=>{setPending(value);props.onPendingChange(value);},[props.onPendingChange]);
- return <div className="sl-stack hello-chat-switcher">
-  <div className="hello-chat-toolbar">
-   <Segmented label="Chat service" options={[{id:'hello',label:'Hello',disabled:pending},{id:'study',label:'StudyLC Chat'}]} value={mode} onChange={id=>{if(id==='study')setMode('study');else if(id==='hello'&&!pending)setMode('hello');}}/>
-   {mode==='hello'&&<a href={HELLO_CHAT_URL} target="_blank" rel="noopener noreferrer" className="hello-chat-external">Open Hello in new tab ↗</a>}
-  </div>
-  {mode==='hello'?<section className="hello-chat-panel" aria-label="Hello chat">
-   <p className="hello-chat-note">Sign in with your Hello account. If login or chat does not load here, open Hello in a new tab.</p>
-   <iframe className="hello-chat-frame" title="Hello chat" src={HELLO_CHAT_URL} referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"/>
-  </section>:<StudyChatWorkspace {...props} onPendingChange={onPendingChange}/>}
-  {mode==='study'&&pending&&<p className="small" role="status">Finish sending or clear your draft before switching to Hello.</p>}
- </div>;
+ return <HelloChatPanel pending={pending}><StudyChatWorkspace {...props} onPendingChange={onPendingChange}/></HelloChatPanel>;
 }
 
 export function ChatWorkspace(props:Parameters<typeof StudyChatWorkspace>[0]){

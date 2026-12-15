@@ -90,6 +90,7 @@ const UnitConverter=lazy(()=>import('./features/tools/LegacyCalculators').then(m
 const WordCounter=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.WordCounter})));
 const StatisticsCalculator=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.StatisticsCalculator})));
 const PeriodicTable=lazy(()=>import('./features/tools/LegacyCalculators').then(module=>({default:module.PeriodicTable})));
+const HelloChatPanel=lazy(()=>import('./features/chat/HelloChatPanel').then(module=>({default:module.HelloChatPanel})));
 const GuestSettings=lazy(()=>import('./features/account/GuestSettings').then(module=>({default:module.GuestSettings})));
 const ScientificCalculator=lazy(()=>import('./features/tools/ScientificCalculator').then(module=>({default:module.ScientificCalculator})));
 const CaoPointsCalculator=lazy(()=>import('./features/tools/CaoPointsCalculator').then(module=>({default:module.CaoPointsCalculator})));
@@ -372,6 +373,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const backup=planner&&<Suspense fallback={<p role="status">Loading study workspace…</p>}><StudyBackup localPlanner={planner} initialView={navigation.backup.view} viewRequest={navigation.backup.request} practiceSection={navigation.practiceSection} flashcardsOnly={mobile} openLocal={()=>{if(localCheckpoint){try{clearCheckpoint(window.sessionStorage,localCheckpoint);clearPracticeDraft(window.sessionStorage,practiceDraftKey(localCheckpoint));clearImportDrafts(window.sessionStorage,localCheckpoint);}catch{/* Local storage unavailable. */}}openLocal();setPlannerVersion(version=>version+1);}}/></Suspense>;
   const showLocal=!mobile&&!navigation.practiceSection&&(!route||route.kind==='planner'||route.kind==='backup'&&showPlanner)&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   const guestStudy=parityDesktop&&identity.status==='guest'&&!parityAuth&&!parityMarketing;
+  const guestHello=variant==='lc'&&!mobile&&!parityAuth&&workspace==='chat-rooms'&&identity.status==='guest';
   const showBackup=!guestStudy&&(!!navigation.practiceSection||!route||route.kind==='backup')&&(!parityShell||!parityAccount&&!parityAuth&&!parityRoot);
   return (
    <ParityContext.Provider value={parityShell?{identity,reportIdentity,authMode,authVisible:parityAuth,settingsOpen:settingsOpen&&parityAccount,onCloseSettings:closeSettings,searchOpen:searchOpen&&parityAccount,onCloseSearch:closeSearch,onSearchAdmin:openSearchAdmin,onSearchSubject:searchSubject,searchedSubject,navigateSetupTour,reportSocialBadges}:null}>
@@ -404,7 +406,8 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {route.kind==='account'&&route.view==='community'&&!staging&&<Suspense fallback={<p role="status">Loading community…</p>}><CommunityGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view==='closet'&&!staging&&!(guestStudy&&planner)&&<Suspense fallback={<p role="status">Loading closet…</p>}><ClosetGuest originalUrl={site.origin}/></Suspense>}
         {route.kind==='account'&&route.view==='requests'&&!staging&&<Suspense fallback={<p role="status">Loading requests…</p>}><FeatureRequestsGuest originalUrl={site.origin}/></Suspense>}
-        {route.kind==='account'&&route.view!== 'community'&&route.view!=='requests'&&route.view!=='closet'&&!staging&&!(parityShell&&navigation.account.view==='settings')&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
+        {guestHello&&<Suspense fallback={<p role="status">Loading chat…</p>}><HelloChatPanel><section className="study-panel"><p>Sign in to your StudyLC account to use StudyLC Chat.</p><Button onClick={()=>openAuth('signin')}>Sign in to StudyLC</Button></section></HelloChatPanel></Suspense>}
+        {!guestHello&&route.kind==='account'&&route.view!== 'community'&&route.view!=='requests'&&route.view!=='closet'&&!staging&&!(parityShell&&navigation.account.view==='settings')&&<section className="study-panel"><h2>Guest preview</h2><p>No staging account is enabled on this build. Your production account is not connected. You can open a study backup or use the local planner.</p><div className="preview-actions"><a href="/flashcards" onClick={navigate}>Open a backup</a><a href="/study-planner" onClick={navigate}>Open planner</a></div></section>}
        </>:!parityShell?<>
         <h1>{site.brand}{mobile?' Mobile':''}{liveRelease?'':' Preview'}</h1>
         <div className="preview-actions">
