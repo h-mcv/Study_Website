@@ -1,5 +1,6 @@
 import { isRecord } from '../../data/legacy-snapshot.ts';
 import { readLegacyBoard, type BoardAddition } from './legacy-board.ts';
+import { restoreNoteShapes } from '../classes/note-board.ts';
 import { isOwnedRecording, type Recording } from './music-file.ts';
 
 export const cardFormats = {
@@ -14,6 +15,9 @@ export type CardFields = {
   format: CardFormat; front: string; back: string; ordered: boolean; additions: BoardAddition[];
   piece: string; composer: string; accepted: string; marking: string; start: string; end: string;
   recording?: Recording;
+  sourceNotes?: string;
+  boardShapes?: unknown[];
+  uncertainties?: string[];
 };
 
 const lines = (text: string) => text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -112,7 +116,7 @@ export function readCardFields(card?: Readonly<Record<string, unknown>>): CardFi
     case 'music-extract': {
       const sections = readInfoSections(fields.format === 'music-extract' ? data?.analysis : data?.sections);
       if (!data || !sections) return null;
-      return { ...fields, back: infoToEditorText(sections), piece: string(data.pieceTitle), composer: string(data.composer),
+      return { ...fields, back: infoToEditorText(sections), sourceNotes:string(data.sourceNotes), piece: string(data.pieceTitle), composer: string(data.composer),
         marking: string(data.markingNotes), accepted: Array.isArray(data.acceptedAnswers) ? data.acceptedAnswers.filter(nonempty).join('\n') : '',
         start: typeof data.startSeconds === 'number' ? String(data.startSeconds) : '0',
         end: typeof data.endSeconds === 'number' ? String(data.endSeconds) : '' };
@@ -166,7 +170,10 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
         return { error: 'Add fewer or smaller images in one edit.' } as const;
       }
       if (shapes.length + additions.length > 1000 && additions.length) return { error: 'The drawing has too many elements.' } as const;
-      const next = additions.length ? { ...board, shapes: [...shapes, ...additions] } : board;
+      const next=fields.boardShapes===undefined
+        ? (additions.length ? {...board,shapes:[...shapes,...additions]} : board)
+        : !additions.length&&restoreNoteShapes(board,fields.boardShapes);
+      if(!next)return {error:'Some original drawing elements could not be changed safely.'} as const;
       const parsed = readLegacyBoard(next);
       if (!parsed?.shapes.length && !old) return { error: 'Draw a model answer or add an image.' } as const;
       const labels = parsed?.labels ?? [];
@@ -188,6 +195,7 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
       const piece = fields.piece.trim();
       const composer = fields.composer.trim();
       if (piece.length > 200 || composer.length > 200) return { error: 'Use shorter music titles and composer names.' } as const;
+      if(fields.sourceNotes!==undefined&&(typeof fields.sourceNotes!=='string'||fields.sourceNotes.length>6000))return {error:'Shorten the source notes.'} as const;
       const recording = fields.recording;
       if (recording && (typeof recording.audioPath !== 'string'
         || !/^[0-9a-f-]{36}\//i.test(recording.audioPath)
@@ -196,12 +204,13 @@ export function buildStructuredCard(fields: CardFields, previous?: Readonly<Reco
         || !Number.isFinite(recording.durationSeconds) || recording.durationSeconds <= 0)) {
         return { error: 'The recording reference is unavailable.' } as const;
       }
-      const recordingData = recording ? { ...priorData, ...recording } : priorData;
+      if(fields.uncertainties!==undefined&&(!Array.isArray(fields.uncertainties)||fields.uncertainties.length>8||fields.uncertainties.some(item=>typeof item!=='string'||item.length>600)))return {error:'Review the recorded analysis notes.'} as const;
+      const recordingData={...priorData,...recording,...(fields.uncertainties?{uncertainties:fields.uncertainties}:{})};
       if (fields.format === 'music-set-work') {
         if (!piece) return { error: 'Enter the name of the set work.' } as const;
         return { card: { type: fields.format, front: 'Give a musical overview of ' + piece + (composer ? ' by ' + composer : '')
           + ', including the key facts and musical features.', back: infoPlain(sections),
-          data: { ...recordingData, musicKind: 'set-work', pieceTitle: piece, composer, sections: stored } } } as const;
+          data: { ...recordingData, musicKind: 'set-work', pieceTitle: piece, composer, sections: stored,...(fields.sourceNotes===undefined?{}:{sourceNotes:fields.sourceNotes}) } } } as const;
       }
       const start = Number(fields.start);
       const end = Number(fields.end);

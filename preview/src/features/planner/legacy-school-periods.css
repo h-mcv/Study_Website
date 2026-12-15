@@ -1,0 +1,28 @@
+.legacy-school-periods .period-grid-scroll { overflow-x:auto; }
+.legacy-school-periods .period-grid { width:100%; border-collapse:collapse; }
+.legacy-school-periods .period-grid th { padding:6px; font-size:12px; color:var(--muted); text-align:center; }
+.legacy-school-periods .period-row-label { padding:0 6px; font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; display:flex; flex-direction:column; text-align:left; }
+.legacy-school-periods .period-row-label .small { font-weight:400; color:var(--muted); }
+.legacy-school-periods .period-static-row > :not(.period-missing-cell) { background:var(--surface-2); }
+.legacy-school-periods .period-static-cell { height:20px; }
+.legacy-school-periods .period-missing-cell { text-align:center; color:var(--muted); }
+.legacy-school-periods .period-cell { border:1.5px dashed var(--line); border-radius:8px; min-width:92px; height:50px; }
+.legacy-school-periods .period-cell button { color:inherit; font:inherit; font-weight:700; font-size:12px; display:block; min-height:48px; width:100%; padding:4px; background:transparent; border:0; }
+.legacy-school-periods .period-cell.empty:hover { background:var(--surface-2); }
+.legacy-school-periods .period-cell.filled { border-style:solid; background:color-mix(in srgb,var(--chip-color) 18%,transparent); color:var(--chip-color); border-color:var(--chip-color); }
+.legacy-school-periods .period-class-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.legacy-school-periods .period-class-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:20px; border:1px solid var(--line); background:var(--surface); font-size:12px; font-weight:700; color:var(--text); }
+.legacy-school-periods .period-class-chip i { width:10px; height:10px; border-radius:50%; background:var(--chip-color,var(--muted)); }
+.legacy-school-periods .period-class-chip.selected { border-color:var(--chip-color,var(--primary)); background:color-mix(in srgb,var(--chip-color,var(--primary)) 15%,transparent); }
+.legacy-school-periods .period-class-chip.eraser { color:var(--danger); }
+.legacy-school-periods .period-class-chip.eraser.selected { border-color:var(--danger); background:var(--danger-soft); }
+.legacy-school-periods .timetable-info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+.legacy-school-periods .preset-event-row { padding:10px 0; border-top:1px solid var(--line); }
+.legacy-school-periods .preset-event-row:first-of-type { border-top:0; }
+.legacy-school-periods .day-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.legacy-school-periods .day-chip { padding:4px 8px; border:1px solid var(--line); border-radius:20px; background:var(--surface); color:var(--muted); font-size:12px; }
+.legacy-school-periods .day-chip.active { color:var(--primary); background:var(--primary-soft); border-color:var(--primary); }
+.legacy-period-class-form { display:grid; gap:12px; }
+.legacy-period-class-form .color-picker { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.legacy-period-class-form .color-choice { width:27px; height:27px; padding:0; border:2px solid transparent; border-radius:50%; }
+.legacy-period-class-form .color-choice.selected { outline:2px solid var(--primary); outline-offset:2px; }

@@ -159,11 +159,37 @@ function drawArrow(ctx: CanvasRenderingContext2D, to: Point, from: Point | undef
 
 export function paintLegacyBoard(
   ctx: CanvasRenderingContext2D, board: LegacyBoard, images: ReadonlyMap<string, HTMLImageElement> = new Map(),
-  size: {width:number;height:number}=boardSize, grid=0
+  size: {width:number;height:number}=boardSize, grid=0, notebookPaper=false
 ) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, size.width, size.height);
-  if(Number.isFinite(grid)&&grid>=12&&grid<=100){ctx.beginPath();ctx.strokeStyle='#e3e7ed';ctx.lineWidth=1;ctx.setLineDash([]);for(let x=grid;x<size.width;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,size.height);}for(let y=grid;y<size.height;y+=grid){ctx.moveTo(0,y);ctx.lineTo(size.width,y);}ctx.stroke();}
+  if (notebookPaper && grid === -20) {
+    ctx.fillStyle = '#d1d5db';
+    for (let x = 1; x < size.width; x += 20) for (let y = 1; y < size.height; y += 20) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (Number.isFinite(grid) && grid >= 12 && grid <= 100) {
+    if (notebookPaper) {
+      // The original SVG pattern clips half of each stroke at its tile edge.
+      const pattern = (step:number, color:string, width:number) => {
+        ctx.fillStyle = color;
+        for (let x = 0; x < size.width; x += step) ctx.fillRect(x, 0, width, size.height);
+        for (let y = 0; y < size.height; y += step) ctx.fillRect(0, y, size.width, width);
+      };
+      pattern(grid, '#d7e2f0', .5);
+      pattern(grid * 5, '#b8cce4', .65);
+    } else {
+      ctx.beginPath();
+      ctx.strokeStyle = '#e3e7ed';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
+      for (let x = grid; x < size.width; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, size.height); }
+      for (let y = grid; y < size.height; y += grid) { ctx.moveTo(0, y); ctx.lineTo(size.width, y); }
+      ctx.stroke();
+    }
+  }
   for (const shape of board.shapes) {
     ctx.beginPath();
     ctx.strokeStyle = ctx.fillStyle = shape.color;

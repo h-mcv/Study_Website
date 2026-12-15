@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readLegacyGuestReview,restoreLegacyGuestSnapshot} from '../preview/src/data/legacy-guest-recovery.ts';
+import {createLocalPlannerRepository} from '../preview/src/features/planner/planner-repository.ts';
+const key='simple-study-v1';
+const snapshot={settings:{theme:'dark'},subjects:[{id:'one',name:'Maths'}],events:[],tasks:[],flashcardDecks:[{id:'old-deck',topic:'Algebra',unknown:'preserve'}],customMetadata:{value:1}};
+test('guest recovery preserves all original fields and refuses account-marked data before reading it',()=>{
+ const values=new Map([[key,JSON.stringify(snapshot)]]),reads=[];
+ const storage={getItem:k=>{reads.push(k);return values.get(k)??null;}};
+ const reviewed=readLegacyGuestReview(storage);assert.equal(reviewed.status,'ready');
+ const restored=restoreLegacyGuestSnapshot(storage,reviewed.review,{settings:{}});
+ assert.deepEqual(restored.snapshot,snapshot);assert.notEqual(restored.snapshot,reviewed.review.snapshot);
+ assert.equal(values.get(key),JSON.stringify(snapshot));
+ assert.ok('error' in restoreLegacyGuestSnapshot(storage,reviewed.review,{settings:{theme:'light'}}));
+ values.set(key,JSON.stringify({...snapshot,customMetadata:{value:2}}));
+ assert.ok('error' in restoreLegacyGuestSnapshot(storage,reviewed.review,{settings:{}}));
+ values.set(key+':userId','foreign');reads.length=0;
+ assert.equal(readLegacyGuestReview(storage).status,'foreign-cache');assert.deepEqual(reads,[key+':userId']);
+ values.delete(key+':userId');values.set(key+':cloudRevision','2026-01-01T00:00:00Z');
+ assert.equal(readLegacyGuestReview(storage).status,'invalid');
+});
+test('original restore consumes an empty planner revision, never replaces newer local work',async()=>{
+ const original=new Map([[key,JSON.stringify(snapshot)]]),storage={getItem:k=>original.get(k)??null};
+ const review=readLegacyGuestReview(storage).review;
+ let local;
+ const repository=createLocalPlannerRepository({async read(){return local;},async compareAndSwap(expected,next){if((local?.revision??null)!==expected)return 'conflict';local=structuredClone(next);return 'saved';}});
+ const first=await repository.commitWorkspace(null,current=>restoreLegacyGuestSnapshot(storage,review,current));
+ assert.equal(first.status,'saved');assert.deepEqual(first.snapshot,snapshot);
+ assert.equal((await repository.commitWorkspace(null,current=>restoreLegacyGuestSnapshot(storage,review,current))).status,'conflict');
+ assert.deepEqual((await repository.readWorkspace()).snapshot,snapshot);
+ assert.equal(original.get(key),JSON.stringify(snapshot));
+});

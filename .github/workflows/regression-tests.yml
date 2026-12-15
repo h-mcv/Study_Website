@@ -33,6 +33,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Check release and browser script syntax before expensive builds
+        run: |
+          find scripts tests/browser -type f -name '*.mjs' -print0 | xargs -0 -r -n 1 node --check
       - name: Install locked dependencies
         run: npm ci
       - name: TypeScript application checks
@@ -67,10 +70,57 @@ jobs:
         run: node tests/browser/community-recovery.mjs
       - name: Canonical guest and isolated-preview fallback fixture
         run: node tests/browser/guest-fallbacks.mjs
+      - name: Verify original guest recovery on isolated canonical builds
+        run: node tests/browser/legacy-guest-recovery.mjs
       - name: Browser draft recovery and account isolation
         run: npm run test:drafts
       - name: Browser design-system checks on both brands
         run: node tests/browser/design-system.mjs
+      - name: Verify the exact hosted parity build for all three projects
+        env:
+          VERCEL_ENV: preview
+          VERCEL_GIT_COMMIT_REF: migration/parity-first
+          VITE_STUDY_STAGING_PUBLIC_KEY: ''
+        run: |
+          for variant in lc jc hub; do
+            SITE_VARIANT="$variant" node scripts/build-vercel-react.mjs || exit 1
+            SITE_VARIANT="$variant" node --input-type=module -e '
+              import assert from "node:assert/strict";
+              import {readFile,access} from "node:fs/promises";
+              const root="dist-hosted/", variant=process.env.SITE_VARIANT;
+              const report=JSON.parse(await readFile(root+"react-startup-report.json","utf8"));
+              assert.equal(report.presentation,variant==="hub"?"hub":"legacy-parity");
+              assert.match(await readFile(root+"index.html","utf8"),/noindex, nofollow/);
+              assert.match(await readFile(root+"robots.txt","utf8"),/Disallow: \/\n/);
+              if(variant!=="hub"){
+                for(const file of ["flashcards.html","past-papers.html","mobile/index.html","mobile/react-preview-sw.js","mobile/manifest.json"]) await access(root+file);
+                const manifest=JSON.parse(await readFile(root+"mobile/manifest.json","utf8"));
+                assert.equal(manifest.id,"/mobile/react-preview");
+                assert.equal(manifest.scope,"/mobile/");
+                assert.match(await readFile(root+"mobile/react-preview-sw.js","utf8"),/const INSTALLED_MODE=false/);
+                for(const file of ["vercel.json","sw.js","mobile/sw.js"]) await assert.rejects(access(root+file));
+              }
+              if(variant==="jc")await assert.rejects(access(root+"cao-planner.html"));
+            ' || exit 1
+            mkdir -p "dist-parity-preview/$variant"
+            cp -R dist-hosted/. "dist-parity-preview/$variant/"
+            SITE_VARIANT="$variant" node --input-type=module -e '
+              import {writeFile} from "node:fs/promises";
+              import {releaseAliases} from "./scripts/react-release-seo.mjs";
+              const variant=process.env.SITE_VARIANT;
+              await writeFile("dist-parity-preview/"+variant+"/preview-routes.json",JSON.stringify(releaseAliases(variant)));
+            '
+          done
+          cp scripts/serve-parity-preview.py dist-parity-preview/
+          printf '%s\n' 'Original-style StudyLC, StudyJC and SpeedyStudy previews.' 'Extract the entire archive, open Terminal in the extracted folder, and run:' '  python3 serve-parity-preview.py lc' '  python3 serve-parity-preview.py jc --port 8001' '  python3 serve-parity-preview.py hub --port 8002' 'Open the printed localhost URL. These previews are account-free and not for production.' 'Press Ctrl-C in each terminal to stop.' > dist-parity-preview/README.txt
+      - name: Attach exact original-style parity previews
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name != github.event.repository.default_branch)
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-react-parity-previews
+          path: dist-parity-preview/
+          if-no-files-found: error
+          retention-days: 7
       - name: Package isolated React staging sites
         env:
           VITE_STUDY_STAGING_PUBLIC_KEY: ''
@@ -131,7 +181,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade]
+        suite: [planner-parity, notebook-games, mobile-workspace, mobile-upgrade, parity-shell, production-parity-shell]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -146,3 +196,124 @@ jobs:
           done
           exit 1
       - run: node tests/browser/${{ matrix.suite }}.mjs
+
+  live-paper-archive:
+    name: Real public PDF archive and renderer
+    if: github.event_name == 'workflow_dispatch' || (github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[live-paper-smoke]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser/live-paper-archive.mjs
+
+  staging-watch-smoke:
+    name: Staging Garmin endpoint rejection checks
+    if: github.event_name == 'workflow_dispatch' || (github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[staging-watch-smoke]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/staging/watch-endpoints.mjs
+
+  staging-watch-pairing-fixture:
+    name: Staging synthetic Garmin pairing and schedule
+    if: github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[watch-pairing-fixture]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/staging/watch-pairing-fixture.mjs
+        env:
+          # Only seed an explicitly reviewed disposable staging account.
+          # The previous one-shot fixture has been consumed and deleted.
+          STUDY_WATCH_FIXTURE_CODE: ${{ secrets.STUDY_WATCH_FIXTURE_CODE }}
+
+  staging-live-auth-acceptance:
+    name: Real isolated staging password and account acceptance
+    if: github.ref_name == 'migration/parity-first' && contains(github.event.head_commit.message, '[staging-auth-smoke]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/staging/live-auth-acceptance.mjs
+        env:
+          # Public frontend key of the isolated staging project, not a secret.
+          # Fixture must be preprovisioned in isolated staging with app_metadata.stage_one_fixture=true.
+          STUDY_STAGING_FIXTURE_EMAIL: ${{ secrets.STUDY_STAGING_FIXTURE_EMAIL }}
+          STUDY_STAGING_FIXTURE_PASSWORD: ${{ secrets.STUDY_STAGING_FIXTURE_PASSWORD }}
+          STUDY_STAGING_PUBLIC_KEY: 'sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e'
+
+  local-staging-acceptance-package:
+    name: Downloadable original-style staging account preview
+    if: (github.ref_name == 'migration/parity-first' || github.ref_name == 'migration/stage-one-faithful-recovery') && contains(github.event.head_commit.message, '[local-staging-preview]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build exact parity shell with isolated public staging account access
+        env:
+          VERCEL_ENV: preview
+          VERCEL_GIT_COMMIT_REF: ${{ github.ref_name }}
+          VITE_STUDY_STAGING_PUBLIC_KEY: 'sb_publishable_IV_R1L2ZZdl_1khZRkQw3A_rP33Ti9e'
+          STUDY_REACT_PRODUCTION_PUBLIC_KEY: ''
+          STUDY_REACT_PRODUCTION_CANDIDATE: ''
+          STUDY_REACT_RELEASE_BUILD: ''
+        run: |
+          for variant in lc jc; do
+            SITE_VARIANT="$variant" node scripts/build-vercel-react.mjs || exit 1
+            mkdir -p "dist-local-staging/$variant"
+            cp -R dist-hosted/. "dist-local-staging/$variant/"
+            SITE_VARIANT="$variant" node --input-type=module -e '
+              import assert from "node:assert/strict";
+              import {readFile,writeFile,readdir,access} from "node:fs/promises";
+              import {releaseAliases} from "./scripts/react-release-seo.mjs";
+              const variant=process.env.SITE_VARIANT, root="dist-local-staging/"+variant+"/";
+              const report=JSON.parse(await readFile(root+"react-startup-report.json","utf8"));
+              assert.equal(report.presentation,"legacy-parity");
+              assert.match(await readFile(root+"index.html","utf8"),/noindex, nofollow/);
+              const assets=await readdir(root+"assets");
+              const modules=await Promise.all(assets.filter(x=>x.endsWith(".js")).map(x=>readFile(root+"assets/"+x,"utf8")));
+              assert.ok(modules.some(x=>x.includes(process.env.VITE_STUDY_STAGING_PUBLIC_KEY)),"Public staging key included");
+              assert.ok(modules.some(x=>x.includes("https://qsvttqhjbrxoqynwvqwt.supabase.co")),"Isolated staging origin included");
+              await access(root+"mobile/index.html");
+              await writeFile(root+"preview-routes.json",JSON.stringify(releaseAliases(variant)));
+              await writeFile(root+"preview-account-mode.json",JSON.stringify({mode:"staging",project:"qsvttqhjbrxoqynwvqwt",variant}));
+            ' || exit 1
+          done
+          cp scripts/serve-parity-preview.py dist-local-staging/
+          printf '%s\n' 'Original-style staging account acceptance preview — NOT PRODUCTION.' 'Use a disposable account in StudyLC Staging only; do not enter your live account or real study data.' 'Extract the whole ZIP, open Terminal in the extracted folder, and run:' '  python3 serve-parity-preview.py lc' '  python3 serve-parity-preview.py jc --port 8001' 'Open the printed localhost address. Password sign-in requires a confirmed staging account. OAuth/recovery require matching staging redirect allowlists.' 'Mobile can be inspected on desktop; physical installed-device acceptance requires an HTTPS preview.' 'Press Ctrl-C to stop.' > dist-local-staging/README.txt
+          printf '%s\n' "$GITHUB_SHA" > dist-local-staging/SOURCE-COMMIT.txt
+      - name: Attach staging-account acceptance package
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-react-local-staging-acceptance
+          path: dist-local-staging/
+          if-no-files-found: error
+          retention-days: 7

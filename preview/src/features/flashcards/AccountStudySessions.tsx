@@ -1,5 +1,5 @@
 import { NativeButton, NativeTextArea } from '../../ui/native-controls';
-import { useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
+import { useContext,useEffect,useLayoutEffect,useMemo,useRef,useState } from 'react';
 import { isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { startTimeline,readStudyDecks } from './backup-decks.ts';
 import { readLegacyReviewResponse } from './legacy-review-response.ts';
@@ -13,7 +13,9 @@ import { type SaveAccountChange } from './AccountFlashcardEditor.tsx';
 import { adaptiveGradingInput,decodeAdaptiveGrade } from './adaptive-grading.ts';
 import { type createStudyAiJson } from '../../data/study-ai-json.ts';
 
-import { adaptiveRefillScope } from './adaptive-bank.ts';
+import { adaptiveRefillScope,isAdaptiveReview } from './adaptive-bank.ts';
+import {ParityContext} from '../../parity/presentation';
+import {AdaptiveSessionLayout} from './AdaptiveSessionLayout';
 import { requestAdaptiveBatch,applyGeneratedQuestions,type GenerationPlan,type GeneratedQuestion } from './adaptive-generation.ts';
 
 import { readDiagramTask } from './stored-diagram-task.ts';
@@ -36,6 +38,8 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   const [answer, setAnswer] = useState(entry.pendingAnswer);
   const [revealed, setRevealed] = useState(false);
   const [marking,setMarking]=useState(false),[markMessage,setMarkMessage]=useState('');
+  const [saving,setSaving]=useState(false);
+  const writing=useRef(false);
   const pending=useRef<AbortController|null>(null);
   useEffect(()=>()=>pending.current?.abort(),[]);
   const [order, setOrder] = useState(() => {
@@ -45,18 +49,37 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   const result = isRecord(entry.raw.currentResult) ? entry.raw.currentResult : null;
   const cursor = { sessionId: entry.id, questionId: entry.current.id };
   const feed=entry.raw.nativeBankFeed===true;
+  const parity=!!useContext(ParityContext);
+  const adaptive=parity&&isAdaptiveReview(entry.raw,entry.queue);
+  async function write(command:StoredStudyCommand){
+    if(writing.current)return false;
+    writing.current=true;setSaving(true);setMarkMessage('');
+    try{
+      const saved=await save(command);
+      if(!saved)setMarkMessage('The change was not confirmed saved. Review your account status.');
+      return saved;
+    }finally{writing.current=false;setSaving(false);}
+  }
+  async function pauseAdaptive(){
+    if(marking||writing.current)return;
+    const response:StudyAnswer|undefined=result||model?.kind==='choice'?undefined
+     :model?.kind==='timeline'?{kind:'timeline',order:order.map(index=>items[index]!)}
+     :model?.kind==='text'||model?.kind==='list'?{kind:'text',value:answer}:undefined;
+    if(await write({kind:'pause-bank',...cursor,...(response?{answer:response}:{})}))close();
+  }
+
 
   async function pause(response: StudyAnswer) {
     if (await save({ kind: 'checkpoint', ...cursor, answer: response })) close();
   }
   async function grade(response: StudyAnswer) {
-    await save({ kind: 'grade', ...cursor, answer: response });
+    await write({ kind: 'grade', ...cursor, answer: response });
   }
 
   async function advance(){
-    if(pending.current)return;
+    if(pending.current||writing.current)return;
     const scope=adaptiveRefillScope(snapshot,entry,Date.now());
-    if(!scope){await save({kind:'advance',...cursor});return;}
+    if(!scope){await write({kind:'advance',...cursor});return;}
     if(!request){setMarkMessage('AI generation is unavailable. You can finish this review without losing saved answers.');return;}
     const control=new AbortController();pending.current=control;setMarking(true);setMarkMessage('');
     try{
@@ -81,7 +104,56 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
     finally{if(pending.current===control){pending.current=null;setMarking(false);}}
   }
   if(recording.kind==='unavailable'||recording.kind==='ready'&&!readRecording)return <section><NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton><h3>{entry.label}</h3><p role="status">The original source or music extract is unavailable. The saved question has not been overwritten.</p></section>;
-  if(diagram)return <DiagramReview task={diagram} entry={entry} request={request} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
+  if(diagram)return <DiagramReview task={diagram} entry={entry} {...(adaptive?{snapshot}:{})} request={request} save={save} close={close} advance={advance} busy={marking} message={markMessage} cancel={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Generation cancelled. A save already submitted may still complete.');}}/>;
+  if(adaptive){
+    const working=marking;
+    const ready=!!answer.trim();
+    const choiceUi=model?.kind==='choice'?<div className="fc-adaptive-choices">
+      {model.choices.map((choice,index)=><NativeButton unstyled key={choice} type="button" disabled={!!result||saving}
+       className={'fc-adaptive-choice'+(result?(choice===model.answer?' correct':result.selected===choice?' wrong':''):'')}
+       onClick={()=>void grade({kind:'choice',selected:choice})}><span className="fc-adaptive-letter" aria-hidden="true">{String.fromCharCode(65+index)}</span>{choice}</NativeButton>)}
+     </div>:null;
+    const label=entry.current.type==='definition'?'Your definition':entry.current.type==='list'?'Your list':'Your answer';
+    const placeholder=entry.current.type==='definition'?'Write a precise definition using the essential key terms…'
+     :entry.current.type==='list'?'Write one required item per line…':'Write what you remember, in your own words…';
+    return <AdaptiveSessionLayout entry={entry} snapshot={snapshot} onPause={()=>void pauseAdaptive()} busy={working||saving} working={working}>
+      {working?<NativeButton unstyled type="button" className="button ghost" onClick={()=>{pending.current?.abort();pending.current=null;setMarking(false);setMarkMessage('Cancelled. A save already submitted may still complete.');}}>Cancel {result?'generation':'marking'}</NativeButton>:<>
+       {recording.kind==='ready'&&<MusicRecording path={recording.path} start={recording.start} end={recording.end} {...(readRecording?{read:readRecording}:{})}/>}
+       {choiceUi}
+       {!result&&model?.kind==='timeline'&&<>
+        <TimelineOrder adaptive items={items} order={order} change={setOrder}/>
+        <NativeButton unstyled type="button" className="button primary fc-adaptive-submit" disabled={saving} onClick={()=>void grade({kind:'timeline',order:order.map(index=>items[index]!)})}>Check order</NativeButton>
+       </>}
+       {!result&&(model?.kind==='text'||model?.kind==='list')&&<form className="fc-adaptive-answer-wrap" onSubmit={event=>{
+        event.preventDefault();
+        if(!ready||saving)return;
+        if(model.kind==='list')void grade({kind:'text',value:answer});
+        else if(request&&adaptiveGradingInput(snapshot,entry.current,answer))void markWithAi();
+        else setRevealed(true);
+       }}>
+        <label>{label}<NativeTextArea value={answer} disabled={saving} rows={5} maxLength={3000} autoComplete="off" placeholder={placeholder} onChange={event=>setAnswer(event.currentTarget.value)}/></label>
+        {!revealed&&<NativeButton unstyled type="submit" className="button primary fc-adaptive-submit" disabled={saving||!ready}>Check answer</NativeButton>}
+        {!revealed&&model.kind==='text'&&markMessage&&<NativeButton unstyled type="button" className="button ghost" disabled={saving||!ready} onClick={()=>setRevealed(true)}>Compare with model answer</NativeButton>}
+        {revealed&&model.kind==='text'&&<div className="fc-adaptive-model-answer"><strong>Model answer</strong><p>{model.answer}</p>
+         <div className="row">{([[1,'Got it'],[0.5,'Partly'],[0,'Missed it']] as const).map(([score,text])=><NativeButton unstyled key={score} type="button" className="button ghost" onClick={()=>void grade({kind:'text',value:answer,selfScore:score})} disabled={saving||!ready}>{text}</NativeButton>)}</div>
+        </div>}
+       </form>}
+       {!model&&<p role="status">This saved question format is unavailable.</p>}
+       {result&&model&&<section className={'fc-adaptive-feedback '+(result.correct===true?'is-correct':'is-review')} aria-live="polite">
+        <div className="fc-adaptive-feedback-title">{result.correct===true?'✓ Correct':'↻ Review this objective'}{typeof result.score==='number'&&<strong>{Math.round(result.score*100)}%</strong>}</div>
+        {typeof result.feedback==='string'&&<p>{model.kind==='choice'&&result.feedback==='Correct.'
+          ?'Correct — you identified the right concept.':model.kind==='choice'&&result.feedback==='Review this one again.'
+          ?'Not quite. Review the distinction in the explanation.':result.feedback}</p>}
+        {(result.correct!==true||model.kind!=='choice')&&<div className="fc-adaptive-model-answer"><strong>Model answer / marking points</strong>{model.kind==='timeline'?<ol>{model.items.map(item=><li key={item}>{item}</li>)}</ol>:<p>{model.answer}</p>}</div>}
+        {Array.isArray(result.missing)&&result.missing.length>0&&<div className="fc-adaptive-model-answer"><strong>Important points to improve</strong><p>{result.missing.filter(value=>typeof value==='string').join(' · ')}</p></div>}
+        {typeof entry.current.rationale==='string'&&entry.current.rationale&&<div className="fc-adaptive-model-answer"><strong>Why this is right</strong><p>{entry.current.rationale}</p></div>}
+        <NativeButton unstyled type="button" className="button primary fc-adaptive-submit" disabled={saving} onClick={()=>void advance()}>Next question <span aria-hidden="true">→</span></NativeButton>
+        {markMessage&&<NativeButton unstyled type="button" className="button ghost" disabled={saving} onClick={()=>{if(window.confirm('Finish this adaptive review? Your graded answers remain saved.'))void write({kind:'finish-bank',...cursor});}}>Finish review</NativeButton>}
+       </section>}
+       {markMessage&&<p role="status">{markMessage}</p>}
+      </>}
+     </AdaptiveSessionLayout>;
+  }
   return (
     <section>
       <NativeButton type="button" onClick={close}>Back to saved sessions</NativeButton>
@@ -142,9 +214,9 @@ function SessionQuestion({ entry, save, close, snapshot, request, saveRefill, re
   );
 }
 
-export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader,onStudyActiveChange }: {
+export function AccountStudySessions({ snapshot, revision, selected, select, save, request, readRecording, courseReader,onStudyActiveChange,onPause }: {
   snapshot: LegacyStudySnapshot; revision: string; selected: string | null;
-  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;
+  select: (id: string | null) => void; save: SaveAccountChange;request?:AiRequest|undefined;readRecording?:ReadRecording|undefined;courseReader?:CourseSpecReader|undefined;onStudyActiveChange?:((active:boolean)=>void)|undefined;onPause?:()=>void;
 }) {
   const read = useMemo(() => readLegacyReviewSessions(snapshot), [snapshot]);
   const entries = read.status === 'ready' ? read.entries.filter(entry => entry.status === 'ready') : [];
@@ -163,7 +235,7 @@ export function AccountStudySessions({ snapshot, revision, selected, select, sav
         const updated=applyGeneratedQuestions(state,plan,questions);
         if('error' in updated)return updated;
         return applyStoredStudyCommand(updated.snapshot,{kind:'advance',sessionId:current.id,questionId:current.current.id});
-      })} close={() => select(null)} />
+      })} close={onPause&&isAdaptiveReview(current.raw,current.queue)?onPause:() => select(null)} />
   );
 
   return (

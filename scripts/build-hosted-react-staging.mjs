@@ -2,10 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { cp, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import {isHostedPreviewBranch,isParityPreviewBranch,vercelGitBuildPolicy} from './vercel-react-git-policy.mjs';
 
-if(process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='chatgpt/react-hosted-staging'){
+if(process.env.VERCEL_ENV!=='preview'||!isHostedPreviewBranch(process.env.VERCEL_GIT_COMMIT_REF)){
  throw new Error('React hosted staging is restricted to the dedicated Vercel preview branch. Do not promote or deploy this branch to production.');
 }
+// Validate again for direct invocation, including inherited release credentials.
+vercelGitBuildPolicy(process.env);
+if(isParityPreviewBranch(process.env.VERCEL_GIT_COMMIT_REF))process.env.STUDY_PARITY_SHELL='1';
 const variant=process.env.SITE_VARIANT;
 if(!['lc','jc','hub'].includes(variant))throw new Error('Set SITE_VARIANT explicitly for this preview project.');
 const root=fileURLToPath(new URL('../',import.meta.url));

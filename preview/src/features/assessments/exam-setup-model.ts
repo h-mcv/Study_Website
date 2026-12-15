@@ -1,5 +1,5 @@
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {readDate,readTime,timeLabel} from '../planner/planner-model.ts';
+import {addDays,eventKinds,readDate,readTime,timeLabel} from '../planner/planner-model.ts';
 import {invalidatePlans} from '../classes/class-topic-commands.ts';
 import {todayInIreland} from './assessment-model.ts';
 import {testTopics} from './test-model.ts';
@@ -10,6 +10,27 @@ export type ExamKind=typeof examKinds[number]['id'];
 export type ExamSittingDraft={priorSubjectId?:string;hasResults?:boolean;newTopicLabels?:string[];subjectId:string;customName:string;date:string;start:string;end:string;notes:string;topicIds:string[];topicsUnknown:boolean};
 export type SupervisedDraft={existingEventId?:string;date:string;start:string;end:string};
 export type ExamSetupCommand={existingId?:string;kind:ExamKind;name:string;start:string;end:string;sittings:ExamSittingDraft[];supervised:SupervisedDraft[]};
+/** The legacy setup assigned one study time to multiple selected dates. */
+export function supervisedDateChoices(start:string,end:string):string[]{
+ if(!readDate(start)||!readDate(end)||start>end)return [];
+ const result:string[]=[];
+ for(let date=start;date<=end;date=addDays(date,1)){
+  if(result.length>=400)return []; // Long periods can still use the single-date editor.
+  result.push(date);
+  if(date===end)break;
+ }
+ return result;
+}
+export function appendSupervisedDates(period:{start:string;end:string},sittings:readonly ExamSittingDraft[],existing:readonly SupervisedDraft[],dates:readonly string[],start:string,end:string):{supervised:SupervisedDraft[]}|{error:string}{
+ const available=supervisedDateChoices(period.start,period.end),s=readTime(start),e=readTime(end);
+ if(!dates.length||new Set(dates).size!==dates.length||existing.length+dates.length>120||dates.some(d=>!available.includes(d))||s===null||e===null||s>=e)return {error:'Choose dates within the period, a valid time and no more than 120 supervised blocks.'};
+ for(const date of dates)for(const slot of [...sittings,...existing]){
+  if(slot.date!==date)continue;
+  const from=readTime(slot.start),to=readTime(slot.end);
+  if(from===null||to===null||to<=from||s<to&&from<e)return {error:'The proposed study time overlaps or has an unverified time on '+date+'.'};
+ }
+ return {supervised:[...existing,...[...dates].sort().map(date=>({date,start,end}))]};
+}
 type Row=Readonly<Record<string,unknown>>;
 const rows=(v:unknown):unknown[]=>Array.isArray(v)?v:[];
 function unique(list:unknown[],id:string,key='id'):Row|null{const matches=list.filter(r=>isRecord(r)&&r[key]===id);return id&&matches.length===1&&isRecord(matches[0])?matches[0]:null;}
@@ -40,8 +61,13 @@ export function readEditableExamSchedules(snapshot:LegacyStudySnapshot): (ExamSe
   }
   const supervised:SupervisedDraft[]=[];
   for(const e of events.filter(e=>isRecord(e)&&e.examPeriodId===exam.id)){
-   if(!isRecord(e)||!str(e.id)||unique(events,str(e.id))!==e||e.type!=='study'||e.studyKind!=='supervised'||!readDate(e.date)||!Array.isArray(e.slots)||e.slots.length!==1||!isRecord(e.slots[0]))return [];
-   const s=e.slots[0],start=readTime(s.start),end=readTime(s.end);
+   if(!isRecord(e)||!str(e.id)||unique(events,str(e.id))!==e||!readDate(e.date)||!Array.isArray(e.slots)||!e.slots.length
+    ||typeof e.type!=='string'||!Object.hasOwn(eventKinds,e.type)||e.type==='holiday'||e.type==='examSitting')return [];
+   if(e.slots.some(slot=>!isRecord(slot)||!str(slot.id)||(readTime(slot.start)??1440)>=(readTime(slot.end)??0)))return [];
+   if(e.type!=='study'||e.studyKind!=='supervised'||e.slots.length!==1)continue;
+   const s=e.slots[0];
+   if(!isRecord(s))return [];
+   const start=readTime(s.start),end=readTime(s.end);
    if(!str(s.id)||start===null||end===null||end<=start||end>=1440)return [];
    supervised.push({existingEventId:str(e.id),date:str(e.date),start:timeLabel(start),end:timeLabel(end)});
   }
@@ -55,7 +81,10 @@ export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCom
  const prior=command.existingId?unique(exams,command.existingId):null;
  const editable=command.existingId?readEditableExamSchedules(snapshot).find(e=>e.existingId===command.existingId):null;
  if(command.existingId&&(!prior||!editable))return {error:'This exam schedule needs review before editing.'};
- const priorSittings=rows(prior?.sittings),priorEvents=prior?events.filter(e=>isRecord(e)&&e.examPeriodId===prior.id):[];
+ const priorSittings=rows(prior?.sittings);
+ const priorEvents=prior?events.filter(e=>isRecord(e)&&e.examPeriodId===prior.id&&editable?.supervised.some(row=>row.existingEventId===e.id)):[];
+ if(prior&&events.some(e=>isRecord(e)&&e.examPeriodId===prior.id&&!priorEvents.includes(e)&&(typeof e.date!=='string'||e.date<command.start||e.date>command.end)))
+  return {error:'Keep exam-linked events within the new date range or edit them in the timetable first.'};
  const retainedSubjects=new Set<string>(),retainedEvents=new Set<string>();
  const slots:{date:string;start:number;end:number}[]=[];
  const inRange=(date:string)=>!!readDate(date)&&date>=command.start&&date<=command.end;

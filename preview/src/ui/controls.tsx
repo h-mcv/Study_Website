@@ -39,7 +39,7 @@ export function TextInput({ label, description, error, id, prefix, suffix, onCle
     </div>
   </Field>;
 }
-export function TextArea({ label, description, error, id, autoResize = false, showCount = false, className, value, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & FieldProps & { autoResize?: boolean; showCount?: boolean }) {
+export function TextArea({ label, description, error, id, autoResize = false, showCount = false, className, value, inputRef, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & FieldProps & { autoResize?: boolean; showCount?: boolean; inputRef?: {current: HTMLTextAreaElement|null} }) {
   const generated = useId(); const fieldId = id ?? generated; const ref = useRef<HTMLTextAreaElement>(null);
   const [uncontrolledCount,setCount] = useState(String(props.defaultValue ?? '').length);
   useEffect(() => {
@@ -50,7 +50,7 @@ export function TextArea({ label, description, error, id, autoResize = false, sh
     return () => {node.style.height=previous;};
   }, [autoResize,value,uncontrolledCount]);
   return <Field label={label} id={fieldId} description={description} error={error}>
-    <textarea {...props} ref={ref} id={fieldId} value={value} className={classes('sl-input',className)} aria-invalid={Boolean(error) || props['aria-invalid']} aria-describedby={described(fieldId,description,error,props['aria-describedby'])} onChange={event=>{setCount(event.target.value.length);props.onChange?.(event);}}/>
+    <textarea {...props} ref={node=>{ref.current=node;if(inputRef)inputRef.current=node;}} id={fieldId} value={value} className={classes('sl-input',className)} aria-invalid={Boolean(error) || props['aria-invalid']} aria-describedby={described(fieldId,description,error,props['aria-describedby'])} onChange={event=>{setCount(event.target.value.length);props.onChange?.(event);}}/>
     {showCount && <span className="sl-help sl-num">{value===undefined?uncontrolledCount:String(value).length}{props.maxLength!==undefined?' / '+props.maxLength:''} characters</span>}
   </Field>;
 }

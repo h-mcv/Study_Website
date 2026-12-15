@@ -16,7 +16,7 @@ export function NotebookCanvasLayers({board,size,grid=0,blocks}:{board:unknown;s
  },[]);
  const scale=width/size.width;
  const visible=blocks&&!blocks.imported&&size.width===2200&&[1450,1600].includes(size.height)?blocks.blocks.filter(block=>block.editable):[];
- return <div ref={ref} className="sl-notebook-layered-board"><LegacyBoardPreview board={board} size={size} grid={grid}/>
+ return <div ref={ref} className="sl-notebook-layered-board"><LegacyBoardPreview board={board} size={size} grid={grid} notebookPaper/>
   {scale>0&&visible.length>0&&<div className="sl-notebook-rich-layer" style={{aspectRatio:size.width+'/'+size.height}} aria-hidden="true" inert>
    {visible.map(block=><div key={block.id} className="sl-notebook-rich-block" style={{left:block.x*scale,top:block.y*scale,width:block.width,height:block.height,transform:'scale('+scale+')',transformOrigin:'top left'}}><RichNoteView html={block.html}/></div>)}
   </div>}

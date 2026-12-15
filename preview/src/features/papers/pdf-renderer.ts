@@ -1,3 +1,4 @@
+import {readLocalArchivePdf} from './local-paper-archive.ts';
 import { documentUrl, type PaperDocument } from './paper-catalogue.ts';
 
 /** Explicitly loaded only when the student opens positioned paper editing.
@@ -46,9 +47,15 @@ export async function fetchArchivePdf(url:string,signal:AbortSignal){
  if(!new TextDecoder().decode(data.slice(0,1024)).includes('%PDF-'))throw Error('The archive did not return a PDF document.');
  return data;
 }
-export async function openRenderedPdf(document:PaperDocument,signal:AbortSignal):Promise<RenderedPdf>{
- if(document.bytes>maximumBytes)throw Error('This PDF is too large for the positioned editor. Use the original viewer.');
- return openPdfData(await fetchArchivePdf(documentUrl(document),signal),signal);
+export async function openRenderedPdf(document:PaperDocument,signal:AbortSignal,localFile?:File):Promise<RenderedPdf>{
+ if(document.bytes>maximumBytes&&(!localFile||localFile.size>maximumBytes))throw Error('This PDF is too large for the positioned editor. Open it separately.');
+ let data:Uint8Array;
+ try{data=await fetchArchivePdf(documentUrl(document),signal);}
+ catch(error){
+  if(!localFile||signal.aborted)throw error;
+  data=await readLocalArchivePdf(localFile,maximumBytes);
+ }
+ return openPdfData(data,signal);
 }
 export async function openPdfData(data:Uint8Array,signal:AbortSignal):Promise<RenderedPdf>{
  if(!data.length||data.length>maximumBytes)throw Error('Invalid PDF size.');

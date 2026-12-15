@@ -8,6 +8,7 @@ import { reviewRecording } from './music-review-source.ts';
 
 export const bankModes=['mixed','definitions','diagrams','structured','mcq','short'] as const;
 export type BankMode=typeof bankModes[number];
+export type AdaptiveScopeKind='deck'|'subject'|'all';
 export const bankModeLabels:Readonly<Record<BankMode,string>>={mixed:'Mixed questions',definitions:'Definitions focus',diagrams:'Diagram focus',structured:'Lists and timelines',mcq:'Multiple choice',short:'Written and structured answers'};
 /** One shared predicate for generation, saved-bank selection and continuous refill.
  * Match the reachable legacy modes; absent type is a historical short answer. */
@@ -67,8 +68,18 @@ export function bankSelection(snapshot:LegacyStudySnapshot,scope:BankScope,now:n
  return output;
 }
 
+export function isAdaptiveReview(row:Readonly<Record<string,unknown>>,queue:ReadySavedReview['queue']){
+ if(typeof row.nativeBankFeed==='boolean')return row.nativeBankFeed;
+ // Older React rounds used the same mode and scope fields as original adaptive
+ // sessions. Their saved prompts are marked as local card recall.
+ return bankMode(row.typeMode)&&Array.isArray(row.scopeDeckIds)&&queue.some(question=>question.stagedCardRecall!==true);
+}
+export function isAiAdaptiveReview(row:Readonly<Record<string,unknown>>,queue:ReadySavedReview['queue']){
+ return isAdaptiveReview(row,queue)&&(row.nativeBankFeed!==true||row.nativeAiFeed===true);
+}
+
 export function adaptiveRefillScope(snapshot:LegacyStudySnapshot,entry:ReadySavedReview,now:number):BankScope|null{
- if(entry.raw.nativeBankFeed!==true||entry.raw.nativeAiFeed!==true||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
+ if(!isAiAdaptiveReview(entry.raw,entry.queue)||entry.raw.currentResult==null||entry.index+1<entry.queue.length||entry.retryQueue.length||!bankMode(entry.raw.typeMode)||!Array.isArray(entry.raw.scopeDeckIds))return null;
  const scope={deckIds:entry.raw.scopeDeckIds as string[],mode:entry.raw.typeMode};
  return bankSelection(snapshot,scope,now,12,entry.queue.map(question=>question.id)).length?null:scope;
 }

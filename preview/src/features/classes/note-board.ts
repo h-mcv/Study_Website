@@ -62,7 +62,11 @@ export type NotebookShapeType='rect'|'oval'|'triangle'|'rhombus'|'blockarrow'|'l
 export const notebookShapeTypes:readonly NotebookShapeType[]=['rect','oval','triangle','rhombus','blockarrow','line','curve','elbow'];
 export type BoardRevision=
  |{kind:'add-shape';id:string;shape:NotebookShapeType;x:number;y:number;width:number;height:number;color:string;stroke:number;arrow:boolean}
+ |{kind:'place';id:string;shape:CanvasShape}
  |{kind:'resize';id:string;width:number;height:number}
+ |{kind:'font';id:string;size:number}
+ |{kind:'bend';id:string}
+ |{kind:'layer-edge';id:string;direction:'front'|'back'}
  |{kind:'style';id:string;color:string;stroke:number;dash:'solid'|'dashed'|'dotted'}
  |{kind:'fill';id:string;fill:0|1|2}
  |{kind:'arrows';id:string;start:boolean;end:boolean}
@@ -70,6 +74,76 @@ export type BoardRevision=
  |{kind:'text';id:string;text:string}
  |{kind:'layer';id:string;direction:'forward'|'backward'}
  |{kind:'remove';id:string};
+
+type CanvasStyle={color:string;sw:number;dash:'solid'|'dashed'|'dotted'};
+export type CanvasPoint=[number,number];
+export type CanvasShape=CanvasStyle&(
+ {t:'pen';pts:CanvasPoint[]}|
+ {t:'line'|'curve'|'elbow';x1:number;y1:number;x2:number;y2:number;h1:boolean;h2:boolean;v?:boolean}|
+ {t:'rect'|'oval'|'triangle'|'rhombus'|'blockarrow';x:number;y:number;w:number;h:number;fill:0|1|2;fs:number;text:string}|
+ {t:'text';x:number;y:number;text:string;fs:number}
+);
+
+function placedShape(raw:unknown,id:string,size:typeof boardSize){
+ if(!isRecord(raw)||!editableNoteShape({...raw,id})||typeof raw.color!=='string'||!/^#[0-9a-f]{6}$/i.test(raw.color)||typeof raw.sw!=='number'||!Number.isFinite(raw.sw)||raw.sw<1||raw.sw>32||!['solid','dashed','dotted'].includes(String(raw.dash)))return null;
+ const {t,color,sw,dash}=raw,base={id,t,color,sw,dash};
+ const number=(value:unknown,max:number):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=max;
+ if(raw.t==='pen'){
+  if(!Array.isArray(raw.pts)||raw.pts.length>1000||raw.pts.some(p=>!Array.isArray(p)||p.length!==2||!number(p[0],size.width)||!number(p[1],size.height)))return null;
+  return {...base,pts:raw.pts};
+ }
+ if(raw.t==='line'||raw.t==='curve'||raw.t==='elbow'){
+  const {x1,y1,x2,y2,h1,h2,v}=raw;
+  if(!number(x1,size.width)||!number(y1,size.height)||!number(x2,size.width)||!number(y2,size.height)||typeof h1!=='boolean'||typeof h2!=='boolean'||v!==undefined&&typeof v!=='boolean')return null;
+  return {...base,x1,y1,x2,y2,h1,h2,...(raw.t==='elbow'?{v:v===true}:{})};
+ }
+ const {x,y,text,fs}=raw;
+ if(!number(x,size.width)||!number(y,size.height)||!number(fs,96)||fs<1||!validShapeText(text))return null;
+ if(raw.t==='text')return {...base,x,y,text,fs};
+ if(raw.t==='image')return null;
+ const {w,h,fill}=raw;
+ if(!number(w,size.width-x)||!number(h,size.height-y)||w<1||h<1||fill!==0&&fill!==1&&fill!==2)return null;
+ return {...base,x,y,w,h,fill,text,fs};
+}
+function validShapeText(text:unknown):text is string{
+ return typeof text==='string'&&text.length<=1000&&!Array.from(text).some(c=>{const code=c.charCodeAt(0);return code===127||code<32&&code!==9&&code!==10&&code!==13;});
+}
+
+const editableShapeFields=new Set(['id','t','color','sw','dash','x','y','w','h','x1','y1','x2','y2','cx','cy','fs','h1','h2','fill','v','src','text','pts']);
+/** Canvas history restores one reviewed shape list against the exact saved
+ * board. Unrecognised elements and fields cannot be added, altered or lost. */
+export function restoreNoteShapes(board:unknown,target:unknown){
+ if(!isRecord(board)||!Array.isArray(board.shapes)||!noteBoardSize(board)||!Array.isArray(target)||target.length>1000)return null;
+ const old=board.shapes as unknown[];
+ const next=target as unknown[];
+ const unique=new Map<string,Record<string,unknown>>();
+ const unchanged=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+ const extras=(shape:Record<string,unknown>)=>Object.entries(shape).filter(([key])=>!editableShapeFields.has(key));
+ for(const row of old){
+  if(!editableNoteShape(row))continue;
+  if(unique.has(row.id))return null;
+  unique.set(row.id,row);
+ }
+ if(!unchanged(old.filter(row=>!editableNoteShape(row)),next.filter(row=>!editableNoteShape(row))))return null;
+ const ids=new Set<string>();
+ for(const row of next){
+  if(!editableNoteShape(row))continue;
+  if(ids.has(row.id))return null;
+  ids.add(row.id);
+  const current=unique.get(row.id);
+  if(unchanged(current,row))continue;
+  if(!/^[A-Za-z0-9_-]{1,120}$/.test(row.id)||current&&current.t!==row.t||!unchanged(current?extras(current):[],extras(row)))return null;
+  if(typeof row.color!=='string'||!/^#[0-9a-f]{6}$/i.test(row.color)||row.sw!==undefined&&(typeof row.sw!=='number'||!Number.isFinite(row.sw)||row.sw<1||row.sw>32)||row.dash!==undefined&&!['solid','dashed','dotted'].includes(String(row.dash))||row.text!==undefined&&!validShapeText(row.text)||row.fs!==undefined&&(typeof row.fs!=='number'||!Number.isFinite(row.fs)||row.fs<1||row.fs>96))return null;
+  if(row.t!=='image'&&row.src!==undefined)return null;
+  const geometry=['x','y','w','h','x1','y1','x2','y2','cx','cy'];
+  if(geometry.some(key=>{const value=row[key];return value!==undefined&&(typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>100_000);}))return null;
+  if(row.pts!==undefined&&(row.t!=='pen'||!Array.isArray(row.pts)||row.pts.some(point=>!Array.isArray(point)||point.length<2||point.length>3||point.some(value=>typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>100_000))))return null;
+  if(row.fill!==undefined&&row.fill!==0&&row.fill!==1&&row.fill!==2||['v','h1','h2'].some(key=>row[key]!==undefined&&typeof row[key]!=='boolean'))return null;
+ }
+ if([...unique].some(([id,row])=>!ids.has(id)&&extras(row).length))return null;
+ if(JSON.stringify(next).length>3_000_000)return null;
+ return {...board,shapes:next};
+}
 
 export function editableNoteShape(raw:unknown):raw is Record<string,unknown>&{id:string;t:string}{
  return isRecord(raw)&&typeof raw.id==='string'&&raw.id.length>0&&raw.id.length<=120&&typeof raw.t==='string'&&!!readLegacyBoard({shapes:[raw]})?.shapes.length;
@@ -83,6 +157,13 @@ export function reviseNoteDrawing(board:unknown,actions:unknown){
  const shapes:unknown[]=board.shapes.slice();
  for(const action of actions as unknown[]){
   if(!isRecord(action)||typeof action.id!=='string')return null;
+  if(action.kind==='place'){
+   const {id}=action;
+   if(shapes.length>=1000||!/^[A-Za-z0-9_-]{1,120}$/.test(id)||shapes.some(row=>isRecord(row)&&row.id===id))return null;
+   const shape=placedShape(action.shape,id,noteBoardSize(board)!);
+   if(!shape)return null;
+   shapes.push(shape);continue;
+  }
   if(action.kind==='add-shape'){
    const {id,shape,x,y,width,height,color,stroke,arrow}=action;
    if(shapes.length>=1000||!/^[A-Za-z0-9_-]{1,120}$/.test(id)||shapes.some(row=>isRecord(row)&&row.id===id)||!notebookShapeTypes.includes(shape as NotebookShapeType)||
@@ -115,13 +196,27 @@ export function reviseNoteDrawing(board:unknown,actions:unknown){
    if(!['line','curve','elbow'].includes(old.t)||typeof action.start!=='boolean'||typeof action.end!=='boolean')return null;
    shapes[index]={...old,h1:action.start,h2:action.end};continue;
   }
+  if(action.kind==='font'){
+   if(!['text','rect','oval','triangle','rhombus','blockarrow','image'].includes(old.t)||typeof action.size!=='number'||!Number.isInteger(action.size)||action.size<1||action.size>96)return null;
+   shapes[index]={...old,fs:action.size};continue;
+  }
+  if(action.kind==='bend'){
+   if(old.t!=='elbow')return null;
+   shapes[index]={...old,v:old.v!==true};continue;
+  }
+  if(action.kind==='layer-edge'){
+   if(action.direction!=='front'&&action.direction!=='back')return null;
+   shapes.splice(index,1);
+   if(action.direction==='front')shapes.push(old);else shapes.unshift(old);
+   continue;
+  }
   if(action.kind==='layer'){
    const next=index+(action.direction==='forward'?1:action.direction==='backward'?-1:0);
    if(next===index||next<0||next>=shapes.length)return null;
    [shapes[index],shapes[next]]=[shapes[next],shapes[index]];continue;
   }
   if(action.kind==='text'){
-   if(!['text','rect','oval','triangle','rhombus','blockarrow','image'].includes(old.t)||typeof action.text!=='string'||action.text.length>1000||Array.from(action.text).some(c=>{const n=c.charCodeAt(0);return n===127||n<32&&n!==9&&n!==10&&n!==13;}))return null;
+   if(!['text','rect','oval','triangle','rhombus','blockarrow','image'].includes(old.t)||!validShapeText(action.text))return null;
    shapes[index]={...old,text:action.text};continue;
   }
   if(action.kind!=='move'||typeof action.dx!=='number'||typeof action.dy!=='number'||!Number.isFinite(action.dx)||!Number.isFinite(action.dy)||Math.abs(action.dx)>3000||Math.abs(action.dy)>3000)return null;

@@ -11,16 +11,18 @@ async function bundleFixture(entry) {
     define: { 'process.env.NODE_ENV': JSON.stringify('production'), __STUDY_SITE_VARIANT__: JSON.stringify('lc'), __STUDY_DESIGN_PREVIEW__: 'false' },
     build: {
       write: false,
+      rolldownOptions: { output: { codeSplitting: false } },
       lib: { entry: fileURLToPath(new URL(entry, import.meta.url)), formats: ['es'] }
     }
   });
   const module = bundle.output.find(asset => asset.type === 'chunk');
   assert.ok(module);
-  return module.code;
+  const styles=bundle.output.filter(asset=>asset.type==='asset'&&asset.fileName.endsWith('.css')).map(asset=>Buffer.from(asset.source).toString('utf8')).join('\n');
+  return {code:module.code,styles};
 }
 
 async function openFixture(context, entry, mount) {
-  const code = await bundleFixture(entry);
+  const {code,styles} = await bundleFixture(entry);
   const page = await context.newPage();
   page.on('pageerror', error => console.error(error));
   page.setDefaultTimeout(5000);
@@ -28,9 +30,10 @@ async function openFixture(context, entry, mount) {
   await page.route('**/*', route => {
     const url = route.request().url();
     if (url === origin + '/') {
-      const mountMarkup = mount ? '<div id="app"></div><script type="module" src="/fixture.js"></script>' : '';
+      const mountMarkup = mount ? '<link rel="stylesheet" href="/fixture.css"><div id="app"></div><script type="module" src="/fixture.js"></script>' : '';
       return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Draft fixture</title>' + mountMarkup });
     }
+    if (url === origin + '/fixture.css') return route.fulfill({ contentType: 'text/css', body: styles });
     if (url === origin + '/fixture.js') return route.fulfill({ contentType: 'application/javascript', body: code });
     return route.abort();
   });
@@ -709,7 +712,7 @@ async function checkWordbankAI(browser){
   await classes.getByText('Translation suggested. Review it before saving.',{exact:true}).waitFor();
   assert.equal(await classes.getByLabel('English meaning',{exact:true}).inputValue(),'thank you');assert.equal(writes,0);
   await classes.getByRole('button',{name:'Save wordbank entry'}).click();
-  await classes.getByText('Saved to the staging account.',{exact:true}).waitFor();
+  await classes.getByText('Saved to your account.',{exact:true}).waitFor();
   assert.equal(writes,1);
   await classes.getByRole('searchbox', { name: 'Search wordbank', exact: true }).fill('I think that');
   await classes.getByRole('button',{name:'Search by meaning with AI'}).click();
@@ -1308,58 +1311,56 @@ async function checkSparky(browser) {
 async function checkNotebook(browser){
   const page=await openFixture(browser,'./fixtures/notebook.tsx',true);
   try{
-    await page.getByRole('button',{name:'Algebra · document',exact:true}).click();
-    await page.locator('.sl-note-paper b').getByText('formula',{exact:true}).waitFor();
-    await page.getByRole('button',{name:'Format document',exact:true}).click();
-    const editor=page.getByRole('textbox',{name:'Rich document',exact:true});
+    const open=(name)=>page.locator('.notes-list-card').getByText(name,{exact:true}).click();
+    await open('Algebra');
+    const workspace=page.getByRole('region',{name:'Notebook workspace'});
+    const editor=workspace.getByRole('textbox',{name:'Document page',exact:true});
+    await editor.locator('b').getByText('formula',{exact:true}).waitFor();
     await editor.fill('New revision text');
-    await editor.press('Control+a');
-    const bold=page.getByRole('group',{name:'Document formatting'}).getByRole('button',{name:'Bold',exact:true});
-    // Replacing an existing rich selection can inherit its font weight. Test
-    // both the toggle off and toggle on paths rather than assuming it is plain.
-    if(await editor.locator('b,strong').count()){await bold.click();assert.equal(await editor.locator('b,strong').count(),0);await editor.press('Control+a');}
+    await editor.evaluate(element=>window.getSelection().selectAllChildren(element));
+    const bold=workspace.getByRole('toolbar',{name:'Document formatting'}).getByRole('button',{name:'Bold',exact:true});
+    if(await editor.locator('b,strong').count()){
+      await bold.click();
+      await editor.evaluate(element=>window.getSelection().selectAllChildren(element));
+    }
     await bold.click();
     assert.match(await editor.innerHTML(),/<(?:b|strong)>New revision text<\/(?:b|strong)>/);
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    await page.getByText('Saved to staging account.',{exact:true}).waitFor();
     const current=()=>page.evaluate(async()=>(await import('/fixture.js')).read());
-    const changed=await current();
-    assert.match(changed.subjectNotes[0].html,/<(?:b|strong)>New revision text<\/(?:b|strong)>/);
-    assert.equal(changed.subjectNotes[0].custom,'preserve');
-    assert.equal(changed.subjectNotes[0].marginHtml,'<p>Margin note</p>');
-    await page.getByRole('button',{name:'Page layout',exact:true}).click();
-    await page.getByRole('combobox',{name:'Page style',exact:true}).selectOption('lined');
-    await page.getByRole('checkbox',{name:'Show margin',exact:true}).check();
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    await page.getByRole('button',{name:'Edit margin',exact:true}).click();
-    await page.getByRole('textbox',{name:'Margin content',exact:true}).fill('Updated margin');
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    await page.getByText('Updated margin',{exact:true}).waitFor();
+    await workspace.getByRole('button',{name:'Ruled',exact:true}).click();
+    await workspace.getByRole('button',{name:'Red margin',exact:true}).click();
+    await workspace.getByRole('textbox',{name:'Margin content',exact:true}).fill('Updated margin');
+    await workspace.getByRole('button',{name:'Done',exact:true}).click();
+    await workspace.waitFor({state:'detached'});
     const margin=await current();
     assert.equal(margin.subjectNotes[0].pageStyle,'lined');
     assert.equal(margin.subjectNotes[0].marginEnabled,true);
     assert.match(margin.subjectNotes[0].marginHtml,/Updated margin/);
-    assert.equal(margin.subjectNotes[0].html,changed.subjectNotes[0].html);
-    await page.getByRole('button',{name:'Original asset · document',exact:true}).click();
-    assert.equal(await page.getByRole('button',{name:'Format document',exact:true}).count(),0);
+    assert.match(margin.subjectNotes[0].html,/<(?:b|strong)>New revision text<\/(?:b|strong)>/);
+    assert.equal(margin.subjectNotes[0].custom,'preserve');
+    await open('Original asset');
+    assert.equal(await editor.getAttribute('contenteditable'),'false');
     assert.equal(await page.locator('img[src*="invalid.example.test"]').count(),0);
     assert.equal((await current()).subjectNotes[1].html,'<img src="https://invalid.example.test/private.png">');
-    await page.getByRole('button',{name:'New maths page',exact:true}).click();
-    await page.getByRole('textbox',{name:'Note title',exact:true}).fill('Quadratic graph');
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    await page.getByRole('button',{name:'Quadratic graph · maths',exact:true}).click();
-    const board=page.getByRole('img',{name:'Saved drawing',exact:true});
-    await board.waitFor();
-    assert.equal(await board.getAttribute('width'),'2200');
-    assert.equal(await board.getAttribute('height'),'1600');
-    await page.getByRole('button',{name:'Edit drawing',exact:true}).click();
-    await page.getByRole('button',{name:'Add axes',exact:true}).click();
-    await page.getByLabel('Drawing label').fill('x-axis');
-    await page.getByRole('button',{name:'Add label',exact:true}).click();
-    await page.getByRole('button',{name:'Save',exact:true}).click();
-    await page.getByRole('button',{name:'Edit drawing',exact:true}).waitFor();
+    await workspace.getByRole('button',{name:'Done',exact:true}).click();
+    await page.getByRole('button',{name:/Maths page/,exact:false}).first().click();
+    await page.evaluate(async()=>{window.readNotebookFixture=(await import('/fixture.js')).read;});
+    await workspace.getByRole('textbox',{name:'Note title',exact:true}).fill('Quadratic graph');
+    await page.waitForFunction(()=>window.readNotebookFixture().subjectNotes.at(-1).title==='Quadratic graph');
+    await workspace.getByTitle('Add x and y axes',{exact:true}).click();
+    await page.waitForFunction(()=>window.readNotebookFixture().subjectNotes.at(-1).board.shapes.length===2);
+    await workspace.getByRole('button',{name:'Text box (T)',exact:true}).click();
+    const canvas=workspace.locator('.notebook-board-frame canvas').first();
+    const bounds=await canvas.boundingBox();
+    assert.ok(bounds);
+    await page.mouse.click(bounds.x+bounds.width*.25,bounds.y+bounds.height*.25);
+    const label=workspace.getByRole('textbox',{name:'Shape text',exact:true});
+    await label.fill('x-axis');
+    await label.press('Enter');
+    await workspace.getByRole('button',{name:'Done',exact:true}).click();
+    await workspace.waitFor({state:'detached'});
     const saved=(await current()).subjectNotes.at(-1);
     assert.equal(saved.type,'maths');
+    assert.equal(saved.title,'Quadratic graph');
     assert.equal(saved.board.shapes.length,3);
     assert.equal(saved.board.shapes[2].text,'x-axis');
     assert.equal(saved.board.canvasWidth,2200);

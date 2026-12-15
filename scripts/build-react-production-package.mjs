@@ -7,6 +7,9 @@ import {build} from 'vite';
 import {releaseCatalogue} from './react-release-seo.mjs';
 import {releasePolicy,productionMetadata,productionRobots,productionLlms,hubMetadata} from './react-production-package-policy.mjs';
 const policy=releasePolicy(process.env),{variant,mode,origin}=policy;
+// The production package must carry the same presentation as the tested
+// parity shell. The hub retains its separate native chooser.
+process.env.STUDY_PARITY_SHELL=variant==='hub'?'0':'1';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=path.join(root,'dist-react-production',variant);
 await rm(out,{recursive:true,force:true});
@@ -24,6 +27,8 @@ if(variant==='hub'){
  execFileSync(process.execPath,[path.join(root,'scripts/build-react-release-candidate.mjs')],{cwd:root,env:{...process.env,STUDY_REACT_PRODUCTION_CANDIDATE:'1',STUDY_REACT_RELEASE_BUILD:'1',STUDY_REACT_PACKAGE_INTERNAL:'1',STUDY_DESIGN_PREVIEW:'0'},stdio:'inherit'});
  await cp(path.join(root,'dist-release-candidate',variant),out,{recursive:true});
  const manifest=JSON.parse(await readFile(path.join(out,'release-candidate.json'),'utf8'));
+ const startup=JSON.parse(await readFile(path.join(out,'react-startup-report.json'),'utf8'));
+ if(startup.presentation!=='legacy-parity')throw Error('Release package does not use the verified legacy-parity presentation.');
  if(manifest.variant!==variant||manifest.canonicalOrigin!==origin||!manifest.productionAccountEnabled||!manifest.notForProduction)throw Error('Invalid source candidate.');
  const publicRoutes=new Set(manifest.publicRoutes),privateRoutes=new Set(manifest.privateRoutes),discovered=new Set();
  async function visit(dir,prefix=''){
@@ -57,5 +62,5 @@ if(variant==='hub'){
  await rm(path.join(out,'sitemap.candidate.xml'));await rm(path.join(out,'release-candidate.json'));
 }
 await writeFile(path.join(out,'robots.txt'),productionRobots(origin));
-await writeFile(path.join(out,'react-production-package.json'),JSON.stringify({variant,canonicalOrigin:origin,synthetic:mode==='synthetic',notForProduction:mode==='synthetic',packageOnly:true},null,2)+'\n');
+await writeFile(path.join(out,'react-production-package.json'),JSON.stringify({variant,canonicalOrigin:origin,synthetic:mode==='synthetic',notForProduction:mode==='synthetic',packageOnly:true,presentation:variant==='hub'?'hub':'legacy-parity'},null,2)+'\n');
 console.log('Prepared '+policy.brand+' '+mode+' React package. No deployment performed.');

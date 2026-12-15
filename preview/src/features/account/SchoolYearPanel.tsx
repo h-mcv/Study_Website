@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { NativeButton, NativeInput, NativeSelect } from '../../ui/native-controls';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type AccountStudyWriter } from '../../data/account-study-writer.ts';
@@ -10,14 +10,16 @@ function localToday(){
  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
 
-export function SchoolYearPanel({snapshot,revision,writer,disabled=false,onSaved}:{
- snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onSaved:()=>void;
+export function SchoolYearPanel({snapshot,revision,writer,disabled=false,onSaved,onPendingChange}:{
+ snapshot:LegacyStudySnapshot;revision:string;writer:AccountStudyWriter;disabled?:boolean;onSaved:()=>void;onPendingChange?:((pending:boolean)=>void)|undefined;
 }){
  const today=localToday();
  const review=reviewSchoolYear(snapshot,today);
  const [edit,setEdit]=useState<{revision:string;yearGroup:string;termStart:string;termEnd:string;carry:boolean}|null>(null);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const pending=useRef(false);
+ const hasDraft=!!review&&(!!edit||busy);
+ useEffect(()=>{onPendingChange?.(hasDraft);return()=>onPendingChange?.(false);},[hasDraft,onPendingChange]);
  if(!review)return null;
  function open(){
   if(!review)return;

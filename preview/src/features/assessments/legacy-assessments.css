@@ -1,0 +1,98 @@
+.parity-surface .legacy-assessments .page-header {align-items:flex-start;margin-bottom:42px;}
+.parity-surface .legacy-assessments .page-header h1 {margin:0 0 4px;}
+.parity-surface .legacy-assessments .prep-entry-links {display:flex;flex-wrap:wrap;gap:9px;margin:0 0 12px;}
+.parity-surface .legacy-assessments .prep-entry-links .button {text-decoration:underline;}
+.parity-surface .legacy-assessments .tests-exams-columns {gap:18px;}
+.parity-surface .legacy-assessments .tests-exams-column {gap:28px;}
+.parity-surface .legacy-assessments .section-title {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:17px;}
+.parity-surface .legacy-assessments .section-title h2 {margin:0;font-size:20px;line-height:1.4;}
+.parity-surface .legacy-assessments .holiday-list {display:grid;gap:8px;}
+.parity-surface .legacy-assessments .holiday-row {display:flex;align-items:flex-start;justify-content:space-between;gap:9px;padding:10px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);cursor:pointer;}
+.parity-surface .legacy-assessments .assessment-row-open {all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;overflow-wrap:anywhere;}
+.parity-surface .legacy-assessments .assessment-row-open:focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
+.parity-surface .legacy-assessments .assessment-row-open:disabled {cursor:default;}
+.parity-surface .legacy-assessments .assessment-row-open strong {font-size:13px;display:block;margin-bottom:2px;}
+.parity-surface .legacy-assessments .assessment-row-open span,.parity-surface .legacy-assessments .assessment-row-open .small {color:var(--muted);font-size:11px;}
+.parity-surface .legacy-assessments .assessment-row-open .small {margin-top:5px;}
+.parity-surface .legacy-assessments .card .holiday-list .empty {padding:17px 0;margin:0 0 11px;text-align:center;font-size:13px;color:var(--muted);}
+.parity-surface .legacy-assessments .assessment-info {padding:0;width:20px;min-height:20px;font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:50%;}
+.parity-surface .legacy-assessments .legacy-coursework {margin-top:16px;padding:19px;}
+.parity-surface .legacy-assessments .legacy-coursework .small {color:var(--muted);font-size:12px;}
+.parity-surface .legacy-assessments .legacy-coursework .holiday-list {margin-top:8px;}
+.parity-surface .legacy-assessments .legacy-coursework .holiday-list .empty {margin:0 0 17px;}
+
+.parity-surface .assessment-dialog {width:min(680px,calc(100% - 36px));max-width:none;max-height:calc(100dvh - 36px);padding:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 28px 70px rgba(15,13,40,.3);}
+.parity-surface .assessment-dialog[open] {display:flex;flex-direction:column;}
+.parity-surface .assessment-dialog.large {width:min(820px,calc(100% - 36px));}
+.parity-surface .assessment-dialog::backdrop {background:rgba(17,16,32,.52);backdrop-filter:blur(4px);}
+.parity-surface .assessment-dialog .modal-head {padding:18px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0;}
+.parity-surface .assessment-dialog .modal-head h2 {margin:0;}
+.parity-surface .assessment-dialog .modal-body {padding:20px;overflow-y:auto;max-height:70vh;}
+.parity-surface .assessment-dialog .modal-foot {padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;flex-shrink:0;}
+.parity-surface .assessment-dialog .row {display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.parity-surface .assessment-dialog .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+.parity-surface .assessment-dialog .field {display:grid;gap:5px;text-align:left;}
+.parity-surface .assessment-dialog .span-2 {grid-column:span 2;}
+.parity-surface .assessment-dialog .field label,.parity-surface .assessment-dialog .field>.small {font-size:12px;font-weight:750;color:var(--muted);}
+.parity-surface .assessment-dialog input:not([type=checkbox]),.parity-surface .assessment-dialog select,.parity-surface .assessment-dialog textarea {box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);padding:9px 10px;font:inherit;}
+.parity-surface .assessment-dialog input[type=number] {flex:1;width:auto;}
+.parity-surface .assessment-dialog input[type=checkbox] {width:auto;min-width:auto;}
+.parity-surface .assessment-dialog textarea {min-height:72px;resize:vertical;}
+.parity-surface .assessment-dialog .list {display:grid;gap:8px;}
+.parity-surface .assessment-dialog .topic-row {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;}
+.parity-surface .assessment-dialog .topic-row.counted {border-color:var(--primary);}
+.parity-surface .assessment-dialog .topic-row .button {padding:4px 8px;min-height:auto;font-size:12px;}
+.parity-surface .assessment-dialog .topic-row .topic-answer {font-size:11px;padding:4px 7px;}
+.parity-surface .assessment-dialog .small {font-size:12px;color:var(--muted);}
+.parity-surface .assessment-dialog .empty {color:var(--muted);font-size:13px;padding:17px 0;text-align:center;}
+.parity-surface .assessment-dialog .onboarding {text-align:center;}
+.parity-surface .assessment-dialog .onboarding .brand-mark {display:grid;place-items:center;margin:4px auto 15px;width:46px;height:46px;border-radius:15px;font-size:22px;background:var(--primary);color:white;}
+.parity-surface .assessment-dialog .onboarding p {color:var(--muted);max-width:410px;margin:0 auto 18px;}
+.parity-surface .assessment-dialog .type-picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.parity-surface .assessment-dialog button.type-option {border:1px solid var(--line);background:var(--surface-2);padding:16px 10px;min-height:94px;border-radius:13px;color:var(--text);text-align:left;justify-content:flex-start;}
+.parity-surface .assessment-dialog button.type-option:hover,.parity-surface .assessment-dialog button.type-option.selected {border-color:var(--primary);background:var(--primary-soft);}
+.parity-surface .assessment-dialog .event-detail {display:grid;gap:13px;}
+.parity-surface .assessment-dialog .event-preview {padding:15px;border-radius:13px;}
+.parity-surface .assessment-dialog .event-preview .small {color:inherit;opacity:.78;}
+.parity-surface .assessment-dialog .assessment-confidence,.parity-surface .assessment-dialog .assessment-points-total {margin-top:16px;text-align:center;padding:22px;background:var(--surface-2);border-radius:14px;}
+.parity-surface .assessment-dialog .assessment-confidence>div {font-size:40px;}
+.parity-surface .assessment-dialog .assessment-confidence h3 {margin:8px 0 4px;}
+.parity-surface .assessment-dialog .assessment-confidence .small {margin:0 0 13px;}
+.parity-surface .assessment-dialog .assessment-points-total {margin:0 0 14px;}
+.parity-surface .assessment-dialog .assessment-points-total h2 {font-size:38px;margin-top:6px;}
+.parity-surface .assessment-dialog .assessment-topics {margin-top:12px;}
+.parity-surface .assessment-dialog .assessment-topic-picker {margin-top:14px;text-align:left;}
+.parity-surface .assessment-dialog .assessment-topic-picker h3 {margin-bottom:8px;}
+.parity-surface .assessment-dialog .switch-row {display:flex;align-items:center;gap:8px;justify-content:flex-start;}
+.parity-surface .assessment-dialog .assessment-topic-picker .list .switch-row {background:var(--surface-2);padding:8px 10px;border:1px solid var(--line);border-radius:10px;}
+.parity-surface .assessment-dialog .assessment-topic-picker .unknown {margin-top:10px;}
+.parity-surface .assessment-dialog .assessment-results-link {width:100%;margin-bottom:10px;justify-content:flex-start;}
+.parity-surface .assessment-dialog .assessment-points-note {margin-bottom:12px;}
+.parity-surface .assessment-dialog .assessment-exam-notes {padding:18px;margin-bottom:10px;}
+.parity-surface .assessment-dialog .weekbar {margin-bottom:10px;}
+.parity-surface .assessment-dialog .assessment-exam-calendar {padding:0;margin-top:-7px;}
+.parity-surface .assessment-dialog .timetable-scroll.exam {max-height:640px;}
+.parity-surface .assessment-dialog .event-block {left:4px;width:calc(100% - 8px);}
+.parity-surface .assessment-dialog .assessment-supervised {margin-top:10px;padding:12px;}
+.parity-surface .assessment-dialog .assessment-supervised>.small {margin:8px 0 5px;text-align:left;}
+.parity-surface .assessment-dialog .assessment-study-dates .switch-row {padding:5px 8px;}
+@media(max-width:620px){
+ .parity-surface .assessment-dialog .modal-head,.parity-surface .assessment-dialog .modal-foot,.parity-surface .assessment-dialog .modal-body {padding-left:15px;padding-right:15px;}
+ .parity-surface .assessment-dialog .type-picker {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+.parity-surface .legacy-assessments .holiday-row .pill:not(.good) {color:var(--muted);}
+.parity-surface .legacy-assessments .button.sl-button.ghost:not(.primary),.parity-surface .assessment-dialog .button.sl-button.ghost:not(.primary) {
+ border-color:transparent;background:transparent;
+}
+.parity-surface .legacy-assessments .button.sl-button.ghost:not(.primary):hover,.parity-surface .assessment-dialog .button.sl-button.ghost:not(.primary):hover {background:var(--surface-2);}
+.parity-surface .legacy-assessments .button.sl-button.danger:not(.primary),.parity-surface .assessment-dialog .button.sl-button.danger:not(.primary) {color:var(--danger);}
+@media(max-width:620px){
+ .parity-surface .legacy-assessments .page-header {display:grid;justify-items:start;margin-bottom:27px;}
+}
+@media(max-width:400px){
+ .parity-surface .legacy-assessments {margin-top:-10px;}
+ .parity-surface .legacy-assessments .page-header {gap:34px;}
+ .parity-surface .assessment-dialog .type-picker,.parity-surface .assessment-dialog .form-grid {grid-template-columns:1fr;}
+ .parity-surface .assessment-dialog .span-2 {grid-column:auto;}
+}

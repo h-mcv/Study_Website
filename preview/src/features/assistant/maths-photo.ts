@@ -6,7 +6,7 @@ const formats=new Set(['image/jpeg','image/png','image/webp']);
 /** Re-encode locally to remove metadata and fit the existing AI request limit.
  * No object URL, original filename, image metadata or storage write is sent.
  */
-export async function compressMathsPhoto(file:File):Promise<StudyAiImage>{
+export async function compressMathsPhoto(file:File,maximumBase64=MAX_STUDY_AI_IMAGE_BASE64):Promise<StudyAiImage>{
  if(!formats.has(file.type)||file.size<=0||file.size>MAX_MATHS_PHOTO_BYTES)throw Error('Choose a JPEG, PNG or WebP image up to 8 MB.');
  let bitmap:ImageBitmap;
  try{bitmap=await createImageBitmap(file);}catch{throw Error('This image could not be opened. Try a different JPEG, PNG or WebP file.');}
@@ -22,7 +22,7 @@ export async function compressMathsPhoto(file:File):Promise<StudyAiImage>{
     const encoded=canvas.toDataURL('image/jpeg',quality);
     if(!encoded.startsWith('data:image/jpeg;base64,'))continue;
     const data=encoded.slice('data:image/jpeg;base64,'.length);
-    if(data.length<=MAX_STUDY_AI_IMAGE_BASE64&&data.startsWith('/9j/'))return {mimeType:'image/jpeg',data};
+    if(data.length<=maximumBase64&&data.startsWith('/9j/'))return {mimeType:'image/jpeg',data};
    }
   }
   throw Error('This image is too complex to send. Crop it to the relevant question and try again.');

@@ -1,0 +1,137 @@
+.parity-surface .parity-dialog:has(.legacy-onboarding-section) {
+  width: min(680px, calc(100vw - 36px));
+  max-width: none;
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.parity-surface .parity-dialog:has(.legacy-onboarding-section)::backdrop {
+  background: rgb(15 17 39 / .52);
+  backdrop-filter: blur(4px);
+}
+
+.parity-surface .legacy-onboarding-section,
+.parity-surface .legacy-onboarding-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.parity-surface .legacy-onboarding-section {
+  max-height: calc(100dvh - 38px);
+}
+
+.parity-surface .legacy-onboarding-head {
+  flex: none;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.parity-surface .legacy-onboarding-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.parity-surface .legacy-onboarding-body {
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.parity-surface .legacy-onboarding-body fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+
+.parity-surface .legacy-onboarding-body fieldset h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.parity-surface .legacy-onboarding-body fieldset h2:focus {
+  outline: none;
+}
+
+.parity-surface .legacy-onboarding-body .brand-mark {
+  width: 46px;
+  height: 46px;
+  margin: 4px auto 15px;
+  border-radius: 15px;
+  font-size: 22px;
+}
+
+.parity-surface .legacy-onboarding-body fieldset > p {
+  max-width: 410px;
+  margin: 0 auto 18px;
+  color: var(--muted);
+}
+
+.parity-surface .legacy-onboarding-body .tt-field {
+  text-align: left;
+}
+
+.parity-surface .legacy-onboarding-body .sl-input {
+  background: var(--surface);
+}
+
+.parity-surface .onboarding-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.parity-surface .onboarding-choice {
+  min-height: 54px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.parity-surface .onboarding-school-choices .onboarding-choice {
+  min-height: 94px;
+  padding: 16px 10px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.parity-surface .onboarding-choice:hover:not(:disabled),
+.parity-surface .onboarding-choice[aria-pressed=true] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.parity-surface .legacy-onboarding-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.parity-surface .legacy-onboarding-discard {
+  margin-inline-end: auto;
+}
+
+.parity-surface .legacy-onboarding-body [role=status] {
+  margin: 12px 0 0;
+  color: var(--danger);
+}
+
+@media (max-width: 440px) {
+  .parity-surface .onboarding-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

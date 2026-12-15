@@ -15,3 +15,7 @@ export const designPreview = __STUDY_DESIGN_PREVIEW__ && !publicSiteOrigins.incl
 
 // The separately gated release build is live only on its own canonical origin.
 export const liveRelease=typeof __STUDY_RELEASE_BUILD__!=='undefined'&&__STUDY_RELEASE_BUILD__&&window.location.origin===site.origin;
+
+// Explicit parity checkpoint; existing preview and production builds remain unchanged by default.
+declare const __STUDY_PARITY_SHELL__:boolean;
+export const parityShell=typeof __STUDY_PARITY_SHELL__!=='undefined'&&__STUDY_PARITY_SHELL__&&variant!=='hub';

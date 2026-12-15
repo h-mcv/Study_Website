@@ -1,0 +1,162 @@
+.parity-surface .legacy-equation-tool .equation-inputs {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin-top: 12px;
+}
+.parity-surface .legacy-equation-tool .equation-inputs-wide {
+  grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
+}
+.legacy-equation-tool .equation-group { margin-top: 10px; }
+.legacy-equation-tool .equation-group + .equation-group { margin-top: 12px; }
+.legacy-equation-tool .equation-group > p { font-weight: 700; }
+.parity-surface .legacy-equation-tool .equation-group .equation-inputs { margin-top: 6px; }
+.legacy-equation-tool .equation-format { gap: 8px; margin-top: 12px; }
+.legacy-equation-tool .equation-result-note { margin-top: 6px; }
+.legacy-equation-tool .equation-solutions { display: grid; gap: 8px; }
+.legacy-equation-tool .quadratic-graph-title { margin: 0 0 10px; font-size: 15px; }
+.legacy-equation-tool .quad-root { font-size: 22px; font-weight: 800; margin: 6px 0 0; display: flex; align-items: center; gap: 2px; }
+.legacy-equation-tool .quad-root + .quad-root { margin-top: 4px; }
+.legacy-equation-tool .quad-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; margin: 0 3px; font-size: .7em; }
+.legacy-equation-tool .quad-frac-num { padding: 0 3px 2px; border-bottom: 2px solid currentColor; }
+.legacy-equation-tool .quad-frac-den { padding: 2px 3px 0; }
+.legacy-equation-tool .quad-graph { width: 100%; height: auto; display: block; }
+.legacy-equation-tool .quad-graph-curve { fill: none; stroke: var(--primary); stroke-width: 2.5; }
+.legacy-equation-tool .quad-graph-axis { stroke: var(--muted); stroke-width: 1; }
+.legacy-equation-tool .quad-graph-point { fill: var(--danger,#d64545); stroke: var(--surface); stroke-width: 1.5; }
+.legacy-equation-tool .quad-graph-label { font-size: 11px; fill: var(--text); }
+.legacy-equation-tool .quad-graph-axis-label { font-size: 11px; fill: var(--muted); }
+.legacy-equation-tool .legacy-chem-tabs { gap:8px; }
+.legacy-equation-tool .legacy-chem-value { gap:8px; margin-top:10px; }
+.legacy-equation-tool .legacy-chem-value input { flex:1; min-width:90px; }
+.parity-surface .legacy-equation-tool .legacy-sig-inputs { grid-template-columns:2fr 1fr; }
+
+.parity-statistics textarea {
+  display:block;
+  margin-top:10px;
+  min-height:90px;
+  width:100%;
+}
+.parity-statistics-result,
+.parity-statistics-plot { margin-top:14px; }
+.parity-statistics-result .stats { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+.parity-statistics-result .stats + .stats { margin-top:13px; }
+.parity-statistics-result > .small { margin-top:10px; }
+.parity-statistics-plot h3 { margin:0 0 10px; font-size:15px; }
+.parity-statistics-plot svg { display:block; width:100%; height:auto; }
+.parity-statistics-plot path,
+.parity-statistics-plot rect { fill:none; stroke:var(--primary); stroke-width:2; }
+.parity-statistics-plot rect { fill:var(--primary-soft); }
+.parity-statistics-plot text { fill:var(--muted); font-size:11px; }
+
+        .parity-periodic .periodic-shape-wrap {
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .parity-periodic .periodic-shape {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(38px, 1fr));
+            grid-auto-rows: minmax(38px, auto);
+            gap: 3px;
+            min-width: 760px;
+        }
+        .parity-periodic .periodic-shape.periodic-shape-footer {
+            margin-top: 10px;
+        }
+        .parity-periodic .periodic-card {
+            border: 1px solid var(--line);
+            border-top: 4px solid var(--cat-color);
+            border-radius: 8px;
+            background: var(--surface-2);
+            padding: 3px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: inherit;
+            color:var(--text);
+            min-width: 0;
+            transition: opacity .15s;
+        }
+        .parity-periodic .periodic-card:hover {
+            background: var(--primary-soft);
+        }
+        .parity-periodic .periodic-card.selected {
+            outline: 2px solid var(--primary);
+            outline-offset: -1px;
+        }
+        .parity-periodic .periodic-card.dim {
+            opacity: .22;
+        }
+        .parity-periodic .periodic-placeholder {
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: var(--muted);
+            text-align: center;
+            padding: 2px;
+        }
+        .parity-periodic .periodic-card .periodic-z {
+            font-size: 8px;
+            color: var(--muted);
+            line-height: 1;
+        }
+        .parity-periodic .periodic-card .periodic-sym {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .parity-periodic .periodic-card .periodic-mass {
+            font-size: 7px;
+            color: var(--muted);
+            line-height: 1;
+        }
+        @media (max-width: 700px) {
+            .parity-periodic .periodic-shape {
+                grid-template-columns: repeat(18, minmax(30px, 1fr));
+            }
+        }
+        .parity-periodic .periodic-legend-chip {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12px;
+            background: var(--surface);
+            cursor: pointer;
+            position: relative;
+            padding-left: 20px;
+        }
+        .parity-periodic .periodic-legend-chip::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--cat-color, var(--muted));
+        }
+        .parity-periodic .periodic-legend-chip.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            font-weight: 700;
+        }
+
+.parity-units .unit-category-buttons { gap:8px; flex-wrap:wrap; }
+.parity-units .parity-unit-native { gap:8px; flex-wrap:wrap; align-items:flex-end; margin-top:14px; }
+.parity-units .parity-unit-native .field { flex:1; min-width:120px; }
+.parity-units .parity-unit-native .unit-value { min-width:100px; }
+.parity-units .parity-unit-native .button { margin-bottom:1px; }
+.parity-units .unit-conversion-result { margin-top:6px; }
+.parity-word-counter textarea { min-height:220px; width:100%; display:block; }
+.parity-surface .parity-word-counter .stats { grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
+.parity-word-counter .stats + .stats { margin-top:13px; }
+.parity-word-counter .stats ~ .small { margin-top:12px; }
+.parity-periodic .periodic-legend { gap:6px; flex-wrap:wrap; margin-top:10px; }
+.parity-periodic .periodic-no-matches { margin-top:8px; }
+.parity-periodic .periodic-detail { display:flex; gap:12px; align-items:center; }
+.parity-periodic .periodic-detail-sym { color:var(--cat-color); border:2px solid var(--cat-color); border-radius:12px; padding:7px 12px; font-size:26px; font-weight:800; }
+.parity-periodic .periodic-detail .small { display:block; margin-top:3px; }

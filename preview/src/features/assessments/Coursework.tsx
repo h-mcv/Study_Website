@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Button,Checkbox,SelectField,TextArea,TextInput} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {dayLabel} from '../planner/planner-model';
@@ -6,10 +6,12 @@ import {courseworkSubjects,readCoursework,type CourseworkCommand} from './course
 
 type Save=(command:CourseworkCommand)=>Promise<boolean>;
 type Draft={id?:string;subjectId:string;title:string;dueDate:string;notes:string};
-export function Coursework({snapshot,save}:{snapshot:LegacyStudySnapshot;save?:Save}){
+export function Coursework({snapshot,save,onPendingChange}:{snapshot:LegacyStudySnapshot;save?:Save;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const courses=readCoursework(snapshot),subjects=courseworkSubjects(snapshot);
  const [draft,setDraft]=useState<Draft|null>(null),[milestone,setMilestone]=useState<{id:string;label:string;dueDate:string}|null>(null);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const pending=!!draft||!!milestone||busy;
+ useEffect(()=>{onPendingChange?.(pending);return()=>onPendingChange?.(false);},[pending,onPendingChange]);
  async function commit(command:CourseworkCommand){
   if(!save||busy)return false;
   setBusy(true);setMessage('');

@@ -1,0 +1,19 @@
+.parity-surface .parity-shell-frame .parity-study .page-header { margin-bottom: 42px; }
+.parity-surface .parity-study .study-prep-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.parity-surface .parity-study .study-prep-links a { text-decoration: underline; }
+.parity-surface .parity-study .study-log-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.parity-surface .parity-study .study-log-form input { flex: 1 1 150px; min-width: 0; min-height: 36px; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 10px; padding: 8px 10px; font: inherit; }
+.parity-surface .parity-study .study-template-banner { margin: 0 0 12px; padding: 11px 12px; font-size: 13px; }
+.parity-surface .parity-study .study-template-banner .button { margin-left: 8px; }
+
+.parity-surface .parity-study .study-topic-link {
+  border: 0; padding: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer;
+}
+.parity-surface .parity-study .study-topic-link:disabled { cursor: default; }
+
+.parity-surface .legacy-custom-week { padding:0; border:0; margin:0; min-width:0; }
+.parity-surface .legacy-custom-week h3 { margin:14px 0 8px; }
+.parity-surface .legacy-custom-block { margin-bottom:10px; padding:12px 14px; }
+.parity-surface .legacy-custom-block-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.parity-surface .legacy-custom-allocation { display:grid; grid-template-columns:minmax(0,1fr) minmax(56px,84px) auto auto; align-items:center; gap:8px; margin-top:8px; }
+.parity-surface .legacy-custom-block > .button { margin-top:8px; }

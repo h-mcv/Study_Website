@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,reactOpenKrillionHtml } from '../scripts/react-release-seo.mjs';
+import { releaseAliases,releaseCatalogue,candidateMetadata,candidateSitemap,reactReferenceHtml,reactOpenKrillionHtml } from '../scripts/react-release-seo.mjs';
+import {readFile} from 'node:fs/promises';
 import { referencePages } from '../study-prep/pages.js';
 const input='<html><head><title>Preview</title><meta name="robots" content="noindex, nofollow"></head><body><div id="app"></div></body></html>';
 test('release metadata has one route-specific canonical, correct brand, public crawlable content and noindex safety',()=>{
@@ -62,4 +63,19 @@ test('native standalone game retains a canonical noindex React entry',()=>{
   assert.match(html,/noindex, nofollow/);
   assert.match(html,/src="\/assets\/index.js"/);
  }
+});
+
+test('all packaging modes share exact legacy tool aliases and the static hosted preview config stays aligned',async()=>{
+ const root=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+ assert.deepEqual(root.redirects,releaseAliases('lc').map(([source,destination])=>({source,destination,permanent:false})));
+ for(const variant of ['lc','jc']){
+  const aliases=releaseAliases(variant),catalogue=releaseCatalogue(variant),pages=new Set([...catalogue.publicRoutes.keys(),...catalogue.privateRoutes.keys()]);
+  assert.equal(new Set(aliases.map(([source])=>source)).size,aliases.length);
+  for(const [source,destination] of aliases){assert.ok(!pages.has(source));assert.ok(pages.has(destination.split('?')[0]));}
+  assert.deepEqual(aliases.find(([source])=>source==='/practice/scientific-calculator'),['/practice/scientific-calculator','/scientific-calculator']);
+  assert.deepEqual(aliases.find(([source])=>source==='/tools/translate'),['/tools/translate','/translate']);
+  assert.equal(aliases.some(([source])=>source==='/practice/cao-points-calculator'),variant==='lc');
+  assert.equal(aliases.some(([source])=>source.includes(':tool')),false);
+ }
+ assert.deepEqual(releaseAliases('hub'),[['/hub','/'],['/hub.html','/']]);
 });

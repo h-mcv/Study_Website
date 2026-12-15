@@ -1,9 +1,11 @@
+import {NativeButton} from '../../ui/native-controls';
 import {GameLeaderboard,OnlineUltimate} from './OnlineGames';
 import type {UltimateOnlinePort,LeaderboardOnlinePort} from './game-online';
 import {GameProgress,useGameProgress,useReportScore,useReportWin,type GameSave} from './GameProgress';
 import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import {JellyBusters} from './JellyBusters';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import {ParityContext} from '../../parity/presentation';
 import { Button, Segmented } from '../../ui/controls';
 import { adjacentMines, canMove2048, flagMine, guessCard, move2048, revealMine, start2048, startHigherLower, startMines, startSnake, snakeDirection, tickSnake, startMole, startBlocks, blockColors, canPlaceBlock, placeBlock, showMole, hideMole, hitMole, finishMole, type MoleState, ticComputer, ticWinner, type Direction, type TicCell } from './game-model';
 import { WordSolitaire, UltimateTicTacToe } from './AssociationGames';
@@ -11,6 +13,7 @@ import { Breakout, FlappyBird, CrossyRoad } from './ArcadeGames';
 import { Blackjack, Solitaire } from './CardGames';
 import { Wordle, Connections, Crossword } from './WordPuzzleGames';
 import { site } from '../../site';
+import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
 import { OpenKrillion } from './OpenKrillion';
 
 function TicTacToe(){
@@ -227,15 +230,129 @@ const catalogue=[
 ] as const;
 const migrated={tictactoe:TicTacToe,higherlower:HigherLower,'2048':TileGame,minesweeper:Minesweeper,simon:Simon,snake:Snake,whackamole:WhackAMole,blockblast:BlockBlast,wordle:Wordle,connections:Connections,crossword:Crossword,blackjack:Blackjack,solitaire:Solitaire,breakout:Breakout,flappybird:FlappyBird,wordassoc:WordSolitaire,ultimatettt:UltimateTicTacToe,crossyroad:CrossyRoad,jellybusters:JellyBusters,openkrillion:OpenKrillion};
 type GameId=keyof typeof migrated;
+const legacyGameInfo={
+  "2048": {
+    "icon": "🔢",
+    "description": "Slide and merge matching tiles to reach 2048."
+  },
+  "solitaire": {
+    "icon": "🃏",
+    "description": "Classic Klondike — click a card to pick it up, then click where it should go."
+  },
+  "blackjack": {
+    "icon": "♠️",
+    "description": "Get closer to 21 than the dealer without going over."
+  },
+  "higherlower": {
+    "icon": "🎴",
+    "description": "Guess whether the next card is higher or lower and build a streak."
+  },
+  "snake": {
+    "icon": "🐍",
+    "description": "Steer the snake to eat and grow — don't hit the walls or yourself."
+  },
+  "tictactoe": {
+    "icon": "⭕",
+    "description": "Classic 3x3 — you're X, try to beat the computer."
+  },
+  "simon": {
+    "icon": "🎵",
+    "description": "Watch the pattern, then repeat it back — how far can you get?"
+  },
+  "whackamole": {
+    "icon": "🔨",
+    "description": "Whack as many moles as you can in 30 seconds."
+  },
+  "minesweeper": {
+    "icon": "💣",
+    "description": "Clear the board without clicking on a mine."
+  },
+  "breakout": {
+    "icon": "🧱",
+    "description": "Bounce the ball to break every brick without missing it."
+  },
+  "flappybird": {
+    "icon": "🐤",
+    "description": "Tap or press space to flap through the gaps without hitting a pipe."
+  },
+  "blockblast": {
+    "icon": "🧊",
+    "description": "Place the blocks to clear full rows and columns before you run out of room."
+  },
+  "wordle": {
+    "icon": "🟩",
+    "description": "Guess the 5-letter word in 6 tries — a fresh word every time."
+  },
+  "crossword": {
+    "icon": "📰",
+    "description": "A freshly generated crossword every time — click a clue or a cell to start typing."
+  },
+  "connections": {
+    "icon": "🟪",
+    "description": "Find the four groups of four related words — from a bank of tricky hand-made puzzles."
+  },
+  "ultimatettt": {
+    "icon": "🎯",
+    "description": "Challenge someone by name or email — play over a day, or in real time if you're both online."
+  },
+  "wordassoc": {
+    "icon": "🗂️",
+    "description": "Sort word cards into the right category, solitaire-style — classic categories or Leaving Cert subjects."
+  },
+  "jellybusters": {
+    "icon": "🍮",
+    "description": "Send jellies from the queue onto the conveyor belt — each shoots straight into the picture and clears the first pixel it lines up with, if it's a colour match. Jellies that finish a lap wait on the bar (same colours combine); if the bar's full and nothing matches, it's game over."
+  },
+  "openkrillion": {
+    "icon": "🦐",
+    "description": "Daily rare-answer trivia — seven prompts, 25 seconds each. The rarer your answer, the deeper you dive."
+  },
+  "crossyroad": {
+    "icon": "🐔",
+    "description": "Hop across roads, rail lines, and rivers without getting flattened, hit, or swept away — and don't dawdle, or a hawk will get you."
+  }
+} satisfies Record<GameId,{icon:string;description:string}>;
 function isMigrated(id:string):id is GameId{return Object.hasOwn(migrated,id);}
-export function Games({snapshot,save,online,leaderboards,onPendingChange}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:UltimateOnlinePort|undefined;leaderboards?:LeaderboardOnlinePort|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}={}){
+/** Reuse the native game components for an optional timed study break.
+ * No account writes, multiplayer invitations or daily-game persistence here.
+ * Unmounting the break ends all game timers; the study clock stays separate. */
+export function BreakGamePicker({close}:{close:()=>void}){
  const [selected,setSelected]=useState<GameId|null>(null);
  const Game=selected?migrated[selected]:null;
+ return <section className="sl-card sl-stack" aria-label="Study break games">
+  <div className="sl-row"><Button variant="ghost" onClick={()=>selected?setSelected(null):close()}>{selected?'← All break games':'← Back to break'}</Button>{selected&&<Button variant="outline" onClick={close}>Return to break</Button>}</div>
+  {Game&&selected?<><h4>{catalogue.find(([id])=>id===selected)?.[1]}</h4><Game key={selected}/></>:<>
+   <h4>Pick a quick game</h4>
+   <div className="app-tool-grid">{catalogue.filter(([id])=>id!=='openkrillion'&&isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
+  </>}
+  <p className="sl-help">The break clock continues. Games here are local recreation; personal scores, online matches and daily challenges remain in Games.</p>
+ </section>;
+}
+export function Games({snapshot,save,online,leaderboards,onPendingChange}:{snapshot?:LegacyStudySnapshot|undefined;save?:GameSave|undefined;online?:UltimateOnlinePort|undefined;leaderboards?:LeaderboardOnlinePort|undefined;onPendingChange?:((pending:boolean)=>void)|undefined}={}){
+ const parity=!!useContext(ParityContext);
+ const [selected,setSelected]=useState<GameId|null>(null);
+ const Game=selected?migrated[selected]:null;
+ const localGame=Game&&(selected==='ultimatettt'?<UltimateTicTacToe onlineAvailable={!!online}/>:<Game/>);
+ const originalKrillion=browserLegacyPreviewLink(site.origin+'/openkrillion/');
+ if(parity)return <section className="parity-landing parity-games" aria-label="Games workspace">
+  {!Game||!selected?<><div className="page-header"><div><h1>Games</h1><p className="muted">Quick, simple games for a study break — nothing study-related, just a few minutes of fun.</p></div></div><div className="class-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><NativeButton type="button" className="class-tile" key={id} aria-label={label} onClick={()=>{if(isMigrated(id))setSelected(id);}}><strong><span aria-hidden="true">{legacyGameInfo[id].icon} </span>{label}</strong><span className="small">{legacyGameInfo[id].description}</span></NativeButton>)}</div></>:<>
+   {selected==='openkrillion'?<>
+    <NativeButton type="button" className="subject-page-back" onClick={()=>setSelected(null)}>← Back to Games</NativeButton>
+    <div className="page-header"><div><h1>{legacyGameInfo[selected].icon} {catalogue.find(([id])=>id===selected)?.[1]}</h1><p className="muted">{legacyGameInfo[selected].description}</p></div></div>
+    <div className="card parity-game-holder"><Game/></div>
+   </>:<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange}
+    back={()=>setSelected(null)} legacyHeading={<div><h1>{legacyGameInfo[selected].icon} {catalogue.find(([id])=>id===selected)?.[1]}</h1><p className="muted">{legacyGameInfo[selected].description}</p></div>}>
+    <div className="parity-game-layout"><div className="card parity-game-holder">{online&&selected==='ultimatettt'?<><OnlineUltimate key={online.ownerId} port={online}/><details className="sl-disclosure"><summary>Play locally on this device</summary>{localGame}</details></>:localGame}</div>
+     <aside aria-label="Leaderboard" className="parity-game-leaderboard">{leaderboards?<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>:<div className="lb-card"><div className="lb-head"><strong>🏆 Leaderboard</strong></div><p className="small">Sign in to see the leaderboard and add your own score.</p></div>}</aside>
+    </div>
+   </GameProgress>}
+  </>}
+ </section>;
  return <section className="study-panel sl-stack" aria-label="Games workspace">
   <p>Take a short study break. These games are for recreation, not learning evidence. {save?'You can save personal game records to your account.':'Preview scores stay in this visit.'} {online?'Online Ultimate Tic-Tac-Toe is available.':'Online matches are not connected.'} {leaderboards?'Leaderboard publication is available.':'Leaderboard publication is not connected.'}</p>
-  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}><Game/>{leaderboards&&<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
+  {Game?<><h2>{catalogue.find(([id])=>id===selected)?.[1]}</h2>{selected&&selected!=='openkrillion'?<GameProgress key={(online?.ownerId??'guest')+':'+selected} gameId={selected} snapshot={snapshot} save={save} onPendingChange={onPendingChange} back={()=>setSelected(null)}>{localGame}{leaderboards&&<GameLeaderboard key={leaderboards.ownerId+':'+selected} port={leaderboards} gameId={selected}/>}{online&&selected==='ultimatettt'&&<OnlineUltimate key={online.ownerId} port={online}/>}</GameProgress>:<><Button variant="ghost" onClick={()=>setSelected(null)}>← All games</Button><Game/></>}</>:<>
    <h2>Play in the React preview</h2><div className="app-tool-grid">{catalogue.filter(([id])=>isMigrated(id)).map(([id,label])=><Button variant="outline" key={id} onClick={()=>{if(isMigrated(id))setSelected(id);}}>{label}</Button>)}</div>
-   <p><a href={site.origin+'/openkrillion/'}>Original OpenKrillion daily game and settings ↗</a></p>
+   {originalKrillion&&<p><a href={originalKrillion}>Original OpenKrillion daily game and settings ↗</a></p>}
   </>}
  </section>;
 }

@@ -1,0 +1,11 @@
+.legacy-admin-page { max-width:1000px; margin:0 auto; padding:24px; }
+.legacy-admin-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.legacy-admin-head h1 { margin:0; }
+.legacy-admin-head p { margin:4px 0 0; }
+.legacy-admin-tabs { gap:8px; margin:14px 0; }
+.legacy-admin-search { display:flex; gap:8px; margin-bottom:12px; }
+.legacy-admin-search input { flex:1; min-width:0; }
+.legacy-admin-page .admin-user-row { width:100%; text-align:left; color:inherit; }
+.legacy-admin-page .admin-user-row > span:last-child { text-align:right; }
+.legacy-admin-page .admin-user-row .pill { margin-left:6px; }
+.legacy-admin-page .admin-user-row:hover { background:var(--surface-2); }

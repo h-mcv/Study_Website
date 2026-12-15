@@ -1,6 +1,9 @@
 import {browserLegacyPreviewLink} from '../../ui/legacy-preview-link';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, TextArea } from '../../ui/controls';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
+import {SparkyDockClose,SparkySetupPhotoRequest} from './SparkyDock';
+import sparkyIcon from './sparky-icon.png';
 import { type createStudyAiJson } from '../../data/study-ai-json';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
 import { type PlannerCommand } from '../planner/planner-commands';
@@ -14,7 +17,9 @@ const requestErrors:Record<string,string>={blocked:'Sign in to a verified study 
 
 export default function Sparky({request,source,originalUrl,onPendingChange,onUsed}:{request?:Request;source?:Source;originalUrl:string;onPendingChange?:((pending:boolean)=>void)|undefined;onUsed?:(()=>void)|undefined}){
  const fallback=browserLegacyPreviewLink(originalUrl);
+ const closeDock=useContext(SparkyDockClose),photoRequest=useContext(SparkySetupPhotoRequest),scroll=useRef<HTMLDivElement>(null);
  const [question,setQuestion]=useState(''),[history,setHistory]=useState<SparkyExchange[]>([]),[share,setShare]=useState(false);
+ const [photoHintAfter,setPhotoHintAfter]=useState<SparkyExchange|null|undefined>(undefined),lastPhotoRequest=useRef(0);
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [importPending,setImportPending]=useState(false);
  const [proposal,setProposal]=useState<{revision:string;task:SparkyProposal}|null>(null);
@@ -22,8 +27,14 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
  const sourceRef=useRef(source);sourceRef.current=source;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;pending.current?.abort();pending.current=null;};},[]);
  useEffect(()=>{onPendingChange?.(busy||saving||!!proposal||importPending);return()=>onPendingChange?.(false);},[busy,saving,proposal,importPending,onPendingChange]);
+ useEffect(()=>{
+  if(!photoRequest||lastPhotoRequest.current===photoRequest)return;
+  lastPhotoRequest.current=photoRequest;
+  setPhotoHintAfter(history.at(-1)??null);
+ },[photoRequest,history]);
+ useEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[history,busy,photoHintAfter]);
  function cancel(){pending.current?.abort();pending.current=null;setBusy(false);}
- function clear(){cancel();setHistory([]);setQuestion('');setProposal(null);setError('');setMessage('');}
+ function clear(){cancel();setHistory([]);setPhotoHintAfter(undefined);setQuestion('');setProposal(null);setError('');setMessage('');}
  async function send(){
   if(importPending||!request||pending.current||writePending.current||!question.trim())return;
   const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
@@ -61,23 +72,50 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
   }catch{if(alive.current)setError('The task was not confirmed as saved. Check your tasks before retrying.');}
   finally{writePending.current=false;if(alive.current)setSaving(false);}
  }
+ const contextChoice=source&&<Checkbox label="Include a limited summary of my study data" description="Shares subject names, up to 20 unfinished tasks, 15 upcoming exam sittings and three days of timetable events. Does not send account IDs, raw notes, flashcards or profile settings." checked={share} onChange={setShare} disabled={busy||saving||importPending}/>;
+ const proposalCard=proposal&&<section className="sl-card sl-stack" aria-label="Proposed task">
+   <h3>{proposal.task.kind==='schedule-study'?'Review study session':proposal.task.kind==='complete-task'?'Review task completion':proposal.task.kind==='reschedule-task'?'Review deadline change':'Review task before saving'}</h3>
+   <dl><dt>Title</dt><dd>{proposal.task.title}</dd>{proposal.task.kind==='create-task'&&<><dt>Type</dt><dd>{proposal.task.category==='homework'?'Homework':'Project'}</dd></>}<dt>Subject</dt><dd>{proposal.task.subject||'No subject'}</dd>{proposal.task.kind==='schedule-study'?<><dt>Date</dt><dd>{proposal.task.date}</dd><dt>Time</dt><dd>{proposal.task.start}–{proposal.task.end}</dd>{proposal.task.notes&&<><dt>Notes</dt><dd>{proposal.task.notes}</dd></>}</>:<><dt>Deadline</dt><dd>{proposal.task.due??'No deadline'}</dd></>}{proposal.task.kind==='reschedule-task'&&<><dt>New deadline</dt><dd>{proposal.task.newDue}</dd></>}{proposal.task.kind==='create-task'&&<><dt>Estimated minutes</dt><dd>{proposal.task.minutes||'Not estimated'}</dd><dt>Online task</dt><dd>{proposal.task.online?'Yes':'No'}</dd>{proposal.task.notes&&<><dt>Notes</dt><dd style={{whiteSpace:'pre-wrap'}}>{proposal.task.notes}</dd></>}</>}</dl>
+   {!command&&<p role="status">This proposal cannot be saved because the source revision changed, the details are ambiguous, or the requested time is unavailable. Refresh or ask Sparky for a new proposal.</p>}
+   <div className="sl-row"><Button disabled={!command||saving||busy} onClick={()=>void confirm()}>{proposal.task.kind==='schedule-study'?'Confirm study session':proposal.task.kind==='complete-task'?'Confirm task completion':proposal.task.kind==='reschedule-task'?'Confirm deadline change':'Confirm task creation'}</Button><Button variant="outline" disabled={saving} onClick={()=>setProposal(null)}>Discard proposal</Button></div>
+  </section>;
+ const photoHint=<p className="legacy-sparky-message assistant">Tap the 📷 button below, attach your photo, and I'll take it from there.</p>;
+ if(closeDock)return <section className="legacy-sparky-content" aria-label="Sparky assistant">
+  <header className="legacy-sparky-header"><h3><img src={sparkyIcon} alt=""/>Sparky</h3><div>
+   <NativeButton unstyled type="button" aria-label="Clear chat" title="Clear chat" disabled={saving||importPending} onClick={()=>{if(!history.length||window.confirm('Clear this chat? This only clears the conversation — nothing in your planner changes.'))clear();}}>🗑</NativeButton>
+   <NativeButton unstyled type="button" aria-label="Close Sparky" disabled={busy||saving||!!proposal||importPending} onClick={closeDock}>×</NativeButton>
+  </div></header>
+  <div ref={scroll} className="legacy-sparky-history" aria-label="Sparky conversation" aria-live="polite">
+   {!history.length&&<p className="legacy-sparky-message assistant">Hi, I'm Sparky! Ask me anything about your planner, or attach a photo of a timetable or exam schedule and I'll help you add it.</p>}
+   {photoHintAfter!==undefined&&(!photoHintAfter||!history.includes(photoHintAfter))&&photoHint}
+   {history.map((exchange,index)=><div className="legacy-sparky-exchange" key={index}><p className="legacy-sparky-message user">{exchange.question}</p><p className="legacy-sparky-message assistant">{exchange.answer.reply}</p>{photoHintAfter===exchange&&photoHint}</div>)}
+   {busy&&<p className="legacy-sparky-message assistant" role="status">Sparky is thinking…</p>}
+   {proposalCard}
+   {saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+   {request&&<details className="legacy-sparky-context"><summary>Study context and privacy</summary>
+     <p className="small">Sparky sends your question and up to two recent exchanges when you press Send. Chat stays in memory in this workspace. Review and confirm any proposed account changes.</p>{contextChoice}
+   </details>}
+  </div>
+  <div className="legacy-sparky-footer">
+   {(request||importPending)&&<TimetableImport compact {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal}/>}
+   <form className="legacy-sparky-composer" onSubmit={event=>{event.preventDefault();void send();}}>
+    <NativeInput unstyled aria-label="Ask Sparky" placeholder="Ask Sparky, or attach a timetable photo..." value={question} onChange={event=>setQuestion(event.target.value)} maxLength={5000} disabled={busy||saving||importPending}/>
+    {busy?<NativeButton unstyled type="button" className="legacy-sparky-send" aria-label="Cancel request" onClick={cancel}>×</NativeButton>:<NativeButton unstyled className="legacy-sparky-send" aria-label="Send" disabled={!request||saving||importPending||!question.trim()}>➤</NativeButton>}
+   </form>
+  </div>
+ </section>;
  return <section className="sl-card sl-stack" aria-label="Sparky assistant">
   <h2>Sparky</h2>
   <p>Your study assistant. Ask about revision, organisation, your study plan or a subject you are learning.</p>
   {!request&&<p className="sl-help">AI requests require a verified study account.{fallback&&<> <a href={fallback}>Open the original website</a> for the existing assistant.</>}</p>}
   {request&&<p className="sl-help">Questions and text from up to two recent exchanges are sent to the AI service when you choose Send. Do not enter private information. This chat is kept in memory for your current verified workspace and is not saved to your account or device. Turning off study-data sharing excludes earlier context-grounded exchanges from future requests. No account change is made unless you explicitly confirm it below.</p>}
-  {source&&<Checkbox label="Include a limited summary of my study data" description="Shares subject names, up to 20 unfinished tasks, 15 upcoming exam sittings and three days of timetable events. Does not send account IDs, raw notes, flashcards or profile settings." checked={share} onChange={setShare} disabled={busy||saving||importPending}/>}
+  {contextChoice}
   {request&&!source&&<p className="sl-help">Verified planner data is unavailable, so Sparky can answer general questions but cannot make account changes.</p>}
   <div className="sl-stack" aria-label="Sparky conversation">
    {!history.length&&<p>What would you like help with today?</p>}
    {history.map((exchange,index)=><article className="sl-card sl-stack" key={index}><h3>You</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.question}</p><h3>Sparky</h3>{exchange.sharedContext&&<span className="sl-help">Used your selected planner summary</span>}<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{exchange.answer.reply}</p></article>)}
   </div>
-  {proposal&&<section className="sl-card sl-stack" aria-label="Proposed task">
-   <h3>{proposal.task.kind==='schedule-study'?'Review study session':proposal.task.kind==='complete-task'?'Review task completion':proposal.task.kind==='reschedule-task'?'Review deadline change':'Review task before saving'}</h3>
-   <dl><dt>Title</dt><dd>{proposal.task.title}</dd>{proposal.task.kind==='create-task'&&<><dt>Type</dt><dd>{proposal.task.category==='homework'?'Homework':'Project'}</dd></>}<dt>Subject</dt><dd>{proposal.task.subject||'No subject'}</dd>{proposal.task.kind==='schedule-study'?<><dt>Date</dt><dd>{proposal.task.date}</dd><dt>Time</dt><dd>{proposal.task.start}–{proposal.task.end}</dd>{proposal.task.notes&&<><dt>Notes</dt><dd>{proposal.task.notes}</dd></>}</>:<><dt>Deadline</dt><dd>{proposal.task.due??'No deadline'}</dd></>}{proposal.task.kind==='reschedule-task'&&<><dt>New deadline</dt><dd>{proposal.task.newDue}</dd></>}{proposal.task.kind==='create-task'&&<><dt>Estimated minutes</dt><dd>{proposal.task.minutes||'Not estimated'}</dd><dt>Online task</dt><dd>{proposal.task.online?'Yes':'No'}</dd>{proposal.task.notes&&<><dt>Notes</dt><dd style={{whiteSpace:'pre-wrap'}}>{proposal.task.notes}</dd></>}</>}</dl>
-   {!command&&<p role="status">This proposal cannot be saved because the source revision changed, the details are ambiguous, or the requested time is unavailable. Refresh or ask Sparky for a new proposal.</p>}
-   <div className="sl-row"><Button disabled={!command||saving||busy} onClick={()=>void confirm()}>{proposal.task.kind==='schedule-study'?'Confirm study session':proposal.task.kind==='complete-task'?'Confirm task completion':proposal.task.kind==='reschedule-task'?'Confirm deadline change':'Confirm task creation'}</Button><Button variant="outline" disabled={saving} onClick={()=>setProposal(null)}>Discard proposal</Button></div>
-  </section>}
+  {proposalCard}
   {(request||importPending)&&<TimetableImport {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal}/>}
   <form className="sl-stack" onSubmit={event=>{event.preventDefault();void send();}}>
    <TextArea label="Ask Sparky" value={question} onChange={e=>setQuestion(e.target.value)} maxLength={5000} rows={4} disabled={busy||saving||importPending} showCount/>

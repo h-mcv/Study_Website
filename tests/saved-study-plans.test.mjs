@@ -146,3 +146,20 @@ test('edit unlogged study activity preserves identity, unknown fields and links 
  item.logged=true;item.loggedLabel='Calculus';
  assert.ok(applyPlannerCommand(snapshot,{...command,label:item.label},today).error);
 });
+
+test('the weekly timetable saves all edited days atomically and leaves unread or unrelated entries intact',()=>{
+ const snapshot=fixture();snapshot.events[0].date='';snapshot.events[0].slots[0].days=[1,2];
+ const preserved=[{subjectId:'p',minutes:15,custom:'keep'}];
+ snapshot.settings={customStudyTimetable:{extra:true,slots:{'9|older|slot':preserved}}};
+ const day=(key,minutes)=>({key,entries:[{subjectId:'m',minutes}]});
+ const command={kind:'save-custom-timetable',changes:[day('1|e|s',25),day('2|e|s',45)]};
+ const applied=applyPlannerCommand(snapshot,command,today);
+ assert.ok(applied.snapshot,applied.error);
+ assert.deepEqual(applied.snapshot.settings.customStudyTimetable.slots,{
+  '9|older|slot':preserved,'1|e|s':command.changes[0].entries,'2|e|s':command.changes[1].entries,
+ });
+ assert.deepEqual(applied.snapshot.studyPlans,snapshot.studyPlans);
+ assert.ok(applyPlannerCommand(snapshot,{...command,changes:[day('1|e|s',25),day('2|e|s',80)]},today).error);
+ assert.ok(applyPlannerCommand(snapshot,{...command,changes:[day('1|e|s',25),day('1|e|s',45)]},today).error);
+ assert.deepEqual(snapshot.settings.customStudyTimetable.slots,{'9|older|slot':preserved});
+});

@@ -5,7 +5,7 @@ import {build} from 'vite';
 export async function checkFoundationComponents(){
  const [bundle]=await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production'),__STUDY_SITE_VARIANT__:JSON.stringify('lc'),__STUDY_DESIGN_PREVIEW__:'false'},build:{write:false,lib:{entry:fileURLToPath(new URL('./fixtures/stage-one-foundations.tsx',import.meta.url)),formats:['es']}}});
  const module=bundle.output.find(asset=>asset.type==='chunk');assert.ok(module);
- const browser=await chromium.launch();
+ const browser=await chromium.launch({executablePath:process.env.STUDY_CHROME_BIN});
  try{
   const page=await browser.newPage();page.setDefaultTimeout(5000);const errors=[];page.on('pageerror',error=>errors.push(String(error)));
   const origin='https://foundations.example.test';

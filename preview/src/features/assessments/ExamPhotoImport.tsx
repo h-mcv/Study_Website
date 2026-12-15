@@ -5,8 +5,10 @@ import {type createStudyAiJson,type StudyAiImage} from '../../data/study-ai-json
 import {compressMathsPhoto} from '../assistant/maths-photo';
 import {decodeExamPhoto,examPhotoPrompt,type PhotoRow} from './exam-photo-model';
 
-export function ExamPhotoImport({request,onUse}:{request:ReturnType<typeof createStudyAiJson>;onUse:(rows:PhotoRow[])=>void}){
+export function ExamPhotoImport({request,onUse,onPendingChange}:{request:ReturnType<typeof createStudyAiJson>;onUse:(rows:PhotoRow[])=>void;onPendingChange?:((pending:boolean)=>void)|undefined}){
  const [photo,setPhoto]=useState<StudyAiImage|null>(null),[rows,setRows]=useState<PhotoRow[]|null>(null),[busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[message,setMessage]=useState('');
+ const hasDraft=!!photo||!!rows||busy||preparing;
+ useEffect(()=>{onPendingChange?.(hasDraft);return()=>onPendingChange?.(false);},[hasDraft,onPendingChange]);
  const pending=useRef<AbortController|null>(null),generation=useRef(0);
  useEffect(()=>()=>{pending.current?.abort();generation.current++;},[]);
  function reset(){pending.current?.abort();pending.current=null;generation.current++;setPhoto(null);setRows(null);setBusy(false);setPreparing(false);setMessage('');}

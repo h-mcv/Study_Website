@@ -12,7 +12,8 @@ export function useMobileCardSwipe(enabled:boolean,move:(direction:SwipeDirectio
  const cancel=()=>{start.current=null;};
  return {
   onTouchStart(event:TouchEvent<HTMLElement>){
-   const blocked=event.target instanceof Element&&!!event.target.closest('button,input,textarea,select,a,audio,video,canvas,[contenteditable=true],[role=button],[role=slider],[data-no-card-swipe]');
+   const control=event.target instanceof Element?event.target.closest('button,input,textarea,select,a,audio,video,canvas,[contenteditable=true],[role=button],[role=slider],[data-no-card-swipe]'):null;
+   const blocked=!!control&&!(control===event.currentTarget&&control.getAttribute('data-card-face')==='true');
    start.current=beginCardSwipe(point(event.touches[0]),event.touches.length,!enabled||blocked);
   },
   onTouchMove(event:TouchEvent<HTMLElement>){

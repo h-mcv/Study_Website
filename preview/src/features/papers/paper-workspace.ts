@@ -33,9 +33,12 @@ export function changePaperAnswer(draft:PaperDraft,id:string,value:string|boolea
  if(!old||!(old.type==='text'&&typeof value==='string'&&value.length<=20000||old.type==='checkbox'&&typeof value==='boolean'))throw Error('Choose an editable answer box.');
  return {...draft,updatedAt:now,data:{...draft.data,boxes:draft.data.boxes.map(box=>box===old?{...box,value,auto:false}:box)}};
 }
-export function appendPaperAnswer(draft:PaperDraft,pageId:string,kind:'text'|'checkbox',now:number):PaperDraft{
+export function appendPaperAnswer(draft:PaperDraft,pageId:string,kind:'text'|'checkbox',now:number,position?:InkPoint):PaperDraft{
  if(!draft.data.pageOrder.includes(pageId)||draft.data.boxes.length>=5000||!date(now)||now<draft.updatedAt||!['text','checkbox'].includes(kind))throw Error('Cannot add this answer box.');
- const box={id:crypto.randomUUID(),type:kind,page:pageId,x:10,y:10,...(kind==='text'?{w:26,value:''}:{value:false})};
+ if(position!==undefined&&!inkPoint(position))throw Error('Choose a position on the page.');
+ const x=position?Math.min(kind==='text'?88:96,position[0]):10;
+ const y=position?Math.min(kind==='text'?94:96,position[1]):10;
+ const box={id:crypto.randomUUID(),type:kind,page:pageId,x,y,...(kind==='text'?{w:Math.min(26,100-x),value:''}:{value:false})};
  return {...draft,updatedAt:now,data:{...draft.data,boxes:[...draft.data.boxes,box]}};
 }
 
@@ -110,6 +113,24 @@ export function appendPaperInk(draft:PaperDraft,pageId:string,color:string,width
  if(!draft.data.pageOrder.includes(pageId)||draft.data.strokes.length>=20000||!date(now)||now<draft.updatedAt||!paperInkColors.some(c=>c===color)||!Number.isFinite(width)||width<1||width>12||points.length<2||points.length>10000||!points.every(inkPoint))throw Error('Invalid ink stroke.');
  const stroke:PaperInk={id:crypto.randomUUID(),page:pageId,color,width,points:points.map(p=>[p[0],p[1]])};
  return {...draft,updatedAt:now,data:{...draft.data,strokes:[...draft.data.strokes,stroke]}};
+}
+/** Remove only the nearest recognized stroke on this page. Unknown imported
+ * records and ink on other pages are never removed by the eraser. */
+export function erasePaperInk(draft:PaperDraft,pageId:string,point:InkPoint,now:number):PaperDraft{
+ if(!date(now)||now<draft.updatedAt||!draft.data.pageOrder.includes(pageId)||!inkPoint(point))throw Error('Invalid ink edit.');
+ let nearest:PaperInk|undefined, distance=3;
+ for(const stroke of readablePaperInk(draft,pageId)){
+  for(let i=1;i<stroke.points.length;i++){
+   const a=stroke.points[i-1]!,b=stroke.points[i]!,dx=b[0]-a[0],dy=b[1]-a[1];
+   const length=dx*dx+dy*dy;
+   const t=length?Math.max(0,Math.min(1,((point[0]-a[0])*dx+(point[1]-a[1])*dy)/length)):0;
+   const d=Math.hypot(point[0]-a[0]-t*dx,point[1]-a[1]-t*dy);
+   if(d<distance){distance=d;nearest=stroke;}
+  }
+ }
+ if(!nearest)return draft;
+ const index=draft.data.strokes.lastIndexOf(nearest);
+ return {...draft,updatedAt:now,data:{...draft.data,strokes:draft.data.strokes.filter((_,i)=>i!==index)}};
 }
 export function undoPaperInk(draft:PaperDraft,pageId:string,now:number):PaperDraft{
  if(!date(now)||now<draft.updatedAt||!draft.data.pageOrder.includes(pageId))throw Error('Invalid ink edit.');

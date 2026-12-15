@@ -5,7 +5,7 @@ import {invalidatePlans} from '../classes/class-topic-commands.ts';
 export const jcGrades=[['distinction','Distinction',85,100],['higherMerit','Higher Merit',70,84],['merit','Merit',55,69],['achieved','Achieved',40,54],['partiallyAchieved','Partially Achieved',20,39],['notGraded','Not Graded',0,19]] as const;
 export type Grade={markingType:'letter';letter:string}|{markingType:'lc';level:'H'|'O';band:number}|{markingType:'jc';jcGrade:string};
 export type ResultInput=Grade&{percent:number|null;notes:string};
-export type ResultCommand={examId:string;subjectId:string;result:ResultInput|null};
+export type ResultCommand={examId:string;subjectId:string;result:ResultInput|null;topicOutcomes?:readonly {topicId:string;outcome:TopicOutcome}[]};
 export type TopicOutcome='right'|'mixed'|'wrong';
 export type TopicOutcomeCommand={examId:string;subjectId:string;topicId:string;outcome:TopicOutcome};
 function isOutcome(v:unknown):v is TopicOutcome{return v==='right'||v==='mixed'||v==='wrong';}
@@ -21,7 +21,7 @@ function topicOutcomes(snapshot:LegacyStudySnapshot,sitting:Readonly<Record<stri
 type RecordValue=Readonly<Record<string,unknown>>;
 const text=(v:unknown)=>typeof v==='string'?v:'';
 const rows=(v:unknown):readonly unknown[]=>Array.isArray(v)?v:[];
-export function todayInIreland(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k)?.value??'').join('-');}
+export function todayInIreland(now=new Date()){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);return ['year','month','day'].map(k=>p.find(x=>x.type===k)?.value??'').join('-');}
 export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIreland()){
  const subjects=new Map<string,string>();for(const s of rows(snapshot.subjects))if(isRecord(s)&&text(s.id))subjects.set(text(s.id),text(s.name));
  const exams=rows(snapshot.exams);
@@ -34,7 +34,7 @@ export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIrelan
   return [{key:String(index),id,deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
    if(!isRecord(s))return [];
    const subjectId=text(s.subjectId),result=isRecord(s.result)?s.result:null;
-   return [{key:String(i),subjectId,subject:text(s.subjectName)||subjects.get(subjectId)||'Subject',date:readDate(s.date),time:text(s.time),end:text(s.end),notes:text(s.notes),result,topicOutcomes:topicOutcomes(snapshot,s),editable:!!id&&!!subjectId&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&sittings.filter(x=>isRecord(x)&&x.subjectId===subjectId).length===1&&(s.result===undefined||s.result===null||isRecord(s.result))}];
+   return [{key:String(i),subjectId,subject:text(s.subjectName)||subjects.get(subjectId)||'Subject',date:readDate(s.date),time:text(s.time),end:text(s.end),notes:text(s.notes),result,topicsUnknown:s.topicsUnknown===true,topicOutcomes:topicOutcomes(snapshot,s),editable:!!id&&!!subjectId&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&sittings.filter(x=>isRecord(x)&&x.subjectId===subjectId).length===1&&(s.result===undefined||s.result===null||isRecord(s.result))}];
   })}];
  }).sort((a,b)=>(a.start??'9999').localeCompare(b.start??'9999'));
  const coursework=rows(snapshot.examTasks).flatMap((t,i)=>isRecord(t)?[{key:String(i),title:text(t.title)||'Coursework',subject:subjects.get(text(t.subjectId))??'',date:readDate(t.dueDate),done:t.done===true,milestones:rows(t.milestones).flatMap(m=>isRecord(m)?[{label:text(m.title)||text(m.label)||'Milestone',done:m.done===true}]:[])}]:[]);
@@ -82,7 +82,17 @@ export function applyResultCommand(snapshot:LegacyStudySnapshot,command:ResultCo
  }
  const plans=invalidatePlans(snapshot.studyPlans,today);if('error' in plans)return {error:plans.error??'Study plans need review.'};
  const updated={...exam,sittings:exam.sittings.map(s=>s===sitting?next:s)};
- return {snapshot:{...snapshot,exams:snapshot.exams.map(e=>e===exam?updated:e),...(plans.value!==undefined?{studyPlans:plans.value}:{})}};
+ let nextSnapshot:LegacyStudySnapshot={...snapshot,exams:snapshot.exams.map(e=>e===exam?updated:e),...(plans.value!==undefined?{studyPlans:plans.value}:{})};
+ const outcomes=command.topicOutcomes;
+ if(outcomes!==undefined){
+  if(!command.result||!Array.isArray(outcomes)||outcomes.length>200||outcomes.some(item=>!isRecord(item)||typeof item.topicId!=='string'||!isOutcome(item.outcome))||new Set(outcomes.map(item=>item.topicId)).size!==outcomes.length)return {error:'Choose unique, valid outcomes for the recorded topics.'};
+  for(const item of outcomes){
+   const applied=applyTopicOutcomeCommand(nextSnapshot,{examId:command.examId,subjectId:command.subjectId,topicId:item.topicId,outcome:item.outcome},today);
+   if('error' in applied)return applied;
+   nextSnapshot=applied.snapshot;
+  }
+ }
+ return {snapshot:nextSnapshot};
 }
 export function gradeLabel(r:RecordValue|null){if(!r)return 'Awaiting result';const grade=r.markingType==='lc'?text(r.level)+String(r.band??''):r.markingType==='jc'?jcGrades.find(g=>g[0]===r.jcGrade)?.[1]:text(r.letter);return [grade,typeof r.percent==='number'&&Number.isFinite(r.percent)?r.percent+'%':''].filter(Boolean).join(' · ')||'Result recorded';}
 

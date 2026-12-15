@@ -228,3 +228,51 @@ test('native notebook drafts reject changed text, board, layout, grid, titles an
  assert.ok(applyNoteCommand(drawing,{kind:'append-board',subjectId:'m',id:'rich',expectedCount:1,expectedBoard:{...board,shapes:[{...line,x1:50}]},additions:[{...line,id:'new'}]},1000).error);
  assert.ok(applyNoteCommand(drawing,{kind:'maths-grid',subjectId:'m',id:'rich',gridSize:18,expectedGridSize:28},1000).error);
 });
+
+test('notebook creation picks one stable note id and creates a default section only for a new subject',()=>{
+ const empty={...base,subjectNoteSections:[],subjectNotes:[]};
+ const command={kind:'add-note',subjectId:'m',sectionId:'general-id',defaultSectionId:'general-id',id:'note-id',title:'Untitled document',text:''};
+ const created=applyNoteCommand(empty,command,100).snapshot;
+ assert.deepEqual(created.subjectNoteSections,[{id:'general-id',subjectId:'m',name:'General',createdAt:100,order:0}]);
+ assert.equal(created.subjectNotes[0].id,'note-id');
+ assert.equal(created.subjectNotes[0].sectionId,'general-id');
+ assert.ok(applyNoteCommand(created,command,100).error);
+ assert.ok(applyNoteCommand(base,command,100).error);
+ assert.ok(applyNoteCommand(empty,{...command,id:'invalid id'},100).error);
+});
+
+test('one notebook autosave validates and applies title, text, margin and layout together',()=>{
+ const command={kind:'edit-page',subjectId:'m',id:'rich',changes:{
+  title:{expected:'Rich',value:'Revised'},
+  html:{expected:base.subjectNotes[0].html,value:'<p>New rich text</p>'},
+  pageStyle:{expected:'blank',value:'lined'},
+  marginEnabled:{expected:false,value:true},
+  marginHtml:{expected:'keep',value:'<b>Margin</b>'},
+ }};
+ const updated=applyNoteCommand(base,command,900).snapshot.subjectNotes[0];
+ assert.deepEqual(updated,{...base.subjectNotes[0],title:'Revised',html:'<p>New rich text</p>',pageStyle:'lined',marginEnabled:true,marginHtml:'<b>Margin</b>',updatedAt:900});
+ const stale={...base,subjectNotes:[{...base.subjectNotes[0],marginHtml:'Newer margin'}]};
+ const unsafe={...command,changes:{...command.changes,html:{...command.changes.html,value:'<p onclick="alert(1)">No</p>'}}};
+ assert.ok(applyNoteCommand(stale,command,900).error);
+ assert.ok(applyNoteCommand(base,unsafe,900).error);
+ assert.deepEqual(base.subjectNotes[0].board,updated.board);
+});
+
+test('canvas actions draw original shapes and history preserves opaque saved layers',()=>{
+ const old={canvasWidth:1000,canvasHeight:640,shapes:[{id:'opaque',t:'future',value:'retain'},{id:'r',t:'rect',x:10,y:15,w:40,h:50,color:'#202235',future:'retain'}]};
+ const fixture={...base,subjectNotes:[{...base.subjectNotes[0],type:'maths',board:old}]};
+ const command={kind:'revise-board',subjectId:'m',id:'rich',expectedBoard:old,actions:[
+  {kind:'place',id:'arrow',shape:{t:'line',x1:80,y1:130,x2:10,y2:40,color:'#2563eb',sw:3,dash:'solid',h1:false,h2:true}},
+  {kind:'move',id:'r',dx:20,dy:40},
+ ]};
+ const changed=applyNoteCommand(fixture,command,900).snapshot;
+ const next=changed.subjectNotes[0].board;
+ assert.equal(next.shapes[1].future,'retain');
+ assert.equal(next.shapes[2].x2,10);
+ assert.deepEqual(next.shapes[0],old.shapes[0]);
+ const restore={kind:'restore-board',subjectId:'m',id:'rich',expectedBoard:next,shapes:old.shapes};
+ assert.deepEqual(applyNoteCommand(changed,restore,901).snapshot.subjectNotes[0].board,old);
+ assert.ok(applyNoteCommand(changed,{...restore,shapes:old.shapes.slice(1)},901).error);
+ assert.ok(applyNoteCommand(changed,{...restore,shapes:[old.shapes[0],{...old.shapes[1],future:'different'}]},901).error);
+ assert.ok(applyNoteCommand(fixture,restore,901).error);
+});

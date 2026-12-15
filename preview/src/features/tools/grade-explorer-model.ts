@@ -57,8 +57,13 @@ export const gradeRows=GRADE_EXPLORER_SUBJECTS.map(name=>{
  const distribution=[h1,...rounded];
  return {name,distribution,candidates:GRADE_EXPLORER_CANDIDATES_2026[name]??null,averagePoints:Math.round(distribution.reduce((s,v,i)=>s+v*GRADE_EXPLORER_GRADE_POINTS[i]!,0)/100)};
 });
-export function sortedGradeRows(query:string,coreOnly:boolean,sort:string){
- const rows=gradeRows.filter(r=>r.name.toLowerCase().includes(query.trim().toLowerCase())&&(!coreOnly||!GRADE_EXPLORER_EXCLUDED.includes(r.name)));
- const value=(r:typeof gradeRows[number])=>sort==='average'?r.averagePoints:sort==='candidates'?r.candidates??0:sort==='pass'?100-r.distribution[7]!:sort.startsWith('grade-')?r.distribution[Number(sort.slice(6))]??0:0;
+const subjectKey=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
+const aliases:Readonly<Record<string,string>>={maths:'mathematics',appliedmathematics:'appliedmaths',constructionstudies:'constructiontechnology',designandcommunicationgraphics:'designandcommgraphics',dcg:'designandcommgraphics',agscience:'agriculturalscience',pe:'physicaleducation',mandarinchinese:'mandarinchinese'};
+export function gradeExplorerSubjectMatches(name:string,subjects:readonly string[]){
+ const key=subjectKey(name);return subjects.some(subject=>{const source=subjectKey(subject);return (aliases[source]??source)===key;});
+}
+export function sortedGradeRows(query:string,coreOnly:boolean,sort:string,subjects?:readonly string[]){
+ const rows=gradeRows.filter(r=>r.name.toLowerCase().includes(query.trim().toLowerCase())&&(!coreOnly||!GRADE_EXPLORER_EXCLUDED.includes(r.name))&&(!subjects||gradeExplorerSubjectMatches(r.name,subjects)));
+ const value=(r:typeof gradeRows[number])=>sort==='average'?r.averagePoints:sort==='candidates'?r.candidates??0:sort==='pass'?100-r.distribution[7]!:['bracket-2','bracket-4','bracket-5'].includes(sort)?r.distribution.slice(0,Number(sort.slice(8))).reduce((sum,value)=>sum+value,0):sort.startsWith('grade-')?r.distribution[Number(sort.slice(6))]??0:0;
  return rows.sort((a,b)=>value(b)-value(a)||a.name.localeCompare(b.name));
 }

@@ -7,6 +7,34 @@ export type ChatRoom={id:string;name:string;kind:'global'|'group'|'direct'|'scho
 export type ChatMessage={id:string;author:string;mine:boolean;body:string;sentAt:string;imagePath:string|null};
 export type ChatInvite={id:string;roomId:string;room:string;from:string};
 export type ChatPerson={id:string;name:string};
+export type ChatRoomScore={id:string;name:string;points:number;streak:number;reviewed:number};
+export type ChatMentionQuery={start:number;end:number;query:string};
+const mentionName=/^[^[\]<>\r\n]{1,60}$/;
+export function chatMentionQuery(body:string,cursor:number):ChatMentionQuery|null{
+ if(!Number.isInteger(cursor)||cursor<0||cursor>body.length)return null;
+ const match=body.slice(0,cursor).match(/(?:^|\s)@([\p{L}\p{M}\p{N}_'-]{0,40})$/u);
+ return match?{start:cursor-match[1]!.length-1,end:cursor,query:match[1]!}:null;
+}
+export function chatMentionChoices(query:ChatMentionQuery|null,members:readonly ChatPerson[],owner:string){
+ if(!query)return [];
+ const names=new Set<string>();
+ return members.filter(person=>{const name=person.name.trim(),normalized=name.toLocaleLowerCase();if(person.id===owner||!mentionName.test(name)||!normalized.includes(query.query.toLocaleLowerCase())||names.has(normalized))return false;names.add(normalized);return true;}).slice(0,6);
+}
+export function insertChatMention(body:string,query:ChatMentionQuery,name:string){
+ const current=chatMentionQuery(body,query.end),clean=name.trim();
+ if(!current||current.start!==query.start||current.query!==query.query||!mentionName.test(clean))return null;
+ const prefix=body.slice(0,query.start)+'@['+clean+'] ',next=prefix+body.slice(query.end);
+ return next.length<=4000?{body:next,cursor:prefix.length}:null;
+}
+export function chatMessageParts(body:string,ownName:string){
+ const parts:{text:string;mention:boolean;mine:boolean}[]=[];let end=0;
+ for(const match of body.matchAll(/@\[([^[\]<>\r\n]{1,60})\]/g)){
+  const start=match.index??0;if(start>end)parts.push({text:body.slice(end,start),mention:false,mine:false});
+  const name=match[1]!;parts.push({text:'@'+name,mention:true,mine:!!ownName.trim()&&name.trim().toLocaleLowerCase()===ownName.trim().toLocaleLowerCase()});end=start+match[0].length;
+ }
+ if(end<body.length)parts.push({text:body.slice(end),mention:false,mine:false});
+ return parts;
+}
 type Result<T>={status:'ready';value:T}|{status:'unavailable'|'cancelled'|'unconfirmed'|'busy'};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
@@ -155,6 +183,31 @@ export function createStudyChat(auth:Pick<SupabaseClient['auth'],'getSession'|'g
     if(!isRecord(v)||v.room_id!==roomId||!uuid(v.user_id))throw Error('Invalid member');
     return {id:v.user_id,name:display(v.member_name)};
    });
+  }),
+  leaderboard:(owner:string,selected:ChatRoom,signal:AbortSignal)=>execute(owner,signal,false,async request=>{
+   if(!uuid(selected.id)||!['group','school'].includes(selected.kind))throw Error('Choose a group room');
+   // Verify membership of this exact room, not a caller-supplied list of people.
+   const membership=array(await (await request('/rest/v1/chat_room_members',{select:'room_id,user_id',room_id:'eq.'+selected.id,user_id:'eq.'+owner,limit:'1'})).json(),1,v=>{
+    if(!isRecord(v)||v.room_id!==selected.id||v.user_id!==owner)throw Error('Invalid membership');
+    return v;
+   });
+   if(membership.length!==1)throw Error('Membership unavailable');
+   const members=array(await (await request('/rest/v1/chat_room_members',{select:'room_id,user_id,member_name',room_id:'eq.'+selected.id,limit:'100',order:'member_name.asc,user_id.asc'})).json(),100,v=>{
+    if(!isRecord(v)||v.room_id!==selected.id||!uuid(v.user_id))throw Error('Invalid room member');
+    return {id:v.user_id,name:display(v.member_name)};
+   });
+   const ids=new Set(members.map(member=>member.id));
+   if(ids.size!==members.length)throw Error('Duplicate membership');
+   if(!members.length)return [];
+   // Existing user_public_stats RLS independently checks shared membership.
+   // Request only the three leaderboard metrics and only verified room members.
+   const boundedInt=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=2147483647;
+   const stats=array(await (await request('/rest/v1/user_public_stats',{select:'user_id,memory_points,streak_days,cards_reviewed_total',user_id:'in.('+[...ids].join(',')+')',limit:String(ids.size)})).json(),ids.size,v=>{
+    if(!isRecord(v)||!uuid(v.user_id)||!ids.has(v.user_id)||!boundedInt(v.memory_points)||!boundedInt(v.streak_days)||!boundedInt(v.cards_reviewed_total))throw Error('Invalid shared stats');
+    return {id:v.user_id,points:v.memory_points,streak:v.streak_days,reviewed:v.cards_reviewed_total};
+   });
+   const byId=new Map(stats.map(row=>[row.id,row]));if(byId.size!==stats.length)throw Error('Duplicate stats');
+   return members.map(member=>{const stat=byId.get(member.id);return {id:member.id,name:member.name,points:stat?.points??0,streak:stat?.streak??0,reviewed:stat?.reviewed??0};}).sort((a,b)=>b.points-a.points||b.streak-a.streak||a.name.localeCompare(b.name));
   }),
   search:(owner:string,query:string,signal:AbortSignal)=>execute(owner,signal,false,async request=>{
    const clean=query.trim();if(!text(clean,254)||clean.length<3)throw Error('Invalid search');

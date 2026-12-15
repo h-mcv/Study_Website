@@ -3,3 +3,4 @@ supabase/.temp/
 /dist/
 /dist-preview/
 /node_modules/
+/dist-react-prebuilt/

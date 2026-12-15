@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {accountViewEvent,plannerViewEvent,plannerSaveEvent,createAccountActivity,readSocialActivity,compareSocialActivity} from '../preview/src/data/account-activity.ts';
+import {accountViewEvent,plannerViewEvent,plannerSaveEvent,createAccountActivity,readSocialActivity,compareSocialActivity,readChatSeen,updateChatSeen} from '../preview/src/data/account-activity.ts';
 const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',room='33333333-3333-4333-8333-333333333333';
 const config={projectUrl:'https://staging.example.test',publicKey:'test'};
 function fixture(){
@@ -32,4 +32,17 @@ test('first social poll is baseline, new messages use exact bigint IDs and opene
  assert.throws(()=>readSocialActivity(owner,[{id:9007199254740994,room_id:room,user_id:other}],[],[],[]));
  assert.throws(()=>readSocialActivity(owner,[],[{id:room,invitee_id:other,status:'pending'}],[],[]));
  assert.throws(()=>readSocialActivity(owner,[],[],[],[{id:room,player_x:room,player_o:other}]));
+});
+
+test('unread room badges persist exact read cursors and exclude only the open room',()=>{
+ const seen=readChatSeen({[room]:'9007199254740993',[other]:42,invalid:'123',[owner]:9007199254740994});
+ assert.deepEqual(seen,{[room]:'9007199254740993',[other]:'42'});
+ const messages=[{roomId:room,id:'9007199254740994'},{roomId:other,id:'43'}];
+ assert.deepEqual(updateChatSeen(seen,messages,null),{seen,unread:[room,other]});
+ const opened=updateChatSeen(seen,messages,room);
+ assert.deepEqual(opened,{seen:{[room]:'9007199254740994',[other]:'42'},unread:[other]});
+ assert.deepEqual(updateChatSeen(opened.seen,messages,null).unread,[other]);
+ assert.equal(updateChatSeen(opened.seen,[{roomId:room,id:'1'}],room).seen[room],'9007199254740994');
+ assert.deepEqual(readChatSeen(null),{});
+ assert.deepEqual(readChatSeen({[room]:'9223372036854775808'}),{});
 });

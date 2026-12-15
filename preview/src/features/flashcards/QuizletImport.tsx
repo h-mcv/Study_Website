@@ -1,13 +1,17 @@
-import {useEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useRef,useState} from 'react';
 import {NativeButton,NativeInput,NativeSelect,NativeTextArea} from '../../ui/native-controls';
+import {CreationDestination} from './creation-destination';
 import {defaultQuizletOptions,parseQuizletPaste,readQuizletPdf,readReviewedPairs,readQuizletOptions,validQuizletPair,type QuizletOptions,type ReviewedPair} from './quizlet-import.ts';
 import type {PastedCard} from './paste-cards.ts';
-type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;sections:{label:string;sectionId:string;subId:string}[];busy:boolean;newDeck?:{subjects:readonly {id:string;name:string}[]}|undefined;save:(cards:PastedCard[],section:number,destination?:{subjectId:string;topic:string})=>Promise<boolean>;cancel:()=>void};
+type Props={restored?:Record<string,string>|undefined;persist:(fields:Record<string,string>)=>void;sections:{label:string;sectionId:string;subId:string}[];busy:boolean;newDeck?:{subjects:readonly {id:string;name:string}[];initialSubject?:string|undefined}|undefined;save:(cards:PastedCard[],section:number,destination?:{subjectId:string;topic:string})=>Promise<boolean>;cancel:()=>void};
 export function QuizletImport({restored,persist,sections,busy,save,cancel,newDeck}:Props){
  const [text,setText]=useState(restored?.pairs??'');
  const [options,setOptions]=useState<QuizletOptions>(()=>readQuizletOptions(restored?.quizletOptions??'')??defaultQuizletOptions);
  const [cards,setCards]=useState<ReviewedPair[]>(()=>readReviewedPairs(restored?.quizletReview??'[]')??[]);
- const [subject,setSubject]=useState(restored?.subject??''),[topic,setTopic]=useState(restored?.topic??'');
+ const destination=useContext(CreationDestination);
+ const [localSubject,changeSubject]=useState(restored?.subject??newDeck?.initialSubject??''),[localTopic,changeTopic]=useState(restored?.topic??'');
+ const subject=destination?.subjectId??localSubject,topic=destination?.topic??localTopic;
+ const setSubject=destination?.setSubject??changeSubject,setTopic=destination?.setTopic??changeTopic;
  const [section,setSection]=useState(restored?.section??'0'),[notice,setNotice]=useState(restored?.quizletNotice??''),[message,setMessage]=useState(''),[loading,setLoading]=useState(false);
  const pending=useRef<AbortController|null>(null),write=useRef(persist);write.current=persist;
  useEffect(()=>()=>pending.current?.abort(),[]);
@@ -31,7 +35,7 @@ export function QuizletImport({restored,persist,sections,busy,save,cancel,newDec
  function change(i:number,patch:Partial<ReviewedPair>){setCards(old=>old.map((row,index)=>index===i?{...row,...patch}:row));}
  return <section aria-label="Quizlet import" className="sl-stack"><h3>Import your Quizlet set</h3><p>Export your own set using matching separators, or print it in table layout and save as PDF. Import is local; no account credentials, AI or remote Quizlet scraping are used.</p>
  <fieldset className="sl-stack" disabled={busy||loading}>
- {newDeck&&<><label>New deck subject<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}><option value="">Choose a subject</option>{newDeck.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>New deck name<NativeInput value={topic} maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></>}
+ {newDeck&&<><label>{destination?'Subject':'New deck subject'}<NativeSelect value={subject} onChange={event=>setSubject(event.currentTarget.value)}><option value="">Choose a subject</option>{newDeck.subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label><label>{destination?'Deck name':'New deck name'}<NativeInput value={topic} maxLength={120} onChange={event=>setTopic(event.currentTarget.value)}/></label></>}
  {!cards.length&&<>
   <label>Between term and definition<NativeSelect value={options.termSep} onChange={event=>option('termSep',event.currentTarget.value as QuizletOptions['termSep'])}><option value="tab">Tab</option><option value="comma">Comma</option><option value="custom">Custom</option><option value="auto">Auto-detect</option></NativeSelect></label>
   {options.termSep==='custom'&&<label>Custom term separator<NativeInput value={options.termCustom} maxLength={100} onChange={event=>option('termCustom',event.currentTarget.value)}/></label>}

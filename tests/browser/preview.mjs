@@ -1133,9 +1133,12 @@ async function checkVariant(variant, site) {
       assert.equal(await page.evaluate(()=>window.__coreNavigationFixture),'same-document');
       assert.equal(await page.getByRole('button',{name:'Clear backup',exact:true}).isVisible(),true);
       await classes.getByRole('tab',{name:'Notes',exact:true}).click();
-      await classes.getByRole('button',{name:'Algebra notes · document',exact:true}).click();
-      await classes.getByText('Equation < 5',{exact:true}).waitFor();
-      assert.equal(await classes.getByRole('button',{name:'Edit text',exact:true}).count(),0);
+      await classes.locator('.notes-list-card').getByText('Algebra notes',{exact:true}).click();
+      const notebook=page.getByRole('region',{name:'Notebook workspace'});
+      const document=notebook.getByRole('textbox',{name:'Document page',exact:true});
+      await document.getByText('Equation < 5',{exact:true}).waitFor();
+      assert.equal(await document.getAttribute('contenteditable'),'false');
+      await notebook.getByRole('button',{name:'Done',exact:true}).click();
       await classes.getByRole('tab',{name:'Course specification'}).click();
       if(variant==='lc')await classes.getByRole('link',{name:'Open archived specification PDF'}).waitFor();
       else await classes.getByText(/No matching specification document/).waitFor();

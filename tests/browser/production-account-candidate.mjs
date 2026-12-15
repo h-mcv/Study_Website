@@ -19,6 +19,7 @@ const stored={access_token:token,refresh_token:'synthetic-refresh-token',token_t
 const revision='2026-01-01T10:00:00.123456+00:00';
 const snapshot=JSON.parse(await readFile(new URL('../fixtures/legacy-flashcard-state.json',import.meta.url),'utf8'));
 snapshot.settings={...snapshot.settings,theme:'dark',sidebarMode:'expanded',flashcardFocusMode:true,flashcardTtsEnabled:false};
+snapshot.tasks=[{id:'guided-checklist-task',title:'Fixture review homework',subjectId:'fixture-maths',type:'homework',done:false,due:'2099-01-01',minutes:10}];
 snapshot.subjectNoteSections=[{id:'fixture-section',subjectId:'fixture-maths',name:'General'}];
 snapshot.subjectNotes=[{id:'fixture-note',subjectId:'fixture-maths',sectionId:'fixture-section',title:'Fixture drawing',type:'maths',board:{canvasWidth:1000,canvasHeight:640,shapes:[{id:'shape',t:'rect',x:100,y:100,w:200,h:100,color:'#123456',sw:4}]},gridSize:28,updatedAt:10}];
 let browser,server;
@@ -51,6 +52,8 @@ try{
   const context=await browser.newContext({serviceWorkers:'block'});
   const reads=[],unexpected=[],passwordUpdates=[],writes=[],formulaRequests=[],markingRequests=[],publicNotices=[],activityEvents=[];
   let remoteSnapshot=structuredClone(snapshot),remoteRevision=revision;
+  let releaseStudySave=()=>{};
+  const studySaveGate=new Promise(resolve=>{releaseStudySave=resolve;});
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url());
    if([canonical,'https://candidate-preview.example.test',sites[variant==='lc'?'jc':'lc'].origin].includes(url.origin)){
@@ -75,7 +78,7 @@ try{
     }
     assert.equal(request.headers().authorization,'Bearer '+token);
     if(url.pathname==='/rest/v1/feature_events'&&request.method()==='POST'){
-     const event=request.postDataJSON();assert.deepEqual(Object.keys(event).sort(),['event','meta','user_id']);assert.equal(event.user_id,user.id);assert.equal(event.meta,null);assert.match(event.event,/^(view:|tools-open:|start-study-mode|save-task|toggle-task)/);activityEvents.push(event.event);return route.fulfill({status:201,headers,body:''});
+     const event=request.postDataJSON();assert.deepEqual(Object.keys(event).sort(),['event','meta','user_id']);assert.equal(event.user_id,user.id);assert.equal(event.meta,null);assert.match(event.event,/^(view:|tools-open:|start-study-mode|save-task|toggle-task|sm-save-log)/);activityEvents.push(event.event);return route.fulfill({status:201,headers,body:''});
     }
     if(url.pathname==='/auth/v1/user'&&request.method()==='PUT'){
      const body=request.postDataJSON();
@@ -93,8 +96,7 @@ try{
      assert.equal(body.p_user_id,user.id);
      assert.equal(body.p_expected_updated_at,remoteRevision);
      if(writes.length===0)assert.deepEqual(body.p_state,{...remoteSnapshot,gameSettings:{snake:{speed:'fast'}}});
-     else {
-      assert.equal(writes.length,1);
+     else if(writes.length===1){
       const record=body.p_state.pastPapers.find(row=>row.subjectId==='fixture-maths'&&row.year===2025);
       assert.ok(record?.id);
       assert.equal(record.result.markingType,'letter');assert.equal(record.result.letter,'A');assert.equal(record.result.percent,null);
@@ -102,8 +104,19 @@ try{
       assert.deepEqual(body.p_state.subjects,remoteSnapshot.subjects);
       assert.deepEqual(body.p_state.flashcards,remoteSnapshot.flashcards);
       assert.deepEqual(body.p_state.gameSettings,remoteSnapshot.gameSettings);
+     }else{
+      assert.equal(writes.length,2);
+      const {studySessionLog,coins,...unchanged}=body.p_state;
+      const {studySessionLog:oldHistory,coins:oldCoins,...previous}=remoteSnapshot;
+      assert.deepEqual(unchanged,previous);
+      assert.equal(studySessionLog.length,(oldHistory?.length??0)+1);
+      const log=studySessionLog.at(-1);
+      assert.equal(log.overallRating,'good');assert.equal(log.itemCount,0);
+      assert.ok(log.id&&typeof log.durationMinutes==='number');
+      assert.ok(coins>=(oldCoins??0));
+      await studySaveGate;
      }
-     remoteSnapshot=structuredClone(body.p_state);remoteRevision=writes.length===0?'2026-01-01T10:00:01.123456+00:00':'2026-01-01T10:00:02.123456+00:00';writes.push(body);
+     remoteSnapshot=structuredClone(body.p_state);remoteRevision='2026-01-01T10:00:0'+(writes.length+1)+'.123456+00:00';writes.push(body);
      return route.fulfill({headers,json:remoteRevision});
     }
     if(url.pathname==='/functions/v1/ai-chat'&&request.method()==='POST'){
@@ -196,16 +209,9 @@ try{
    await game.getByRole('button',{name:'Snake',exact:true}).click();
    const speed=game.getByRole('group',{name:'Speed'});
    await speed.getByRole('button',{name:'Fast',exact:true}).click();
-   await game.getByText('Unsaved game progress: settings',{exact:true}).waitFor();
-   await nav.getByRole('link',{name:'Classes',exact:true}).click();
-   await page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor();
-   assert.equal(new URL(page.url()).pathname,'/games');
-   assert.equal(writes.length,0);
-   await game.getByRole('button',{name:'Save game progress'}).click();
    await game.getByText('Game progress saved.',{exact:true}).waitFor();
    assert.equal(writes.length,1);
    assert.equal(remoteSnapshot.gameSettings.snake.speed,'fast');
-   await page.getByText('Save or cancel the open account work before leaving this page.',{exact:true}).waitFor({state:'detached'});
    await nav.getByRole('link',{name:'Classes',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/classes');
    await nav.getByRole('link',{name:'Games',exact:true}).click();
@@ -268,7 +274,7 @@ try{
    await paperResults.getByLabel('Result notes').fill('Fixture manual result');
    await classes.locator('[role="tab"]:disabled').filter({hasText:'Topics'}).waitFor();
    await account.getByRole('button',{name:'Sign out',exact:true}).click();
-   await account.getByText('Save or cancel the open grade result before continuing.',{exact:true}).waitFor();
+   await account.getByText('Save or cancel the open assessment or grade draft before continuing.',{exact:true}).waitFor();
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/classes');
    assert.equal(writes.length,1);
@@ -302,6 +308,37 @@ try{
    page.once('dialog',dialog=>dialog.accept());
    await marking.getByRole('button',{name:'Clear marking form'}).click();
    await marking.getByRole('region',{name:'Estimated marking feedback'}).waitFor({state:'detached'});
+   await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
+   await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
+   // The account-owned timer survives a route switch; its reviewed save uses
+   // the exact current revision and retains every unrelated record.
+   await account.getByRole('button',{name:'Planner',exact:true}).click();
+   await account.getByRole('navigation',{name:'Planner views',exact:true}).getByRole('button',{name:'Focus timer',exact:true}).click();
+   const guided=account.getByRole('region',{name:'Guided study mode',exact:true});
+   await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+   await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
+   await nav.getByRole('link',{name:'Classes',exact:true}).click();
+   const compact=account.getByRole('region',{name:'Active guided study',exact:true});
+   await compact.getByRole('timer',{name:'Overall guided study clock',exact:true}).waitFor();
+   await compact.getByRole('button',{name:'Return to guided study',exact:true}).click();
+   await guided.getByRole('button',{name:'Finish task',exact:true}).click();
+   await guided.getByRole('button',{name:'Finish session',exact:true}).click();
+   const sessionRating=guided.getByRole('group',{name:'How did the session go?',exact:true});
+   await sessionRating.getByRole('button',{name:'Good',exact:true}).click();
+   assert.equal(await sessionRating.getByRole('button',{name:'Good',exact:true}).getAttribute('aria-pressed'),'true');
+   const reviewCheckbox=guided.getByRole('checkbox',{name:'Fixture review homework · Mathematics',exact:true});
+   await reviewCheckbox.waitFor();
+   assert.equal(await reviewCheckbox.isEnabled(),true);
+   const saveStudyButton=guided.getByRole('button',{name:'Save study session log',exact:true});
+   try{
+    await saveStudyButton.click();
+    assert.equal(await saveStudyButton.isDisabled(),true);
+    assert.equal(await reviewCheckbox.isDisabled(),true);
+    assert.equal(await reviewCheckbox.isChecked(),false);
+    assert.equal(await sessionRating.getByRole('button',{name:'Okay',exact:true}).isDisabled(),true);
+   }finally{releaseStudySave();}
+   await guided.getByRole('button',{name:'Start timed study',exact:true}).waitFor();
+   assert.equal(writes.length,3);assert.equal(remoteSnapshot.studySessionLog.at(-1).overallRating,'good');
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    await account.getByRole('button',{name:/Fixture Arithmetic/}).first().waitFor();
    // A real fragment-shaped synthetic legacy callback, with all backend requests
