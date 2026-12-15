@@ -7,7 +7,7 @@ export type ImprovementRequest=
  | {kind:'course_research';area:'course';course_code:string}
  | {kind:'error';area:'ai'|'runtime'|'dashboard';signal:AutomaticSignal}
  | {kind:'error';area:'ai'|'runtime'|'dashboard';signal:'user-report';detail:string};
-type SubmitResult='submitted'|'sign-in'|'invalid'|'limited'|'unavailable';
+export type SubmitResult='submitted'|'sign-in'|'invalid'|'limited'|'unavailable';
 type Sender=(row:ImprovementRequest)=>Promise<SubmitResult>;
 let sender:Sender|null=null;
 const subscribers=new Set<()=>void>();

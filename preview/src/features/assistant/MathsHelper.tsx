@@ -3,6 +3,7 @@ import { useContext,useEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { Button, Segmented, SelectField, Slider, TextArea } from '../../ui/controls';
+import {ImprovementRequestButton} from '../feedback/ImprovementRequestButton';
 import { type createStudyAiJson, type StudyAiImage } from '../../data/study-ai-json';
 import {ParityContext} from '../../parity/presentation';
 import {LegacyEquationDialog} from './LegacyEquationDialog';
@@ -145,6 +146,7 @@ export default function MathsHelper({initialCourse,request,originalUrl,initialDr
      {!!exchange.answer.steps.length&&<div className="mh-steps">{exchange.answer.steps.map((step,i)=><LegacyMathStep
       key={i} index={i} step={step} disabled={busy||!request} ask={text=>send(buildMathsStepQuestion(exchange,i,text))}/>)}</div>}
      {exchange.answer.note&&<div className="mh-reference-note"><Prose value={exchange.answer.note}/></div>}
+      <ImprovementRequestButton aiReport/>
     </div></article>
    </div>)}
    {busy&&<article className="mh-message assistant" role="status"><div className="mh-message-head"><span>∑ Maths Helper</span><span>Thinking…</span></div><p className="small">Working through the question…</p></article>}
@@ -206,6 +208,7 @@ export default function MathsHelper({initialCourse,request,originalUrl,initialDr
     </li>)}</ol>}
     {exchange.answer.finalAnswer&&<div className="sl-notice" data-tone="info"><strong>Final answer</strong>{/[\\=^_{}0-9]/.test(exchange.answer.finalAnswer)?<Equation value={exchange.answer.finalAnswer} display/>:<Prose value={exchange.answer.finalAnswer}/>}</div>}
     {exchange.answer.note&&<Prose value={exchange.answer.note}/>}
+     <ImprovementRequestButton aiReport/>
    </article>)}
   </div>
   <form className="sl-stack" onSubmit={event=>{event.preventDefault();void send();}}>
