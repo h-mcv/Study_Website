@@ -1,0 +1,350 @@
+{
+  "code": "DN600",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BCL (single-honours law pathway)"
+    },
+    {
+      "label": "Stage 1 core credits",
+      "value": 55
+    },
+    {
+      "label": "Stage 2 core credits",
+      "value": 40
+    },
+    {
+      "label": "Internship",
+      "value": "Optional, 14 weeks in stage 3"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Pathway scope",
+      "text": "The module plan below covers LWS6 (the BCL), not all routes sharing CAO code DN600. A language or other law-with pathway has separate module rules.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Stage 1 credit structure",
+      "text": "Eleven five-credit compulsory modules leave five credits in a standard 60-credit stage. The first stage combines substantive law with legal procedure, comparison of legal systems and writing.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Stage 2 credit structure",
+      "text": "Eight core units contribute 40 credits; choose two five-credit options, with two more options possible instead of electives.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Advanced module choice",
+      "text": "Stages 3 and 4 list a menu requiring ten five-credit options or eight five-credit options plus a ten-credit research module (nine modules total). Exchange or placement may change the normal plan. The tables here show selected options rather than the complete menu.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Practical learning",
+      "text": "Stage 3 offers a competitive paid internship lasting 14 weeks, generally January to April, or international study. Final-year students may apply for US externships in federal courts and defender offices in Los Angeles and Chicago.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment worked example",
+      "text": "LAW10420 uses only continuous assessment. A 500-word legal writing task contributes 55%; three quizzes contribute 15% together; an academic integrity quiz contributes 10%; participation and reflection contribute 20%. The descriptor lists spring reassessment without a terminal exam.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Choose this over a business/law joint programme if you want to devote more of your degree to legal subjects. For professional entry, confirm the applicable professional-body examination and training rules; graduating is not the same as qualifying.",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [],
+  "caveats": [
+    "Remaining full advanced menu, pathway-specific curricula and current degree classification not verified.",
+    "No comprehensive module assessment inventory or graduate outcomes denominators."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "LAW10050",
+      "title": "Constitutional institutions",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10340",
+      "title": "Contract formation",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10420",
+      "title": "Legal and professional skills",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "exam_coursework": {
+        "legal_writing": 55,
+        "workshop": 5,
+        "group_adviser": 5,
+        "individual_adviser": 5,
+        "three_quizzes": 15,
+        "academic_integrity_quiz": 10,
+        "reflection": 5
+      }
+    },
+    {
+      "year": 1,
+      "code": "LAW10190",
+      "title": "Negligence",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10270",
+      "title": "Civil procedure",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10470",
+      "title": "Comparative study of law",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10060",
+      "title": "Constitutional rights",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10350",
+      "title": "Contract remedies and vitiating factors",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10360",
+      "title": "Irish legal system",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10200",
+      "title": "Nominate torts",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "code": "LAW10260",
+      "title": "Criminal procedure",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20090",
+      "title": "Company law I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20330",
+      "title": "EU constitutional law",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20370",
+      "title": "Property law I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20390",
+      "title": "Criminal liability",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20170",
+      "title": "Company law II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20340",
+      "title": "EU economic law",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20380",
+      "title": "Property law II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW20400",
+      "title": "Criminal offences and defences",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core"
+    },
+    {
+      "year": 2,
+      "code": "LAW30400",
+      "title": "Matrimonial law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": 2,
+      "code": "LAW30440",
+      "title": "Environmental law and policy",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": 2,
+      "code": "LAW30470",
+      "title": "International human rights law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": 2,
+      "code": "LAW30310",
+      "title": "European Convention on Human Rights",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": 2,
+      "code": "LAW30450",
+      "title": "Family and child law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": 2,
+      "code": "LAW37460",
+      "title": "Planning law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": 2,
+      "code": "SSCI20030",
+      "title": "Building resilience",
+      "ects": 5,
+      "term": "Varies",
+      "status": "option",
+      "selection_rule": "Choose two; up to two further instead of electives"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW37580",
+      "title": "Research module",
+      "ects": 10,
+      "term": "Varies",
+      "status": "selected options"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW30060",
+      "title": "Equity: doctrines and remedies",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW30070",
+      "title": "Evidence foundations",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW30090",
+      "title": "Introduction to revenue law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW30330",
+      "title": "Employment rights",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW30820",
+      "title": "Private international law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options"
+    },
+    {
+      "year": "3 or 4",
+      "code": "LAW37430",
+      "title": "Jury trials",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=LWS6&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=LAW10420&TERMCODE=202600&p_tag=MODULE"
+  ]
+}

@@ -1,0 +1,501 @@
+{
+  "code": "DN610",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BBL"
+    },
+    {
+      "label": "Stage 1 business/law credits",
+      "value": "30 / 30"
+    },
+    {
+      "label": "Stage 2 compulsory credits",
+      "value": 55
+    },
+    {
+      "label": "Stage 4 subject minimum",
+      "value": "20 ECTS business and 20 ECTS law"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course balance",
+      "text": "The first stage is split evenly between business and law. Later choice is constrained by both disciplines, making this a distinct curriculum rather than a BCL plus a few business electives.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Stage 2 selection",
+      "text": "Five business and six law core units total 55 ECTS. One five-credit business option completes the ordinary stage.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Stage 3 selection",
+      "text": "Five business core units and one business option total 30 credits. The catalogue also specifies six law options, or five including the ten-credit research option. The module table records selected choices.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final year",
+      "text": "Company law and two strategic management/enterprise subjects are compulsory. Minimum subject allocations are 20 credits per discipline, with further electives/options within the published constraints.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Quantitative demand",
+      "text": "Accounting, finance and data-oriented study give this degree a different workload from single-honours law. Advanced choices include econometrics and investment analysis, but these are not required for all students.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment example",
+      "text": "The shared LAW10420 descriptor uses the same legal writing and ongoing assessment pattern as the BCL: the writing assignment contributes 55% and the remaining work is assessed throughout the trimester.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Compare DN600 if you prefer a larger legal elective menu, or DN650 if business is the primary interest. Verify professional exemptions and entry routes separately.",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [],
+  "caveats": [
+    "Catalogue is the BSJ4 route; confirm the entry-year version and whether LWJ4 differs.",
+    "Full option menus, internship selection requirements, final classification and remaining assessment weights not independently established."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BMGT10170",
+      "title": "Inside organisations",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "HRM10730",
+      "title": "Business in society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "MATH10030",
+      "title": "Mathematics for business",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "ECON10720",
+      "title": "Microeconomics for business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "MIS10050",
+      "title": "Digital technologies",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "MIS10090",
+      "title": "Data analysis for decisions",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 1,
+      "code": "LAW10050",
+      "title": "Constitutional institutions",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 1,
+      "code": "LAW10340",
+      "title": "Contract formation",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 1,
+      "code": "LAW10420",
+      "title": "Legal and professional skills",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Law",
+      "exam_coursework": {
+        "legal_writing": 55,
+        "workshop": 5,
+        "group_adviser": 5,
+        "individual_adviser": 5,
+        "three_quizzes": 15,
+        "academic_integrity_quiz": 10,
+        "reflection": 5
+      }
+    },
+    {
+      "year": 1,
+      "code": "LAW10060",
+      "title": "Constitutional rights",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 1,
+      "code": "LAW10350",
+      "title": "Contract remedies and vitiating factors",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 1,
+      "code": "LAW10360",
+      "title": "Irish legal system",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "FIN20010",
+      "title": "Principles of finance",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "MIS20070",
+      "title": "Digital society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "MKT20020",
+      "title": "Marketing",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "ACC10040",
+      "title": "Financial accounting I",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "MIS20010",
+      "title": "Business analytics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 2,
+      "code": "LAW10190",
+      "title": "Negligence",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "LAW20330",
+      "title": "EU constitutional law",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "LAW20390",
+      "title": "Criminal liability",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "LAW10200",
+      "title": "Nominate torts",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "LAW20340",
+      "title": "EU economic law",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "LAW20400",
+      "title": "Criminal offences and defences",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "subject": "Law"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20050",
+      "title": "Business across borders",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business",
+      "selection_rule": "Choose one from full list"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20190",
+      "title": "Negotiation",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business",
+      "selection_rule": "Choose one from full list"
+    },
+    {
+      "year": 2,
+      "code": "MIS20090",
+      "title": "Design thinking",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business",
+      "selection_rule": "Choose one from full list"
+    },
+    {
+      "year": 3,
+      "code": "ACC20010",
+      "title": "Financial accounting II",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "HRM30120",
+      "title": "People at work",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "ACC20020",
+      "title": "Management accounting",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "BMGT20140",
+      "title": "Global business",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "BMGT20150",
+      "title": "Sustainable operations and supply chains",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "ACC30010",
+      "title": "Tax in society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "ACC30030",
+      "title": "Cost management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 3,
+      "code": "LAW37580",
+      "title": "Research module",
+      "ects": 10,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Law"
+    },
+    {
+      "year": 3,
+      "code": "LAW37720",
+      "title": "Current issues in international law",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Law"
+    },
+    {
+      "year": 3,
+      "code": "LAW37740",
+      "title": "Victims and victimology",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Law"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30300",
+      "title": "Business strategy",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30340",
+      "title": "Venture creation",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core"
+    },
+    {
+      "year": 4,
+      "code": "LAW20090",
+      "title": "Company law I",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core"
+    },
+    {
+      "year": 4,
+      "code": "LAW20170",
+      "title": "Company law II",
+      "ects": 5,
+      "term": "Varies",
+      "status": "core"
+    },
+    {
+      "year": 4,
+      "code": "FIN30200",
+      "title": "Financial econometrics",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "FIN30530",
+      "title": "Sustainable finance",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "FIN30090",
+      "title": "Treasury and risk management",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "FIN30100",
+      "title": "Investment and portfolio management",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "FIN30190",
+      "title": "Behavioural finance",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "ACC30060",
+      "title": "Financial statement analysis",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    },
+    {
+      "year": 4,
+      "code": "SBUS30280",
+      "title": "Summer business internship",
+      "ects": 5,
+      "term": "Varies",
+      "status": "selected options",
+      "subject": "Business"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=Int&MAJR=BSJ4&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=LAW10420&TERMCODE=202600&p_tag=MODULE"
+  ]
+}

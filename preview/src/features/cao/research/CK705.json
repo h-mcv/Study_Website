@@ -1,0 +1,325 @@
+{
+  "code": "CK705",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons) Speech and Language Therapy"
+    },
+    {
+      "label": "Minimum practice hours",
+      "value": 450
+    },
+    {
+      "label": "Professional recognition",
+      "value": "CORU-approved qualification"
+    },
+    {
+      "label": "2026 advertised intake snapshot",
+      "value": 32
+    }
+  ],
+  "sections": [
+    {
+      "title": "Clinical qualification",
+      "text": "The degree combines communication science and supervised intervention. CORU's approved qualification list includes UCC's SLT degree; graduates apply for registration separately.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Learning format",
+      "text": "Problem-based teaching includes small-group investigation, simulation, practicals and independent work. Assessment spans clinical portfolios, case videos, phonetics tests, presentations and research writing as well as exams.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical placement design",
+      "text": "The department describes a short first-year block (five days), weekly placements of one or two days over six to twelve weeks in years two and three, and longer blocks. Final-year blocks run seven to thirteen weeks, two to four days per week.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Travel and costs",
+      "text": "Placement allocation is organised by the department; students should budget for travel and temporary accommodation outside Cork. Client group depends on the provider.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Curriculum progression",
+      "text": "The module table reproduces the credit structure of the explicitly historical 2022/23 calendar, not a confirmed 2027 curriculum. Later years shift from introductory communication disorders to child and adult intervention, followed by research and dysphagia.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Non-clinical exit routes",
+      "text": "The historical calendar specifies alternative speech and hearing science awards when students do not continue clinical training or meet specified placement requirements. These do not qualify holders as speech and language therapists. Verify the current progression regulations.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Consider whether your interests combine language science, medical science and direct clinical work with children and adults. Compared with general linguistics or psychology, the supervised clinical competence requirement is a defining feature.",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [],
+  "caveats": [
+    "Current module credit and examination regulations have not been verified; historical modules are clearly labelled.",
+    "Current individual assessment weights, placement repeat rules and graduate outcome rates remain unknown."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "AN1061",
+      "title": "Speech and hearing anatomy",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "PL1025",
+      "title": "Physiology",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1004",
+      "title": "Lifespan communication, learning and behaviour",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1005",
+      "title": "Academic and professional learning",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1006",
+      "title": "Language acquisition",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1007",
+      "title": "Speech, hearing and swallowing sciences I",
+      "ects": 10,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1008",
+      "title": "Language studies",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1009",
+      "title": "Communication disorders I",
+      "ects": 10,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 1,
+      "code": "SL1010",
+      "title": "Communication disorders II",
+      "ects": 10,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "AN2061",
+      "title": "Neuroanatomy and embryology",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "CT2001",
+      "title": "Research methods",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "SL2003",
+      "title": "Speech, hearing and swallowing sciences II",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "SL2007",
+      "title": "Language sciences II",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "SL2008",
+      "title": "Practice education I",
+      "ects": 10,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "SL2009",
+      "title": "Child communication disorders I",
+      "ects": 15,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 2,
+      "code": "SL2010",
+      "title": "Child communication disorders II",
+      "ects": 15,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "AN3061",
+      "title": "Applied neuroanatomy",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "CT3002",
+      "title": "Advanced research methods",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "SL3001",
+      "title": "Language sciences III",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "SL3002",
+      "title": "Adult communication disorders I",
+      "ects": 15,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "SL3003",
+      "title": "Speech, hearing and swallowing sciences III",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "SL3006",
+      "title": "Adult communication disorders II",
+      "ects": 15,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 3,
+      "code": "SL3007",
+      "title": "Practice education II",
+      "ects": 10,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 4,
+      "code": "SL4003",
+      "title": "Research dissertation",
+      "ects": 20,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 4,
+      "code": "SL4004",
+      "title": "Practice education III",
+      "ects": 20,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 4,
+      "code": "SL4007",
+      "title": "Mental health and communication",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 4,
+      "code": "SL4008",
+      "title": "Dysphagia",
+      "ects": 10,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    },
+    {
+      "year": 4,
+      "code": "SL4009",
+      "title": "Advanced research and practice",
+      "ects": 5,
+      "term": "Not verified",
+      "status": "historical core",
+      "cohort": "2022/23"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck705/",
+    "https://reg.ucc.ie/curriculum/archive/20222023/calendar/medicine/med005b.html",
+    "https://www.ucc.ie/en/speech/undergraduate/practise-education/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+    "https://www.ucc.ie/en/study/undergrad/entryreqs/"
+  ]
+}

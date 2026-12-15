@@ -1,0 +1,130 @@
+{
+  "code": "DC200",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "Common first year; no standalone exit award"
+    },
+    {
+      "label": "Required core credits for progression",
+      "value": 60
+    },
+    {
+      "label": "Specialisation",
+      "value": "Second year; oversubscribed choices ranked academically"
+    },
+    {
+      "label": "Mathematics entry",
+      "value": "H4 Mathematics or H4 Applied Mathematics with H5 Mathematics"
+    }
+  ],
+  "sections": [
+    {
+      "title": "What common entry actually means",
+      "text": "DC200 is a shared first year, not a separate engineering specialism. Students transfer into an available discipline after meeting the progression conditions.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Allocation rule",
+      "text": "The 2026/27 programme regulations rank applicants by academic performance if a discipline is oversubscribed. Direct entry into a preferred branch may be preferable when the student already knows their intended discipline.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year workload",
+      "text": "The curriculum combines mathematics and mechanics with electronics, materials, software, practical design and technical communication. The university confirms that assessment varies by module, including coursework-only units.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression and exception",
+      "text": "The regulations require successful completion of 60 core credits; optional credits do not substitute. Normally students cannot carry a failed module, though the board may exceptionally allow one of up to ten credits.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Resit restrictions",
+      "text": "The 2026/27 regulations identify EEG1001 (project and drawing) as having no coursework-only resit; the coursework elements of EEG1007 and EEG1008 cannot be resat in the ordinary August diet.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement and integrated masters",
+      "text": "DCU advertises six- or ten-month INTRA placements during the later programme. The four-year route may be extended through a fifth-year integrated masters; check the chosen branch's admission and accreditation requirements.",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Decision guidance",
+      "text": "Common entry is useful for students who are interested in engineering but are undecided between branches. Compare branch-specific modules and progression rules, not just the entry points.",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [],
+  "caveats": [
+    "Individual module credits and marks breakdowns not confirmed; no guessed values.",
+    "Later years and accreditation depend on selected branch; confirm the specific award and cohort.",
+    "The current programme-specific regulations take precedence over broad course marketing."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "EEG1001",
+      "title": "Project and technical drawing",
+      "status": "core",
+      "exam_coursework": "No resit for the coursework-only module in ordinary August diet"
+    },
+    {
+      "year": 1,
+      "code": "EEG1007",
+      "title": "Engineering mathematics I",
+      "status": "core",
+      "exam_coursework": "Coursework component cannot be resat in ordinary August diet"
+    },
+    {
+      "year": 1,
+      "code": "EEG1008",
+      "title": "Engineering mathematics II",
+      "status": "core",
+      "exam_coursework": "Coursework component cannot be resat in ordinary August diet"
+    },
+    {
+      "year": 1,
+      "title": "Engineering mechanics: statics",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "title": "Materials engineering",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to electronics",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "title": "Professional development",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "title": "Numerical problem solving",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "title": "Basic sciences for engineering",
+      "status": "core"
+    },
+    {
+      "year": 1,
+      "title": "Software development for engineers",
+      "status": "core"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-electronic-engineering/common-entry-engineering",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/getting-started-engineering",
+    "https://www.dcu.ie/studentrecruitment/engineering-and-computing",
+    "https://www.dcu.ie/studentrecruitment/qqi-fet-entry-routes-2023-entry"
+  ]
+}
