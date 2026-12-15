@@ -16,7 +16,7 @@ const optionalTime:Check=v=>v===''||time(v);
 const bool:Check=v=>typeof v==='boolean';
 const integer=(min:number,max:number):Check=>v=>typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max;
 const oneOf=(...values:string[]):Check=>v=>typeof v==='string'&&values.includes(v);
-const ref:Check=v=>typeof v==='string'&&/^[a-z][1-9][0-9]{0,2}$/.test(v);
+const ref:Check=v=>typeof v==='string'&&/^[a-z][1-9][0-9]{0,5}$/.test(v);
 const subject:Check=v=>v===''||ref(v);
 const code:Check=v=>typeof v==='string'&&/^[A-Z]{2}\d{3}$/.test(v);
 const cards:Check=v=>Array.isArray(v)&&v.length>=1&&v.length<=30&&v.every(c=>isRecord(c)&&Object.keys(c).length===2&&str(1000)(c.front)&&str(2000)(c.back))&&JSON.stringify(v).length<=18000;
@@ -74,21 +74,26 @@ const short=(v:unknown,n=120)=>typeof v==='string'?v.slice(0,n):'';
  * account IDs, raw settings, or complete state go to the model. */
 function targets(snapshot:LegacyStudySnapshot){
  const p=readPlannerData(snapshot);
- return {p,subjects:p.subjects.slice(0,30),tasks:p.tasks.filter(t=>t.type==='homework'||t.type==='project').slice(0,40),
-  events:p.events.slice(0,40),holidays:p.holidays.slice(0,20),
-  reminders:(p.reminders??[]).filter(r=>!r.dismissed).slice(0,25),
-  decks:editableFlashcardDecks(snapshot).slice(0,30),courses:readCourses(snapshot).slice(0,20)};
+ return {p,subjects:p.subjects,tasks:p.tasks.filter(t=>t.type==='homework'||t.type==='project'),
+  events:p.events,holidays:p.holidays,
+  reminders:(p.reminders??[]).filter(r=>!r.dismissed),
+  decks:editableFlashcardDecks(snapshot),courses:readCourses(snapshot)};
 }
-export function assistantToolContext(snapshot:LegacyStudySnapshot){
+export function assistantToolContext(snapshot:LegacyStudySnapshot,question=''){
  const t=targets(snapshot);
+ const words=[...new Set(question.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu)??[])].slice(0,100);
+ function pick<T,R>(rows:readonly T[],limit:number,search:(row:T)=>string,project:(row:T,index:number)=>R):R[]{
+  return rows.map((row,index)=>({row,index,score:words.reduce((total,word)=>total+(search(row).toLocaleLowerCase().includes(word)?word.length:0),0)}))
+   .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,limit).map(({row,index})=>project(row,index));
+ }
  const context={
-  subjects:t.subjects.map((s,i)=>({ref:'s'+(i+1),name:short(s.name)})),
-  tasks:t.tasks.map((x,i)=>({ref:'t'+(i+1),title:short(x.title),subject:short(x.subject,60),due:x.due,done:x.done,minutes:x.minutes,category:x.type,important:x.important??false})),
-  events:t.events.map((x,i)=>({ref:'e'+(i+1),title:short(x.title),type:x.type,date:x.date,managed:!!x.managedSchedule,supervised:x.supervised,slots:x.slots.slice(0,3).map(s=>({start:timeLabel(s.start),end:timeLabel(s.end),days:s.days}))})),
-  reminders:t.reminders.map((x,i)=>({ref:'r'+(i+1),text:short(x.text),date:x.date,time:x.time??'',important:x.important,general:!!x.general})),
-  holidays:t.holidays.map((x,i)=>({ref:'h'+(i+1),title:short(x.name),start:x.start,end:x.end,category:x.kind})),
-  decks:t.decks.map((x,i)=>({ref:'d'+(i+1),topic:short(x.raw.topic),subject:short(t.p.subjects.find(s=>s.id===x.raw.subjectId)?.name),cards:x.cards.length})),
-  courses:t.courses.map((x,i)=>({ref:'c'+(i+1),name:short(x.name),code:x.code,points:x.lastYearPoints})),
+  subjects:pick(t.subjects,30,s=>s.name,(s,i)=>({ref:'s'+(i+1),name:short(s.name)})),
+  tasks:pick(t.tasks,30,x=>x.title+' '+x.subject+' '+(x.due??''),(x,i)=>({ref:'t'+(i+1),title:short(x.title),subject:short(x.subject,60),due:x.due,done:x.done,minutes:x.minutes,category:x.type,important:x.important??false})),
+  events:pick(t.events,25,x=>x.title+' '+x.type+' '+(x.date??''),(x,i)=>({ref:'e'+(i+1),title:short(x.title),type:x.type,date:x.date,managed:!!x.managedSchedule,supervised:x.supervised,slots:x.slots.slice(0,3).map(s=>({start:timeLabel(s.start),end:timeLabel(s.end),days:s.days}))})),
+  reminders:pick(t.reminders,20,x=>x.text+' '+x.date,(x,i)=>({ref:'r'+(i+1),text:short(x.text),date:x.date,time:x.time??'',important:x.important,general:!!x.general})),
+  holidays:pick(t.holidays,12,x=>x.name+' '+x.start,(x,i)=>({ref:'h'+(i+1),title:short(x.name),start:x.start,end:x.end,category:x.kind})),
+  decks:pick(t.decks,25,x=>short(x.raw.topic)+' '+(t.p.subjects.find(s=>s.id===x.raw.subjectId)?.name??''),(x,i)=>({ref:'d'+(i+1),topic:short(x.raw.topic),subject:short(t.p.subjects.find(s=>s.id===x.raw.subjectId)?.name),cards:x.cards.length})),
+  courses:pick(t.courses,15,x=>x.name+' '+x.code,(x,i)=>({ref:'c'+(i+1),name:short(x.name),code:x.code,points:x.lastYearPoints})),
   favourites:readFavourites(snapshot).slice(0,30),
   term:t.p.term,planningMode:t.p.planningMode??null,
   counts:{tasks:t.p.tasks.length,events:t.p.events.length,subjects:t.p.subjects.length},
@@ -132,7 +137,14 @@ export function prepareAssistantTool(value:unknown,snapshot:LegacyStudySnapshot,
    if(call.name==='set_task_online')command.online=b('online');
    if(call.name==='set_task_subject')command.subjectId=subjectId;
    if(call.name==='set_task_category')command.category=a.category as 'homework'|'project';
-   return planner('Edit '+namedTask+(call.name==='set_task_subject'?' → '+subjectName:''),command);
+   const fieldByTool:Record<string,string>={rename_task:'title',set_task_notes:'details',set_task_estimate:'minutes',set_task_priority:'important',set_task_online:'online',set_task_subject:'subjectId',set_task_category:'type'};
+   const field=fieldByTool[call.name]!;
+   return {label:'Edit '+namedTask+(call.name==='set_task_subject'?' → '+subjectName:''),change:current=>{
+    const checked=applyPlannerCommand(current,command);if('error' in checked)return checked;
+    const updated=Array.isArray(checked.snapshot.tasks)?checked.snapshot.tasks.find(row=>isRecord(row)&&row.id===task.id):undefined;
+    if(!isRecord(updated)||!Array.isArray(current.tasks))return {error:'Task data needs recovery.'};
+    return {snapshot:{...current,tasks:current.tasks.map(row=>isRecord(row)&&row.id===task.id?{...row,[field]:updated[field]}:row)}};
+   }};
   }
   case 'set_task_done':return task&&task.done!==b('done')?planner((b('done')?'Complete ':'Reopen ')+namedTask,{kind:'complete-task',id:task.id,done:b('done')}):null;
   case 'reschedule_task':return task&&!task.done&&task.due!==a.due?planner('Change deadline: '+namedTask,{kind:'reschedule-task',id:task.id,due:s('due')}):null;
