@@ -5,7 +5,7 @@ import type {createStudyAiJson} from '../../data/study-ai-json.ts';
 import {archivedSpec,generateExam,type GeneratedExam} from './exam-generator.ts';
 import type {PaperDocument} from './paper-catalogue.ts';
 
-const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]??c));
+const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>(({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'} as Record<string,string>)[c]??c));
 function exportExam(exam:GeneratedExam,paper:PaperDocument,scheme:boolean){
  const e=escapeHtml;
  const content=exam.plan.sections.map(s=>'<section><h2>'+e(s.title)+'</h2><p>'+e(s.instructions)+'</p><p>Answer '+s.choose+' of '+s.questions.length+' questions.</p>'+s.questions.map(slot=>{
