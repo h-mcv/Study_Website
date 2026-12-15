@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {EXAM_QUESTION_INDEX} from '../preview/src/features/learning/exam-question-index.ts';
+import {practiceContrastIndex,contrastingPractice} from '../preview/src/features/learning/practice-contrast.ts';
+const date='2026-12-12',at=Date.UTC(2026,11,8,12),DAY=86400000;
+const entry=id=>EXAM_QUESTION_INDEX.find(q=>q.id===id);
+const question=(id,indexId,sections)=>{const e=entry(indexId);return {id,materialId:'m',reference:e.reference,reviewedAt:at-DAY,sectionIds:sections,archive:{paperId:e.paperId,schemeId:e.schemeId,paperPage:e.paperPage,paperEndPage:e.paperEndPage,schemePage:e.schemePage,schemeEndPage:e.schemeEndPage,subjectKey:'physics'}};};
+const a=question('a','lc-physics-2025-h-q6e',['a']),b=question('b','lc-physics-2024-h-q6g',['b']);
+const rows=[a,b].flatMap(q=>[0,1].map(i=>({id:q.id+i,questionId:q.id,at:at+i*DAY,sessionId:q.id+i,firstInSession:true,assistance:'none',feedback:{earned:9,max:10},scopeKey:JSON.stringify(q.sectionIds)})));
+const materials=[{id:'m',subjectId:'p'}];
+const project=(questions=[a,b],attempts=rows,when=date)=>practiceContrastIndex(questions,materials,attempts,when);
+test('curated exact index matches require recent strong independent evidence on both distinct scopes',()=>{
+ const result=project();
+ assert.equal(contrastingPractice(result.get('a'),result.get('b')),true);
+ assert.equal(contrastingPractice(result.get('a'),result.get('a')),false);
+ assert.equal(contrastingPractice(result.get('a'),undefined),false);
+ assert.equal(project([a,b],rows.slice(0,3)).has('b'),false);
+ assert.equal(project([a,b],rows.map(r=>r.id==='b1'?{...r,disputed:true}:r)).has('b'),false);
+ assert.equal(project([a,b],rows.map(r=>r.id==='b1'?{...r,scopeKey:'["other"]'}:r)).has('b'),false);
+ assert.equal(project([a,b],rows.map(r=>r.id==='b1'?{...r,assistance:'cue'}:r)).has('b'),false);
+ assert.equal(project([a,b],rows,'2027-02-01').size,0);
+ assert.equal(project([a,{...b,archive:{...b.archive,paperPage:999}}]).has('b'),false);
+ assert.equal(project([a,{...b,reference:'Other question'}]).has('b'),false);
+ const weak={...rows[3],id:'weak',at:at+2*DAY,feedback:{earned:3,max:10}};
+ assert.equal(project([a,b],[...rows,weak]).has('b'),false);
+});

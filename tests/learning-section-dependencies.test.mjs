@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {validateSectionDependencies,sectionDependencyPriorities} from '../preview/src/features/learning/section-dependencies.ts';
+import {applyClassCoverage,readClassCoverage} from '../preview/src/features/learning/class-coverage.ts';
+import {studyActivityCandidates,chooseStudyActivity} from '../preview/src/features/learning/study-activities.ts';
+const section=(id,status='covered')=>({id,title:id,status});
+const chapters=[{id:'p1',subjectId:'p',book:'Physics',edition:'',title:'Mechanics',sections:[section('a'),section('b'),section('c'),section('u','unseen')]},{id:'m1',subjectId:'m',book:'Maths',edition:'',title:'Algebra',sections:[section('x')]}];
+const edges=[{before:'a',after:'b'},{before:'b',after:'c'},{before:'a',after:'c'},{before:'a',after:'u'}];
+const coverage={version:1,chapters,links:[],dependencies:edges};
+const base={settings:{learningCoverageV1:coverage},subjects:[{id:'p',name:'Physics',active:true},{id:'m',name:'Maths',active:true}]};
+const date='2026-12-12',at=Date.UTC(2026,11,8,12),DAY=86400000;
+const question={id:'q',materialId:'source',sectionIds:['a'],reviewedAt:at-DAY};
+const attempt=(i,patch={})=>({id:'r'+i,questionId:'q',sessionId:'s'+i,at:at+i*DAY,firstInSession:true,assistance:'none',feedback:{earned:3,max:10,mistakeType:'calculation'},...patch});
+const library={version:1,materials:[{id:'source',subjectId:'p'}],questions:[question],attempts:[attempt(0),attempt(1)]};
+test('reviewed section graph rejects cycles, duplicates, unknown and cross-subject identities',()=>{
+ assert.deepEqual(validateSectionDependencies(edges,chapters),edges);
+ for(const e of [{before:'c',after:'a'},{before:'a',after:'x'},{before:'missing',after:'b'},{before:'a',after:'a'},edges[0]])assert.equal(validateSectionDependencies([...edges,e],chapters),null);
+ assert.deepEqual(readClassCoverage(base).dependencies,edges);
+ assert.ok(applyClassCoverage(base,{kind:'set-section-dependency',before:'c',after:'a',reviewed:true}).error);
+ assert.ok(applyClassCoverage(base,{kind:'set-section-dependency',before:'b',after:'u',reviewed:false}).error);
+ const added=applyClassCoverage(base,{kind:'set-section-dependency',before:'b',after:'u',reviewed:true});
+ assert.ok(added.snapshot,added.error);
+ assert.equal(readClassCoverage(added.snapshot).dependencies.length,5);
+ const removed=applyClassCoverage(added.snapshot,{kind:'set-section-dependency',before:'b',after:'u',reviewed:true,remove:true});
+ assert.deepEqual(readClassCoverage(removed.snapshot).dependencies,edges);
+ const split=applyClassCoverage(base,{kind:'split-learning-section',chapterId:'p1',sectionId:'b',sections:['First','Second']});
+ assert.deepEqual(readClassCoverage(split.snapshot).dependencies,edges.filter(e=>e.before!=='b'&&e.after!=='b'));
+});
+test('only repeated independent, current, exact-section weakness prioritises covered descendants once',()=>{
+ const priorities=(l=library,c=coverage)=>sectionDependencyPriorities(c,l,date);
+ assert.deepEqual(priorities().get('a'),{bonus:16,dependents:2});
+ assert.equal(priorities({...library,attempts:[]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{assistance:'cue'})]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{at:at+1000})]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{at:at+13*3600000})]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1),attempt(2,{assistance:'cue'})]}).size,0);
+ assert.equal(priorities({...library,attempts:[attempt(0),attempt(1,{feedback:{earned:9,max:10,mistakeType:'calculation'}})]}).size,0);
+ assert.equal(priorities({...library,questions:[{...question,sectionIds:['a','b']}]}).size,0);
+ assert.equal(priorities({...library,questions:[{...question,reviewedAt:at+DAY}]}).size,0);
+ assert.equal(priorities({...library,materials:[{id:'source',subjectId:'m'}]}).size,0);
+ assert.equal(priorities(library,{...coverage,dependencies:[{before:'a',after:'u'}]}).size,0);
+});
+test('planner uses prerequisite evidence only for eligible practice, not to block dependents or deadlines',()=>{
+ const data={subjects:base.subjects,tasks:[],exams:[],learningCoverage:coverage,studyMaterials:{...library,questions:[]}};
+ const bare=studyActivityCandidates(data,undefined,{date});
+ // Material questions need fully reviewed records, not this compact fixture.
+ const full={...question,reference:'Q1',prompt:'Calculate',solution:'Worked solution',minutes:15,maxMarks:10,teacherMarks:null,losses:[]};
+ const materials=[{id:'source',subjectId:'p',kind:'worksheet',title:'Practice',createdAt:at-DAY,permission:'private-authorised',edition:''}];
+ const rows=studyActivityCandidates({...data,studyMaterials:{...library,materials,questions:[full]}},undefined,{date});
+ const by=(xs,id)=>xs.find(a=>a.id==='section:'+id);
+ assert.equal(by(rows,'a').priority,by(bare,'a').priority+16);
+ assert.match(by(rows,'a').reason,/prerequisite for 2 covered/);
+ assert.equal(by(rows,'b').priority,by(bare,'b').priority);
+ assert.ok(!by(rows,'u'));
+ const urgent={id:'hw',kind:'homework',subjectId:'m',title:'Due homework',minutes:15,minimum:5,priority:100,essential:true,reason:'Due',instructions:'Complete'};
+ assert.equal(chooseStudyActivity([...rows,urgent],60,new Set()).id,'hw');
+});

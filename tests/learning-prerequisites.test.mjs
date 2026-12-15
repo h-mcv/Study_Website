@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {findCourseSpec} from '../preview/src/features/classes/course-catalogue.ts';
+import {validatePrerequisites,readPrerequisites,assessPrerequisites} from '../preview/src/features/learning/prerequisites.ts';
+import {applyTopicCommand} from '../preview/src/features/classes/class-topic-commands.ts';
+const spec=findCourseSpec('Physics'),a=spec.id+'_a',b=spec.id+'_b',c=spec.id+'_c';
+const edge=(before,after)=>({before,after});
+const command=(before,after,remove=false)=>({kind:'learning-prerequisite',subjectId:'p',specId:spec.id,specSha:spec.sha,before,after,remove});
+test('reviewed prerequisite graph rejects loops, duplicate edges and invalid course identities',()=>{
+ assert.deepEqual(validatePrerequisites([edge(a,b),edge(b,c)],spec),[edge(a,b),edge(b,c)]);
+ assert.equal(validatePrerequisites([edge(a,b),edge(b,c),edge(c,a)],spec),null);
+ assert.equal(validatePrerequisites([edge(a,a)],spec),null);
+ assert.equal(validatePrerequisites([edge(a,b),edge(a,b)],spec),null);
+ assert.equal(validatePrerequisites([edge('other',b)],spec),null);
+});
+test('guarded topic writer stores only reviewed course-version relationships and preserves other data',()=>{
+ const snapshot={settings:{},subjects:[{id:'p',name:'Physics'}],flashcardLearning:{reviewHistory:[{id:'old'}]},studyPlans:{unrelated:true}};
+ let result=applyTopicCommand(snapshot,command(a,b));
+ assert.ok(result.snapshot,result.error);
+ assert.deepEqual(readPrerequisites(result.snapshot,'p',spec),[edge(a,b)]);
+ assert.deepEqual(result.snapshot.studyPlans,snapshot.studyPlans);
+ assert.deepEqual(result.snapshot.flashcardLearning.reviewHistory,snapshot.flashcardLearning.reviewHistory);
+ assert.equal(readPrerequisites(snapshot,'p',spec).length,0);
+ assert.ok(applyTopicCommand(result.snapshot,command(b,a)).error);
+ assert.ok(applyTopicCommand(result.snapshot,{...command(b,c),specSha:'stale'}).error);
+ result=applyTopicCommand(result.snapshot,command(a,b,true));
+ assert.deepEqual(readPrerequisites(result.snapshot,'p',spec),[]);
+});
+test('prerequisite readiness only uses adequately classified, current objective evidence',()=>{
+ const empty={estimate:null,effectiveN:0,observations:0,questionIds:[],lastAt:null,uncertainty:1,performance:{alpha:1,beta:1}};
+ const component=(id,estimate)=>({id,status:'developing',levels:{0:empty,1:estimate===null?empty:{...empty,estimate,effectiveN:.8,observations:3,questionIds:['q1','q2']},2:empty}});
+ const edges=[edge(a,c),edge(b,c)];
+ const models=new Map([[a,component(a,.4)],[b,component(b,null)],[c,component(c,.8)]]);
+ const unknown=assessPrerequisites(edges,models,c);
+ assert.equal(unknown.readiness,null);assert.deepEqual(unknown.weak,[a]);assert.deepEqual(unknown.unknown,[b]);
+ models.set(b,component(b,.9));
+ const assessed=assessPrerequisites(edges,models,c);
+ assert.ok(Math.abs(assessed.readiness-.6)<1e-8);
+ assert.deepEqual(assessed.weak,[a]);
+ assert.equal(assessPrerequisites(edges,models,'missing').readiness,null);
+});
