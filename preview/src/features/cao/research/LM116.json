@@ -165,6 +165,24 @@
       "text": "UCC advertises a top-two preference guarantee, Galway offers six BE and two BSc outlets; UL offers five engineering routes with competitive allocation and substantial placement. Applicants wanting aerospace or chemical engineering should investigate separate direct entry rather than assume LM116 includes them.",
       "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry",
       "kind": "analysis"
+    },
+    {
+      "title": "First-year individual credit and workload check",
+      "text": "All 13 listed common-year core and alternative descriptors were checked. Five first-semester subjects carry 6 ECTS each and ME4001 carries 3, making 33. Semester two contains four 6-credit core modules plus one 6-credit choice, making 30. The apparent annual total of 63 conflicts with the usual 60-credit structure; confirm whether ME4001 is additional or the published registration menu differs. No credits removed to force a total.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4001%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Academic support",
+      "text": "UL offers mathematics and science learning centres with additional support for engineering, physics and related subjects.",
+      "source_url": "https://www.ul.ie/ctl/students/learning-support-centres",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement support",
+      "text": "The university operates centralised placement sourcing; employer selection and interviews still affect individual allocation.",
+      "source_url": "https://www.ul.ie/cecd/placement-providers",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -178,7 +196,7 @@
     },
     {
       "title": "Credit evidence",
-      "value": "Only verified module credits entered; no blanket assumption of six credits."
+      "value": "All 13 common-year descriptors plus four verified advanced biomedical credit entries; no guessed credit values for remaining modules."
     }
   ],
   "caveats": [
@@ -186,7 +204,8 @@
     "Current accreditation register not audited for each final award and cohort; no accreditation claim for new Digital Mechatronics.",
     "Mechanical ME option count, Civil MP6052 sequence, Digital semester-seven titles and first-year third elective availability need clarification.",
     "Common summer placement blocks described in sections; no duplicate credit entries for continuing placements.",
-    "No representative course-specific graduate outcomes or independent reviews for every pathway."
+    "No representative course-specific graduate outcomes or independent reviews for every pathway.",
+    "All first-year descriptors retrieved: apparent 33 + 30 ECTS total needs registration confirmation; CH4701 title differs between descriptor and course menu."
   ],
   "modules": [
     {
@@ -201,7 +220,11 @@
         "exam": 100,
         "coursework": 0
       },
-      "assessment": "Midterm 30%, final exam 70%; weekly ungraded homework"
+      "assessment": "Midterm 30%, final exam 70%; weekly ungraded homework",
+      "ects": 6,
+      "workload": "3 lectures, 2 tutorials, 5 private hours per week",
+      "description": "Limits, differentiation, sequences, vectors and complex numbers",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -210,7 +233,11 @@
       "code": "PH4331",
       "title": "Engineering Physics: Mechanics and Heat",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CPH4331%7C",
+      "ects": 6,
+      "workload": "3 lectures, 2 lab, 1 tutorial, 4 private hours per week",
+      "description": "Newtonian and rotational mechanics, energy, fluids and thermodynamics",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -219,7 +246,11 @@
       "code": "CH4701",
       "title": "Chemistry for Engineers",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CCH4701%7C",
+      "ects": 6,
+      "workload": "3 lectures, 2 lab, 1 other, 4 private hours per week",
+      "description": "Basic chemistry and laboratory skills; descriptor title General Chemistry 1",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -228,7 +259,11 @@
       "code": "EE4011",
       "title": "Engineering Computing",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CEE4011%7C",
+      "ects": 6,
+      "workload": "3 lectures, 2 lab, 5 private hours per week",
+      "description": "Computational numerical problem solving and engineering software",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -237,7 +272,11 @@
       "code": "EE4001",
       "title": "Electrical Engineering 1",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CEE4001%7C",
+      "ects": 6,
+      "workload": "3 lectures, 2 lab, 5 private hours per week",
+      "description": "Circuit analysis, electricity and magnetism",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -246,7 +285,11 @@
       "code": "ME4001",
       "title": "Introduction to Engineering 1",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4001%7C",
+      "ects": 3,
+      "workload": "2 lectures, 2 tutorials, 2 private hours per week",
+      "description": "Engineering professions, materials, research and report writing",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -261,7 +304,11 @@
         "coursework": 0
       },
       "assessment": "Midterm 30%, final exam 70%; weekly ungraded homework",
-      "prerequisite": "MA4001"
+      "prerequisite": "MA4001",
+      "ects": 6,
+      "workload": "3 lectures, 2 tutorials, 5 private hours per week",
+      "description": "Integration, differential equations, matrix algebra and multivariable calculus",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -270,7 +317,11 @@
       "code": "ME4111",
       "title": "Engineering Mechanics 1",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4111%7C",
+      "ects": 6,
+      "workload": "2 lectures, 2 lab, 1 other, 5 private hours per week",
+      "description": "Static equilibrium and free-body diagrams",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -279,7 +330,11 @@
       "code": "ME4412",
       "title": "Fluid Mechanics 1",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4412%7C",
+      "ects": 6,
+      "workload": "2 lectures, 2 tutorials, 6 private hours per week",
+      "description": "Fluid pressure, conservation equations, Bernoulli and pipe losses",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -288,7 +343,11 @@
       "code": "MT4002",
       "title": "Materials 1",
       "status": "core",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMT4002%7C",
+      "ects": 6,
+      "workload": "3 lectures, 2 lab, 5 private hours per week",
+      "description": "Engineering materials and design applications",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -297,8 +356,12 @@
       "code": "ME4042",
       "title": "Introduction to Design for Manufacture",
       "status": "option",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content",
-      "selection_rule": "Choose one; does not determine final pathway"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4042%7C",
+      "selection_rule": "Choose one; does not determine final pathway",
+      "ects": 6,
+      "workload": "2 lectures, 2 lab, 6 private hours per week",
+      "description": "Collaborative design and fabrication of engineering materials",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -307,8 +370,12 @@
       "code": "ME4032",
       "title": "Structural Engineering Design 2",
       "status": "option",
-      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content",
-      "selection_rule": "Choose one; does not determine final pathway"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4032%7C",
+      "selection_rule": "Choose one; does not determine final pathway",
+      "ects": 6,
+      "workload": "2 lectures, 2 lab, 1 tutorial, 5 private hours per week",
+      "description": "Structural statics, dynamics and practical group design",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 1,
@@ -317,8 +384,12 @@
       "code": "ME4102",
       "title": "Introduction to Digital Mechatronics",
       "status": "option",
-      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
-      "selection_rule": "Listed on Biomedical page but not main common-entry table; confirm availability"
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4102%7C",
+      "selection_rule": "Listed on Biomedical page but not main common-entry table; confirm availability",
+      "ects": 6,
+      "workload": "2 lectures, 2 lab, 2 tutorials, 4 private hours per week",
+      "description": "Sensors, actuators, controllers and embedded system design",
+      "cohort": "2026/27 individual descriptor; registration status per common-entry page"
     },
     {
       "year": 2,
@@ -2739,6 +2810,19 @@
     "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMA4002%7C",
     "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4736%7C",
     "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMT4006%7C",
-    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4198%7C"
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4198%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CPH4331%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CCH4701%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CEE4011%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CEE4001%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4001%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4111%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4412%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMT4002%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4042%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4032%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4102%7C",
+    "https://www.ul.ie/ctl/students/learning-support-centres",
+    "https://www.ul.ie/cecd/placement-providers"
   ]
 }
