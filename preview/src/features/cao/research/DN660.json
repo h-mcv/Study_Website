@@ -1,0 +1,891 @@
+{
+  "code": "DN660",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BComm (International), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years (240 ECTS)"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Mathematics",
+      "value": "O2/H6"
+    },
+    {
+      "label": "Language",
+      "value": "Choose two on entry; retain one after trimester 1"
+    },
+    {
+      "label": "Study abroad",
+      "value": "Compulsory year 3"
+    },
+    {
+      "label": "Internship",
+      "value": "Optional 5-credit summer module"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Degree structure",
+      "text": "Business major plus language minor. UCD estimates that language, culture and literature make up about 40% of the curriculum. Applicants select two from Chinese, French, German, Italian and Spanish, with beginner entry available except French.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First two stages",
+      "text": "Seven first-year and six second-year core business modules carry 35 and 30 credits respectively. Language stream requirements and electives complete the remaining credits; the business table alone is not the whole timetable.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year abroad",
+      "text": "European-language students study business through their minor language at a partner institution; the Chinese route has a language trimester and a business trimester taught in English. Host modules depend on allocation.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year four",
+      "text": "Two core business modules (10 ECTS) plus at least four business options (20 ECTS); students also complete language requirements. Additional electives cannot replace the minimum four group B options.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Language assessment abroad",
+      "text": "The SLL30070 descriptor identifies four equally weighted tasks: goal-setting, oral group presentation, cultural visual project and reflective video. It is GPA-neutral, with 100 hours of independent and specified learning; work is submitted in the target language.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=SLL30070&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Internship and mentoring",
+      "text": "An optional credit-bearing summer internship can be undertaken in Ireland or the host country. Second-year mentoring is available through business alumni; no guarantee of employment or a paid placement is stated.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Maths O2/H6; English, Irish, a third language and two other recognised subjects O6/H7, subject to general UCD matriculation and exemptions. French beginner entry is not advertised.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Commerce comparison",
+      "text": "Ordinary Commerce offers a more business-focused three-year route with optional international or internship opportunities. DN660 makes language and a full overseas year compulsory; consider whether language study is an objective rather than simply a way to travel.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "kind": "analysis"
+    },
+    {
+      "title": "DCU comparison",
+      "text": "Compared with DC114, which has a two-year overseas dual-degree route and two placements, DN660 is a single UCD award with one compulsory year abroad and an optional summer internship. Compare language entry, cost and degree structure.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "kind": "analysis"
+    },
+    {
+      "title": "Independent discussion",
+      "text": "A self-described second-year student in a 2023 r/UCD discussion discusses the initial two-language choice and subsequent specialisation. Treat any informal early-switch advice as cohort-specific; current UCD rules take precedence.",
+      "source_url": "https://www.reddit.com/r/UCD/comments/18ggswy",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Core business coverage",
+      "value": "All visible shared core business modules; selected advanced options and elective menu."
+    },
+    {
+      "title": "Assessment example",
+      "value": "SLL30070 has four components at 25% each."
+    },
+    {
+      "title": "Choice",
+      "value": "Finance, economics, marketing, analytics and management option clusters; not separate guaranteed named majors."
+    }
+  ],
+  "caveats": [
+    "Full language-stream registration tables and partner-specific curricula not retrieved.",
+    "Final-year option menu is selected rather than exhaustive.",
+    "No independent representative satisfaction or graduate outcome statistics."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BMGT10170",
+      "title": "Inside Organisations",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10200",
+      "title": "Foundations of Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "HRM10730",
+      "title": "Business in Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "MATH10030",
+      "title": "Mathematics for Business",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "ACC10040",
+      "title": "Financial Accounting 1",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "ECON10720",
+      "title": "Microeconomics for Business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "MIS10090",
+      "title": "Data Analysis for Decision Makers",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10140",
+      "title": "Business Plan",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10150",
+      "title": "Project Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 1,
+      "code": "BMGT20080",
+      "title": "Consulting with NGOs",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 1,
+      "code": "BMGT20100",
+      "title": "Developing Future Leaders",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 1,
+      "code": "BMGT20130",
+      "title": "Responsible and Sustainable Business Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 1,
+      "code": "BMGT20190",
+      "title": "Introduction to Negotiations",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 1,
+      "code": "MIS10040",
+      "title": "Web Design and Analytics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Spring elective choices; general electives also possible"
+    },
+    {
+      "year": 2,
+      "code": "FIN20010",
+      "title": "Principles of Finance",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 2,
+      "code": "HRM30120",
+      "title": "People at Work",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 2,
+      "code": "MKT20020",
+      "title": "Marketing: Firms, Customers & Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 2,
+      "code": "ACC20020",
+      "title": "Management Accounting",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20200",
+      "title": "Studies in Global Operations",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 2,
+      "code": "MIS10050",
+      "title": "Digital Technologies in Business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 2,
+      "code": "ACC20010",
+      "title": "Financial Accounting 2",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 2,
+      "code": "ACC20050",
+      "title": "Sustainability Reporting and Analysis",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20220",
+      "title": "High-tech Entrepreneurship",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 2,
+      "code": "LAW10400",
+      "title": "Business Law 1: Transactions, Negotiations and Organisations",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 2,
+      "code": "MIS20070",
+      "title": "Digital Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 2,
+      "code": "BMGT10140",
+      "title": "Business Plan",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20050",
+      "title": "Business Across Borders",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_rule": "Autumn elective choices"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30420",
+      "title": "Understanding the Host country",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 3,
+      "code": "SLL30070",
+      "title": "Language experience abroad",
+      "ects": 5,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=SLL30070&p_tag=MODULE",
+      "assessment": "Four tasks each 25%; GPA-neutral distinction/pass/fail",
+      "workload": "100 hours"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30300",
+      "title": "Business Strategy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30340",
+      "title": "New Venture Creation & Development",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+    },
+    {
+      "year": 4,
+      "code": "ACC20010",
+      "title": "Financial Accounting 2",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ACC30010",
+      "title": "Tax in Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ACC30030",
+      "title": "Cost Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ACC30050",
+      "title": "Corporate Governance, Company Law and Labour Law",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30100",
+      "title": "Leadership and Change Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30330",
+      "title": "Governing International Trade, Finance, Climate and the Internet",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30430",
+      "title": "Doing Business in the Global South",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ECON30160",
+      "title": "International Trade Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ECON30270",
+      "title": "Behavioural Economics and Public Policy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ECON30290",
+      "title": "Advanced Microeconomics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30030",
+      "title": "International Financial Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30170",
+      "title": "Corporate Financial Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30200",
+      "title": "Econometrics of Financial Markets",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30530",
+      "title": "Sustainable Finance",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "HRM30020",
+      "title": "European IR and HRM",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MIS30150",
+      "title": "Strategic Decision Making in the Digital World",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30040",
+      "title": "Consumer Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30050",
+      "title": "Consumer Insight: Research and Data Planning",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30060",
+      "title": "Building Effective Marketing Plans",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30150",
+      "title": "Responsible Marketing",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30440",
+      "title": "Cultural Intelligence in Management",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ECON30130",
+      "title": "Econometrics: Applying Statistics to Economic Data",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "HRM30060",
+      "title": "An Introduction to Equality, Diversity & Inclusion",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30140",
+      "title": "Consultative Selling and Negotiations",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ACC30060",
+      "title": "Financial Statement Analysis",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30090",
+      "title": "Entrepreneurship in Action",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30130",
+      "title": "Global Industry Analysis",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30220",
+      "title": "Supply Chain Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30290",
+      "title": "Developing International Market Entry Strategies",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30350",
+      "title": "The Human Side of Innovation",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "BMGT30450",
+      "title": "Groups and Teams",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ECON30170",
+      "title": "Intermediate Financial Economics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "ECON30190",
+      "title": "Public Economics: Government Spending, Taxation and Public Choice",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30080",
+      "title": "Financial Institution Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30090",
+      "title": "Treasury and Risk Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30100",
+      "title": "Investment and Portfolio Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "FIN30190",
+      "title": "Behavioural Finance",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "HRM30010",
+      "title": "Human Resource Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "HRM30140",
+      "title": "Climate Change & Business Sustainability",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MIS30010",
+      "title": "Decision Analytics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30080",
+      "title": "Global Marketing",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30090",
+      "title": "Marketing Communications: Content and Campaigns in the Digital Age",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    },
+    {
+      "year": 4,
+      "code": "MKT30120",
+      "title": "Digital Marketing",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+      "selection_group": "B",
+      "selection_rule": "At least four 5-credit business options after core language and business registration"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=SLL30070&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+    "https://www.reddit.com/r/UCD/comments/18ggswy"
+  ]
+}
