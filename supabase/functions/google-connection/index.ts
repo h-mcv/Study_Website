@@ -1,5 +1,5 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
-import {googleAccountKey,readGoogleProfile,readGoogleCalendar,readGoogleClassroom,readGoogleClassroomGrades,readGoogleTasks} from './readers.ts';
+import {googleAccountKey,googleGet,readGoogleProfile,readGoogleCalendar,readGoogleClassroom,readGoogleClassroomGrades,readGoogleTasks} from './readers.ts';
 
 const origins=new Set(['https://studylc.vercel.app','https://studyjc.vercel.app','https://h-mcv.github.io']);
 const googleRoot='https://www.googleapis.com/auth/';
@@ -47,7 +47,11 @@ async function collect(token:string,granted:string[],account:string,prior:Record
   if(!allowed){delete snapshot[name];return;}
   jobs.push((async()=>{try{snapshot[name]=await read();}catch{errors.push(name);}})());
  };
- run('profile',has('user.birthday.read'),()=>readGoogleProfile(token));
+ run('profile',has('user.birthday.read')||granted.includes('profile')||has('userinfo.profile'),async()=>{
+  if(has('user.birthday.read'))return readGoogleProfile(token);
+  const p=await googleGet<{given_name?:string;family_name?:string}>(token,'https://www.googleapis.com/oauth2/v3/userinfo');
+  return {firstName:p.given_name?.slice(0,160),lastName:p.family_name?.slice(0,160)};
+ });
  run('activities',has('calendar.events.readonly'),async()=>{
   const rows=await readGoogleCalendar(token,new Date(),'primary',false);
   return rows.slice(0,200).map(row=>({...row,series:account+':'+row.series}));
@@ -66,7 +70,7 @@ async function sync(db:DB,row:Row,force=false){
  const {data:claim,error:claimError}=await (force?base:base.lte('next_sync_at',now)).select('*').maybeSingle();
  check(claimError);if(!claim)return;
  const active=claim as Row;
- const update=(patch:Record<string,unknown>)=>db.from('google_connections').update({...patch,lease_until:now}).eq('id',active.id).eq('generation',active.generation);
+ const update=(patch:Record<string,unknown>)=>db.from('google_connections').update({...patch,lease_until:now}).eq('id',active.id).eq('generation',active.generation).eq('lease_until',active.lease_until);
  try{
   const refresh=await decrypt(active.refresh_cipher,active.owner_id,active.account_key);
   const tokens=await exchange({grant_type:'refresh_token',refresh_token:refresh});
@@ -76,7 +80,7 @@ async function sync(db:DB,row:Row,force=false){
   const {error}=await update({snapshot,refresh_cipher:rotated,scopes:granted,status:'connected',updated_at:new Date().toISOString(),next_sync_at:future(30*60000)});
   check(error);
  }catch(e){
-  const {error}=await update({status:e instanceof Reconnect?'reconnect':'error',next_sync_at:future(30*60000)});
+  const {error}=await update({status:e instanceof Reconnect?'reconnect':'error',...(e instanceof Reconnect?{snapshot:{}}:{}),next_sync_at:future(30*60000)});
   check(error);
  }
 }
@@ -100,7 +104,9 @@ async function callback(db:DB,url:URL){
  check(saveError);if(!row)throw Error('Connection could not be saved');
  // The connection is visible immediately. A scheduled worker can also claim
  // it if this first refresh is interrupted.
- await sync(db,row as Row,true);
+ const work=sync(db,row as Row,true).catch(()=>{});
+ const runtime=(globalThis as typeof globalThis&{EdgeRuntime?:{waitUntil:(work:Promise<void>)=>void}}).EdgeRuntime;
+ if(runtime)runtime.waitUntil(work);else await work;
 }
 const popup=(text:string,status=200)=>new Response(text,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
 Deno.serve(async(req:Request)=>{
@@ -154,6 +160,7 @@ Deno.serve(async(req:Request)=>{
    if(typeof body.id!=='string')return reply({error:'Invalid connection'},400);
    const {data:row,error}=await db.from('google_connections').delete().eq('owner_id',owner).eq('id',body.id).select('owner_id,account_key,refresh_cipher').maybeSingle();
    check(error);if(!row)return reply({removed:false});
+   await db.from('google_connection_requests').delete().eq('owner_id',owner);
    let revoked=false;
    try{const refresh=await decrypt(row.refresh_cipher,row.owner_id,row.account_key);
     const response=await fetch('https://oauth2.googleapis.com/revoke',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token:refresh}),signal:AbortSignal.timeout(8000),redirect:'error'});revoked=response.ok;
