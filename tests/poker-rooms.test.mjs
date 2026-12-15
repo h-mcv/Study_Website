@@ -103,3 +103,58 @@ test('busted players may reset virtual chips only between hands; previous showdo
  assert.equal(r.state.hand.seats.reduce((sum,p)=>sum+p.stack+p.total,0),3000);
  assert.match(step(r,out.id,'rebuy').result.error,/Wait until the hand finishes/);
 });
+
+const permanentRoom=(members=['a','b'],visibility='public')=>{
+ const r=make(members,visibility);r.permanent=true;r.created_by=members[0];r.state.balances=Object.fromEntries(members.map(id=>[id,1000]));return r;
+};
+test('permanent balance survives every player leaving and later returning, with no second allocation',()=>{
+ let r=permanentRoom();
+ r=success(r,'a','start');r=success(r,'a','act',{action:'fold'});
+ assert.deepEqual(r.state.balances,{a:990,b:1010});
+ r=success(r,'a','leave');
+ const last=step(r,'b','leave');assert.equal(last.result.remove,false);assert.equal(last.result.left,true);
+ r=last.room;assert.deepEqual(r.members,[]);assert.equal(r.state.hand,null);
+ assert.deepEqual(r.state.balances,{a:990,b:1010});
+ // An entirely different set of active seats does not overwrite past balances.
+ r=success(r,'c','join',{},[],8640000000);r=success(r,'d','join');
+ r=success(r,'c','start');r=success(r,'c','act',{action:'fold'});
+ r=success(r,'c','leave');r=success(r,'d','leave');
+ r=success(r,'b','join',{},[],8640000010);r=success(r,'a','join');
+ assert.equal(r.state.host,'b');
+ assert.deepEqual(r.state.players.map(p=>[p.id,p.stack]),[['b',1010],['a',990]]);
+ assert.equal(Object.values(r.state.balances).reduce((a,b)=>a+b,0),4000);
+ assert.equal('balances' in roomView(r,'b'),false);
+ r=success(r,'b','start');assert.equal(r.state.hand.seats.reduce((n,p)=>n+p.stack+p.total,0),2000);
+});
+test('leaving during a permanent all-in does not erase pending winnings or create another stack',()=>{
+ let r=success(permanentRoom(['a','b','c']),'a','start');
+ r=success(r,'a','act',{action:'all-in'});r=success(r,'a','leave');
+ assert.equal(step(r,'a','join').result.error,'This hand is in progress. Join between hands.');
+ r=success(r,'b','act',{action:'call'});r=success(r,'c','act',{action:'call'});
+ assert.equal(r.state.hand.street,'showdown');
+ const final=r.state.hand.seats.find(p=>p.id==='a').stack;
+ assert.equal(r.state.balances.a,final);
+ assert.equal(Object.values(r.state.balances).reduce((n,x)=>n+x,0),3000);
+ r=success(r,'a','join');assert.equal(r.state.players.find(p=>p.id==='a').stack,final);
+ const before=structuredClone(r.state.balances);
+ r=success(r,'b','get');assert.deepEqual(r.state.balances,before);
+});
+test('abandoned permanent table recovers after all clients disconnect during a hand',()=>{
+ let r=success(permanentRoom(),'a','start',{},['a','b'],1000);
+ r=success(r,'c','join',{},[],100000);
+ assert.deepEqual(r.members,['c']);assert.equal(r.state.host,'c');
+ assert.equal(r.state.hand.street,'showdown');
+ assert.equal(r.state.balances.a+r.state.balances.b,2000);
+ r=success(r,'a','join');assert.equal(r.state.players.find(p=>p.id==='a').stack,r.state.balances.a);
+});
+test('permanent zero balances stay zero on rejoin and cannot reset',()=>{
+ let r=permanentRoom(['a','b'],'private');
+ r.state.balances={a:0,b:2000};r.state.players[0].stack=0;r.state.players[1].stack=2000;
+ assert.match(step(r,'a','rebuy').result.error,/do not reset/);
+ r=success(r,'a','leave');r=success(r,'b','leave');
+ r=success(r,'a','join');assert.equal(r.state.players[0].stack,0);
+ assert.match(step(r,'a','rebuy').result.error,/do not reset/);
+ r=success(r,'b','join');
+ assert.match(step(r,'a','start').result.error,/two players with chips/);
+ assert.equal(r.state.balances.a,0);assert.equal(r.state.balances.b,2000);
+});
