@@ -201,9 +201,11 @@ try{
  await themePage.goto(origin+base+'tasks/');
  await themePage.getByRole('button',{name:'Settings',exact:true}).click();
  const appearance=themePage.getByRole('region',{name:'Saved appearance and accessibility preferences'});
+ await appearance.getByRole('button',{name:'Edit appearance and accessibility',exact:true}).click();
  await appearance.getByRole('group',{name:'Appearance',exact:true}).getByRole('button',{name:/Dark/}).click();
  await appearance.getByRole('button',{name:'Save appearance preferences'}).click();
- await themePage.locator('.app-shell[data-theme="dark"]').waitFor();
+ await appearance.getByText('Browser preferences saved.',{exact:true}).waitFor();
+ await themePage.locator('.parity-surface[data-theme="dark"]').waitFor();
  const savedAppearance=await themePage.evaluate(()=>JSON.parse(localStorage.getItem('study-appearance-v1:lc')));
  assert.equal(savedAppearance.theme,'dark');
  await themePage.route('**/assets/*.js',route=>route.abort());
