@@ -15,7 +15,7 @@ export function parseMessage(event:MessageEvent, frameWindow:Window|null):Parsed
   if (m.type === 'hello:ready' && exact(m,['protocol','version','type'])) return {type:'ready'};
   if (m.type !== 'hello:state' || !exact(m,['protocol','version','type','data'])) return null;
   const d = m.data;
-  if (!exact(d,['authStatus','unreadCount','theme']) || !auth.has(d.authStatus) || !(d.unreadCount === null || (typeof d.unreadCount==='number' && Number.isSafeInteger(d.unreadCount) && d.unreadCount >= 0)) || ![null,'light','dark'].includes(d.theme)) return null;
+  if (!exact(d,['authStatus','unreadCount','theme']) || !auth.has(d.authStatus) || !(d.unreadCount === null || (typeof d.unreadCount==='number' && Number.isSafeInteger(d.unreadCount) && d.unreadCount >= 0)) || (d.theme!==null && d.theme!=='light' && d.theme!=='dark')) return null;
   return {type:'state', state:{authStatus:d.authStatus as HelloState['authStatus'],unreadCount:d.unreadCount as HelloState['unreadCount'],theme:d.theme as HelloState['theme']}};
 }
 export function attachHello(iframe:HTMLIFrameElement, onState:(state:HelloState)=>void, {onConnection = () => {}, host = window}:{onConnection?:(connected:boolean)=>void;host?:Window} = {}) {
