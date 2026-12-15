@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {Button} from '../../ui/controls';
+import {NativeInput,NativeSelect} from '../../ui/native-controls';
 import {newHand,play,publicHand,botAction,rank,suit,bestHand,handLabel,type Action,type Hand,type PublicHand} from '../../../../supabase/functions/poker/engine.ts';
 import './poker.css';
 
@@ -42,7 +43,7 @@ function PokerTable({hand,me,onAct,onNext,nextLabel,canNext,busy,live}:{hand:Pub
     <div className="poker-actions"><Button variant="outline" disabled={!options.fold||busy} onClick={()=>onAct('fold')}>Fold</Button>
     <Button disabled={busy||(!options.check&&!options.call)} onClick={()=>onAct(options.check?'check':'call')}>{options.check?'Check':options.call?'Call '+options.call:'Check / Call'}</Button>
     <Button variant="outline" disabled={!options.allIn||busy} onClick={()=>onAct('all-in')}>All-in</Button></div>
-    {options.minRaise!==null&&<div className="poker-raise"><label>Raise to <input type="number" min={options.minRaise} max={options.maxRaise} step={1} value={currentAmount} onChange={e=>setAmount(Number(e.target.value))}/></label><input aria-label="Raise amount" type="range" min={options.minRaise} max={options.maxRaise} value={currentAmount} onChange={e=>setAmount(Number(e.target.value))}/><Button disabled={busy} onClick={()=>onAct('raise',currentAmount)}>{hand.bet===0?'Bet':'Raise'} {currentAmount}</Button></div>}
+    {options.minRaise!==null&&<div className="poker-raise"><label>Raise to <NativeInput type="number" min={options.minRaise} max={options.maxRaise} step={1} value={currentAmount} onChange={e=>setAmount(Number(e.target.value))}/></label><NativeInput aria-label="Raise amount" type="range" min={options.minRaise} max={options.maxRaise} value={currentAmount} onChange={e=>setAmount(Number(e.target.value))}/><Button disabled={busy} onClick={()=>onAct('raise',currentAmount)}>{hand.bet===0?'Bet':'Raise'} {currentAmount}</Button></div>}
   </div>}
  </div>;
 }
@@ -102,7 +103,7 @@ export function Poker({client}:{client?:SupabaseClient|undefined}={}){
  function leave(){if(room&&!room.hand){void command('leave').finally(menu);}else menu();}
  if(mode==='menu')return <div className="poker-menu sl-stack">
   <div className="poker-menu-hero"><span aria-hidden="true">♠ ♥ ♦ ♣</span><h2>Texas Hold’em</h2><p>Play a casual table with virtual chips. No real money, prizes or purchases.</p></div>
-  <div className="poker-mode-grid"><section className="sl-card sl-stack"><h3>Play against AI</h3><p>Choose your table size and play instantly.</p><label>AI opponents <select value={bots} onChange={e=>setBots(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}</select></label><Button onClick={()=>{setHand(localStart(bots));setMode('ai');}}>Play AI</Button></section>
+  <div className="poker-mode-grid"><section className="sl-card sl-stack"><h3>Play against AI</h3><p>Choose your table size and play instantly.</p><label>AI opponents <NativeSelect value={bots} onChange={e=>setBots(Number(e.target.value))}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}</NativeSelect></label><Button onClick={()=>{setHand(localStart(bots));setMode('ai');}}>Play AI</Button></section>
   <section className="sl-card sl-stack"><h3>Live multiplayer</h3><p>Invite friends to a private table of 2–6 players.</p><Button disabled={!client} onClick={()=>setMode('live')}>Live rooms</Button>{!client&&<small>Sign in to join or create a live table.</small>}</section></div>
   <details><summary>How to play</summary><p>Make the best five-card hand using your two private cards and the five shared cards. Each player starts with 1,000 virtual chips. Check, call, raise or fold in turn; ties split the pot. Hand ranks from strongest to weakest: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card.</p></details>
  </div>;
@@ -113,7 +114,7 @@ export function Poker({client}:{client?:SupabaseClient|undefined}={}){
  const onlineHand=room?.hand;
  return <div className="sl-stack"><div className="sl-row"><Button variant="ghost" disabled={busy} onClick={leave}>← Poker menu</Button><span>{room?(connected?'Live connection':'Reconnecting / syncing'):'Live rooms'}</span></div>
   {message&&<p role="status">{message}</p>}
-  {!room?<div className="poker-mode-grid"><section className="sl-card sl-stack"><h3>Create a table</h3><p>Share the private room code with friends.</p><Button disabled={busy||!client} onClick={()=>void command('create')}>Create room</Button></section><section className="sl-card sl-stack"><h3>Join a table</h3><form className="sl-stack" onSubmit={e=>{e.preventDefault();void command('join');}}><label>Room code <input autoComplete="off" autoCapitalize="characters" maxLength={14} value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="12-character code"/></label><Button type="submit" disabled={busy||!client||code.replace(/[\s-]/g,'').length!==12}>Join room</Button></form></section></div>:<>
+  {!room?<div className="poker-mode-grid"><section className="sl-card sl-stack"><h3>Create a table</h3><p>Share the private room code with friends.</p><Button disabled={busy||!client} onClick={()=>void command('create')}>Create room</Button></section><section className="sl-card sl-stack"><h3>Join a table</h3><form className="sl-stack" onSubmit={e=>{e.preventDefault();void command('join');}}><label>Room code <NativeInput autoComplete="off" autoCapitalize="characters" maxLength={14} value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="12-character code"/></label><Button type="submit" disabled={busy||!client||code.replace(/[\s-]/g,'').length!==12}>Join room</Button></form></section></div>:<>
    <div className="poker-room-bar"><div>Room code <strong>{room.code}</strong></div><Button variant="outline" onClick={()=>{void Promise.resolve().then(()=>navigator.clipboard.writeText(room.code)).then(()=>setMessage('Room code copied')).catch(()=>setMessage('Select and copy the displayed room code.'));}}>Copy code</Button></div>
    {!onlineHand?<div className="sl-card sl-stack"><h3>Waiting room · {room.players.length}/6</h3><div className="poker-lobby">{room.players.map(p=><div key={p.id}>{p.id===room.me?'You':p.name}{p.id===room.host?' · Host':''}</div>)}</div>{room.host===room.me?<Button disabled={busy||room.players.length<2} onClick={()=>void command('start')}>Deal first hand</Button>:<p>Waiting for the host to start.</p>}</div>:
     <PokerTable hand={onlineHand} me={room.me} onAct={(action,amount)=>void command('act',{action,amount})} onNext={()=>void command('start')} nextLabel="Next hand" canNext={room.host===room.me&&onlineHand.seats.filter(s=>s.stack>0).length>=2} busy={busy} live/>}
