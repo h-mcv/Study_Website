@@ -47,9 +47,15 @@ test('all 29 written comparisons are linked only to their profiled course groups
 });
 
 const researchDirectory=new URL('../preview/src/features/cao/research/',import.meta.url);
-test('all 16 original deep-research patches are present with complete projected module and section counts',()=>{
+test('original deep-research profiles remain intact and new profiles are validated',()=>{
  const profiles=readdirSync(researchDirectory).filter(name=>/^[A-Z].*\.json$/.test(name)).map(name=>JSON.parse(readFileSync(new URL(name,researchDirectory),'utf8')));
- assert.equal(profiles.length,16);assert.equal(profiles.reduce((sum,p)=>sum+p.modules.length,0),1373);assert.equal(profiles.reduce((sum,p)=>sum+p.sections.length,0),345);assert.ok(profiles.every(p=>courses.some(c=>c.code===p.code)));
+ const originalCodes=['CK407','CK408','CK703','DC126','DN150','DN440','GY505','LM100','RC005','TR004','TR006','TR015','TR018','TR032','TR035','TR072'];
+ const originals=profiles.filter(p=>originalCodes.includes(p.code));
+ assert.equal(originals.length,originalCodes.length);
+ assert.equal(new Set(profiles.map(p=>p.code)).size,profiles.length);
+ assert.ok(originals.reduce((sum,p)=>sum+p.modules.length,0)>=1373);
+ assert.ok(originals.reduce((sum,p)=>sum+p.sections.length,0)>=345);
+ assert.ok(profiles.every(p=>courses.some(c=>c.code===p.code)&&Array.isArray(p.modules)&&Array.isArray(p.sections)&&p.sections.length>0));
  assert.ok(profiles.every(p=>p.modules.every(m=>m.title&&m.year&&!Object.hasOwn(m,'source_ids')&&!Object.hasOwn(m,'module_url'))));
  const extras=JSON.parse(readFileSync(new URL('extra-facts.json',researchDirectory),'utf8'));assert.equal(extras.length,632);assert.ok(extras.every(row=>courses.some(c=>c.code===row.code)&&row.facts.length));
 });

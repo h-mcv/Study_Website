@@ -56,6 +56,11 @@ function storedPlanner(value: unknown): StoredPlanner | null {
   return { revision: value.revision, snapshot };
 }
 
+function localReview(snapshot:LegacyStudySnapshot):{review?:ReviewSummary} {
+  const review=reviewForPlanner(snapshot);
+  return review.status==='missing'?{}:{review};
+}
+
 function reviewForPlanner(snapshot:LegacyStudySnapshot):ReviewSummary {
   try { return readReviewSummary(snapshot,Date.now()); }
   catch { return {status:'unavailable'}; }
@@ -139,7 +144,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         const raw = await storage.read();
         if (raw === undefined) return { status: 'ready', data: workspaceData({ settings: {} }), revision: null };
         const stored = storedPlanner(raw);
-        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, localSnapshot:stored.snapshot, review:reviewForPlanner(stored.snapshot), projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
+        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, localSnapshot:stored.snapshot, ...localReview(stored.snapshot), projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
       } catch {
         return { status: 'unavailable' };
       }
@@ -154,7 +159,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         if ('error' in change) return { status: 'rejected', message: change.error };
         const revision = crypto.randomUUID();
         const result = await storage.compareAndSwap(expected, { revision, snapshot: change.snapshot });
-        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), localSnapshot:change.snapshot, review:reviewForPlanner(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
+        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), localSnapshot:change.snapshot, ...localReview(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
       } catch {
         return { status: 'unavailable' };
       }

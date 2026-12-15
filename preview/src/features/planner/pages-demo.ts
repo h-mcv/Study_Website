@@ -17,7 +17,7 @@ export function createPagesDemoSnapshot():LegacyStudySnapshot{
   {id:'music',name:'Music',category:'Music',taxonomyId:'music',color:'#7c3aed',topic:'Music theory',questions:[['How many semitones are in an octave?','12'],['What does crescendo mean?','Gradually getting louder.'],['What is a tonic?','The first degree of a scale.']]},
   {id:'applied-maths',name:'Applied Mathematics',category:'Maths',taxonomyId:'applied-maths',color:'#2563eb',topic:'Kinematics',questions:[['State the constant-acceleration formula for final velocity.','v = u + at'],['What is displacement?','Change in position, with direction.'],['What is the SI unit of acceleration?','m/s²']]}
  ];
- const subjects=rows.map(({topic,questions,...row})=>({...row,active:true,level:'higher',target:180}));
+ const subjects=rows.map(({topic:_topic,questions:_questions,...row})=>({...row,active:true,level:'higher',target:180}));
  const events=rows.map((row,i)=>({id:'demo-class-'+row.id,name:row.name,type:'class',subjectId:row.id,color:row.color,teacher:'Room '+(101+i),inSchool:true,slots:[{id:'demo-class-slot-'+i,start:['09:00','09:45','10:45','11:30','13:15','14:00','14:45'][i],end:['09:40','10:25','11:25','12:10','13:55','14:40','15:25'][i],days:[1,2,3,4,5]}]}));
  const snapshot={settings:{onboarded:true,flashcardTtsEnabled:false,studyPlanningMode:'topics',yearGroup:'5th',termStart:addDays(today,-30),termEnd:addDays(today,90)},subjects,
   tasks:rows.map((row,i)=>({id:'demo-task-'+row.id,subjectId:row.id,title:['Complete algebra exercises','Review motion worksheet','Revise demand and supply','Plan poetry essay','Practise vocabulary','Revise key signatures','Solve kinematics questions'][i],type:'homework',done:false,minutes:15+i*5,due:i===0?today:addDays(today,1+i),important:i===0})),

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseMessage,attachHello,HELLO_ORIGIN,STUDYLC_ORIGIN,UNKNOWN} from '../preview/src/features/chat/hello-sdk/bridge.js';
+import {parseMessage,attachHello,HELLO_ORIGIN,STUDYLC_ORIGIN,UNKNOWN} from '../preview/src/features/chat/hello-sdk/bridge.ts';
 const source={}; const state={authStatus:'signed_in',unreadCount:7,theme:'dark'};
 const envelope={protocol:'hello.embed',version:1,type:'hello:state',data:state};
 const event={origin:HELLO_ORIGIN,source,data:envelope};
