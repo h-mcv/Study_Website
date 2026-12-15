@@ -45,3 +45,11 @@ test('all 29 written comparisons are linked only to their profiled course groups
  assert.ok(written.find(row=>row.id==='business-bess-vs-commerce').sections.some(s=>s.entries.some(e=>e.values.some(v=>v.label==='DN650')&&e.note)));
  assert.ok(written.every(row=>row.sources.every(s=>s.url.startsWith('https://'))));
 });
+
+const researchDirectory=new URL('../preview/src/features/cao/research/',import.meta.url);
+test('all 16 original deep-research patches are present with complete projected module and section counts',()=>{
+ const profiles=readdirSync(researchDirectory).filter(name=>/^[A-Z].*\.json$/.test(name)).map(name=>JSON.parse(readFileSync(new URL(name,researchDirectory),'utf8')));
+ assert.equal(profiles.length,16);assert.equal(profiles.reduce((sum,p)=>sum+p.modules.length,0),1373);assert.equal(profiles.reduce((sum,p)=>sum+p.sections.length,0),345);assert.ok(profiles.every(p=>courses.some(c=>c.code===p.code)));
+ assert.ok(profiles.every(p=>p.modules.every(m=>m.title&&m.year&&!Object.hasOwn(m,'source_ids')&&!Object.hasOwn(m,'module_url'))));
+ const extras=JSON.parse(readFileSync(new URL('extra-facts.json',researchDirectory),'utf8'));assert.equal(extras.length,632);assert.ok(extras.every(row=>courses.some(c=>c.code===row.code)&&row.facts.length));
+});
