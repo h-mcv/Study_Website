@@ -42,3 +42,13 @@ test('conflicting activity import is rejected without changing the original',()=
  assert.ok(result.error);
  assert.deepEqual(source.events,[]);
 });
+
+import {buildGoogleExport} from '../preview/src/features/account/google-calendar-export.ts';
+test('calendar export includes only selected categories and uses local time and exclusive all-day ends',()=>{
+ const snapshot={settings:{},subjects:[],events:[{id:'study',name:'Maths revision',type:'study',date:'2027-01-05',slots:[{id:'s',start:'17:00',end:'18:00',days:[]}]},{id:'private',name:'Training',type:'activity',date:'2027-01-05',slots:[{id:'a',start:'18:00',end:'19:00',days:[]}]}],tasks:[{id:'task',title:'Worksheet',due:'2027-01-06',type:'homework',done:false},{id:'done',title:'Complete',due:'2027-01-06',type:'homework',done:true}]};
+ const events=buildGoogleExport(snapshot,'2027-01-05',7,['study','task']);
+ assert.deepEqual(events.map(event=>event.summary),['Maths revision','Due: Worksheet']);
+ assert.deepEqual(events[0].start,{dateTime:'2027-01-05T17:00:00',timeZone:'Europe/Dublin'});
+ assert.deepEqual(events[1].end,{date:'2027-01-07'});
+ assert.deepEqual(buildGoogleExport(snapshot,'bad',7,['study']),[]);
+});
