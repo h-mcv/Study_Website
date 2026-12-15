@@ -57,6 +57,7 @@ export function renderGeneratedPdf(exam:GeneratedExam,source:PaperDocument,schem
  addPage();
  text('AI PRACTICE EXAMINATION',18,true);text(source.cycle==='lc'?'Leaving Certificate':'Junior Cycle',16,true);text(source.subjectName,22,true);text(source.label,14);text(scheme?'MARKING SCHEME':'QUESTION PAPER',16,true);
  text(exam.plan.minutes+' minutes  |  '+exam.plan.total+' marks',13,true);text('AI-generated practice material. Not an official SEC examination.',11);text(exam.plan.instructions);
+ if(scheme&&exam.generalMarkingRules?.length){text('General marking instructions',14,true);for(const rule of exam.generalMarkingRules)text(rule,11);}
  for(const section of exam.plan.sections){
   addPage();text(section.title,17,true);text(section.instructions);text('Answer '+section.choose+' of '+section.questions.length+' questions.',12,true);
   for(const slot of section.questions){
@@ -66,7 +67,13 @@ export function renderGeneratedPdf(exam:GeneratedExam,source:PaperDocument,schem
    for(const p of q.parts){
     ensure(70);text(p.label+'   ['+p.marks+' marks]',12,true,8);
     text(scheme?p.answer:p.prompt,12,false,12);
-    if(scheme){for(const c of p.criteria)text(c.marks+' marks: '+c.description,11,false,18);}else answerLines(p.marks);
+    if(scheme){
+     for(const c of p.criteria){
+      text(c.marks+' marks maximum: '+c.description,11,false,18);
+      if(c.bands?.length){text('Award ONE of the following:',10,true,22);for(const b of c.bands)text(b.marks+' marks: '+b.description,10,false,26);}
+     }
+     if(p.markingNotes)text(p.markingNotes,10,false,18);
+    }else answerLines(p.marks);
    }
    y-=12;
   }
