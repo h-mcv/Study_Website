@@ -1,3 +1,4 @@
+import {SettingsHelp} from './SettingsHelp';
 import { useContext,useEffect,useState,useRef } from 'react';
 import {ParityContext} from '../../parity/presentation';
 import { NativeButton } from '../../ui/native-controls';
@@ -54,9 +55,7 @@ export function AccountConnectionsPanel({connections,disabled=false,spotifyManag
  }
  if(parity)return <section aria-label="Connected devices" className="parity-settings-connections">
   <div className="settings-row">
-   <div><strong>Spotify</strong><span className="small">{status?.spotify?
-    (spotifyManaged?'Connected — a playlist picker will show up next time you start Study Mode.':'A Spotify connection is saved in this account.'):
-    (spotifyManaged?'Connect your account to play a playlist while you study. Requires Spotify Premium.':'Spotify playback is not enabled for this build.')}</span></div>
+   <div><div className="settings-title"><strong>Spotify</strong><SettingsHelp label="Spotify">Connect to use playlists during study if playback is available. Spotify Premium is required. Disconnect removes the saved connection.</SettingsHelp></div><span className="small">{status?.spotify?'Connected':spotifyManaged?'Not connected':'Playback unavailable'}</span></div>
    {status?.spotify&&!spotifyManaged&&<NativeButton type="button" className="button danger" disabled={disabled||busy} onClick={()=>void perform(()=>remove('spotify'))}>Disconnect Spotify</NativeButton>}
   </div>
   {pairing?<div className="settings-row garmin-pairing">
@@ -64,15 +63,14 @@ export function AccountConnectionsPanel({connections,disabled=false,spotifyManag
    <strong className="garmin-pairing-code" aria-label="Watch pairing code">{pairing.code}</strong>
    <NativeButton type="button" className="button" disabled={disabled||busy} onClick={()=>void perform(pair)}>Generate a new code</NativeButton>
   </div>:<div className="settings-row">
-   <div><strong>Garmin Watch</strong><span className="small">{status?.watches?"A watch is paired and can see today's schedule.":"Show today's schedule — current class and what's next — on a Garmin Venu 3S."}</span></div>
+   <div><div className="settings-title"><strong>Garmin Watch</strong><SettingsHelp label="Garmin Watch">Pair a compatible watch to see your class schedule. Disconnect removes paired watches from this account.</SettingsHelp></div><span className="small">{status?.watches?'Paired':'Not paired'}</span></div>
    {status?.watches?<NativeButton type="button" className="button danger" disabled={disabled||busy} onClick={()=>void perform(()=>remove('watch'))}>Disconnect</NativeButton>:
     <NativeButton type="button" className="button" disabled={disabled||busy} onClick={()=>void perform(pair)}>Pair a watch</NativeButton>}
   </div>}
   {message&&<div className="settings-row"><span role="status">{message}</span><NativeButton type="button" className="button ghost" disabled={disabled||busy} onClick={()=>void perform(refresh)}>Check connected devices</NativeButton></div>}
  </section>;
  return <section className="planner-form" aria-label="Connected devices">
-  <h3>Connected devices</h3>
-  <p>Manage saved connections for this verified account. No device credentials are displayed.</p>
+  <div className="settings-title"><h3>Connected devices</h3><SettingsHelp label="Connected devices">Manage connections for this account; check status or disconnect a device.</SettingsHelp></div>
   <NativeButton type="button" disabled={disabled||busy} onClick={()=>void perform(refresh)}>Check connected devices</NativeButton>
   {status&&<>
    <h4>Garmin watch</h4>

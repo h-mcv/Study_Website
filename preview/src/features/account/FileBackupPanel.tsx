@@ -1,3 +1,4 @@
+import {SettingsHelp} from './SettingsHelp';
 import { useRef, useState } from 'react';
 import { NativeButton, NativeInput } from '../../ui/native-controls';
 import { type AccountStudyWriter, type FileBackupReview } from '../../data/account-study-writer.ts';
@@ -40,8 +41,7 @@ export function FileBackupPanel({account,writer,disabled=false}:{
   }finally{pending.current=false;setBusy(false);}
  }
  return <section className="planner-form" aria-label="Import a study backup file">
-  <h3>Import a study backup file</h3>
-  <p>Review a JSON backup you exported yourself. A complete backup can only be imported into an empty account with no conflicting device work. Existing accounts can recover selected independent flashcard decks without replacing current records.</p>
+  <div className="settings-title"><h3>Import a study backup file</h3><SettingsHelp label="Import a study backup file">Review your exported JSON file. Full import is only available to an empty account with no conflicting device work; existing accounts can recover independent decks without replacing current records.</SettingsHelp></div>
   <label>Study backup file<NativeInput type="file" accept=".json,application/json" disabled={disabled||busy} onChange={event=>{
    const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void inspect(file);
   }}/></label>

@@ -1,3 +1,4 @@
+import {SettingsHelp,preferenceHelp} from './SettingsHelp';
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { type AccountStudyWriter } from '../../data/account-study-writer';
 import { type LegacyStudySnapshot } from '../../data/legacy-snapshot';
@@ -77,7 +78,7 @@ function ChoiceRow<T extends string>({ title, description, choices, selected, on
   children?: ReactNode;
 }) {
   return <section className="settings-row card settings-stack">
-    <div><strong>{title}</strong><span className="small">{description}</span></div>
+    <div className="settings-title"><strong>{title}</strong><SettingsHelp label={title}>{description}</SettingsHelp></div>
     <div className="settings-original-choice-row" role="group" aria-label={title}>
       {choices.map(({ id, label }) => <NativeButton unstyled type="button" key={id}
         className={'button ' + (selected === id ? 'primary' : 'ghost')}
@@ -117,9 +118,9 @@ function ColourPicker({ label, value, onChoose }: {
     return () => input.removeEventListener('change', listener);
   }, []);
 
-  return <label className="settings-original-colour">{label}
+  return <div className="settings-colour-row"><label className="settings-original-colour">{label}
     <NativeInput unstyled ref={inputRef} type="color" defaultValue={value}/>
-  </label>;
+  </label><SettingsHelp label={label}>{label==='Site colour'?preferenceHelp.themeAccentColor:preferenceHelp.timetableAccentColor}</SettingsHelp></div>;
 }
 
 export function LegacyAccountPreferencesPanel({
@@ -179,25 +180,25 @@ export function LegacyAccountPreferencesPanel({
   }
 
   const appearance = <fieldset className="settings-original-preferences" disabled={locked} aria-label="Appearance and layout">
-      <ChoiceRow title="Appearance" description="Light, a darker surface after sunset, or a colour of your own — Colour also tints the timetable's classes to match."
+      <ChoiceRow title="Appearance" description={preferenceHelp.theme}
         choices={themeChoices} selected={preferences.theme} onChoose={chooseTheme}>
         {preferences.theme === 'color' && <ColourPicker label="Site colour" value={preferences.themeAccentColor}
           onChoose={value => chooseColour('themeAccentColor', value)}/>}
       </ChoiceRow>
       <section className="settings-row card settings-stack">
-        <div><strong>Timetable style</strong><span className="small">How your weekly timetable and dashboard schedule are displayed.</span></div>
+        <div className="settings-title"><strong>Timetable style</strong><SettingsHelp label="Timetable style"><dl className="settings-help-options">{timetableStyles.map(({id,label})=><div key={id}><dt>{label}</dt><dd>{timetableDescriptions[id]}</dd></div>)}</dl></SettingsHelp></div>
         <div className="type-picker" role="group" aria-label="Timetable style">
           {timetableStyles.map(({ id, label }) => <NativeButton unstyled type="button" key={id}
             className={'type-option' + (preferences.timetableStyle === id ? ' selected' : '')}
             aria-pressed={preferences.timetableStyle === id}
             onClick={() => { if (preferences.timetableStyle !== id) void save({ timetableStyle: id }); }}>
-            <strong>{label}</strong><span>{timetableDescriptions[id]}</span>
+            <strong>{label}</strong>
           </NativeButton>)}
         </div>
         {preferences.timetableStyle === 'monochrome' && <ColourPicker label="Timetable colour" value={preferences.timetableAccentColor}
           onChoose={value => chooseColour('timetableAccentColor', value)}/>}
       </section>
-      <ChoiceRow title="Sidebar" description="How the sidebar behaves."
+      <ChoiceRow title="Sidebar" description={preferenceHelp.sidebarMode}
         choices={sidebarChoices} selected={preferences.sidebarMode}
         onChoose={sidebarMode => { if (preferences.sidebarMode !== sidebarMode) void save({ sidebarMode }); }}/>
     </fieldset>;
@@ -205,14 +206,14 @@ export function LegacyAccountPreferencesPanel({
       {flags.map(key => {
         const { title, description, label } = switches[key];
         return <section className="settings-row card settings-original-switch" key={key}>
-          <div><strong>{title}</strong><span className="small">{description}</span></div>
+          <div className="settings-title"><strong>{title}</strong><SettingsHelp label={title}>{description} When off, this feature is disabled.</SettingsHelp></div>
           <label className="switch-row">
-            <NativeInput unstyled type="checkbox" checked={preferences[key]}
+            <NativeInput unstyled type="checkbox" aria-label={label} checked={preferences[key]}
               onChange={event => {
                 const checked = event.currentTarget.checked;
                 void save({ [key]: checked }, checked && (key === 'notificationsEnabled' || key === 'chatNotificationsEnabled'));
               }}/>
-            {label}
+            <span aria-hidden="true">{preferences[key]?'On':'Off'}</span>
           </label>
         </section>;
       })}

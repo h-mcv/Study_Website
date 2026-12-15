@@ -41,6 +41,12 @@ try {
 
   await checkSelected(theme('☀ Light'));
   assert.equal(await page.getByRole('group', { name: 'Timetable style' }).getByRole('button').count(), 10);
+  const help=page.getByRole('button',{name:'Help: Timetable style',exact:true});
+  assert.equal(await help.getAttribute('aria-expanded'),'false');
+  await help.click();
+  await page.getByRole('note').getByText('The classic rounded time-grid (default).',{exact:true}).waitFor();
+  await help.click();
+  assert.equal(await help.getAttribute('aria-expanded'),'false');
   assert.equal(await page.getByLabel('Site colour').count(), 0);
   assert.equal(await page.getByLabel('Timetable colour').count(), 0);
   assert.deepEqual(await savedSnapshots(), []);
