@@ -1,3 +1,5 @@
+import {GoogleClassroomGrades} from './GoogleClassroomGrades';
+import {applyGoogleGradeChanges} from './google-grades';
 import {GoogleCalendarExport} from './GoogleCalendarExport';
 import {GoogleImportPanel} from './GoogleImportPanel';
 import {applyGoogleImport} from './google-import';
@@ -539,6 +541,11 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const connectionSettings=<SettingsSection title="Connected apps">
    {cloud&&!mobile&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={!!settingsBlocked||appearancePending}/>}
    {cloud&&!mobile&&<GoogleCalendarExport key={'google-export:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} isCurrent={()=>!!account&&session.getSnapshot()===account}/>}
+   {cloud&&!mobile&&<GoogleClassroomGrades key={'google-grades:'+cloud.ownerId} snapshot={cloud.snapshot} disabled={!!settingsBlocked||appearancePending||protectedPending} onSave={async(add,remove)=>{
+    if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
+    const result=await writer.commit(cloud.revision,current=>applyGoogleGradeChanges(current,add,remove));
+    return result.status==='saved'?'':'message' in result?result.message:'The grades could not be confirmed. Refresh account data before retrying.';
+   }}/>}
    {cloud&&!mobile&&<GoogleImportPanel key={'google-import:'+cloud.ownerId} disabled={!!settingsBlocked||appearancePending||protectedPending} onImport={async review=>{
      if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
      const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
