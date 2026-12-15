@@ -1,0 +1,2744 @@
+{
+  "code": "LM116",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BE NFQ 8 or integrated ME NFQ 9, depending on route"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "531"
+    },
+    {
+      "label": "Pathways",
+      "value": "5"
+    },
+    {
+      "label": "Maths",
+      "value": "H4"
+    },
+    {
+      "label": "Placement",
+      "value": "Typically 30 weeks / 8 months; Digital extended up to 13 months"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Common entry and allocation",
+      "text": "Five routes are available after year one: Mechanical, Civil, Biomedical, Digital Mechatronic, and Design and Manufacture. Rank preferences in year one; oversubscribed routes are allocated using university exam performance. No guaranteed first preference.",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year choice",
+      "text": "Common computing, chemistry, physics, electrical engineering, maths, mechanics and materials build the foundation. The design elective does not restrict subsequent pathway choice. Biomedical lists a third digital mechatronics elective not listed on the main common-entry page; check current registration.",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Two H5 and four O6/H7, with English, Irish or another language and H4 maths; also O6/H7 in Physics, Chemistry, joint Physics/Chemistry, Engineering, Technology, DCG, Computer Science, Biology, Agricultural Science, Applied Maths or Construction Studies. UL offers a special maths exam to applicants missing H4. QQI and mature entry require separate verification.",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/entry-requirements",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mechanical pathway",
+      "text": "The BE offers thermofluids, solid mechanics or energy-related options. The ME instead has a team design/build/test project in fourth year followed by individual research in fifth year. Academic eligibility is assessed at the end of year three; no numeric threshold established.",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mechanical ME option discrepancy",
+      "text": "Year-five prose specifies five elective modules; the semester tables specify two each semester (four). Preserve the published options and confirm registration rules rather than assuming a fifth.",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biomedical pathway",
+      "text": "Engineering applied to medical devices and human biomechanics. ME adds enterprise and medical device development projects and specialist research. Typical placement hosts named by UL include Abbott, Medtronic and Boston Scientific, including international sites; placement not guaranteed at a named company.",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biomedical project descriptor",
+      "text": "ME4197 and ME4198 carry 6 and 12 ECTS respectively. The 2026/27 descriptor specifies research planning, implementation, technical reporting and oral defence; 20 hours weekly in spring. No numerical marking split supplied.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4198%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biomedical tissue engineering descriptor",
+      "text": "MT4006: 6 credits, 10 hours weekly. Covers scaffold materials, bioprinting, cellular interactions, transport and regenerative technologies; teaching combines labs and problem-based assignments.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMT4006%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biomedical fluid mechanics descriptor",
+      "text": "ME4736: 6 credits; 10 hours weekly; prerequisite ME4412. Applies fluid flow and mass transport to blood, respiratory and other physiological systems.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4736%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Civil pathway",
+      "text": "Water, infrastructure and energy-efficient building design are central. The integrated design project precedes placement, unlike the usual other-route summer-after-year-two placement. Final-stage learning includes engineering failures and simulated expert testimony with law students.",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Civil ME option caution",
+      "text": "MP6052 is listed as an option in semester nine and compulsory in semester ten; do not assume two separate credit awards. Confirm the registration sequence.",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Design and Manufacture",
+      "text": "Four-year BE with product development, CAD/SolidWorks, automation, production and sustainability. Industry experience starts after year two. Final individual project begins near end of year three. No integrated ME advertised for this route.",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Digital Mechatronic",
+      "text": "Robotics or manufacturing specialisation, with control, software, automation, machine vision and systems integration. Both BE and ME routes have standard or extended placement alternatives; the optional fifth year continues the same specialisation.",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Digital placement",
+      "text": "Extended route lasts up to 13 months and includes blended academic modules and engineering portfolios. The standard route returns for spring teaching in third year. Common-entry page describes thirty weeks generally, not a universal maximum.",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Digital curriculum anomaly",
+      "text": "Semester seven lists introductory engineering, mathematics and engineering science titles that resemble first-year subjects. They have distinct codes and are retained as published but should be confirmed before treating them as actual advanced content.",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Maths assessment example",
+      "text": "MA4001 and MA4002 use 30% midterm and 70% final examination plus ungraded weekly practice. MA4002 requires MA4001. Other modules need separate descriptor checks.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMA4002%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional recognition",
+      "text": "Use Engineers Ireland's accreditation register to check the precise final award and graduation cohort. A Level 9 qualification and professional experience are distinct; completing a programme does not automatically award Chartered Engineer status.",
+      "source_url": "https://www.engineersireland.ie/Professionals/Membership/Become-a-member/Accredited-third-level-courses",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fees",
+      "text": "UL's published annual examples: tuition €4,762, contribution €2,500 and levy €104; total EU €7,366. Free Fees-eligible students without grant pay €2,604. Non-EU total €22,700. Confirm future year amounts and eligibility; living, equipment and placement travel costs extra.",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/fees-and-funding",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Careers",
+      "text": "Biomedical device and materials development; mechanical design, energy and manufacturing; civil infrastructure and structural work; design/manufacturing quality, production and automation; digital robotics and manufacturing systems. These are potential sectors rather than measured employment rates.",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/careers",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biomedical employers and alumni",
+      "text": "UL names Cook, Stryker, BD, Boston Scientific, Medtronic and others as example employers. A university-curated graduate account describes obtaining a manufacturing engineering job after placement and a careers fair. This is not a representative outcome measure.",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/careers",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Independent discussion",
+      "text": "An anonymous contributor describes employer interviews as part of UL engineering co-op and considers paid placements valuable. Pay and preferred employer are not assured.",
+      "source_url": "https://www.reddit.com/r/AskIreland/comments/1u7lbcv/is_university_of_limerick_good/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Independent comparison",
+      "text": "A Galway engineering discussion highlights UL's co-op and nearby industrial opportunities as attractive features; individual claims about comparative quality are subjective.",
+      "source_url": "https://www.reddit.com/r/nuigalway/comments/1trc0x4/how_is_general_engineering_in_uni_of_galway/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Comparison with CK600 and GY401",
+      "text": "UCC advertises a top-two preference guarantee, Galway offers six BE and two BSc outlets; UL offers five engineering routes with competitive allocation and substantial placement. Applicants wanting aerospace or chemical engineering should investigate separate direct entry rather than assume LM116 includes them.",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Curriculum coverage",
+      "value": "270 pathway-tagged module and option rows, including separate BE/ME tables and digital placement variants."
+    },
+    {
+      "title": "Completion status",
+      "value": "Full published menus substantially transcribed; individual descriptors and award/cohort accreditation still incomplete."
+    },
+    {
+      "title": "Credit evidence",
+      "value": "Only verified module credits entered; no blanket assumption of six credits."
+    }
+  ],
+  "caveats": [
+    "Numeric integrated master's entry threshold, specific QCA classification rules and complete individual module credits and assessment weights not established.",
+    "Current accreditation register not audited for each final award and cohort; no accreditation claim for new Digital Mechatronics.",
+    "Mechanical ME option count, Civil MP6052 sequence, Digital semester-seven titles and first-year third elective availability need clarification.",
+    "Common summer placement blocks described in sections; no duplicate credit entries for continuing placements.",
+    "No representative course-specific graduate outcomes or independent reviews for every pathway."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "pathway": "Common",
+      "code": "MA4001",
+      "title": "Engineering Mathematics 1",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMA4001%7C",
+      "exam_coursework": {
+        "exam": 100,
+        "coursework": 0
+      },
+      "assessment": "Midterm 30%, final exam 70%; weekly ungraded homework"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "pathway": "Common",
+      "code": "PH4331",
+      "title": "Engineering Physics: Mechanics and Heat",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "pathway": "Common",
+      "code": "CH4701",
+      "title": "Chemistry for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "pathway": "Common",
+      "code": "EE4011",
+      "title": "Engineering Computing",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "pathway": "Common",
+      "code": "EE4001",
+      "title": "Electrical Engineering 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "pathway": "Common",
+      "code": "ME4001",
+      "title": "Introduction to Engineering 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "MA4002",
+      "title": "Engineering Mathematics 2",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMA4002%7C",
+      "exam_coursework": {
+        "exam": 100,
+        "coursework": 0
+      },
+      "assessment": "Midterm 30%, final exam 70%; weekly ungraded homework",
+      "prerequisite": "MA4001"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "ME4111",
+      "title": "Engineering Mechanics 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "ME4412",
+      "title": "Fluid Mechanics 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "MT4002",
+      "title": "Materials 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "ME4042",
+      "title": "Introduction to Design for Manufacture",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content",
+      "selection_rule": "Choose one; does not determine final pathway"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "ME4032",
+      "title": "Structural Engineering Design 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content",
+      "selection_rule": "Choose one; does not determine final pathway"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "pathway": "Common",
+      "code": "ME4102",
+      "title": "Introduction to Digital Mechatronics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Listed on Biomedical page but not main common-entry table; confirm availability"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Mechanical shared",
+      "code": "MA4003",
+      "title": "Engineering Maths 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Mechanical shared",
+      "code": "ME4112",
+      "title": "Engineering Mechanics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Mechanical shared",
+      "code": "ME4213",
+      "title": "Mechanics of Solids 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Mechanical shared",
+      "code": "ME4523",
+      "title": "Thermodynamics 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Mechanical shared",
+      "code": "ME4714",
+      "title": "Instrumentation and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Mechanical shared",
+      "code": "MA4004",
+      "title": "Engineering Maths 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Mechanical shared",
+      "code": "ME4113",
+      "title": "Applied Mechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Mechanical shared",
+      "code": "ME4414",
+      "title": "Fluid Mechanics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Mechanical shared",
+      "code": "IE4214",
+      "title": "Industrial Organisation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Mechanical shared",
+      "code": "ME4114",
+      "title": "Engineering Design and Communication",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Mechanical shared",
+      "title": "Cooperative Education",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Mechanical shared",
+      "code": "MA4006",
+      "title": "Engineering Maths 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Mechanical shared",
+      "code": "ME4526",
+      "title": "Heat Transfer",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Mechanical shared",
+      "code": "ME4226",
+      "title": "Mechanics of Solids 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Mechanical shared",
+      "code": "ME4117",
+      "title": "Vibration Analysis",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Mechanical shared",
+      "code": "ME4516",
+      "title": "Thermodynamics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "ME4616",
+      "title": "Finite Element Analysis",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "ME4517",
+      "title": "Energy Management",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "ME4818",
+      "title": "Mechanical Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "ME4017",
+      "title": "Project 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "ME4037",
+      "title": "Advanced Mechanics of Solids",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "ME4417",
+      "title": "Boundary Layer Theory",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical BE",
+      "code": "EP4007",
+      "title": "Enterprise Management and Growth",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "IE4248",
+      "title": "Project Planning and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "ME4718",
+      "title": "Process Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "ME4018",
+      "title": "Project 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "ME4028",
+      "title": "Project 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "ME4047",
+      "title": "Fuels and Energy Conversion",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "ME6072",
+      "title": "Engineering Mechanics of Plastics and Composites",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical BE",
+      "code": "ME6092",
+      "title": "Renewable Energy Technologies",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical ME",
+      "code": "ME4616",
+      "title": "Finite Element Analysis",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical ME",
+      "code": "ME4517",
+      "title": "Energy Management",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical ME",
+      "code": "ME4818",
+      "title": "Mechanical Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical ME",
+      "code": "EP4007",
+      "title": "Enterprise Management and Growth",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Mechanical ME",
+      "code": "ME4147",
+      "title": "Design of Thermo-Fluids Systems",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical ME",
+      "code": "IE4248",
+      "title": "Project Planning and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical ME",
+      "code": "ME4718",
+      "title": "Process Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical ME",
+      "code": "ME4047",
+      "title": "Fuels and Energy Conversion",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Mechanical ME",
+      "code": "ME4157",
+      "title": "Prototype Build and Test",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME6053",
+      "title": "Research Project 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME6051",
+      "title": "Advanced Technical Communication for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME6001",
+      "title": "Fundamentals of Continuum Mechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME4037",
+      "title": "Advanced Mechanics of Solids",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME4438",
+      "title": "Computational Fluid Dynamics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "CE4047",
+      "title": "Wind Ocean Hydro",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME4417",
+      "title": "Boundary Layer Theory",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "MS6021",
+      "title": "Scientific Computation",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME6141",
+      "title": "Heat and Mass Transfer",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME6091",
+      "title": "Aerospace Metallic Materials",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Mechanical ME",
+      "code": "ME6122",
+      "title": "Microfluidics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6054",
+      "title": "Research Project 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6062",
+      "title": "Advanced Computational Fluid Dynamics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6072",
+      "title": "Engineering Mechanics of Plastics and Composites",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6092",
+      "title": "Renewable Energy Technologies",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6052",
+      "title": "Fracture Mechanics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "MS6071",
+      "title": "Non-Linear FEA",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6192",
+      "title": "Plasticity of Conventional and 3D Printed Metals",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6182",
+      "title": "Engineering Alloys",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Mechanical ME",
+      "code": "ME6212",
+      "title": "Engineering a Circular Economy",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two according to table; narrative says five options in total, verify"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Biomedical shared",
+      "code": "MA4003",
+      "title": "Engineering Mathematics 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Biomedical shared",
+      "code": "ME4213",
+      "title": "Mechanics of Solids 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Biomedical shared",
+      "code": "ME4523",
+      "title": "Thermodynamics 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Biomedical shared",
+      "code": "LS4003",
+      "title": "Introductory Anatomy and Physiology",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Biomedical shared",
+      "code": "ME4112",
+      "title": "Engineering Mechanics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Biomedical shared",
+      "code": "MA4004",
+      "title": "Engineering Maths 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Biomedical shared",
+      "code": "ME4736",
+      "title": "Physiological Fluid Mechanics 1",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4736%7C",
+      "ects": 6,
+      "workload": "2 lecture, 2 lab, 1 tutorial, 5 private hours weekly",
+      "prerequisite": "ME4412"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Biomedical shared",
+      "code": "IE4214",
+      "title": "Industrial Organisation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Biomedical shared",
+      "code": "ME4224",
+      "title": "Physiological Tissue Mechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Biomedical shared",
+      "code": "ME4114",
+      "title": "Engineering Design and Communication",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Biomedical shared",
+      "code": "CO4310",
+      "title": "Cooperative Education",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Biomedical shared",
+      "code": "MA4006",
+      "title": "Engineering Mathematics 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Biomedical shared",
+      "code": "ME4226",
+      "title": "Mechanics of Solids 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Biomedical shared",
+      "code": "ME4016",
+      "title": "Imaging for Medical Device Evaluation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Biomedical shared",
+      "code": "ME4306",
+      "title": "Biocompatibility",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Biomedical shared",
+      "code": "MT4006",
+      "title": "Tissue Engineering",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMT4006%7C",
+      "ects": 6,
+      "workload": "2 lecture, 2 lab, 6 private hours weekly",
+      "assessment": "Problem-based tasks and blended learning; numerical split not specified"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical BE",
+      "code": "ME4197",
+      "title": "Project 1 Biomedical Engineering BE",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4198%7C",
+      "ects": 6
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical BE",
+      "code": "ME4746",
+      "title": "Physiological Fluid Mechanics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical BE",
+      "code": "ME4167",
+      "title": "Medical Device Evaluation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical BE",
+      "code": "ME4427",
+      "title": "Medical Device Design and Placement 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical BE",
+      "code": "ME4198",
+      "title": "Project 2 Biomedical Engineering BE",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4198%7C",
+      "ects": 12,
+      "workload": "8 lab and 12 private hours weekly",
+      "assessment": "Linked project: technical report, oral presentation and viva; numerical split not published"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical BE",
+      "code": "ME4029",
+      "title": "Orthopaedic Biomechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical BE",
+      "code": "IE4248",
+      "title": "Project Planning and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical BE",
+      "code": "ME4308",
+      "title": "Biomaterials",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical ME",
+      "code": "ME4746",
+      "title": "Physiological Fluid Mechanics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical ME",
+      "code": "ME4167",
+      "title": "Medical Device Evaluation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical ME",
+      "code": "ME4427",
+      "title": "Medical Device Design and Placement 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical ME",
+      "code": "ME4307",
+      "title": "Biomaterials 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Biomedical ME",
+      "code": "EP4005",
+      "title": "Enterprise Creation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical ME",
+      "code": "ME4188",
+      "title": "Bio-Imaging",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical ME",
+      "code": "IE4248",
+      "title": "Project Planning and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical ME",
+      "code": "ME4029",
+      "title": "Orthopaedic Biomechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical ME",
+      "code": "ME4009",
+      "title": "Medical Device Design and Placement 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Biomedical ME",
+      "code": "ME4308",
+      "title": "Biomaterials 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "ME6241",
+      "title": "Project 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "ME6051",
+      "title": "Advanced Technical Communication for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "ME4616",
+      "title": "Finite Element Analysis",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "PH6071",
+      "title": "Advanced Analysis of Materials 1",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "ME4438",
+      "title": "Computational Fluid Dynamics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "MT6061",
+      "title": "Polymers for Biomedical Devices",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "ME6008",
+      "title": "Microfluidics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Biomedical ME",
+      "code": "ME6251",
+      "title": "Cellular Mechanobiology",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "ME6242",
+      "title": "Project 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "ME6071",
+      "title": "Non-Linear FEA",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "PH6072",
+      "title": "Advanced Analysis of Materials 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "ME6062",
+      "title": "Advanced CFD",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "MT6062",
+      "title": "Polymer Therapeutics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "ME6252",
+      "title": "Biomicrofluidics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Biomedical ME",
+      "code": "ME6322",
+      "title": "Cell Mechanics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+      "selection_rule": "Choose three"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Civil shared",
+      "code": "CE4011",
+      "title": "Building Materials, Assembly and Structure",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Civil shared",
+      "code": "CE4014",
+      "title": "Hydrology and Water Engineering",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Civil shared",
+      "code": "CE4023",
+      "title": "Design Studio",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Civil shared",
+      "code": "CE4043",
+      "title": "Structural Engineering Design 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Civil shared",
+      "code": "MA4003",
+      "title": "Engineering Maths 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Civil shared",
+      "code": "CE4013",
+      "title": "Structural Analysis 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Civil shared",
+      "code": "CE4024",
+      "title": "Structural Steel and Timber Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Civil shared",
+      "code": "CE4044",
+      "title": "Fluids and Energy",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Civil shared",
+      "code": "MA4004",
+      "title": "Engineering Maths 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Civil shared",
+      "code": "WT4014",
+      "title": "Introduction to Geology and Soil Mechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Civil shared",
+      "code": "CE4005",
+      "title": "Structural Theory",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Civil shared",
+      "code": "CE4015",
+      "title": "Soil Mechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Civil shared",
+      "code": "CE4045",
+      "title": "Professional Practice 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Civil shared",
+      "code": "CE4025",
+      "title": "Transport Planning and Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Civil shared",
+      "code": "CE4055",
+      "title": "Reinforced Concrete Design 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Civil shared",
+      "title": "Cooperative Education",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "CE4057",
+      "title": "Final Year Project",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "CE4007",
+      "title": "Water Management Systems",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "ER4507",
+      "title": "Waste Management 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "WT4507",
+      "title": "Forensic Engineering and Ethics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "CE6001",
+      "title": "Wind, Ocean and Hydro Energy",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "ER4417",
+      "title": "Environmental Impact Assessment",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "ME4616",
+      "title": "Finite Element Analysis",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil BE",
+      "code": "WT4707",
+      "title": "Construction Technology and Management 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "CE4078",
+      "title": "Final Year Project",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "CE4028",
+      "title": "Energy Efficient Buildings: Modelling and Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "CE4048",
+      "title": "Geotechnical Engineering Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "CE4058",
+      "title": "Project Planning and Control for the Built Environment",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "CE4088",
+      "title": "Reinforced Concrete Design II",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "ER4508",
+      "title": "Pollution Control 2: Waste Management",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil BE",
+      "code": "EP4008",
+      "title": "Business Consulting",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "CE4067",
+      "title": "Scheme Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "CE4007",
+      "title": "Water Management Systems",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "ER4507",
+      "title": "Waste Management 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "WT4507",
+      "title": "Forensic Engineering and Ethics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "CE6001",
+      "title": "Wind, Ocean and Hydro Energy",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "ER4417",
+      "title": "Environmental Impact Assessment",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "ME4616",
+      "title": "Finite Element Analysis",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Civil ME",
+      "code": "WT4707",
+      "title": "Construction Technology and Management 4",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil ME",
+      "code": "CE4088",
+      "title": "Reinforced Concrete Design II",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil ME",
+      "code": "CE4028",
+      "title": "Energy Efficient Buildings: Modelling and Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil ME",
+      "code": "CE4048",
+      "title": "Geotechnical Engineering Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil ME",
+      "code": "CE4058",
+      "title": "Project Planning and Control for the Built Environment",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil ME",
+      "code": "EP4008",
+      "title": "Business Consulting",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Civil ME",
+      "code": "ER4508",
+      "title": "Pollution Control 2: Waste Management",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "EN6151",
+      "title": "Research Project 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "ME6051",
+      "title": "Advanced Technical Communication for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "MP6052",
+      "title": "International Business Consulting",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one; MP6052 also listed in semester 10, confirm sequence"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "MP6031",
+      "title": "Managing International Ventures",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one; MP6052 also listed in semester 10, confirm sequence"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "CE6001",
+      "title": "Wind, Ocean and Hydro Energy",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two technical options"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "EN6431",
+      "title": "Structural Dynamics and Earthquake Engineering",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two technical options"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "ME6201",
+      "title": "Engineering for Net Zero Carbon",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two technical options"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "ME4616",
+      "title": "Finite Element Analysis",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two technical options"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "ME4037",
+      "title": "Advanced Mechanics of Solids",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two technical options"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Civil ME",
+      "code": "ME4438",
+      "title": "Computational Fluid Dynamics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose two technical options"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "EN6202",
+      "title": "Research Project 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "MP6052",
+      "title": "International Business Consulting",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "EN6442",
+      "title": "Advanced Geotechnical Engineering",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "ME6212",
+      "title": "Engineering a Circular Economy",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "EN6472",
+      "title": "Advanced Structures",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "ME6052",
+      "title": "Fracture Mechanics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "ME6062",
+      "title": "Advanced Computational Fluid Dynamics",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "ME6071",
+      "title": "Non-linear Finite Element Analysis",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Civil ME",
+      "code": "ME6192",
+      "title": "Plasticity of Conventional and 3D Printed Metals",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4003",
+      "title": "Operations Modelling",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Design and Manufacture BE",
+      "code": "MA4003",
+      "title": "Engineering Mathematics 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Design and Manufacture BE",
+      "code": "ME4213",
+      "title": "Mechanics of Solids 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Design and Manufacture BE",
+      "code": "ME5031",
+      "title": "Design Methodology",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Design and Manufacture BE",
+      "code": "PD4003",
+      "title": "Ergonomics Foundation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4004",
+      "title": "Plant Automation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Design and Manufacture BE",
+      "code": "IE4214",
+      "title": "Industrial Organisation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Design and Manufacture BE",
+      "code": "MA4004",
+      "title": "Engineering Mathematics 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Design and Manufacture BE",
+      "code": "MF4024",
+      "title": "Manufacturing Processes 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Design and Manufacture BE",
+      "code": "MF4756",
+      "title": "Product Design and Modelling",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Design and Manufacture BE",
+      "code": "CO4310",
+      "title": "Cooperative Education",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4006",
+      "title": "Engineering Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4016",
+      "title": "Product Automation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Design and Manufacture BE",
+      "code": "IE4248",
+      "title": "Project Planning and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Design and Manufacture BE",
+      "code": "ME4226",
+      "title": "Mechanics of Solids 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Design and Manufacture BE",
+      "code": "MF4733",
+      "title": "Manufacturing Information Systems",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4007",
+      "title": "Design Project 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4017",
+      "title": "Simulation Modelling and Analysis",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4027",
+      "title": "Measurement and Quality Systems",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Design and Manufacture BE",
+      "code": "MA4007",
+      "title": "Experimental Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Design and Manufacture BE",
+      "code": "ME4427",
+      "title": "Medical Device Design and Placement",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Design and Manufacture BE",
+      "code": "PT4427",
+      "title": "Design for Manufacture",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content",
+      "selection_rule": "Choose one"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4008",
+      "title": "Design Project 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4018",
+      "title": "Design Project 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Design and Manufacture BE",
+      "code": "DM4028",
+      "title": "Engineering Sustainable Products",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Design and Manufacture BE",
+      "code": "MF4038",
+      "title": "Advanced Manufacturing Systems",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Design and Manufacture BE",
+      "code": "MF4736",
+      "title": "Engineering Economy",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Digital Mechatronics shared",
+      "code": "MA4003",
+      "title": "Engineering Mathematics 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Digital Mechatronics shared",
+      "code": "ME4112",
+      "title": "Engineering Mechanics 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Digital Mechatronics shared",
+      "code": "ME4213",
+      "title": "Mechanics of Solids 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Digital Mechatronics shared",
+      "code": "ET4013",
+      "title": "Communications Networking Fundamentals",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "pathway": "Digital Mechatronics shared",
+      "code": "CE4703",
+      "title": "Computer Software 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Digital Mechatronics shared",
+      "code": "MA4004",
+      "title": "Engineering Mathematics 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Digital Mechatronics shared",
+      "code": "DM4004",
+      "title": "Plant Automation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Digital Mechatronics shared",
+      "code": "ME4113",
+      "title": "Applied Mechanics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Digital Mechatronics shared",
+      "code": "EE4214",
+      "title": "Control 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "pathway": "Digital Mechatronics shared",
+      "code": "EE4524",
+      "title": "Digital Systems 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "CO4340",
+      "title": "Cooperative Education 2A",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "ME4315",
+      "title": "Critical Problem Solving for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "AU4043",
+      "title": "LEAN Thinking and Tools",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "ME4325",
+      "title": "Enhanced Placement Engineering Portfolio 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "CO4350",
+      "title": "Cooperative Education 2B",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "ME4316",
+      "title": "Introduction to Machine Learning for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "AU3131",
+      "title": "Introduction to Quality Management",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics extended placement",
+      "code": "ME4336",
+      "title": "Enhanced Placement Engineering Portfolio 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "pathway": "Digital Mechatronics standard placement",
+      "code": "CO4310",
+      "title": "Cooperative Education 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics standard placement",
+      "code": "MF4756",
+      "title": "Product Design and Modelling",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics standard placement",
+      "code": "DM4016",
+      "title": "Product Automation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics standard placement",
+      "code": "EE4044",
+      "title": "Communication and Network Protocols",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics standard placement",
+      "code": "ET4224",
+      "title": "Robotics 1: Sensors and Actuators",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "pathway": "Digital Mechatronics standard placement",
+      "code": "ME4316",
+      "title": "Introduction to Machine Learning for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics BE",
+      "code": "EE4003",
+      "title": "Introduction to Engineering 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics BE",
+      "code": "ET4031",
+      "title": "Engineering Mathematics 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics BE",
+      "code": "ME4121",
+      "title": "Engineering Science 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics BE",
+      "code": "ME4317",
+      "title": "Project 1 - Digital Mechatronic Engineering",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics BE",
+      "code": "CE4041",
+      "title": "Artificial Intelligence (Robotics)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Choose stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics BE",
+      "code": "DM4017",
+      "title": "Simulation Modelling and Analysis (Manufacturing)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Choose stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics BE",
+      "code": "RE4002",
+      "title": "Spatial Robotics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics BE",
+      "code": "RE4012",
+      "title": "Machine Vision",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics BE",
+      "code": "ME4318",
+      "title": "Project 2 - Digital Mechatronic Engineering",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics BE",
+      "code": "EE4216",
+      "title": "Control 2 (Robotics)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics BE",
+      "code": "DM4006",
+      "title": "Engineering Design (Manufacturing)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics ME",
+      "code": "EE4003",
+      "title": "Introduction to Engineering 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ET4031",
+      "title": "Engineering Mathematics 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ME4121",
+      "title": "Engineering Science 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ET4023",
+      "title": "Introduction to Security and Cryptography",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics ME",
+      "code": "CE4041",
+      "title": "Artificial Intelligence (Robotics)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Choose stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "pathway": "Digital Mechatronics ME",
+      "code": "DM4017",
+      "title": "Simulation Modelling and Analysis (Manufacturing)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Choose stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics ME",
+      "code": "RE4002",
+      "title": "Spatial Robotics",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics ME",
+      "code": "RE4012",
+      "title": "Machine Vision",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics ME",
+      "code": "IE4248",
+      "title": "Project Planning and Control",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics ME",
+      "code": "EE4052",
+      "title": "Master of Engineering Project Preparation",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics ME",
+      "code": "EE4216",
+      "title": "Control 2 (Robotics)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "pathway": "Digital Mechatronics ME",
+      "code": "DM4006",
+      "title": "Engineering Design (Manufacturing)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ME6261",
+      "title": "Research Project 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ET4021",
+      "title": "Electronics Life Cycle Engineering",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Digital Mechatronics ME",
+      "code": "DM6011",
+      "title": "Automated System Design",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ME6051",
+      "title": "Advanced Technical Communication for Engineers",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Digital Mechatronics ME",
+      "code": "CE5002",
+      "title": "Geometric Computer Vision (Robotics)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 5,
+      "term": "Semester 9",
+      "pathway": "Digital Mechatronics ME",
+      "code": "DM6031",
+      "title": "Automation and Control (Manufacturing)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Digital Mechatronics ME",
+      "code": "ME6282",
+      "title": "Research Project 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Digital Mechatronics ME",
+      "code": "EE5052",
+      "title": "Robotic Sensing and Perception",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Digital Mechatronics ME",
+      "code": "DM6022",
+      "title": "System Integration",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Digital Mechatronics ME",
+      "code": "EE5042",
+      "title": "Robotic Planning, Mapping and Manipulation (Robotics)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    },
+    {
+      "year": 5,
+      "term": "Semester 10",
+      "pathway": "Digital Mechatronics ME",
+      "code": "EE6452",
+      "title": "Digital Control (Manufacturing)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+      "selection_rule": "Continue chosen stream"
+    }
+  ],
+  "sources": [
+    "https://www.ul.ie/study/undergraduate/engineering-common-entry",
+    "https://www.ul.ie/study/undergraduate/engineering-common-entry/course-content",
+    "https://www.ul.ie/study/undergraduate/engineering-common-entry/entry-requirements",
+    "https://www.ul.ie/study/undergraduate/engineering-common-entry/fees-and-funding",
+    "https://www.ul.ie/study/undergraduate/engineering-common-entry/careers",
+    "https://www.ul.ie/study/undergraduate/mechanical-engineering-be-or-me/course-content",
+    "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/course-content",
+    "https://www.ul.ie/study/undergraduate/civil-engineering-be-or-me/course-content",
+    "https://www.ul.ie/study/undergraduate/design-and-manufacture-be/course-content",
+    "https://www.ul.ie/study/undergraduate/digital-mechatronic-engineering-be-or-me/course-content",
+    "https://www.ul.ie/study/undergraduate/biomedical-engineering-be-or-me/careers",
+    "https://www.engineersireland.ie/Professionals/Membership/Become-a-member/Accredited-third-level-courses",
+    "https://www.reddit.com/r/AskIreland/comments/1u7lbcv/is_university_of_limerick_good/",
+    "https://www.reddit.com/r/nuigalway/comments/1trc0x4/how_is_general_engineering_in_uni_of_galway/",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMA4001%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMA4002%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4736%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CMT4006%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4198%7C"
+  ]
+}
