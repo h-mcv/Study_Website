@@ -1,3 +1,5 @@
+import {GoogleImportPanel} from './GoogleImportPanel';
+import {applyGoogleImport} from './google-import';
 import {SettingsHelp} from './SettingsHelp';
 import {folderSubjects} from '../flashcards/folder-commands';
 import {SettingsProfile,StudyPreferencesSettings,StudyPreferencesDialog,settingsProfileForm} from './SettingsProfile';
@@ -535,6 +537,12 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   </>;
   const connectionSettings=<SettingsSection title="Connected apps">
    {cloud&&!mobile&&<AccountConnectionsPanel key={'accountconnectionspanel:' + (cloud.ownerId)} connections={connections} spotifyManaged={spotifyEnabled} disabled={!!settingsBlocked||appearancePending}/>}
+   {cloud&&!mobile&&<GoogleImportPanel key={'google-import:'+cloud.ownerId} disabled={!!settingsBlocked||appearancePending||protectedPending} onImport={async review=>{
+     if(!account||session.getSnapshot()!==account||!canLeaveAccountWork())return 'Account data changed or another editor is open. Reopen this import.';
+     const result=await writer.commit(cloud.revision,current=>applyGoogleImport(current,review));
+     return result.status==='saved'?'':'message' in result?result.message:'The Google import could not be confirmed. Refresh account data before retrying.';
+   }}/>}
+
   </SettingsSection>;
   const helpSettings=<SettingsSection title="Help and feedback">
    {cloud&&!mobile&&(settingsDialog?<section className="card section parity-settings-section" aria-label="Workspace walkthrough">
@@ -643,7 +651,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
           {cloud&&!mobile&&<SchoolYearPanel onPendingChange={setYearPending} key={'schoolyearpanel:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={()=>{setStudyStatus({owner:cloud.ownerId,message:'School year saved. Existing records were retained; review the new timetable.'});setSetupTimetable(true);setView('planner');}}/>}
           {!settingsDialog&&view!=='settings'&&cloud&&!cloud.snapshot.settings.schoolId&&schoolChoice}
           {view==='settings'&&!mobile&&!settingsDialog&&accountSettings}
-          {cloud&&!mobile&&<GuidedAccountSetup onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setDemo({owner:cloud.ownerId,chapter:'welcome',onboarding:true});}}}/>}
+          {cloud&&!mobile&&<GuidedAccountSetup googleIdentity={{client,owner:cloud.ownerId}} onPendingChange={setSetupPending} key={'guidedaccountsetup:' + (cloud.ownerId)} snapshot={cloud.snapshot} revision={cloud.revision} writer={writer} disabled={studyBusy||Boolean(studyStatus?.owner===activeOwner&&studyStatus?.reload)||remoteChange===cloud} onSaved={schoolId=>{setStudyStatus({owner:cloud.ownerId,message:'Account setup saved. Build your timetable below.'});setSetupTimetable(true);setView('planner');if(presentation){if(schoolId==='st-andrews-college')setSetupPeriods(cloud.ownerId);else setDemo({owner:cloud.ownerId,chapter:'welcome',onboarding:true});}}}/>}
           {!presentation?<nav className="study-actions workspace-nav" aria-label={production?'Study views':'Staging study views'}>
             {!mobile&&<><NativeButton type="button" aria-pressed={view==='requests'} onClick={()=>chooseView('requests')}>Feature requests</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='community'} onClick={()=>chooseView('community')}>Community</NativeButton><NativeButton type="button" disabled={!account} aria-pressed={view==='chat'} onClick={()=>chooseView('chat')}>Chat rooms</NativeButton>
             <NativeButton type="button" disabled={!account} aria-pressed={view==='sparky'} onClick={()=>chooseView('sparky')}>Sparky</NativeButton>
