@@ -14,7 +14,8 @@
     "topicClassification": "source-read",
     "schemeScale": "source-read",
     "cropGeometry": "candidate; shared stimuli and exact answer boxes require visual review",
-    "autoMarkingEnabled": false
+    "autoMarkingEnabled": false,
+    "contentEnrichment": "Q1A–Q3BII original question and scheme crop data recorded; raw extraction, final crop verification and editor integration pending for newly enriched entries"
   },
   "coordinateSystem": "physical PDF page, percent, top-left [left,top,right,bottom]",
   "generalSchemePages": [
@@ -298,7 +299,78 @@
       "schemePages": [
         7
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "algebraic-manipulation"
+      ],
+      "skills": [
+        "isolate variable",
+        "common denominator",
+        "rearrange formula"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 4,
+              "rect": [
+                9.23873,
+                49.64842,
+                91.04347,
+                83.73717
+              ]
+            }
+          ],
+          "text": "(b) Rearrange the following to write p in terms of n and s, where n, p, and s are positive real numbers:\n1/n + 2/p = 3/s.\np = ___________________________",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                32.06499,
+                93.22717,
+                89.6632
+              ]
+            }
+          ],
+          "text": "Method 1: 2/p = 3/s − 1/n (S1); 2/p = (3n−s)/(sn); p/2 = sn/(3n−s) (S2); p = 2sn/(3n−s) (S3).\nMethod 2: ps + 2ns = 3np; ps − 3np = −2ns (S1); p(s−3n) = −2ns (S2); p = −2ns/(s−3n) (S3).\nMethod 3: 2/p = 3/s − 1/n (S1); p/2 = 1/(3/s − 1/n) (S2); p = 2/(3/s − 1/n) (S3).\nScale 10D (0, 2, 5, 8, 10). A cross on its own (indicating cross-multiplication) is not work of merit. Three steps: isolate terms with p; write ap=b with a,b independent of p; find p. Low: work of merit, e.g. relevant common denominator. Mid: one step correct. High: two steps correct.",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 4,
+            "rect": [
+              13.87489,
+              59.42845,
+              90.05241,
+              82.99364
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q1C",
@@ -335,7 +407,100 @@
         8,
         9
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "algebraic-manipulation"
+      ],
+      "skills": [
+        "factor polynomial",
+        "polynomial division",
+        "solve quadratic",
+        "verify roots"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 5,
+              "rect": [
+                9.23873,
+                5.70125,
+                91.04347,
+                70.07792
+              ]
+            }
+          ],
+          "text": "(c) 2x² + 4x − 6 is a factor of 8x³ + 6x² − 44x + 30.\nUsing this fact, or otherwise, solve the equation:\n8x³ + 6x² − 44x + 30 = 0.\nx = ________, x = ________, and x = ________",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                91.20707
+              ]
+            },
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                38.7155
+              ]
+            }
+          ],
+          "text": "Methods 1–3: find linear factor 4x−5 by long division, array or equating coefficients in (2x²+4x−6)(ax+b). Long division: subtract 8x³+16x²−24x, leaving −10x²−20x+30; subtract the same expression, leaving zero. Array: row 4x gives 8x³,16x²,−24x; row −5 gives −10x²,−20x,30. Equating coefficients: 2a=8, −6b=30. Solve 2x²+4x−6=0 ⇒ (x+3)(x−1)=0 ⇒ x=−3 or 1. Solve 4x−5=0 ⇒ x=5/4.\nMethod 4: establish x=1 by substitution, divide by x−1 to obtain 8x²+14x−30=(4x−5)(2x+6), then solve for 5/4 and −3.\nScale 15D (0,3,8,12,15). Accept fully verified answers including substitution. Steps for methods 1–3: factorise quadratic or fully substitute quadratic formula; find its two roots; set up long division/array/product; find one term in quotient; find 5/4. Finding linear factor by observation even with only one correct term completes steps 3 and 4. Method 4 steps: find one root, set up division/array/product, find quotient, factorise quotient or fully substitute quadratic formula, find two roots. Low: work of merit, e.g. at least two trials or one step correct; correct answers without work. Mid: two steps correct. High: four steps correct.",
+          "figures": [
+            {
+              "page": 8,
+              "rect": [
+                16.79769,
+                7.71935,
+                52.40879,
+                91.08831
+              ],
+              "kind": "model-solution-column",
+              "alt": "Original polynomial division, multiplication array, coefficient matching and roots; includes vector table."
+            }
+          ],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending; standalone array crop pending"
+        },
+        "answerRegions": [
+          {
+            "page": 5,
+            "rect": [
+              13.87489,
+              15.47534,
+              90.05241,
+              69.34032
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q2A",
@@ -369,7 +534,78 @@
       "schemePages": [
         10
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "representation-conversion"
+      ],
+      "skills": [
+        "express recurring decimal",
+        "sum infinite geometric series",
+        "convert fraction"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 6,
+              "rect": [
+                9.23873,
+                8.55188,
+                91.04347,
+                65.44565
+              ]
+            }
+          ],
+          "text": "(a) By writing the recurring part as an infinite geometric series, express the following number in the form a/b where a,b ∈ ℕ:\n4.3̇6̇ = 4.36363636 …",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 10,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                49.64135
+              ]
+            }
+          ],
+          "text": "4.3̇6̇ = 4 + 36/100 + 36/100² + 36/100³ + … . The series has a=36/100 and r=1/100. Sum = (36/100)/(1−1/100). Then 4 + 36/99 = 432/99 or 146/33 or 48/11.\nScale 10C (0,3,7,10). Accept unsimplified or partly simplified fraction in form a/b. At most Low Partial Credit if no infinite geometric series is used. Low: work of merit, e.g. identifies a or r, or writes two relevant terms. High: sum formula substituted correctly. Apply * if incorrect answer form, e.g. mixed number 4 4/11, or if 4 units omitted.",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 6,
+            "rect": [
+              13.87489,
+              17.49691,
+              90.05241,
+              64.63322
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q2BI",
@@ -406,7 +642,78 @@
       "schemePages": [
         11
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "show-that"
+      ],
+      "skills": [
+        "convert APR",
+        "monthly compound interest",
+        "round to decimal places"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                27.67484
+              ]
+            }
+          ],
+          "text": "(b) Rya is taking out a loan to buy a car. The annual interest rate (APR) for her loan is 8.4%.\n(i) Show that this APR is equivalent to a monthly interest rate of 0.67%, correct to 2 decimal places.",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 11,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                55.69807
+              ]
+            }
+          ],
+          "text": "(1+0.084)^(1/12)−1 = 0.00674… = 0.67% [2 D.P.]. Scale 5C (0,2,3,5). Considering 1.0067^12 and finding 8.34…% is an error (High Partial Credit at most). Accept i=0.00674…=0.0067. No Credit: correct answer without work. Low: work of merit, e.g. 0.084, 1/12, or converting 0.67% to 0.0067. High: indicates (1+0.084)^(1/12) or equivalent; finds interest 8.3…% or 8.4% using (1.0067)^12=1.0834…. Apply * if shows (1+0.084)^(1/12)−1=0.0067 without showing rounding explicitly (0.00674).",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 7,
+            "rect": [
+              13.87489,
+              13.37894,
+              90.05241,
+              26.84222
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q2BII",
@@ -444,7 +751,94 @@
       "schemePages": [
         12
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "word-problem",
+        "financial-modelling"
+      ],
+      "skills": [
+        "amortisation",
+        "present value",
+        "geometric series",
+        "calculate interest",
+        "round currency"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 7,
+              "rect": [
+                9.23873,
+                27.91239,
+                91.04347,
+                87.41923
+              ]
+            }
+          ],
+          "text": "(ii) Rya’s loan is for €14 000. To pay off the loan, she makes equal repayments each month for 5 years. She makes the first repayment one month after she takes out the loan.\nFind the amount of each repayment Rya makes, correct to the nearest cent, and hence find the total amount of interest that Rya pays over the 5 years.\nAssume that the monthly interest rate for the loan is 0.67%.\nMonthly repayment = € ______________; Total interest = € _________________",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 12,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                86.10043
+              ]
+            }
+          ],
+          "text": "Method 1: i=0.0067, P=14000, t=60. A=P·i(1+i)^t/((1+i)^t−1); substitute (S1); A=284.137…=€284.14 (S2). Interest =284.14×60−14000=17048.40−14000=€3048.40 (S3).\nMethod 2: present value A/1.0067 + A/1.0067² + … + A/1.0067⁶⁰ = 14000. Geometric sum of discount factors = [(1/1.0067)(1−1/1.0067⁶⁰)]/[1−1/1.0067] (S1). A×49.2719…=14000, A=€284.14 (S2); interest €3048.40 (S3).\nScale 15D (0,3,8,12,15). t=59 treated as error. Accept 3048.4. Steps: fully correct substitution into geometric/amortisation formula; find A based on formula; find interest based on A. Low: work of merit e.g. 0.67% as decimal, t=60, or some correct substitution. Mid: one step correct. High: two steps correct. Apply * for incorrect rounding including early rounding; apply * if more accurate rate than 0.67% is used.",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 7,
+            "rect": [
+              13.87489,
+              41.10129,
+              90.05241,
+              86.55098
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 7,
+            "rect": [
+              9.23873,
+              6.05758,
+              91.04347,
+              8.78943
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q3A",
@@ -481,7 +875,78 @@
       "schemePages": [
         13
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "differentiation"
+      ],
+      "skills": [
+        "product rule",
+        "chain rule",
+        "exact trigonometric values"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 8,
+              "rect": [
+                9.23873,
+                8.55188,
+                91.04347,
+                55.2309
+              ]
+            }
+          ],
+          "text": "(a) The function f(x) = (7x²)(cos(3x)). Use the product rule to find f′(x), and hence find the value of f′(π), in terms of π.\nf′(x):\nf′(π):",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 13,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                64.72377
+              ]
+            }
+          ],
+          "text": "u(x)=7x², u′(x)=14x; v(x)=cos(3x), v′(x)=−3 sin(3x). f′(x)=7x²(−3 sin(3x))+cos(3x)(14x). Thus f′(π)=−21π² sin(3π)+cos(3π)(14π)=−14π.\nScale 10D (0,2,5,8,10). Accept correct f′(x) without supporting work. Some correct differentiation required for any credit. Incorrect calculator mode is an error. Low: work of merit finding f′(x), e.g. finds u′(x). Mid: finds f′(x), or work of merit in both parts (e.g. some correct substitution of π). High: one part correct and work of merit in the other. Apply * if answer in incorrect form, e.g. −43.98….",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 8,
+            "rect": [
+              13.87489,
+              14.10467,
+              90.05241,
+              54.50637
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q3BI",
@@ -519,7 +984,78 @@
       "schemePages": [
         14
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "integration"
+      ],
+      "skills": [
+        "integrate polynomial",
+        "constant of integration",
+        "use initial derivative value"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                6.05758,
+                91.04347,
+                51.43007
+              ]
+            }
+          ],
+          "text": "(b) The function g(x) has the following second derivative: g″(x)=30x−18.\nThe slope of the tangent to the curve y=g(x) at the point (−1, 8) is −2.\n(i) By integrating g″(x), use this information to find an expression in x for g′(x), the first derivative of g(x).\ng′(x) = ______________________________________",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 14,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                72.44312
+              ]
+            }
+          ],
+          "text": "g′(x)=30x²/2−18x+k=15x²−18x+k (S1). g′(−1)=15(−1)²−18(−1)+k (S2). Since g′(−1)=−2, 15(−1)²−18(−1)+k=−2 (S3); k=−33−2=−35 (F*); g′(x)=15x²−18x−35 (S4).\nScale 10D (0,2,5,8,10). Differentiating given function is not work of merit. Steps: integrate 30x and −18; substitute x=−1 in g′(x) (possibly without constant); use −2 correctly; find expression for g′(x). Constant needed for steps 3 or 4. Low: indicates integration, integrates one term fully correctly, or substitutes x=−1. Mid: two steps correct. High: three steps correct. Apply * if all three terms found but not given as single expression.",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 9,
+            "rect": [
+              13.87489,
+              20.35348,
+              90.05241,
+              50.65327
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [],
+        "dependencies": [],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q3BII",
@@ -556,7 +1092,93 @@
       "schemePages": [
         15
       ],
-      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending",
+      "questionTypes": [
+        "calculation",
+        "integration"
+      ],
+      "skills": [
+        "integrate previous derivative",
+        "constant of integration",
+        "use point on curve"
+      ],
+      "content": {
+        "version": 2,
+        "coordinateSystem": "displayed PDF page; percent; top-left [left,top,right,bottom]; physical pages 1-based",
+        "question": {
+          "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+          "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+          "regions": [
+            {
+              "page": 9,
+              "rect": [
+                9.23873,
+                51.54884,
+                91.04347,
+                85.87514
+              ]
+            }
+          ],
+          "text": "(ii) Hence, find an expression in x for g(x).\ng(x) = __________________________________________________________",
+          "figures": [],
+          "review": "original page rendered and inspected; manually normalized math text; exact raw extraction pending"
+        },
+        "scheme": {
+          "sourceFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+          "sourceSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+          "regions": [
+            {
+              "page": 15,
+              "rect": [
+                9.23873,
+                7.71935,
+                93.22717,
+                67.81151
+              ]
+            }
+          ],
+          "text": "g(x)=15x³/3−18x²/2−35x+h=5x³−9x²−35x+h (S1). Substitute x=−1 (S2). g(−1)=8, so 5(−1)³−9(−1)²−35(−1)+h=8 (S3); h=8−21=−13 (F*); g(x)=5x³−9x²−35x−13 (S4).\nScale 10D (0,2,5,8,10). Steps: integrate all terms in g′(x) from (b)(i); substitute x=−1 (possibly without constant); use 8 correctly; find expression for g(x). Constant needed for steps 3 or 4. Low: some correct integration (one fully correct term), or brings down g′(x) from (b)(i). Mid: two steps correct. High: three steps correct. Apply * if all four terms found but not given as a single expression.",
+          "figures": [],
+          "review": "original scheme rows rendered and inspected; normalized solution and notes, not verbatim raw extraction; general scheme conditions pending"
+        },
+        "answerRegions": [
+          {
+            "page": 9,
+            "rect": [
+              13.87489,
+              54.6976,
+              90.05241,
+              84.99739
+            ],
+            "kind": "working-grid",
+            "tools": [
+              "text",
+              "ink",
+              "math"
+            ]
+          }
+        ],
+        "sharedContext": [
+          {
+            "page": 9,
+            "rect": [
+              9.23873,
+              6.05758,
+              91.04347,
+              15.67845
+            ],
+            "sourceFile": "lc/maths/2026/paper-paper-one-higher-level-ev.pdf",
+            "sourceSha256": "02988125c4daf498f8a0b90f5b51c53df2b7ce1b89a64c64f84028435c668820",
+            "readOnly": true
+          }
+        ],
+        "dependencies": [
+          "Q3BI"
+        ],
+        "renderMode": "source-pdf-clipped; keep original aspect ratio",
+        "editorStatus": "layout recorded; integration pending",
+        "automaticMarkingReady": false
+      }
     },
     {
       "key": "Q4A",
