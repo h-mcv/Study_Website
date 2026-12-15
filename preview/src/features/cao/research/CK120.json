@@ -1,0 +1,351 @@
+{
+  "code": "CK120",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BA (Hons) Applied Psychology, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "3 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Accreditation",
+      "value": "Psychological Society of Ireland"
+    },
+    {
+      "label": "Year 2 scheduled contact",
+      "value": "10–12 hours per week"
+    },
+    {
+      "label": "Year 3 scheduled lectures",
+      "value": "8–10 hours per week on average"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Programme focus",
+      "text": "Psychology is studied as a scientific discipline, with experimental research, statistical reasoning, biological and social explanations of behaviour, and ethical application. This is not a counselling qualification.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year one",
+      "text": "The current programme lists ten compulsory modules: two worth 10 credits and eight worth 5, totalling 60. Research design and statistics start in the first year rather than being optional.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year two",
+      "text": "The current menu covers cognition, clinical and organisational psychology, development across the lifespan, biological psychology and research methods. The general 5-credit statement would total only 50 across the ten published entries; the current full credit allocation needs confirmation.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final year",
+      "text": "Independent research is paired with psychological measurement, therapeutic approaches, professional development and elective choices. Options cover forensic, educational, health and cognitive psychology, work and technology, and neuroscience.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Teaching and workload",
+      "text": "Some first-year practicals require attendance. Scheduled contact decreases as independent reading, research and project responsibility increase; contact hours alone are not a measure of total study time.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Historical credit and progression rules",
+      "text": "The 2022/23 calendar required 180 credits across three 60-credit stages. Progression required passing the preceding stage. In that older curriculum AP2050 carried 15 credits and AP3117 carried 20; the remaining third-year core was 25 credits plus 15 elective credits. These are historical figures, not a confirmed current allocation.",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/arts/art054.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional eligibility",
+      "text": "The university identifies PSI graduate membership eligibility after a second-class honours award or higher. Professional specialisms such as clinical or educational psychology require further competitive training; the undergraduate award is a foundation, not independent professional registration.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Published school-leaving minimum is six subjects (two H5 and four O6/H7), with English, Irish and another language at O6/H7 subject to relevant exemptions. No additional mathematics or science grade is specified on the course page.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Student perspective",
+      "text": "University-selected student accounts describe final-year choice, smaller discussions and workshops, research communication and a supportive department. These are curated individual experiences rather than independent satisfaction statistics.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career directions and comparison",
+      "text": "Research, human resources, marketing and health-related work are possible directions; compare the statistics and research content, accreditation and placement structure against other psychology degrees rather than relying on the word applied. A compulsory professional placement was not established.",
+      "source_url": "https://www.ucc.ie/en/ck120/",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Current module coverage",
+      "value": "All 32 entries in the published course menu; year-one ECTS checked."
+    },
+    {
+      "title": "Historical credit context",
+      "value": "2022/23 calendar kept separate from current curriculum."
+    },
+    {
+      "title": "Decision point",
+      "value": "Expect research and quantitative methods; postgraduate professional training may be necessary."
+    }
+  ],
+  "caveats": [
+    "Current module-by-module assessment weights and years 2–3 credit allocation not verified.",
+    "Student quotations are institution-selected; independent student feedback and dated course-level graduate outcomes were not established.",
+    "No verified compulsory placement duration."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "AP1026",
+      "title": "Professional and Critical Skills for Psychologists",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1031",
+      "title": "Biological Psychology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1032",
+      "title": "Lifespan Development",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1033",
+      "title": "Individual Differences",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1035",
+      "title": "Introduction to Neuroscience, Perception and Attention",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1036",
+      "title": "Learning and Behaviour",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1037",
+      "title": "Social Psychology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1038",
+      "title": "Digital Literacy for Psychologists",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1039",
+      "title": "Research Methods in Psychology",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 1,
+      "code": "AP1040",
+      "title": "Research Design and Statistical Analyses I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2051",
+      "title": "Research Methods & Data Analysis",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2045",
+      "title": "Psychology of Childhood and Adolescence",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2044",
+      "title": "Applied Cognition",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2047",
+      "title": "Social and Organisational Psychology",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2041",
+      "title": "Critical Skills for Applied Psychologists",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2048",
+      "title": "Psychology and Everyday Life",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2049",
+      "title": "Psychology of Aging",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2043",
+      "title": "Biological Psychology",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2042",
+      "title": "Introduction to Clinical Psychology",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 2,
+      "code": "AP2112",
+      "title": "Conceptual and Historical Issues",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3117",
+      "title": "Research Project",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3116",
+      "title": "Applied Psychology Seminars",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3119",
+      "title": "Psychological Therapies",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3120",
+      "title": "Personal and Career Development",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3118",
+      "title": "Psychological Measurement",
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3121",
+      "title": "Forensic Psychology",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3122",
+      "title": "Special Educational Needs",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3123",
+      "title": "Positive Psychology",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3128",
+      "title": "Contemporary Issues in the Psychology of Work, Technology & Organisations",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3125",
+      "title": "Cognitive Psychology: New Perspectives",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AP3126",
+      "title": "Health Psychology: Models and Applications",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    },
+    {
+      "year": 3,
+      "code": "AN4009",
+      "title": "Behavioural and Cognitive Neuroscience",
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck120/"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck120/",
+    "https://reg.ucc.ie/curriculum/archive/20222023/calendar/arts/art054.html"
+  ]
+}
