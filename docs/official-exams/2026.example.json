@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "timetables": [
+    {
+      "cycle": "lc",
+      "year": 2026,
+      "status": "example",
+      "source": "https://www.examinations.ie/misc-doc/EN-EX-95475436.pdf",
+      "publishedDate": null,
+      "sessions": [
+        {
+          "id": "english-paper-1",
+          "subject": "english",
+          "title": "English Paper 1",
+          "date": "2026-06-03",
+          "start": "09:30",
+          "end": "12:20",
+          "levels": [
+            "H",
+            "O"
+          ]
+        },
+        {
+          "id": "maths-paper-1",
+          "subject": "maths",
+          "title": "Mathematics Paper 1",
+          "date": "2026-06-05",
+          "start": "14:00",
+          "end": "16:30",
+          "levels": [
+            "H",
+            "O"
+          ]
+        },
+        {
+          "id": "maths-paper-2",
+          "subject": "maths",
+          "title": "Mathematics Paper 2",
+          "date": "2026-06-08",
+          "start": "09:30",
+          "end": "12:00",
+          "levels": [
+            "H",
+            "O"
+          ]
+        },
+        {
+          "id": "irish-paper-1-h",
+          "subject": "irish",
+          "title": "Irish Paper 1 (Higher)",
+          "date": "2026-06-08",
+          "start": "14:00",
+          "end": "16:20",
+          "levels": [
+            "H"
+          ]
+        },
+        {
+          "id": "irish-paper-1-o",
+          "subject": "irish",
+          "title": "Irish Paper 1 (Ordinary)",
+          "date": "2026-06-08",
+          "start": "14:00",
+          "end": "15:50",
+          "levels": [
+            "O"
+          ]
+        },
+        {
+          "id": "spanish-written",
+          "subject": "spanish",
+          "title": "Spanish Written",
+          "date": "2026-06-16",
+          "start": "09:30",
+          "end": "12:00",
+          "levels": [
+            "H",
+            "O"
+          ]
+        },
+        {
+          "id": "spanish-aural",
+          "subject": "spanish",
+          "title": "Spanish Aural",
+          "date": "2026-06-16",
+          "start": "12:10",
+          "end": "12:50",
+          "levels": [
+            "H",
+            "O"
+          ]
+        },
+        {
+          "id": "physics",
+          "subject": "physics",
+          "title": "Physics",
+          "date": "2026-06-17",
+          "start": "09:30",
+          "end": "12:30",
+          "levels": [
+            "H",
+            "O"
+          ]
+        },
+        {
+          "id": "music-elective",
+          "subject": "music",
+          "title": "Music Listening (Higher elective)",
+          "date": "2026-06-18",
+          "start": "17:00",
+          "end": "17:45",
+          "levels": [
+            "H"
+          ],
+          "optional": true
+        }
+      ]
+    },
+    {
+      "cycle": "jc",
+      "year": 2026,
+      "status": "example",
+      "source": "https://www.examinations.ie/misc-doc/EN-EX-90634608.pdf",
+      "publishedDate": null,
+      "sessions": [
+        {
+          "id": "english",
+          "subject": "english",
+          "title": "English",
+          "date": "2026-06-03",
+          "start": "09:30",
+          "end": "11:30",
+          "levels": [
+            "common"
+          ]
+        },
+        {
+          "id": "maths",
+          "subject": "maths",
+          "title": "Mathematics",
+          "date": "2026-06-05",
+          "start": "13:30",
+          "end": "15:30",
+          "levels": [
+            "common"
+          ]
+        },
+        {
+          "id": "science",
+          "subject": "science",
+          "title": "Science",
+          "date": "2026-06-08",
+          "start": "09:30",
+          "end": "11:30",
+          "levels": [
+            "common"
+          ]
+        },
+        {
+          "id": "spanish",
+          "subject": "spanish",
+          "title": "Spanish (including aural)",
+          "date": "2026-06-10",
+          "start": "13:30",
+          "end": "15:30",
+          "levels": [
+            "common"
+          ]
+        }
+      ]
+    }
+  ]
+}

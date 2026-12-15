@@ -1,7 +1,6 @@
 import {useEffect,useState} from 'react';
 import {NativeButton} from '../../ui/native-controls';
 import {variant} from '../../site';
-import {OfficialExamCalendar} from './OfficialExamCalendar';
 import {PrepProjects} from '../exam-prep/PrepProjects';
 import {AssessmentDialog} from './AssessmentDialog';
 import {readAssessments} from './assessment-model';
@@ -19,7 +18,7 @@ import type {AssessmentProps} from './AssessmentsView';
 type Screen={kind:'info'|'new'}|{kind:'test'|'editTest'|'editExam'|'study'|'exam';key:string}|{kind:'result';key:string;subjectId:string};
 const modalIdentity=(a:Assessment)=>a.deletable?'id:'+a.id:'row:'+a.key;
 const empty={'Upcoming tests':'No upcoming tests.','Waiting for results':'No tests are waiting for results.','Completed tests':'No completed tests yet.','Exams':"Add the real exams you're building up to — Christmas/Summer exams, Mocks, JC/LC."};
-export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,saveResult,saveCoursework,removeAssessment,photoRequest,onGradePendingChange,saveCalendar,onCalendarPendingChange,savePrepProject,onPrepProjectPendingChange,searchTarget}:AssessmentProps&{searchTarget?:{kind:'test'|'exam';id:string;close:()=>void}}){
+export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,saveResult,saveCoursework,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,searchTarget}:AssessmentProps&{searchTarget?:{kind:'test'|'exam';id:string;close:()=>void}}){
  const {assessments}=readAssessments(snapshot);
  const [screen,setScreen]=useState<Screen|null>(()=>searchTarget?{kind:searchTarget.kind,key:'id:'+searchTarget.id}:null);
  const [removing,setRemoving]=useState(false),[courseworkPending,setCourseworkPending]=useState(false),[message,setMessage]=useState('');
@@ -56,11 +55,11 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
     return <div key={a.key} className="holiday-row" onClick={()=>open(a)}>
      <NativeButton type="button" className="assessment-row-open" onClick={event=>{event.stopPropagation();open(a);}} disabled={removing||a.group!=='Exams'&&!a.sittings.length}>
       <strong>{a.name}</strong><span>{dates} · {a.sittings.length} subject{a.sittings.length===1?'':'s'}{title==='Exams'&&noteCount?' · '+noteCount+' with notes':''}</span>
-      {title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</div>)}</div>}
+      {title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.officialSessions.length?s.officialSessions.map(p=><div key={p.id}>{p.title} · {assessmentDate(p.date)} · {p.start}–{p.end}</div>):<>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</>}</div>)}</div>}
      </NativeButton>
      {a.group!=='Exams'&&editTests.some(t=>t.id===a.id)&&<NativeButton type="button" className="button ghost" disabled={removing} aria-label={'Edit test '+a.name} onClick={event=>{event.stopPropagation();setScreen({kind:'editTest',key:modalIdentity(a)});}}>Edit</NativeButton>}
      {points&&<span className={'pill'+(points.status==='ready'?' good':'')}>{examPointsLabel(points)}</span>}
-     {removeAssessment&&a.deletable&&<NativeButton type="button" className="button ghost danger" aria-label={'Delete '+a.name} disabled={removing} onClick={event=>{event.stopPropagation();void remove(a);}}>×</NativeButton>}
+     {removeAssessment&&a.deletable&&!a.official&&<NativeButton type="button" className="button ghost danger" aria-label={'Delete '+a.name} disabled={removing} onClick={event=>{event.stopPropagation();void remove(a);}}>×</NativeButton>}
     </div>;
    }):<p className="empty">{empty[title]}</p>}</div>
   </section>;
@@ -75,10 +74,10 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
  </>;
  if(searchTarget)return current?dialogs:<AssessmentDialog title="Assessment unavailable" close={close}><p>This assessment could not be opened.</p></AssessmentDialog>;
  const section=new URLSearchParams(location.search).get('section');
- if(section==='exams'||section==='coursework')return <section className="parity-landing legacy-assessments">
+ if(section==='coursework')return <section className="parity-landing legacy-assessments">
   <a href="/tests-and-exams" className="subject-page-back">← Back to Tests and Exams</a>
   <div className="page-header"><h1>Tests and Exams</h1></div>
-  {section==='exams'?<OfficialExamCalendar snapshot={snapshot} onPendingChange={onCalendarPendingChange} {...(saveCalendar?{save:saveCalendar}:{})}/>:<PrepProjects snapshot={snapshot} onPendingChange={onPrepProjectPendingChange} {...(savePrepProject?{save:savePrepProject}:{})}/>}
+  <PrepProjects snapshot={snapshot} onPendingChange={onPrepProjectPendingChange} {...(savePrepProject?{save:savePrepProject}:{})}/>
  </section>;
  return <section className="parity-landing parity-assessments legacy-assessments" aria-label="Saved assessments">
   <div className="page-header"><div><h1>Tests and Exams</h1><p className="muted">Everything you're being assessed on, from class tests to state exams.</p></div>{(saveTest||saveExamSetup)&&<NativeButton type="button" className="button primary" disabled={pending} onClick={()=>setScreen({kind:'new'})}>＋ Add a test or exam</NativeButton>}</div>

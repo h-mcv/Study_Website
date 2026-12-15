@@ -17,7 +17,7 @@ import {ExamSchedule} from './ExamSchedule';
 import {examPoints} from './exam-points-model';
 import {ExamPointsSummary} from './ExamPointsSummary';
 import {variant} from '../../site';
-import {OfficialExamCalendar} from './OfficialExamCalendar';
+import {useOfficialExamImport} from './useOfficialExamImport';
 import type {CalendarCommand} from './official-exam-calendar';
 import {PrepProjects} from '../exam-prep/PrepProjects';
 import type {PrepProjectSave} from '../exam-prep/prep-projects';
@@ -39,9 +39,10 @@ function TopicOutcomes({exam,sitting,save}:{exam:Assessment;sitting:Sitting;save
  {message&&<p role="status">{message}</p>}</div>;
 }
 export function AssessmentsView(props:AssessmentProps){
+ useOfficialExamImport(props.snapshot,props.saveExamSetup);
  return useContext(ParityContext)?<LegacyAssessments {...props}/>:<WorkspaceAssessments {...props}/>;
 }
-function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange,saveCalendar,onCalendarPendingChange}:AssessmentProps){
+function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveTopicOutcome,saveExamSetup,removeAssessment,photoRequest,onGradePendingChange,savePrepProject,onPrepProjectPendingChange}:AssessmentProps){
  const {assessments}=readAssessments(snapshot);const [editing,setEditing]=useState<{exam:string;sitting:string}|null>(null);const [removing,setRemoving]=useState(false),[removeMessage,setRemoveMessage]=useState('');
  const [testPending,setTestPending]=useState(false),[examPending,setExamPending]=useState(false),[courseworkPending,setCourseworkPending]=useState(false);
  const pending=editing!==null||removing||testPending||examPending||courseworkPending;
@@ -58,14 +59,13 @@ function WorkspaceAssessments({snapshot,saveResult,saveCoursework,saveTest,saveT
     {!items.length?<p className="sl-help">None recorded.</p>:items.map(a=>{
       const points=variant==='lc'?examPoints(snapshot,a.id):null;
       const dates=(a.start?dayLabel(a.start):'No date set')+(a.end&&a.end!==a.start?' – '+dayLabel(a.end):'');
-      const body=<>{points&&<ExamPointsSummary result={points}/>}{group==='Exams'&&a.deletable&&a.start&&a.end&&a.start<=a.end&&<Button variant="outline" disabled={pending} onClick={()=>setScheduleId(a.id)}>View exam timetable {a.name}</Button>}{removeAssessment&&a.deletable&&<Button size="sm" variant="danger" disabled={removing||!!editing} aria-label={'Delete assessment '+a.name} onClick={()=>void remove(a.id,a.name)}>Delete assessment</Button>}{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong><span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span><span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}<TopicOutcomes exam={a} sitting={s} {...(saveTopicOutcome?{save:saveTopicOutcome}:{})}/>{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<GradeResultEditor title={'Edit '+s.subject+' result'} result={s.result} save={result=>saveResult({examId:a.id,subjectId:s.subjectId,result})} close={()=>setEditing(null)}/>:<Button variant="outline" disabled={editing!==null} onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</>;
+      const body=<>{points&&<ExamPointsSummary result={points}/>}{group==='Exams'&&a.deletable&&a.start&&a.end&&a.start<=a.end&&<Button variant="outline" disabled={pending} onClick={()=>setScheduleId(a.id)}>View exam timetable {a.name}</Button>}{removeAssessment&&a.deletable&&!a.official&&<Button size="sm" variant="danger" disabled={removing||!!editing} aria-label={'Delete assessment '+a.name} onClick={()=>void remove(a.id,a.name)}>Delete assessment</Button>}{a.sittings.map(s=><div key={s.key} className="sl-card sl-stack"><strong>{s.subject}</strong>{s.officialSessions.length?s.officialSessions.map(p=><span key={p.id}>{p.title} · {dayLabel(p.date)} · {p.start}–{p.end}</span>):<span>{[s.date?dayLabel(s.date):'',s.time,s.end].filter(Boolean).join(' · ')}</span>}<span>{gradeLabel(s.result)}</span>{s.notes&&<p>{s.notes}</p>}{s.result&&typeof s.result.notes==='string'&&s.result.notes&&<p>{s.result.notes}</p>}<TopicOutcomes exam={a} sitting={s} {...(saveTopicOutcome?{save:saveTopicOutcome}:{})}/>{saveResult&&s.editable&&(editing?.exam===a.key&&editing.sitting===s.key?<GradeResultEditor title={'Edit '+s.subject+' result'} result={s.result} save={result=>saveResult({examId:a.id,subjectId:s.subjectId,result})} close={()=>setEditing(null)}/>:<Button variant="outline" disabled={editing!==null} onClick={()=>setEditing({exam:a.key,sitting:s.key})}>Edit {s.subject} result</Button>)}</div>)}</>;
       return <div key={a.key} className="sl-stack"><strong>{a.name}</strong><span className="sl-help">{dates}</span>{body}</div>;
     })}
   </section>;
  }
  return <section className="sl-stack" aria-label="Saved assessments">
  <p>Review your existing tests, examinations and coursework. {saveResult?'Result edits save to your verified account.':'This backup is read-only.'}</p>
- <OfficialExamCalendar snapshot={snapshot} {...(saveCalendar?{save:saveCalendar}:{})} onPendingChange={onCalendarPendingChange}/>
  {saveTest&&<TestEditor snapshot={snapshot} save={saveTest} onPendingChange={setTestPending}/>}
  {saveExamSetup&&<ExamSetup key={requestedExam?.sequence??0} initialExamId={requestedExam?.id} initialStep={requestedExam?.step} snapshot={snapshot} save={saveExamSetup} onPendingChange={setExamPending} {...(photoRequest?{photoRequest}:{})}/>}
  <div className="app-tool-grid">{['Upcoming tests','Waiting for results','Completed tests','Exams'].map(groupSection)}</div>

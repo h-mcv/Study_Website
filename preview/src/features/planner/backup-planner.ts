@@ -67,6 +67,14 @@ function plannerExams(value: unknown, subjects: Map<string, string>): ExamPeriod
     id: exam.id, name: string(exam.name) || ({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[string(exam.kind)] || 'Exam period', start: readDate(exam.start), end: readDate(exam.end),
     sittings: array(exam.sittings).flatMap((sitting, index): Sitting[] => {
       if (!isRecord(sitting)) return [];
+      if(typeof exam.officialYear==='number'&&Array.isArray(sitting.officialSessions)){
+        const papers=sitting.officialSessions.filter(isRecord);
+        return papers.flatMap(p=>{
+          const date=readDate(p.date),start=readTime(p.start),end=readTime(p.end);
+          if(!date||start===null||end===null||start>=end||end>=1440)return [];
+          return [{id:string(sitting.id)+'-'+string(p.id),date,subjectId:string(sitting.subjectId),editable:false,start,end,subject:string(p.title)||subjects.get(string(sitting.subjectId))||'Subject',notes:''}];
+        });
+      }
       const date = readDate(sitting.date);
       if (!date) return [];
       const start = readTime(sitting.time);

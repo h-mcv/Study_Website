@@ -4,12 +4,13 @@ import {invalidatePlans} from '../classes/class-topic-commands.ts';
 import {todayInIreland} from './assessment-model.ts';
 import {testTopics} from './test-model.ts';
 import {createAssessmentTopics} from './assessment-topics.ts';
+import {applyOfficialExamImport,type OfficialCycle} from './official-exam-import.ts';
 
 export const examKinds=[{id:'christmas',label:'Christmas exams'},{id:'summer',label:'Summer exams'},{id:'mock',label:'Mock exams'},{id:'jc',label:'Junior Cycle'},{id:'lc',label:'Leaving Certificate'},{id:'other',label:'Other'}] as const;
 export type ExamKind=typeof examKinds[number]['id'];
 export type ExamSittingDraft={priorSubjectId?:string;hasResults?:boolean;newTopicLabels?:string[];subjectId:string;customName:string;date:string;start:string;end:string;notes:string;topicIds:string[];topicsUnknown:boolean};
 export type SupervisedDraft={existingEventId?:string;date:string;start:string;end:string};
-export type ExamSetupCommand={existingId?:string;kind:ExamKind;name:string;start:string;end:string;sittings:ExamSittingDraft[];supervised:SupervisedDraft[]};
+export type ExamSetupCommand={officialImport?:{cycle:OfficialCycle;year:number};existingId?:string;kind:ExamKind;name:string;start:string;end:string;sittings:ExamSittingDraft[];supervised:SupervisedDraft[]};
 /** The legacy setup assigned one study time to multiple selected dates. */
 export function supervisedDateChoices(start:string,end:string):string[]{
  if(!readDate(start)||!readDate(end)||start>end)return [];
@@ -44,7 +45,7 @@ export function examName(kind:unknown,name:unknown){return kind==='other'?str(na
 export function readEditableExamSchedules(snapshot:LegacyStudySnapshot): (ExamSetupCommand&{existingId:string;label:string})[]{
  const exams=rows(snapshot.exams),events=rows(snapshot.events),subjects=examSubjects(snapshot);
  return exams.flatMap(exam=>{
-  if(!isRecord(exam)||!str(exam.id)||unique(exams,str(exam.id))!==exam||exam.assessmentType==='test'||exam.kind==='test'||!readDate(exam.start)||!readDate(exam.end)||str(exam.end)<str(exam.start)||!Array.isArray(exam.sittings)||!exam.sittings.length)return [];
+  if(!isRecord(exam)||exam.officialSource||!str(exam.id)||unique(exams,str(exam.id))!==exam||exam.assessmentType==='test'||exam.kind==='test'||!readDate(exam.start)||!readDate(exam.end)||str(exam.end)<str(exam.start)||!Array.isArray(exam.sittings)||!exam.sittings.length)return [];
   const kind=examKinds.find(k=>k.id===exam.kind)?.id??'other',name=kind==='other'?str(exam.name):'';
   if(kind==='other'&&!label(name))return [];
   const sittings:ExamSittingDraft[]=[];
@@ -75,6 +76,7 @@ export function readEditableExamSchedules(snapshot:LegacyStudySnapshot): (ExamSe
  });
 }
 export function applyExamSetup(snapshot:LegacyStudySnapshot,command:ExamSetupCommand,today=todayInIreland()):{snapshot:LegacyStudySnapshot}|{error:string}{
+ if(command.officialImport)return applyOfficialExamImport(snapshot,command.officialImport.cycle,command.officialImport.year,today);
  if(!readDate(today)||!readDate(command.start)||!readDate(command.end)||command.end<command.start||!examKinds.some(k=>k.id===command.kind)||command.kind==='other'&&!label(command.name)||!Array.isArray(command.sittings)||!command.sittings.length||command.sittings.length>60||!Array.isArray(command.supervised)||command.supervised.length>120)return {error:'Choose an exam kind, valid period and at least one sitting.'};
  if(snapshot.exams!==undefined&&!Array.isArray(snapshot.exams)||snapshot.events!==undefined&&!Array.isArray(snapshot.events))return {error:'Saved examinations or timetable need recovery.'};
  const exams=rows(snapshot.exams),events=rows(snapshot.events),subjects=examSubjects(snapshot);

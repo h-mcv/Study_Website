@@ -5,7 +5,6 @@ import {useRetireLegacyRootWorker} from './mobile-install';
 
 
 const GuestStudyWorkspace=lazy(()=>import('./features/account/GuestStudyWorkspace'));
-const OfficialExamCalendar=lazy(()=>import('./features/assessments/OfficialExamCalendar').then(module=>({default:module.OfficialExamCalendar})));
 
 
 import { ApplicationNavigation, SidebarFrame, ToolDirectory } from './ui/ApplicationNavigation';
@@ -398,7 +397,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
        {!parityAuth&&Calculator?<div className={parityShell?"parity-landing parity-standalone-tool":undefined}>{parityShell&&<a href={tool==='cao-points-calculator'||tool==='cao-eligibility-checker'?"/university-tools?tab=points":"/tools"} className="subject-page-back">← Back to Tools</a>}<Suspense fallback={<p role="status">Loading tool…</p>}><Calculator/></Suspense></div>:route&&!hub&&!parityAuth?<><div className="app-page-heading" hidden={parityShell&&(route.kind==='papers'||workspace==='tasks'||workspace==='games')}>{!parityDesktop&&<span className="app-nav-caption">Study workspace</span>}<h1 hidden={parityDesktop&&(parityAccount||guestStudy)&&(workspace==='study-planner'||(workspace==='study'&&!navigation.practiceSection)||workspace==='flashcards'||workspace==='timetable'||workspace==='tests-and-exams'||(workspace==='classes'&&navigation.practiceSection!=='syllabus'))}>{parityDesktop&&navigation.account.view==='settings'?'Settings':parityShell&&workspace==='tools'?'Tools':parityShell&&workspace==='tests-and-exams'?'Tests & Exams':parityShell&&workspace==='past-papers'?'Past Papers':parityShell&&workspace==='cao-planner'?'CAO Planning':parityShell&&workspace==='chat-rooms'?'Chat':parityShell&&workspace==='study'&&!navigation.practiceSection?'Study':navigation.practiceSection==='today'?'Study today':navigation.practiceSection==='mistakes'?'Mistake notebook':navigation.practiceSection==='syllabus'?'Syllabus tracker':navigation.practiceSection==='readiness'?'Exam readiness':route.label}</h1></div>
         {route.kind==='tools'&&<ToolDirectory/>}
         {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
-        {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}
+        {workspace==='tests-and-exams'&&!staging&&!(guestStudy&&planner)&&<p>Your official exams will appear here once the timetable for your exam year is published and your subjects are set up.</p>}
         {route.kind==='papers'&&!staging&&<Suspense fallback={<p role="status">Loading past papers…</p>}><PastPapers/></Suspense>}
         {route.kind==='games'&&!staging&&!(guestStudy&&planner)&&<Suspense fallback={<p role="status">Loading fun…</p>}><h1>Fun</h1><details className="card section"><summary>Sparky’s Closet</summary><ClosetGuest originalUrl={site.origin}/></details><Games/></Suspense>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}

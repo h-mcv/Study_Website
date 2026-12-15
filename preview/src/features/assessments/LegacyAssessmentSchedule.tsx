@@ -25,7 +25,7 @@ function ExamGrid({snapshot,assessment,days,open}:{snapshot:LegacyStudySnapshot;
   <div className="timetable-head time-head"/>{days.map((day,index)=><div key={day.date} className={'timetable-head day-head'+(day.date===today?' today':'')+(out(day.date)?' dayoff':'')}><div className="dow">{dayNames[index]}</div><div className="date">{Number(day.date.slice(-2))}</div></div>)}
   <div className="time-body">{hourLines(true)}</div>{days.map(day=><div key={day.date} className={'day-body'+(out(day.date)?' dayoff':'')}>{hourLines(false)}{day.slots.map(slot=>{
    const exam=slot.event.type==='examSitting';
-   const sitting=exam?assessment.sittings.find(s=>s.subjectId===slot.event.subjectId&&s.date===day.date):undefined;
+   const sitting=exam?assessment.sittings.find(s=>s.subjectId===slot.event.subjectId&&(s.date===day.date||s.officialSessions.some(p=>p.date===day.date))):undefined;
    const color=exam?assessmentSubjectColor(snapshot,slot.event.subjectId):'#2D9B6C';
    const height=(slot.end-slot.start)*scale;
    return <NativeButton type="button" className={'event-block '+slot.event.type} key={timetableSegmentKey(day,slot)}
@@ -101,7 +101,7 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
     if(sittingPassed(sitting)){if(sitting.editable)openResult?.(sitting);}
     else edit?.();
    }}/></section>
-   <div className="legend"><span><i style={{background:'#2D9B6C'}}/> Study</span><span>Tap ＋ to add an event in this period, or tap a subject's exam block to edit it before it happens or submit its grade afterwards.</span></div>
+   <div className="legend"><span><i style={{background:'#2D9B6C'}}/> Study</span><span>Tap ＋ to add an event in this period. Submit the subject grade when all of its papers have finished.</span></div>
   </div>:<p className="empty">The saved exam dates need review before a timetable can be displayed.</p>}
  </AssessmentDialog>;
 }
