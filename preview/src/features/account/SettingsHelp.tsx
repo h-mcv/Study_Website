@@ -1,11 +1,12 @@
 import {useId,useState,type ReactNode} from 'react';
+import {NativeButton} from '../../ui/native-controls';
 import './settings-sections.css';
 
 /** Inline, keyboard-accessible help. No account writes or form submissions. */
 export function SettingsHelp({label,children}:{label:string;children:ReactNode}){
  const [open,setOpen]=useState(false),id=useId();
  return <span className={'settings-help'+(open?' is-open':'')} onKeyDown={event=>{if(event.key==='Escape'&&open){event.preventDefault();event.stopPropagation();setOpen(false);}}}>
-  <button type="button" className="settings-help-button" aria-label={'Help: '+label} aria-expanded={open} aria-controls={open?id:undefined} onClick={()=>setOpen(value=>!value)}>?</button>
+  <NativeButton unstyled type="button" className="settings-help-button" aria-label={'Help: '+label} aria-expanded={open} aria-controls={open?id:undefined} onClick={()=>setOpen(value=>!value)}>?</NativeButton>
   {open&&<span className="settings-help-content" id={id} role="note">{children}</span>}
  </span>;
 }
