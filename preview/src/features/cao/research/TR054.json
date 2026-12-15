@@ -1,0 +1,364 @@
+{
+  "code": "TR054",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Cur. Occ.) Honours, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Places",
+      "value": "50 (current Trinity course page)"
+    },
+    {
+      "label": "Science",
+      "value": "H4 in an accepted laboratory science"
+    },
+    {
+      "label": "Registration",
+      "value": "CORU approved qualification"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional focus",
+      "text": "Occupational therapy helps people participate in meaningful everyday activities. The course combines human science, therapeutic techniques, clinical reasoning, evidence appraisal and supervised practice.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/occupational-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Curriculum",
+      "text": "The departmental menu contains four 60-credit years, with research and occupation-focused clinical work. Interprofessional learning is listed without an ECTS value and career planning has zero credits.",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Early stages",
+      "text": "Anatomy, psychology, professional skills and therapeutic interventions are taught alongside practical learning; service learning and assistive technology or splinting skills are part of the department's description.",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Later stages",
+      "text": "Year three develops intervention skills across children, adult physical health, mental health and older adults, group facilitation and research. Year four includes a 20-credit capstone and separate 10-credit research project.",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment",
+      "text": "The department reports written and oral examinations, group and individual assignments, presentations and projects. Practice is assessed by demonstrated competency, rather than solely written tests.",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "2026/27 placement schedule",
+      "text": "Published durations are 2, 8, 11 and 10 weeks by year; year one is dated 11–15 January 2027, only one working week. The prospective-student overview states 10 weeks in years 1–2 and 23 in years 3–4, versus 21 in this schedule. Confirm actual duration with Trinity; do not infer missing weeks.",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/practice-education/index.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional recognition",
+      "text": "CORU explicitly lists the University of Dublin four-year occupational therapy qualification. Graduates must apply for registration; the placement programme is designed to meet CORU and WFOT standards.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "H4 in Physics, Chemistry, Biology, combined Physics/Chemistry or Agricultural Science, in addition to Trinity general admission requirements. Health screening and Garda vetting apply.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/occupational-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement costs",
+      "text": "Trinity estimates approximately €120 for uniform; mandatory practice placements outside greater Dublin may require student-funded travel and accommodation.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/occupational-therapy/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Occupational therapy targets participation and independence in everyday activities; physiotherapy focuses more on movement and physical function. Compare placement geography, competency assessment and professional recognition across Trinity, UCC and Galway.",
+      "source_url": "https://www.tcd.ie/courses/undergraduate/courses/occupational-therapy/",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Departmental four-year menu with credit values; 60 credits each year from known rows."
+    },
+    {
+      "title": "Placement discrepancy",
+      "value": "2026/27 published date/duration and aggregate descriptions conflict; flagged."
+    },
+    {
+      "title": "Capstone",
+      "value": "20 credits, in addition to 10-credit research project."
+    }
+  ],
+  "caveats": [
+    "Departmental module outline is undated; not confirmed as the exact 2026/27 cohort registration list.",
+    "No current module assessment percentages or module codes verified.",
+    "No representative independent student experiences or graduate outcome figures retrieved.",
+    "Placement date and duration discrepancy requires confirmation."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Study of Occupation",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Professional Skills Development 1",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Psychology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Developmental Psychology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Applied Anatomy for Occupational Therapy",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Anatomy of Upper Limb and Back",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Biological Sciences underpinning Health and Wellness",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 1,
+      "title": "Junior Fresh Practice Education",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Study of Occupation Practice and Review",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Disability and Intellectual Disability Studies",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Professional Skills Development 2",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Social and Personality Psychology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Conditions in Occupational Therapy - Adult Physical and Children",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Occupational Therapy and Adult Mental Health 1",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Occupational Therapy Theory and Interventions for Adults - Physical (1)",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Occupational Therapy with Older Adults (1)",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Research Methods and Statistics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 2,
+      "title": "Senior Fresh Practice Education",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Study of Occupation",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Social Policy Concepts",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Occupational Therapy Theory and Interventions for Adults - Physical (2)",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Occupational Therapy with Older Adults (2)",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Occupational Therapy and Adult Mental Health 2",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Occupational Therapy for Children",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Professional Development: Group Theory and Facilitation",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Research Methods",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Health Psychology",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Junior Sophister Practice Education",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 3,
+      "title": "Inter Professional Learning",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 4,
+      "title": "Research Project",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 4,
+      "title": "Professional Identity and Cultural Competence in Occupational Therapy",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 4,
+      "title": "Leadership and Governance in Practice",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 4,
+      "title": "Career Planning",
+      "ects": 0,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 4,
+      "title": "Occupation-centred Practice: Capstone Project",
+      "ects": 20,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    },
+    {
+      "year": 4,
+      "title": "Senior Sophister Practice Education",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/"
+    }
+  ],
+  "sources": [
+    "https://www.tcd.ie/courses/undergraduate/courses/occupational-therapy/",
+    "https://www.tcd.ie/medicine/occupational-therapy/undergraduate/prospective-students/",
+    "https://www.tcd.ie/medicine/occupational-therapy/practice-education/index.html",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/"
+  ]
+}
