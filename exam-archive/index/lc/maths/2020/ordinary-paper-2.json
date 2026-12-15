@@ -1,0 +1,846 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2020,
+  "level": "ordinary",
+  "paperNumber": 2,
+  "paperFile": "lc/maths/2020/paper-paper-two-ordinary-level-ev.pdf",
+  "paperSha256": "d4f6a42b0c2022c20fa9f71fd6dbf153333b0218e6eb9bbe23192522e715c995",
+  "schemeFile": null,
+  "schemeSha256": null,
+  "sourcePacket": 5,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "missing; no inferred subpart marks",
+    "cropGeometry": "page ranges only; exact region and shared stimulus review pending",
+    "autoMarkingEnabled": false
+  },
+  "generalSchemePages": [],
+  "paperInstructionsPage": 3,
+  "sourceNotes": [
+    "All questions compulsory, according to printed instructions. Scheme not included in packet; printed parts not verified as independent marking units."
+  ],
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 6,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6"
+        ],
+        "max": 150
+      },
+      {
+        "id": "B",
+        "chooseBest": 3,
+        "parents": [
+          "Q7",
+          "Q8",
+          "Q9"
+        ],
+        "max": 150
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 25,
+      "parts": [
+        "Q1AI",
+        "Q1AII",
+        "Q1BI",
+        "Q1BII"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 25,
+      "parts": [
+        "Q2A",
+        "Q2BI",
+        "Q2BII",
+        "Q2C"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 25,
+      "parts": [
+        "Q3AI",
+        "Q3AII",
+        "Q3AIII",
+        "Q3BI",
+        "Q3BII"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 25,
+      "parts": [
+        "Q4AI",
+        "Q4AII",
+        "Q4B"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 25,
+      "parts": [
+        "Q5A",
+        "Q5B",
+        "Q5C"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 25,
+      "parts": [
+        "Q6A",
+        "Q6B"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 55,
+      "parts": [
+        "Q7AI",
+        "Q7AII",
+        "Q7AIII",
+        "Q7B",
+        "Q7CI",
+        "Q7CII"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 55,
+      "parts": [
+        "Q8AI",
+        "Q8AII",
+        "Q8AIII",
+        "Q8BI",
+        "Q8BII",
+        "Q8BIII",
+        "Q8BIV",
+        "Q8BV"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 40,
+      "parts": [
+        "Q9AI",
+        "Q9AII",
+        "Q9AIII",
+        "Q9BI",
+        "Q9BII"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1AI",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fundamental principle of counting",
+        "Combinations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1AII",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fundamental principle of counting",
+        "Division"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1BI",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        5
+      ],
+      "schemePages": [],
+      "topics": [
+        "Independent events",
+        "Probability",
+        "Ordered outcomes"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1BII",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        5
+      ],
+      "schemePages": [],
+      "topics": [
+        "Binomial probability",
+        "Exactly two successes"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2A",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        6
+      ],
+      "schemePages": [],
+      "topics": [
+        "Distance formula",
+        "Surds"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2BI",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        6
+      ],
+      "schemePages": [],
+      "topics": [
+        "Midpoint formula",
+        "Coordinate geometry"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2BII",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        7
+      ],
+      "schemePages": [],
+      "topics": [
+        "Parallel lines",
+        "Slope",
+        "Midpoint theorem"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2C",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        7
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of a triangle",
+        "Coordinate geometry"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AI",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Margin of error",
+        "Sample size"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Confidence intervals",
+        "Population proportion"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AIII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Hypothesis testing",
+        "Population proportion",
+        "Significance level"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3BI",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        9
+      ],
+      "schemePages": [],
+      "topics": [
+        "Normal distribution",
+        "Standard deviation",
+        "Empirical rule"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3BII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        9
+      ],
+      "schemePages": [],
+      "topics": [
+        "Empirical rule",
+        "Expected counts"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4AI",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        10
+      ],
+      "schemePages": [],
+      "topics": [
+        "Equation of a circle",
+        "Centre and radius"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4AII",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        10
+      ],
+      "schemePages": [],
+      "topics": [
+        "Equation of a circle",
+        "Substitution",
+        "Quadratic equations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4B",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        11
+      ],
+      "schemePages": [],
+      "topics": [
+        "Circle tangents",
+        "Equation of a line",
+        "Perpendicular slope"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5A",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        12
+      ],
+      "schemePages": [],
+      "topics": [
+        "Right-angle trigonometry",
+        "Sine ratio"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5B",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        12
+      ],
+      "schemePages": [],
+      "topics": [
+        "Right-angle trigonometry",
+        "Inverse sine"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5C",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        13
+      ],
+      "schemePages": [],
+      "topics": [
+        "Cosine rule",
+        "Trigonometry",
+        "Distances"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6A",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        14
+      ],
+      "schemePages": [],
+      "topics": [
+        "Angles in triangles",
+        "Vertically opposite angles",
+        "Simultaneous equations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6B",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        15
+      ],
+      "schemePages": [],
+      "topics": [
+        "Similar triangles",
+        "Proportional sides"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7AI",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Angles in triangles",
+        "Angle of elevation"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7AII",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Sine rule",
+        "Solving triangles"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7AIII",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        17
+      ],
+      "schemePages": [],
+      "topics": [
+        "Right-angle trigonometry",
+        "Sine ratio"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        17
+      ],
+      "schemePages": [],
+      "topics": [
+        "VAT",
+        "Unit rates",
+        "Money"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7CI",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        18
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of a regular hexagon",
+        "Equilateral triangles"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7CII",
+      "parent": "Q7",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        18
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of a sector",
+        "Area of a segment",
+        "Composite shapes"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8AI",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Percentages",
+        "Comparing proportions",
+        "Tables"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8AII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Mean",
+        "Descriptive statistics"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8AIII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Mean",
+        "Reverse calculation"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BI",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        20
+      ],
+      "schemePages": [],
+      "topics": [
+        "Data tables",
+        "Percentages",
+        "Reading data"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        20
+      ],
+      "schemePages": [],
+      "topics": [
+        "Data tables",
+        "Comparisons",
+        "Percentages"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BIII",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        20
+      ],
+      "schemePages": [],
+      "topics": [
+        "Data tables",
+        "Reading data"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BIV",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Pie charts",
+        "Angles",
+        "Relative frequency"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BV",
+      "parent": "Q8",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Pie charts",
+        "Graph construction"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Cylinder nets",
+        "Geometric reasoning",
+        "Radius"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Circumference of a circle",
+        "Cylinder nets"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AIII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of composite shapes",
+        "Surface area of a cylinder"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        23
+      ],
+      "schemePages": [],
+      "topics": [
+        "Volume of a sphere",
+        "Exact values"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        23
+      ],
+      "schemePages": [],
+      "topics": [
+        "Volume of a cylinder",
+        "Volume displacement",
+        "Rearranging formulae"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    }
+  ]
+}
