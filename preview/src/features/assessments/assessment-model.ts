@@ -32,7 +32,7 @@ export function readAssessments(snapshot:LegacyStudySnapshot,today=todayInIrelan
   const date=readDate(e.start)??readDate(e.end);
   const completed=test&&isRecord(sittings[0])&&isRecord(sittings[0].result);
   const group=test?(completed?'Completed tests':date&&date<today?'Waiting for results':'Upcoming tests'):'Exams';
-  return [{key:String(index),id,deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
+  return [{key:String(index),id,deletable:!!id&&exams.filter(x=>isRecord(x)&&x.id===id).length===1&&Array.isArray(e.sittings),official:typeof e.officialSource==='string',name:text(e.name)||({christmas:'Christmas exams',summer:'Summer exams',mock:'Mock exams',lc:'Leaving Certificate',jc:'Junior Cycle'} as Record<string,string>)[text(e.kind)]||(test?'Test':'Exam'),start:readDate(e.start),end:readDate(e.end),group,sittings:sittings.flatMap((s,i)=>{
    if(!isRecord(s))return [];
    const subjectId=text(s.subjectId),result=isRecord(s.result)?s.result:null;
    const papers=typeof e.officialYear==='number'?officialSessions(s.officialSessions,e.officialYear)??[]:[];

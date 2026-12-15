@@ -19,7 +19,8 @@ export function officialSessions(value:unknown,year:number):OfficialSession[]|nu
  return out.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 }
 export function officialExamYear(snapshot:LegacyStudySnapshot,cycle:OfficialCycle){
- const year=Number(snapshot.settings.graduationYear);
+ const value=snapshot.settings.graduationYear;
+ const year=typeof value==='number'||typeof value==='string'&&/^\d{4}$/.test(value)?Number(value):NaN;
  if(!Number.isInteger(year)||year<2026||year>2100)return null;
  // The account's graduation year is the sixth-year year, including on StudyJC.
  return cycle==='jc'?year-3:year;

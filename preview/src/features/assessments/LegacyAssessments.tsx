@@ -55,11 +55,11 @@ export function LegacyAssessments({snapshot,saveTest,saveExamSetup,saveEvent,sav
     return <div key={a.key} className="holiday-row" onClick={()=>open(a)}>
      <NativeButton type="button" className="assessment-row-open" onClick={event=>{event.stopPropagation();open(a);}} disabled={removing||a.group!=='Exams'&&!a.sittings.length}>
       <strong>{a.name}</strong><span>{dates} · {a.sittings.length} subject{a.sittings.length===1?'':'s'}{title==='Exams'&&noteCount?' · '+noteCount+' with notes':''}</span>
-      {title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</div>)}</div>}
+      {title==='Exams'&&a.sittings.length>0&&<div className="small">{a.sittings.map(s=><div key={s.key}>{s.officialSessions.length?s.officialSessions.map(p=><div key={p.id}>{p.title} · {assessmentDate(p.date)} · {p.start}–{p.end}</div>):<>{s.subject} · {assessmentDate(s.date)} · {s.time||'—'}{s.end?'–'+s.end:''}</>}</div>)}</div>}
      </NativeButton>
      {a.group!=='Exams'&&editTests.some(t=>t.id===a.id)&&<NativeButton type="button" className="button ghost" disabled={removing} aria-label={'Edit test '+a.name} onClick={event=>{event.stopPropagation();setScreen({kind:'editTest',key:modalIdentity(a)});}}>Edit</NativeButton>}
      {points&&<span className={'pill'+(points.status==='ready'?' good':'')}>{examPointsLabel(points)}</span>}
-     {removeAssessment&&a.deletable&&<NativeButton type="button" className="button ghost danger" aria-label={'Delete '+a.name} disabled={removing} onClick={event=>{event.stopPropagation();void remove(a);}}>×</NativeButton>}
+     {removeAssessment&&a.deletable&&!a.official&&<NativeButton type="button" className="button ghost danger" aria-label={'Delete '+a.name} disabled={removing} onClick={event=>{event.stopPropagation();void remove(a);}}>×</NativeButton>}
     </div>;
    }):<p className="empty">{empty[title]}</p>}</div>
   </section>;

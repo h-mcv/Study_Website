@@ -101,7 +101,7 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
     if(sittingPassed(sitting)){if(sitting.editable)openResult?.(sitting);}
     else edit?.();
    }}/></section>
-   <div className="legend"><span><i style={{background:'#2D9B6C'}}/> Study</span><span>Tap ＋ to add an event in this period, or tap a subject's exam block to edit it before it happens or submit its grade afterwards.</span></div>
+   <div className="legend"><span><i style={{background:'#2D9B6C'}}/> Study</span><span>Tap ＋ to add an event in this period. Submit the subject grade when all of its papers have finished.</span></div>
   </div>:<p className="empty">The saved exam dates need review before a timetable can be displayed.</p>}
  </AssessmentDialog>;
 }
