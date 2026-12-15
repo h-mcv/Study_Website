@@ -37,7 +37,7 @@ export function ExamGenerator({paper,docs,preferred,folder,request,scope,cloud,o
     {!specFile&&<TextArea label="Or paste official specification text" value={specText} onChange={event=>setSpecText(event.target.value)} rows={4} maxLength={350000} disabled={busy}/>}
    </details>
    <div className="sl-row"><Button disabled={busy||(!spec&&!specFile&&specText.trim().length<150)} onClick={()=>void start()}>Generate exam</Button>{busy&&!finalizing&&<Button variant="outline" onClick={()=>{active.current?.abort();active.current=null;setBusy(false);setMessage('Generation cancelled.');}}>Cancel</Button>}</div>
-   <p className="sl-help">Written exams only. Long source documents are sampled; generated material is not official and may require review. The AI service may impose usage limits.</p>
+   <p className="sl-help">Written exams only. All readable source batches are analysed before generation; the AI uses selected, source-checked evidence for each question. Generated material is not official and may require review. The AI service may impose usage limits.</p>
   </>}
   {message&&<p role="status">{message}</p>}
  </section>;
