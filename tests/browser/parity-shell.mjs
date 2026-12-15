@@ -678,7 +678,33 @@ try{
   await games.getByText('Play locally on this device',{exact:true}).click();
   await games.getByRole('group',{name:'Ultimate Tic-Tac-Toe board',exact:true}).waitFor();
   await games.getByRole('button',{name:'← Back to Games',exact:true}).click();
+  const helloUrl='https://hello-private-connections.lovable.app/app/chat/';
+  if(variant==='lc')await account.page.route(helloUrl,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Hello fixture</title><h1>Hello chat fixture</h1>'}));
   await nav.getByRole('link',{name:'Chat',exact:true}).click();
+  if(variant==='lc'){
+   const services=account.page.getByRole('group',{name:'Chat service',exact:true});
+   const hello=services.getByRole('button',{name:'Hello',exact:true});
+   const native=services.getByRole('button',{name:'StudyLC Chat',exact:true});
+   const frame=account.page.locator('iframe[title="Hello chat"]');
+   await frame.waitFor();
+   assert.equal(await hello.getAttribute('aria-pressed'),'true');
+   assert.equal(await frame.getAttribute('src'),helloUrl);
+   assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer');
+   const external=account.page.getByRole('link',{name:/Open Hello in new tab/});
+   assert.equal(await external.getAttribute('href'),helloUrl);
+   assert.equal(await external.getAttribute('target'),'_blank');
+   await account.page.frameLocator('iframe[title="Hello chat"]').getByRole('heading',{name:'Hello chat fixture'}).waitFor();
+   assert.equal(await account.page.locator('[data-chat-workspace]').count(),0);
+   await native.click();
+   await frame.waitFor({state:'detached'});
+   await account.page.locator('[data-chat-workspace]').waitFor();
+   await hello.click();
+   await frame.waitFor();
+   await native.click();
+   assert.equal(await native.getAttribute('aria-pressed'),'true');
+  }else{
+   assert.equal(await account.page.getByRole('group',{name:'Chat service',exact:true}).count(),0);
+  }
   const chat=account.page.getByRole('region',{name:'Chat rooms',exact:true});
   await oneAccount();
   await chat.getByRole('region',{name:'Direct Messages',exact:true}).waitFor();
@@ -711,6 +737,7 @@ try{
   await nav.locator('a[href="/chat-rooms"] .nav-activity-badge').waitFor({state:'detached'});
   const composerInput=chat.getByRole('textbox',{name:'Message',exact:true});
   await composerInput.fill('Hello @Fixture');
+  if(variant==='lc')assert.equal(await account.page.getByRole('group',{name:'Chat service',exact:true}).getByRole('button',{name:'Hello',exact:true}).isDisabled(),true);
   await chat.getByRole('group',{name:'Mention a room member'}).getByRole('button',{name:/Fixture classmate/}).click();
   assert.equal(await composerInput.inputValue(),'Hello @[Fixture classmate] ');
   await composerInput.fill('');
