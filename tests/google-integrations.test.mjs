@@ -100,3 +100,34 @@ test('linked task completion updates only the reviewed local task with matching 
  assert.equal(snapshot.tasks[0].done,false);
  assert.ok(applyGoogleTaskCompletion(result.snapshot,[row]).error);
 });
+
+import {applyBackgroundGoogle,googleDiscovery,googleProfileDefaults,readGoogleConnections} from '../preview/src/features/account/google-background-model.ts';
+const connection=(snapshot,status='connected')=>({id:'c',generation:'g',updated_at:'2026-12-15T10:00:00Z',status,snapshot});
+test('persistent discovery ignores failed services and fills only empty onboarding profile fields',()=>{
+ const row=connection({profile:{firstName:'Google',lastName:'Student',dob:'2009-01-01'},tasks:[{id:'a',title:'Private task',due:'2027-01-01',provider:'tasks',accountKey:'a'.repeat(64)}],errors:['tasks']});
+ assert.equal(readGoogleConnections([row,{id:'malformed'}]).length,1);
+ assert.deepEqual(googleProfileDefaults([row],{firstName:'My name'}),{firstName:'My name',lastName:'Student',dob:'2009-01-01'});
+ assert.equal(googleDiscovery(row).tasks.length,0);
+ assert.equal(googleDiscovery(connection(row.snapshot,'reconnect')).profile.firstName,undefined);
+});
+test('automatic discovery imports matched work and grades once, never restores a deleted item or creates unmatched classes',()=>{
+ const task={id:'course:assignment',title:'Worksheet',due:'2027-01-05',source:'Physics',provider:'classroom',accountKey:'a'.repeat(64)};
+ const grade={id:'grade-a',title:'Quiz',course:'Physics',date:'2026-12-10',earned:8,maximum:10};
+ const data=connection({classroom:{subjects:['Physics','Unknown course'],tasks:[task,{...task,id:'other',source:'Unknown course'}]},grades:[grade]});
+ const snapshot={settings:{onboarded:true},subjects:[{id:'p',name:'Physics'}],tasks:[],events:[],exams:[]};
+ const result=applyBackgroundGoogle(snapshot,[data],'2026-12-15').snapshot;
+ assert.equal(result.tasks.length,1);
+ assert.equal(result.tasks[0].subjectId,'p');
+ assert.equal(result.subjects.length,1);
+ assert.equal(readGoogleGrades(result).length,1);
+ assert.equal(applyBackgroundGoogle(result,[data],'2026-12-15').snapshot,result);
+ const removed={...result,tasks:[],settings:{...result.settings,googleClassroomGrades:[]}};
+ assert.equal(applyBackgroundGoogle(removed,[data],'2026-12-15').snapshot,removed);
+ assert.equal(applyBackgroundGoogle({...snapshot,settings:{}},[data]).snapshot.tasks.length,0);
+});
+test('calendar suggestions can be explicitly dismissed without changing the timetable',()=>{
+ const snapshot={settings:{},subjects:[],tasks:[],events:[]};
+ const reviewed=applyGoogleImport(snapshot,{reviewedCalendarKeys:['series-a']}).snapshot;
+ assert.deepEqual(reviewed.settings.googleBackgroundCalendarReviewed,['series-a']);
+ assert.deepEqual(reviewed.events,[]);
+});
