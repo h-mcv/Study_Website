@@ -27,7 +27,7 @@ const areas:Record<string,[string,string]> = {
  parity:['Main navigation and workspace','Sidebar / current workspace'],
  ui:['Shared interface','Current dialog or page']
 };
-const controls=new Set(['button','Button','NativeButton','IconButton','a','Link','input','NativeInput','TextInput','textarea','NativeTextArea','TextArea','select','NativeSelect','SelectField','Checkbox','RadioGroup','Segmented','Slider','Switch','Toggle','summary']);
+const controls=new Set(['button','Button','NativeButton','IconButton','a','Link','input','NativeInput','TextInput','textarea','NativeTextArea','TextArea','select','NativeSelect','SelectField','Checkbox','RadioGroup','Segmented','Slider','Switch','Toggle','summary','option','label']);
 const ignored=/^(?:[×✕✖+\-−↑↓←→…]+|[0-9]+)$/;
 function clean(value:string){
  const text=value.replace(/&amp;/g,'&').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ').trim();
@@ -52,6 +52,8 @@ function staticAttr(tag:string,attr:string){
 function actionFor(tag:string,kind:string,label:string){
  if(kind==='a'||kind==='Link')return 'Navigate or open the linked resource.';
  if(kind==='summary')return 'Expand or collapse the named section.';
+ if(kind==='option')return 'Select this option in the surrounding dropdown.';
+ if(kind==='label')return 'Identifies the adjacent form field or control.';
  if(/^(?:input|NativeInput|TextInput|textarea|NativeTextArea|TextArea)$/.test(kind))return 'Enter or edit '+label+'; saving depends on the surrounding form.';
  if(/^(?:select|NativeSelect|SelectField|Segmented|RadioGroup|Slider|Checkbox|Switch|Toggle)$/.test(kind))return 'Choose or change '+label+' in the surrounding form.';
  const handler=/\bonClick\s*=\s*\{\s*([A-Za-z_$][\w$]*)\s*\}/.exec(tag)?.[1];
@@ -62,7 +64,7 @@ function actionFor(tag:string,kind:string,label:string){
 export function extractControls(source:string,path:string):ControlRecord[]{
  const parts=path.replaceAll('\\','/').split('/');
  const group=parts[0]==='features'?parts[1]??'':parts[0]??'';
- if(/admin|design-system|fixture|test/i.test(path)||!areas[group]&&path!=='App.tsx')return [];
+ if(/(?:^|\/)(?:admin|design-system|fixtures|__tests__)(?:\/|$)|(?:\.test|\.spec)\.tsx$|(?:^|\/)Admin[^/]*\.tsx$/i.test(path)||!areas[group]&&path!=='App.tsx')return [];
  const [area,location]=areas[group]??['Website navigation','Main workspace'];
  const component=(parts.at(-1)??'').replace(/\.tsx$/,'');
  const lcOnly=group==='cao'||group==='formula'||group==='formula-book';
@@ -85,6 +87,7 @@ export function extractControls(source:string,path:string):ControlRecord[]{
    if(closing>=0){
     const body=after.slice(0,closing).trim();
     if(!/[{<]/.test(body)){const label=clean(body);if(label)labels.add(label);}
+    else if(!body.includes('{')){const label=clean(body.replace(/<[^>]*>/g,' '));if(label)labels.add(label);}
     const choice=/^\{[^{}]{0,100}\?\s*(["'])([^"']+)\1\s*:\s*(["'])([^"']+)\3\s*\}$/.exec(body);
     if(choice)for(const text of [choice[2],choice[4]]){const value=clean(text??'');if(value)labels.add(value);}
    }
@@ -93,6 +96,14 @@ export function extractControls(source:string,path:string):ControlRecord[]{
    const line=source.slice(0,m.index).split('\n').length;
    result.push({label,kind,area,location,component,line,action:actionFor(tag,kind,label),...(lcOnly?{lcOnly:true}:{})});
   }
+ }
+ // Static option arrays used by mapped/segmented controls. Only public literal
+ // labels, never their values or handlers. Some are headings; mark them as candidates.
+ for(const m of source.matchAll(/\blabel\s*:\s*(?:"([^"\n]{2,100})"|'([^'\n]{2,100})')/g)){
+  const label=clean(m[1]??m[2]??'');
+  if(!label||m.index===undefined)continue;
+  const line=source.slice(0,m.index).split('\n').length;
+  result.push({label,kind:'choice',area,location,component,line,action:'Static option label from this component; may appear in a selector, tab or mapped control. Confirm the surrounding feature.',...(lcOnly?{lcOnly:true}:{})});
  }
  return result;
 }
@@ -108,4 +119,16 @@ export function buildControlReference(root:string){
  walk(root);
  const seen=new Set<string>();
  return rows.filter(r=>{const key=[r.component,r.label,r.kind,r.action].join('|');if(seen.has(key))return false;seen.add(key);return true;}).sort((a,b)=>a.area.localeCompare(b.area)||a.component.localeCompare(b.component)||a.line-b.line);
+}
+
+/** Human-readable output generated from exactly the same inventory as Sparky. */
+export function renderControlReference(rows:readonly ControlRecord[]){
+ const cell=(value:string)=>value.replaceAll('|','\\|').replaceAll('\n',' ');
+ let result='# Source-generated website control index\n\n'+rows.length+' static labelled controls and options. Conditional, dynamic and icon-only controls may not be represented. Component location is a source anchor, not a guarantee of screen coordinates or visibility.\n\n';
+ let area='';
+ for(const row of rows){
+  if(row.area!==area){area=row.area;result+='\n## '+area+'\n\n| Label | Type | Location | Source | Action |\n| --- | --- | --- | --- | --- | --- |\n';}
+  result+='| '+[row.label,row.kind,row.location,row.component+'.tsx:'+row.line,row.action].map(cell).join(' | ')+' |\n';
+ }
+ return result;
 }
