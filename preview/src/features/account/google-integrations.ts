@@ -3,7 +3,7 @@ export const googleClientId = String(import.meta.env?.VITE_GOOGLE_INTEGRATIONS_C
 const root='https://www.googleapis.com/auth/';
 export const googleScopes={
  profile:'openid profile '+root+'user.birthday.read',
- calendar:root+'calendar.events.readonly',
+ calendar:root+'calendar.events.readonly '+root+'calendar.calendarlist.readonly',
  classroom:root+'classroom.courses.readonly '+root+'classroom.coursework.me.readonly',
  tasks:root+'tasks.readonly'
 } as const;
@@ -68,22 +68,22 @@ function dublinParts(value:string){
  const get=(key:string)=>parts.find(p=>p.type===key)?.value??'';
  return {date:[get('year'),get('month'),get('day')].join('-'),time:get('hour')+':'+get('minute')};
 }
-export function calendarActivity(event:CalendarEvent):GoogleActivity|null{
- if(!event.id||!event.recurringEventId||event.status==='cancelled'||event.transparency==='transparent'||!event.start?.dateTime||!event.end?.dateTime)return null;
+export function calendarActivity(event:CalendarEvent,includeOneOff=false):GoogleActivity|null{
+ if(!event.id||(!event.recurringEventId&&!includeOneOff)||event.status==='cancelled'||event.transparency==='transparent'||!event.start?.dateTime||!event.end?.dateTime)return null;
  const start=dublinParts(event.start.dateTime),end=dublinParts(event.end.dateTime);
  if(!start||!end||start.date!==end.date||start.time>=end.time)return null;
- return {id:event.id,title:(event.visibility==='private'||event.visibility==='confidential'?'Busy':event.summary?.trim()||'Busy').slice(0,160),date:start.date,start:start.time,end:end.time,series:event.recurringEventId};
+ return {id:event.id,title:(event.visibility==='private'||event.visibility==='confidential'?'Busy':event.summary?.trim()||'Busy').slice(0,160),date:start.date,start:start.time,end:end.time,series:event.recurringEventId??'single:'+event.id};
 }
-export async function readGoogleCalendar(token:string,now=new Date()){
+export async function readGoogleCalendar(token:string,now=new Date(),calendarId='primary',includeOneOff=false){
  const end=new Date(now.getTime()+28*86400000);
- const url=new URL('https://www.googleapis.com/calendar/v3/calendars/primary/events');
+ const url=new URL('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(calendarId)+'/events');
  url.search=new URLSearchParams({singleEvents:'true',orderBy:'startTime',timeMin:now.toISOString(),timeMax:end.toISOString(),maxResults:'250',fields:'nextPageToken,items(id,summary,status,visibility,transparency,recurringEventId,start(dateTime),end(dateTime))'}).toString();
- return (await pages<CalendarEvent>(token,url.href,'items',1000)).flatMap(event=>{const row=calendarActivity(event);return row?[row]:[];}).filter(row=>{const current=dublinParts(now.toISOString());return !!current&&(row.date>current.date||row.date===current.date&&row.start>current.time);});
+ return (await pages<CalendarEvent>(token,url.href,'items',1000)).flatMap(event=>{const row=calendarActivity(event,includeOneOff);return row?[{...row,series:calendarId+':'+row.series}]:[];}).filter(row=>{const current=dublinParts(now.toISOString());return !!current&&(row.date>current.date||row.date===current.date&&row.start>current.time);});
 }
 export type GoogleTask={id:string;title:string;due:string;source:string};
 type Course={id?:string;name?:string};
-type Submission={courseWorkId?:string;state?:string;assignedGrade?:number};
-type Coursework={id?:string;title?:string;dueDate?:{year?:number;month?:number;day?:number};state?:string};
+type Submission={courseWorkId?:string;state?:string;assignedGrade?:number;updateTime?:string};
+type Coursework={id?:string;title?:string;maxPoints?:number;dueDate?:{year?:number;month?:number;day?:number};state?:string};
 export async function readGoogleClassroom(token:string){
  const courses=(await pages<Course>(token,'https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE&studentId=me&pageSize=50','courses',30)).filter(c=>c.id&&c.name);
  const tasks:GoogleTask[]=[];
@@ -123,4 +123,28 @@ export function weeklyActivity(events:GoogleActivity[]):GoogleActivity|null{
   if(sorted.length<3||sorted.some((n,i)=>i>0&&n-(sorted[i-1]??n)!==7))return null;
  }
  return {...first,id:first.series+':weekly',date:'',weeklyDays:[...days.keys()].sort((a,b)=>a-b)};
+}
+
+export type GoogleGrade={id:string;title:string;course:string;earned:number;maximum:number;date:string};
+export async function readGoogleClassroomGrades(token:string):Promise<GoogleGrade[]>{
+ const courses=(await pages<Course>(token,'https://classroom.googleapis.com/v1/courses?courseStates=ACTIVE&studentId=me&pageSize=50','courses',30)).filter(c=>c.id&&c.name);
+ const result:GoogleGrade[]=[];
+ for(const course of courses){
+  const prefix='https://classroom.googleapis.com/v1/courses/'+encodeURIComponent(course.id!);
+  const work=await pages<Coursework>(token,prefix+'/courseWork?courseWorkStates=PUBLISHED&pageSize=100','courseWork',250);
+  const submissions=await pages<Submission>(token,prefix+'/courseWork/-/studentSubmissions?userId=me&pageSize=100','studentSubmissions',500);
+  const byId=new Map(work.map(item=>[item.id,item]));
+  for(const s of submissions){
+   if(s.state!=='RETURNED'||!s.courseWorkId||typeof s.assignedGrade!=='number'||!Number.isFinite(s.assignedGrade)||s.assignedGrade<0)continue;
+   const item=byId.get(s.courseWorkId),max=item?.maxPoints,date=s.updateTime?dublinParts(s.updateTime)?.date:undefined;
+   if(!item?.title||typeof max!=='number'||!Number.isFinite(max)||max<=0||!date)continue;
+   result.push({id:course.id+':'+s.courseWorkId,title:item.title.slice(0,160),course:course.name!.slice(0,160),earned:s.assignedGrade,maximum:max,date});
+  }
+ }
+ return result.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,500);
+}
+export type GoogleCalendarChoice={id:string;name:string;primary:boolean};
+export async function listGoogleCalendars(token:string):Promise<GoogleCalendarChoice[]>{
+ const rows=await pages<{id?:string;summary?:string;summaryOverride?:string;primary?:boolean;accessRole?:string}>(token,'https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader&maxResults=100&fields=nextPageToken,items(id,summary,summaryOverride,primary,accessRole)','items',100);
+ return rows.flatMap(row=>row.id?[{id:row.id,name:(row.summaryOverride||row.summary||'Calendar').slice(0,160),primary:row.primary===true}]:[]);
 }
