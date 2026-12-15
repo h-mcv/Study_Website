@@ -10,7 +10,7 @@ const aliases:Record<string,string>={AC:'American College Dublin',AD:'NCAD',AU:'
 export const institutionAlias=(id:string)=>aliases[id]??id;
 export function normal(value:string){return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();}
 const stop=new Set(['a','an','the','and','or','in','at','of','to','for','with','what','which','is','are','can','i','me','show','find','courses','course','degrees','degree','study','want','looking','points','point','compare','tell','about','under','below','above','over','between','from','up','maximum','minimum','max','min','less','more','than','level','nfq','please','my','like','could','would','you','near','around']);
-export function searchTerms(value:string){return normal(value.replace(/\bec\s*(?:&|and)\s*fi\b/gi,'economics finance').replace(/\bcomputer science\b/gi,'computing computer science')).split(' ').filter(t=>t&&!stop.has(t));}
+export function searchTerms(value:string){return normal(value.replace(/\bec\s*(?:&|and)\s*fi\b/gi,'economics finance')).split(' ').filter(t=>t&&!stop.has(t));}
 function words(value:string){return new Set(normal(value).split(' ').filter(t=>t.length>1&&!stop.has(t)));}
 const textCache=new WeakMap<UniversityCourse,{title:string;identity:string;category:string;content:string}>();
 function fields(course:UniversityCourse){
@@ -57,7 +57,7 @@ export function similarity(a:UniversityCourse,b:UniversityCourse,groups:readonly
  const exact=normal(a.title)===normal(b.title);
  const curated=groups.some(g=>g.codes.includes(a.code)&&g.codes.includes(b.code));
  const family=familyMatch(a,b);
- if(!curated&&!exact&&depth<2&&!family&&overlap===0)return {score:0,reason:''};
+ if(!curated&&!exact&&depth<2&&!family&&(depth===0||overlap===0))return {score:0,reason:''};
  const score=(curated?45:0)+(exact?60:0)+depth*22+Math.min(overlap,4)*10+(family?15:0)+(a.level===b.level?8:0);
  return {score,reason:exact?'Same course title':curated?'Researched comparison':depth>=3?'Closely related subject':depth>=2?'Related subject area':'Related degree or career interest'};
 }
@@ -73,7 +73,7 @@ export function relatedCourses(course:UniversityCourse,courses:readonly Universi
 const specialLabels:Record<string,string>={assessment_marked_score:'Assessment score',hpat_combined:'CAO + HPAT',gamsat:'GAMSAT',all_qualified_applicants:'All qualified applicants',assessment_required_no_numeric_score:'Additional assessment required',gamsat_required_score_unspecified:'GAMSAT required',unknown:'Not published'};
 export function scoreLabel(c:UniversityCourse,round:1|2=1){
  const points=round===1?c.points:c.round2,type=round===1?c.scoreType:c.scoreType2,raw=round===1?c.score:c.score2;
- if(type==='cao_points'&&points!==null)return String(points)+(round===1&&c.tie?'*':'');
+ if(type==='cao_points'&&points!==null)return String(points)+((round===1&&c.tie||raw?.includes('*'))?'*':'');
  const label=specialLabels[type]??'Not published';
  return raw&&type!=='all_qualified_applicants'&&type!=='unknown'?raw+' · '+label:label;
 }

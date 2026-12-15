@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {searchCourses,initialFilters,relatedCourses,scoreLabel,retrieveCourses,aiEvidence,queryFilters} from '../preview/src/features/cao/university-model.ts';
+const directory=new URL('../preview/src/features/cao/catalogue/',import.meta.url);
+const rows=readdirSync(directory).filter(name=>/^part-.*\.json$/.test(name)).flatMap(name=>JSON.parse(readFileSync(new URL(name,directory),'utf8')));
+const courses=rows.filter(r=>r.type==='course'),colleges=rows.filter(r=>r.type==='college'),groups=rows.filter(r=>r.type==='group');
+const catalogue={courses,colleges,groups};
+const commerce=courses.find(c=>c.code==='DN650');
+test('complete public active-course catalogue links all courses to colleges',()=>{
+ assert.equal(courses.length,1406);assert.equal(colleges.length,29);
+ assert.equal(new Set(courses.map(c=>c.code)).size,courses.length);
+ assert.ok(courses.every(c=>colleges.some(i=>i.institution===c.institution)));
+ assert.ok(courses.every(c=>c.points===null||c.scoreType==='cao_points'));
+ assert.ok(courses.every(c=>!Object.hasOwn(c,'course_content')&&!Object.hasOwn(c,'research_notes')));
+});
+test('exact CAO codes, aliases and ordinary points filters',()=>{
+ assert.equal(searchCourses(courses,{...initialFilters,query:'DN650'})[0].code,'DN650');
+ assert.ok(searchCourses(courses,{...initialFilters,query:'commerce UCD'}).some(c=>c.code==='DN650'));
+ const filtered=searchCourses(courses,{...initialFilters,level:'8',min:'400',max:'550'});
+ assert.ok(filtered.length>0);assert.ok(filtered.every(c=>c.level===8&&c.points!==null&&c.points>=400&&c.points<=550));
+ assert.deepEqual(searchCourses(courses,{...initialFilters,min:'600',max:'500'}),[]);
+});
+test('alternatives respect level and direction, including other commerce degrees',()=>{
+ const lower=relatedCourses(commerce,courses,groups,'lower');
+ const higher=relatedCourses(commerce,courses,groups,'higher',100);
+ assert.ok(lower.some(r=>r.course.code==='CK201'));
+ assert.ok(higher.some(r=>r.course.code==='DN670'));
+ assert.ok([...lower,...higher].every(r=>r.course.level===8&&r.course.points!==null&&r.course.code!==commerce.code));
+ assert.ok(lower.every(r=>r.gap<0));assert.ok(higher.every(r=>r.gap>0));
+ assert.equal(scoreLabel(commerce),'554');
+});
+test('AI retrieval is bounded and retains explicit course context',()=>{
+ assert.deepEqual(queryFilters('engineering under 550 points level 8'),{max:'550',level:'8'});
+ const relevant=retrieveCourses(catalogue,'Compare DN650 and DN670',[]);
+ assert.ok(relevant.some(c=>c.code==='DN650'));assert.ok(relevant.some(c=>c.code==='DN670'));
+ assert.ok(JSON.stringify(aiEvidence(relevant)).length<=15000);
+});
