@@ -232,7 +232,25 @@ export function chooseBotAction(o:BotObservation,random=Math.random):{action:Act
  // Only the pots the player can actually win count toward the call price.
  // A small margin models future bets and estimation uncertainty.
  const margin=opts.call*(preflop?0.13:0.06)+o.bigBlind*(0.08+caution);
+ // Casual AI is intentionally more willing to see a flop when the price is
+ // small, but does not chase expensive bets with weak cards. The thresholds
+ // scale with opponents, remaining stack, blinds and the contestable pot.
+ const cheap=opts.call<=own.stack*0.09&&opts.call<own.stack;
+ const unopened=preflop&&o.bet<=o.bigBlind&&opts.call<=o.bigBlind;
+ const floor=clamp(0.55/(others+1)+caution*0.5,0.07,0.29);
+ if(cheap&&unopened&&equity>=floor)return {action:'call'};
+ const smallRaise=preflop&&o.bet<=3*o.bigBlind&&opts.call<=2.5*o.bigBlind;
+ const smallFlop=o.street==='flop'&&opts.call<=1.5*o.bigBlind;
+ if(cheap&&(smallRaise||smallFlop)&&equity>=floor&&callReturn>=opts.call*(0.78+caution))return {action:'call'};
  if(callReturn>=opts.call+margin||o.street==='river'&&(callReturn>=opts.call||nonLossRate===1&&unbeatableOnRiver(o))||strong||premium&&equity>=0.45)return {action:'call'};
  return {action:'fold'};
 }
 export function botAction(h:Hand,id:string,random=Math.random){return chooseBotAction(observeBot(h,id),random);}
+
+/** A presentation-only pause, independent of hidden cards and chosen action.
+ * Gives each bot a readable turn without changing any live-room timing. */
+export function botThinkDelay(h:Hand,id:string,random=Math.random):number{
+ const o=legal(h,id);if(!o.fold)throw Error('Not bot turn');
+ const pressure=o.call>=h.bigBlind*3?350:0;
+ return Math.round(1000+clamp(random(),0,1)*1450+pressure);
+}
