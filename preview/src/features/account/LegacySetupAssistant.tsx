@@ -97,7 +97,7 @@ function Action({children,onClick,disabled=false}:{children:ReactNode;onClick:()
 }
 
 export function LegacySetupAssistant({snapshot,welcomeRequest=0,disabled=false,openPhoto,openPreferences,navigate}:Props){
- const checkpoint=setupCheckpoint(snapshot),firstName=typeof snapshot.settings.firstName==='string'&&snapshot.settings.firstName.trim()||'there';
+ const firstName=typeof snapshot.settings.firstName==='string'&&snapshot.settings.firstName.trim()||'there';
  const [step,setStep]=useState<Step|null>(welcomeRequest>0?'welcome':null);
  const receivedWelcome=useRef(welcomeRequest);
  useEffect(()=>{

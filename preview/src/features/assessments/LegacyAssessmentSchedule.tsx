@@ -47,7 +47,6 @@ export function LegacyAssessmentSchedule({snapshot,assessment,close,edit,addStud
  const points=variant==='lc'?examPoints(snapshot,assessment.id):null;
  const current=bounds?(week<bounds.first?bounds.first:week>bounds.last?bounds.last:week):'';
  const days=exam&&bounds?examScheduleDays(data,exam,current):[];
- const passed=assessment.sittings.length>0&&assessment.sittings.every(s=>sittingPassed(s));
  const notes=assessment.sittings.filter(s=>s.notes);
  const ready=points?.status==='ready';
  if(eventEditor&&saveEvent)return <TimetableEventEditor editor={eventEditor} data={data} save={async command=>{

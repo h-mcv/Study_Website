@@ -2,7 +2,7 @@ import { useContext, useState, type MouseEvent,type ReactNode } from 'react';
 import {ParityContext} from '../parity/presentation';
 import { Button, TextInput } from './controls';
 import { workspaceRoutes, toolGroups, legacyRoutes, type WorkspaceRoute } from '../workspace-routes';
-import { previewTools, previewToolPath, toolVisible, type PreviewTool } from '../tools';
+import { previewTools, previewToolPath, toolAvailable, toolVisible, type PreviewTool } from '../tools';
 import { designPreview, site, variant } from '../site';
 
 export function SidebarFrame({mode,children}:{mode:'hover'|'expanded'|'collapsed';children:ReactNode}){
@@ -29,13 +29,13 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate,onOpenAd
     <TextInput label="Find a study tool" type="search" value={query} onChange={event=>setQuery(event.target.value)} onClear={()=>setQuery('')}/>
     {search==='admin'&&onOpenAdmin&&<Button variant="outline" onClick={()=>{setQuery('');onOpenAdmin();}}>Open admin dashboard</Button>}
     {toolGroups.map(group=>{
-      const slugs=group.slugs.filter(slug=>toolVisible(slug,variant)&&previewTools[slug].toLocaleLowerCase().includes(search));
+      const slugs=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLocaleLowerCase().includes(search));
       return slugs.length>0?<div key={group.label} className="app-nav-group">
        <span className="app-nav-caption">{group.label}</span>
        {slugs.map(slug=><a key={slug} href={previewToolPath(slug)} onClick={onNavigate} aria-current={tool===slug?'page':undefined}>{previewTools[slug]}</a>)}
       </div>:null;
     })}
-    {search&&!(search==='admin'&&onOpenAdmin)&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolVisible(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
+    {search&&!(search==='admin'&&onOpenAdmin)&&!'maths helper'.includes(search)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLocaleLowerCase().includes(search))&&<p role="status">No matching study tools.</p>}
    </div>
    {legacyRoutes.length>0&&<div className="app-nav-group app-legacy-links">
     <span className="app-nav-caption">Still on the original site</span>
@@ -71,11 +71,11 @@ export function ToolDirectory(){
  return <section className="study-panel sl-stack" aria-label="Study tool directory">
   <TextInput label="Search tool directory" value={query} onChange={event=>setQuery(event.target.value)} type="search"/>
   {toolGroups.map(group=>{
-   const matches=group.slugs.filter(slug=>toolVisible(slug,variant)&&previewTools[slug].toLowerCase().includes(q));
+   const matches=group.slugs.filter(slug=>toolAvailable(slug,variant)&&previewTools[slug].toLowerCase().includes(q));
    return matches.length>0?<section className="sl-stack" key={group.label}><h2>{group.label}</h2><div className="app-tool-grid">{matches.map(slug=><a className="app-tool-tile" key={slug} href={previewToolPath(slug)}><strong>{previewTools[slug]}</strong><span>Open tool →</span></a>)}</div></section>:null;
   })}
   {(!q||'maths helper'.includes(q))&&<section className="sl-stack"><h2>AI study assistant</h2><div className="app-tool-grid"><a className="app-tool-tile" href="/maths-helper"><strong>Maths Helper</strong><span>Open tutor →</span></a></div></section>}
-  {q&&!'maths helper'.includes(q)&&!Object.entries(previewTools).some(([slug,label])=>toolVisible(slug as PreviewTool,variant)&&label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
+  {q&&!'maths helper'.includes(q)&&!Object.entries(previewTools).some(([slug,label])=>toolAvailable(slug as PreviewTool,variant)&&label.toLowerCase().includes(q))&&<p role="status">No matching tools.</p>}
   {q&&<Button variant="outline" onClick={()=>setQuery('')}>Clear directory search</Button>}
  </section>;
 }

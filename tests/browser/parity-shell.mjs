@@ -262,8 +262,8 @@ try{
   }
   await guest.page.goto(origin+'/tools');
   const directory=guest.page.getByRole('region',{name:'Study tool directory',exact:true});
-  await directory.getByRole('heading',{name:'Organisation',exact:true}).waitFor().catch(async error=>{throw Error('Tools directory at '+guest.page.url()+': '+(await guest.page.locator('h1,h2').allTextContents()).join(' / '),{cause:error});});
-  await directory.getByRole('link',{name:/Graph plotter/}).getByText('Plot a function of x and inspect sampled values on the graph.',{exact:true}).waitFor();
+  assert.equal(await directory.getByRole('link').count(),variant==='lc'?16:13);
+  assert.equal(await directory.getByRole('link',{name:/Graph plotter/}).count(),0);
   await guest.page.goto(origin+'/past-papers');
   const openGuestPaper=async()=>{
    const papers=guest.page.getByRole('region',{name:'Past papers',exact:true});
@@ -330,7 +330,7 @@ try{
   await guest.page.reload();
   await guest.page.getByText('Complete revised algebra problem set',{exact:true}).waitFor();
   const guestNav=guest.page.getByRole('navigation',{name:'Main navigation'});
-  await guestNav.getByRole('link',{name:'Games',exact:true}).click();
+  await guestNav.getByRole('link',{name:'Fun',exact:true}).click();
   const localGames=guest.page.getByRole('region',{name:'Games workspace'});
   await localGames.getByRole('button',{name:'Snake',exact:true}).click();
   await localGames.getByRole('group',{name:'Speed'}).getByRole('button',{name:'Fast',exact:true}).click();
@@ -338,7 +338,7 @@ try{
   await guest.page.reload();
   await localGames.getByRole('button',{name:'Snake',exact:true}).click();
   assert.equal(await localGames.getByRole('group',{name:'Speed'}).getByRole('button',{name:'Fast',exact:true}).getAttribute('aria-pressed'),'true');
-  await guestNav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
+  await guest.page.locator('summary').filter({hasText:'Sparky’s Closet'}).click();
   await guest.page.getByRole('region',{name:'Sparky’s Closet'}).getByRole('heading',{name:'Subject Expressions',exact:true}).waitFor();
   await guest.page.getByRole('button',{name:'Settings',exact:true}).click();
   {
@@ -400,7 +400,7 @@ try{
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
   await account.page.getByRole('region',{name:'This week',exact:true}).waitFor();
   const labels=await nav.getByRole('link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
-  assert.deepEqual(labels,['Dashboard','Tasks','Study','Classes','Flashcards','Tests & Exams','Past Papers',"Sparky's Closet",...(variant==='lc'?['CAO Planning']:[]),'Insights','Timetable','Tools','Games','Chat']);
+  assert.deepEqual(labels,['Dashboard','Tasks','Study','Classes','Flashcards','Tests & Exams','Past Papers',...(variant==='lc'?['CAO Planning']:[]),'Insights','Timetable','Tools','Fun','Chat']);
   const range=account.page.getByRole('region',{name:'This week',exact:true}).locator('.view-range');const before=await range.textContent();
   await account.page.getByRole('button',{name:'Next week'}).click();assert.notEqual(await range.textContent(),before);
   await account.page.getByRole('button',{name:'Today',exact:true}).click();assert.equal(await range.textContent(),before);
@@ -424,7 +424,7 @@ try{
   await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).waitFor();await study.getByRole('button',{name:'Previous day',exact:true}).click();
   assert.equal(await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).count(),0);
   await study.getByRole('button',{name:'Today',exact:true}).click();
-  await study.getByRole('link',{name:'What should I study today?',exact:true}).waitFor();
+  assert.equal(await study.getByRole('link',{name:'What should I study today?',exact:true}).count(),0);
   await study.getByRole('button',{name:'▶ Start Study Mode',exact:true}).click();
   const guided=account.page.getByRole('region',{name:'Guided study mode',exact:true});
   const studyStart=account.page.getByRole('dialog',{name:'Start Study Mode',exact:true});
@@ -588,8 +588,8 @@ try{
   const coursework=assessment.getByRole('region',{name:'Exam Tasks',exact:true});
   await coursework.getByRole('button',{name:'＋ Add',exact:true}).click();
   await account.page.getByRole('dialog',{name:'No matching subjects'}).getByRole('button',{name:'Close',exact:true}).click();
-  await assessment.getByRole('link',{name:'Exam timetable',exact:true}).waitFor();
-  await assessment.getByRole('link',{name:'Coursework manager',exact:true}).waitFor();
+  assert.equal(await assessment.getByRole('link',{name:'Exam timetable',exact:true}).count(),0);
+  assert.equal(await assessment.getByRole('link',{name:'Coursework manager',exact:true}).count(),0);
   await account.page.setViewportSize({width:700,height:900});
   assert.equal((await assessment.locator('.tests-exams-columns').evaluate(e=>getComputedStyle(e).gridTemplateColumns)).split(' ').length,1);
   await account.page.setViewportSize({width:1280,height:900});
@@ -613,8 +613,7 @@ try{
   const insights=account.page.getByRole('region',{name:'Saved study insights'});await insights.getByRole('heading',{name:'Subject results over time',exact:true}).waitFor();
   await insights.getByRole('heading',{name:'Study time vs results',exact:true}).waitFor();
   if(variant==='lc')await insights.getByRole('heading',{name:'CAO trajectory over time',exact:true}).waitFor();
-  await insights.getByRole('link',{name:'Exam readiness',exact:true}).waitFor();
-  assert.equal(await insights.getByRole('link',{name:'Exam readiness',exact:true}).getAttribute('href'),'/insights?section=readiness');
+  assert.equal(await insights.getByRole('link',{name:'Exam readiness',exact:true}).count(),0);
   await insights.getByRole('img',{name:'Subject results over time',exact:true}).locator('title').filter({hasText:/90%/}).waitFor({state:'attached'});
   await nav.getByRole('link',{name:'Past Papers',exact:true}).click();
   const papers=account.page.getByRole('region',{name:'Past papers',exact:true});
@@ -652,7 +651,7 @@ try{
   await papers.getByLabel('Search subjects').fill('mathe');
   await papers.getByRole('button',{name:'← Back to levels',exact:true}).click();
   assert.equal(await papers.getByLabel('Search subjects').inputValue(),'');
-  await nav.getByRole('link',{name:'Games',exact:true}).click();
+  await nav.getByRole('link',{name:'Fun',exact:true}).click();
   const games=account.page.getByRole('region',{name:'Games workspace'});
   await games.locator('.class-grid').waitFor();
   assert.equal(await games.locator('.class-tile').count(),20);
@@ -720,7 +719,8 @@ try{
   await chat.getByRole('button',{name:'← All chats',exact:true}).click();
   await oneAccount();
 
-  await nav.getByRole('link',{name:"Sparky's Closet",exact:true}).click();
+  await nav.getByRole('link',{name:'Fun',exact:true}).click();
+  await account.page.locator('summary').filter({hasText:'Sparky’s Closet'}).click();
   const closet=account.page.getByRole('region',{name:'Sparky’s Closet',exact:true});
   await closet.getByRole('heading',{name:'Expressions',exact:true}).waitFor();
   await closet.getByRole('heading',{name:'Subject Expressions',exact:true}).waitFor();
