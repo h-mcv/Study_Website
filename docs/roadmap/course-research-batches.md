@@ -151,3 +151,13 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - DC208: exact second-year 60-credit registration structure and PASS option, indicative other-year curricula, 65-credit initial progression rule, 1/3 and 2/3 final weighting, PSI accreditation through August 2028 and qualified independent discussion.
 - Four profiles read back on main: 37 sections and 189 module/option/grouped entries. JSON parsing, unique module keys, source URL membership and known core credit totals checked. No catalogue or comparison changes, no local build/browser test. All remain partial.
 - Prior baseline 35 fully expanded; 66 further partial; 45 awaiting expansion (101/146 touched). Next DN262, DN425, GY318, LM056, TU867 (532), subject to prior coverage.
+
+## 2026-12-15 — batch 71
+
+- DN262: complete published named core/option tables, 240-credit structure and chemistry choice, 1,600-hour placement with 50/20/30 assessment weights and prerequisite/contract rules. AfN accreditation is university-stated; independent directory match not established.
+- DN425: all published named modules, three-stage credit structure, 140-hour placement and 40/60 assessment split, thesis, admissions and course comparisons. Catalogue 532 retained versus UCD unspecified-round 531.
+- GY318: full published named 37-row menu with 45+15 and three 60-credit stages, paid industrial experience and career context. Placement year discrepancy explicitly flagged; alternative final-year menu missing.
+- LM056: extensive normal-pathway module options, selection bounds, two 30-credit international blocks and optional dual degree; duplicate inconsistent MK4017 listing omitted in semester eight. Individual module credit/assessment tables outstanding.
+- TU867: four-year semester menu, 30-week clinical placement, entry requirements and CORU-approved qualification checked directly; individual credits/assessment splits outstanding. Independent sector discussion distinguished from course-specific review.
+- Five files read back on main: 49 sections, 256 module/option/grouped entries; JSON, module key uniqueness, source mapping and known core credit sums checked. No catalogue or comparison changes, no local build/browser test. All remain partial.
+- Prior baseline 35 fully expanded; 71 further partial; 40 awaiting expansion (106/146 touched). Next CK402, GY319, LM116 (531), GY209 (530), then remaining descending eligible courses, subject to prior coverage.
