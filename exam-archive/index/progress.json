@@ -10,8 +10,8 @@
   ],
   "totalPackets": 98,
   "sourcePapersReceived": 25,
-  "completedTopicAndScalePapers": 18,
-  "completedUnits": 741,
+  "completedTopicAndScalePapers": 20,
+  "completedUnits": 806,
   "automaticMarkingReadyPapers": 0,
   "completed": [
     {
@@ -193,40 +193,55 @@
       "schemeSha256": "6626b366d885fd127e00d38737223dcda09da805980f8a126b0cf251e6da6365",
       "stage": "topic-and-scale-indexed",
       "automaticMarkingReady": false
-    }
-  ],
-  "queued": [
+    },
     {
-      "packet": 5,
       "paperFile": "lc/maths/2020/paper-paper-two-higher-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": true
+      "indexFile": "exam-archive/index/lc/maths/2020/higher-paper-2.json",
+      "units": 30,
+      "sourceSha256": "047919572be81c9ce54a4b55078737f238cc2001900f494e66e58a2a4f40d559",
+      "schemeSha256": "6626b366d885fd127e00d38737223dcda09da805980f8a126b0cf251e6da6365",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false,
+      "blocker": "Q4 summary and detailed marking scale disagreement; two mapped entries provisional"
     },
     {
-      "packet": 5,
       "paperFile": "lc/maths/2020/paper-paper-one-ordinary-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": false
+      "indexFile": "exam-archive/index/lc/maths/2020/ordinary-paper-1.json",
+      "units": 41,
+      "sourceSha256": "9fefccdb002cdf45601ad1ea15fe3077f2379cb120f3ee38b62ee9cb9230d001",
+      "schemeSha256": null,
+      "stage": "topic-indexed-scheme-missing",
+      "automaticMarkingReady": false
     },
     {
-      "packet": 5,
       "paperFile": "lc/maths/2020/paper-paper-two-ordinary-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": false
+      "indexFile": "exam-archive/index/lc/maths/2020/ordinary-paper-2.json",
+      "units": 40,
+      "sourceSha256": "d4f6a42b0c2022c20fa9f71fd6dbf153333b0218e6eb9bbe23192522e715c995",
+      "schemeSha256": null,
+      "stage": "topic-indexed-scheme-missing",
+      "automaticMarkingReady": false
     },
     {
-      "packet": 5,
       "paperFile": "lc/maths/2020/paper-foundation-level-ev.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": false
+      "indexFile": "exam-archive/index/lc/maths/2020/foundation.json",
+      "units": 39,
+      "sourceSha256": "f0b52c31fb99a16008f8b4a69439e214ba4cba3b9579df8617a5b71de3dd7ab8",
+      "schemeSha256": null,
+      "stage": "topic-indexed-scheme-missing",
+      "automaticMarkingReady": false
     },
     {
-      "packet": 5,
       "paperFile": "lc/maths/2019/paper-paper-one-higher-level.pdf",
-      "stage": "not yet categorised",
-      "schemeAvailableInPacket": true
+      "indexFile": "exam-archive/index/lc/maths/2019/higher-paper-1.json",
+      "units": 35,
+      "sourceSha256": "0957e7caac5f7827a7abcd9a6101ae4b4bb73b9d8a4bb6d5d5662b667767ef33",
+      "schemeSha256": "939dabdcff1d17b57e98911cb035dd928e1c997b235d4479029438c61fe34383",
+      "stage": "topic-and-scale-indexed",
+      "automaticMarkingReady": false
     }
   ],
+  "queued": [],
   "notes": [
     "All source hashes of received PDFs verified against packet manifests.",
     "Index is not wired into production search yet. Question crop regions and precise answer geometry require separate review; the first two papers include candidate crop rectangles, the remaining three have page ranges.",
@@ -234,13 +249,14 @@
     "Do not treat these records as production marking rubrics.",
     "Packet 002 complete at topic-index level. Four papers have year- and component-specific base scales; 2025 Foundation has no supplied scheme, so its 59 subpart groupings and marks are unverified. Conditional full-credit-minus-one deductions require rubric review. 2025 Higher P1 Q10 scheme headers say 40, but printed paper and sum of scales say 50.",
     "Packet 003 topic and base scale mapping complete. All five paper and scheme hashes independently checked against ZIP bytes; 2023 HL duplicate scheme aliases have identical hashes. 2022 HL P1 raw maximum is 220 with best four Section A and best two Section B questions. Full rubric and visual crop review outstanding. Resume using HANDOFF.md.",
-    "Packet 004: all 5 papers and 3 distinct schemes verified against SHA256 and page counts. Four papers have base scales mapped, 2021 Foundation (58 printed subparts) has no supplied scheme. 2022/2021 HL raw maximum 220, 2021 Foundation 230, 2020 HL P1 compulsory 300 with unequal Section B question weights (50,45,55). Topic and base scale pass only; visual crop, full conditional rubric and independent source review outstanding. Resume packet 005."
+    "Packet 004: all 5 papers and 3 distinct schemes verified against SHA256 and page counts. Four papers have base scales mapped, 2021 Foundation (58 printed subparts) has no supplied scheme. 2022/2021 HL raw maximum 220, 2021 Foundation 230, 2020 HL P1 compulsory 300 with unequal Section B question weights (50,45,55). Topic and base scale pass only; visual crop, full conditional rubric and independent source review outstanding. Resume packet 005.",
+    "Packet 005 topic pass complete. All five paper and two scheme PDF hashes and page counts match supplied manifests. Two higher papers have base scales mapped; 2020 OL P1/P2 and Foundation have no scheme in packet. 2020 HL P2 Q4 summary (10C,15D) contradicts detailed notes (15D,10D); detailed marks provisionally recorded, grading blocked. All five papers are compulsory 300-mark structures. No more attached unprocessed papers; request packets 006–010. Exact crop and full rubric review pending."
   ],
-  "completedTopicOnlyPapers": 2,
-  "completedTopicPapers": 20,
-  "topicOnlyEntries": 117,
-  "totalIndexedEntries": 858,
+  "completedTopicOnlyPapers": 5,
+  "completedTopicPapers": 25,
+  "topicOnlyEntries": 237,
+  "totalIndexedEntries": 1043,
   "handoffFile": "exam-archive/index/HANDOFF.md",
-  "lastCompletedPacket": 4,
-  "nextPacket": 5
+  "lastCompletedPacket": 5,
+  "nextPacket": 6
 }
