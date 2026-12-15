@@ -1,0 +1,459 @@
+{
+  "code": "GY502",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Occupational Therapy, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "542"
+    },
+    {
+      "label": "Practice education",
+      "value": "1,000 hours minimum"
+    },
+    {
+      "label": "Professional recognition",
+      "value": "CORU approved qualification; WFOT accreditation stated by university"
+    },
+    {
+      "label": "Required subjects",
+      "value": "Irish, English, third language, mathematics, laboratory science, one other"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Curriculum",
+      "text": "Study progresses from anatomy, psychology and foundations to paediatrics, intellectual disability, neurological and community services, then research and management.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Credits",
+      "text": "All four published stages contain 60 ECTS. Four placement modules carry zero credits but are compulsory; associated assessed case studies carry 40 credits across stages 2–4.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement minimum",
+      "text": "At least 1,000 hours, including 250 hours in mental health/psychosocial practice and 250 in physical/sensory disability practice. Completion of placements and academic requirements is necessary.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement calendar",
+      "text": "Current page lists eight weeks in year 2, eight in year 3 and two eight-week blocks in year 4. It describes practice throughout four years but does not specify the first-year duration; no extra dates inferred.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement geography",
+      "text": "University allocates supervisors and placements nationwide, potentially outside Galway; international opportunities may be available in the final year.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Learning methods",
+      "text": "Small-group sessions and simulation allow practice with assistive equipment, interviewing, group facilitation and seating or splinting assessment.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research",
+      "text": "Final stage includes a 20-credit individual research project and 10-credit management module.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional eligibility",
+      "text": "The Galway award is named on CORU's approved list. Registration requires a separate application; recognition overseas depends on local rules.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admission and clinical conditions",
+      "text": "Two H5 and four O6/H7, with the six subject categories listed above, subject to exemptions. Vaccination evidence and vetting are required.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Compared with TR054, Galway publishes four zero-credit competency placement modules and assessed case-study credits; compare geography and compulsory placement costs as well as modules. Compared with LM104, its qualification is already on the statutory approved list.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All 38 current published required rows, including zero-credit placement modules."
+    },
+    {
+      "title": "Credit validation",
+      "value": "60 ECTS in each of four stages."
+    },
+    {
+      "title": "Research",
+      "value": "20 ECTS final-year project."
+    }
+  ],
+  "caveats": [
+    "Individual module assessment breakdowns inaccessible.",
+    "No verified course-specific independent student experience or cohort outcomes.",
+    "First-year clinical duration not specified in current placement timetable."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "OY110",
+      "title": "Mental Health 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SI317",
+      "title": "Human Body Function",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "OY107",
+      "title": "Principles for Practice/Fundamentals",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "AN230",
+      "title": "Human Body Structure",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "PS1105",
+      "title": "Introduction to Psychology",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "PS4102",
+      "title": "Forensic and Clinical Psychology",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "OY108",
+      "title": "Enabling Occupation - Physical Disability",
+      "ects": 10,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "OY109",
+      "title": "Groupwork & Professional Skills",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "OY111",
+      "title": "Mental Health 2",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "PS1101",
+      "title": "Developmental Psychology",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY2111",
+      "title": "Communication for Practice",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "AN208",
+      "title": "Neuroanatomy",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "SI209",
+      "title": "Neurophysiology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "PS151",
+      "title": "Health Psychology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY212",
+      "title": "Fundamentals of Occupational Therapy 2",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY2116",
+      "title": "Enabling Occupation - Paediatrics",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY2115",
+      "title": "Practice Education 1",
+      "ects": 0,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY2110",
+      "title": "Occupational Science",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY2103",
+      "title": "Social Policy",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY2113",
+      "title": "Practice Education - Case Study 1",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "OY215",
+      "title": "Enabling Occupation - Intellectual Disability",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY312",
+      "title": "Enabling Occupation - Older Adults",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY308",
+      "title": "Standardised Testing",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY306",
+      "title": "Evidence Based Practice",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY3115",
+      "title": "Community Engagement",
+      "ects": 10,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY3105",
+      "title": "Cognitive Neuropsychology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY3106",
+      "title": "Enabling Occupation - Community Practice",
+      "ects": 10,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY3108",
+      "title": "Practice Education 2",
+      "ects": 0,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY3107",
+      "title": "Practice Education - Case Study 2",
+      "ects": 10,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY309",
+      "title": "Neurology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "OY307",
+      "title": "Research Methods",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY4106",
+      "title": "Practice Education 4",
+      "ects": 0,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY4105",
+      "title": "Practice Education 3",
+      "ects": 0,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY4104",
+      "title": "Practice Education - Case Study 4",
+      "ects": 15,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY4103",
+      "title": "Practice Education - Case Study 3",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY409",
+      "title": "Preparation for Practice",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY403",
+      "title": "Research Project",
+      "ects": 20,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "OY404",
+      "title": "Management",
+      "ects": 10,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/occupational-therapy.html",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/occupational-therapists/"
+  ]
+}
