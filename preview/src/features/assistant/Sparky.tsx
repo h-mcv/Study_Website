@@ -41,7 +41,7 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
   if(importPending||!request||pending.current||writePending.current||!question.trim())return;
   const text=question.trim(),revision=source?.revision,today=localStudyDate(),sharedContext=!!(share&&source);
   let input:ReturnType<typeof buildSparkyRequest>,context:ReturnType<typeof sparkyContext>|undefined,tools:ReturnType<typeof assistantToolContext>|undefined;
-  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;tools=share&&source?.commitTool?assistantToolContext(source.snapshot):undefined;input=buildSparkyRequest(text,today,history,context,!!source,tools,source?.allowCao!==false);}
+  try{context=share&&source?sparkyContext(source.snapshot,today):undefined;tools=share&&source?.commitTool?assistantToolContext(source.snapshot,text):undefined;input=buildSparkyRequest(text,today,history,context,!!source,tools,source?.allowCao!==false);}
   catch(e){setError(e instanceof Error?e.message:'Could not prepare this request.');return;}
   const controller=new AbortController();pending.current=controller;setBusy(true);setError('');setMessage('');setProposal(null);setToolProposal(null);
   try{
@@ -118,10 +118,11 @@ export default function Sparky({request,source,originalUrl,onPendingChange,onUse
    {proposalCard}{toolCard}
    {saving&&<p role="status">Confirming the task save…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
    {request&&<details className="legacy-sparky-context"><summary>Study context and privacy</summary>
-     <p className="small">Sparky sends your question and up to two recent exchanges when you press Send. Chat stays in memory in this workspace. Review and confirm any proposed account changes.</p>{contextChoice}
+     <p className="small">Sparky sends your question and up to two recent exchanges when you press Send. Chat stays in memory in this workspace. Review and confirm any proposed account changes.</p>
    </details>}
   </div>
   <div className="legacy-sparky-footer">
+   {contextChoice}
    {(request||importPending)&&<TimetableImport compact {...(source?{source}:{})} {...(request?{request}:{})} onPendingChange={setImportPending} disabled={busy||saving||!!proposal||!!toolProposal}/>}
    <form className="legacy-sparky-composer" onSubmit={event=>{event.preventDefault();void send();}}>
     <NativeInput unstyled aria-label="Ask Sparky" placeholder="Ask Sparky, or attach a timetable photo..." value={question} onChange={event=>setQuestion(event.target.value)} maxLength={5000} disabled={busy||saving||importPending}/>
