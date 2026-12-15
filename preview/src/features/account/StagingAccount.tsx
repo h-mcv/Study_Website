@@ -109,6 +109,7 @@ import { requestAdaptiveBatch,applyGeneratedQuestions } from '../flashcards/adap
 import { bankSelection,isAdaptiveReview } from '../flashcards/adaptive-bank';
 import { readLegacyReviewSessions } from '../flashcards/legacy-review-sessions';
 import { createStudyAiJson } from '../../data/study-ai-json';
+import {installImprovementReporter} from '../../data/improvement-queue';
 import MathsHelper from '../assistant/MathsHelper';
 import Sparky from '../assistant/Sparky';
 import {SparkyDock} from '../assistant/SparkyDock';
@@ -207,6 +208,7 @@ function AccountWorkspace({ client, session, recoveryFetch, storage, config, ini
   const [selection, setSelection] = useState<{ owner: string; id: string | null } | null>(null);
   const [remoteChange, setRemoteChange] = useState<object | null>(null);
   const account = snapshot.status === 'account' ? snapshot : null;
+  useEffect(()=>account?installImprovementReporter(client,session,account.accountId):undefined,[client,session,account?.accountId]);
   const spotifyEnabled=spotifyReleaseEnabled({approved:import.meta.env.VITE_STUDY_SPOTIFY_APPROVED==='1',production,origin:window.location.origin});
   const mathsRequest = useMemo(() => createStudyAiJson(client.functions, session), [client, session]);
   const courseSpecReader=useMemo(()=>createCourseSpecReader(client.functions,session),[client,session]);

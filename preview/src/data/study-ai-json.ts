@@ -1,4 +1,5 @@
 import { isRecord } from './legacy-snapshot.ts';
+import {reportImprovementError} from './improvement-queue.ts';
 import { type createStudySession } from './study-session.ts';
 
 export type StudyAiImage = { mimeType: 'image/jpeg'; data: string };
@@ -104,7 +105,9 @@ export function createStudyAiJson(
       const cancelled = new Promise<AiFailure>(resolve => {
         control.signal.addEventListener('abort', () => resolve({ status: 'cancelled' }), { once: true });
       });
-      return await Promise.race([invoke(), cancelled]);
+      const result=await Promise.race([invoke(), cancelled]);
+      if(result.status==='invalid-response'||result.status==='unavailable'||result.status==='rate-limited')reportImprovementError('ai',result.status);
+      return result;
     } finally {
       unsubscribe();
       signal?.removeEventListener('abort', cancel);

@@ -13,6 +13,7 @@ import {CaoPointsCalculator} from '../tools/CaoPointsCalculator';
 import {assessMissingSubjects,impactLabels,impactOrder,subjectOptions,type SubjectAssessment,type SubjectImpact} from './subject-requirements';
 import {targetCombinations} from './points';
 import {CourseResearch,ResearchFacts} from './CourseResearch';
+import {ImprovementRequestButton} from '../feedback/ImprovementRequestButton';
 import collegeDetails from './supplemental/college-details.json';
 import './university-tools.css';
 const WrittenComparisons=lazy(()=>import('./WrittenComparisons').then(m=>({default:m.WrittenComparisons})));
@@ -77,7 +78,7 @@ function CourseDetail({course:c,catalogue,actions,onBack,onCollege,onAi}:{course
  const [direction,setDirection]=useState<'similar'|'higher'|'lower'>('similar');
  const alternatives=useMemo(()=>relatedCourses(c,catalogue.courses,catalogue.groups,direction,8),[c,catalogue,direction]);
  const requirements=requirementRows(c).filter(row=>row.value!=='Not available');
- return <div className="sl-stack university-detail"><div className="university-actions"><Button variant="ghost" onClick={onBack}>← Back to courses</Button><Button variant="outline" onClick={onAi}>Ask AI about this course</Button></div>
+ return <div className="sl-stack university-detail"><div className="university-actions"><Button variant="ghost" onClick={onBack}>← Back to courses</Button><Button variant="outline" onClick={onAi}>Ask AI about this course</Button><ImprovementRequestButton courseCode={c.code} courseTitle={c.title}/></div>
   <section className="card section sl-stack"><div className="university-detail-head"><div><span className="university-code">{c.code} · NFQ Level {c.level}</span><h2>{c.title}</h2><NativeButton unstyled type="button" className="university-title-link university-inline-link" onClick={()=>onCollege(c.institution)}>{c.college}</NativeButton><p className="small">{c.location} · {c.category.join(' / ')}</p>{c.secondary.length>0&&<p className="small">Also classified under: {c.secondary.map(path=>path.join(' / ')).join(' · ')}</p>}{c.new&&<p className="small">New in the 2027 catalogue</p>}</div><div className="university-detail-points"><strong>{scoreLabel(c)}</strong><span>2026 Round 1</span></div></div>
   <CourseActions course={c} actions={actions}/><div className="university-facts">{courseFacts(c).filter(row=>!['CAO code','College','Campus / location','NFQ level','2026 Round 1','Restricted course'].includes(row.label)&&row.value!=='Not available').map(row=><div key={row.label}><span>{row.label}</span><strong>{row.value}</strong></div>)}</div>
   <p>{c.summary}</p><p className="small">2026 scores are historical, not 2027 cut-offs. {c.tie?'* Not all applicants at the published score received an offer. ':''}Points do not establish eligibility or course quality.</p>

@@ -3,6 +3,7 @@ import {useContext,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {NativeButton} from '../ui/native-controls';
 import {ParityContext} from './presentation';
 import {LegacyDialog} from './LegacyDialog';
+import {ImprovementRequestButton} from '../features/feedback/ImprovementRequestButton';
 import {variant} from '../site';
 import {upcomingCaoDeadlines} from '../features/cao/cao-deadlines';
 import './legacy-dashboard.css';
@@ -79,7 +80,7 @@ export function LegacyDashboard({data,save,refreshProposal,openCalendar,onTaskPe
  const cushionLabel=workload.kind==='overbooked'?'Overbooked':workload.kind==='tight'?'Tight':workload.kind==='clear'?'Clear':'On track';
  const detail=workload.minutes===null?'No study-time estimates due.':workload.minutes<0?mins(-workload.minutes)+' short before a deadline':workload.kind==='tight'?'Only '+mins(workload.minutes)+' at the tightest point':mins(workload.minutes)+' minimum cushion';
  return <div className="parity-landing parity-dashboard">
- <div className="page-header"><div><h1>{greeting}, {identity?.firstName||'there'}</h1><p className="muted">Here's how your week is shaping up.</p></div><div className="toolbar">{data.planningMode!=='none'&&<NativeButton type="button" className="button" disabled={refreshing} onClick={async()=>{setProposalOpen(true);setRefreshing(true);try{setStatus(await refreshProposal()?'Weekly proposal refreshed. Review it before applying changes.':'Could not refresh the current revision.');}finally{setRefreshing(false);}}}>↻ Refresh self-study plan</NativeButton>}</div></div>
+ <div className="page-header"><div><h1>{greeting}, {identity?.firstName||'there'}</h1><p className="muted">Here's how your week is shaping up.</p></div><div className="toolbar"><ImprovementRequestButton/>{data.planningMode!=='none'&&<NativeButton type="button" className="button" disabled={refreshing} onClick={async()=>{setProposalOpen(true);setRefreshing(true);try{setStatus(await refreshProposal()?'Weekly proposal refreshed. Review it before applying changes.':'Could not refresh the current revision.');}finally{setRefreshing(false);}}}>↻ Refresh self-study plan</NativeButton>}</div></div>
  <div className="stats">
  <div className="card stat"><span className="label">Study streak 🔥</span><span className="value">{streak?streak.current+' day'+(streak.current===1?'':'s'):'—'}</span><span className="detail">{streak?(streak.current?'Best: '+streak.best+' day'+(streak.best===1?'':'s'):'Log a session today to start one'):'Saved study history needs review.'}</span></div>
  <div className={'card stat cushion-'+cushion}><span className="label">Workload check <button type="button" className="button dashboard-info" aria-label="How this works" title="How this works" onClick={()=>setWorkloadHelp(true)}>i</button></span><span className="value">{cushionLabel}</span><span className="detail">{detail}</span></div>
