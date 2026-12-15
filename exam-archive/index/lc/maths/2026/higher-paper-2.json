@@ -1,0 +1,1641 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2026,
+  "level": "higher",
+  "paperNumber": 2,
+  "paperFile": "lc/maths/2026/paper-paper-two-higher-level-ev.pdf",
+  "paperSha256": "15dc629eb04c0b751e218b5dfa8324eab688fc75ae4d804cc414dfb241b90dba",
+  "schemeFile": "lc/maths/2026/sec-marking-schemes/LC003ALP000EV.pdf",
+  "schemeSha256": "4855c3b6f5672316c570a084bb835955e8fea2dbbb492a18e7520b882e0fa701",
+  "sourcePacket": 1,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "source-read",
+    "cropGeometry": "candidate; shared stimuli and exact answer boxes require visual review",
+    "autoMarkingEnabled": false
+  },
+  "coordinateSystem": "physical PDF page, percent, top-left [left,top,right,bottom]",
+  "generalSchemePages": [
+    3,
+    4,
+    5,
+    44
+  ],
+  "paperInstructionsPage": 3,
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 5,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6"
+        ],
+        "max": 150
+      },
+      {
+        "id": "B",
+        "chooseBest": 3,
+        "parents": [
+          "Q7",
+          "Q8",
+          "Q9",
+          "Q10"
+        ],
+        "max": 150
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 30,
+      "parts": [
+        "Q1A",
+        "Q1B",
+        "Q1C"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 30,
+      "parts": [
+        "Q2A",
+        "Q2B",
+        "Q2C"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 30,
+      "parts": [
+        "Q3A",
+        "Q3B",
+        "Q3C"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 30,
+      "parts": [
+        "Q4A",
+        "Q4B",
+        "Q4C"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 30,
+      "parts": [
+        "Q5A",
+        "Q5BI-II",
+        "Q5BIII-IV"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 30,
+      "parts": [
+        "Q6A",
+        "Q6B",
+        "Q6C"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 50,
+      "parts": [
+        "Q7AI",
+        "Q7AII",
+        "Q7B",
+        "Q7CI",
+        "Q7CII",
+        "Q7D"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 50,
+      "parts": [
+        "Q8A",
+        "Q8BI-III",
+        "Q8BIV",
+        "Q8C",
+        "Q8DI",
+        "Q8DII"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 50,
+      "parts": [
+        "Q9A",
+        "Q9BI",
+        "Q9BII",
+        "Q9C",
+        "Q9D"
+      ]
+    },
+    {
+      "key": "Q10",
+      "max": 50,
+      "parts": [
+        "Q10AI",
+        "Q10AII",
+        "Q10BI-II",
+        "Q10BIII",
+        "Q10CI",
+        "Q10CII"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1A",
+      "parent": "Q1",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Stem-and-leaf diagrams",
+        "Median",
+        "Range",
+        "Interquartile range"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 4,
+          "rect": [
+            5,
+            14,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        45
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q1B",
+      "parent": "Q1",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Pie charts",
+        "Grouped data",
+        "Angles",
+        "Relative frequency"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 5,
+          "rect": [
+            5,
+            6,
+            96,
+            51
+          ]
+        }
+      ],
+      "contextPages": [
+        4
+      ],
+      "schemePages": [
+        46
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q1C",
+      "parent": "Q1",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Percentages",
+        "Frequency",
+        "Linear equations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 5,
+          "rect": [
+            5,
+            51,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        4
+      ],
+      "schemePages": [
+        46
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2A",
+      "parent": "Q2",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Margin of error",
+        "Sample size",
+        "Population proportion"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 6,
+          "rect": [
+            5,
+            6,
+            96,
+            42
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        47
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2B",
+      "parent": "Q2",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Confidence intervals",
+        "Population mean",
+        "Hypothesis testing",
+        "Level of significance"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 6,
+          "rect": [
+            5,
+            42,
+            96,
+            94
+          ]
+        },
+        {
+          "page": 7,
+          "rect": [
+            5,
+            6,
+            96,
+            52
+          ]
+        }
+      ],
+      "contextPages": [
+        6,
+        7
+      ],
+      "schemePages": [
+        48
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q2C",
+      "parent": "Q2",
+      "section": "A",
+      "max": 5,
+      "scale": "5A",
+      "allowedAwards": [
+        0,
+        5
+      ],
+      "topics": [
+        "Hypothesis testing",
+        "P-values",
+        "Statistical significance"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 7,
+          "rect": [
+            5,
+            52,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        49
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3A",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Geometric constructions",
+        "Axial symmetry",
+        "Reflection"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 8,
+          "rect": [
+            5,
+            6,
+            96,
+            55
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        50
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3B",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Volume of a cone",
+        "Cubic equations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 8,
+          "rect": [
+            5,
+            55,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        50
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q3C",
+      "parent": "Q3",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Volume of a sphere",
+        "Cuboid diagonal",
+        "Pythagoras’ theorem",
+        "Surds"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 9,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        51
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4A",
+      "parent": "Q4",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Coordinate geometry of the line",
+        "Slope",
+        "Perpendicular lines"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 10,
+          "rect": [
+            5,
+            6,
+            96,
+            43
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        52
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4B",
+      "parent": "Q4",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Coordinate geometry of the line",
+        "Slope",
+        "Inequalities",
+        "Line segments"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 10,
+          "rect": [
+            5,
+            43,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        52
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q4C",
+      "parent": "Q4",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Perpendicular distance from a point to a line",
+        "Quadratic equations"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 11,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        53
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5A",
+      "parent": "Q5",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Coordinate geometry of the circle",
+        "Centre and radius"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 12,
+          "rect": [
+            5,
+            6,
+            96,
+            34
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        54
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5BI-II",
+      "parent": "Q5",
+      "section": "A",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Equation of a circle",
+        "Fundamental principle of counting",
+        "Dice"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 12,
+          "rect": [
+            5,
+            34,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        12
+      ],
+      "schemePages": [
+        54
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q5BIII-IV",
+      "parent": "Q5",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Coordinate geometry of the circle",
+        "Tangents",
+        "Quadrants",
+        "Counting"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 13,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        12,
+        13
+      ],
+      "schemePages": [
+        55
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6A",
+      "parent": "Q6",
+      "section": "A",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Trigonometric identities",
+        "Exact trigonometric ratios",
+        "Surds"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 14,
+          "rect": [
+            5,
+            6,
+            96,
+            38
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        56
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6B",
+      "parent": "Q6",
+      "section": "A",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Trigonometric graphs",
+        "Trigonometric identities",
+        "Graph construction"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 14,
+          "rect": [
+            5,
+            38,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        57
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q6C",
+      "parent": "Q6",
+      "section": "A",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Trigonometric proof",
+        "Cosine difference formula",
+        "Unit circle"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 15,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        58
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7AI",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Area of a triangle",
+        "Trigonometry",
+        "Sine area formula"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 16,
+          "rect": [
+            5,
+            14,
+            96,
+            69
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        59
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7AII",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Cosine rule",
+        "Solving triangles",
+        "Rounding"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 16,
+          "rect": [
+            5,
+            69,
+            96,
+            94
+          ]
+        },
+        {
+          "page": 17,
+          "rect": [
+            5,
+            6,
+            96,
+            26
+          ]
+        }
+      ],
+      "contextPages": [
+        16,
+        17
+      ],
+      "schemePages": [
+        59
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Sine rule",
+        "Angles in a triangle"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 17,
+          "rect": [
+            5,
+            26,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        60
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7CI",
+      "parent": "Q7",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Pythagoras’ theorem",
+        "Quadratic equations",
+        "Triangle sides"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 18,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        61
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7CII",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5B",
+      "allowedAwards": [
+        0,
+        2,
+        5
+      ],
+      "topics": [
+        "Limits",
+        "Triangle similarity",
+        "Equilateral triangles",
+        "Geometric reasoning"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 19,
+          "rect": [
+            5,
+            6,
+            96,
+            31
+          ]
+        }
+      ],
+      "contextPages": [
+        18,
+        19
+      ],
+      "schemePages": [
+        61
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q7D",
+      "parent": "Q7",
+      "section": "B",
+      "max": 5,
+      "scale": "5D",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "Similar triangles",
+        "Ratio",
+        "Integer multiples",
+        "Counting"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 19,
+          "rect": [
+            5,
+            31,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        62
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8A",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Scatter plots",
+        "Correlation coefficient",
+        "Graph interpretation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 20,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        63
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8BI-III",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Scatter plots",
+        "Line of best fit",
+        "Interpolation",
+        "Graph drawing"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 21,
+          "rect": [
+            5,
+            6,
+            96,
+            40
+          ]
+        }
+      ],
+      "contextPages": [
+        20,
+        21
+      ],
+      "schemePages": [
+        64
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8BIV",
+      "parent": "Q8",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Coordinate geometry of the line",
+        "Line of best fit",
+        "Slope and intercept"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 21,
+          "rect": [
+            5,
+            40,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        20,
+        21
+      ],
+      "schemePages": [
+        65
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8C",
+      "parent": "Q8",
+      "section": "B",
+      "max": 10,
+      "scale": "10C",
+      "allowedAwards": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "topics": [
+        "Probability",
+        "Combinations",
+        "Complement rule",
+        "Sampling without replacement"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 22,
+          "rect": [
+            5,
+            6,
+            96,
+            47
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        66
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8DI",
+      "parent": "Q8",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Trigonometric functions",
+        "Sinusoidal models",
+        "Substitution"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 22,
+          "rect": [
+            5,
+            47,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        67
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q8DII",
+      "parent": "Q8",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Trigonometric equations",
+        "Trigonometric inequalities",
+        "Sinusoidal models",
+        "Radians"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 23,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        22,
+        23
+      ],
+      "schemePages": [
+        68
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9A",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Geometry proof",
+        "Triangle congruence",
+        "Circle tangents"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 24,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        69
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9BI",
+      "parent": "Q9",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Right-angle trigonometry",
+        "Circle tangents"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            6,
+            96,
+            35
+          ]
+        }
+      ],
+      "contextPages": [
+        24,
+        25
+      ],
+      "schemePages": [
+        69
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9BII",
+      "parent": "Q9",
+      "section": "B",
+      "max": 15,
+      "scale": "15D",
+      "allowedAwards": [
+        0,
+        3,
+        8,
+        12,
+        15
+      ],
+      "topics": [
+        "Similar triangles",
+        "Arc length",
+        "Trigonometry",
+        "Circle geometry"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 25,
+          "rect": [
+            5,
+            35,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        24,
+        25
+      ],
+      "schemePages": [
+        70
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9C",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Nets of solids",
+        "Volume of a cuboid",
+        "Algebraic expressions"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 26,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        71
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q9D",
+      "parent": "Q9",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Trapezoidal rule",
+        "Area of composite shapes",
+        "Area of a sector",
+        "Approximation error"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 27,
+          "rect": [
+            5,
+            6,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        72
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10AI",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Normal distribution",
+        "Standard scores",
+        "Upper-tail probability"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 28,
+          "rect": [
+            5,
+            6,
+            96,
+            46
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        73
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10AII",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Normal distribution",
+        "Inverse normal distribution",
+        "Percentiles"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 28,
+          "rect": [
+            5,
+            46,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        28
+      ],
+      "schemePages": [
+        74
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10BI-II",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5C",
+      "allowedAwards": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "topics": [
+        "Probability",
+        "Independent events",
+        "Geometric probability",
+        "Dice"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 29,
+          "rect": [
+            5,
+            6,
+            96,
+            50
+          ]
+        }
+      ],
+      "contextPages": [],
+      "schemePages": [
+        74
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10BIII",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Binomial distribution",
+        "At least probability",
+        "Independent trials"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 29,
+          "rect": [
+            5,
+            50,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        29
+      ],
+      "schemePages": [
+        75
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10CI",
+      "parent": "Q10",
+      "section": "B",
+      "max": 10,
+      "scale": "10D",
+      "allowedAwards": [
+        0,
+        2,
+        5,
+        8,
+        10
+      ],
+      "topics": [
+        "Expected value",
+        "Probability trees",
+        "Conditional probability",
+        "Decision making"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 30,
+          "rect": [
+            5,
+            6,
+            96,
+            71
+          ]
+        }
+      ],
+      "contextPages": [
+        30
+      ],
+      "schemePages": [
+        76
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    },
+    {
+      "key": "Q10CII",
+      "parent": "Q10",
+      "section": "B",
+      "max": 5,
+      "scale": "5A",
+      "allowedAwards": [
+        0,
+        5
+      ],
+      "topics": [
+        "Expected value",
+        "Decision making",
+        "Interpretation"
+      ],
+      "paperRegionCandidates": [
+        {
+          "page": 30,
+          "rect": [
+            5,
+            71,
+            96,
+            94
+          ]
+        }
+      ],
+      "contextPages": [
+        30
+      ],
+      "schemePages": [
+        76
+      ],
+      "markingStatus": "scale-and-page-mapped; exact rubric review pending"
+    }
+  ]
+}
