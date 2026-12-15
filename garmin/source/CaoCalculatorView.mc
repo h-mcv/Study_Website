@@ -5,7 +5,7 @@ import Toybox.Lang;
 // Fixed live total, direct grade buttons, automatic advance.
 // The same CaoPoints module remains the scoring authority.
 class CaoCalculatorView extends WatchUi.View {
-    private var _grades as Array<Number>=[0,0,0,0,0,0,0,0,0];
+    private var _grades as Array = [0,0,0,0,0,0,0,0,0];
     private var _slot as Number=0;
     private var _done=false;
     private var _confirmReset=false;

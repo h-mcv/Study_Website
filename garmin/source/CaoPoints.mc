@@ -29,13 +29,13 @@ module CaoPoints {
     }
     // Insert at most six selections. The maths bonus is included BEFORE
     // ranking, and counts only if Mathematics is one of the selected six.
-    function counted(grades as Array<Number>) as Array<Boolean> {
+    function counted(grades as Array) as Array {
         var selected = [false,false,false,false,false,false,false,false,false];
         for(var pick=0;pick<6;pick+=1){
             var best=-1;
             var bestPoints=-1;
             for(var i=0;i<9;i+=1){
-                var g=grades[i];
+                var g=grades[i] as Number;
                 if(!selected[i]&&g!=0&&valid(i,g)&&points(i,g)>bestPoints){
                     best=i;
                     bestPoints=points(i,g);
@@ -46,10 +46,10 @@ module CaoPoints {
         }
         return selected;
     }
-    function total(grades as Array<Number>) as Number {
+    function total(grades as Array) as Number {
         var selected=counted(grades);
         var sum=0;
-        for(var i=0;i<9;i+=1){if(selected[i]){sum+=points(i,grades[i]);}}
+        for(var i=0;i<9;i+=1){if(selected[i]){sum+=points(i,grades[i] as Number);}}
         return sum;
     }
 }
