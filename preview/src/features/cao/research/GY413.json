@@ -1,0 +1,727 @@
+{
+  "code": "GY413",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BE Level 8 / integrated ME Level 9"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Mathematics",
+      "value": "H4 or competitive qualifying-exam route"
+    },
+    {
+      "label": "Placement",
+      "value": "8 months paid on integrated route; shorter placement for BE-only"
+    },
+    {
+      "label": "Accreditation",
+      "value": "Engineers Ireland (university-stated)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Engineering focus",
+      "text": "Blends mechanical, electrical and civil engineering to solve energy generation, conversion, storage and demand problems. It is technical engineering rather than primarily environmental policy.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First year",
+      "text": "The 2026/27 handbook confirms the ten shared engineering foundation modules, 60 credits.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Second year",
+      "text": "The published 60-credit table combines mathematics, statistics, thermofluids, electronics, materials, modelling and a community building project.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Third year",
+      "text": "The advertised table adds electrical design, power conversion, thermal systems, sustainable energy, buildings and controls. The 12 modules total 60 credits; the BE-only placement schedule needs a separate curriculum check.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Integrated fourth year",
+      "text": "The course lists eight 5-credit taught modules and the 20-credit professional experience programme. The 60-credit total is valid, but the listed semesters are credit-registration labels rather than an eight-month placement calendar.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fifth year",
+      "text": "The linked ME course lists 45 compulsory credits, including a 20-credit project, and 5-credit options. Fifteen optional credits would make the stated 60-credit year; prerequisites and repeated-module restrictions must be confirmed.",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Project and assessment",
+      "text": "The university describes exams, coursework, design activity and final research work. The ME programme describes a nine-month individual project linked to industry, community or research.",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement",
+      "text": "BE+ME and BE-only diverge at the beginning of third year. Integrated students undertake eight months of paid placement in fourth year; BE-only students have a shorter third-year period. Employer allocation is not guaranteed.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "H4 mathematics with a conditional qualifying-exam alternative, plus standard six-subject matriculation including accepted science or technology. Four QQI places advertised with five distinctions and an eligible maths module.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career directions",
+      "text": "Power generation, grids, energy efficiency, renewable fuels, building services and energy consultancy are potential sectors. Compare mechanical engineering for broader machinery/design and electrical engineering for greater electronics and grid depth.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "kind": "analysis"
+    },
+    {
+      "title": "Professional recognition",
+      "text": "The university states the BE/ME route is accredited by Engineers Ireland. Completion meets the education component for chartership; professional experience and application are separate.",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Years 1–4 current published menus plus linked fifth-year ME required and option table."
+    },
+    {
+      "title": "Credit validation",
+      "value": "60 each year 1–4; year 5 45 required + 15 optional."
+    },
+    {
+      "title": "Comparison",
+      "value": "Energy systems spans thermal, electrical and buildings engineering; not equivalent to a standalone new MSc."
+    }
+  ],
+  "caveats": [
+    "Separate BE-only final-year and placement module schedule not retrieved.",
+    "Current individual assessment splits and option eligibility not verified.",
+    "No course-specific independent student experiences established."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "CH140",
+      "title": "Engineering Chemistry",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "CT1110",
+      "title": "Engineering Computing I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "EI160",
+      "title": "Engineering Graphics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "MA140",
+      "title": "Engineering Calculus",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "MP120",
+      "title": "Engineering Mechanics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "CT1111",
+      "title": "Engineering Computing II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "EI150",
+      "title": "Engineering Design",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "MM140",
+      "title": "Engineering Mathematical Methods",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "PH140",
+      "title": "Engineering Physics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 1,
+      "code": "EI140",
+      "title": "Fundamentals of Engineering",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27 first-year handbook"
+    },
+    {
+      "year": 2,
+      "code": "CE2101",
+      "title": "Principles of Building",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "ME2106",
+      "title": "Theory of Machines and CADD",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "ME223",
+      "title": "Thermodynamics and Fluid Mechanics",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "EE231",
+      "title": "Electronic Instrumentation and Sensors",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "ST1100",
+      "title": "Engineering Statistics",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "MA2101",
+      "title": "Mathematics and Applied Mathematics I",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "CE227",
+      "title": "Strength of Materials",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "CE2102",
+      "title": "Community Engaged Building Project",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "EE230",
+      "title": "Electrical Circuits & Systems",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "MA2102",
+      "title": "Mathematics and Applied Mathematics II",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 2,
+      "code": "CT248",
+      "title": "Introduction to Modelling",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html"
+    },
+    {
+      "year": 3,
+      "code": "EE3125",
+      "title": "Energy Systems Electrical Design Project",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "ME301",
+      "title": "Fluid Dynamics",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "EE3101",
+      "title": "Electromechanical Power Conversion",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "CE343",
+      "title": "Sustainable Energy",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "ME322",
+      "title": "Thermodynamics and Heat Transfer",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "EE352",
+      "title": "Linear Control Systems",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "EE448",
+      "title": "Power Electronics",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "CE3118",
+      "title": "Design of Energy Systems for the Built Environment",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "CE466",
+      "title": "Energy in Buildings",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "ME426",
+      "title": "Turbomachines and Advanced Fluid Dynamics",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "ME4101",
+      "title": "Combustion Science and Engineering",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 3,
+      "code": "EE224",
+      "title": "Microprocessor Systems Engineering",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "Published BE+ME menu"
+    },
+    {
+      "year": 4,
+      "code": "EE450",
+      "title": "Power Systems",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "CE3122",
+      "title": "Sustainable Waste Management",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "CT5200",
+      "title": "Fundamentals of Python Programming",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "ME4112",
+      "title": "Computational Fluid Dynamics",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "ME304",
+      "title": "Mechanical Analysis and Design",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "ME424",
+      "title": "Energy Conversion",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "EG4101",
+      "title": "Energy Systems M.E. Professional Experience Programme",
+      "ects": 20,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "ME3102",
+      "title": "Project Management for Engineers",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 4,
+      "code": "CT3112",
+      "title": "Professional Skills",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+      "pathway": "BE+ME"
+    },
+    {
+      "year": 5,
+      "code": "ME521",
+      "title": "Research Methods for Engineers",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "EG5101",
+      "title": "Advanced Energy Systems Engineering",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "EC5102",
+      "title": "Renewable Energy Economics and Policy",
+      "ects": 10,
+      "term": "ME semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "CT549",
+      "title": "SmartGrid",
+      "ects": 5,
+      "term": "ME semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "EG6101",
+      "title": "Energy Systems Engineering Project",
+      "ects": 20,
+      "term": "ME semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "CT561",
+      "title": "Systems Modelling and Simulation",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "ME432",
+      "title": "Technology Innovation & Entrepreneurship",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "AY872",
+      "title": "Financial Management I",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "LW361",
+      "title": "Planning and Law I",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "EG5106",
+      "title": "ENLIGHT Energy and Circular Economy Module",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "CT5200",
+      "title": "Fundamentals of Python Programming",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "EOS6101",
+      "title": "Global Change",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "ME5113",
+      "title": "Advanced Wind Energy Engineering and Design",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "MG5155",
+      "title": "Sustainability Measurement: Introduction to Life Cycle Management and Assessment",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "ME5115",
+      "title": "Composite Materials",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "EE5127",
+      "title": "Internet of Things Systems Design",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "EE6102",
+      "title": "Power Systems",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "CE5100",
+      "title": "Sustainable Energy",
+      "ects": 5,
+      "term": "ME semester 1",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "15 credits across option menu inferred from 60-credit total; eligibility must be confirmed, including prior CT5200"
+    },
+    {
+      "year": 5,
+      "code": "EG5108",
+      "title": "Green Hydrogen Technology, Design and Analysis",
+      "ects": 5,
+      "term": "ME semester 2",
+      "status": "option",
+      "source_url": "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html",
+      "pathway": "ME",
+      "selection_rule": "Part of published optional menu"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/science-engineering/engineering/undergraduate-programmes/energy-systems-engineering.html",
+    "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+    "https://www.universityofgalway.ie/courses/taught-postgraduate-courses/energy-systems-engineering.html"
+  ]
+}
