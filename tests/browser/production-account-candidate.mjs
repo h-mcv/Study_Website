@@ -216,6 +216,8 @@ try{
    await game.getByRole('button',{name:'Snake',exact:true}).click();
    const speed=game.getByRole('group',{name:'Speed'});
    await speed.getByRole('button',{name:'Fast',exact:true}).click();
+   const explicitGameSave=game.getByRole('button',{name:'Save game progress',exact:true});
+   if(await explicitGameSave.count())await explicitGameSave.click();
    await game.getByText('Game progress saved.',{exact:true}).waitFor();
    assert.equal(writes.length,1);
    assert.equal(remoteSnapshot.gameSettings.snake.speed,'fast');
@@ -235,7 +237,7 @@ try{
    await classes.locator('[role="tab"]:disabled').filter({hasText:'Topics'}).waitFor();
    assert.equal(await classes.getByRole('tab',{name:'Topics',exact:true}).isDisabled(),true);
    await account.getByRole('button',{name:'Sign out',exact:true}).click();
-   await account.getByText('Save or cancel the open notebook or game changes before continuing.',{exact:true}).waitFor();
+   await account.getByText('Save or cancel the open notebook, language or game changes before continuing.',{exact:true}).waitFor();
    await nav.getByRole('link',{name:'Flashcards',exact:true}).click();
    assert.equal(new URL(page.url()).pathname,'/classes');
    await classes.getByRole('button',{name:'Cancel',exact:true}).click();
@@ -324,7 +326,7 @@ try{
    await account.getByRole('button',{name:'Planner',exact:true}).click();
    await account.getByRole('navigation',{name:'Planner views',exact:true}).getByRole('button',{name:'Focus timer',exact:true}).click();
    const guided=account.getByRole('region',{name:'Guided study mode',exact:true});
-   await guided.getByRole('button',{name:'Start timed study',exact:true}).click();
+   await guided.getByRole('button',{name:'Start manual timer instead',exact:true}).click();
    await guided.getByRole('button',{name:'Minimise guided study',exact:true}).click();
    await nav.getByRole('link',{name:'Classes',exact:true}).click();
    const compact=account.getByRole('region',{name:'Active guided study',exact:true});
