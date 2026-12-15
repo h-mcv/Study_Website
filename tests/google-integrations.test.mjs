@@ -52,3 +52,25 @@ test('calendar export includes only selected categories and uses local time and 
  assert.deepEqual(events[1].end,{date:'2027-01-07'});
  assert.deepEqual(buildGoogleExport(snapshot,'bad',7,['study']),[]);
 });
+
+import {applyGoogleGradeChanges,readGoogleGrades,googleGradeSummary} from '../preview/src/features/account/google-grades.ts';
+test('Classroom grades use explicit subject mapping, keep zero marks and remain separate from exams',()=>{
+ const snapshot={settings:{theme:'dark'},subjects:[{id:'p',name:'Physics'}],exams:[{id:'old'}]};
+ const first={id:'a',title:'Quiz',course:'Physics',date:'2026-12-10',earned:0,maximum:10,subjectId:'p'};
+ const second={...first,id:'b',earned:16,maximum:20};
+ assert.ok(applyGoogleGradeChanges(snapshot,[{...first,subjectId:'missing'}]).error);
+ const result=applyGoogleGradeChanges(snapshot,[first,second]);
+ assert.equal(result.snapshot.settings.theme,'dark');
+ assert.deepEqual(result.snapshot.exams,snapshot.exams);
+ assert.equal(googleGradeSummary(readGoogleGrades(result.snapshot)).percent,100*16/30);
+ const updated=applyGoogleGradeChanges(result.snapshot,[{...first,earned:8}],['b']);
+ assert.equal(readGoogleGrades(updated.snapshot).length,1);
+ assert.equal(googleGradeSummary(readGoogleGrades(updated.snapshot)).percent,80);
+ assert.equal(readGoogleGrades(snapshot).length,0);
+});
+test('one-off appointments require explicit opt-in and retain privacy masking',()=>{
+ const single={...event,recurringEventId:undefined,visibility:'private'};
+ assert.equal(calendarActivity(single),null);
+ assert.equal(calendarActivity(single,true).title,'Busy');
+ assert.equal(calendarActivity(single,true).series,'single:a');
+});
