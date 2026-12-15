@@ -26,9 +26,13 @@ module OfflineCache {
         return v==null?null:v.get("items") as Array;
     }
     function classes(date as String) as Dictionary? {return entry("offClass",date);}
+    function inWindow(date as String) as Boolean {
+        return date.compareTo(WatchCache.dateOffset(-1))>=0 && date.compareTo(WatchCache.dateOffset(6))<=0;
+    }
     function saveDay(data as Dictionary) as Boolean {
         var date=data.get("date");
         if(!(date instanceof String)||date.length()!=10||!(data.get("items") instanceof Array)||!(data.get("classSchedule") instanceof Array)){return false;}
+        if(!inWindow(date)){return false;}
         try{
             Storage.setValue("offDay"+daySlot(date),{"date"=>date,"items"=>data.get("items"),"truncated"=>data.get("truncated")});
             Storage.setValue("offClass"+daySlot(date),{"date"=>date,"items"=>data.get("classSchedule"),"truncated"=>data.get("classTruncated")});

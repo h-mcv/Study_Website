@@ -36,8 +36,9 @@ module OfflineSync {
         if(ScheduleStore.requestToken!=null||ScheduleStore.pairingCodeInFlight!=null){status="Timetable syncing. Tap again";WatchUi.requestUpdate();return;}
         token=WatchCache.activeToken();generation+=1;running=true;
         dates=[];subjects=[];step=0;savedDays=0;savedSubjects=0;
-        for(var i=-1;i<=6;i+=1){dates.add(WatchCache.dateOffset(i));}
-        Storage.setValue("offLastAttempt",Time.now().value());
+        for(var i=0;i<=6;i+=1){dates.add(WatchCache.dateOffset(i));}
+        dates.add(WatchCache.dateOffset(-1));
+        try{Storage.setValue("offLastAttempt",Time.now().value());}catch(e){finish("Not enough watch storage");return;}
         next();
     }
     function cancel() as Void {
@@ -54,7 +55,7 @@ module OfflineSync {
         if(!running||WatchCache.isDemo()||token==null||!token.equals(WatchCache.activeToken())){cancel();return;}
         if(!connected()){finish("Phone disconnected. Saved data kept");return;}
         if(step>8+subjects.size()){
-            Storage.setValue("offCompleteDate",WatchCache.todayString());
+            try{Storage.setValue("offCompleteDate",dates[0]);}catch(e){finish("Data saved; status unavailable");return;}
             finish(savedDays+" days / "+savedSubjects+" subjects saved");return;
         }
         status=step<8?"Downloading day "+(step+1)+"/8":step==8?"Downloading subjects":"Subject "+(step-8)+"/"+subjects.size();
@@ -75,7 +76,7 @@ module OfflineSync {
         var data=payload as Dictionary;var ok=false;
         if(step<8){
             if((dates[step] as String).equals(data.get("date"))){ok=OfflineCache.saveDay(data);}
-            if(ok){savedDays+=1;if(WatchCache.todayString().equals(data.get("date"))){try{WatchCache.saveGlance(data);ClassPublisher.publish(data);}catch(e){}}}
+            if(ok){savedDays+=1;if(WatchCache.todayString().equals(data.get("date"))){try{Storage.setValue("scheduleCache",{"date"=>data.get("date"),"items"=>data.get("items"),"truncated"=>data.get("truncated")});WatchCache.saveGlance(data);ClassPublisher.publish(data);}catch(e){}}}
         }else if(step==8){
             ok=OfflineSubjects.saveDirectory(data);
             if(ok){subjects=data.get("subjects") as Array;}
@@ -103,8 +104,11 @@ class OfflineDownloadView extends WatchUi.View {
         RoundText.draw(dc,"Offline download",w/2,h*20/100,w*80/100,55,Graphics.FONT_TINY);
         RoundText.draw(dc,OfflineSync.status,w/2,h*47/100,w*84/100,100,Graphics.FONT_TINY);
         var count=0;
-        for(var i=-1;i<=6;i+=1){if(OfflineCache.day(WatchCache.dateOffset(i))!=null){count+=1;}}
-        RoundText.draw(dc,count+" of 8 days saved",w/2,h*68/100,w*76/100,45,Graphics.FONT_XTINY);
+        for(var i=-1;i<=6;i+=1){if(OfflineCache.classes(WatchCache.dateOffset(i))!=null){count+=1;}}
+        var done=Storage.getValue("offCompleteDate");
+        var detail=count+" of 8 days saved";
+        if(done instanceof String){detail+=" / "+done.substring(5,10);}
+        RoundText.draw(dc,detail,w/2,h*68/100,w*76/100,45,Graphics.FONT_XTINY);
         RoundText.draw(dc,OfflineSync.running?"Keep app open":"Tap to download",w/2,h*82/100,w*68/100,45,Graphics.FONT_XTINY);
     }
 }

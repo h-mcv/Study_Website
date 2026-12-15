@@ -92,7 +92,7 @@ class SimpleStudyWidgetView extends WatchUi.View {
         if(_dayToken==null||!_dayToken.equals(WatchCache.activeToken())){return;}
         if(code==401){WatchCache.clearPairing();_dayItems=null;}
         else if(_dayOffset!=0 && !selectedDate().equals(_dayRequested)){fetchDay();}
-        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();WatchCache.saveOtherDay(_dayItemsDate as String,_dayItems as Array);OfflineCache.saveDay(data);_dayStatus="";}
+        else if(_dayOffset!=0 && code==200 && data!=null && selectedDate().equals(data.get("date")) && data.get("items") instanceof Array){_dayItems=data.get("items") as Array;_dayItemsDate=selectedDate();WatchCache.saveOtherDay(_dayItemsDate as String,_dayItems as Array);if(OfflineCache.inWindow(_dayItemsDate as String)){OfflineCache.saveDay(data);}_dayStatus="";}
         else{_dayStatus=code==200?"Schedule data error. Tap to retry":ApiClient.errorMessage(code);}
         WatchUi.requestUpdate();
     }
