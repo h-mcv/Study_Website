@@ -116,8 +116,8 @@
     },
     {
       "title": "Progression and resits",
-      "text": "The current 2026/27 academic regulations are listed in Registry's governance library. Programme-specific progression exceptions were not retrieved. Individual assessment descriptors specify their own must-pass and remediation arrangements; do not assume compensation overrides practical requirements.",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ID=287&p_tag=GD-DOCLAND",
+      "text": "Under 2026/27 regulations 6.4–6.6, the board may approve progression with at most 10 outstanding credits across incomplete stages, subject to the programme's conditions. Later modules must not obstruct completion, and prerequisites still apply. Placement/exchange exceptions may be approved. After three unsuccessful remediation attempts beyond the original attempt, a continuation review is required. No DN425-specific additional exception has been located.",
+      "source_url": "https://hub.ucd.ie/usis/W_HU_MENU.P_DOWNLOAD_FILE?p_filename=Academic+Regulations+2026-27.pdf&p_parameters=36F8A0AC5B0D6F23FA1EEB8E7C5668E87D47F894CE813A2C5A31FE1A69D113A3E1C278129BDAF0CFDDCE3164583EBA53672C1350FA010AA2A1896FECF31CFCC3",
       "kind": "verified_summary"
     },
     {
@@ -149,6 +149,72 @@
       "text": "For applicants considering physiotherapy, this programme is a possible preliminary science degree, not a qualifying physiotherapy award. For teaching PE, choose a recognised initial teacher education route or verify postgraduate subject eligibility. For sports management, DN430 emphasises organisations rather than the science of movement.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
       "kind": "analysis"
+    },
+    {
+      "title": "Current university award rules",
+      "text": "Regulation 2.8(c) defines the 30/70 stage-weighted method; the 2026/27 award table confirms GPA thresholds 3.68 (first), 3.08 (2.1), 2.48 (2.2), 2.00 (pass). Grade-neutral credits do not change the stage weights. The archived BHLSC003 record identifies the method for this major.",
+      "source_url": "https://hub.ucd.ie/usis/W_HU_MENU.P_DOWNLOAD_FILE?p_filename=Academic+Regulations+2026-27.pdf&p_parameters=36F8A0AC5B0D6F23FA1EEB8E7C5668E87D47F894CE813A2C5A31FE1A69D113A3E1C278129BDAF0CFDDCE3164583EBA53672C1350FA010AA2A1896FECF31CFCC3",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Current programme index cross-check",
+      "text": "UCD's current-student undergraduate programme index itself links BHLSC003 to its archived record, which lists MDSK as an available major. This strengthens the relevance of the previously retrieved 30/70 rule, although the exact future cohort specification is not independently available.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSEUGPROGS",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "QQI-FET requirements (2026 entry)",
+      "text": "Two anticipated places, competitive entry from Level 6 major award 6M5147 Sports, Recreation and Exercise. Five distinctions (80% or above) are required: one from 6N1950 Communications / 6N2191 Leadership / 6N1948 Team Leadership; one from 6N1946 Work Experience / 6N1947 Work Practice; three from 6N4650 Sports Industry Practice, 6N2214 Health Promotion, 6N4651 Sports Nutrition, 6N4665 Sports Psychology, 6N5345 Exercise and Fitness. Verify the 2027 list before applying.",
+      "source_url": "https://elatest.ucd.ie/all/t4media/UCD%20FET%20to%20HE%20%20Student%20Guide%20%20for%20visually%20impaired%202026.pdf#page=39",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mature entry",
+      "text": "For 2027 entry, applicants must be 23 by 1 January 2027 and normally apply through CAO by 1 February. UCD considers qualifications, relevant experience, motivation and written expression. An interview may be required in some courses. There is no guaranteed offer.",
+      "source_url": "https://www.ucd.ie/registry/prospectivestudents/admissions/undergraduateapplicants/alternativeentryroutes/matureapplicants/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mature entry subject preparation",
+      "text": "The course-specific table identifies DN425 under its former Health and Performance Science name, with competent mathematics and laboratory science expected. Relevant education or experiential evidence may demonstrate competence. Maths examples include O6/H7, QQI 5N1833 or 5N0556 pass, or grade D in UCD access maths I/II.",
+      "source_url": "https://www.ucd.ie/registry/prospectivestudents/admissions/undergraduateapplicants/alternativeentryroutes/matureapplicants/requirementsforeachcourse/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "School-leaving alternatives",
+      "text": "The current EU course page gives indicative A-level combinations AAA, AABD or AAB plus D at AS level, and IB 35. Maths and laboratory science are GCSE C/A-level E or AS D, or IB SL4/HL3. These are published entry indicators, not guaranteed offers. General matriculation applies separately.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "2026/27 Free Fees charges",
+      "text": "UCD's November 2026 update states the annual contribution has been permanently reduced to €2,350, while the Student Centre Levy is €254 and the separate AMLÉ levy €5. The arithmetic total is €2,609 before grants; the same page still displays €2,754 as the combined contribution and centre levy (the previous €2,500 + €254). Confirm the actual account balance rather than rely on the inconsistent displayed total.",
+      "source_url": "https://www.ucd.ie/students/fees/studentcontribution/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "2027/28 fee verification limits",
+      "text": "UCD's 2027/28 EU schedule confirms €254 centre levy and €5 AMLÉ levy; its embedded programme-rate table cannot be retrieved. Full EU and non-EU DN425 tuition figures therefore remain unknown, rather than estimated. Non-EU published rates usually remain fixed for students who continue the same programme; confirm personal eligibility and charges.",
+      "source_url": "https://www.ucd.ie/students/fees/eucoursefees/euundergraduatefees202728/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Non-EU fee policy",
+      "text": "The official 2027/28 non-EU fee page states the usual multi-year fee policy and separate €5 levy, but its programme-specific iframe was inaccessible. No course-specific fee is asserted.",
+      "source_url": "https://www.ucd.ie/students/fees/noneucoursefees/internationalnon-euundergraduatefees202728/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Grant eligibility",
+      "text": "SUSI lists DN425 as an approved Level 8 course. Grant awards depend on individual eligibility, including income, residence and academic progression; course approval does not establish personal entitlement.",
+      "source_url": "https://www.susi.ie/eligibility-criteria/approved-courses/undergraduate-students-approved-institutions-and-courses---full-time-courses/universities/university-college-dublin-nui-/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Facilities and international study",
+      "text": "The university describes practical laboratory teaching in performance testing, biomechanics, exercise physiology and conditioning, with options for a trimester exchange in the UK, EU, USA, Australia or New Zealand. Specific host places, equipment access and placement employers depend on allocation.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -166,7 +232,7 @@
     },
     {
       "title": "Completion audit",
-      "value": "Curriculum and named-module assessment coverage complete. Remaining exact cohort classification, programme-specific progression exceptions, fees, alternative-entry component requirements and current independent outcome evidence not fully verified."
+      "value": "All 35 named modules and assessment tables recorded; current university progression and classification rules, QQI/mature entry, Free Fees components, SUSI approval and ISESA pathway documented. Remaining limitations: individual full-tuition rows inaccessible, future cohort programme-specific rules not separately verified, limited current independent outcomes."
     }
   ],
   "caveats": [
@@ -174,7 +240,9 @@
     "Official CAO confirms 532; UCD overview gives 531.",
     "ISESA listing and individual accreditation route verified; registration not automatic.",
     "Degree GPA weighting comes from archived programme record explicitly naming MDSK; current non-archive route inaccessible.",
-    "Exact programme-specific progression exceptions, full fee schedule, detailed QQI component requirements and current cohort graduate outcome data not established. Independent student testimony predates 2025 renaming."
+    "2026 QQI requirements extracted from official guide; PDF screenshot request failed. Current academic regulations pages 16, 18, 41 and 42 visually checked.",
+    "2026/27 fee page has inconsistent arithmetic after reduction; €2,609 is calculated from listed current components, not a quoted invoice. EU/non-EU full tuition embedded tables inaccessible.",
+    "No recent representative course-specific outcomes, no exact current programme-specific progression exception or separately accessible non-archive award record. Current programme index links the archive."
   ],
   "modules": [
     {
@@ -698,6 +766,17 @@
     "https://isesa.ie/become-accredited/",
     "https://isesa.ie/institution/ucd/",
     "https://www.boards.ie/discussion/2057157328/health-and-performance-science-ucd",
-    "https://www.reddit.com/r/UCD/comments/1wie0f1/mature_student_application_sport_health_exercise/"
+    "https://www.reddit.com/r/UCD/comments/1wie0f1/mature_student_application_sport_health_exercise/",
+    "https://hub.ucd.ie/usis/W_HU_MENU.P_DOWNLOAD_FILE?p_filename=Academic+Regulations+2026-27.pdf&p_parameters=36F8A0AC5B0D6F23FA1EEB8E7C5668E87D47F894CE813A2C5A31FE1A69D113A3E1C278129BDAF0CFDDCE3164583EBA53672C1350FA010AA2A1896FECF31CFCC3",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=COURSEUGPROGS",
+    "https://elatest.ucd.ie/all/t4media/UCD%20FET%20to%20HE%20%20Student%20Guide%20%20for%20visually%20impaired%202026.pdf#page=39",
+    "https://www.ucd.ie/registry/prospectivestudents/admissions/undergraduateapplicants/alternativeentryroutes/matureapplicants/",
+    "https://www.ucd.ie/registry/prospectivestudents/admissions/undergraduateapplicants/alternativeentryroutes/matureapplicants/requirementsforeachcourse/",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=MDSK&p_tag=COURSE",
+    "https://www.ucd.ie/students/fees/studentcontribution/",
+    "https://www.ucd.ie/students/fees/eucoursefees/euundergraduatefees202728/",
+    "https://www.ucd.ie/students/fees/noneucoursefees/internationalnon-euundergraduatefees202728/",
+    "https://www.susi.ie/eligibility-criteria/approved-courses/undergraduate-students-approved-institutions-and-courses---full-time-courses/universities/university-college-dublin-nui-/",
+    "https://www.ucd.ie/students/fees/eucoursefees/euundergraduatefees202627/"
   ]
 }
