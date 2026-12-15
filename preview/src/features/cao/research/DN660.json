@@ -157,6 +157,18 @@
       "text": "Seven shared first-year business core assessments plus both European abroad modules now recorded; dated ACYR=2026 business descriptors are historical evidence. Language and later business assessment tables still outstanding.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG",
       "kind": "verified_summary"
+    },
+    {
+      "title": "Shared business assessment coverage",
+      "text": "All fifteen shared taught business core modules and both European abroad modules now have assessment breakdowns recorded. The six second-year and two fourth-year shared core descriptors were checked in this pass. Language and optional business modules remain outstanding.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT30300&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment differences within business",
+      "text": "Finance combines examinations, a market-information project and tutorials; Global Operations is coursework-based; Business Strategy combines a competitive simulation with a final exam. Marketing's ACYR=2026 descriptor is entirely examination-based, unlike some older versions.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=FIN20010&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -179,6 +191,10 @@
     {
       "title": "Completion audit",
       "value": "Current shared business and archived minor curricula substantially mapped; later assessments, current minor tables, exact award cohort mapping, exemptions, fees and host-specific requirements remain outstanding."
+    },
+    {
+      "title": "Core assessment coverage",
+      "value": "17 shared/European core records with assessment breakdowns, including 15 taught business cores and 2 abroad modules."
     }
   ],
   "caveats": [
@@ -188,7 +204,8 @@
     "Stage 4 group C elective menu expanded but final rows not fully checked. No general elective inventory or host-specific study plan asserted.",
     "Two programme award records show different weightings; confirm entry cohort before relying on one.",
     "Open Learning PDF visually checked; exchange terms PDF text retrieved but screenshot failed.",
-    "Individual later-stage business and language assessments, professional exemption schedule, current course-specific fees and exact exchange progression rule not yet established."
+    "Individual later-stage business and language assessments, professional exemption schedule, current course-specific fees and exact exchange progression rule not yet established.",
+    "All shared taught core assessments now mapped, but first-year and two added second-year descriptors use ACYR=2026. Individual language and elective assessment coverage remains incomplete."
   ],
   "modules": [
     {
@@ -359,7 +376,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=FIN20010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm MCQ 20%; final exam 65%; Bloomberg Market Concepts project 10%; tutorials 5%.",
+      "description": "110 hours; statistics knowledge expected.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2026 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -368,7 +389,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HRM30120&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group podcast 30%; two-hour essay examination 70%.",
+      "description": "Employment relations and contemporary work.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -377,7 +402,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=MKT20020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour final examination (MCQ and essay) 100%.",
+      "description": "Marketing strategy and case analysis; assessment varies across older versions.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2026 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -386,7 +415,11 @@
       "ects": 5,
       "term": "Autumn or Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ACC20020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm written exam 20%; final two-hour written exam 80%.",
+      "description": "114 hours; first-stage financial accounting expected.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -395,7 +428,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT20200&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Individual essay 42%; group video 48%; quantitative quizzes 10%.",
+      "description": "108 hours; operations and supply-chain problem-based work.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -404,7 +441,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=MIS10050&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group presentation 30%; individual poster/mobile-app prototype 50%; quiz 20%.",
+      "description": "Digital technologies and responsible AI usage; module requires disclosure of AI use.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -510,7 +551,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT30300&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group business simulation 25%; closed-book final exam 75%.",
+      "description": "Simulation score uses profit, market share and stock price; external AI assistance prohibited in simulation.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 4,
@@ -519,7 +564,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=BSW1&p_tag=PROG"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT30340&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two-hour closed-book examination 100%.",
+      "description": "118 hours; enterprise and venture creation.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 4,
@@ -2839,6 +2888,14 @@
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ARCHIVE=Y&PROG=BHBUS003&p_tag=COURSE",
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ARCHIVE=Y&PROG=BHBUS024&p_tag=COURSE",
     "https://www.ucd.ie/global/t4media/Final%20Exchange%20Terms%20and%20Conditions.docx.pdf#page=3",
-    "https://hub.ucd.ie/usis/W_HU_MENU.P_DOWNLOAD_FILE?p_method=inline&p_parameters=D3836EE463F97040C69B52A57C6CAA534548BD6031A3E239F39C9A70C16CCA327799F6703E475EDC7743CDAB7FC3522DA53CDEBCC5DD5F466DFD05F779CA4EFFA1BF101A3BA74046FA6A9C0E3EC0B5EC#page=25"
+    "https://hub.ucd.ie/usis/W_HU_MENU.P_DOWNLOAD_FILE?p_method=inline&p_parameters=D3836EE463F97040C69B52A57C6CAA534548BD6031A3E239F39C9A70C16CCA327799F6703E475EDC7743CDAB7FC3522DA53CDEBCC5DD5F466DFD05F779CA4EFFA1BF101A3BA74046FA6A9C0E3EC0B5EC#page=25",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=FIN20010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=HRM30120&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=MKT20020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ACC20020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT20200&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=MIS10050&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT30300&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT30340&TERMCODE=202600&p_tag=MODULE"
   ]
 }
