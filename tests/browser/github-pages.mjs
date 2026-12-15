@@ -29,7 +29,16 @@ try{
  await page.goto(origin+base);
  await page.getByRole('link',{name:'Open StudyLC',exact:true}).first().click();
  assert.ok(page.url().startsWith(origin+base),'Primary homepage action must stay on GitHub Pages');
- await page.getByRole('link',{name:'University Tools',exact:true}).click();
+ // Sidebar changes must retain the current React document, including routes
+ // formerly served by full-page navigation.
+ const sidebar=page.getByRole('navigation',{name:'Main navigation'});
+ await sidebar.getByRole('link',{name:'University Tools',exact:true}).waitFor();
+ await page.evaluate(()=>{window.__studyNavigationSentinel='same-document';});
+ for(const label of ['Past Papers','Tools','University Tools']){
+  await sidebar.getByRole('link',{name:label,exact:true}).click();
+  await sidebar.getByRole('link',{name:label,exact:true}).and(page.locator('[aria-current="page"]')).waitFor();
+  assert.equal(await page.evaluate(()=>window.__studyNavigationSentinel),'same-document','Sidebar '+label+' must not reload the document');
+ }
  const explorer=page.getByRole('region',{name:'University Tools',exact:true});
  await explorer.getByRole('link',{name:'Course Explorer',exact:true}).waitFor();
  assert.equal(await explorer.locator('.class-grid .class-tile').count(),7);
@@ -187,5 +196,20 @@ try{
  assert.ok(live.url().startsWith(pagesOrigin+base));
  assert.equal(await live.getByText('Demo workspace · x@x.com',{exact:true}).count(),0);
  await live.close();
+ // Verify the actual saved guest preference and pre-React paint on a reload.
+ const themePage=await browser.newPage({colorScheme:'light'});
+ await themePage.goto(origin+base+'tasks/');
+ await themePage.getByRole('button',{name:'Settings',exact:true}).click();
+ const appearance=themePage.getByRole('region',{name:'Saved appearance and accessibility preferences'});
+ await appearance.getByRole('group',{name:'Appearance',exact:true}).getByRole('button',{name:/Dark/}).click();
+ await appearance.getByRole('button',{name:'Save appearance preferences'}).click();
+ await themePage.locator('.app-shell[data-theme="dark"]').waitFor();
+ const savedAppearance=await themePage.evaluate(()=>JSON.parse(localStorage.getItem('study-appearance-v1:lc')));
+ assert.equal(savedAppearance.theme,'dark');
+ await themePage.route('**/assets/*.js',route=>route.abort());
+ await themePage.goto(origin+base+'past-papers/');
+ assert.equal(await themePage.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(21, 21, 33)','Dark background must be set before React executes');
+ assert.equal(await themePage.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'dark');
+ await themePage.close();
  console.log('Verified GitHub Pages guest navigation, course details, query refresh and prefixed assets.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

@@ -1,6 +1,6 @@
 import {pagesBase,pagesDemo,pagesHref,localPath} from './pages-path';
 import type {SpotifyReturn} from './data/spotify-auth';
-import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent,type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type MouseEvent,type CSSProperties } from 'react';
 import {useRetireLegacyRootWorker} from './mobile-install';
 
 
@@ -51,6 +51,7 @@ import {LegacyNavigation} from './parity/LegacyNavigation';
 import {ParityContext,initialIdentity,type ParityIdentity,type ParitySocialBadges} from './parity/presentation';
 import './parity/legacy-layout.css';
 import {accountColourTokens,readAccountAppearance,type AccountAppearance} from './features/account/account-appearance';
+import {readStartupAppearance,writeStartupAppearance} from './features/account/startup-appearance';
 import type { AccountView } from './features/account/StagingAccount';
 import { type PreviewTool } from './tools';
 
@@ -223,6 +224,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const closeSettings=useCallback(()=>setSettingsOpen(false),[]);
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(parityShell?'light':'system');
   const [accountAppearance,setAccountAppearance]=useState<AccountAppearance|null>(null);
+  const [startupAppearance,setStartupAppearance]=useState(()=>parityShell?readStartupAppearance(variant):null);
   const [studyFocus,setStudyFocus]=useState(false);
   const [guestAppearance,setGuestAppearance]=useState<AccountAppearance|null>(null);
   const mobile = surface === 'mobile';
@@ -237,14 +239,21 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const [privacy,setPrivacy]=useState(false);
   useEffect(()=>{if(identity.status==='account')setAuthMode(null);},[identity.status]);
   const livePath = mobile ? '/mobile/' : '/';
-  const core=!tool&&coreWorkspace(initialWorkspace,variant);
+  const core=!tool&&coreWorkspace(initialWorkspace,variant,parityShell);
   const clientNavigation=core&&!mobile;
   const [navigation,setNavigation]=useState(()=>initialNavigation(initialWorkspace));
   const workspace=navigation.workspace;
   const route=workspace?workspaceRoutes[workspace]:null;
   const parityRoot=parityShell&&!tool&&!workspace;
   const parityAccount=parityShell&&identity.status==='account';
-  const appearance=identity.status==='guest'&&parityShell?guestAppearance:accountAppearance;
+  const verifiedAppearance=identity.status==='guest'&&parityShell?guestAppearance:accountAppearance;
+  // The cache is presentation only. Account/guest snapshots remain authoritative.
+  const appearance=verifiedAppearance??startupAppearance;
+  useLayoutEffect(()=>{
+    if(!parityShell||!verifiedAppearance)return;
+    writeStartupAppearance(variant,verifiedAppearance);
+    setStartupAppearance(verifiedAppearance);
+  },[verifiedAppearance]);
   const activeTheme=appearance?.theme??theme;
   const themeStyle=appearance?.theme==='color'?accountColourTokens(appearance.accent):{};
   const parityAuth=parityShell&&!parityAccount&&(authMode!==null||identity.status==='recovery'||identity.status==='unavailable');
@@ -285,7 +294,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   useEffect(()=>{
     if(!clientNavigation)return;
     const pop=()=>{
-      const location=resolveCoreLocation(localPath(window.location.pathname),variant);
+      const location=resolveCoreLocation(localPath(window.location.pathname),variant,parityShell);
       if(!location)return;
       if(accountPending){
         const current=(workspace?'/'+workspace:'/')+(navigation.practiceSection?'?section='+navigation.practiceSection:navigation.account.view==='settings'?'?section=settings':'');
@@ -304,7 +313,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
     const url=new URL(event.currentTarget.href,window.location.href);
     if(accountPending){event.preventDefault();setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
     if(url.origin!==window.location.origin||url.search||url.hash||(pagesBase&&!url.pathname.startsWith(pagesBase)))return;
-    const target=resolveCoreLocation(localPath(url.pathname),variant);
+    const target=resolveCoreLocation(localPath(url.pathname),variant,parityShell);
     if(!target)return;
     event.preventDefault();
     if(url.pathname!==window.location.pathname||window.location.search||window.location.hash)window.history.pushState(null,'',url.pathname);

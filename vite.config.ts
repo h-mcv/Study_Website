@@ -41,7 +41,12 @@ export default defineConfig(({ command }) => {
           : isWorkspaceRoute(workspaceSlug)?workspaceRoutes[workspaceSlug].label
           : context.filename.endsWith('/design-system/index.html') ? 'Design system' : '';
         const title = tool ? `${tool} | ${site.brand} Preview` : `${site.brand} ${mobile ? 'Mobile ' : ''}Preview`;
-        return html.replace('<!-- study-preview-title -->', `<title>${title}</title>`);
+        // A tiny synchronous, presentation-only bootstrap runs before the React bundle.
+        // Generated reference and tool pages inherit this from their compiled shells.
+        const bootstrap=variant!=='hub'&&process.env.STUDY_PARITY_SHELL==='1'
+          ? '<script id="study-appearance-bootstrap">(function(){try{var p=JSON.parse(localStorage.getItem('+JSON.stringify('study-appearance-v1:'+variant)+')||"null");if(!p||["light","dark","color"].indexOf(p.theme)<0)return;var root=document.documentElement;root.style.colorScheme=p.theme==="dark"?"dark":"light";root.style.backgroundColor=p.theme==="dark"?"#151521":p.theme==="color"&&/^#[0-9a-f]{6}$/i.test(p.background) ? p.background : "#f5f5fb";root.style.color=p.theme==="dark"?"#f5f4fb":"#222238";}catch(e){}})();</script>'
+          : '';
+        return html.replace('<!-- study-preview-title -->', bootstrap+`<title>${title}</title>`);
       }
     }, react(),reactStartupReport(),applicationScriptAudit(fromRoot('./'),releaseBuild||process.env.STUDY_REQUIRE_NATIVE_SCRIPTS==='1'),previewMobileAssets(variant as keyof typeof sites,site.brand,releaseBuild)],
     define: {
