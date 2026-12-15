@@ -127,7 +127,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Overview' && !parity && <PlannerOverview data={data} open={setView} openCalendar={date=>{setCalendarDate(date);setView('Calendar');}} refreshProposal={refreshProposal} {...(commands?{save:commands}:{})} />}
         {view==='Study plan'&&(parity
           ?<LegacyStudyPlan data={data} save={commands} openGuided={openInlineStudyMode??(()=>setView('Focus timer'))} openTimetable={()=>{setOpenStudyEvent(true);setView('Timetable');}} onPendingChange={setDraftPending} projectStudyDay={read.projectStudyDay} openTopic={onOpenStudyTopic}/>
-          :<SavedStudyPlan data={data} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} openTimetable={()=>setView('Timetable')}/>)}
+          :<SavedStudyPlan data={data} review={read.review} save={commands} refreshProposal={refreshProposal} openGuided={()=>setView('Focus timer')} openTimetable={()=>setView('Timetable')}/>)}
         {view === 'Recommended study' && <DailyStudy data={data} review={read.review} open={setView} {...(commands?{save:commands}:{})} />}
         {(view === 'Calendar' || view === 'Timetable') &&
           <PlannerCalendar key={view} data={data} save={commands} onPendingChange={setDraftPending} weekly={view === 'Timetable'} openStudyEvent={openStudyEvent} openSchoolPeriods={openSchoolPeriods} {...(onSchoolPeriodsClosed?{onSchoolPeriodsClosed}:{})} {...(view==='Calendar'&&calendarDate?{initialDate:calendarDate}:{})} />}

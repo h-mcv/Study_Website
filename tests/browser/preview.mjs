@@ -153,7 +153,7 @@ async function checkStudyWorkspace(page) {
   await page.clock.setFixedTime(new Date('2027-01-04T08:00:00Z'));
   await views.getByRole('button',{name:'Recommended study',exact:true}).click();
   const daily=page.getByRole('region',{name:'Daily study recommendations'});
-  await daily.getByText('1 known due questions as of the loaded snapshot.',{exact:false}).waitFor();
+  await daily.getByText('1 playable due questions as of the loaded snapshot.',{exact:false}).waitFor();
   await daily.getByRole('checkbox',{name:'Include optional due flashcard revision'}).uncheck();
   await daily.getByRole('checkbox',{name:'Include optional due flashcard revision'}).check();
 
