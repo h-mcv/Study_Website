@@ -81,7 +81,7 @@ function targets(snapshot:LegacyStudySnapshot){
 }
 export function assistantToolContext(snapshot:LegacyStudySnapshot){
  const t=targets(snapshot);
- return {
+ const context={
   subjects:t.subjects.map((s,i)=>({ref:'s'+(i+1),name:short(s.name)})),
   tasks:t.tasks.map((x,i)=>({ref:'t'+(i+1),title:short(x.title),subject:short(x.subject,60),due:x.due,done:x.done,minutes:x.minutes,category:x.type,important:x.important??false})),
   events:t.events.map((x,i)=>({ref:'e'+(i+1),title:short(x.title),type:x.type,date:x.date,managed:!!x.managedSchedule,supervised:x.supervised,slots:x.slots.slice(0,3).map(s=>({start:timeLabel(s.start),end:timeLabel(s.end),days:s.days}))})),
@@ -93,6 +93,13 @@ export function assistantToolContext(snapshot:LegacyStudySnapshot){
   term:t.p.term,planningMode:t.p.planningMode??null,
   counts:{tasks:t.p.tasks.length,events:t.p.events.length,subjects:t.p.subjects.length},
  };
+ const lists=[context.tasks,context.events,context.reminders,context.holidays,context.decks,context.courses,context.subjects];
+ while(JSON.stringify(context).length>6000){const longest=lists.reduce((a,b)=>a.length>=b.length?a:b);if(!longest.length)break;longest.pop();}
+ return context;
+}
+export function toolReferencesVisible(call:AssistantToolCall,context:ReturnType<typeof assistantToolContext>){
+ const lists={task:context.tasks,event:context.events,reminder:context.reminders,holiday:context.holidays,deck:context.decks,course:context.courses,subject:context.subjects};
+ return Object.entries(lists).every(([key,rows])=>!Object.hasOwn(call.args,key)||key==='subject'&&call.args[key]===''||rows.some(row=>row.ref===call.args[key]));
 }
 function item<T>(rows:readonly T[],prefix:string,value:unknown):T|undefined{
  return typeof value==='string'&&value.startsWith(prefix)?rows[Number(value.slice(1))-1]:undefined;
