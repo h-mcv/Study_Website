@@ -696,5 +696,8 @@
       "destination": "/leaving-cert-grade-explorer",
       "permanent": false
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
