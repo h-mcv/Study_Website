@@ -1,0 +1,210 @@
+{
+  "code": "CK600",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BE (Hons) NFQ 8 / integrated ME NFQ 9"
+    },
+    {
+      "label": "Duration",
+      "value": "4 or 5 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "540"
+    },
+    {
+      "label": "Pathways",
+      "value": "4 after common first year"
+    },
+    {
+      "label": "Allocation",
+      "value": "Guaranteed one of top two pathway choices (UCC)"
+    },
+    {
+      "label": "Mathematics",
+      "value": "H4 Maths or H4 Applied Maths plus H6 Maths"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Shared foundation",
+      "text": "Eleven common modules cover maths, physics, chemistry, computation and introductions to engineering branches. They total 60 credits.",
+      "source_url": "https://www.ucc.ie/en/ck600/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Allocation",
+      "text": "Students rank the four destinations after first year. Places are quota-dependent and generally allocated using first-year examination results; UCC guarantees one of the top two preferences, not necessarily the first.",
+      "source_url": "https://www.ucc.ie/en/ck600/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Civil pathway",
+      "text": "Civil, structural and environmental engineering concerns buildings, infrastructure and environmental design. The integrated route continues beyond the third year toward the ME.",
+      "source_url": "https://www.ucc.ie/en/ck600/civil/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Electrical pathway",
+      "text": "Electrical/electronic design and systems, with advanced optional modules; the department describes a five-month paid work placement between third and final year on the BE.",
+      "source_url": "https://www.ucc.ie/en/eleceng/currentstudents/undergraduate/be/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Energy pathway",
+      "text": "The energy route applies engineering to generation, conversion and decarbonisation. Compare with Galway GY413 and DC194 for different mixes of electrical, thermal and mechanical content.",
+      "source_url": "https://www.ucc.ie/en/ck600/energy/",
+      "kind": "analysis"
+    },
+    {
+      "title": "Process pathway",
+      "text": "Chemical and process engineering applies physical and chemical principles to manufacturing, food, pharmaceuticals, water and energy. UCC describes a fourth-year design semester and a capstone design project.",
+      "source_url": "https://www.ucc.ie/en/ck600/process/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional accreditation",
+      "text": "UCC lists Engineers Ireland recognition for the pathways; its process/chemical route additionally identifies IChemE accreditation. Chartered status requires subsequent professional requirements, not merely graduation.",
+      "source_url": "https://www.ucc.ie/en/academicgov/accreditation/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Workload",
+      "text": "UCC describes morning lectures during weekdays, with laboratory sessions and independent work generally in the afternoon. Timetables vary by year and pathway.",
+      "source_url": "https://www.ucc.ie/en/ck600/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry",
+      "text": "Six subjects with one H4, one H5 and four O6/H7, English and Irish subject to exemption, and lab science or Technology O6/H7. H4 Applied Maths can replace H4 Maths if H6 Maths is also presented.",
+      "source_url": "https://www.ucc.ie/en/ck600/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison with common entry",
+      "text": "Galway GY401 lists six BE and two BSc destinations, while UCC has four engineering routes and the top-two guarantee. DCU offers direct-entry named courses. Check whether a desired discipline is actually available before applying.",
+      "source_url": "https://www.ucc.ie/en/ck600/",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "Complete common first-year module table; later years differ by pathway."
+    },
+    {
+      "title": "Credit check",
+      "value": "10 × 5 ECTS + 1 × 10 ECTS = 60."
+    },
+    {
+      "title": "Pathway decision",
+      "value": "A standalone mechanical BE is not listed among the four CK600 undergraduate destinations."
+    }
+  ],
+  "caveats": [
+    "Separate pathway-specific advanced registration tables and module assessment weights not included in this batch.",
+    "Placement duration varies by pathway and award; no universal eight-month guarantee inferred.",
+    "No reliable independent course-specific student feedback located."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "CE1003",
+      "title": "Introduction to Structural and Civil Engineering",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "CE1005",
+      "title": "Engineering Computation and Problem Solving",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "CM1001",
+      "title": "Chemistry for Engineers",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "EE1007",
+      "title": "Introduction to Electrical & Electronic Engineering",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "MA1011",
+      "title": "Mathematical Methods for Engineers I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "MA1012",
+      "title": "Mathematical Methods for Engineers II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "ME1002",
+      "title": "Engineering Thermodynamics",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "NE1001",
+      "title": "Introduction to Energy Engineering",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "PE1003",
+      "title": "Introduction to Process and Chemical Engineering",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "PY1006",
+      "title": "Physics for Engineers II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    },
+    {
+      "year": 1,
+      "code": "PY1012",
+      "title": "Physics for Engineers I",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck600/"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck600/",
+    "https://www.ucc.ie/en/ck600/civil/",
+    "https://www.ucc.ie/en/ck600/elec/index.html",
+    "https://www.ucc.ie/en/ck600/energy/",
+    "https://www.ucc.ie/en/ck600/process/",
+    "https://www.ucc.ie/en/academicgov/accreditation/",
+    "https://www.ucc.ie/en/eleceng/currentstudents/undergraduate/be/"
+  ]
+}
