@@ -1,0 +1,565 @@
+{
+  "code": "LM077",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Awards",
+      "value": "BE (4 years) or ME (5 years)"
+    },
+    {
+      "label": "Placement",
+      "value": "Eight months, beginning after year two"
+    },
+    {
+      "label": "Maths entry requirement",
+      "value": "H4"
+    },
+    {
+      "label": "Flight Mechanics credits",
+      "value": 6
+    },
+    {
+      "label": "Flight Dynamics Laboratory credits",
+      "value": 3
+    },
+    {
+      "label": "Design, Build, Fly 1 credits",
+      "value": 6
+    }
+  ],
+  "sections": [
+    {
+      "title": "Degree identity",
+      "text": "Aircraft design and engineering rather than pilot training or aircraft maintenance licensing. Aerodynamics, structures, propulsion, dynamics, control and manufacturing form the technical focus.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Foundation and progression",
+      "text": "The first four semesters cover engineering mathematics, computing, mechanics, thermodynamics, materials and aerodynamics. Advanced aviation modules follow an eight-month industrial period. The current course page publishes distinct BE and ME final-year menus.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Flight Mechanics module",
+      "text": "ME4726, last offered 2026/27, is six credits. Its prerequisites are Fluid Mechanics 1 and Aerodynamics 1. The descriptor lists three lecture, one tutorial and six other hours weekly; it addresses performance, stability and control.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4726%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Flight Dynamics Laboratory",
+      "text": "ME4124 is three credits and lists ME4726 as a prerequisite. Students collect and analyse real aircraft performance and handling data rather than relying solely on simulation. The programme advertises in-flight laboratory exercises; these do not constitute pilot training.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4124%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Design-build-fly",
+      "text": "ME4127 is a six-credit module in the ME menu, with two lecture, two laboratory and six private-study hours per week. It integrates structural and aerodynamic design, propulsion selection, testing, project management and technical reporting. The descriptor lists ME4807 and ME4826 as prerequisites; confirm the latter because the public menu does not list it separately.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4127%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Fourth and fifth year differences",
+      "text": "The BE route uses two project modules and three specialist electives. The integrated ME route lists two design-build-fly units, Aerodynamics 2 and planning/control; year five adds research projects, advanced structures and five elective slots. The course narrative describes a design-build-fly opportunity for all, but the explicit module codes are only shown in the ME table.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "kind": "verification_note"
+    },
+    {
+      "title": "Industrial placement",
+      "text": "UL advertises eight months of cooperative education after year two, with examples including large international aerospace manufacturers. Employer assignment and overseas opportunities are not guaranteed.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Six subjects with two H5 and four O6/H7, English and Irish or another language. H4 Mathematics and O6/H7 in an accepted science, engineering, technology or related subject are required. UL also advertises a special mathematics examination for eligible applicants.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/entry-requirements",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Accreditation",
+      "text": "UL describes the engineering degree as accredited. Check the exact award and graduating cohort in the relevant professional register before inferring Chartered Engineer eligibility. Professional experience is separate from university education.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career and comparison",
+      "text": "Compare mechanical engineering for broader industrial design, electronic engineering for avionics or embedded systems, and an aircraft maintenance qualification for maintenance licensing. This route is especially focused on flight physics and aerospace systems.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/careers",
+      "kind": "student_fit_analysis"
+    },
+    {
+      "title": "Student perspective",
+      "text": "UL publishes a graduate testimonial identifying the design-build-fly project as particularly useful preparation for design engineering. This is individual selected evidence, not a representative satisfaction survey.",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/careers",
+      "kind": "verification_note"
+    }
+  ],
+  "details": [
+    {
+      "title": "Course-page scope",
+      "value": "All named module codes across the published BE and ME menus transcribed; specialist elective titles not published in the table."
+    },
+    {
+      "title": "Credits and assessment",
+      "value": "Three linked descriptors supply verified individual credit and workload data. Other credits and mark splits not guessed."
+    },
+    {
+      "title": "Project discrepancy",
+      "value": "The general course description advertises design-build-fly for all fourth-year students, but ME4127/ME4158 appear explicitly only in the ME pathway."
+    }
+  ],
+  "caveats": [
+    "Integrated master's entry threshold, full elective menus, numeric assessments and degree classification not verified.",
+    "No complete engineering credit audit possible from the public menu alone.",
+    "No independent current graduate employment denominator or representative student survey."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "MA4001",
+      "title": "Engineering Maths 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "PH4331",
+      "title": "Engineering Physics: Mechanics and Heat",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "CH4001",
+      "title": "Chemistry for Engineers",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "EE4011",
+      "title": "Engineering Computing",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "EE4001",
+      "title": "Electrical Engineering 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "ME4001",
+      "title": "Introduction to Engineering 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "MA4002",
+      "title": "Engineering Maths 2",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "ME4111",
+      "title": "Engineering Mechanics 1",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "ME4412",
+      "title": "Fluid Mechanics 1",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "ME4042",
+      "title": "Introduction to Design for Manufacture",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 1,
+      "code": "MT4002",
+      "title": "Materials 1",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "MA4003",
+      "title": "Engineering Maths 3",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4213",
+      "title": "Mechanics of Solids 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4523",
+      "title": "Thermodynamics 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4424",
+      "title": "Aerodynamics 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4112",
+      "title": "Engineering Mechanics 2",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "MA4004",
+      "title": "Engineering Maths 4",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "MG4604",
+      "title": "Air Transportation",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4113",
+      "title": "Applied Mechanics",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4022",
+      "title": "Aircraft and Spacecraft Systems",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 2,
+      "code": "ME4114",
+      "title": "Engineering Design and Communication",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "title": "Cooperative education",
+      "term": "Summer after year 2 and semester 5",
+      "status": "placement",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "code": "MA4006",
+      "title": "Engineering Maths 5",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "code": "ME4226",
+      "title": "Mechanics of Solids 2",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "code": "ME4092",
+      "title": "Aerospace Vibrations",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 3,
+      "code": "ME4124",
+      "title": "Flight Dynamics Laboratory",
+      "ects": 3,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4124%7C",
+      "hours_per_week": {
+        "lecture": 1,
+        "lab": 1,
+        "private": 3
+      },
+      "prerequisite": "ME4726",
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ME4726",
+      "title": "Flight Mechanics",
+      "ects": 6,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4726%7C",
+      "hours_per_week": {
+        "lecture": 3,
+        "tutorial": 1,
+        "other": 6
+      },
+      "prerequisites": [
+        "ME4412",
+        "ME4424"
+      ],
+      "cohort": "2026/27"
+    },
+    {
+      "year": 3,
+      "code": "ME4134",
+      "title": "Aircraft Design",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content"
+    },
+    {
+      "year": 4,
+      "code": "ME4807",
+      "title": "Aircraft Conceptual Design",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "code": "ME4128",
+      "title": "Aircraft Flight Dynamics and Simulation",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "code": "ME4031",
+      "title": "Aerospace Structures",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "code": "ME4207",
+      "title": "Project 1 Aeronautical Engineering BE",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "code": "ME4528",
+      "title": "Propulsion Systems",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "code": "ME4208",
+      "title": "Project 2 Aeronautical Engineering BE",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "title": "Specialist electives (one in semester 7; two in semester 8)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "BE"
+    },
+    {
+      "year": 4,
+      "code": "ME4807",
+      "title": "Aircraft Conceptual Design",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "code": "ME4128",
+      "title": "Aircraft Flight Dynamics and Simulation",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "code": "ME4031",
+      "title": "Aerospace Structures",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "code": "ME6111",
+      "title": "Aerodynamics 2",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "code": "ME4127",
+      "title": "Design, Build, Fly 1",
+      "ects": 6,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4127%7C",
+      "pathway": "ME",
+      "hours_per_week": {
+        "lecture": 2,
+        "lab": 2,
+        "private": 6
+      },
+      "prerequisites": [
+        "ME4807",
+        "ME4826"
+      ],
+      "cohort": "last offered 2025/26"
+    },
+    {
+      "year": 4,
+      "code": "ME4528",
+      "title": "Propulsion Systems",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "code": "ME4158",
+      "title": "Design, Build, Fly 2",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "code": "IE4248",
+      "title": "Planning and Control",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 4,
+      "title": "Two specialist electives",
+      "term": "Semester 8",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "ME6051",
+      "title": "Advanced Technical Communications for Engineers",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "ME6103",
+      "title": "Research Project 1",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "ME6172",
+      "title": "Advanced Aerospace Structures",
+      "term": "Semester 10",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "code": "ME6104",
+      "title": "Research Project 2",
+      "term": "Semester 10",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    },
+    {
+      "year": 5,
+      "title": "Specialist electives (three in semester 9; two in semester 10)",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+      "pathway": "ME"
+    }
+  ],
+  "sources": [
+    "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/course-content",
+    "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/entry-requirements",
+    "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me/careers",
+    "https://www.ul.ie/study/undergraduate/aeronautical-engineering-be-or-me",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4726%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4124%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CME4127%7C"
+  ]
+}

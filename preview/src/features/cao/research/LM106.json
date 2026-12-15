@@ -1,0 +1,396 @@
+{
+  "code": "LM106",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Speech and Language Therapy (NFQ 8)"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Minimum practice education hours",
+      "value": 450
+    },
+    {
+      "label": "CORU undergraduate status (checked 2026-12-15)",
+      "value": "Application in progress"
+    },
+    {
+      "label": "Final practice module",
+      "value": "SL4038, 12 ECTS, pass/fail"
+    },
+    {
+      "label": "Maths minimum",
+      "value": "F6 (published)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Programme and approval status",
+      "text": "UL has introduced an undergraduate route alongside its established graduate-entry programme. CORU's current applications register lists the BSc application, submitted November 2025, as in progress. This is not yet a confirmed approved qualification.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/applications-for-programme-approval/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Separate existing approved qualification",
+      "text": "The CORU approved qualifications list includes UL's professional MSc in Speech and Language Therapy, not its BSc at the time checked. Students should confirm the BSc approval and relevant bye-law status before applying; do not infer approval from the MSc.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "First-year foundation",
+      "text": "Anatomy, physiology, linguistics, phonetics, psychology and lifespan development are followed by observational practice, sociology and evidence-informed study. The published plan includes a broadening elective.",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical practice development",
+      "text": "Later years address speech, language and communication across age groups, swallowing, stuttering, hearing, voice and accessible communication. Four numbered practice education modules follow observational preparation.",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Introductory practice module",
+      "text": "SL4011 has six credits and lists two lectures, one tutorial and seven private-study hours per week. It uses discussion, practitioner contributions and reading to examine professional roles in varied settings.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CSL4011%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Final practice education",
+      "text": "SL4038 has 12 credits and is graded pass/fail. Students work under an experienced therapist, justify clinical decisions, maintain records and demonstrate safe independent intervention. This descriptor does not specify a separate percentage split.",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CSL4038%7C",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement logistics",
+      "text": "The programme specifies at least 450 hours of placement across healthcare, community and educational sites. Garda vetting, health screening, vaccination and CPR requirements apply. Travel, accommodation, uniforms and screening may incur additional costs.",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research and teamwork",
+      "text": "Two research project modules are listed, alongside interprofessional preparation, community partnerships and innovation in health and social care. Project supervision and exact marking criteria should be confirmed.",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admission requirements",
+      "text": "UL states two H5 and four O6/H7, minimum F6 Mathematics, O6/H7 English and another recognised language, and O4/H5 in an accepted science or related subject. Approved subject list includes computer science and applied mathematics.",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/entry-requirements",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Choosing a therapy degree",
+      "text": "Compare TR007, CK705 and GY503 on current regulatory approval, clinical hours, communication science and assessment structure. Unlike general linguistics or psychology, this route has supervised therapeutic competence as a central objective.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+      "kind": "student_fit_analysis"
+    },
+    {
+      "title": "Questions to ask",
+      "text": "Ask UL for the cohort-specific CORU approval timetable, published practice assessment framework, resit policy, placement allocation, reasonable accommodations and total placement-related expenses. Do not interpret an approval application as a guarantee of future registration.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/applications-for-programme-approval/",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All eight semesters of the current indicative menu; codes retained; unverified ECTS values omitted."
+    },
+    {
+      "title": "Clinical grading",
+      "value": "Final placement is explicitly PF in the Book of Modules. Numeric assessment percentages were not available."
+    },
+    {
+      "title": "Professional status distinction",
+      "value": "UL MSc approved; UL BSc application in progress, regulator checked 2026-12-15."
+    }
+  ],
+  "caveats": [
+    "The undergraduate course is new; approval is not yet confirmed on CORU's register.",
+    "The complete credit and assessment schedules and clinical pass/repeat regulations were not established.",
+    "Graduate outcomes from the new BSc cannot be inferred from the established MSc."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "SL4001",
+      "title": "Foundations of Anatomy and Physiology",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "SL4011",
+      "title": "Introduction to Speech and Language Therapy Practice",
+      "ects": 6,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CSL4011%7C",
+      "hours_per_week": {
+        "lecture": 2,
+        "tutorial": 1,
+        "private": 7
+      }
+    },
+    {
+      "year": 1,
+      "code": "SL4021",
+      "title": "Lifespan Development",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "CT4021",
+      "title": "Psychology Foundations",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "SL4031",
+      "title": "Linguistics and Phonetics 1",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "SL4002",
+      "title": "Introduction to Populations",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "CT4022",
+      "title": "Sociology of Health and Well-being",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "CT4032",
+      "title": "Knowledge-based Practice",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "code": "SL4012",
+      "title": "Practice Education: Observation Skills",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 1,
+      "title": "Broadening module",
+      "term": "Semester 2",
+      "status": "option",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "SL4033",
+      "title": "Linguistics and Phonetics 2",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "SL4003",
+      "title": "Core Concepts and Frameworks for SLT Practice",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "PR4141",
+      "title": "Preparation for Practice",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "SL4013",
+      "title": "Practice Education 1",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "SL4004",
+      "title": "Speech, Language & Communication Needs in Childhood and Adolescence",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "SL4014",
+      "title": "Speech Language and Communication Needs in Adulthood",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "SL4035",
+      "title": "Linguistics & Phonetics 3",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 2,
+      "code": "PR4032",
+      "title": "Research Methods for Education and Health Sciences",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "SL4005",
+      "title": "Eating Drinking and Swallowing",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "CT4015",
+      "title": "Research Project 1",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "SL4025",
+      "title": "Stuttering",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "SL4015",
+      "title": "Hearing and Voice through the Lifespan",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "SL4016",
+      "title": "Practice Education 2",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "SL4006",
+      "title": "Advanced Clinical Decision Making for SLT Practice",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 3,
+      "code": "SL4026",
+      "title": "Augmentative, Alternative and Accessible Communication",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "CT4017",
+      "title": "Research Project 2",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "CT4027",
+      "title": "Building Partnerships across Sectors and in the Community",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "SL4037",
+      "title": "Practice Education 3",
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "SL4008",
+      "title": "Contemporary Issues in Speech and Language Therapy",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "CT4012",
+      "title": "Innovation in Management for Health and Social Care",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "CT4014",
+      "title": "Engaging through Complexity",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content"
+    },
+    {
+      "year": 4,
+      "code": "SL4038",
+      "title": "Practice Education 4",
+      "ects": 12,
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CSL4038%7C",
+      "exam_coursework": "Pass/fail",
+      "hours_per_week": {
+        "tutorial": 1,
+        "private": 19
+      }
+    }
+  ],
+  "sources": [
+    "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/course-content",
+    "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc/entry-requirements",
+    "https://www.ul.ie/study/undergraduate/practice-education",
+    "https://www.ul.ie/study/undergraduate/speech-and-language-therapy-bsc",
+    "https://www.coru.ie/health-and-social-care-professionals/education/applications-for-programme-approval/",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CSL4011%7C",
+    "https://bookofmodules.ul.ie/Default.aspx?ModuleCodeParameter=%7CSL4038%7C"
+  ]
+}

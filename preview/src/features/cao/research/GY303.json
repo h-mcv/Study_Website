@@ -1,0 +1,900 @@
+{
+  "code": "GY303",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (NFQ 8)"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Average intake (published)",
+      "value": 65
+    },
+    {
+      "label": "QQI places (published)",
+      "value": 4
+    },
+    {
+      "label": "First-year compulsory credits",
+      "value": 60
+    },
+    {
+      "label": "Specialisations",
+      "value": "Anatomy, biochemistry, pharmacology, physiology"
+    },
+    {
+      "label": "Research project credits",
+      "value": "15 in biochemistry; 20 in anatomy, physiology or pharmacology (catalogue)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Current curriculum and historical change",
+      "text": "The 2026/27 first-year registration booklet confirms six core modules totalling 60 credits. Chemistry and physics are now 10 credits each, with human biology and a dedicated skills module. The 2022 syllabus instead listed 15-credit chemistry and physics; it must not be used as the current first-year plan.",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 2 choices",
+      "text": "Students select two human-biology pathways and an elective. The current module list makes BM2101 compulsory (10 credits), leaving 50 credits to select from pathway subjects. The exact combination is not established by the general catalogue. Historical diagrams give different compulsory modules and quotas.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 3 research preparation",
+      "text": "The shared biostatistics, research methods and applications modules total 15 credits. A pathway-specific five-credit mini project provides research experience; two elective subjects complement specialisation. Students encounter data analysis and scientific communication before undertaking the major project.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Year 4 research",
+      "text": "The main research project leads to a scientific report and oral presentation. Current catalogue project values vary: 15 credits in biochemistry and 20 in the three other pathways. Do not equate biomedical research training with a clinical qualification.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Four pathways in practice",
+      "text": "Anatomy concentrates on human structure and imaging; biochemistry on molecular genetics and experimental design; pharmacology on medicines, toxicology and therapeutics; physiology on organ systems and disease. The latest menu includes newer physiology and anatomy units absent from the older syllabus.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Historical pathway reference",
+      "text": "The visually inspected 2022 diagrams specify 35 pathway credits in year three and 55 in year four, with ten and five elective credits respectively. These historical figures explain the progression design but current registration rules are not assumed to be identical.",
+      "source_url": "https://www.universityofgalway.ie/media/collegeofscience/pdfs/GY303_biomedical_science.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Study abroad",
+      "text": "The course advertises a competitive third-year semester exchange. Availability, partner destinations and credit mapping depend on allocation. Ask how exchange affects the mini project and progression into a chosen specialisation.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research versus regulated medical science",
+      "text": "Compare with MT871 if hospital diagnostic laboratory registration is the principal objective. GY303 is a research-focused biomedical science degree; no qualifying CORU medical scientist award is asserted. For medical-device design, consider biomedical engineering, with a different mathematical and engineering emphasis.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "student_fit_analysis"
+    },
+    {
+      "title": "Access and cost",
+      "text": "The published QQI allocation is four places; approved awards and distinction conditions need checking. Galway also publishes a dated fee schedule, which should be interpreted according to individual Free Fees eligibility rather than as the cost every Irish applicant pays.",
+      "source_url": "https://www.universityofgalway.ie/access/entryroutes/qqifetac/qqifetaceligibilityrequirements/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Questions for applicants",
+      "text": "Request the current pathway selection matrix, minimum grades for popular specialisations, supervisor allocation, laboratory contact hours and actual graduate outcomes by cohort. Assess how much wet-lab work, data analysis and independent research you want.",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Verified credit checks",
+      "value": "2026/27 first year: 60 ECTS. Current year 2 compulsory skills: 10 ECTS. Current year 3 shared core: 15 ECTS. Years 2–4 catalogue lists multiple pathways together; rows are not additive."
+    },
+    {
+      "title": "Cohort separation",
+      "value": "2022 PDF consulted for comparison only; its obsolete first-year and physiology rows are not presented as the current curriculum."
+    },
+    {
+      "title": "Published fee snapshot",
+      "value": "2027/28 fee table distinguishes tuition, contribution and levy; funding status determines personal liability."
+    }
+  ],
+  "caveats": [
+    "Exact current pathway combinations and individual assessment percentages not verified.",
+    "No comprehensive current classification rules, guaranteed placement or representative outcome survey established.",
+    "Semester labels on programme catalogue may not reflect full duration of modules."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BO101",
+      "title": "Biology",
+      "ects": 15,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27",
+      "source_page": 20
+    },
+    {
+      "year": 1,
+      "code": "CH1101",
+      "title": "The Fundamentals of Chemistry for Health Sciences",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27",
+      "source_page": 20
+    },
+    {
+      "year": 1,
+      "code": "PH1103",
+      "title": "Physics for Medical and Biomedical Students",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27",
+      "source_page": 20
+    },
+    {
+      "year": 1,
+      "code": "PC1105",
+      "title": "Fundamentals of Human Biology",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27",
+      "source_page": 20
+    },
+    {
+      "year": 1,
+      "code": "BM1101",
+      "title": "Skills for Biomedical Science 1",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27",
+      "source_page": 20
+    },
+    {
+      "year": 1,
+      "code": "BM111",
+      "title": "Introduction to Biomedical Research",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+      "cohort": "2026/27",
+      "source_page": 20
+    },
+    {
+      "year": 2,
+      "code": "BM2101",
+      "title": "Skills for Biomedical Science 2",
+      "ects": 10,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html"
+    },
+    {
+      "year": 2,
+      "code": "AN2101",
+      "title": "Cells and Tissues",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to two pathways and elective; not cumulative"
+    },
+    {
+      "year": 2,
+      "code": "PM208",
+      "title": "Fundamental Concepts in Pharmacology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to two pathways and elective; not cumulative"
+    },
+    {
+      "year": 2,
+      "code": "PM209",
+      "title": "Applied Concepts in Pharmacology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to two pathways and elective; not cumulative"
+    },
+    {
+      "year": 2,
+      "code": "SI2101",
+      "title": "Introductory Physiology",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to two pathways and elective; not cumulative"
+    },
+    {
+      "year": 2,
+      "code": "BI208",
+      "title": "Protein Structure and Function",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to two pathways and elective; not cumulative"
+    },
+    {
+      "year": 2,
+      "code": "BO201",
+      "title": "Molecular and Cellular Biology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to two pathways and elective; not cumulative"
+    },
+    {
+      "year": 2,
+      "code": "AN223",
+      "title": "Embryology & Development",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to pathway; exact current combination rules unverified"
+    },
+    {
+      "year": 2,
+      "code": "PM210",
+      "title": "Molecular Pharmacology and Signalling",
+      "ects": 10,
+      "term": "Semester 4",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to pathway; exact current combination rules unverified"
+    },
+    {
+      "year": 2,
+      "code": "BI206",
+      "title": "Gene Technologies and Molecular Medicine",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to pathway; exact current combination rules unverified"
+    },
+    {
+      "year": 2,
+      "code": "BI207",
+      "title": "Metabolism and Cell Signalling",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to pathway; exact current combination rules unverified"
+    },
+    {
+      "year": 2,
+      "code": "AN226",
+      "title": "Systems Histology",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to pathway; exact current combination rules unverified"
+    },
+    {
+      "year": 2,
+      "code": "SI2102",
+      "title": "Systems Physiology",
+      "ects": 10,
+      "term": "Semester 4",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Choose according to pathway; exact current combination rules unverified"
+    },
+    {
+      "year": 3,
+      "code": "ST314",
+      "title": "Introduction to Biostatistics",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "BM3101",
+      "title": "Research Methods in Biomedical Science",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "BM406",
+      "title": "Applications of Biomedical Science",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html"
+    },
+    {
+      "year": 3,
+      "code": "AN326",
+      "title": "Neuroanatomy",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "PM311",
+      "title": "Introduction to Toxicology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "BI309",
+      "title": "Cell Biology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "BI319",
+      "title": "Molecular Biology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "SI311",
+      "title": "Neurophysiology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "AN3105",
+      "title": "Gross Anatomy I",
+      "ects": 10,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "BO3101",
+      "title": "Developmental Biology",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "PM309",
+      "title": "Drugs and Disease I",
+      "ects": 10,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "MA215",
+      "title": "Mathematical Molecular Biology I",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "SI3103",
+      "title": "Endocrinology and Reproduction",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "SI3104",
+      "title": "Experimental Physiology",
+      "ects": 10,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "SI3107",
+      "title": "Endocrine Control of Homeostasis and Reproduction",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation and two electives"
+    },
+    {
+      "year": 3,
+      "code": "AN3106",
+      "title": "Gross Anatomy II",
+      "ects": 10,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "AN325",
+      "title": "Anatomy Research Mini Project",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "BI325",
+      "title": "Biochemistry Research Mini Project",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "PM325",
+      "title": "Pharmacology Research Mini Project",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "SI325",
+      "title": "Physiology Research Mini Project",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "BI313",
+      "title": "Cell Signalling",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "BI321",
+      "title": "Protein Biochemistry",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "PM3102",
+      "title": "Neuropharmacology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "PM3101",
+      "title": "Pharmacology in Practice",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "PM3103",
+      "title": "Advanced Pharmacology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "AN3109",
+      "title": "Human Reproductive Anatomy",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "BI317",
+      "title": "Human Molecular Genetics",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "MA216",
+      "title": "Mathematical Molecular Biology II",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "SI3106",
+      "title": "Immunology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "SI3105",
+      "title": "Cardio-Respiratory Physiology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "MA3103",
+      "title": "Introduction to Bioinformatics",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 3,
+      "code": "SI3108",
+      "title": "Principles of Immunology",
+      "ects": 5,
+      "term": "Semester 6",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "Follow chosen pathway; one relevant mini project"
+    },
+    {
+      "year": 4,
+      "code": "BI445",
+      "title": "Biomolecules",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "BI448",
+      "title": "Modern Biotechnologies",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "PM431",
+      "title": "Research Project",
+      "ects": 20,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "PM432",
+      "title": "Experimental Pharmacology",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "AN4101",
+      "title": "Gross Anatomy III",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "BI451",
+      "title": "Research Paper Analysis",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "BI446",
+      "title": "Current Topics in Bioscience",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "BI453",
+      "title": "Biochemistry Research Project",
+      "ects": 15,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "AN4103",
+      "title": "Microscopy and Imaging",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "BI452",
+      "title": "Biochemistry Principles and Experimental Design",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "AN4109",
+      "title": "Research and Communication Skills in Anatomy",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "AN441",
+      "title": "Physical Anthropology",
+      "ects": 5,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "SI4103",
+      "title": "Integrative Physiology",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "SI4104",
+      "title": "Pathophysiology of Disease",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "SI4105",
+      "title": "Science Communication",
+      "ects": 10,
+      "term": "Semester 7",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; semester labels are those on public catalogue, may not indicate full-year duration"
+    },
+    {
+      "year": 4,
+      "code": "AN4107",
+      "title": "Anatomy of the Head and Neck",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "PM435",
+      "title": "Advanced Technologies for Therapeutics",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "PM434",
+      "title": "Molecular Pharmacology & Therapeutics",
+      "ects": 10,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "PM433",
+      "title": "Drug Development & Emerging Therapies",
+      "ects": 10,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "AN444",
+      "title": "Research Project",
+      "ects": 20,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "PM436",
+      "title": "Advanced Toxicology",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "SI435",
+      "title": "Research Project",
+      "ects": 20,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "BI447",
+      "title": "Literature Review and Presentation",
+      "ects": 10,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "BI449",
+      "title": "Molecular and Cellular Biology",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "BI429",
+      "title": "Advanced Chromosome Biology",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "AN4110",
+      "title": "Anatomy for Clinical Needs",
+      "ects": 5,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    },
+    {
+      "year": 4,
+      "code": "SI4106",
+      "title": "Therapeutics of Disease",
+      "ects": 10,
+      "term": "Semester 8",
+      "status": "pathway/option",
+      "source_url": "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+      "selection_rule": "One specialisation; consult current selection rules"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/science-engineering/undergraduateprogrammes/biomedical-science.html",
+    "https://eee.universityofgalway.ie/media/collegeofscienceandengineering/First-Year-Academic-Booklet_2026-27-(final).pdf",
+    "https://www.universityofgalway.ie/media/collegeofscience/pdfs/GY303_biomedical_science.pdf",
+    "https://www.universityofgalway.ie/access/entryroutes/qqifetac/qqifetaceligibilityrequirements/",
+    "https://www.universityofgalway.ie/courses/fees-and-funding/fees"
+  ]
+}

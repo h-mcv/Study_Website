@@ -84,3 +84,9 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - DN710: all single-major core modules, optional menu, project assessment and workload, comparisons with DN670 and EMS. Advanced options selected rather than exhaustive.
 - Validation: JSON parse, canonical course identities and points, unique year/pathway module rows, source mappings, first-year engineering and economics core totals; regulatory credit discrepancies explicitly preserved. No local build/browser test. No catalogue or comparison changes.
 - Prior workflow baseline 35 fully expanded; 34 further partial, 77 awaiting expansion (69/146 touched). Next GY303, LM077, LM106, SE525, subject to prior coverage.
+
+## 2026-12-15 — batch 63
+
+- GY303: current first-year 60 ECTS and full current catalogue pathway menus; 2022 syllabus cross-checked and kept explicitly historical. LM077: BE/ME module menus, in-flight lab, three individual credit/workload descriptors, placement and admissions. LM106: eight-semester menu, 450-hour practice requirement and two descriptors; CORU undergraduate approval in progress, distinct from approved MSc. SE525: five-year menu, PSI conditions, 50% pass threshold, compensation restrictions, experiential learning and admissions.
+- Admissions clarified for LM077, LM106, SE525; no canonical point changes. All four public research profiles retain explicit evidence gaps. Validated JSON parsing, identity, unique module rows, source mappings, Galway first-year and third-year shared-core credits, unchanged unrelated catalogue rows. Relevant Galway and PSI PDF pages visually checked. No local build or browser test.
+- Prior baseline 35 fully expanded; 38 further partial; 73 awaiting expansion (73/146 touched). Next descending eligible courses below 544 points; check already expanded codes before choosing.

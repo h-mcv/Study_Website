@@ -1,0 +1,424 @@
+{
+  "code": "SE525",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "Integrated MPharm (NFQ 9)"
+    },
+    {
+      "label": "Duration",
+      "value": 5
+    },
+    {
+      "label": "PSI status",
+      "value": "Accredited with conditions, October 2025–October 2030"
+    },
+    {
+      "label": "First intake planned",
+      "value": "Autumn 2026"
+    },
+    {
+      "label": "2025 assessment strategy pass mark",
+      "value": "50%"
+    },
+    {
+      "label": "Compensation",
+      "value": "Limited in years 2–3; none in years 4–5 (2025 report)"
+    },
+    {
+      "label": "Year five fee",
+      "value": "Required; specific SETU figure not yet published on course page"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Accreditation and new programme",
+      "text": "The PSI register lists SETU as accredited with conditions from October 2025 to October 2030. The regulator approved the programme for an autumn 2026 intake, subject to seven conditions. No completed five-year graduate cohorts are available yet.",
+      "source_url": "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/accreditation-and-standards/accreditation",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "What the conditions cover",
+      "text": "The 2025 accreditation report addresses strategic governance, senior staffing, year-two staffing, estate plans, placement infrastructure, professional policies and interprofessional learning. A second-year compliance visit is planned. The status of each individual condition has not been independently established.",
+      "source_url": "https://www.psi.ie/sites/default/files/document/South_East_Technological_University_Accreditation_Report_2025.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Five-year curriculum",
+      "text": "The published menu moves from chemistry, anatomy, formulations and introductory practice through integrated body systems, pharmacology and manufacturing. Later study includes clinical pharmacy, regulatory quality, personalised medicines and research. The final placement and professional examination appear in semesters 10–11.",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment and clinical competence",
+      "text": "The PSI report describes written and practical assessments, simulated consultations, reflective work and placement evaluations. OSCEs begin in year one and become more demanding; the year-five professional examination includes a summative clinical examination.",
+      "source_url": "https://www.psi.ie/sites/default/files/document/South_East_Technological_University_Accreditation_Report_2025.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Pass and progression rules",
+      "text": "The 2025 assessment strategy specifies 50% minimum marks, restricted compensation in selected second- and third-year modules, and no compensation in years four and five. Calculation competence is checked before fourth-year placement. Confirm the current cohort handbook for reassessment arrangements.",
+      "source_url": "https://www.psi.ie/sites/default/files/document/South_East_Technological_University_Accreditation_Report_2025.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Experiential learning",
+      "text": "SETU describes practice exposure from year two, a fourth-year opportunity in clinical, industry or emerging settings, and final-year patient-facing work. These are categories of experience, not a guaranteed employer assignment.",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional registration",
+      "text": "Completing an accredited MPharm is necessary for the usual Irish pharmacy registration route; an individual must satisfy PSI registration requirements. A four-year undergraduate stage is not interchangeable with completing the five-year professional course.",
+      "source_url": "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/becoming-pharmacist",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry requirements",
+      "text": "SETU specifies H4 Chemistry or joint Physics/Chemistry plus H4 in another accepted laboratory science, H6/O4 Mathematics, H7/O6 English and two other subjects at H7/O6. Joint Physics/Chemistry cannot be reused with standalone physics or chemistry.",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Alternative applicants",
+      "text": "Published graduate and mature routes enter year one, with selection and interviews. Pharmacy technicians have a separate route with a relevant level-six award, specified marks and post-qualification work experience. SETU states international entry is unavailable in 2027.",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Costs and professional conduct",
+      "text": "The fifth year has a separate fee; SETU's page does not yet publish its own amount. Health screening, vaccination and placement travel may add costs. Fitness-to-practise and vetting requirements should be checked before accepting.",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparing pharmacy programmes",
+      "text": "Compare SETU with ATU and Galway as newer accredited-with-conditions programmes, and established UCC, Trinity and RCSI routes. Investigate actual laboratory provision, placement infrastructure and fee liability rather than judging by points alone.",
+      "source_url": "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/accreditation-and-standards/accreditation",
+      "kind": "student_fit_analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Regulatory source",
+      "value": "2025 PSI report, printed pages 6–7 and 31 visually checked for conditions and assessment strategy."
+    },
+    {
+      "title": "Credits and module codes",
+      "value": "Current course page publishes titles and semester slots but no codes or individual ECTS; none invented."
+    },
+    {
+      "title": "Conditional accreditation",
+      "value": "Seven original conditions recorded; no claim that any remain unfulfilled or have all been closed."
+    }
+  ],
+  "caveats": [
+    "No current credit-level module descriptors, comprehensive assessment percentages, repeat rules or specific fifth-year fee verified.",
+    "Conditional accreditation must be checked for subsequent cohorts.",
+    "New programme lacks graduate outcome history."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Foundations of Pharmaceutical Chemistry",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Pharmacy Practice 1: Start of the Professional Journey",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Human Anatomy and Physiology",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Cellular Biochemistry",
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Molecular Biology and Human Genetics",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Pharmaceutical Formulations and Maths with Statistics",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Introduction to Research Methods and Data Analysis for Pharmacists",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Pharmacology 1",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 1,
+      "title": "Physical Chemistry for Pharmacy",
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Pharmaceutical Chemistry: Drug Design, Synthesis and Analysis",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Body Systems: Cardiovascular and Renal",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Pharmacology 2",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Pharmacy Practice 2: Professional Pharmacy and the Multidisciplinary Team",
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Infection and Immunity",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Body Systems: GI, Hepatic and Respiratory",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 2,
+      "title": "Clinical Biochemistry and Nutrition",
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Pharmaceutical and Biopharmaceutical Manufacturing Technology",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Body Systems: Endocrine and Reproductive",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Pharmacy Practice 3: Professional Practice, Sustainability and Ethics, Gender and Health",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Research Methods in Pharmacy",
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Pharmaceutical Quality Management and Regulatory Affairs",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Body Systems: Nervous, Sensory and Musculoskeletal",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Management and Leadership Skills for Pharmacists",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Pharmacy Practice 3: Regulation, Quality Management and Clinical Practice",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 3,
+      "title": "Pharmacognosy and Natural Products",
+      "term": "Semester 6",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Organisation and Management Skills in the Workplace",
+      "term": "Semester 7",
+      "status": "placement-based",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Personal Skills in the Workplace",
+      "term": "Semester 7",
+      "status": "placement-based",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Professional Skills Development",
+      "term": "Semester 7",
+      "status": "placement-based",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Advanced Formulation, Analysis and Clinical Medical Devices",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Veterinary Pharmacy and OneHealth",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Research Project in Pharmacy",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 4,
+      "title": "Pharmacy Practice 4: Clinical Pharmacy I",
+      "term": "Semester 8",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Translational Science: From Drug Discovery to Patient Care (Oncology)",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Pharmacogenomics and Personalised Medicines",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Applied Health Science in Pharmacy",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Pharmacy Practice 5: Patient Care and Decision Making in Complex Care and Policy",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Innovation and Entrepreneurship in Pharmacy",
+      "term": "Semester 9",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Pharmacy Care",
+      "term": "Semester 10",
+      "status": "placement-based",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Public and Population Health",
+      "term": "Semester 10",
+      "status": "placement-based",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Experiential Learning Placement",
+      "term": "Semester 10",
+      "status": "placement-based",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Pharmacy Practice Research Project",
+      "term": "Semester 11",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    },
+    {
+      "year": 5,
+      "title": "Professional Registration Examination",
+      "term": "Semester 11",
+      "status": "core",
+      "source_url": "https://www.setu.ie/courses/master-of-pharmacy-mpharm"
+    }
+  ],
+  "sources": [
+    "https://www.setu.ie/courses/master-of-pharmacy-mpharm",
+    "https://www.psi.ie/sites/default/files/document/South_East_Technological_University_Accreditation_Report_2025.pdf",
+    "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/accreditation-and-standards/accreditation",
+    "https://www.psi.ie/education-and-training/training-become-pharmacist-ireland/becoming-pharmacist",
+    "https://www.psi.ie/news/new-mpharm-programme-approved-south-east-technological-university-setu"
+  ]
+}
