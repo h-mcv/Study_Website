@@ -3,7 +3,7 @@ import {applyPlannerCommand,type EventSeriesDraft} from '../planner/planner-comm
 import {applyAccountProfile} from './account-profile.ts';
 import type {GoogleActivity,GoogleProfile,GoogleTask} from './google-integrations.ts';
 
-export type GoogleImport={profile?:GoogleProfile;activities?:GoogleActivity[];subjects?:string[];tasks?:GoogleTask[]};
+export type GoogleImport={profile?:GoogleProfile;activities?:GoogleActivity[];subjects?:string[];tasks?:GoogleTask[];reviewedCalendarKeys?:string[]};
 const rows=(value:unknown)=>Array.isArray(value)?value.filter(isRecord):[];
 const normal=(value:unknown)=>typeof value==='string'?value.trim().toLowerCase():'';
 function activityEvent(row:GoogleActivity):EventSeriesDraft{
@@ -56,6 +56,14 @@ export function applyGoogleImport(snapshot:LegacyStudySnapshot,review:GoogleImpo
   if('error' in next)return next;
   const priorIds=new Set(rows(current.tasks).map(row=>row.id));
   current=provider?{...next.snapshot,tasks:rows(next.snapshot.tasks).map(row=>priorIds.has(row.id)?row:{...row,googleSource:source})}:next.snapshot;
+ }
+ if(review.reviewedCalendarKeys?.length){
+  const prior=current.settings.googleBackgroundCalendarReviewed;
+  if(prior!==undefined&&(!Array.isArray(prior)||prior.some(key=>typeof key!=='string')))return {error:'Saved calendar review history needs review.'} as const;
+  if(review.reviewedCalendarKeys.length>100||review.reviewedCalendarKeys.some(key=>typeof key!=='string'||!key||key.length>1000))return {error:'Invalid calendar review.'} as const;
+  const keys=[...new Set([...(Array.isArray(prior)?prior:[]),...review.reviewedCalendarKeys])];
+  if(keys.length>5000)return {error:'Calendar review history is full.'} as const;
+  current={...current,settings:{...current.settings,googleBackgroundCalendarReviewed:keys}};
  }
  return {snapshot:current};
 }
