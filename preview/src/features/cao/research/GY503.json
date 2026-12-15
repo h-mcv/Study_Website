@@ -1,0 +1,352 @@
+{
+  "code": "GY503",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Speech and Language Therapy, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "542"
+    },
+    {
+      "label": "Clinical education",
+      "value": "450 hours minimum; 300 supervised by SLT, 150 clinically related"
+    },
+    {
+      "label": "Professional recognition",
+      "value": "CORU approved qualification"
+    },
+    {
+      "label": "Required subjects",
+      "value": "Irish, English, third language, mathematics, laboratory science, one other"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional focus",
+      "text": "Assessment and treatment of communication and swallowing difficulties across the lifespan. Language science, anatomy and clinical reasoning are integrated, not independent tracks.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Spiral learning",
+      "text": "First-year foundational and simulated work develops into routine case management in stage two, complex cases and greater autonomy in stage three, and professional readiness in stage four.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Credit structure",
+      "text": "Four 60-credit stages. Practice education credits rise from 5 to 10, 15 and 20; the final stage also has 20 credits each of professional studies and research methodology.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Clinical education",
+      "text": "School visits begin in first year, followed by campus clinics and community blocks. The published minimum is 450 hours, of which 300 are supervised by an SLT.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Campus clinic",
+      "text": "The on-site service combines healthcare provision with supervised clinical learning. External placements can require travel and a uniform.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment",
+      "text": "Written, oral and coursework assessment combine theoretical and clinical competence. Individual current assessment percentages were not retrievable.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Recognition",
+      "text": "Galway's BSc is listed among CORU-approved awards; graduates may apply for registration and IASLT membership.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions",
+      "text": "Two H5 and four O6/H7 including listed subject categories. Health requirements, university-arranged Garda vetting and English-language requirements apply.",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career comparison",
+      "text": "SLTs work on communication and swallowing, unlike occupational therapists' emphasis on everyday participation. Compare GY503 with UL LM106, whose undergraduate approval application remains in progress.",
+      "source_url": "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+      "kind": "analysis"
+    },
+    {
+      "title": "Wider discussion",
+      "text": "An Irish online discussion raises concerns about access to training and limited flexible routes. It is not a course review or authoritative statement about registration or employment.",
+      "source_url": "https://www.reddit.com/r/ireland/comments/1ngl8mv/please_become_a_speech_and_language_therapist/",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All 26 current required rows with credit and published semester labels."
+    },
+    {
+      "title": "Credit validation",
+      "value": "Four stages each 60 ECTS; 50 ECTS practice education across the degree."
+    },
+    {
+      "title": "Semester caution",
+      "value": "Several modules are listed in the first semester of a stage; this is the catalogue label, not evidence of completion within that semester."
+    }
+  ],
+  "caveats": [
+    "Individual descriptors inaccessible; no invented exam percentages.",
+    "No verified independent course-specific review or graduate outcome statistics.",
+    "Actual placement hours and calendar by year not published in the retrieved table."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "PS1106",
+      "title": "Introduction to Psychology",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SL128",
+      "title": "Communication Impairments & Dysphagia 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SL122",
+      "title": "Phonetics & Phonology",
+      "ects": 15,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SI317",
+      "title": "Human Body Function",
+      "ects": 10,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "AN240",
+      "title": "Human Body Structure",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SL124",
+      "title": "Professional Studies 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SL126",
+      "title": "Linguistics 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "SL125",
+      "title": "Practice Education 1",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 1,
+      "code": "PS1101",
+      "title": "Developmental Psychology",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "SI209",
+      "title": "Neurophysiology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "PS159",
+      "title": "Psychology 2: Health & Social Psychology",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "AN208",
+      "title": "Neuroanatomy",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "SL225",
+      "title": "Communication Impairments & Dysphagia 2",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "SL222",
+      "title": "Professional Studies 2",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "SL223",
+      "title": "Linguistics 2",
+      "ects": 5,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "SL221",
+      "title": "Practice Education 2",
+      "ects": 10,
+      "term": "Semester 3",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 2,
+      "code": "PS160",
+      "title": "Research Methodology 2",
+      "ects": 5,
+      "term": "Semester 4",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "SL321",
+      "title": "Psychology 3",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "SL327",
+      "title": "Communication Impairments & Dysphagia 3",
+      "ects": 15,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "SL323",
+      "title": "Research Methodology 3",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "SL324",
+      "title": "Practice Education 3",
+      "ects": 15,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "SL325",
+      "title": "Linguistics 3",
+      "ects": 5,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 3,
+      "code": "SL322",
+      "title": "Professional Studies 3",
+      "ects": 15,
+      "term": "Semester 5",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "SL407",
+      "title": "Professional Studies 4",
+      "ects": 20,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "SL408",
+      "title": "Research Methodology 4",
+      "ects": 20,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    },
+    {
+      "year": 4,
+      "code": "SL406",
+      "title": "Practice Education 4",
+      "ects": 20,
+      "term": "Semester 7",
+      "status": "core",
+      "source_url": "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html"
+    }
+  ],
+  "sources": [
+    "https://www.universityofgalway.ie/courses/undergraduate-courses/speech-and-language-therapy.html",
+    "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/speech-and-language-therapists/",
+    "https://www.reddit.com/r/ireland/comments/1ngl8mv/please_become_a_speech_and_language_therapist/"
+  ]
+}
