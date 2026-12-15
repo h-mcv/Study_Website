@@ -87,6 +87,30 @@
       "text": "A 2025 discussion comparing Irish psychology degrees highlights practical placements and educational psychology as reasons to consider DCU. Anonymous opinions are not verified claims of superiority.",
       "source_url": "https://www.reddit.com/r/AskIreland/comments/1jt4dmk",
       "kind": "student_perspective"
+    },
+    {
+      "title": "Second-year assessment audit",
+      "text": "All ten compulsory stage-two modules now carry assessment breakdowns from the 2026/27 individual module specifications. Assessment is entirely coursework in Sport Psychology, Research Methods & Statistics 2 and Health Psychology; the other seven combine coursework and exams.",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1089&yr=2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research methods workload",
+      "text": "The PSY1095 descriptor gives 250 effort hours for a 5-credit module, including 48 laboratory hours. The published number is preserved as a discrepancy for confirmation, not normalised to 125. Programme-specific attendance requirements remain applicable.",
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1095&yr=2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "INTRA duration",
+      "text": "DCU's employer-facing INTRA page specifies a 14-week placement from February to May of year three. Placement setting and pay depend on allocation; it is not professional psychologist qualification.",
+      "source_url": "https://www.dcu.ie/intra/intra-programme-bsc-psychology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Mathematics equivalence for alternative entry",
+      "text": "The course page gives O4/H6 mathematics or distinction in 5N1833 or 5N18396, or a pass in 5N0556. The listed 5N18396 identifier should be confirmed with admissions before relying on it; other entry requirements apply.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-psychology/psychology",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -101,12 +125,17 @@
     {
       "title": "Professional planning",
       "value": "Undergraduate accreditation is not a professional psychology practice qualification."
+    },
+    {
+      "title": "Assessment coverage",
+      "value": "All ten year-two core module assessment breakdowns and exam/coursework splits; official 2026/27 descriptors."
     }
   ],
   "caveats": [
     "Years 1, 3 and 4 exact module credit/assessment tables outstanding.",
     "PSI renewal after August 2028 unverified.",
-    "Independent discussion is anecdotal, not representative."
+    "Independent discussion is anecdotal, not representative.",
+    "Stage-two compulsory assessments complete; optional modules and other stages still outstanding. PSY1095 workload discrepancy recorded."
   ],
   "modules": [
     {
@@ -200,7 +229,15 @@
       "ects": 5,
       "term": "Semester 1",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1026&yr=2027",
+      "assessment": "Practical reports 50%; formal examination 50%.",
+      "description": "125 hours; experimental learning, conditioning and behaviour analysis.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 50,
+        "coursework": 50
+      }
     },
     {
       "year": 2,
@@ -209,7 +246,15 @@
       "ects": 5,
       "term": "Semester 1",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1027&yr=2027",
+      "assessment": "Paired role-play presentation 30%; written examination 70%.",
+      "description": "125 hours; psychological approaches to teaching, motivation and learning.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 70,
+        "coursework": 30
+      }
     },
     {
       "year": 2,
@@ -218,7 +263,15 @@
       "ects": 5,
       "term": "Semester 1",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1031&yr=2027",
+      "assessment": "Online activities 30%; final exam 70%.",
+      "description": "125 hours; biological systems, genetics and behaviour.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 70,
+        "coursework": 30
+      }
     },
     {
       "year": 2,
@@ -227,7 +280,15 @@
       "ects": 5,
       "term": "Semester 1",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1089&yr=2027",
+      "assessment": "Short-answer quiz 15%; 1,500-word assignment 50%; group presentation 35%.",
+      "description": "125 hours; entirely coursework, applied sport performance.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      }
     },
     {
       "year": 2,
@@ -236,7 +297,15 @@
       "ects": 5,
       "term": "Semester 1",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1095&yr=2027",
+      "assessment": "Practical report 40%; journal critique 25%; statistics test 35%.",
+      "description": "Descriptor lists 250 hours despite 5 credits; ANOVA, regression and SPSS. Confirm workload discrepancy.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      }
     },
     {
       "year": 2,
@@ -275,7 +344,15 @@
       "ects": 5,
       "term": "Semester 2",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1013&yr=2027",
+      "assessment": "Essay 40%; final examination 60%.",
+      "description": "125 hours; perception across sensory systems.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 60,
+        "coursework": 40
+      }
     },
     {
       "year": 2,
@@ -284,7 +361,15 @@
       "ects": 5,
       "term": "Semester 2",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1024&yr=2027",
+      "assessment": "Practical report 50%; final exam 50%.",
+      "description": "125 hours; thematic analysis, qualitative methods and NVivo.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 50,
+        "coursework": 50
+      }
     },
     {
       "year": 2,
@@ -293,7 +378,15 @@
       "ects": 5,
       "term": "Semester 2",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1025&yr=2027",
+      "assessment": "In-class tests 30%; final exam 70%.",
+      "description": "125 hours.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 70,
+        "coursework": 30
+      }
     },
     {
       "year": 2,
@@ -302,7 +395,15 @@
       "ects": 5,
       "term": "Semester 2",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1028&yr=2027",
+      "assessment": "Laboratory report and measurement experience 50%; final exam 50%.",
+      "description": "125 hours; psychometric reliability, validity and test development.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 50,
+        "coursework": 50
+      }
     },
     {
       "year": 2,
@@ -311,7 +412,15 @@
       "ects": 5,
       "term": "Semester 2",
       "status": "core",
-      "source_url": "https://www.dcu.ie/special-instructions/bpy-2-full-time"
+      "source_url": "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1029&yr=2027",
+      "assessment": "Group presentations of two research critiques 60%; essay 40%.",
+      "description": "125 hours; entirely coursework, health behaviour and illness.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "2026/27 DCU indicative descriptor",
+      "exam_coursework": {
+        "exam": 0,
+        "coursework": 100
+      }
     },
     {
       "year": 2,
@@ -491,6 +600,17 @@
     "https://www.dcu.ie/special-instructions/bpy-2-full-time",
     "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
     "https://www.psychologicalsociety.ie/accredited-courses/psi-accredited-undergraduate-courses-4",
-    "https://www.reddit.com/r/AskIreland/comments/1jt4dmk"
+    "https://www.reddit.com/r/AskIreland/comments/1jt4dmk",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1026&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1027&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1031&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1089&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1095&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1013&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1024&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1025&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1028&yr=2027",
+    "https://modspec.dcu.ie/registry/module_contents_akari.php?function=2&subcode=PSY1029&yr=2027",
+    "https://www.dcu.ie/intra/intra-programme-bsc-psychology"
   ]
 }
