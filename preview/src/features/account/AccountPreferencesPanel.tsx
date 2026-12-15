@@ -98,7 +98,7 @@ export function AccountPlanningModePanel({snapshot,revision,writer,disabled=fals
   }finally{pending.current=false;setBusy(false);}
  }
  return <section className="settings-row parity-planning-mode" aria-label="Study planning preference">
-  <div className="settings-title"><strong>What should study blocks plan?</strong><SettingsHelp label="Study planning mode"><dl className="settings-help-options">{planningChoices.map(choice=><div key={choice.id}><dt>{choice.label}</dt><dd>{choice.description}</dd></div>)}</dl>Homework due soon is included in automatic modes.</SettingsHelp></div>
+  <div className="settings-title"><strong>What should study blocks plan?</strong><SettingsHelp label="Study planning mode"><span className="settings-help-options" role="list">{planningChoices.map(choice=><span className="settings-help-option" role="listitem" key={choice.id}><strong>{choice.label}</strong><span>{choice.description}</span></span>)}</span>Homework due soon is included in automatic modes.</SettingsHelp></div>
   {mode===null?<p role="status">The saved planning setting is not recognized. Review the saved data before changing it.</p>:<div className="type-picker" role="group" aria-label="Study planning mode">
    {planningChoices.map(choice=><NativeButton type="button" key={choice.id} disabled={disabled||busy} aria-pressed={mode===choice.id} className={'type-option'+(mode===choice.id?' selected':'')} onClick={()=>void choose(choice.id)}><strong>{choice.label}</strong></NativeButton>)}
   </div>}

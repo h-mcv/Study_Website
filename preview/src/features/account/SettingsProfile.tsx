@@ -39,15 +39,15 @@ export function SettingsProfile({snapshot,revision,writer,disabled,onPendingChan
  return <form id={settingsProfileForm} className="settings-original-profile" aria-label="Profile settings" onSubmit={save}>
   <fieldset disabled={disabled||busy||stale}>
    <div className="settings-row card section"><div className="settings-field-grid">
-    <label>First name<NativeInput value={read('firstName')} maxLength={160} onChange={event=>set('firstName',event.target.value)}/></label>
-    <label>Last name<NativeInput value={read('lastName')} maxLength={160} onChange={event=>set('lastName',event.target.value)}/></label>
+    <div className="settings-compact-field"><label>First name<NativeInput value={read('firstName')} maxLength={160} onChange={event=>set('firstName',event.target.value)}/></label><SettingsHelp label="First name">Your given name as displayed in your profile.</SettingsHelp></div>
+    <div className="settings-compact-field"><label>Last name<NativeInput value={read('lastName')} maxLength={160} onChange={event=>set('lastName',event.target.value)}/></label><SettingsHelp label="Last name">Your surname as displayed in your profile.</SettingsHelp></div>
    </div></div>
-   <div className="settings-row card section"><TimetableDateField label="Date of birth" value={read('dob')} onChange={next=>set('dob',next)}/></div>
+   <div className="settings-row card section"><div className="settings-compact-field"><TimetableDateField label="Date of birth" value={read('dob')} onChange={next=>set('dob',next)}/><SettingsHelp label="Date of birth">Your date of birth is an optional profile field.</SettingsHelp></div></div>
    <div className="settings-row card section settings-stack"><div className="settings-title"><strong>Year</strong><SettingsHelp label="Year">Choose your current school year to tailor the curriculum and study recommendations.</SettingsHelp></div>
     <div className="type-picker" role="group" aria-label="School year">{yearGroups.map(year=><NativeButton unstyled type="button" className={'type-option'+(read('yearGroup')===year?' selected':'')} aria-pressed={read('yearGroup')===year} key={year} onClick={()=>set('yearGroup',year)}>{year} Year</NativeButton>)}</div>
    </div>
    <div className="settings-row card section settings-stack"><div className="settings-title"><strong>School year</strong><SettingsHelp label="School year">Set the first and last day of your school year. The timetable only applies within these dates.</SettingsHelp></div>
-    <div className="settings-field-grid"><TimetableDateField label="Term starts" value={read('termStart')} onChange={next=>set('termStart',next)}/><TimetableDateField label="Term ends" value={read('termEnd')} onChange={next=>set('termEnd',next)}/></div>
+    <div className="settings-field-grid"><div className="settings-compact-field"><TimetableDateField label="Term starts" value={read('termStart')} onChange={next=>set('termStart',next)}/><SettingsHelp label="Term starts">First day your school timetable applies.</SettingsHelp></div><div className="settings-compact-field"><TimetableDateField label="Term ends" value={read('termEnd')} onChange={next=>set('termEnd',next)}/><SettingsHelp label="Term ends">Last day your school timetable applies.</SettingsHelp></div></div>
    </div>
   </fieldset>
   {stale&&<p role="status">Account data changed while you were editing. Discard these fields and reopen the review before saving.</p>}
@@ -57,11 +57,11 @@ export function SettingsProfile({snapshot,revision,writer,disabled,onPendingChan
 }
 
 const preferences=[
- ['intensity','How much do you want to study overall?',[['light','Light — a bit here and there'],['moderate','Moderate — a solid regular routine'],['intense','Intense — as much as realistically fits']]],
+ ['intensity','How much do you want to study overall?',[['light','Light'],['moderate','Moderate'],['intense','Intense']]],
  ['pointsTarget',"Points you're hoping for",['Under 300','300–399','400–499','500–599','600+'].map(label=>[label,label])],
  ['timeOfDay','When do you focus best?',[['morning','Morning'],['afternoon','Afternoon'],['evening','Evening'],['flexible','No strong preference']]],
- ['weekendBalance','Weekday vs weekend',[['weekday','More on weekdays, lighter weekends'],['weekend','More on weekends, lighter weekdays'],['even','Spread evenly']]],
- ['sessionLength','Session length',[['short','Several shorter sessions through the week'],['long','One or two longer sessions'],['flexible','No strong preference']]],
+ ['weekendBalance','Weekday vs weekend',[['weekday','Weekdays'],['weekend','Weekends'],['even','Even']]],
+ ['sessionLength','Session length',[['short','Shorter sessions'],['long','Longer sessions'],['flexible','Flexible']]],
 ] as const;
 
 type StudyPreferencesProps=Props&{onClose:()=>void};

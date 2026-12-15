@@ -186,7 +186,7 @@ export function LegacyAccountPreferencesPanel({
           onChoose={value => chooseColour('themeAccentColor', value)}/>}
       </ChoiceRow>
       <section className="settings-row card settings-stack">
-        <div className="settings-title"><strong>Timetable style</strong><SettingsHelp label="Timetable style"><dl className="settings-help-options">{timetableStyles.map(({id,label})=><div key={id}><dt>{label}</dt><dd>{timetableDescriptions[id]}</dd></div>)}</dl></SettingsHelp></div>
+        <div className="settings-title"><strong>Timetable style</strong><SettingsHelp label="Timetable style"><span className="settings-help-options" role="list">{timetableStyles.map(({id,label})=><span className="settings-help-option" role="listitem" key={id}><strong>{label}</strong><span>{timetableDescriptions[id]}</span></span>)}</span></SettingsHelp></div>
         <div className="type-picker" role="group" aria-label="Timetable style">
           {timetableStyles.map(({ id, label }) => <NativeButton unstyled type="button" key={id}
             className={'type-option' + (preferences.timetableStyle === id ? ' selected' : '')}
