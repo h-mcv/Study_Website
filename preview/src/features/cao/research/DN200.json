@@ -1,0 +1,411 @@
+{
+  "code": "DN200",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc Honours, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years (usual BSc route)"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "540 (catalogue)"
+    },
+    {
+      "label": "Structure",
+      "value": "6 thematic streams plus Explore Multiple Streams"
+    },
+    {
+      "label": "Maths",
+      "value": "O2/H6"
+    },
+    {
+      "label": "Science",
+      "value": "O2/H6 lab science or accepted substitute"
+    },
+    {
+      "label": "Stage 1",
+      "value": "At least 55 Science credits; 60 total"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Common-entry model",
+      "text": "Applicants can express a thematic preference or explore multiple streams. The explore option receives the same first-year module guarantees as thematic entrants. It does not guarantee every eventual degree subject.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Stream choices",
+      "text": "The six named thematic streams are biological/biomedical/biomolecular sciences; earth and environmental sciences; chemistry; mathematics; physics; and science, mathematics and education. Degree subjects are nested inside these streams.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Specialisation allocation",
+      "text": "Students generally narrow their choices in stage 2 and select the degree subject after second year. Oversubscribed choices are competitive; first preference is not guaranteed.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Maths prerequisites",
+      "text": "All entrants complete a calculus and linear algebra choice. Mathematical and physical science routes need MATH10350 and MATH10340; other science routes use MATH10310. Physics students starting in MATH00010 need A- and summer MATH10400 as the stated substitute.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "School-subject bridging",
+      "text": "Chemistry below O1/H5 requires CHEM00010; biology below O2/H6 requires BIOL00010. Physics applicants below H5 Physics need PHYC10070 in stage 1. Students without H5 Applied Maths or Computer Science must take the corresponding bridging modules to keep the specified maths/physics options open.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Credit planning",
+      "text": "The required scientific enquiry module is 5 credits. Students choose further science modules and may use a 5-credit spring elective. Taking only interesting options without checking prerequisites can close subsequent routes.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Biological route",
+      "text": "The biological stream offers progressively specialist study; laboratory and quantitative foundations matter before allocation to a final degree subject. Compare with Trinity TR060 rather than treating all biomedical degrees as identical.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=BLS1&p_tag=COURSE",
+      "kind": "analysis"
+    },
+    {
+      "title": "Mathematical and physical routes",
+      "text": "Applicants choosing maths or physics should retain the mathematical prerequisites. The maths stream covers pure, applied, financial and statistical/data-science options; the physics stream includes theoretical and astronomy options.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=MHS2&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry requirements",
+      "text": "O2/H6 maths and O2/H6 lab science; Applied Maths, Computer Science or Geography may substitute for lab science. English, Irish and two further recognised subjects O6/H7, plus general admission rules.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Independent student perspective",
+      "text": "A January 2026 discussion describes increasing specialisation through second and third year and competition for popular biological subjects. Individual capacity estimates are not adopted as official figures.",
+      "source_url": "https://www.reddit.com/r/UCD/comments/1qohlf3/thoughts_on_science_biological_biomedical/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Independent workload perspective",
+      "text": "A separate spring 2026 discussion describes flexibility to explore other sciences but warns that electives outside a student's background can require extra study. This is anecdotal rather than a universal workload forecast.",
+      "source_url": "https://www.reddit.com/r/UCD/comments/1sqz2h8/dn200_biological_sciences_stream/",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Stage 1 module coverage",
+      "value": "Verified selected current core, calculus, linear algebra, bridging and further science options."
+    },
+    {
+      "title": "Points discrepancy",
+      "value": "UCD course page states 543 for 2026 without round; canonical catalogue 540 retained pending round-specific check."
+    },
+    {
+      "title": "Planning tip",
+      "value": "Check intended final degree subject's prerequisites before registration, not just the named stream."
+    }
+  ],
+  "caveats": [
+    "Full subject-by-subject stage 2–4 tables, allocation cutoffs and assessment breakdowns outstanding.",
+    "Selected further science modules rather than exhaustive Stage 1 menu.",
+    "Student accounts anonymous and not representative."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "SCI10010",
+      "title": "Principles of Scientific Enquiry",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "MATH00010",
+      "title": "Introduction to Mathematics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "A: Calculus",
+      "selection_rule": "Choose appropriate calculus route; prerequisite rules apply"
+    },
+    {
+      "year": 1,
+      "code": "MATH10310",
+      "title": "Calculus for Science",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "A: Calculus",
+      "selection_rule": "Choose appropriate calculus route; prerequisite rules apply"
+    },
+    {
+      "year": 1,
+      "code": "MATH10350",
+      "title": "Calculus in the Mathematical and Physical Sciences",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "A: Calculus",
+      "selection_rule": "Choose appropriate calculus route; prerequisite rules apply"
+    },
+    {
+      "year": 1,
+      "code": "MATH10400",
+      "title": "Calculus (Online)",
+      "ects": 5,
+      "term": "Summer",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "A: Calculus",
+      "selection_rule": "Physics bridge after A- in MATH00010"
+    },
+    {
+      "year": 1,
+      "code": "MATH10290",
+      "title": "Linear Algebra for Science",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "B: Linear Algebra",
+      "selection_rule": "At least one; MATH10340 for maths and physics"
+    },
+    {
+      "year": 1,
+      "code": "MATH10340",
+      "title": "Linear Algebra in the Mathematical and Physical Sciences",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "B: Linear Algebra",
+      "selection_rule": "At least one; MATH10340 for maths and physics"
+    },
+    {
+      "year": 1,
+      "code": "ACM10080",
+      "title": "Introduction to Applied and Computational Mathematics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "C: Bridging",
+      "selection_rule": "Conditional on school subjects and desired pathway"
+    },
+    {
+      "year": 1,
+      "code": "BIOL00010",
+      "title": "Fundamentals of Biology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "C: Bridging",
+      "selection_rule": "Conditional on school subjects and desired pathway"
+    },
+    {
+      "year": 1,
+      "code": "CHEM00010",
+      "title": "Introductory Chemistry",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "C: Bridging",
+      "selection_rule": "Conditional on school subjects and desired pathway"
+    },
+    {
+      "year": 1,
+      "code": "COMP10290",
+      "title": "Computation for Scientists",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "C: Bridging",
+      "selection_rule": "Conditional on school subjects and desired pathway"
+    },
+    {
+      "year": 1,
+      "code": "PHYC10070",
+      "title": "Foundations of Physics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "C: Bridging",
+      "selection_rule": "Conditional on school subjects and desired pathway"
+    },
+    {
+      "year": 1,
+      "code": "BIOL10130",
+      "title": "Biology in Action",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "BIOL10140",
+      "title": "Life on Earth",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "CHEM10040",
+      "title": "The Molecular World",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "COMP10010",
+      "title": "Introduction to Programming I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "PHYC10270",
+      "title": "Introduction to Biophysics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "STAT10010",
+      "title": "Research Methods",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "GEOL10050",
+      "title": "Earth and Humanity",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "GEOL10060",
+      "title": "Introduction to Earth Sciences",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "BMOL10030",
+      "title": "Biomedical Sciences: Understanding Human Disease",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "COMP10060",
+      "title": "Computer Science for Engineers I",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "GEOL10070",
+      "title": "Understanding Earth Systems",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "MATH10320",
+      "title": "Mathematical Analysis",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "MATH10410",
+      "title": "Mathematics & Science Education & Communication",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "PHYC10080",
+      "title": "Frontiers of Physics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    },
+    {
+      "year": 1,
+      "code": "PHYC20080",
+      "title": "Fields, Waves and Light",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+      "selection_group": "D: Further science"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=SCU1&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=&MAJR=BLS1&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=MHS2&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=PYS2&p_tag=COURSE",
+    "https://www.reddit.com/r/UCD/comments/1qohlf3/thoughts_on_science_biological_biomedical/",
+    "https://www.reddit.com/r/UCD/comments/1sqz2h8/dn200_biological_sciences_stream/"
+  ]
+}
