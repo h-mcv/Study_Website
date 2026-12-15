@@ -121,4 +121,71 @@ export const technicalGuide:readonly GuideEntry[]=[
     "keywords": "calculator formula quadratic simultaneous suvat statistics significant figures trigonometry chemistry unit converter scientific",
     "body": "Quadratic ax²+bx+c=0: discriminant Δ=b²−4ac, roots (−b±sqrt Δ)/(2a), handle degenerate/complex cases only if tool supports them. Simultaneous linear equations: solve the coefficient system; determinant zero means no unique solution. SUVAT assumes constant acceleration: v=u+at, s=ut+½at², v²=u²+2as, s=(u+v)t/2. Trig requires consistent angular units and correct triangle case. Significant figures round according to leading significant digits, not decimal places. Unit conversion uses compatible dimensions and scale/offset (temperature may need offset). Statistics: distinguish sample/population denominators where shown; mean sum/n, median middle sorted values. Chemistry use molar relationships (n=m/M, concentration=n/V) with consistent units where supported. These explain subject maths; exact implementation options and rounding must be checked in individual tools."
   }
+,
+
+  {
+    "id": "fsrs-updates",
+    "title": "FSRS stability, difficulty and recall pilot implementation",
+    "location": "/flashcards",
+    "keywords": "FSRS parameters weights stability difficulty update formula again hard good easy pilot exact list timeline typed review",
+    "body": "Source: fsrs-memory.ts and recall-pilot.ts. FSRS-6 weights w0..20=[.212,1.2931,2.3065,8.2956,6.4133,.8334,3.0194,.001,1.8722,.1666,.796,1.4835,.0614,.2629,1.6483,.6014,1.8729,.5425,.0912,.0658,.1542]. Let rating G=1 Again/2 Hard/3 Good/4 Easy; old stability S, difficulty D, recall R. For elapsed <1 day, k=exp(w17×(G−3+w18))×S^(−w19); S'=S×(G≥3?max(1,k):k). For lapse G=1 after ≥1d: S'=min(w11×D^(−w12)×((S+1)^w13−1)×exp(w14×(1−R)), S/exp(w17×w18)). Otherwise S'=S×[1+exp(w8)×(11−D)×S^(−w9)×expm1(w10×(1−R))×(G=2?w15:1)×(G=4?w16:1)]. D'=clamp(w7×initialDifficulty(4)+(1−w7)×[D−w6×(G−3)×(10−D)/9],1,10); clamp S' .001–36500 days. Local pilot opt-ins separate list, timeline and typed definition recall. Only deterministic matching, first independent attempts ≥24h since last exposure, strict current source and question versions, no self-marking. List matching preserves signs/case/accents and order if required; timeline positional fraction. Turning pilot on doesn't bulk migrate old dates; unsupported questions keep legacy scheduling. Same-day retries may retain last FSRS memory and use legacy retry dates. Shadow forecast is not live due-date authority."
+  },
+  {
+    "id": "evidence-live",
+    "title": "Actual evidence projection and Smart Test ranking",
+    "location": "/flashcards · /insights",
+    "keywords": "evidence projection smart test real ranking mastery weights independent score recognition recall transfer provenance learning history",
+    "body": "Source: evidence-projection.ts. Rebuild read-only from saved questions and review history; reject duplicate IDs, future/invalid dates, invalid scores, changed source/content versions, incompatible type/dimension. Unclassified legacy history counts as activity, not ability. Accept only first pair per review session, first attempt, not self-scored, ≥24h since previous exposure including guided/retry corrections. Numerical/algebra/working/math-variant final-answer evidence excluded from this mastery model. Even matching or AI answer keys are unvalidated reliability .5 and novelty identical .45; unknown elapsed weight .4 (first accepted weight .09), ≥1 day .75, ≥3d 1 (weight .16875/.225). Mastery initial .5, update using log odds; effectiveN=sum weights. Recognition MCQ level0; definitions/lists independent recall level1; timeline/diagram labels cued level1; application/explanation level2. Recall-only half-life diagnostic uses success ≥.85, minor ≥.65, partial ≥.5 else failure. Untested if no recorded session; limited if <2 accepted or effectiveN<.15; otherwise practise if mastery<.65 else positive. Priority only for due current questions with sufficient evidence and latest exposure modelled. Urgency=max(reviewUrgency(R,.88),min(1,daysOverdue/14)); mastery gap=max(0,.9−mastery); level2 transfer gap=max(0,.85−estimated transfer); importance .5; target success .75 level2, .85 otherwise. Existing due tiers and eligibility remain; provisional scores are not verified exam mastery."
+  },
+  {
+    "id": "generation-logic",
+    "title": "Adaptive AI question generation focus",
+    "location": "/flashcards",
+    "keywords": "question generation focus ai smart test mcq recall application difficulty transfer probe priority source card formula",
+    "body": "Source: generation-policy.ts. Group accepted single-card source observations by recognition/recall/application; cued recall not free recall. Deduplicate review sessions and require ≥24h within level. Use weight .75×evidence weight; skill starts mastery .5, ready if ≥2 observations and summed weight≥.15. MCQ mode uses recognition when ready (target .85). If recall ready and mastery≥.70, focus application (target .70) as practice or transfer probe; if recall ready but weaker, free recall repair target .80; if only application ready, application practice target .70. Otherwise no adaptive guidance. Difficulty=idealDifficulty(mastery,target,format guess/slip), clamped −2..2 and rounded .01; unknown selected skill uses .5. Priority=min(1,.65×max(0,.9−mastery)+.35×uncertainty+.25×repair strength). Include at most three recurring repair criteria for single-card source, no raw answer-history dump. This guides generation; generated questions are not authentic exam evidence."
+  },
+  {
+    "id": "review-workload",
+    "title": "Flashcard review backlog, workload and admission formulas",
+    "location": "/flashcards · /study",
+    "keywords": "flashcard backlog new question admission review allowance workload budget 14 days duration estimate formula",
+    "body": "Source: review-workload.ts. Estimated minutes: MCQ .5, definition 1, list/timeline/diagram label/identify 2, diagram draw/complete 4, diagram describe/application/understanding 3, otherwise 2. Personal factor per format: ≥5 accepted timed samples on ≥3 questions in past 30 days; median observed/default ratio clamped .5–3; shrink with w=n/(n+10), factor=clampedMedian×w+1−w. Due workload ratio=dueMinutes/dailyMinutes; <.75 normal, ≤1.25 balance, ≤2 reduce-new, ≤4 priority-review, >4 recovery. 14-day reserve=.85×14×daily budget. New-question scenario allowance=max(0,floor((reserve−ceil(known scheduled minutes))/8)); not computed if source dates unknown. Unknown or missing workload data is not zero. Estimates consider known scheduled first reviews, not all future reviews. Actual review and new admission have additional eligibility and limits."
+  },
+  {
+    "id": "review-forecast",
+    "title": "Experimental FSRS review forecast and calibration",
+    "location": "/insights",
+    "keywords": "fsrs forecast prediction workload simulation brier cross entropy retention review future days shadow",
+    "body": "Source: review-forecast.ts and memory-preview.ts. Shadow forecast models at most 2,000 valid items over 14 days; 12 deterministic seeded trials per item plus success-only scenario. Assume every scheduled review attempted; at each day review at max(day start,due,last review+1), probability of Good=FSRS retrievability R, else Again. Failure costs twice normal time for corrective practice but counts only one independent observation. Limit one independent observation per day; next due not before next day. Hypothetical new question costs 2 min now and begins default Good state. Expected minutes average across 12 trials; reserve fit if total≤.85×dailyBudget×14; over-budget days count expected minutes >daily budget. Incomplete forecast, not guaranteed workload. Shadow memory resets if intervening exposure invalidates previous prediction; compare against Laplace-smoothed prior success (successes+1)/(count+2) on same events. Brier=mean((p−y)^2), cross entropy=−mean(y ln p+(1−y)ln(1−p)). No due date writes or grade prediction from forecast."
+  },
+  {
+    "id": "assessment-scope",
+    "title": "Assessment scope and study-priority boost",
+    "location": "/tests-and-exams · /study",
+    "keywords": "test exam scope section boost assessment priority formula covered topics two weeks",
+    "body": "Source: assessment-scope.ts assessmentPracticePriorities. Use upcoming assessments 0–14 days away with a current reviewed scope; candidate must have at least one section ID and every candidate section must be in assessment's scope for matching subject. Choose nearest matching date; bonus=round(6+12×(14−days)/14), from 6 at 14 days to 18 on exam day. Applied to reviewed covered chapter practice, material questions and linked flashcard decks as appropriate. Scope does not permit untaught content; if no matching reviewed scope, no invented bonus. Upcoming exam activity itself is separate."
+  },
+  {
+    "id": "cao-target-math",
+    "title": "CAO target combination enumeration and LCVP points",
+    "location": "/university-tools?tab=target",
+    "keywords": "grades for points target algorithm formula combination six higher level LCVP distinction merit pass",
+    "body": "Source: cao/points.ts. H1–H8 points 100,88,77,66,56,46,37,0; O1–O8 56,46,37,28,20,12,0,0; LCVP D/M/P 66/46/28. Eligible Maths H1–H6 gains 25. bestSix validates unique subject IDs, ≤10 rows, at most one Maths and one LCVP; sorts points descending (stable input order ties), sums first six and marks counted rows. targetCombinations requires integer 0–625. Enumerate all nonnegative counts of eight Higher grades summing to six, add total and optionally +25 if any H1–H6 and bonus allowed. Keep one combination per total ≥target (prefer no bonus on same total); sort totals ascending, return lowest five with readable grade counts. Examples assume six HL grades, not actual subject requirements or predicted offers.",
+    "lcOnly": true
+  },
+  {
+    "id": "learning-math-extra",
+    "title": "Additional provisional learning-engine mathematical functions",
+    "location": "/study",
+    "keywords": "learning model formula misconception confidence risk fluency importance prerequisites question quality interleaving scaffold format mastery transfer",
+    "body": "Source: learning/engine.ts mathematical utilities; do not claim every utility is wired into live sessions. Prerequisite readiness weighted geometric mean exp(Σw ln mastery/Σw), 1 if none, 0 if any required mastery 0. Centrality=clamp(Σ linked importance/p95), priority=centrality×(1−mastery). Misconception update confirmed old+.35×w×(1−old), disproved old×(1−.4w). Confidence risk=confidence²×(1−score). Expected response time geometric smoothing exp(.85 ln old+.15 ln observed). Fluency=score×min(1,budget/actual). Historical importance=(3×prior+Σ(.85^age×markShare))/(3+Σ .85^age) for comparable years; educational importance=.55 exam+.25 centrality+.20 curriculum. Quality=.30 correctness+.25 rubric+.20 alignment+.15 difficulty+.10 clarity; reject if invalid/ambiguous or <.65, revise <.8, provisional <.9, else eligible. Similarity=.4 structure+.3 context+.3 answer. Interleave probability=.15+.65 mastery; relatedness=.45 confusion+.35 prerequisites+.20 cooccurrence. Scaffold after two successes −.25, repeated failure +.25, clamped. These are engineering hypotheses, not validated claims."
+  },
+  {
+    "id": "persistence-logic",
+    "title": "How background data saving and account recovery work",
+    "location": "Settings > Account and sync",
+    "keywords": "json database saving sync revision conflict local study data review automatic background account recovery why save tool",
+    "body": "StudyLC uses a saved account snapshot plus separate service records (for example PDF answers and messages). UI commands modify the intended domain in code, not by asking AI to rewrite JSON. The account writer uses verified identity, current revision and compare-and-swap protection; stale or unconfirmed writes require refresh/review, not an unconditional overwrite. Local drafts can be retained when offline or a save fails; separate owner checks prevent mixing different accounts. Guest data is browser-local and importing into an existing account needs comparison. Sparky action calls use named allowlisted tools, validated arguments, current record reference and confirmation. Website guide retrieval is public read-only. Source anchors: data/account-study-writer.ts, data/study-session.ts, assistant/assistant-tools.ts. No access to other students' records or database credentials."
+  }
+
 ];
