@@ -87,6 +87,24 @@
       "text": "Radiographers acquire diagnostic images and care for patients. Radiation therapists instead deliver treatment, and biomedical engineers design technology. Consider patient-facing work, compulsory placements and professional registration when choosing between these paths.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
       "kind": "analysis"
+    },
+    {
+      "title": "Clinical competence and attendance",
+      "text": "All five standard clinical practice module assessment tables now recorded. Each separately assessed clinical component must pass; full placement attendance is required. Missed time must be recovered and may be scheduled in university holidays. Stage 1 descriptor lists 135 placement hours; this is not the whole degree total.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement progression",
+      "text": "RDGY10110 precedes first clinical practice; RDGY10170 precedes stage 2; RDGY20180 precedes the two stage 3 blocks; both stage 3 blocks and RDGY20070 precede final clinical practice. Garda vetting, vaccination requirements, basic life support, manual handling and assigned training must be completed before placement.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30280&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Research project assessment",
+      "text": "The final-year 10-credit project requires RDGY30870 and has 232 hours of specified effort. Group scientific paper, poster and engagement combine with individual discussion, reflexivity and viva.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30090&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
     }
   ],
   "details": [
@@ -101,12 +119,16 @@
     {
       "title": "Clinical assessment example",
       "value": "Current RDGY10170 descriptor: all three components must pass."
+    },
+    {
+      "title": "Assessment coverage",
+      "value": "All nine first-year compulsory modules; all five standard clinical placement modules (including stage 1); final-year research project. 14 distinct module records."
     }
   ],
   "caveats": [
-    "Full individual module assessment weights beyond RDGY10170 and exact placement-hours total remain unverified.",
     "International elective availability and placement sites vary.",
-    "Independent feedback is a single anonymous account, not survey evidence."
+    "Independent feedback is a single anonymous account, not survey evidence.",
+    "14 standard core descriptors verified (all nine year-one, four later clinical placements and final research). Remaining taught/optional assessment tables and total clinical placement hours still require checks."
   ],
   "modules": [
     {
@@ -116,7 +138,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ANAT10180&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "One-hour closed-book final 70%; midterm anatomy spotter 30%.",
+      "description": "18 lecture slots and five practical classes including dissection-room work.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -125,7 +151,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10090&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "One-hour MCQ final 60%; group patient-information resource 40%.",
+      "description": "Group grades adjusted using self/peer evaluation.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -134,7 +164,11 @@
       "ects": 10,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10110&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Written final 65%; radiograph critique group assignment 25%; virtual radiography tasks and lab participation 10%.",
+      "description": "All four scheduled virtual/X-ray-room practicals must be attended for participation component.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -143,7 +177,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10120&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm 25%; final 65%; two practical submissions 2% each; online quizzes 6%.",
+      "description": "134 hours; online quizzes require 80% with unlimited attempts before deadline.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -152,7 +190,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10180&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "One-hour closed-book final 70%; individual reflective assignment 30%.",
+      "description": "125 hours; professional conduct and reflective practice.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -161,7 +203,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10070&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Individual narrated radiograph critique 20%; written final 70%; lab/virtual tasks 10%.",
+      "description": "All five scheduled labs and virtual submissions required for participation component.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -170,7 +216,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10130&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "One-hour final 70%; online activities 10%; physics laboratory reports 10%; quality-control lab reports 10%.",
+      "description": "121 hours; AI tools not permitted by descriptor.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -179,7 +229,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10190&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm 30%; one-hour final 70%.",
+      "description": "18 lecture slots and three anatomy practicals, two in dissection room.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 1,
@@ -189,8 +243,11 @@
       "term": "Summer",
       "status": "core",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
-      "assessment": "Portfolio and clinical hours 20%; extremity practical 40%; chest practical 40%; all components must pass",
-      "workload": "230 hours: 135 clinical, 60 autonomous, 30 specified activities, 5 lectures"
+      "assessment": "Clinical record portfolio 20%; extremity assessment 40%; chest assessment 40%; all components must pass on pass/fail scales.",
+      "workload": "230 hours: 135 clinical, 60 autonomous, 30 specified activities, 5 lectures",
+      "description": "230 total effort hours including 135 placement hours. RDGY10110 prerequisite. All clinical time must be completed; missed time made up.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -208,7 +265,11 @@
       "ects": 10,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY20180&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Electronic clinical record 20%; pelvis or spine assessment 40%; extremity assessment 40%; all must pass.",
+      "description": "Requires RDGY10170; compulsory screening, training and vetting before placement.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 2,
@@ -280,7 +341,11 @@
       "ects": 10,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30300&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Clinical mobile chest assessment 50%; university practical assessment 50%; both must pass.",
+      "description": "Requires RDGY20180; compulsory clinical attendance.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 3,
@@ -289,7 +354,11 @@
       "ects": 10,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30310&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Clinical record 20%; two-hour general clinical assessment 80%; both must pass.",
+      "description": "Requires RDGY20180; complete all clinical attendance.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 3,
@@ -361,7 +430,11 @@
       "ects": 10,
       "term": "Autumn–Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30090&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Individual discussion 15%; group poster 10%; reflexivity statement 5%; group paper 30%; group engagement 10%; viva 30%.",
+      "description": "232 hours; prerequisite RDGY30870; group research with supervisor, ethics, analysis and reporting.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 4,
@@ -370,7 +443,11 @@
       "ects": 10,
       "term": "Spring–Summer",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30280&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Clinical record and hours 20%; three-hour practical examination 80%; both must pass.",
+      "description": "Prerequisites RDGY20070, RDGY30300 and RDGY30310; placement spans spring and summer.",
+      "assessment_components_verified": true,
+      "assessment_cohort": "UCD ACYR=2027 descriptor; verify registration cohort"
     },
     {
       "year": 4,
@@ -541,6 +618,19 @@
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?KEYWORD=bsc+radiography&MAJR=MDS4&p_tag=COURSE",
     "https://www.coru.ie/health-and-social-care-professionals/education/approved-qualifications/radiographers-and-radiation-therapists/",
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10170&TERMCODE=202600&p_tag=MODULE",
-    "https://www.reddit.com/r/UCD/comments/1pwfez5/radiography_mature_student/"
+    "https://www.reddit.com/r/UCD/comments/1pwfez5/radiography_mature_student/",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ANAT10180&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10090&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10110&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10120&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10180&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10070&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10130&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY10190&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY20180&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30300&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30310&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30090&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=RDGY30280&TERMCODE=202600&p_tag=MODULE"
   ]
 }
