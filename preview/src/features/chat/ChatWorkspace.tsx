@@ -261,6 +261,7 @@ function StudyChatWorkspace({service,owner,ownName='',unreadRooms=[],onPendingCh
 
 
 const HELLO_CHAT_URL='https://hello-private-connections.lovable.app/app/chat/';
+const HELLO_EMBED_URL='https://hello-private-connections.lovable.app/app/chat?embed=true';
 
 /** Hello is a separate service: never forward StudyLC credentials or account data. */
 function HelloChatSwitcher(props:Parameters<typeof StudyChatWorkspace>[0]){
@@ -274,7 +275,7 @@ function HelloChatSwitcher(props:Parameters<typeof StudyChatWorkspace>[0]){
   </div>
   {mode==='hello'?<section className="hello-chat-panel" aria-label="Hello chat">
    <p className="hello-chat-note">Sign in with your Hello account. If login or chat does not load here, open Hello in a new tab.</p>
-   <iframe className="hello-chat-frame" title="Hello chat" src={HELLO_CHAT_URL} referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"/>
+   <iframe className="hello-chat-frame" title="Hello chat" src={HELLO_EMBED_URL} referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation allow-downloads"/>
   </section>:<StudyChatWorkspace {...props} onPendingChange={onPendingChange}/>}
   {mode==='study'&&pending&&<p className="small" role="status">Finish sending or clear your draft before switching to Hello.</p>}
  </div>;
