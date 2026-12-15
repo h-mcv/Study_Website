@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {NativeButton} from '../../ui/native-controls';
+import {NativeButton,NativeInput} from '../../ui/native-controls';
 import {authoriseGoogle,googleClientId,loadGoogle,readGoogleCalendar,readGoogleClassroom,readGoogleProfile,readGoogleTasks,weeklyActivity,type GoogleService} from './google-integrations';
 import type {GoogleImport} from './google-import';
 type Row={key:string;group?:string;label:string;detail:string;data:GoogleImport};
@@ -75,7 +75,7 @@ export function GoogleImportPanel({services=all,disabled=false,onImport}:{servic
    {service==='calendar'&&<p className="small">Recurring timed activities from your primary calendar for the next 28 days. Choose actual dated occurrences (including fortnightly or monthly schedules), or an optional weekly copy where a consistent pattern was detected. This is not a permanent sync.</p>}
    {service==='classroom'&&<p className="small">Review class names and upcoming published assignments. Already submitted assignments may also be listed.</p>}
    <div style={{maxHeight:280,overflowY:'auto',display:'grid',gap:10}}>
-    {rows.map(row=><label key={row.key} style={{display:'flex',gap:8,alignItems:'flex-start'}}><input type="checkbox" checked={selected.includes(row.key)} disabled={disabled||busy} onChange={event=>setSelected(old=>event.target.checked?[...old.filter(key=>!row.group||!rows.some(other=>other.key===key&&other.group===row.group)),row.key]:old.filter(key=>key!==row.key))}/><span><strong>{row.label}</strong><br/><span className="small">{row.detail}</span></span></label>)}
+    {rows.map(row=><label key={row.key} style={{display:'flex',gap:8,alignItems:'flex-start'}}><NativeInput type="checkbox" checked={selected.includes(row.key)} disabled={disabled||busy} onChange={event=>setSelected(old=>event.target.checked?[...old.filter(key=>!row.group||!rows.some(other=>other.key===key&&other.group===row.group)),row.key]:old.filter(key=>key!==row.key))}/><span><strong>{row.label}</strong><br/><span className="small">{row.detail}</span></span></label>)}
    </div>
    {tooMany&&<p role="status">Select fewer items (at most 40 calendar occurrences, 30 subjects and 100 tasks per import).</p>}
    <div className="study-actions"><NativeButton type="button" disabled={disabled||busy||tooMany||!selected.length} onClick={()=>void apply()}>Add selected ({selected.length})</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>{setRows([]);setSelected([]);setMessage('');}}>Cancel</NativeButton></div>
