@@ -6,7 +6,7 @@ import type {LegacyStudySnapshot} from '../../data/legacy-snapshot';
 import type {createStudyAiJson} from '../../data/study-ai-json';
 import {readCourses,readFavourites,type Course,type CourseCommand} from './cao-records';
 import {loadUniversityCatalogue} from './university-catalogue';
-import {courseFacts,formatValue,initialFilters,institutionAlias,normal,queryFilters,relatedCourses,requirementRows,scoreLabel,searchCourses,searchTerms,type CourseFilters,type UniversityCatalogue,type UniversityCollege,type UniversityCourse} from './university-model';
+import {courseFacts,initialFilters,institutionAlias,normal,queryFilters,relatedCourses,requirementRows,scoreLabel,searchCourses,searchTerms,type CourseFilters,type UniversityCatalogue,type UniversityCollege,type UniversityCourse} from './university-model';
 import {universityProspectuses} from './university-prospectuses';
 import {UniversityAi} from './UniversityAi';
 import {CaoPointsCalculator} from '../tools/CaoPointsCalculator';
