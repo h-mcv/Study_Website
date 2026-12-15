@@ -1,0 +1,298 @@
+{
+  "code": "TR086",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BBS (Lang.) Honours, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "533 (catalogue)"
+    },
+    {
+      "label": "2027 entry",
+      "value": "O2/H4 Mathematics and H3 German"
+    },
+    {
+      "label": "Places",
+      "value": "16 (course page)"
+    },
+    {
+      "label": "Year abroad",
+      "value": "Compulsory year 3; 30% of final award"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Credit structure",
+      "text": "The handbook splits German/business credits 30/30, 20/40, 30/30 and 30/30 across the four years. This yields 110 German and 130 business credits in the planned degree.",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "German curriculum",
+      "text": "Early German language, literature, area studies and business language lead to advanced intercultural communication and a supervised research case study.",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Business content",
+      "text": "Early years cover management, quantitative and qualitative research, accounting, marketing, finance and operations. Advanced options include international finance, global business, marketing and leadership.",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Exchange destinations",
+      "text": "Current handbook lists Trier, WHU Koblenz, Düsseldorf, Mannheim, Regensburg, Linz and Innsbruck; allocation and approval govern availability.",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Exchange credit rules",
+      "text": "Register 30 German and 30 business ECTS; German modules B2 or higher, pre-approved. At least 45 credits are required for progression; only graded, passed host modules count.",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Degree classification",
+      "text": "Year three is 30% of the final result and year four 70%. Host reassessment follows local rules; permission to repeat a failed overseas year at Trinity is discretionary.",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Capstone",
+      "text": "The 20-credit capstone combines 10 credits of business strategy and a 10-credit 6,000-word German case study. The case study is independently researched with supervision.",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Teaching workload",
+      "text": "Approximately 18–20 class hours per week in years 1–2 plus comparable personal study. Handbook requires at least two-thirds attendance and submission of set work.",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions and placement",
+      "text": "2027 mathematics requirement O2/H4 and German H3. A work placement of around two months after the exchange may be possible; not a guaranteed placement or second award.",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "Unlike DC114, the standard Trinity route is a single award with one year abroad. DN660 offers multiple language choices initially; TR086 requires German on entry.",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "German module coverage",
+      "value": "All nine coded German modules from the 2026/27 handbook, plus host credit blocks."
+    },
+    {
+      "title": "Business coverage",
+      "value": "Grouped indicative topics and capstone; exact code-level business tables not verified."
+    },
+    {
+      "title": "Points caveat",
+      "value": "Trinity's 2026 course page reports 523 without round; existing 533 retained."
+    }
+  ],
+  "caveats": [
+    "Individual module assessment splits held in student portal and not publicly verified.",
+    "Business registration tables and host-specific module lists outstanding.",
+    "No independent course-specific student review established."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "GRU1100Y",
+      "title": "German Language 1",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 1,
+      "code": "GRU110Y",
+      "title": "Introduction to German Literature",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 1,
+      "code": "GRU11011",
+      "title": "German Area Studies",
+      "ects": 5,
+      "term": "Semester 1",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 1,
+      "code": "GRU11512",
+      "title": "German Business Studies 1",
+      "ects": 5,
+      "term": "Semester 2",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 1,
+      "title": "Business credit block",
+      "ects": 30,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "cohort": "Grouped credits; not a single module"
+    },
+    {
+      "year": 2,
+      "code": "GRU2208Y",
+      "title": "German Language 2",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 2,
+      "code": "GRU2251Y",
+      "title": "German Business Studies 2",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 2,
+      "title": "Business credit block",
+      "ects": 40,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 3,
+      "title": "Approved German host modules",
+      "ects": 30,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "pathway": "Year abroad; grouped credits"
+    },
+    {
+      "year": 3,
+      "title": "Approved business host modules",
+      "ects": 30,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf",
+      "pathway": "Year abroad; grouped credits"
+    },
+    {
+      "year": 4,
+      "code": "GRU4400Y",
+      "title": "German Language 4",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 4,
+      "code": "GRU4452Y",
+      "title": "Intercultural Business Communication",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 4,
+      "code": "GRU44CSY",
+      "title": "Case Study",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 4,
+      "title": "Business Strategy capstone component",
+      "ects": 10,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 4,
+      "title": "Other business modules credit block",
+      "ects": 20,
+      "term": "Full year",
+      "status": "core",
+      "source_url": "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+    },
+    {
+      "year": 4,
+      "title": "International Business and the Global Economy",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    },
+    {
+      "year": 4,
+      "title": "Financial Reporting and Analysis",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    },
+    {
+      "year": 4,
+      "title": "International Finance",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    },
+    {
+      "year": 4,
+      "title": "Advances in Marketing Theory and Practice",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    },
+    {
+      "year": 4,
+      "title": "Social Innovation and Social Impact",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    },
+    {
+      "year": 4,
+      "title": "Digital Marketing",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    },
+    {
+      "year": 4,
+      "title": "Managing People and Leading Change",
+      "status": "indicative",
+      "source_url": "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+      "pathway": "Indicative business options; not additional credits"
+    }
+  ],
+  "sources": [
+    "https://t4hosting.tcd.ie/courses/undergraduate/courses/business-studies-and-german/",
+    "https://www.tcd.ie/media/tcd/langs-lits-cultures/pdfs/ug-handbooks/TCD-BusinessStudies-German-Handbook-2026-27.pdf"
+  ]
+}
