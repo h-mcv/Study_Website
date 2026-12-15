@@ -347,6 +347,7 @@ export type GuideExcerpt=Pick<GuideEntry,'id'|'title'|'location'|'body'>;
 /** Retrieve complete small passages, not a whole manual. Follow-up queries may
  * use the immediately previous user question, never account records. */
 export function lookupWebsiteGuide(question:string,brand:'lc'|'jc'='lc',previous='',budget=4200):GuideExcerpt[]{
+ if(/^(?:hi|hello|hey|hiya|thanks|thank you)[!.?\s]*$/i.test(question.trim()))return [];
  const limit=Math.max(0,Math.min(6000,budget)),query=words(question),prior=words(previous);
  const broad=/\b(?:all|every|list|overview|features|what can|what does|what is on)\b/i.test(question)&&/\b(?:website|site|app|studylc|studyjc|features|tools|settings|pages)\b/i.test(question);
  const follow=/\b(?:it|that|this|those|them|there|also)\b/i.test(question)||query.length===0;
