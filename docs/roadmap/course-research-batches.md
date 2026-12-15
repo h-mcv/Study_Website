@@ -45,3 +45,12 @@ The supplied combined master contains 1,440 course records (1,406 active), 29 co
 - TR085: 41 module entries, 2027 entry plan separated from 2026/27 final-year French assessments, compulsory exchange and prerequisite advice. Structured mathematics requirement clarified. Points unchanged.
 - All three substantially expanded but remaining verification gaps recorded. Previous workflow checkpoint 35/146 fully expanded; 16 additional partial profiles (51/146 touched). Next descending: DN100, DN650, GY405, MI008 (554), check earlier expanded list before proceeding.
 - Validation: canonical course codes and points, unique module rows, four clinical credit totals at 60 ECTS, source mapping, unchanged unrelated catalogue rows and JSON parse. No browser/build test in connector session. PDF screenshot service unavailable for two handbooks; text extracts used, other two screenshots inspected.
+
+## 2026-12-15 — batch 58
+
+- DN100: three undergraduate stages, studio portfolio and workload, MArch progression and RIAI pathway.
+- DN650: core modules across all three stages, selected options, assessment example and placement/exchange distinctions.
+- GY405: 2026/27 BE and ME syllabus pathway tables, assessment modes, placement/project pass requirements and masters option groups; all nine PDF pages visually inspected. Core totals and option quotas reconciled.
+- MI008: eight-semester published subject menu, dual accreditation, Gaeltacht progression and placement timetable/assessment; module codes and credits unavailable.
+- Four more profiles substantially expanded, not exhaustively verified. Prior checkpoint 35 fully expanded; 20 partial, 91 awaiting expansion (55/146 touched). Next TR060, DC195, TR090; verify earlier research coverage.
+- JSON parse, code/points, unique module rows, sources, credit totals checked. No catalogue or comparison changes. No local build/browser test.

@@ -1,0 +1,573 @@
+{
+  "code": "DN650",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BComm"
+    },
+    {
+      "label": "Duration",
+      "value": "3 years or 4 with optional internship"
+    },
+    {
+      "label": "Stage 1 core credits",
+      "value": 55
+    },
+    {
+      "label": "Stage 2 core credits",
+      "value": 45
+    },
+    {
+      "label": "Final stage core credits",
+      "value": 20
+    },
+    {
+      "label": "Final stage minimum Level 3 options",
+      "value": 6
+    }
+  ],
+  "sections": [
+    {
+      "title": "Course structure",
+      "text": "A broad business degree with increasing elective choice; unlike a specialist economics or finance course, its compulsory curriculum covers management, accounting, marketing and information systems.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "title": "Year 1",
+      "text": "Eleven five-credit cores are followed by one spring choice. The autumn registration restriction means the spring elective is selected in the January period.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "title": "Year 2",
+      "text": "Nine five-credit cores; at least one of eight specified options plus remaining electives to complete 60 credits. A trimester abroad is possible, with module approval.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "title": "Final year",
+      "text": "Four compulsory five-credit subjects, at least six advanced options and remaining elective credits. The table gives selected advanced options, not the entire menu.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "title": "Assessment example",
+      "text": "The 2026/27 BMGT10190 descriptor assigns 40% and 50% to two reflections and 10% to academic integrity/referencing. It lists 124 effort hours, spring reassessment without a terminal exam and no carry-forward of passed components.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT10190&TERMCODE=202600&p_tag=MODULE"
+    },
+    {
+      "title": "Academic integrity and study skills",
+      "text": "That module forbids student AI use and requires online drafting in the institutional Google account. This is a module-specific rule, not a blanket claim about every module.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT10190&TERMCODE=202600&p_tag=MODULE"
+    },
+    {
+      "title": "Professional and industry experience",
+      "text": "The optional year-long internship is competitive. Second-year mentoring and possible exchange give different experiences; a placement is not guaranteed. CAP1 exemption eligibility depends on module selection and professional body rules.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "title": "Student fit",
+      "text": "For someone undecided between accounting, management, marketing and analytics, the broad core preserves options. Compare DN670 if mathematical economics and finance are central, DN610 for legal study, and TR081 for politics/sociology alongside economics. Compare the actual optional modules and the opportunity cost of an extra placement year.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "title": "Career considerations",
+      "text": "Investigate the actual recruitment routes for consulting, finance, accounting or digital business, rather than relying on possible-career lists. Request employer and employment statistics by graduation cohort.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    }
+  ],
+  "details": [
+    {
+      "title": "Credit reconciliation",
+      "value": "55 + 5; 45 + 5 minimum option + 10 electives; 20 + 30 minimum options + 10 electives. Elective/option menus overlap and are not additive."
+    },
+    {
+      "title": "Internship",
+      "value": "Optional fourth year, separate from ordinary three-year plan."
+    }
+  ],
+  "caveats": [
+    "Selected rather than exhaustive final-year options; complete assessment inventory and degree weighting not verified.",
+    "No current employment denominator or representative student survey."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "BMGT10170",
+      "title": "Inside Organisations",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10190",
+      "title": "Effective Learning and Development",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "exam_coursework": "Reflections 40% and 50%; integrity/referencing assessment 10%; no terminal resit exam",
+      "workload_hours": 124,
+      "assessment_source": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT10190&TERMCODE=202600&p_tag=MODULE"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10200",
+      "title": "Foundations of Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "HRM10730",
+      "title": "Business in Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "LAW10400",
+      "title": "Business Law 1",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "MATH10030",
+      "title": "Mathematics for Business",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ACC10040",
+      "title": "Financial Accounting 1",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10180",
+      "title": "Business Management Simulation",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ECON10720",
+      "title": "Microeconomics for Business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "MIS10050",
+      "title": "Digital Technologies in Business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "MIS10090",
+      "title": "Data Analysis for Decision Makers",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10140",
+      "title": "Business Plan",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "One spring elective or option"
+    },
+    {
+      "year": 1,
+      "code": "BMGT20050",
+      "title": "Business Across Borders",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "One spring elective or option"
+    },
+    {
+      "year": 1,
+      "code": "BMGT10150",
+      "title": "Project Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "One spring elective or option"
+    },
+    {
+      "year": 1,
+      "code": "BMGT20080",
+      "title": "Consulting with NGOs",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "One spring elective or option"
+    },
+    {
+      "year": 1,
+      "code": "MIS10040",
+      "title": "Web Design and Analytics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "One spring elective or option"
+    },
+    {
+      "year": 2,
+      "code": "ACC20010",
+      "title": "Financial Accounting 2",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ECON10760",
+      "title": "Macroeconomics for Business",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "FIN20010",
+      "title": "Principles of Finance",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "MIS20070",
+      "title": "Digital Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "MKT20020",
+      "title": "Marketing: Firms, Customers & Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ACC20020",
+      "title": "Management Accounting",
+      "ects": 5,
+      "term": "Autumn or Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20140",
+      "title": "Global Business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20150",
+      "title": "Sustainable Operations & Supply Chain Management",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "MIS20010",
+      "title": "Business Analytics",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ACC20040",
+      "title": "Business, Media & Corporate Communications",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20160",
+      "title": "Business and Social Enterprise",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20190",
+      "title": "Introduction to Negotiations",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "MATH20320",
+      "title": "Quantitative Methods in Business",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "MIS20040",
+      "title": "Digital Business and Social Media Strategy",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "MIS20060",
+      "title": "Inside the Modern Crypto Industry",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "MIS20090",
+      "title": "Design Thinking",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "MKT29030",
+      "title": "AI-powered Marketing",
+      "ects": 5,
+      "term": "Spring",
+      "status": "option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "Choose at least one of eight"
+    },
+    {
+      "year": 2,
+      "code": "ACC20050",
+      "title": "Sustainability Reporting and Analysis",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected elective",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "BMGT20220",
+      "title": "High-tech Entrepreneurship",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected elective",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30300",
+      "title": "Business Strategy",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30460",
+      "title": "Personal Development Portfolio",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "HRM30120",
+      "title": "People at Work",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30340",
+      "title": "New Venture Creation & Development",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ACC30010",
+      "title": "Tax in Society",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30100",
+      "title": "Leadership and Change Management",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30330",
+      "title": "Governing International Trade, Finance, Climate and the Internet",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "BMGT30430",
+      "title": "Doing Business in the Global South",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "ECON30160",
+      "title": "International Trade Economics",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "MIS30150",
+      "title": "Strategic Decision Making in the Digital World",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "MKT30040",
+      "title": "Consumer Psychology",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "MKT30050",
+      "title": "Consumer Insight: Research and Data Planning",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "MKT30060",
+      "title": "Building Effective Marketing Plans",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    },
+    {
+      "year": 3,
+      "code": "MKT30150",
+      "title": "Responsible Marketing",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+      "selection_rule": "At least six Level 3 options across full catalogue"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=BSS1&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BMGT10190&TERMCODE=202600&p_tag=MODULE"
+  ]
+}

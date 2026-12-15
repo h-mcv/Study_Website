@@ -1,0 +1,532 @@
+{
+  "code": "MI008",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BEd in Education and Psychology, Level 8"
+    },
+    {
+      "label": "Duration",
+      "value": 4
+    },
+    {
+      "label": "Primary school placement",
+      "value": "Approximately 24 weeks"
+    },
+    {
+      "label": "Gaeltacht",
+      "value": "Two two-week residential blocks"
+    },
+    {
+      "label": "Year 3 alternative setting",
+      "value": "At least 50 hours over at least 10 working days"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Two fields of study",
+      "text": "MIC identifies accreditation by both the Teaching Council and Psychological Society of Ireland. A psychology degree is academic preparation; practising as an educational or clinical psychologist requires additional professional training.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/news/2025/ground-breaking-programme-in-education-psychology-at-mic-celebrates-20th-birthday"
+    },
+    {
+      "title": "Admission requirements",
+      "text": "Three H5 and three O6/H7 in one sitting; Irish H4, English O4/H7 and maths O4/H7. The specific subject minima may be obtained at different sittings. Foundation maths is excluded.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "title": "Psychology progression",
+      "text": "Study moves from development, individual differences and social psychology into cognition, research design, biological bases and applied topics, concluding with a psychology dissertation and advanced choices.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "title": "Teacher preparation",
+      "text": "The education component covers language, maths, arts, wellbeing, science, inclusive pedagogy, assessment and child protection. Students make curriculum and Irish-language pathway choices.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "title": "Gaeltacht and progression",
+      "text": "Year 1 and year 3 residential blocks last two weeks each. MIC describes department funding and oral exams; the first exam must pass to progress into year two, both blocks before year four. A repeat oral is available.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "title": "School placement sequence",
+      "text": "First-year placement starts with preparation and partnered teaching, assessed pass/fail. Year two has a six-week non-partnered placement, including whole-class teaching and school-wide initiatives.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/school-placement/undergraduate"
+    },
+    {
+      "title": "Alternative setting",
+      "text": "Year three alternative educational experience is observation/assistance in a chosen professional setting, assessed by coursework, with at least 50 hours over ten working days.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/school-placement/undergraduate"
+    },
+    {
+      "title": "Extended placement",
+      "text": "Final autumn placement is student-sourced, incorporates two three-week teaching blocks, and uses tutor assessment on a graded pass/fail basis. The current schedule runs 7 September–20 November 2026.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/school-placement/undergraduate"
+    },
+    {
+      "title": "Career pathways",
+      "text": "The degree supports primary teaching after registration and postgraduate psychology applications. The educational and child psychology doctorate has separate eligibility requirements, including relevant experience; progression is not automatic.",
+      "kind": "verified_summary",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/professional-doctorate-in-educational-and-child-psychology"
+    },
+    {
+      "title": "Student perspective",
+      "text": "MIC publishes a positive individual testimonial about small cohort relationships. It is a selected testimonial, not independent evidence that all students experience the same support.",
+      "kind": "verification_note",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "title": "Student fit",
+      "text": "Compare MI005 if primary teaching is your sole interest, or a PSI-accredited psychology degree if you do not want classroom teaching and Irish-medium training. Consider placement travel, dissertation workload and the practical responsibility of teaching full classes.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module scope",
+      "value": "All eight semesters of published topics represented; titles shortened for display. No credits or codes supplied in accessible page."
+    },
+    {
+      "title": "Psychology choice",
+      "value": "Final semester lists five elective topics; choose one subject to availability."
+    },
+    {
+      "title": "Placement naming",
+      "value": "Course curriculum lists Taisce 4–6 in final year; central placement guidance separately describes alternative experience in year 3. These labels are not assumed to be interchangeable."
+    }
+  ],
+  "caveats": [
+    "Exact module credits, codes, numeric assessment percentages and degree weighting not established.",
+    "Central placement guidance applies to multiple BEd programmes; confirm MI008-specific calendar and assessment details.",
+    "No representative graduate outcome or independent student satisfaction survey verified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "English language education I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "Mathematics education I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "Foundations: schools and society",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "Irish language and teaching I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "School Placement & Taisce 1 / Microteaching",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "Developmental Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "Individual and developmental influences on behaviour",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 1",
+      "title": "Introduction to Research",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "English language education II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "Mathematics education II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "Foundations: global citizenship",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "Creative Arts I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "Irish language and teaching II / Gaeltacht I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "School Placement & Taisce 2 / Digital Technologies I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 1,
+      "term": "Semester 2",
+      "title": "Social Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Inclusive language and literacy",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Mathematics: number and algebra",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Wellbeing I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Local, Global and Environmental Studies I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Science Education I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Creative Arts II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Psychology of Behaviour",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Cognitive Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 3",
+      "title": "Irish teaching III (T1 or T2)",
+      "status": "choice group",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "title": "Wellbeing II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "title": "Science Education II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "title": "Early Childhood Curriculum I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "title": "School Placement & Taisce 3 / Language Studies",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "title": "Research Design and Analyses",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 2,
+      "term": "Semester 4",
+      "title": "Individuality, Difference and Psychological Science",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Transdisciplinary inclusive pedagogy",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Digital Technologies",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Inclusive Education: SEN and Interculturalism",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Leading Teaching and Learning through Assessment",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Advanced Cognitive Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Applied Social Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 5",
+      "title": "Religious or ethical/multi-belief education I",
+      "status": "choice group",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "English language education V",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "Local, Global and Environmental Studies II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "Irish teaching / Gaeltacht II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "Early Childhood Curriculum II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "Biological Basis of Behaviour",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "Advanced Research Methods",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 3,
+      "term": "Semester 6",
+      "title": "Religious or ethical/multi-belief education II",
+      "status": "choice group",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "title": "Psychology Dissertation I",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "title": "School Placement & Taisce 4",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "title": "School Placement & Taisce 5",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 7",
+      "title": "School Placement & Taisce 6",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Equality and Equity in Education",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Child Protection, Professional and Legal Responsibilities",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Psychology Dissertation II",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Advanced Educational Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Advanced Developmental Psychology",
+      "status": "published module",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Sport Psychology",
+      "status": "option",
+      "selection_rule": "Choose one; menu subject to change",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Coaching Psychology",
+      "status": "option",
+      "selection_rule": "Choose one; menu subject to change",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Human Behaviour and Mental Health",
+      "status": "option",
+      "selection_rule": "Choose one; menu subject to change",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Health Psychology",
+      "status": "option",
+      "selection_rule": "Choose one; menu subject to change",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    },
+    {
+      "year": 4,
+      "term": "Semester 8",
+      "title": "Psychology of Motivation",
+      "status": "option",
+      "selection_rule": "Choose one; menu subject to change",
+      "source_url": "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008"
+    }
+  ],
+  "sources": [
+    "https://www.mic.ul.ie/faculty-of-education/programme/b-ed-in-education-and-psychology-mi008",
+    "https://www.mic.ul.ie/faculty-of-education/school-placement/undergraduate",
+    "https://www.mic.ul.ie/news/2025/ground-breaking-programme-in-education-psychology-at-mic-celebrates-20th-birthday",
+    "https://www.mic.ul.ie/faculty-of-education/programme/professional-doctorate-in-educational-and-child-psychology"
+  ]
+}

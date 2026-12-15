@@ -1,0 +1,337 @@
+{
+  "code": "DN100",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Initial award",
+      "value": "BArchSc, Level 8, 3 years"
+    },
+    {
+      "label": "Stage 3 GPA for automatic MArch progression",
+      "value": 2.8
+    },
+    {
+      "label": "Design studio credits per undergraduate year",
+      "value": 30
+    },
+    {
+      "label": "Typical professional route",
+      "value": "3-year BArchSc + 2-year MArch + at least 2 years practice + professional examination"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional pathway",
+      "text": "The initial degree is not registration as an architect. UCD sets a 2.8 third-year/degree GPA for automatic progression to its MArch; lower results trigger an interview, not automatic exclusion.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "title": "Registration beyond university",
+      "text": "RIAI describes a prescribed five-year architectural qualification, supervised practical experience and professional practice examination as the typical registration route. Verify requirements for the chosen qualification and cohort.",
+      "kind": "verified_summary",
+      "source_url": "https://www.riai.ie/careers-in-architecture/how-to-become-an-architect"
+    },
+    {
+      "title": "Curriculum structure",
+      "text": "The first three stages centre on six 15-credit design modules, alongside building technology, structures, architectural history and environmental design. Years 2 and 3 each include five credits of choice.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "title": "Studio workload example",
+      "text": "The historical ARCT10010 descriptor records 252 studio hours and 50 independent hours, with compulsory attendance and an end-of-term exhibition. The physical and digital portfolio is the sole, must-pass assessment; this version is GPA-neutral.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2025&MODULE=ARCT10010&TERMCODE=202500&p_tag=MODULE"
+    },
+    {
+      "title": "Drawing and making",
+      "text": "The linked drawing module develops representation through weekly practice and a final portfolio. It is closely coordinated with design rather than a standalone art-history course.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2025&MODULE=ARCT10160&TERMCODE=202500&p_tag=MODULE"
+    },
+    {
+      "title": "Study abroad and further work",
+      "text": "Exchange is encouraged and normally undertaken in fourth year after MArch progression. Professional practice, urban planning and related design/research careers are possible; exchange destinations are not guaranteed.",
+      "kind": "verified_summary",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "title": "Student fit",
+      "text": "Consider the balance of iterative design, visual communication, material experimentation and technical reasoning. Compare architecture with civil engineering (more structural calculations) and architectural technology (different professional scope). Budget for materials, printing, model making and field trips; ask for actual costs.",
+      "kind": "student_fit_analysis",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "title": "Accreditation check",
+      "text": "Consult the RIAI list for the recognised UCD qualification and professional diploma, not merely the undergraduate course title.",
+      "kind": "verified_summary",
+      "source_url": "https://www.riai.ie/careers-in-architecture/accredited-programmes"
+    }
+  ],
+  "details": [
+    {
+      "title": "Undergraduate credit audit",
+      "value": "Stage 1 60 core credits; stages 2 and 3 each 55 core + 5 option/elective. Design accounts for 90 of 180 credits."
+    },
+    {
+      "title": "Scope",
+      "value": "Only the three undergraduate stages are tabulated. Catalogue stages 4 and 5 relate to further study."
+    }
+  ],
+  "caveats": [
+    "Studio assessment example is dated 2025/26, not promised for future cohorts.",
+    "Full studio and lecture assessment inventory, professional diploma costs and current graduate outcome percentages remain unverified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "ARCT10010",
+      "title": "Architectural Design I",
+      "ects": 15,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+      "exam_coursework": "2025/26 descriptor: portfolio 100%, pass/fail; GPA neutral",
+      "assessment_source": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2025&MODULE=ARCT10010&TERMCODE=202500&p_tag=MODULE",
+      "workload_hours": 302
+    },
+    {
+      "year": 1,
+      "code": "ARCT10070",
+      "title": "Survey I: history and theory of built environment I",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ARCT10160",
+      "title": "Drawing & Making",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+      "assessment_source": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2025&MODULE=ARCT10160&TERMCODE=202500&p_tag=MODULE"
+    },
+    {
+      "year": 1,
+      "code": "ARCT10170",
+      "title": "Introduction to Regenerative Practice",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ARCT10020",
+      "title": "Architectural Design II",
+      "ects": 15,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ARCT10040",
+      "title": "Architectural Technologies I: Building Envelope",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "ARCT10090",
+      "title": "Perspectives: History and Theory II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 1,
+      "code": "CVEN10060",
+      "title": "Engineering and Architecture of Structures 1",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20040",
+      "title": "History & Theory III: Survey 2",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20050",
+      "title": "Architectural Design III",
+      "ects": 15,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20100",
+      "title": "Architectural Technologies II",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20130",
+      "title": "Imagining Architecture",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20010",
+      "title": "Architectural Design IV",
+      "ects": 15,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20580",
+      "title": "Architecture & Environment I",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "CVEN20040",
+      "title": "Engineering & Architecture of Structures 2",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30010",
+      "title": "Architectural Design V",
+      "ects": 15,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30030",
+      "title": "History & Theory IV: Architecture, Urban and Landscape",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30090",
+      "title": "Building Renovation and Energy Retrofit / Architectural Technologies III",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30130",
+      "title": "Frameworks for Regenerative Practice",
+      "ects": 5,
+      "term": "Autumn",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30040",
+      "title": "Architectural Design VI",
+      "ects": 15,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30100",
+      "title": "Architectural Technologies IV & Structures III",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 3,
+      "code": "ARCT30150",
+      "title": "Architecture & Environment II",
+      "ects": 5,
+      "term": "Spring",
+      "status": "core",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20170",
+      "title": "Intro to Computational Design",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+      "selection_rule": "5 ECTS option or elective; not both required"
+    },
+    {
+      "year": 2,
+      "code": "ARCT20570",
+      "title": "Enhancing Digital Drawing Skills",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+      "selection_rule": "5 ECTS option or elective; not both required"
+    },
+    {
+      "year": 3,
+      "code": "ARCT20170",
+      "title": "Intro to Computational Design",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+      "selection_rule": "5 ECTS option or elective; not both required"
+    },
+    {
+      "year": 3,
+      "code": "ARCT20570",
+      "title": "Enhancing Digital Drawing Skills",
+      "ects": 5,
+      "term": "Spring",
+      "status": "selected option",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+      "selection_rule": "5 ECTS option or elective; not both required"
+    }
+  ],
+  "sources": [
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?AUDIENCE=EU&MAJR=ATS4&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2025&MODULE=ARCT10010&TERMCODE=202500&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2025&MODULE=ARCT10160&TERMCODE=202500&p_tag=MODULE",
+    "https://www.riai.ie/careers-in-architecture/how-to-become-an-architect",
+    "https://www.riai.ie/careers-in-architecture/accredited-programmes"
+  ]
+}
