@@ -3,7 +3,7 @@ import {Button} from '../../ui/controls';
 import {isRecord,type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
 import {type createStudyAiJson} from '../../data/study-ai-json';
 import {type SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
-import {AccountStudySessions} from '../flashcards/AccountStudySessions';
+import {GuidedAccountStudySessions as AccountStudySessions} from '../flashcards/GuidedAccountStudySessions';
 import {guidedBankSelection,guidedGenerationAllowed} from '../flashcards/adaptive-bank.ts';
 import {requestAdaptiveBatch} from '../flashcards/adaptive-generation.ts';
 import {startGuidedReview,guidedExactCard} from './start-guided-review.ts';

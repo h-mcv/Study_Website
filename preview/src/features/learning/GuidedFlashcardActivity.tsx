@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import {Button,Checkbox,SelectField} from '../../ui/controls';
 import {type LegacyStudySnapshot} from '../../data/legacy-snapshot.ts';
-import {AccountFlashcardEditor,type SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
+import {type SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
+import {GuidedAccountFlashcardEditor as AccountFlashcardEditor} from '../flashcards/GuidedAccountFlashcardEditor';
 import {readClassCoverage,deckCoverageStamp,coverageAllowsDeck} from './class-coverage.ts';
 import {guidedEditorAllowed,guidedEditorDecks,confirmGuidedDeckScope,type GuidedEditorScope} from './guided-editor-scope.ts';
 
