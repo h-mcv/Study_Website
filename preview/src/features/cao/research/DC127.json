@@ -1,0 +1,431 @@
+{
+  "code": "DC127",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons) Actuarial Mathematics or Financial Mathematics, NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "2 common years + 2 specialist years"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "543"
+    },
+    {
+      "label": "Leaving Certificate Mathematics",
+      "value": "H3"
+    },
+    {
+      "label": "Placement",
+      "value": "Eight months, paid, in year 3"
+    },
+    {
+      "label": "Year 2 contribution to final classification",
+      "value": "25% (2026/27 regulations)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Common-entry model",
+      "text": "The first two years build mathematical and computational foundations before specialisation. Admission to actuarial mathematics at year three is capacity-limited and ranked on academic performance in both common years; entering DC127 does not guarantee that pathway.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Actuarial route",
+      "text": "The actuarial stream applies probability, modelling and financial mathematics to insurance, longevity, pension and risk questions. The DC126 direct-entry route is an important alternative for applicants already committed to actuarial study.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/actuarial-mathematics",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Financial mathematics route",
+      "text": "This stream focuses on stochastic models, financial pricing, numerical methods and risk. It provides routes into banking, investment analytics, quantitative finance and further mathematical study; DCU says there is no direct first-year CAO entry to this stream.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/financial-mathematics",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Work placement",
+      "text": "Both streams include an eight-month paid INTRA placement in the third year. Potential sectors include actuarial consultancy, insurance, investment banks and trading organisations. Employers and salary depend on placement allocation.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression",
+      "text": "The 2026/27 programme rules normally require 60 credits before progressing and prohibit carrying failed modules. The published rules mention an exception for a specific historical repeat cohort; it should not be treated as a general entitlement.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Degree classification and assessment",
+      "text": "Year two contributes 25% to final award classification. For six listed mathematics modules, the awarded mark is the higher of the normal coursework/exam combination or the examination result alone. These are not six universally exam-only modules.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Non-compensatable modules",
+      "text": "ECO1004, ECO1005, MTH1088, MTH1018, MTH1081, MTH1082 and ACC1038 are excluded from compensation by the current programme rules.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Resit restrictions",
+      "text": "For MTH1087, MTH1018, MTH1089, MTH1035, MTH1043, MTH1036 and MTH1044, the August resit does not repeat the coursework element. Other modules are generally category 1 unless stated otherwise.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional exemptions",
+      "text": "The actuarial degree can support professional examination exemptions under applicable IFoA rules, but these depend on the qualifying route, module performance and current accreditation terms. DCU warns that advanced entry can omit necessary exemption modules.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/actuarial-mathematics",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Admissions and transfer",
+      "text": "H3 in Leaving Certificate Mathematics is additional to general university requirements; GCE Mathematics requires grade B at A level. The course page states no advanced-entry path. DCU's internal-transfer rules also exclude students completing DC127 year one or two from transferring to DC126 through the ordinary internal-transfer application process; the normal year-three allocation is distinct.",
+      "source_url": "https://www.dcu.ie/registry/application-procedure-internal-transfer-applicants-transferring-within-dcu",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Student perspective",
+      "text": "DCU's own student and alumni profiles describe using the common-entry stage to choose a mathematical specialism after experience of the subject. These are curated accounts, not independent evidence of typical allocation or satisfaction.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "kind": "verified_summary"
+    }
+  ],
+  "details": [
+    {
+      "title": "Curriculum coverage",
+      "value": "Published indicative common years and both specialist menus; selected module codes mapped against regulations where exact names match."
+    },
+    {
+      "title": "Allocation risk",
+      "value": "Actuarial places are limited; ask about recent cutoffs and number of places."
+    },
+    {
+      "title": "Applicant comparison",
+      "value": "DC126 is direct actuarial entry; DC127 allows later choice but has academic allocation conditions."
+    }
+  ],
+  "caveats": [
+    "Full current registration credit tables and numerical assessment percentages could not be retrieved.",
+    "Exact professional exemption thresholds and actuarial allocation cutoffs unverified.",
+    "Independent student reviews and course-specific graduate outcomes not established."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "MTH1087",
+      "title": "Linear Algebra I",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 1,
+      "code": "MTH1088",
+      "title": "Calculus",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 1,
+      "code": "MTH1018",
+      "title": "Probability 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 1,
+      "code": "ECO1004",
+      "title": "Introduction to Microeconomics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 1,
+      "code": "ECO1005",
+      "title": "Introduction to Macroeconomics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 1,
+      "title": "Analysis",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics"
+    },
+    {
+      "year": 1,
+      "title": "Computing for Mathematics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics"
+    },
+    {
+      "year": 1,
+      "title": "Mathematical Concepts and Skills",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics"
+    },
+    {
+      "year": 2,
+      "code": "MTH1081",
+      "title": "Statistics I",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "MTH1082",
+      "title": "Statistics II",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "MTH1089",
+      "title": "Linear Algebra II",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "MTH1035",
+      "title": "Calculus and Several Variables",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "MTH1043",
+      "title": "Analysis 2",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "MTH1036",
+      "title": "Introduction to Differential Equations",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "MTH1044",
+      "title": "Probability II",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "code": "ACC1038",
+      "title": "Accounting 1",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+    },
+    {
+      "year": 2,
+      "title": "Numerical Methods",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Stochastic Modelling",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Financial Mathematics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Partial Differential Equations",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Financial and Actuarial Models",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "INTRA",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Financial Economics",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Probability and Finance",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Stochastic Finance",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Simulation for Finance",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Fixed Income Securities",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Optimisation",
+      "status": "core",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Deep Learning",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Time Series",
+      "status": "option",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+      "pathway": "Financial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Actuarial Modelling",
+      "status": "core",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Stochastic Modelling",
+      "status": "core",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Financial Mathematics",
+      "status": "core",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Accounting",
+      "status": "core",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "Financial and Actuarial Models",
+      "status": "core",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 3,
+      "title": "INTRA",
+      "status": "core",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Life Contingencies",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Financial Economics",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Time Series",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Simulation for Finance",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Deep Learning",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Probability and Finance",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Stochastic Finance",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    },
+    {
+      "year": 4,
+      "title": "Optimisation",
+      "status": "indicative",
+      "source_url": "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/",
+      "pathway": "Actuarial Mathematics"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/common-entry-actuarial-and-financial-mathematics",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+    "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/actuarial-mathematics",
+    "https://www.dcu.ie/courses/undergraduate/school-mathematical-sciences/financial-mathematics",
+    "https://www.dcu.ie/registry/application-procedure-internal-transfer-applicants-transferring-within-dcu",
+    "https://media.dcu.ie/media/DCU-UG-Prospectus-2026/45/"
+  ]
+}
