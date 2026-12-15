@@ -27,24 +27,28 @@ function OriginalQuestion({match}:{match:Match}){
 }
 
 export function IndexedTopicPractice({papers,catalogue,onOpen}:{papers:readonly PaperDocument[];catalogue:readonly PaperDocument[];onOpen:(paper:PaperDocument,page:number)=>void}){
- const [query,setQuery]=useState(''),[selected,setSelected]=useState('');
+ const [query,setQuery]=useState(''),[submitted,setSubmitted]=useState(''),[selected,setSelected]=useState(0);
  const ids=useMemo(()=>new Set(papers.filter(p=>p.kind==='paper').map(p=>p.id)),[papers]);
  const all=useMemo(()=>findIndexedQuestions(catalogue,'','').filter(m=>ids.has(m.paper.id)),[catalogue,ids]);
- const matches=useMemo(()=>query.trim()?findIndexedQuestions(catalogue,'',query).filter(m=>ids.has(m.paper.id)):all,[catalogue,ids,query,all]);
- const active=matches.find(m=>m.entry.id===selected)??matches[0];
+ const matches=useMemo(()=>submitted.trim()?findIndexedQuestions(catalogue,'',submitted).filter(m=>ids.has(m.paper.id)):[],[catalogue,ids,submitted]);
+ const active=matches[Math.min(selected,matches.length-1)];
  return <section className="sl-card sl-stack" aria-label="Indexed topic practice">
   <h3>Practise by topic</h3>
-  <NativeInput type="search" aria-label="Find indexed questions by topic" value={query} maxLength={160} placeholder="e.g. simultaneous equations, differentiation" onChange={event=>{setQuery(event.currentTarget.value);setSelected('');}}/>
+  <form className="exam-topic-search" onSubmit={event=>{event.preventDefault();setSubmitted(query.trim());setSelected(0);}}>
+   <NativeInput type="search" aria-label="Find indexed questions by topic" value={query} maxLength={160} placeholder="e.g. simultaneous equations, differentiation" onChange={event=>setQuery(event.currentTarget.value)}/>
+   <NativeButton unstyled type="submit" className="button primary" disabled={!query.trim()}>Find questions</NativeButton>
+  </form>
   <p className="sl-help">{new Set(all.map(m=>m.paper.id)).size} of {ids.size} papers have reviewed question entries. Coverage is partial, including within indexed papers. No AI scan is run when you search.</p>
-  {!matches.length?<p role="status">No indexed questions found. This does not mean the topic is absent from the archive.</p>:<>
+  {!submitted?null:!matches.length?<p role="status">No indexed questions found. This does not mean the topic is absent from the archive.</p>:<>
    <p role="status">{matches.length} indexed {matches.length===1?'question':'questions'}</p>
-   <div className="row" style={{alignItems:'flex-start',flexWrap:'wrap'}}>
-    {matches.slice(0,40).map(m=><NativeButton unstyled type="button" className={'button '+(active?.entry.id===m.entry.id?'primary':'ghost')} key={m.entry.id} onClick={()=>setSelected(m.entry.id)} aria-pressed={active?.entry.id===m.entry.id}>{m.paper.year} {indexedPaperComponent(m.paper.id)} · {m.entry.reference} · {m.entry.marks}m</NativeButton>)}
+   <div className="row" style={{alignItems:'center',flexWrap:'wrap'}}>
+    <NativeButton unstyled type="button" className="button ghost" disabled={selected<=0} onClick={()=>setSelected(n=>Math.max(0,n-1))}>Previous</NativeButton>
+    <span>{Math.min(selected+1,matches.length)} of {matches.length}</span>
+    <NativeButton unstyled type="button" className="button ghost" disabled={selected>=matches.length-1} onClick={()=>setSelected(n=>Math.min(matches.length-1,n+1))}>Next</NativeButton>
    </div>
-   {matches.length>40&&<p className="sl-help">Showing the first 40 matches. Narrow your search to see others.</p>}
    {active&&<article className="sl-stack" key={active.entry.id}>
     <h4>{active.entry.reference} · {active.entry.marks} marks</h4>
-    <p>{active.paper.year} · {active.paper.label}</p>
+    <p>{active.paper.year} · {indexedPaperComponent(active.paper.id)||active.paper.label}</p>
     <p className="sl-help">Original page preview; neighbouring questions may be visible until exact crop regions are indexed.</p>
     <OriginalQuestion match={active}/>
     <NativeButton unstyled type="button" className="button primary" onClick={()=>onOpen(active.paper,active.entry.paperPage)}>Open question in answer editor</NativeButton>
