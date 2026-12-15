@@ -83,7 +83,7 @@ try{
  await page.goto(origin+base+'university-tools/?course=DN670');
  await explorer.getByRole('heading',{name:'Detailed course research',exact:true}).waitFor();
  await explorer.getByText('Internship mechanics',{exact:true}).waitFor();
- await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true}).waitFor();
+ await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true,level:2}).waitFor();
  await explorer.getByText('Introduction to Analysis for Economics and Finance',{exact:true}).first().waitFor();
  const efComparison=explorer.getByRole('region',{name:'Written comparisons',exact:true});
  await efComparison.getByRole('button',{name:/DN670 · Economics and Finance/}).waitFor();
@@ -100,7 +100,7 @@ try{
  await national.getByText('Additional routes (catalogue inventory only)',{exact:true}).waitFor({state:'attached'});
  await page.goto(origin+base+'university-tools/?course=TR018');
  await explorer.getByRole('heading',{name:'Detailed course research',exact:true}).waitFor();
- await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true}).waitFor();
+ await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true,level:2}).waitFor();
  await explorer.getByText('Foundations of Law I',{exact:true}).first().waitFor();
  assert.equal(await explorer.locator('a[href^="https://"]').count(),0);
  // Exercise the real compiled Pages shell with a controlled cross-origin Hello fixture.
