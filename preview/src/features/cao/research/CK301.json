@@ -1,0 +1,722 @@
+{
+  "code": "CK301",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BCL (Hons), NFQ 8"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "534"
+    },
+    {
+      "label": "Duration",
+      "value": "3 years or 4 on placement/international pathway"
+    },
+    {
+      "label": "Pathway selection",
+      "value": "Apply after first year"
+    },
+    {
+      "label": "Entry",
+      "value": "2 H5; 4 O6/H7 including English, Irish and another language"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Choice of award",
+      "text": "Enter a shared first year and then apply for the three-year ordinary BCL or the four-year international or work-placement degree. Do not assume automatic acceptance to a preferred transfer.",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Current first-year credits",
+      "text": "40 fixed credits, 10 constitutional law credits in either English or Irish, and 10 elective credits. Electives include torts, accounting or languages. Choosing torts now can affect subsequent registration.",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement route",
+      "text": "At least one semester in a legal workplace such as a firm, NGO, regulator or in-house department. Work experience varies by allocation; pay is not guaranteed.",
+      "source_url": "https://www.ucc.ie/en/ck301/clinical/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "International route",
+      "text": "One or two semesters at a partner law school abroad, subject to availability. Distinct from a dual degree such as LM027.",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Historical second-year curriculum",
+      "text": "The 2022/23 ordinary BCL required 35 core plus 25 optional credits, or 25 core plus 35 optional if torts had been completed in first year. Current advanced registration catalogue could not be opened.",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Historical final-year curriculum",
+      "text": "In 2022/23 the three-year BCL required equity, moot court and jurisprudence (25 credits) plus 35 options. Legal options covered corporate law, rights, employment, environment and healthcare. These are historical examples.",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Learning and assessment",
+      "text": "For a typical 5-credit module UCC describes two lecture hours weekly across 12 weeks; some include tutorials. Preparation and independent reading are essential. Assessment combines examinations, assignments and sometimes oral skills work.",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional pathways",
+      "text": "UCC identifies Law Society accreditation; an undergraduate BCL alone does not qualify someone as a solicitor or barrister. Check the professional entrance and training rules.",
+      "source_url": "https://www.ucc.ie/en/academicgov/accreditation/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Student perspective",
+      "text": "A self-described UCC law graduate in a 2024 discussion considered the larger Law Pathways cohort a positive relative to combined law degrees. This is one anonymous opinion, not measured cohort quality.",
+      "source_url": "https://www.reddit.com/r/UCC/comments/1dz45mm",
+      "kind": "student_perspective"
+    }
+  ],
+  "details": [
+    {
+      "title": "Current module coverage",
+      "value": "All listed first-year choices, with alternative constitutional pairs and conditional torts."
+    },
+    {
+      "title": "Historical coverage",
+      "value": "Selected ordinary BCL advanced-year core and legal electives from 2022/23; not represented as a current menu."
+    },
+    {
+      "title": "Decision point",
+      "value": "Compare shorter ordinary BCL with structured placement or international route."
+    }
+  ],
+  "caveats": [
+    "Live advanced-year catalogue and individual assessment weights inaccessible.",
+    "Historical transfer requirements not assumed current.",
+    "Independent course-specific graduate outcomes not verified."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "code": "LW1104",
+      "title": "Foundations of the Legal System",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck301/"
+    },
+    {
+      "year": 1,
+      "code": "LW1112",
+      "title": "Constitutional and Institutional Law of the European Union",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck301/"
+    },
+    {
+      "year": 1,
+      "code": "LW1153",
+      "title": "Criminal Law",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck301/"
+    },
+    {
+      "year": 1,
+      "code": "LW1154",
+      "title": "Law of Contract",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck301/"
+    },
+    {
+      "year": 1,
+      "code": "LW1156",
+      "title": "Legal Research and Writing",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://www.ucc.ie/en/ck301/"
+    },
+    {
+      "year": 1,
+      "code": "LW1161",
+      "title": "Constitutional Law: Fundamental Rights",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Constitutional law English",
+      "selection_rule": "Take both or both Irish modules"
+    },
+    {
+      "year": 1,
+      "code": "LW1162",
+      "title": "Constitutional Law: Institutions of Government",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Constitutional law English",
+      "selection_rule": "Take both or both Irish modules"
+    },
+    {
+      "year": 1,
+      "code": "LW1163",
+      "title": "Dlí Bunreachtúil: Bunchearta",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Constitutional law Irish",
+      "selection_rule": "Take both or both English modules"
+    },
+    {
+      "year": 1,
+      "code": "LW1164",
+      "title": "Dlí Bunreachtúil: Institiúidí an Rialtais",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Constitutional law Irish",
+      "selection_rule": "Take both or both English modules"
+    },
+    {
+      "year": 1,
+      "code": "LW1106",
+      "title": "Law of Torts I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "LW1107",
+      "title": "Law of Torts II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "AC1103",
+      "title": "Financial Accounting Fundamentals",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "AC1104",
+      "title": "Accounting for Partnerships and Companies",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "CH1001",
+      "title": "Chinese Language (Mandarin) I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "FR0105",
+      "title": "Introduction to French",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "FR1005",
+      "title": "French for Near Beginners",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "FR1105",
+      "title": "Threshold French",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "FR1107",
+      "title": "French for Reading Purposes I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "GA1002",
+      "title": "Ceart na Gaeilge idir Scríobh agus Labhairt",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "GE0005",
+      "title": "German Language A2.1",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "GE0008",
+      "title": "German Language A2.2",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "HS0028",
+      "title": "Spanish Language (Beginner)",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "HS0128",
+      "title": "Spanish Language (Improver)",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "HS1009",
+      "title": "Spanish Language (Post Leaving Certificate)",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "IT1102",
+      "title": "Non-Beginners' Written and Spoken Italian",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 1,
+      "code": "IT1109",
+      "title": "Introduction to Written and Spoken Italian",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://www.ucc.ie/en/ck301/",
+      "selection_group": "Electives",
+      "selection_rule": "Choose 10 ECTS; torts/accounting pairs and language restrictions apply"
+    },
+    {
+      "year": 2,
+      "code": "LW2204",
+      "title": "Economic Law of the European Union",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2249",
+      "title": "Law of Property I",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2250",
+      "title": "Law of Property II",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2262",
+      "title": "Clinical Legal Skills - Group Work and Presentation",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW1106",
+      "title": "Law of Torts I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL",
+      "selection_rule": "Required unless taken in year 1"
+    },
+    {
+      "year": 2,
+      "code": "LW1107",
+      "title": "Law of Torts II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL",
+      "selection_rule": "Required unless taken in year 1"
+    },
+    {
+      "year": 2,
+      "code": "LW2006",
+      "title": "The Law of Evidence I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2007",
+      "title": "The Law of Evidence II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2207",
+      "title": "International Human Rights Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2208",
+      "title": "Law of the European Convention on Human Rights",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2211",
+      "title": "Principles of Public International Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2216",
+      "title": "Humanitarianism and the Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2254",
+      "title": "Commercial Law",
+      "ects": 10,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2263",
+      "title": "Law of Public Administration",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2264",
+      "title": "Administrative Law: Grounds of Judicial Review",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2269",
+      "title": "Privacy and Data Protection Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2275",
+      "title": "Family Law: Child Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW2276",
+      "title": "Family Law: Family Relationships",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW3368",
+      "title": "Principles of Revenue Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW3371",
+      "title": "Sources and Foundations of Environmental Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 2,
+      "code": "LW3372",
+      "title": "Environmental Law: Contemporary Issues in Governance, Regulation and Enforcement",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3303",
+      "title": "Law of Equity: Doctrines and Remedies",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3305",
+      "title": "Law of Equity: Trusts",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3360",
+      "title": "Moot Court",
+      "ects": 10,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3367",
+      "title": "Jurisprudence",
+      "ects": 5,
+      "status": "core",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3308",
+      "title": "Alternative Dispute Resolution",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3312",
+      "title": "Employment Law: Contracts, Termination, Collective Labour Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3313",
+      "title": "Employment Law: Rights Protection, Equality, Specific Categories of Employees",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3316",
+      "title": "Financial Services: Law and Regulation",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3345",
+      "title": "Company Law I",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3346",
+      "title": "Company Law II",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3347",
+      "title": "Contemporary Issues in Corporate Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3369",
+      "title": "Income Tax Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3370",
+      "title": "Sports Law",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3404",
+      "title": "Medical Law and Ethics",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    },
+    {
+      "year": 3,
+      "code": "LW3405",
+      "title": "Medical Law: Regulation of Healthcare",
+      "ects": 5,
+      "status": "option",
+      "source_url": "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+      "cohort": "2022/23 archive; not current registration",
+      "pathway": "Three-year BCL"
+    }
+  ],
+  "sources": [
+    "https://www.ucc.ie/en/ck301/",
+    "https://reg.ucc.ie/curriculum/archive/20222023/calendar/law/law018.html",
+    "https://www.ucc.ie/en/ck301/clinical/",
+    "https://www.ucc.ie/en/academicgov/accreditation/",
+    "https://www.reddit.com/r/UCC/comments/1dz45mm"
+  ]
+}
