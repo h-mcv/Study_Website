@@ -1,7 +1,7 @@
 import { NativeButton } from '../../ui/native-controls';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type PlannerCommand } from './planner-commands.ts';
-import { type PlannerRepository, type PlannerRead } from './planner-repository.ts';
+import { type LocalPlannerRepository, type PlannerRepository, type PlannerRead } from './planner-repository.ts';
 import { PlannerCalendar } from './PlannerCalendar.tsx';
 import { PlannerTasks } from './PlannerTasks.tsx';
 import { PlannerSettings, PlannerExams } from './PlannerSettings.tsx';
@@ -11,6 +11,9 @@ import { SavedStudyPlan } from './SavedStudyPlan';
 import { DailyStudy } from './DailyStudy';
 import { FocusTimer } from './FocusTimer';
 import {StudyMode} from './StudyMode';
+import {EmbeddedSmartReview} from '../learning/EmbeddedSmartReview';
+import {GuidedFlashcardActivity} from '../learning/GuidedFlashcardActivity';
+import type {SaveAccountChange} from '../flashcards/AccountFlashcardEditor';
 import { PlannerOverview } from './PlannerOverview.tsx';
 import {useContext} from 'react';
 import {ParityContext} from '../../parity/presentation';
@@ -65,7 +68,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
     try {
       const result = await repository.commit(read.revision, command);
       if (result.status === 'saved') {
-        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision, ...(result.review ? {review:result.review} : {}), ...(result.projectStudyDay ? {projectStudyDay:result.projectStudyDay} : {}) } });
+        setLoaded({ source: result.source ?? source, repository, result: { status: 'ready', data: result.data, revision: result.revision, ...(result.localSnapshot ? {localSnapshot:result.localSnapshot} : {}), ...(result.review ? {review:result.review} : {}), ...(result.projectStudyDay ? {projectStudyDay:result.projectStudyDay} : {}) } });
         setFeedback(repository.account ? 'Saved to your account.' : 'Saved on this device.');
         return true;
       }
@@ -87,6 +90,19 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
     }
   };
 
+  const localRepo='commitWorkspace' in repository?repository as LocalPlannerRepository:undefined;
+  const saveLocalActivity:SaveAccountChange=async(expected,change)=>{
+    if(!localRepo||read?.status!=='ready'||read.revision!==expected||inFlight.current||conflict)return false;
+    inFlight.current=true;setBusy(true);setFeedback('');
+    try{
+      const result=await localRepo.commitWorkspace(expected,change);
+      if(result.status!=='saved'){setFeedback(result.status==='rejected'?result.message:'The browser workspace changed. Reload before continuing.');if(result.status==='conflict'||result.status==='reload')setConflict(true);return false;}
+      const next=await localRepo.load();
+      if(next.status==='ready')setLoaded({source,repository,result:next});
+      else{setConflict(true);setFeedback('Saved on this device. Reload the planner to continue.');}
+      return true;
+    }catch{setFeedback('The activity save could not be confirmed.');return false;}finally{inFlight.current=false;setBusy(false);}
+  };
   const revision=read?.status==='ready'?read.revision:undefined;
   const refreshProposal=useCallback(async()=>{
     if(revision===undefined||conflict||inFlight.current)return false;
@@ -136,7 +152,7 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Exams' && <PlannerExams data={data} save={commands} onPendingChange={setDraftPending} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
         {!parity&&<FocusTimer data={data} visible={view === 'Focus timer'} />}
-        {!externalGuided&&<StudyMode data={data} checkpointKey={checkpointKey} review={read.review} projectDay={read.projectStudyDay} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')} {...(parity?{close:()=>setView('Study plan')}:{})}/>}
+        {!externalGuided&&<StudyMode data={data} checkpointKey={checkpointKey} review={read.review} projectDay={read.projectStudyDay} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')} blocked={conflict} {...(localRepo&&read.localSnapshot&&read.revision?{renderReview:scope=><EmbeddedSmartReview key={scope.reviewId} {...scope} snapshot={read.localSnapshot!} revision={read.revision!} save={saveLocalActivity}/>,renderEditor:scope=><GuidedFlashcardActivity key={JSON.stringify(scope)} snapshot={read.localSnapshot!} revision={read.revision!} save={saveLocalActivity} scope={scope} owner="local-planner"/>}:{})} {...(parity?{close:()=>setView('Study plan')}:{})}/>}
       </fieldset>
     </>
   );

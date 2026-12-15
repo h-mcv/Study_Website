@@ -29,6 +29,7 @@ try{
  assert.ok(page.url().startsWith(origin+base),'Primary homepage action must stay on GitHub Pages');
  await page.getByRole('link',{name:'University Tools',exact:true}).click();
  const explorer=page.getByRole('region',{name:'University Tools',exact:true});
+ await explorer.getByRole('link',{name:'Course Explorer',exact:true}).waitFor();
  assert.equal(await explorer.locator('.class-grid .class-tile').count(),12);
  await explorer.getByRole('link',{name:'Course Explorer',exact:true}).click();
  await explorer.getByLabel('Search courses',{exact:true}).fill('DN650');
@@ -74,6 +75,12 @@ try{
  await session.getByRole('button',{name:'Minimise guided study'}).click();
  await page.getByRole('button',{name:'Return to guided study'}).click();
  await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
+ await session.getByRole('button',{name:'Skip activity',exact:true}).click();
+ await session.getByRole('button',{name:'Choose next activity',exact:true}).click();
+ await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
+ // The browser-only sample snapshot and its changes survive a reload.
+ const demo=await page.evaluate(()=>new Promise((resolve,reject)=>{const open=indexedDB.open('studylc-react-preview-planner',1);open.onerror=()=>reject(open.error);open.onsuccess=()=>{const db=open.result;const read=db.transaction('planners','readonly').objectStore('planners').get('lc:pages-demo-v1');read.onerror=()=>{db.close();reject(read.error);};read.onsuccess=()=>{const result=read.result;db.close();resolve(result?.snapshot);};};}));
+ assert.equal(demo.subjects.length,7);assert.equal(demo.flashcardDecks.length,7);assert.ok(demo.flashcardDecks.every(d=>d.aiQuiz.questions.length>0));
  assert.deepEqual(failures,[]);
  console.log('Verified GitHub Pages guest navigation, course details, query refresh and prefixed assets.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

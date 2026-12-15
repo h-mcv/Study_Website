@@ -213,7 +213,7 @@ export function StudyMode({data,review,visible,save,open,request,renderReview,re
  const firstRecommendation=!session&&!recovery&&automatic&&validMinutes?chooseStudyActivity(candidates(current.date),requestedMinutes,new Set()):null;
  const body=<section className={'sl-ui sl-tool sl-stack '+(session&&session.phase!=='review'?'sl-study-active':session?'sl-study-review':'sl-study-start')} aria-label="Guided study mode">
  <fieldset className="sl-stack sl-guided-fieldset" disabled={blocked}>
- {!session&&<h3>Study Mode</h3>}
+ {!session&&<div className="sl-row" style={{justifyContent:'space-between',alignItems:'center'}}><h3>Study Mode</h3>{parity&&close&&<Button variant="outline" size="sm" onClick={close}>Cancel</Button>}</div>}
  {checkpointFailed&&<p role="status">Browser checkpoint storage is unavailable. Save before leaving Study Mode.</p>}
  {!session&&recovery?<div className="sl-card sl-stack"><h4>Recover your study session</h4><p>Last checkpoint: {recovery.date}. Time away from this page is not counted as study. Saved test answers remain in your account.</p>{restoreStudyCheckpoint(recovery,current.date,performance.now(),Date.now())?<Button onClick={resumeCheckpoint}>Resume session</Button>:<p>This checkpoint is expired or from another study day. It cannot be resumed as today's study.</p>}<Button variant="outline" onClick={()=>{if(window.confirm('Discard this unsaved timer checkpoint and its local answer draft? Saved test answers remain in your account.'))discardCheckpoint();}}>Discard checkpoint</Button></div>:!session?<>
  {parity&&<p className="sl-study-intro">Choose how long you want to study. We’ll choose what to work on next.</p>}

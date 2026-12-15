@@ -19,10 +19,10 @@ type StudyProjection=(date:string)=>SavedStudyDay|null;
 const projectFrom=(snapshot:LegacyStudySnapshot):StudyProjection=>date=>previewStudyPlan(snapshot,date,plannerClock().date)?.day??null;
 
 export type PlannerRead =
-  | { status: 'ready'; data: PlannerData; revision: string | null; review?: ReviewSummary; projectStudyDay?: StudyProjection }
+  | { status: 'ready'; data: PlannerData; revision: string | null; localSnapshot?: LegacyStudySnapshot; review?: ReviewSummary; projectStudyDay?: StudyProjection }
   | { status: 'unavailable' | 'invalid' };
 export type PlannerWrite =
-  | { status: 'saved'; data: PlannerData; revision: string; source?: object; review?: ReviewSummary; projectStudyDay?: StudyProjection }
+  | { status: 'saved'; data: PlannerData; revision: string; source?: object; localSnapshot?: LegacyStudySnapshot; review?: ReviewSummary; projectStudyDay?: StudyProjection }
   | { status: 'unavailable' | 'invalid' | 'conflict' | 'read-only' | 'unconfirmed' }
   | { status: 'rejected'; message: string };
 
@@ -139,7 +139,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         const raw = await storage.read();
         if (raw === undefined) return { status: 'ready', data: workspaceData({ settings: {} }), revision: null };
         const stored = storedPlanner(raw);
-        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, review:reviewForPlanner(stored.snapshot), projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
+        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, localSnapshot:stored.snapshot, review:reviewForPlanner(stored.snapshot), projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
       } catch {
         return { status: 'unavailable' };
       }
@@ -154,7 +154,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         if ('error' in change) return { status: 'rejected', message: change.error };
         const revision = crypto.randomUUID();
         const result = await storage.compareAndSwap(expected, { revision, snapshot: change.snapshot });
-        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), review:reviewForPlanner(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
+        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), localSnapshot:change.snapshot, review:reviewForPlanner(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
       } catch {
         return { status: 'unavailable' };
       }
