@@ -17,3 +17,9 @@ test('staging remains isolated from every canonical production origin',()=>{
  for(const origin of ['https://studylc.vercel.app','https://studyjc.vercel.app','https://speedystudy.vercel.app'])assert.equal(resolveAccountConfig({...input,origin}),null);
  assert.equal(resolveAccountConfig({...input,stagingKey:'sb_secret_fixture'}),null);
 });
+
+test('only the compiled LC Pages project path can connect production accounts',()=>{
+ const input={...base,origin:'https://h-mcv.github.io',pathname:'/Study_Website/flashcards/',pagesBase:'/Study_Website/'};
+ assert.equal(resolveAccountConfig(input).mode,'production');
+ for(const patch of [{pagesBase:''},{pathname:'/other-project/'},{origin:'https://evil.github.io'},{variant:'jc'},{productionCandidate:false},{stagingKey:'sb_publishable_staging'}])assert.equal(resolveAccountConfig({...input,...patch}),null);
+});

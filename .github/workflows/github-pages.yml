@@ -2,6 +2,7 @@ name: Deploy React to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: node scripts/build-github-pages.mjs
         env:
+          VITE_STUDY_SPOTIFY_APPROVED: ${{ vars.VITE_STUDY_SPOTIFY_APPROVED }}
           VITE_GOOGLE_BACKGROUND_ENABLED: ${{ vars.VITE_GOOGLE_BACKGROUND_ENABLED }}
           VITE_GOOGLE_INTEGRATIONS_CLIENT_ID: ${{ vars.VITE_GOOGLE_INTEGRATIONS_CLIENT_ID }}
           VITE_GOOGLE_PICKER_API_KEY: ${{ vars.VITE_GOOGLE_PICKER_API_KEY }}
@@ -57,7 +60,7 @@ jobs:
               -H 'Cache-Control: no-cache' \
               "${PAGES_URL%/}/pages-build.json?commit=${EXPECTED_SHA}&attempt=${attempt}" \
               -o /tmp/study-pages-build.json &&
-              jq -e --arg sha "$EXPECTED_SHA" '.commit == $sha and .base == "/Study_Website/"' /tmp/study-pages-build.json >/dev/null; then
+              jq -e --arg sha "$EXPECTED_SHA" '.commit == $sha and  .base == "/Study_Website/" and .accountMode == "production"' /tmp/study-pages-build.json >/dev/null; then
               echo "Verified live GitHub Pages commit $EXPECTED_SHA"
               exit 0
             fi

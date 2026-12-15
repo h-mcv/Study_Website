@@ -89,7 +89,7 @@ export function useMobileInstall() {
 
 /** The legacy desktop worker is network-first and passes React HTML through. Request its same-URL replacement, without deleting caches or forcing activation. */
 export function useRetireLegacyRootWorker(mobile:boolean){
- useEffect(()=>{if(mobile||!liveRelease||variant==='hub'||!('serviceWorker' in navigator)||!window.isSecureContext)return;
+ useEffect(()=>{if(pagesBase||mobile||!liveRelease||variant==='hub'||!('serviceWorker' in navigator)||!window.isSecureContext)return;
   void navigator.serviceWorker.getRegistration('/').then(registration=>{if(registration?.active?.scriptURL===location.origin+'/sw.js')return registration.update();return undefined;}).catch(()=>{});
  },[mobile]);
 }

@@ -1,8 +1,15 @@
 name: Regression checks
 on:
   push:
+    branches: [main, migration/parity-first, migration/stage-one-faithful-recovery, chatgpt/react-hosted-staging]
+    paths-ignore: ['docs/**', '**/*.md']
   pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
+# Keep the latest automatic run for each ref; manual acceptance runs are separate.
+concurrency:
+  group: regression-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

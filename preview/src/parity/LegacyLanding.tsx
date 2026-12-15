@@ -3,20 +3,20 @@
 // Aggregate statistics are deliberately absent until the real authorised reader is wired.
 import type {CSSProperties} from 'react';
 import {site,variant} from '../site';
-import {pagesBase,pagesHref} from '../pages-path';
+import {pagesDemo,pagesHref} from '../pages-path';
 export type LandingAuthMode='signin'|'signup';
 export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=>void;onPrivacy:()=>void}){
  return <div className="parity-landing">
                     <nav className="landing-nav">
                         <div className="brand"><span className="brand-mark">✦</span> {site.brand}</div>
-                        <button type="button" className="button" onClick={()=>onAuth("signin")}>{pagesBase?"Sign in on main site ↗":"Sign in"}</button>
+                        <button type="button" className="button" onClick={()=>onAuth("signin")}>{pagesDemo?"Sign in on main site ↗":"Sign in"}</button>
                     </nav>
                     <div className="landing-wrap">
                         <section className="landing-hero">
                             <h1>Study smarter, not just harder.</h1>
                             <p>A timetable, a study planner, and an AI study assistant built for Irish secondary school — {site.brand} works out what to study and when, so you don't have to.</p>
-                            {pagesBase?<a className="button primary" style={{padding:'14px 28px',fontSize:'16px'} as CSSProperties} href={pagesHref('/study-planner/')}>Open StudyLC</a>:<button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>}
-                            {pagesBase&&<div className="sl-stack" style={{marginTop:16}}><p className="small">GitHub Pages backup · use StudyLC without signing in. Your study work is stored in this browser. Cloud sync and account-based AI are available on the main website.</p></div>}
+                            {pagesDemo?<a className="button primary" style={{padding:'14px 28px',fontSize:'16px'} as CSSProperties} href={pagesHref('/study-planner/')}>Open StudyLC</a>:<button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>}
+                            {pagesDemo&&<div className="sl-stack" style={{marginTop:16}}><p className="small">GitHub Pages backup · use StudyLC without signing in. Your study work is stored in this browser. Cloud sync and account-based AI are available on the main website.</p></div>}
                             <div className="landing-mock" style={{"marginTop":"32px","maxWidth":"560px","marginLeft":"auto","marginRight":"auto","textAlign":"left"} as CSSProperties}>
                                 <div className="landing-mock-label">Dashboard</div>
                                 <h1 style={{"fontSize":"21px"} as CSSProperties} aria-hidden="true">Good morning, Aoife</h1>
@@ -131,7 +131,7 @@ export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=
                         
                         <section className="landing-cta-band">
                             <h2 style={{"marginBottom":"14px"} as CSSProperties}>Ready to get started?</h2>
-                            {pagesBase?<a className="button primary" style={{padding:'14px 28px',fontSize:'16px'} as CSSProperties} href={pagesHref('/study-planner/')}>Open StudyLC</a>:<button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>}
+                            {pagesDemo?<a className="button primary" style={{padding:'14px 28px',fontSize:'16px'} as CSSProperties} href={pagesHref('/study-planner/')}>Open StudyLC</a>:<button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>}
                         </section>
                     </div>
                     <footer className="landing-footer">{site.brand} · <button type="button" onClick={onPrivacy}>Privacy</button></footer></div>;

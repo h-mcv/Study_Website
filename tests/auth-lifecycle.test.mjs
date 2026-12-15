@@ -99,3 +99,11 @@ test('exclusive recovery operation rejects unavailable mutex or concurrent clean
  release();assert.equal(await pending,'done');
  assert.equal(await runExclusiveRecovery(manager,'account-lock',async()=>++ran),2);
 });
+
+test('Pages callbacks stay in the approved project subpath',()=>{
+ const origin='https://h-mcv.github.io';
+ assert.equal(authReturnUrl(origin,false,'oauth'),origin+'/Study_Website/account-preview/?auth=oauth');
+ assert.equal(authReturnUrl(origin,true,'recovery'),origin+'/Study_Website/mobile/?auth=recovery');
+ assert.deepEqual(readAuthReturn(origin+'/Study_Website/account-preview/?auth=oauth&code=fixture'),{status:'code',mode:'oauth',code:'fixture'});
+ assert.equal(readAuthReturn(origin+'/other/account-preview/?auth=oauth&code=fixture'),null);
+});

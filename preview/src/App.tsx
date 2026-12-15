@@ -1,4 +1,4 @@
-import {pagesBase,pagesHref,localPath} from './pages-path';
+import {pagesBase,pagesDemo,pagesHref,localPath} from './pages-path';
 import type {SpotifyReturn} from './data/spotify-auth';
 import { lazy, Suspense, useCallback, useEffect, useState, type MouseEvent,type CSSProperties } from 'react';
 import {useRetireLegacyRootWorker} from './mobile-install';
@@ -121,7 +121,7 @@ import { resolveAccountConfig } from './data/account-config';
 import {PublicAnnouncements} from './features/account/PublicAnnouncements';
 declare const __STUDY_PRODUCTION_CANDIDATE__: boolean;
 declare const __STUDY_PRODUCTION_PUBLIC_KEY__: string;
-export const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__});
+export const accountConfig=resolveAccountConfig({variant,origin:window.location.origin,stagingKey:import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY as string|undefined,productionKey:__STUDY_PRODUCTION_PUBLIC_KEY__||undefined,productionCandidate:__STUDY_PRODUCTION_CANDIDATE__,pagesBase,pathname:window.location.pathname});
 // Keep the entire account bundle out of keyless builds, not merely hidden at runtime.
 const StagingAccount = (__STUDY_PRODUCTION_CANDIDATE__ || import.meta.env.VITE_STUDY_STAGING_PUBLIC_KEY) && accountConfig
   ? lazy(() => import('./features/account/StagingAccount')) : null;
@@ -256,7 +256,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const [signedInPending,setAccountPending]=useState(false),[guestPending,setGuestPending]=useState(false),[navigationMessage,setNavigationMessage]=useState('');
   const accountPending=signedInPending||guestPending;
   const reportAccountPending=useCallback((pending:boolean)=>{setAccountPending(pending);if(!pending)setNavigationMessage('');},[]);
-  const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant,!!pagesBase)));
+  const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant,pagesDemo)));
   const reportGuestPending=useCallback((pending:boolean)=>{setGuestPending(pending);if(!pending)setNavigationMessage('');},[]);
   const refreshGuestPlanner=useCallback(()=>setPlannerVersion(value=>value+1),[]);
   useEffect(()=>{
@@ -328,7 +328,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   }
   function openAuth(mode:LandingAuthMode){
     if(accountPending){setNavigationMessage('Save or cancel the open account work before leaving this page.');return;}
-    if(pagesBase){window.location.assign(site.origin+'/?auth='+mode);return;}
+    if(pagesDemo){window.location.assign(site.origin+'/?auth='+mode);return;}
     if(!core&&route?.kind!=='papers'&&!parityShell){window.location.assign(pagesHref('/?auth='+mode));return;}
     setPrivacy(false);setAuthMode(mode);window.scrollTo(0,0);
   }
@@ -390,7 +390,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
-       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status==='guest'&&<div className="parity-guest-banner"><div><strong>{pagesBase?'Demo workspace · x@x.com':`You're using ${site.brand} as a guest.`}</strong><span>{pagesBase?'Sample data is loaded automatically. Changes stay in this browser; no real account is connected.':'Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.'}</span></div><button type="button" className="button primary" onClick={()=>openAuth(pagesBase?'signin':'signup')}>{pagesBase?"Sign in on main site ↗":"Sign up free"}</button></div>}
+       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status==='guest'&&<div className="parity-guest-banner"><div><strong>{pagesDemo?'Demo workspace · x@x.com':`You're using ${site.brand} as a guest.`}</strong><span>{pagesDemo?'Sample data is loaded automatically. Changes stay in this browser; no real account is connected.':'Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.'}</span></div><button type="button" className="button primary" onClick={()=>openAuth(pagesDemo?'signin':'signup')}>{pagesDemo?"Sign in on main site ↗":"Sign up free"}</button></div>}
        {parityAuth&&<button type="button" className="button ghost" onClick={()=>{if(accountPending)return;if(identity.status==='recovery'||identity.status==='unavailable')return;setAuthMode(null);}}>← Back</button>}
        {parityAuth&&!staging&&<p role="status">Account access is not configured in this isolated build. No production account is connected.</p>}
        {!core&&!(parityShell&&staging)&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}

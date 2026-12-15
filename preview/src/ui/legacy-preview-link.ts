@@ -8,7 +8,7 @@ export function legacyPreviewLink(target:string,origin?:string):string|null{
   if(url.protocol!=='https:'||url.username||url.password||url.origin===current.origin)return null;
   if(!['https://studylc.vercel.app','https://studyjc.vercel.app','https://speedystudy.vercel.app'].includes(url.origin))return null;
   // A different canonical brand is not a legacy fallback.
-  if(['https://studylc.vercel.app','https://studyjc.vercel.app','https://speedystudy.vercel.app'].includes(current.origin))return null;
+  if(['https://studylc.vercel.app','https://studyjc.vercel.app','https://speedystudy.vercel.app','https://h-mcv.github.io'].includes(current.origin))return null;
   return url.href;
  }catch{return null;}
 }

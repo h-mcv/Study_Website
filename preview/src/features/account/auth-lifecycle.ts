@@ -1,9 +1,11 @@
+import {pagesOrigin,pagesProjectBase} from '../../pages-path.ts';
 export const authModes=['signup','oauth','recovery'] as const;
 export type AuthReturnMode=typeof authModes[number];
 export type AuthReturn={status:'code';mode:AuthReturnMode;code:string}|{status:'invalid'};
 
 export function authReturnUrl(origin:string,mobile:boolean,mode:AuthReturnMode){
- const url=new URL(mobile?'/mobile/':'/account-preview',origin);
+ const target=origin===pagesOrigin?pagesProjectBase+(mobile?'mobile/':'account-preview/'):(mobile?'/mobile/':'/account-preview');
+ const url=new URL(target,origin);
  if(url.protocol!=='https:'||url.origin!==origin||!authModes.includes(mode))throw new Error('Invalid account return origin.');
  url.searchParams.set('auth',mode);
  return url.href;
@@ -11,7 +13,9 @@ export function authReturnUrl(origin:string,mobile:boolean,mode:AuthReturnMode){
 
 export function readAuthReturn(href:string):AuthReturn|null{
  const url=new URL(href);
- if(!['/account-preview','/account-preview.html','/mobile/','/mobile/index.html'].includes(url.pathname))return null;
+ const callbackPath=url.origin===pagesOrigin&&url.pathname.startsWith(pagesProjectBase)?'/'+url.pathname.slice(pagesProjectBase.length):url.pathname;
+ if(url.origin===pagesOrigin&&!url.pathname.startsWith(pagesProjectBase))return null;
+ if(!['/account-preview','/account-preview/','/account-preview.html','/account-preview/index.html','/mobile/','/mobile/index.html'].includes(callbackPath))return null;
  const mode=url.searchParams.get('auth');
  const codes=url.searchParams.getAll('code');
  if(!mode&&!codes.length&&!url.searchParams.has('error'))return null;

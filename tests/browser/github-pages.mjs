@@ -20,6 +20,8 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch();
 try{
+ const manifest=JSON.parse(await readFile(path.join(root,'pages-build.json'),'utf8'));
+ assert.equal(manifest.accountMode,'production');
  const page=await browser.newPage();
  const failures=[];
  page.on('pageerror',error=>console.error('Browser error:',error.message));
@@ -164,5 +166,26 @@ try{
  const imported=demo.settings.studyMaterialsV1;assert.ok(imported.materials.some(m=>m.kind==='school-exam'&&m.title.startsWith('Demo marked exam')));assert.ok(imported.questions.some(q=>q.teacherMarks===4&&q.losses.some(l=>l.category==='incorrect')&&q.sectionIds.length>0));
  assert.equal(demo.subjects.length,7);assert.equal(demo.flashcardDecks.length,7);assert.ok(demo.flashcardDecks.every(d=>d.aiQuiz.questions.length>0));
  assert.deepEqual(failures,[]);
+ // The exact approved Pages origin opens the actual production account form.
+ // All requests are intercepted; no real user, password or backend write is used.
+ const live=await browser.newPage({serviceWorkers:'block'});
+ const pagesOrigin='https://h-mcv.github.io';
+ await live.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.origin===pagesOrigin&&url.pathname.startsWith(base)){
+   const response=await fetch(origin+url.pathname+url.search);
+   return route.fulfill({status:response.status,contentType:response.headers.get('content-type')??'application/octet-stream',body:Buffer.from(await response.arrayBuffer())});
+  }
+  if(url.origin==='https://rlwfxvnwekkyfslxltus.supabase.co')return route.fulfill({status:200,headers:{'access-control-allow-origin':pagesOrigin,'access-control-allow-headers':'*','content-type':'application/json'},json:[]});
+  return route.abort();
+ });
+ await live.goto(pagesOrigin+base);
+ await live.getByRole('button',{name:'Sign in',exact:true}).first().click();
+ await live.getByRole('heading',{name:'Welcome back',exact:true}).waitFor();
+ await live.getByLabel('Email',{exact:true}).waitFor();
+ await live.getByLabel('Password',{exact:true}).waitFor();
+ assert.ok(live.url().startsWith(pagesOrigin+base));
+ assert.equal(await live.getByText('Demo workspace · x@x.com',{exact:true}).count(),0);
+ await live.close();
  console.log('Verified GitHub Pages guest navigation, course details, query refresh and prefixed assets.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
