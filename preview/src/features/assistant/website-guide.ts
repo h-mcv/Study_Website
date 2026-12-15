@@ -1,3 +1,5 @@
+import {technicalGuide} from './website-technical-guide.ts';
+import {controlGuide} from './website-control-guide.ts';
 /** Maintained user-facing product reference. No account data or credentials. */
 import {previewTools,previewToolPath,toolAvailable,toolVisible,type PreviewTool} from '../../tools.ts';
 import {workspaceRoutes} from '../../workspace-routes.ts';
@@ -338,12 +340,17 @@ function words(text:string){return [...new Set(text.toLocaleLowerCase().normaliz
 export function guideEntries(brand:'lc'|'jc'):GuideEntry[]{
  const visibleTools=Object.entries(previewTools).filter(([slug])=>toolVisible(slug as PreviewTool,brand)).map(([slug,title])=>title+' ('+previewToolPath(slug as PreviewTool)+')').join('; ');
  const routes=Object.entries(workspaceRoutes).filter(([,route])=>!('lcOnly' in route)||brand==='lc').map(([slug,route])=>route.label+' (/'+slug+')').join('; ');
- return [...websiteGuide.filter(entry=>!entry.lcOnly||brand==='lc'),{id:'tool-index',title:'Current visible study tools',location:'/tools',keywords:'all tools calculators list available public visible base directory',body:'Current directory visibility from app registry: '+visibleTools+'. Other implemented tools may be hidden. Maths Helper is separately sign-in-gated.'},{id:'settings-index',title:'Settings sections and options',location:'Sidebar > Settings',keywords:'all settings options preferences list configure settings menu',body:'Settings sections include Account and profile, Appearance, School and study settings, Notifications, Accessibility, Connected services/devices, Help, Data and privacy, and Session. Options include names, date of birth, year and term dates; theme and accents, sidebar and timetable style; school selection, study planning mode, intensity, time of day, weekend balance, session length, eligible points target and notes, flashcard audio/focus mode; study/chat notifications; slower tours; connected services; backup/recovery, sample data/reset, privacy, refresh and sign out. Not all options appear on every device or in guest mode.'},{id:'route-index',title:'Registered website pages',location:'Sidebar and Search',keywords:'all pages sitemap navigation page list features overview website',body:'Registered routes (not every route is promoted): '+routes},...Object.entries(previewTools).filter(([slug])=>toolAvailable(slug as PreviewTool,brand)).map(([slug,title])=>{
+ return [...[...websiteGuide,...technicalGuide,...controlGuide].filter(entry=>!entry.lcOnly||brand==='lc'),{id:'tool-index',title:'Current visible study tools',location:'/tools',keywords:'all tools calculators list available public visible base directory',body:'Current directory visibility from app registry: '+visibleTools+'. Other implemented tools may be hidden. Maths Helper is separately sign-in-gated.'},{id:'settings-index',title:'Settings sections and options',location:'Sidebar > Settings',keywords:'all settings options preferences list configure settings menu',body:'Settings sections include Account and profile, Appearance, School and study settings, Notifications, Accessibility, Connected services/devices, Help, Data and privacy, and Session. Options include names, date of birth, year and term dates; theme and accents, sidebar and timetable style; school selection, study planning mode, intensity, time of day, weekend balance, session length, eligible points target and notes, flashcard audio/focus mode; study/chat notifications; slower tours; connected services; backup/recovery, sample data/reset, privacy, refresh and sign out. Not all options appear on every device or in guest mode.'},{id:'route-index',title:'Registered website pages',location:'Sidebar and Search',keywords:'all pages sitemap navigation page list features overview website',body:'Registered routes (not every route is promoted): '+routes},...Object.entries(previewTools).filter(([slug])=>toolAvailable(slug as PreviewTool,brand)).map(([slug,title])=>{
   const tool=slug as PreviewTool,visible=toolVisible(tool,brand);
   return {id:'tool-'+slug,title,location:visible?previewToolPath(tool):'Not in current public tool directory',keywords:slug.replaceAll('-',' ')+' calculator tool '+title,body:(visible?'Visible tool. ':'Implemented but currently hidden from the public tools directory; do not suggest as a visible feature. ')+toolInstructions[tool]};
  })];
 }
 export type GuideExcerpt=Pick<GuideEntry,'id'|'title'|'location'|'body'>;
+type ControlRow={label:string;kind:string;area:string;location:string;component:string;line:number;action:string;lcOnly?:boolean};
+declare const __STUDY_CONTROL_REFERENCE__:readonly ControlRow[];
+export function controlReference(brand:'lc'|'jc',rows:readonly ControlRow[]=typeof __STUDY_CONTROL_REFERENCE__==='undefined'?[]:__STUDY_CONTROL_REFERENCE__):GuideEntry[]{
+ return rows.filter(row=>brand==='lc'||!row.lcOnly).map((row,i)=>({id:'control-'+i,title:row.label,location:row.location+' > '+row.component,keywords:row.label+' '+row.area+' '+row.component.replace(/([a-z])([A-Z])/g,'$1 $2'),body:row.kind+' control in '+row.area+'. '+row.action+' Static source location: '+row.component+'.tsx:'+row.line+'. Only present when the surrounding view and permissions allow it; exact rendered position is not guaranteed.'}));
+}
 /** Retrieve complete small passages, not a whole manual. Follow-up queries may
  * use the immediately previous user question, never account records. */
 export function lookupWebsiteGuide(question:string,brand:'lc'|'jc'='lc',previous='',budget=4200):GuideExcerpt[]{
@@ -351,10 +358,15 @@ export function lookupWebsiteGuide(question:string,brand:'lc'|'jc'='lc',previous
  const limit=Math.max(0,Math.min(6000,budget)),query=words(question),prior=words(previous);
  const broad=/\b(?:all|every|list|overview|features|what can|what does|what is on)\b/i.test(question)&&/\b(?:website|site|app|studylc|studyjc|features|tools|settings|pages)\b/i.test(question);
  const follow=/\b(?:it|that|this|those|them|there|also)\b/i.test(question)||query.length===0;
- const rows=guideEntries(brand).map(entry=>{
+ const technical=/\b(?:formula|formulas|algorithm|algorithms|logic|background|weights|weighting|calculate|calculation|priority|prioritise|prioritize|score|scheduling|fsrs|spaced|mathematics|equations)\b/i.test(question);
+ const button=/\b(?:button|buttons|click|press|tap|where|control|controls|toggle|switch|menu|setting|settings|field|option|options)\b/i.test(question);
+ const controlRows=button&&!technical?controlReference(brand):[];
+ const rows=[...guideEntries(brand),...controlRows].map(entry=>{
   const title=words(entry.title),keys=words(entry.keywords),body=words(entry.body);
   const score=(terms:string[])=>terms.reduce((sum,w)=>sum+(title.includes(w)?8:0)+(keys.includes(w)?4:0)+(body.includes(w)?1:0),0);
-  return {entry,score:score(query)+(follow?score(prior)*0.45:0)+(broad&&['navigation','route-index','tools','university'].includes(entry.id)?18:0)+(broad&&/\b(?:settings|preferences)\b/i.test(question)&&entry.id==='settings-index'?45:0)+(broad&&/\b(?:tools|calculators)\b/i.test(question)&&entry.id==='tool-index'?45:0)};
+  const match=score(query);
+  const extra=technical&&technicalGuide.some(item=>item.id===entry.id)&&match>0?14:button&&entry.id.startsWith('controls-')&&match>0?8:entry.id.startsWith('control-')?Math.max(-12,query.filter(w=>title.includes(w)).length*5-12):0;
+  return {entry,score:match+extra+(follow?score(prior)*0.45:0)+(broad&&['navigation','route-index','tools','university'].includes(entry.id)?18:0)+(broad&&/\b(?:settings|preferences)\b/i.test(question)&&entry.id==='settings-index'?45:0)+(broad&&/\b(?:tools|calculators)\b/i.test(question)&&entry.id==='tool-index'?45:0)};
  }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.entry.id.localeCompare(b.entry.id));
  const out:GuideExcerpt[]=[];
  for(const {entry} of rows){
