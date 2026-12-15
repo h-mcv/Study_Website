@@ -391,7 +391,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
         {route.kind==='exam-prep'&&<Suspense fallback={<p role="status">Loading exam preparation…</p>}><ExamPrep/></Suspense>}
         {workspace==='tests-and-exams'&&!staging&&<Suspense fallback={<p role="status">Loading exam calendar…</p>}><OfficialExamCalendar/></Suspense>}
         {route.kind==='papers'&&!staging&&<Suspense fallback={<p role="status">Loading past papers…</p>}><PastPapers/></Suspense>}
-        {route.kind==='games'&&!staging&&!(guestStudy&&planner)&&<Suspense fallback={<p role="status">Loading games…</p>}><Games/></Suspense>}
+        {route.kind==='games'&&!staging&&!(guestStudy&&planner)&&<Suspense fallback={<p role="status">Loading fun…</p>}><h1>Fun</h1><details className="card section"><summary>Sparky’s Closet</summary><ClosetGuest originalUrl={site.origin}/></details><Games/></Suspense>}
         {route.kind==='assistant'&&route.view==='sparky'&&!staging&&<Suspense fallback={<p role="status">Loading Sparky…</p>}><Sparky originalUrl={site.origin}/></Suspense>}
         {route.kind==='assistant'&&route.view==='maths'&&!staging&&<Suspense fallback={<p role="status">Loading Maths Helper…</p>}><MathsHelper initialCourse={variant==='jc'?'jc':'lc'} originalUrl={site.origin+'/maths-helper'}/></Suspense>}
         {route.kind==='formula'&&FormulaBook&&!staging&&<Suspense fallback={<p role="status">Loading formula book…</p>}><FormulaBook/></Suspense>}

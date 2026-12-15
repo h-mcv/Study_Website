@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,type MouseEvent} from 'react';
 import type {ParitySocialBadges} from './presentation';
 import {site,variant} from '../site';
-import {previewTools,previewToolPath,toolAvailable,type PreviewTool} from '../tools';
+import {previewTools,previewToolPath,toolVisible,type PreviewTool} from '../tools';
 import {workspaceRoutes,type WorkspaceRoute} from '../workspace-routes';
 type Props={workspace:WorkspaceRoute|null;tool:PreviewTool|null;account:boolean;socialBadges?:ParitySocialBadges|undefined;yearGroup:string;mode:'expanded'|'collapsed'|'hover';onNavigate:(e:MouseEvent<HTMLAnchorElement>)=>void;onSettings:()=>void;onSearch?:()=>void;onAdmin:()=>void};
 function iconBody(name:string){switch(name){case 'star': return <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></>;
@@ -25,8 +25,8 @@ function Icon({name}:{name:string}){return <svg className="nav-icon" viewBox="0 
 const entries=[
  ['/', 'home','Dashboard'],['/tasks','check-square','Tasks'],['/study','edit','Study'],['/classes','grid','Classes'],
  ['/flashcards','layers','Flashcards'],['/tests-and-exams','file-text','Tests & Exams'],['/past-papers','archive','Past Papers'],
- ['/sparky-closet','star',"Sparky's Closet"],['/cao-planner','target','CAO Planning'],['/insights','trending-up','Insights'],
- ['/timetable','calendar','Timetable'],['/tools','tool','Tools'],['/games','gamepad','Games'],['/chat-rooms','message-circle','Chat']
+ ['/cao-planner','target','CAO Planning'],['/insights','trending-up','Insights'],
+ ['/timetable','calendar','Timetable'],['/tools','tool','Tools'],['/games','gamepad','Fun'],['/chat-rooms','message-circle','Chat']
 ] as const;
 export function LegacyNavigation({workspace,tool,account,socialBadges,yearGroup,mode,onNavigate,onSettings,onSearch,onAdmin}:Props){
  const [searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState('');
@@ -34,9 +34,9 @@ export function LegacyNavigation({workspace,tool,account,socialBadges,yearGroup,
  useEffect(()=>{if(searchOpen)input.current?.focus();},[searchOpen]);
  function close(){setSearchOpen(false);setQuery('');searchButton.current?.focus();}
  const visible=entries.filter(([href])=>(href!='/cao-planner'||variant==='lc'&&yearGroup==='6th')&&(href!='/chat-rooms'||account));
- const current=tool?'/tools':workspace?'/'+workspace:'/';
+ const current=tool?'/tools':workspace==='sparky-closet'?'/games':workspace?'/'+workspace:'/';
  const routes=Object.entries(workspaceRoutes).filter(([id,item])=>id!=='account-preview'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=>({href:'/'+id,label:item.label}));
- const tools=Object.entries(previewTools).filter(([id])=>toolAvailable(id as PreviewTool,variant)).map(([id,label])=>({href:previewToolPath(id as PreviewTool),label}));
+ const tools=Object.entries(previewTools).filter(([id])=>toolVisible(id as PreviewTool,variant)).map(([id,label])=>({href:previewToolPath(id as PreviewTool),label}));
  const results=[{href:'/',label:'Dashboard'},...routes,...tools].filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase())).slice(0,25);
  return <><aside className={mode==='collapsed'?'sidebar collapsed':'sidebar'}><div className="brand"><span className="brand-mark"><Icon name="star"/></span><span className="brand-label">{site.brand}</span></div>
   <nav className="nav" aria-label="Main navigation">{visible.map(([href,icon,label])=><a key={href} href={href} className={current===href||href==='/'&&workspace==='study-planner'?'active':''} aria-current={current===href||href==='/'&&workspace==='study-planner'?'page':undefined} aria-label={label} onClick={onNavigate}><b aria-hidden="true"><Icon name={icon}/></b><span>{label}</span>{href==='/chat-rooms'&&!!socialBadges?.chat&&<span className="nav-activity-badge" aria-label={socialBadges.chat+' unread rooms or invitations'}>{socialBadges.chat>99?'99+':socialBadges.chat}</span>}{href==='/games'&&!!socialBadges?.games&&<span className="nav-activity-badge" aria-label={socialBadges.games+' game invitations or turns'}>{socialBadges.games>99?'99+':socialBadges.games}</span>}</a>)}</nav>

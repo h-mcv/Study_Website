@@ -59,3 +59,6 @@ export const directPreviewTools = new Set<PreviewTool>(['quadratic-solver','simu
 export function previewToolPath(tool:PreviewTool){return (directPreviewTools.has(tool)?'/':'/tools/')+tool;}
 
 export function toolAvailable(tool:PreviewTool,variant:string){return variant!=='hub'&&(variant==='lc'||!new Set<PreviewTool>(['cao-points-calculator',"coursework-deadlines","subject-choice-adviser","cao-eligibility-checker","sraith-pictiur-randomiser","marks-needed-calculator","applied-maths-simulator","leaving-cert-grade-explorer"]).has(tool));}
+
+/** Keep additional tools implemented but out of the public directory and search for now. */
+export function toolVisible(tool:PreviewTool,variant:string){return directPreviewTools.has(tool)&&toolAvailable(tool,variant);}

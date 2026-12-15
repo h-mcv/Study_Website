@@ -12,7 +12,7 @@ export const workspaceRoutes = {
   'insights': {label:'Insights',kind:'backup',view:'insights'},
   'exam-prep': {label:'Exam preparation',kind:'exam-prep',view:null},
   'past-papers': {label:'Past papers',kind:'papers',view:null},
-  'games': {label:'Games',kind:'games',view:null},
+  'games': {label:'Fun',kind:'games',view:null},
   'tools': {label:'Study tools',kind:'tools',view:null},
   'sparky': {label:'Sparky',kind:'assistant',view:'sparky'},
   'maths-helper': {label:'Maths Helper',kind:'assistant',view:'maths'},

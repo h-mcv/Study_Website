@@ -69,7 +69,7 @@ export default function GuestStudyWorkspace({repository,workspace,request,search
    saveExamSetup={command=>save(current=>applyExamSetup(current,command))} saveResult={command=>save(current=>applyResultCommand(current,command))}
    saveCoursework={command=>save(current=>applyCourseworkCommand(current,command))} removeAssessment={id=>save(current=>deleteAssessment(current,id))}
    onGradePendingChange={setEditing}/>}
-  {workspace==='games'&&<Games snapshot={snapshot} save={command=>save(current=>applyGameProgressCommand(current,command))} onPendingChange={setEditing}/>}
+  {workspace==='games'&&<><h1>Fun</h1><details className="card section"><summary>Sparky’s Closet</summary><Closet snapshot={snapshot} save={command=>save(current=>applyClosetCommand(current,command))}/></details><Games snapshot={snapshot} save={command=>save(current=>applyGameProgressCommand(current,command))} onPendingChange={setEditing}/></>}
   {workspace==='sparky-closet'&&<Closet snapshot={snapshot} save={command=>save(current=>applyClosetCommand(current,command))}/>}
   {workspace==='cao-planner'&&variant==='lc'&&<CaoView snapshot={snapshot} saveCourse={command=>save(current=>applyCourseCommand(current,command))}/>}
   {(workspace==='insights'||practiceSection)&&<InsightsView snapshot={snapshot} practiceSection={practiceSection} viewRequest={request}
