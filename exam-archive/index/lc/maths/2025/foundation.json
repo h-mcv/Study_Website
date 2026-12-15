@@ -1,0 +1,1214 @@
+{
+  "formatVersion": 1,
+  "cycle": "lc",
+  "subject": "maths",
+  "year": 2025,
+  "level": "foundation",
+  "paperNumber": null,
+  "paperFile": "lc/maths/2025/paper-foundation-level-ev.pdf",
+  "paperSha256": "f3fc247f41a9db18814b230777beb2f24e8600e5423d17926636a04840a38f72",
+  "schemeFile": null,
+  "schemeSha256": null,
+  "sourcePacket": 2,
+  "review": {
+    "topicClassification": "source-read",
+    "schemeScale": "missing; no inferred subpart marks",
+    "cropGeometry": "page ranges only; exact region and shared stimulus review pending",
+    "autoMarkingEnabled": false
+  },
+  "generalSchemePages": [],
+  "paperInstructionsPage": 3,
+  "scoring": {
+    "maximum": 300,
+    "sections": [
+      {
+        "id": "A",
+        "chooseBest": 7,
+        "parents": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5",
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "max": 210
+      },
+      {
+        "id": "B",
+        "chooseBest": 2,
+        "parents": [
+          "Q9",
+          "Q10",
+          "Q11"
+        ],
+        "max": 90
+      }
+    ]
+  },
+  "parents": [
+    {
+      "key": "Q1",
+      "max": 30,
+      "parts": [
+        "Q1A",
+        "Q1B",
+        "Q1C",
+        "Q1D"
+      ]
+    },
+    {
+      "key": "Q2",
+      "max": 30,
+      "parts": [
+        "Q2AI",
+        "Q2AII",
+        "Q2B",
+        "Q2C"
+      ]
+    },
+    {
+      "key": "Q3",
+      "max": 30,
+      "parts": [
+        "Q3AI",
+        "Q3AII",
+        "Q3AIII",
+        "Q3BI",
+        "Q3BII"
+      ]
+    },
+    {
+      "key": "Q4",
+      "max": 30,
+      "parts": [
+        "Q4A",
+        "Q4B",
+        "Q4C",
+        "Q4D",
+        "Q4E"
+      ]
+    },
+    {
+      "key": "Q5",
+      "max": 30,
+      "parts": [
+        "Q5A",
+        "Q5BI",
+        "Q5BII",
+        "Q5C"
+      ]
+    },
+    {
+      "key": "Q6",
+      "max": 30,
+      "parts": [
+        "Q6AI",
+        "Q6AII",
+        "Q6AIII",
+        "Q6B"
+      ]
+    },
+    {
+      "key": "Q7",
+      "max": 30,
+      "parts": [
+        "Q7A",
+        "Q7B",
+        "Q7C",
+        "Q7D"
+      ]
+    },
+    {
+      "key": "Q8",
+      "max": 30,
+      "parts": [
+        "Q8A",
+        "Q8BI",
+        "Q8BII",
+        "Q8C",
+        "Q8D"
+      ]
+    },
+    {
+      "key": "Q9",
+      "max": 45,
+      "parts": [
+        "Q9AI",
+        "Q9AII",
+        "Q9AIII",
+        "Q9AIV",
+        "Q9AV",
+        "Q9BI",
+        "Q9BII",
+        "Q9BIII"
+      ]
+    },
+    {
+      "key": "Q10",
+      "max": 45,
+      "parts": [
+        "Q10A",
+        "Q10BI",
+        "Q10BII",
+        "Q10BIII",
+        "Q10CI",
+        "Q10CII",
+        "Q10CIII",
+        "Q10CIV"
+      ]
+    },
+    {
+      "key": "Q11",
+      "max": 45,
+      "parts": [
+        "Q11AI",
+        "Q11AII",
+        "Q11AIII",
+        "Q11BI",
+        "Q11BII",
+        "Q11CI",
+        "Q11CII",
+        "Q11D"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "Q1A",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Stem-and-leaf diagrams",
+        "Organising data"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1B",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Range",
+        "Descriptive statistics"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1C",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        4
+      ],
+      "schemePages": [],
+      "topics": [
+        "Mode",
+        "Descriptive statistics"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q1D",
+      "parent": "Q1",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        5
+      ],
+      "schemePages": [],
+      "topics": [
+        "Mean",
+        "Descriptive statistics"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2AI",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        6
+      ],
+      "schemePages": [],
+      "topics": [
+        "Multiplication",
+        "Mass"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2AII",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        6
+      ],
+      "schemePages": [],
+      "topics": [
+        "Division",
+        "Mass",
+        "Word problems"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2B",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        6
+      ],
+      "schemePages": [],
+      "topics": [
+        "Ratio",
+        "Sharing quantities",
+        "Money"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q2C",
+      "parent": "Q2",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        7
+      ],
+      "schemePages": [],
+      "topics": [
+        "Linear equations",
+        "Money",
+        "Word problems"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AI",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fundamental principle of counting",
+        "Sample space"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fundamental principle of counting",
+        "Combinations"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3AIII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        8
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fundamental principle of counting",
+        "Restrictions"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3BI",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        9
+      ],
+      "schemePages": [],
+      "topics": [
+        "Two-way tables",
+        "Frequency",
+        "Addition"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q3BII",
+      "parent": "Q3",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        9
+      ],
+      "schemePages": [],
+      "topics": [
+        "Probability",
+        "Relative frequency"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4A",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        10
+      ],
+      "schemePages": [],
+      "topics": [
+        "Subtraction",
+        "Meter readings"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4B",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        11
+      ],
+      "schemePages": [],
+      "topics": [
+        "Multiplication",
+        "Unit rates",
+        "Money",
+        "Rounding"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4C",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        11
+      ],
+      "schemePages": [],
+      "topics": [
+        "Addition",
+        "Bills",
+        "Money"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4D",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        11
+      ],
+      "schemePages": [],
+      "topics": [
+        "VAT",
+        "Percentages"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q4E",
+      "parent": "Q4",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        11
+      ],
+      "schemePages": [],
+      "topics": [
+        "VAT",
+        "Money",
+        "Addition"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5A",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        12
+      ],
+      "schemePages": [],
+      "topics": [
+        "Currency conversion",
+        "Exchange rates"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5BI",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        12
+      ],
+      "schemePages": [],
+      "topics": [
+        "Addition",
+        "Money"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5BII",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        12
+      ],
+      "schemePages": [],
+      "topics": [
+        "Currency conversion",
+        "Exchange rates",
+        "Rounding"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q5C",
+      "parent": "Q5",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        13
+      ],
+      "schemePages": [],
+      "topics": [
+        "Unit conversion",
+        "Direct proportion",
+        "Distance"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6AI",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        14
+      ],
+      "schemePages": [],
+      "topics": [
+        "Angles",
+        "Right angles",
+        "Geometry"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6AII",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        14
+      ],
+      "schemePages": [],
+      "topics": [
+        "Lengths",
+        "Properties of quadrilaterals",
+        "Geometry"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6AIII",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        15
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of a square",
+        "Multiplication"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q6B",
+      "parent": "Q6",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        15
+      ],
+      "schemePages": [],
+      "topics": [
+        "Scale drawings",
+        "Circle construction",
+        "Intersection of regions"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7A",
+      "parent": "Q7",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Number patterns",
+        "Sequences",
+        "Drawing"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7B",
+      "parent": "Q7",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        16
+      ],
+      "schemePages": [],
+      "topics": [
+        "Arithmetic sequences",
+        "Tables",
+        "Number patterns"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7C",
+      "parent": "Q7",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        17
+      ],
+      "schemePages": [],
+      "topics": [
+        "Substitution",
+        "Nth term",
+        "Arithmetic sequences"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q7D",
+      "parent": "Q7",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        17
+      ],
+      "schemePages": [],
+      "topics": [
+        "Linear equations",
+        "Nth term",
+        "Arithmetic sequences"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8A",
+      "parent": "Q8",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        18
+      ],
+      "schemePages": [],
+      "topics": [
+        "Coordinate geometry",
+        "Reading coordinates"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BI",
+      "parent": "Q8",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Coordinate geometry",
+        "Lengths of horizontal line segments"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8BII",
+      "parent": "Q8",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Enlargement",
+        "Scale factor"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8C",
+      "parent": "Q8",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of a triangle",
+        "Area scale factor"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q8D",
+      "parent": "Q8",
+      "section": "A",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        19
+      ],
+      "schemePages": [],
+      "topics": [
+        "Pythagoras’ theorem",
+        "Distance between points"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        20
+      ],
+      "schemePages": [],
+      "topics": [
+        "Distance-time graphs",
+        "Reading graphs",
+        "Time"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Distance-time graphs",
+        "Interpreting graphs"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AIII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Distance-time graphs",
+        "Elapsed time"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AIV",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Distance-time graphs",
+        "Total distance"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9AV",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        21
+      ],
+      "schemePages": [],
+      "topics": [
+        "Speed distance time",
+        "Average speed"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BI",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Bar charts",
+        "Graph plotting"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        22
+      ],
+      "schemePages": [],
+      "topics": [
+        "Percentages",
+        "Frequency"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q9BIII",
+      "parent": "Q9",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        23
+      ],
+      "schemePages": [],
+      "topics": [
+        "Pie charts",
+        "Angles",
+        "Relative frequency"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10A",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        24
+      ],
+      "schemePages": [],
+      "topics": [
+        "Area of a rectangle",
+        "Measurement"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10BI",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        24
+      ],
+      "schemePages": [],
+      "topics": [
+        "Multiplication",
+        "Energy units",
+        "Unit rates"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10BII",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        25
+      ],
+      "schemePages": [],
+      "topics": [
+        "Multiplication",
+        "Time",
+        "Energy units"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10BIII",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        25
+      ],
+      "schemePages": [],
+      "topics": [
+        "Percentages",
+        "Unit rates",
+        "Money"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10CI",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        26
+      ],
+      "schemePages": [],
+      "topics": [
+        "Unit conversion",
+        "Length"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10CII",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        26
+      ],
+      "schemePages": [],
+      "topics": [
+        "Volume of a cuboid",
+        "Measurement"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10CIII",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        27
+      ],
+      "schemePages": [],
+      "topics": [
+        "Volume of a cylinder",
+        "Rounding"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q10CIV",
+      "parent": "Q10",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        27
+      ],
+      "schemePages": [],
+      "topics": [
+        "Mass",
+        "Volume",
+        "Unit rates"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11AI",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        28
+      ],
+      "schemePages": [],
+      "topics": [
+        "Wages",
+        "Gross pay",
+        "Multiplication"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11AII",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        28
+      ],
+      "schemePages": [],
+      "topics": [
+        "Wages",
+        "Overtime",
+        "Gross pay"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11AIII",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        28
+      ],
+      "schemePages": [],
+      "topics": [
+        "Wages",
+        "Overtime",
+        "Reverse calculation"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11BI",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        29
+      ],
+      "schemePages": [],
+      "topics": [
+        "Income tax",
+        "Percentages",
+        "Gross tax"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11BII",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        29
+      ],
+      "schemePages": [],
+      "topics": [
+        "Income tax",
+        "Tax credits",
+        "Net pay"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11CI",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        30
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fuel consumption",
+        "Unit rates",
+        "Division"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11CII",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        30
+      ],
+      "schemePages": [],
+      "topics": [
+        "Fuel costs",
+        "Money",
+        "Multiplication"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    },
+    {
+      "key": "Q11D",
+      "parent": "Q11",
+      "section": "B",
+      "max": null,
+      "scale": null,
+      "allowedAwards": null,
+      "paperPages": [
+        30
+      ],
+      "schemePages": [],
+      "topics": [
+        "Compound depreciation",
+        "Percentages",
+        "Financial maths"
+      ],
+      "markingStatus": "unverified grouping; scheme absent"
+    }
+  ]
+}
