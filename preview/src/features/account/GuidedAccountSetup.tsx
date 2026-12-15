@@ -90,10 +90,10 @@ export function GuidedAccountSetup({ snapshot, revision, writer, disabled, onSav
       for(const field of ['firstName','lastName','dob'] as const){const value=review.profile[field];if(value!==undefined)patch(field,value);}
     }
     const next={...googleDraft};
-    if(review.activities)next.activities=review.activities;
-    if(review.subjects)next.subjects=review.subjects;
+    if(review.activities)next.activities=[...next.activities??[],...review.activities].filter((activity,i,all)=>all.findIndex(row=>row.series===activity.series&&row.id===activity.id)===i);
+    if(review.subjects)next.subjects=[...new Set([...next.subjects??[],...review.subjects])];
     if(review.tasks)next.tasks=[...next.tasks??[],...review.tasks].filter((task,i,all)=>all.findIndex(t=>t.id===task.id)===i);
-    if((next.tasks?.length??0)>100)return 'Choose fewer tasks before finishing setup.';
+    if((next.tasks?.length??0)>100||(next.activities?.length??0)>40||(next.subjects?.length??0)>30)return 'Choose fewer pending imports before finishing setup.';
     setGoogleDraft(next);return '';
   }
   const googlePanel=step===1||step===2||step===6?<GoogleImportPanel key={step} disabled={!!disabled||busy||stale||requiresRefresh} services={step===6?['calendar','classroom','tasks']:['profile']} onImport={reviewGoogle}/>:null;
