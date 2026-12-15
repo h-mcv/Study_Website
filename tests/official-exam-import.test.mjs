@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {officialExamCandidate,applyOfficialExamImport,officialExamYear,officialSessions} from '../preview/src/features/assessments/official-exam-import.ts';
 import {readAssessments} from '../preview/src/features/assessments/assessment-model.ts';
 import {readPlannerData} from '../preview/src/features/planner/backup-planner.ts';
@@ -10,7 +11,7 @@ const sessions=[session('maths-1','maths','2027-06-02',['H','O']),session('maths
 const timetable={cycle:'lc',year:2027,status:'published',source:'https://www.examinations.ie/misc-doc/test.pdf',publishedDate:today,sessions};
 const catalog={schemaVersion:1,timetables:[timetable]};
 test('no exam before release, for other cohorts or without matching active subjects',()=>{
- assert.equal(officialExamCandidate(state,'lc',today),null);
+ assert.equal(officialExamCandidate(state,'lc',today,{schemaVersion:1,timetables:[]}),null);
  assert.equal(officialExamCandidate(state,'lc','2027-01-09',catalog),null);
  assert.equal(officialExamCandidate(state,'jc',today,catalog),null);
  assert.equal(officialExamCandidate({...state,settings:{graduationYear:2028}},'lc',today,catalog),null);
@@ -38,4 +39,13 @@ test('reject malformed session records and do not overwrite existing manual exam
  assert.equal(officialSessions([sessions[0],sessions[0]],2027),null);
  assert.equal(officialSessions([{...sessions[0],end:'08:00'}],2027),null);
  assert.equal(officialExamCandidate({...state,exams:[{kind:'lc',start:'2027-06-02'}]},'lc',today,catalog),null);
+});
+
+test('historical sample and live catalog remain structurally valid',()=>{
+ const sample=JSON.parse(readFileSync(new URL('../docs/official-exams/2026.example.json',import.meta.url),'utf8'));
+ const live=JSON.parse(readFileSync(new URL('../preview/src/features/assessments/official-exam-timetables.json',import.meta.url),'utf8'));
+ assert.equal(sample.schemaVersion,1);assert.equal(live.schemaVersion,1);
+ for(const row of sample.timetables){assert.equal(row.status,'example');assert.ok(officialSessions(row.sessions,row.year));}
+ const keys=new Set();
+ for(const row of live.timetables){assert.equal(row.status,'published');assert.ok(['lc','jc'].includes(row.cycle));assert.match(row.source,/^https:\/\/www\.examinations\.ie\//);assert.match(row.publishedDate,/^\d{4}-\d{2}-\d{2}$/);assert.ok(officialSessions(row.sessions,row.year));const key=row.cycle+'-'+row.year;assert.ok(!keys.has(key));keys.add(key);}
 });
