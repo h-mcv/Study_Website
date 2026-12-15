@@ -9,14 +9,14 @@ export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=
  return <div className="parity-landing">
                     <nav className="landing-nav">
                         <div className="brand"><span className="brand-mark">✦</span> {site.brand}</div>
-                        <button type="button" className="button" onClick={()=>onAuth("signin")}>Sign in</button>
+                        <button type="button" className="button" onClick={()=>onAuth("signin")}>{pagesBase?"Sign in on main site ↗":"Sign in"}</button>
                     </nav>
                     <div className="landing-wrap">
                         <section className="landing-hero">
                             <h1>Study smarter, not just harder.</h1>
                             <p>A timetable, a study planner, and an AI study assistant built for Irish secondary school — {site.brand} works out what to study and when, so you don't have to.</p>
-                            <button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>
-                            {pagesBase&&<div className="sl-stack" style={{marginTop:16}}><a className="button" href={pagesHref('/study-planner/')}>Continue as guest</a><p className="small">This backup stores study work in this browser. Sign in on the official website for account sync and AI.</p></div>}
+                            {pagesBase?<a className="button primary" style={{padding:'14px 28px',fontSize:'16px'} as CSSProperties} href={pagesHref('/study-planner/')}>Open StudyLC</a>:<button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>}
+                            {pagesBase&&<div className="sl-stack" style={{marginTop:16}}><p className="small">GitHub Pages backup · use StudyLC without signing in. Your study work is stored in this browser. Cloud sync and account-based AI are available on the main website.</p></div>}
                             <div className="landing-mock" style={{"marginTop":"32px","maxWidth":"560px","marginLeft":"auto","marginRight":"auto","textAlign":"left"} as CSSProperties}>
                                 <div className="landing-mock-label">Dashboard</div>
                                 <h1 style={{"fontSize":"21px"} as CSSProperties} aria-hidden="true">Good morning, Aoife</h1>
@@ -113,7 +113,7 @@ export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=
                                 {variant==="lc"&&<a className="landing-tool-link" href="/formula-book"><strong>Formula book</strong><span>Search and browse exam formulae and tables.</span></a>}
                                 <a className="landing-tool-link" href="/maths-helper"><strong>AI maths helper</strong><span>Ask questions and work through solutions.</span></a>
                                 <a className="landing-tool-link" href="/scientific-calculator"><strong>Scientific calculator</strong><span>Use a full-featured online calculator.</span></a>
-                                {variant==="lc"&&<a className="landing-tool-link" href="/cao-points-calculator"><strong>CAO points calculator</strong><span>Calculate best-six points and target grades.</span></a>}
+                                {variant==="lc"&&<a className="landing-tool-link" href="/university-tools"><strong>University Tools</strong><span>Explore courses, colleges, CAO points and target grades.</span></a>}
                                 <a className="landing-tool-link" href="/quadratic-solver"><strong>Quadratic solver</strong><span>Find exact or decimal roots.</span></a>
                                 <a className="landing-tool-link" href="/translate"><strong>Translator</strong><span>Translate text between languages.</span></a>
                                 <a className="landing-tool-link" href="/suvat-calculator"><strong>SUVAT calculator</strong><span>Solve constant-acceleration physics questions.</span></a>
@@ -131,7 +131,7 @@ export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=
                         
                         <section className="landing-cta-band">
                             <h2 style={{"marginBottom":"14px"} as CSSProperties}>Ready to get started?</h2>
-                            <button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>
+                            {pagesBase?<a className="button primary" style={{padding:'14px 28px',fontSize:'16px'} as CSSProperties} href={pagesHref('/study-planner/')}>Open StudyLC</a>:<button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>}
                         </section>
                     </div>
                     <footer className="landing-footer">{site.brand} · <button type="button" onClick={onPrivacy}>Privacy</button></footer></div>;

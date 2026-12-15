@@ -25,7 +25,8 @@ try{
  page.on('pageerror',error=>console.error('Browser error:',error.message));
  page.on('response',response=>{if(response.url().startsWith(origin)&&response.status()>=400&&response.request().resourceType()!=='image')failures.push(response.url()+' '+response.status());});
  await page.goto(origin+base);
- await page.getByRole('link',{name:'Continue as guest',exact:true}).click();
+ await page.getByRole('link',{name:'Open StudyLC',exact:true}).first().click();
+ assert.ok(page.url().startsWith(origin+base),'Primary homepage action must stay on GitHub Pages');
  await page.getByRole('link',{name:'University Tools',exact:true}).click();
  const explorer=page.getByRole('region',{name:'University Tools',exact:true});
  await explorer.getByLabel('Search courses',{exact:true}).fill('DN650');
