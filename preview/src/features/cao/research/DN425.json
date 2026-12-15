@@ -12,7 +12,7 @@
     },
     {
       "label": "2026 Round 1",
-      "value": "532 (existing catalogue)"
+      "value": "532 (CAO verified)"
     },
     {
       "label": "Placement",
@@ -74,7 +74,7 @@
     },
     {
       "title": "Admissions",
-      "text": "English, Irish, maths, a lab science and two other subjects at O6/H7 plus general matriculation. UCD displays 531 for 2026 without round; existing 532 retained pending official reconciliation.",
+      "text": "English, Irish, maths, a lab science and two additional recognised subjects at O6/H7, plus general matriculation. The official CAO 2026 Round 1 table confirms 532; the UCD overview's 531 differs.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
       "kind": "verified_summary"
     },
@@ -83,12 +83,78 @@
       "text": "UCD says graduates may apply for ISESA accreditation. Clinical professions and teaching require further relevant qualifications. Compare DN262 for nutrition depth and DC205 for teaching.",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
       "kind": "analysis"
+    },
+    {
+      "title": "Official points verification",
+      "text": "CAO records DN425 at 532 in Round 1 of 2026. No Round 2 value is shown. The existing catalogue is correct on this point.",
+      "source_url": "https://www2.cao.ie/points/l8.php",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment audit",
+      "text": "All 35 distinct named modules in the current programme menu (28 compulsory and seven optional) now have verified component percentages. Repeated options create 39 registration rows but are not additional degree credits. Most links are dated ACYR=2027; one older link and one undated link are marked.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Practical competence",
+      "text": "Several modules cannot be passed solely through a strong overall average. PERS20050 requires 80% lab attendance and passes in both its Excel examination and practical assessment. Missing attendance can require a repeat.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PERS20050&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Thesis structure",
+      "text": "Students typically collect data in groups of about five, then analyse and write individually. All four assessed components must pass; use of statistics software, ethical approval and research integrity are central.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30110&TERMCODE=202600&p_tag=MODULE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Degree award calculation",
+      "text": "The UCD archived programme record BHLSC003 explicitly includes the MDSK major and specifies stage 2 at 30%, stage 3 at 70%. Published GPA boundaries: first 3.68, 2.1 3.08, 2.2 2.48, pass 2.00. The non-archive programme URL was inaccessible; confirm applicability to the incoming cohort.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ARCHIVE=Y&PROG=BHLSC003&p_tag=COURSE",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression and resits",
+      "text": "The current 2026/27 academic regulations are listed in Registry's governance library. Programme-specific progression exceptions were not retrieved. Individual assessment descriptors specify their own must-pass and remediation arrangements; do not assume compensation overrides practical requirements.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ID=287&p_tag=GD-DOCLAND",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Accreditation pathway",
+      "text": "ISESA's entry-level ASES application requires a relevant Level 8 qualification, 140 hours of appropriate experience, membership, documented competencies and a reference. University placement may count. Advanced AASS requires relevant Level 9 study and 1,600 high-performance hours. Neither credential is automatic.",
+      "source_url": "https://isesa.ie/become-accredited/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Professional body course listing",
+      "text": "ISESA names UCD Sport, Health & Exercise Science and notes its previous Health and Performance Science title, changed for September 2025 CAO entry. The listing is not proof of automatic practitioner accreditation.",
+      "source_url": "https://isesa.ie/institution/ucd/",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Career planning",
+      "text": "The 2014 predecessor-course discussion contains a self-described second-year student praising the theory/practical combination and describing demanding work. Other contributors caution about competitive sports careers and recommend considering postgraduate qualifications. Historical anecdotes are not current employment statistics.",
+      "source_url": "https://www.boards.ie/discussion/2057157328/health-and-performance-science-ucd",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Current independent feedback gap",
+      "text": "A recent mature-applicant Reddit thread requests advice, but does not establish substantive experience of the renamed programme. Historical predecessor testimony should not be represented as a current cohort review.",
+      "source_url": "https://www.reddit.com/r/UCD/comments/1wie0f1/mature_student_application_sport_health_exercise/",
+      "kind": "student_perspective"
+    },
+    {
+      "title": "Practical comparison",
+      "text": "For applicants considering physiotherapy, this programme is a possible preliminary science degree, not a qualifying physiotherapy award. For teaching PE, choose a recognised initial teacher education route or verify postgraduate subject eligibility. For sports management, DN430 emphasises organisations rather than the science of movement.",
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
+      "kind": "analysis"
     }
   ],
   "details": [
     {
       "title": "Module coverage",
-      "value": "All currently listed named modules and options."
+      "value": "All 39 published registration rows; 35 unique module descriptors with assessment components."
     },
     {
       "title": "Credit validation",
@@ -97,12 +163,18 @@
     {
       "title": "Work placement assessment",
       "value": "40% practical form, 60% reflective report; 250 total effort hours."
+    },
+    {
+      "title": "Completion audit",
+      "value": "Curriculum and named-module assessment coverage complete. Remaining exact cohort classification, programme-specific progression exceptions, fees, alternative-entry component requirements and current independent outcome evidence not fully verified."
     }
   ],
   "caveats": [
-    "Other module assessment weights and independent reviews not verified.",
-    "ISESA eligibility stated by university; specific cohort recognition not independently established.",
-    "Catalogue points differ from unspecified-round university value."
+    "All named module assessment weights verified; PERS30120 uses ACYR=2026 fallback and PERS20050 undated live descriptor. Future assessment changes possible.",
+    "Official CAO confirms 532; UCD overview gives 531.",
+    "ISESA listing and individual accreditation route verified; registration not automatic.",
+    "Degree GPA weighting comes from archived programme record explicitly naming MDSK; current non-archive route inaccessible.",
+    "Exact programme-specific progression exceptions, full fee schedule, detailed QQI component requirements and current cohort graduate outcome data not established. Independent student testimony predates 2025 renaming."
   ],
   "modules": [
     {
@@ -112,7 +184,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ANAT10130&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Final 50-question MCQ 80%; invigilated midterm short answers 20%",
+      "description": "Upper-limb anatomy and anatomical identification; final exam two hours",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -121,7 +196,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BIOC00010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Final chemistry/biochemistry MCQ 80%; three quizzes 6.67%, 6.67%, 6.66%",
+      "description": "Molecular structure, functional groups, metabolism, DNA/RNA; 110 hours",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -130,7 +208,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10170&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm 50%; final MCQ 50%",
+      "description": "Organ systems and homeostasis; 110 hours",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -139,7 +220,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20020&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Nutrition intake analysis report 40% (must pass); online examination 60%",
+      "description": "Food intake analysis using Nutritics",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -148,7 +232,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT10100&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Coaching presentation 30%; session plan 15%; essay 40%; three practical participation tasks 5% each",
+      "description": "Coaching planning, delivery and reflection",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -157,7 +244,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT10260&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Term paper 40%; annotated bibliography 10%; active lecture tasks 50%",
+      "description": "Academic writing, source selection and study skills",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -166,7 +256,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ANAT10140&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Three anatomy spotters 30%; final one-hour MCQ/short-answer exam 70%",
+      "description": "Anatomical recognition and applied knowledge",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -175,7 +268,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group needs-analysis presentation 30%; practical participation 10%; individual programme and demonstration 60% (must pass)",
+      "description": "Strength and conditioning programme design",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -184,7 +280,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10160&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "In-class MCQs 30% and 20%; group presentation 50%",
+      "description": "Introductory mechanical principles applied to movement",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -193,7 +292,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10180&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two in-class tests 30% each; practical 30% (must pass); pre-lab exercises 10%",
+      "description": "Exercise physiology concepts and lab competence",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -202,7 +304,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY10040&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "15-minute practical oral assessment 70%; online quiz 30%",
+      "description": "Functional anatomy and movement",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -211,8 +316,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-      "selection_rule": "One 5-credit option or general elective"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20030&TERMCODE=202600&p_tag=MODULE",
+      "selection_rule": "One 5-credit option or general elective",
+      "assessment": "Personal growth plan 30%; reflection 25%; group solution presentation 25%; discussion activities 20%",
+      "description": "Personal behaviour change and wellbeing",
+      "assessment_components_verified": true
     },
     {
       "year": 1,
@@ -221,8 +329,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-      "selection_rule": "One 5-credit option or general elective"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT10060&TERMCODE=202600&p_tag=MODULE",
+      "selection_rule": "One 5-credit option or general elective",
+      "assessment": "Introductory essay 5%; topic-choice task 5%; midterm 20%; final 30%; debate participation 16%; readings quizzes 24%",
+      "description": "Sport in society; reading and debate",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -231,7 +342,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20040&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Two MCQs 30% and 20%; paired presentation 40% (all three must pass); reflection 10%",
+      "description": "Motor control, learning and skill improvement",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -240,7 +354,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PERS20050&p_tag=MODULE",
+      "assessment": "Quizzes 20%; Excel-based exam 40%; practical test 40% (exam and practical must pass)",
+      "description": "Biomechanical testing; prerequisite PERS10160; 80% lab attendance mandatory",
+      "assessment_components_verified": true,
+      "cohort": "Live undated descriptor; exact cohort confirm"
     },
     {
       "year": 2,
@@ -249,7 +367,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20190&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Risk assessment/lab report 60%; practical 40% (must pass)",
+      "description": "Safe human performance testing",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -258,7 +379,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20200&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group presentation 30%; practical exam 70% (must pass)",
+      "description": "Exercise-based health interventions",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -267,7 +391,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT20250&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Final MCQ 30%; ongoing MCQs 40%; midterm quiz 30%",
+      "description": "Psychology in exercise and sport",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -276,7 +403,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Practical participation 10%; two practical tests 25% each (both must pass); viva/presentation 40%",
+      "description": "Advanced conditioning skills",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -285,7 +415,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20170&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Evidence appraisal/case activity 20% (must pass); data skills 30%; physiological support plan 50%",
+      "description": "Evidence-based athlete support and data visualisation",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -294,7 +427,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30010&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Midterm MCQ 20%; nutrition diary and meal plan 40%; individual case report 15%; group presentation 25%",
+      "description": "Applied sports nutrition",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -303,7 +439,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY30120&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group participation 10%; proposal presentation 10%; written group proposal 50%; research portfolio 30%",
+      "description": "Research proposal, SPSS and qualitative research skills",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -312,7 +451,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT20260&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group presentation 60%; in-class participation 40%",
+      "description": "Application of sport psychology concepts",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -321,8 +463,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-      "selection_rule": "5 credits in autumn"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=IS10050&TERMCODE=202600&p_tag=MODULE",
+      "selection_rule": "5 credits in autumn",
+      "assessment": "Digital resource guide 80%; timed quiz 10%; online tutorials 10%",
+      "description": "Evaluating and organising digital sources",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -331,8 +476,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-      "selection_rule": "5 credits in autumn"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=NMHS20860&TERMCODE=202600&p_tag=MODULE",
+      "selection_rule": "5 credits in autumn",
+      "assessment": "Global health essay 80% (must pass); MCQ 20%",
+      "description": "Culture and health; 106 hours",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -341,8 +489,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-      "selection_rule": "5 credits in spring"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20030&TERMCODE=202600&p_tag=MODULE",
+      "selection_rule": "5 credits in spring",
+      "assessment": "Personal growth plan 30%; reflection 25%; group solution presentation 25%; discussion activities 20%",
+      "description": "Personal behaviour change and wellbeing",
+      "assessment_components_verified": true
     },
     {
       "year": 2,
@@ -351,8 +502,11 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-      "selection_rule": "5 credits in spring"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY20280&TERMCODE=202600&p_tag=MODULE",
+      "selection_rule": "5 credits in spring",
+      "assessment": "Online learning units 20%; midterm online MCQ 40%; final online test 40%",
+      "description": "Human endurance science",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -362,8 +516,10 @@
       "term": "Autumn–Spring",
       "status": "core",
       "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE",
-      "assessment": "Placement assessment 40%; reflective evaluation 60%",
-      "workload": "250 hours: 140 placement, 90 independent, 20 lectures"
+      "assessment": "Placement form 40%; reflective evaluation 60% (both graded pass/fail scales; neither marked separately must-pass)",
+      "workload": "250 hours: 140 placement, 90 independent, 20 lectures",
+      "description": "140 placement hours, 90 independent, 20 lectures; prerequisites PERS20010 and PERS20190",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -372,7 +528,10 @@
       "ects": 15,
       "term": "Autumn–Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30110&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Poster and oral defence 25%; research portfolio 20%; statistics tests 25%; individual article-style thesis 30%; all four must pass",
+      "description": "312 hours; 5 ECTS autumn/10 spring; group data collection, individual analysis; Jamovi and Excel; prerequisites PERS20010, PERS20050, PERS20190, PHTY30120",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -381,7 +540,11 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=PERS30120&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Practical-related quizzes 20%; group presentation 30%; two-hour final exam 50%",
+      "description": "Molecular exercise adaptation, genetics and training physiology; 110 hours; retrieved ACYR=2026 version",
+      "assessment_components_verified": true,
+      "cohort": "ACYR=2026 descriptor; ACYR=2027 link inaccessible"
     },
     {
       "year": 3,
@@ -390,7 +553,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30260&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "1000-word assignment 20%; practical 30% (must pass); MCQ 50%",
+      "description": "Sports injury assessment and management concepts",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -399,7 +565,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT30270&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Group project 50%; classroom work 30%; online training MCQ 20%",
+      "description": "Behaviour-change interventions; descriptor lists PERS20130 and SMGT20250 as prerequisites; clarify legacy code",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -408,7 +577,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30090&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Coaching practical 30%; applied exam 30%; presentation 20%; evidence portfolio 20%; all must pass",
+      "description": "Motion analysis, force data, inertial sensors; 120 hours; prerequisites PERS20010 and PERS20050",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -417,7 +589,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "core",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30100&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Coach service agreement 5%; performance portfolio 45%; data interpretation viva 50%",
+      "description": "Performance variables, analysis and communication",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -426,7 +601,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=NMHS20860&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Global health essay 80% (must pass); MCQ 20%",
+      "description": "Culture and health; 106 hours",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -435,7 +613,10 @@
       "ects": 5,
       "term": "Autumn",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY30450&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Written assignment 100% (must pass)",
+      "description": "Digital transformation in health, rehabilitation and sport",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -444,7 +625,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=EDUC10300&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Creative portfolio project 100% (must pass; pass/fail scale)",
+      "description": "Science communication; optional school placement requires Garda vetting",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -453,7 +637,10 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20030&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Personal growth plan 30%; reflection 25%; group solution presentation 25%; discussion activities 20%",
+      "description": "Personal behaviour change and wellbeing",
+      "assessment_components_verified": true
     },
     {
       "year": 3,
@@ -462,11 +649,55 @@
       "ects": 5,
       "term": "Spring",
       "status": "option",
-      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE"
+      "source_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY20280&TERMCODE=202600&p_tag=MODULE",
+      "assessment": "Online learning units 20%; midterm online MCQ 40%; final online test 40%",
+      "description": "Human endurance science",
+      "assessment_components_verified": true
     }
   ],
   "sources": [
     "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=MDSK&p_tag=COURSE",
-    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE"
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30080&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ANAT10130&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=BIOC00010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10170&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20020&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT10100&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT10260&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=ANAT10140&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10160&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS10180&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY10040&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20030&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT10060&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20040&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MODULE=PERS20050&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20190&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20200&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT20250&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS20170&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30010&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY30120&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT20260&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=IS10050&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=NMHS20860&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY20280&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30110&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2026&MODULE=PERS30120&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30260&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=SMGT30270&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30090&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PERS30100&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=PHTY30450&TERMCODE=202600&p_tag=MODULE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ACYR=2027&MODULE=EDUC10300&TERMCODE=202600&p_tag=MODULE",
+    "https://www2.cao.ie/points/l8.php",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ARCHIVE=Y&PROG=BHLSC003&p_tag=COURSE",
+    "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?ID=287&p_tag=GD-DOCLAND",
+    "https://isesa.ie/become-accredited/",
+    "https://isesa.ie/institution/ucd/",
+    "https://www.boards.ie/discussion/2057157328/health-and-performance-science-ucd",
+    "https://www.reddit.com/r/UCD/comments/1wie0f1/mature_student_application_sport_health_exercise/"
   ]
 }
