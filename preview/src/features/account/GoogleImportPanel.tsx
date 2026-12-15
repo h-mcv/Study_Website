@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {NativeButton} from '../../ui/native-controls';
-import {authoriseGoogle,googleClientId,loadGoogle,readGoogleCalendar,readGoogleClassroom,readGoogleProfile,readGoogleTasks,type GoogleService} from './google-integrations';
+import {authoriseGoogle,googleClientId,loadGoogle,readGoogleCalendar,readGoogleClassroom,readGoogleProfile,readGoogleTasks,weeklyActivity,type GoogleService} from './google-integrations';
 import type {GoogleImport} from './google-import';
-type Row={key:string;label:string;detail:string;data:GoogleImport};
+type Row={key:string;group?:string;label:string;detail:string;data:GoogleImport};
 const labels:Record<GoogleService,string>={profile:'Google profile',calendar:'Google Calendar',classroom:'Google Classroom',tasks:'Google Tasks'};
 const all:GoogleService[]=['profile','calendar','classroom','tasks'];
 function merge(rows:Row[]):GoogleImport{
@@ -25,7 +25,11 @@ async function reviewRows(service:GoogleService,token:string):Promise<Row[]>{
   const activities=await readGoogleCalendar(token);
   const groups=new Map<string,typeof activities>();
   for(const row of activities)groups.set(row.series,[...groups.get(row.series)??[],row]);
-  return [...groups].map(([key,events])=>({key,label:events[0]?.title??'Activity',detail:events.map(e=>e.date+' '+e.start+'–'+e.end).join(' · '),data:{activities:events}}));
+  return [...groups].flatMap(([key,events])=>{
+   const dated:Row={key,group:key,label:events[0]?.title??'Activity',detail:events.map(e=>e.date+' '+e.start+'–'+e.end).join(' · '),data:{activities:events}};
+   const weekly=weeklyActivity(events);
+   return weekly?[dated,{key:key+':weekly',group:key,label:weekly.title+' — repeat weekly',detail:(weekly.weeklyDays??[]).map(day=>['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][day]).join(', ')+' · '+weekly.start+'–'+weekly.end+' · applies during school term; future exceptions are not synced',data:{activities:[weekly]}}]:[dated];
+  });
  }
  const result=service==='classroom'?await readGoogleClassroom(token):{subjects:[],tasks:await readGoogleTasks(token)};
  return [...result.subjects.map(title=>({key:'subject:'+title,label:title,detail:'Suggested subject (check the class name)',data:{subjects:[title]}})),
@@ -68,10 +72,10 @@ export function GoogleImportPanel({services=all,disabled=false,onImport}:{servic
   {busy&&<p role="status">Waiting for Google or saving your selection…</p>}
   {rows.length>0&&<div className="card section">
    <strong>Review {service?labels[service]:'Google'} information</strong>
-   {service==='calendar'&&<p className="small">Recurring timed activities from your primary calendar for the next 28 days. Actual dated occurrences are imported, including fortnightly or monthly schedules. This is not a permanent sync.</p>}
+   {service==='calendar'&&<p className="small">Recurring timed activities from your primary calendar for the next 28 days. Choose actual dated occurrences (including fortnightly or monthly schedules), or an optional weekly copy where a consistent pattern was detected. This is not a permanent sync.</p>}
    {service==='classroom'&&<p className="small">Review class names and upcoming published assignments. Already submitted assignments may also be listed.</p>}
    <div style={{maxHeight:280,overflowY:'auto',display:'grid',gap:10}}>
-    {rows.map(row=><label key={row.key} style={{display:'flex',gap:8,alignItems:'flex-start'}}><input type="checkbox" checked={selected.includes(row.key)} disabled={disabled||busy} onChange={event=>setSelected(old=>event.target.checked?[...old,row.key]:old.filter(key=>key!==row.key))}/><span><strong>{row.label}</strong><br/><span className="small">{row.detail}</span></span></label>)}
+    {rows.map(row=><label key={row.key} style={{display:'flex',gap:8,alignItems:'flex-start'}}><input type="checkbox" checked={selected.includes(row.key)} disabled={disabled||busy} onChange={event=>setSelected(old=>event.target.checked?[...old.filter(key=>!row.group||!rows.some(other=>other.key===key&&other.group===row.group)),row.key]:old.filter(key=>key!==row.key))}/><span><strong>{row.label}</strong><br/><span className="small">{row.detail}</span></span></label>)}
    </div>
    {tooMany&&<p role="status">Select fewer items (at most 40 calendar occurrences, 30 subjects and 100 tasks per import).</p>}
    <div className="study-actions"><NativeButton type="button" disabled={disabled||busy||tooMany||!selected.length} onClick={()=>void apply()}>Add selected ({selected.length})</NativeButton><NativeButton type="button" disabled={busy} onClick={()=>{setRows([]);setSelected([]);setMessage('');}}>Cancel</NativeButton></div>
