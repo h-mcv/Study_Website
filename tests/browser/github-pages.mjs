@@ -62,6 +62,18 @@ try{
  await explorer.getByRole('heading',{name:'Modules and curriculum',exact:true}).waitFor();
  await explorer.getByText('Foundations of Law I',{exact:true}).first().waitFor();
  assert.equal(await explorer.locator('a[href^="https://"]').count(),0);
+ await page.goto(origin+base+'study/');
+ await page.getByRole('button',{name:'▶ Start Study Mode'}).click();
+ const setup=page.getByRole('dialog',{name:'Start Study Mode'});
+ await setup.getByRole('button',{name:'30 min',exact:true}).click();
+ assert.equal(await setup.getByText('Experimental recall scheduling',{exact:true}).count(),0,'Advanced settings must be hidden initially');
+ await setup.getByRole('button',{name:'Start timed study',exact:true}).click();
+ const session=page.getByRole('dialog',{name:'Study Mode',exact:true});
+ await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
+ assert.ok(await session.evaluate(dialog=>dialog.classList.contains('parity-dialog-fullscreen')),'Guest study must open full screen');
+ await session.getByRole('button',{name:'Minimise guided study'}).click();
+ await page.getByRole('button',{name:'Return to guided study'}).click();
+ await session.getByRole('timer',{name:'Current task elapsed'}).waitFor();
  assert.deepEqual(failures,[]);
  console.log('Verified GitHub Pages guest navigation, course details, query refresh and prefixed assets.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

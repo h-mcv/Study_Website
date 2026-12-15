@@ -1,3 +1,4 @@
+import { createPagesDemoSnapshot } from './pages-demo.ts';
 import { asLegacyStudySnapshot, isRecord, type LegacyStudySnapshot } from '../../data/legacy-snapshot.ts';
 import { type VerifiedStudySession } from '../../data/verified-study-read.ts';
 import { type AccountStudyWriter,type AccountWrite,type StudyMutation } from '../../data/account-study-writer.ts';
@@ -138,7 +139,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         const raw = await storage.read();
         if (raw === undefined) return { status: 'ready', data: workspaceData({ settings: {} }), revision: null };
         const stored = storedPlanner(raw);
-        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
+        return stored ? { status: 'ready', data: workspaceData(stored.snapshot), revision: stored.revision, review:reviewForPlanner(stored.snapshot), projectStudyDay:projectFrom(stored.snapshot) } : { status: 'invalid' };
       } catch {
         return { status: 'unavailable' };
       }
@@ -153,7 +154,7 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
         if ('error' in change) return { status: 'rejected', message: change.error };
         const revision = crypto.randomUUID();
         const result = await storage.compareAndSwap(expected, { revision, snapshot: change.snapshot });
-        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
+        return result === 'saved' ? { status: 'saved', revision, data: workspaceData(change.snapshot), review:reviewForPlanner(change.snapshot), projectStudyDay:projectFrom(change.snapshot) } : { status: result };
       } catch {
         return { status: 'unavailable' };
       }
@@ -180,8 +181,9 @@ export function createLocalPlannerRepository(storage: PlannerStorage): LocalPlan
 }
 
 /** The preview owns only this database. Every write checks its revision in the same IndexedDB transaction. */
-export function createBrowserPlannerStorage(brand: 'lc' | 'jc'): PlannerStorage {
+export function createBrowserPlannerStorage(brand: 'lc' | 'jc', demo=false): PlannerStorage {
   const storeName = 'planners';
+  const storageKey=demo?brand+':pages-demo-v1':brand;
   function transaction<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore, finish: (value: T) => void) => void) {
     return new Promise<T>((resolve, reject) => {
       const open = indexedDB.open('studylc-react-preview-planner', 1);
@@ -210,18 +212,21 @@ export function createBrowserPlannerStorage(brand: 'lc' | 'jc'): PlannerStorage 
   }
 
   return {
-    read: () => transaction('readonly', (store, finish) => {
-      const read = store.get(brand);
-      read.onsuccess = () => finish(read.result);
+    read: () => transaction(demo?'readwrite':'readonly', (store, finish) => {
+      const read = store.get(storageKey);
+      read.onsuccess = () => {
+        if(demo&&read.result===undefined){const seeded={revision:crypto.randomUUID(),snapshot:createPagesDemoSnapshot()};store.put(seeded,storageKey);finish(seeded);}
+        else finish(read.result);
+      };
     }),
     compareAndSwap: (expected, next) => transaction('readwrite', (store, finish) => {
-      const read = store.get(brand);
+      const read = store.get(storageKey);
       read.onsuccess = () => {
         const raw: unknown = read.result;
         const current = raw === undefined ? undefined : storedPlanner(raw);
         if (current === null) { finish('invalid'); return; }
         if ((current?.revision ?? null) !== expected) { finish('conflict'); return; }
-        store.put(next, brand);
+        store.put(next, storageKey);
         finish('saved');
       };
     })

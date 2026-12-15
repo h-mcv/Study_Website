@@ -135,8 +135,8 @@ export function PlannerWorkspace({ repository, initialView='Calendar', viewReque
         {view === 'Planner settings' && commands && <PlannerSettings data={data} save={commands} onPendingChange={setDraftPending} />}
         {view === 'Exams' && <PlannerExams data={data} save={commands} onPendingChange={setDraftPending} editPeriods={!repository.account} />}
         {view === 'Printable timetable' && <PrintableTimetable planner={data} />}
-        <FocusTimer data={data} visible={view === 'Focus timer'} />
-        {!externalGuided&&<StudyMode data={data} checkpointKey={checkpointKey} review={read.review} projectDay={read.projectStudyDay} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')}/>}
+        {!parity&&<FocusTimer data={data} visible={view === 'Focus timer'} />}
+        {!externalGuided&&<StudyMode data={data} checkpointKey={checkpointKey} review={read.review} projectDay={read.projectStudyDay} visible={view==='Focus timer'} save={commands} open={()=>setView('Focus timer')} {...(parity?{close:()=>setView('Study plan')}:{})}/>}
       </fieldset>
     </>
   );

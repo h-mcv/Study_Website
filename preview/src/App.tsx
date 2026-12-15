@@ -257,7 +257,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
   const [signedInPending,setAccountPending]=useState(false),[guestPending,setGuestPending]=useState(false),[navigationMessage,setNavigationMessage]=useState('');
   const accountPending=signedInPending||guestPending;
   const reportAccountPending=useCallback((pending:boolean)=>{setAccountPending(pending);if(!pending)setNavigationMessage('');},[]);
-  const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant)));
+  const [planner] = useState(() => variant === 'hub' ? null : createLocalPlannerRepository(createBrowserPlannerStorage(variant,!!pagesBase)));
   const reportGuestPending=useCallback((pending:boolean)=>{setGuestPending(pending);if(!pending)setNavigationMessage('');},[]);
   const refreshGuestPlanner=useCallback(()=>setPlannerVersion(value=>value+1),[]);
   useEffect(()=>{
@@ -391,7 +391,7 @@ export function App({ surface, tool, workspace:initialWorkspace=null,spotifyRetu
       {!parityDesktop&&!hub&&!mobile&&<SidebarFrame key={accountAppearance?.sidebarMode??'guest'} mode={accountAppearance?.sidebarMode??'expanded'}><ApplicationNavigation mobile={mobile} tool={tool} workspace={workspace} onNavigate={navigate} {...(core&&staging?{onOpenAdmin:()=>{if(accountPending){setNavigationMessage('Save or cancel the open account work before opening admin.');return;}setAdminOpen(true);}}:{})}/></SidebarFrame>}
       <main className="preview-content" id="content" tabIndex={-1}>
        {navigationMessage&&<p role="status">{navigationMessage}</p>}
-       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status==='guest'&&<div className="parity-guest-banner"><div><strong>You're using {site.brand} as a guest.</strong><span>{pagesBase?'This backup uses local browser storage only. Sign in on the official site for cloud sync and AI.':'Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.'}</span></div><button type="button" className="button primary" onClick={()=>openAuth(pagesBase?'signin':'signup')}>{pagesBase?"Sign in on main site ↗":"Sign up free"}</button></div>}
+       {parityDesktop&&!parityAccount&&!parityAuth&&!parityRoot&&identity.status==='guest'&&<div className="parity-guest-banner"><div><strong>{pagesBase?'Demo workspace · x@x.com':`You're using ${site.brand} as a guest.`}</strong><span>{pagesBase?'Sample data is loaded automatically. Changes stay in this browser; no real account is connected.':'Your work is saved on this device. Create a free account to sync it across devices and unlock personalised features.'}</span></div><button type="button" className="button primary" onClick={()=>openAuth(pagesBase?'signin':'signup')}>{pagesBase?"Sign in on main site ↗":"Sign up free"}</button></div>}
        {parityAuth&&<button type="button" className="button ghost" onClick={()=>{if(accountPending)return;if(identity.status==='recovery'||identity.status==='unavailable')return;setAuthMode(null);}}>← Back</button>}
        {parityAuth&&!staging&&<p role="status">Account access is not configured in this isolated build. No production account is connected.</p>}
        {!core&&!(parityShell&&staging)&&!(route?.kind==='papers'&&staging)&&accountConfig&&!hub&&!mobile&&<PublicAnnouncements config={accountConfig} canPopup={tool!=='pomodoro-timer'&&tool!=='oral-practice'&&tool!=='listening-practice'}/>}

@@ -106,3 +106,21 @@
 [aria-label="Guided study mode"] .sl-card{min-width:0;overflow-wrap:anywhere}
 [aria-label="Guided study mode"] textarea{max-width:100%;resize:vertical}
 @media(max-width:480px){[aria-label="Guided study mode"] .sl-study-actions>button{flex:1 1 120px}[aria-label="Guided study mode"] .sl-study-toolbar>button{min-height:40px}}
+
+/* A short setup, then an immersive task screen on both guest and account workspaces. */
+.parity-surface .parity-dialog:has(.sl-study-start){width:min(560px,calc(100% - 32px));max-width:calc(100% - 32px);border-radius:20px;padding:24px;}
+.sl-study-start .sl-guided-fieldset{border:0;margin:0;padding:0;min-width:0;gap:14px;}
+.sl-study-intro{color:var(--muted,var(--sl-muted));margin:0;line-height:1.5;}
+.sl-study-duration{display:flex;flex-wrap:wrap;gap:8px;}.sl-study-duration>button{flex:1;white-space:nowrap;}
+.sl-study-start .sl-row{flex-wrap:wrap;gap:8px;}.sl-study-start .sl-row>button:first-child{flex:1 1 100%;min-height:44px;}
+.sl-study-advanced{padding:10px 0;border-top:1px solid var(--sl-border,var(--line));}
+.parity-surface .parity-dialog.parity-dialog-fullscreen:has(.sl-study-active){position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:clamp(16px,4vw,48px);overflow:auto;background:var(--surface,var(--sl-bg));color:var(--text,var(--sl-text));}
+.parity-surface .sl-study-active{max-width:780px;width:100%;margin:0 auto;padding:0;min-height:calc(100dvh - 100px);}
+.sl-study-active .sl-guided-fieldset{border:0;margin:0;padding:0;min-width:0;gap:20px;}
+.sl-study-active .sl-study-toolbar{justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--surface,var(--sl-bg));padding:10px 0;}
+.sl-study-active .sl-guided-fieldset>h4{font-size:clamp(23px,4vw,34px);line-height:1.2;text-align:center;margin:32px 0 0;}
+.sl-study-active .sl-guided-fieldset>output{font-size:clamp(44px,9vw,76px);line-height:1.1;text-align:center;margin:20px 0;color:var(--primary,var(--sl-text));}
+.sl-study-active .sl-study-actions{justify-content:center;}.sl-study-active .sl-study-actions>button{min-height:44px;min-width:130px;}
+.sl-study-active .sl-guided-fieldset>.sl-card{padding:clamp(12px,3vw,24px);}
+.sl-study-active .sl-guided-fieldset>p:last-of-type{text-align:center;color:var(--muted,var(--sl-muted));}
+@media(max-width:550px){.sl-study-active .sl-study-toolbar{position:static;gap:6px;}.sl-study-active .sl-study-toolbar>button{flex:1;}.sl-study-active .sl-guided-fieldset>h4{margin-top:12px;}.parity-surface .parity-dialog.parity-dialog-fullscreen:has(.sl-study-active){padding:16px;}}
