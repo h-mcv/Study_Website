@@ -1,11 +1,13 @@
 export const archiveRoot='https://cdn.jsdelivr.net/gh/h-mcv/sec-exam-papers-public@main/';
 export const manifestUrl=archiveRoot+'manifest.json';
 export type ExamCycle='lc'|'jc';
-export type PaperDocument={id:string;cycle:ExamCycle;subjectId:string;subjectName:string;year:number;label:string;language:string;kind:'paper'|'scheme';level:'higher'|'ordinary'|'foundation'|'common'|'unknown';bytes:number;schemeFile?:string};
+export type PaperDocument={id:string;cycle:ExamCycle;subjectId:string;subjectName:string;year:number;label:string;language:string;kind:'paper'|'scheme';level:'higher'|'ordinary'|'foundation'|'common'|'unknown';bytes:number;schemeFile?:string;generated?:boolean};
 const record=(value:unknown):value is Record<string,unknown>=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
 const bounded=(value:unknown,max:number):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=max&&!Array.from(value).some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 const validPath=(file:string)=>/^(lc|jc)\/[a-z0-9-]+\/\d{4}\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.pdf$/i.test(file)&&file.split('/').every(part=>part!=='.'&&part!=='..');
+export function validPaperIdentity(document:PaperDocument){return validPath(document.id)&&document.id.startsWith(document.cycle+'/'+document.subjectId+'/'+document.year+'/');}
 export function documentUrl(document:PaperDocument){
+ if(document.generated)throw Error('Generated PDFs are stored privately, not in the official archive.');
  if(!validPath(document.id))throw Error('Invalid archive path.');
  return archiveRoot+document.id;
 }
@@ -51,10 +53,11 @@ function component(label:string):string|null {
 export type SchemeMatch={document:PaperDocument;part:'same-component'|'unnumbered'|'unconfirmed-component';sameLanguage:boolean;specialCode:boolean;explicit:boolean};
 export function schemeMatches(document:PaperDocument,catalogue:readonly PaperDocument[]):SchemeMatch[]{
  if(document.kind!=='paper'||document.level==='unknown')return [];
+ if(document.generated)return catalogue.filter(item=>item.generated&&item.kind==='scheme'&&item.id===document.schemeFile).map(item=>({document:item,part:'same-component',sameLanguage:true,specialCode:false,explicit:true}));
  const part=component(document.label);
  const matches:SchemeMatch[]=[];
  for(const item of catalogue){
-  if(item.kind!=='scheme'||item.cycle!==document.cycle||item.subjectId!==document.subjectId||item.year!==document.year||item.level!==document.level)continue;
+  if(item.generated||item.kind!=='scheme'||item.cycle!==document.cycle||item.subjectId!==document.subjectId||item.year!==document.year||item.level!==document.level)continue;
   const schemePart=component(item.label);
   if(part&&schemePart&&part!==schemePart)continue;
   matches.push({document:item,part:schemePart?(part?'same-component':'unconfirmed-component'):'unnumbered',sameLanguage:item.language===document.language,explicit:item.id===document.schemeFile,specialCode:/\bsec code\s+(?!000\b)\d+\b/i.test(item.label)});
