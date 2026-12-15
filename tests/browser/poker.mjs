@@ -12,10 +12,11 @@ assert.ok(entry);
 const origin='https://poker-fixture.example.test',rooms=new Map(),pages=[],errors=[],durations=[];
 let counter=0;
 function request(uid,body){
- if(body.op==='list')return {data:{publicRooms:[...rooms.values()].filter(r=>r.visibility==='public'&&!r.members.includes(uid)&&r.members.length<6&&(!r.state.hand||r.state.hand.street==='showdown')).map(r=>({code:r.code,players:r.members.length,status:r.state.hand?'between hands':'waiting'})),myRooms:[...rooms.values()].filter(r=>r.members.includes(uid)).map(r=>({code:r.code,players:r.members.length,status:r.state.hand?.street==='showdown'?'between hands':r.state.hand?'playing':'waiting',visibility:r.visibility}))}};
+ if(body.op==='list')return {data:{publicRooms:[...rooms.values()].filter(r=>r.visibility==='public'&&!r.members.includes(uid)&&!(r.permanent&&Object.hasOwn(r.state.balances,uid))&&r.members.length<6&&(!r.state.hand||r.state.hand.street==='showdown')).map(r=>({code:r.code,players:r.members.length,status:r.state.hand?'between hands':'waiting',permanent:r.permanent})),myRooms:[...rooms.values()].filter(r=>r.members.includes(uid)||r.permanent&&Object.hasOwn(r.state.balances,uid)).map(r=>({code:r.code,players:r.members.length,status:r.state.hand?.street==='showdown'?'between hands':r.state.hand?'playing':'waiting',visibility:r.visibility,permanent:r.permanent,balance:r.state.balances?.[uid]??null,seated:r.members.includes(uid)}))}};
+ if(body.op==='create'&&body.permanent){const existing=[...rooms.values()].find(r=>r.permanent&&r.created_by===uid&&r.visibility===body.visibility);if(existing)body={...body,op:'join',code:existing.code};}
  if(body.op==='create'){
   const code=(++counter).toString(16).padStart(12,'0').toUpperCase();
-  const r={id:'room-'+counter,code,visibility:body.visibility,revision:1,members:[uid],state:{host:uid,players:[{id:uid,name:'Player 1',stack:1000}],hand:null},updated_at:new Date().toISOString()};
+  const r={id:'room-'+counter,code,visibility:body.visibility,permanent:body.permanent===true,created_by:uid,revision:1,members:[uid],state:{host:uid,players:[{id:uid,name:'Player 1',stack:1000}],hand:null,...(body.permanent?{balances:{[uid]:1000}}:{})},updated_at:new Date().toISOString()};
   rooms.set(code,r);return {data:{room:roomView(r,uid)},signal:r.id};
  }
  const r=rooms.get(body.code);
@@ -98,6 +99,34 @@ try{
  await b.getByRole('button',{name:'Next hand',exact:true}).click();
  await a.getByText('Pre-flop',{exact:true}).waitFor();
  await leave(a);await leave(b);assert.equal(rooms.size,0);
+ // Permanent table: both players leave, then restore their exact balances.
+ await a.getByLabel('Table type').selectOption('permanent');
+ await a.getByRole('button',{name:'Create permanent public room'}).click();
+ await a.getByRole('heading',{name:'Waiting room · 1/6'}).waitFor();
+ await a.getByText('1,000 virtual chips',{exact:true}).waitFor();
+ await refresh(b);
+ await b.getByRole('button',{name:'Join',exact:true}).click();
+ await a.getByRole('heading',{name:'Waiting room · 2/6'}).waitFor();
+ await a.getByRole('button',{name:'Deal first hand'}).click();
+ await a.getByText('Your turn',{exact:true}).waitFor();
+ await a.getByRole('button',{name:'Fold',exact:true}).click();
+ await b.getByText('Hand complete',{exact:true}).waitFor();
+ await a.getByText('990 virtual chips',{exact:true}).waitFor();
+ await b.getByText('1,010 virtual chips',{exact:true}).waitFor();
+ assert.equal(await a.getByRole('button',{name:'Reset virtual chips'}).count(),0);
+ await leave(a);await leave(b);
+ assert.equal(rooms.size,1);const saved=[...rooms.values()][0];
+ assert.deepEqual(saved.members,[]);assert.deepEqual(saved.state.balances,{a:990,b:1010});
+ await a.reload();await a.getByRole('button',{name:'Live rooms',exact:true}).click();
+ await a.getByText(/990 saved chips/).waitFor();
+ await a.getByRole('button',{name:'Resume',exact:true}).click();
+ await a.getByText('990 virtual chips',{exact:true}).waitFor();
+ await refresh(b);await b.getByText(/1,010 saved chips/).waitFor();
+ await b.getByRole('button',{name:'Resume',exact:true}).click();
+ await b.getByText('1,010 virtual chips',{exact:true}).waitFor();
+ await leave(a);await leave(b);
+ assert.deepEqual([...rooms.values()][0].state.balances,{a:990,b:1010});
+ console.log('Permanent table: empty-room retention and exact cross-session balances passed.');
  // Actual AI UI, including a complete hand and next-deal action.
  await a.getByRole('button',{name:'← Poker menu',exact:true}).click();
  await a.getByLabel('AI opponents').selectOption('1');
