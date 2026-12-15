@@ -22,7 +22,7 @@ export function ApplicationNavigation({mobile,tool,workspace,onNavigate,onOpenAd
     <span className="app-nav-caption">Workspace</span>
     <a href="/" onClick={onNavigate} aria-current={!mobile&&!tool&&!workspace?'page':undefined}>Web</a>
     <a href="/mobile/" onClick={onNavigate} aria-current={mobile?'page':undefined}>Mobile</a>
-    {Object.entries(workspaceRoutes).filter(([id,item])=>id!=='sparky-closet'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=><a key={id} href={'/'+id} onClick={onNavigate} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
+    {Object.entries(workspaceRoutes).filter(([id,item])=>id!=='sparky-closet'&&id!=='cao-planner'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=><a key={id} href={'/'+id} onClick={onNavigate} aria-current={workspace===id?'page':undefined}>{item.label}</a>)}
     {designPreview&&<a href="/design-system/" onClick={onNavigate}>Design system</a>}
    </div>
    <div className="app-nav-group">
@@ -49,7 +49,6 @@ const originalTools=[
  ['formula-book','📘','Formula Book','The official Formulae & Tables booklet allowed in the exam — searchable and browsable.'],
  ['maths-helper','∑','Maths Helper','Ask an AI tutor questions, enter equations and get exam-style worked solutions.'],
  ['scientific-calculator','▦','Scientific Calculator','A digital scientific calculator with FX-85GTX and FX-85GT CW layouts.'],
- ['cao-points-calculator','◎','CAO Points Calculator','Work out your best-6 CAO points, or find grade combinations that reach a target.'],
  ['quadratic-solver','➗','Quadratic Solver','Enter a, b and c and see the roots instantly — as exact fractions or decimals.'],
  ['translate','🌐','Translate','Quick translations between languages — free, instant, no sign-in needed.'],
  ['suvat-calculator','🚀','Motion Solver','Enter any 3 of u, v, a, t, s and the rest are solved for — for Physics mechanics.'],

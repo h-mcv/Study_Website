@@ -25,17 +25,17 @@ function Icon({name}:{name:string}){return <svg className="nav-icon" viewBox="0 
 const entries=[
  ['/', 'home','Dashboard'],['/tasks','check-square','Tasks'],['/study','edit','Study'],['/classes','grid','Classes'],
  ['/flashcards','layers','Flashcards'],['/tests-and-exams','file-text','Tests & Exams'],['/past-papers','archive','Past Papers'],
- ['/cao-planner','target','CAO Planning'],['/insights','trending-up','Insights'],
+ ['/university-tools','target','University Tools'],['/insights','trending-up','Insights'],
  ['/timetable','calendar','Timetable'],['/tools','tool','Tools'],['/games','gamepad','Fun'],['/chat-rooms','message-circle','Chat']
 ] as const;
-export function LegacyNavigation({workspace,tool,account,socialBadges,yearGroup,mode,onNavigate,onSettings,onSearch,onAdmin}:Props){
+export function LegacyNavigation({workspace,tool,account,socialBadges,mode,onNavigate,onSettings,onSearch,onAdmin}:Props){
  const [searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState('');
  const input=useRef<HTMLInputElement>(null),searchButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(searchOpen)input.current?.focus();},[searchOpen]);
  function close(){setSearchOpen(false);setQuery('');searchButton.current?.focus();}
- const visible=entries.filter(([href])=>(href!='/cao-planner'||variant==='lc'&&yearGroup==='6th')&&(href!='/chat-rooms'||account));
- const current=tool?'/tools':workspace==='sparky-closet'?'/games':workspace?'/'+workspace:'/';
- const routes=Object.entries(workspaceRoutes).filter(([id,item])=>id!=='account-preview'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=>({href:'/'+id,label:item.label}));
+ const visible=entries.filter(([href])=>(href!='/university-tools'||variant==='lc')&&(href!='/chat-rooms'||account));
+ const current=tool?'/tools':workspace==='sparky-closet'?'/games':workspace==='cao-planner'?'/university-tools':workspace?'/'+workspace:'/';
+ const routes=Object.entries(workspaceRoutes).filter(([id,item])=>id!=='account-preview'&&id!=='cao-planner'&&(!('lcOnly' in item)||variant==='lc')).map(([id,item])=>({href:'/'+id,label:item.label}));
  const tools=Object.entries(previewTools).filter(([id])=>toolVisible(id as PreviewTool,variant)).map(([id,label])=>({href:previewToolPath(id as PreviewTool),label}));
  const results=[{href:'/',label:'Dashboard'},...routes,...tools].filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase())).slice(0,25);
  return <><aside className={mode==='collapsed'?'sidebar collapsed':'sidebar'}><div className="brand"><span className="brand-mark"><Icon name="star"/></span><span className="brand-label">{site.brand}</span></div>

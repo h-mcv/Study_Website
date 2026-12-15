@@ -262,7 +262,7 @@ try{
   }
   await guest.page.goto(origin+'/tools');
   const directory=guest.page.getByRole('region',{name:'Study tool directory',exact:true});
-  assert.equal(await directory.getByRole('link').count(),variant==='lc'?16:13);
+  assert.equal(await directory.getByRole('link').count(),variant==='lc'?15:13);
   assert.equal(await directory.getByRole('link',{name:/Graph plotter/}).count(),0);
   await guest.page.goto(origin+'/past-papers');
   const openGuestPaper=async()=>{
@@ -400,7 +400,7 @@ try{
   await nav.getByRole('link',{name:'Dashboard',exact:true}).click();
   await account.page.getByRole('region',{name:'This week',exact:true}).waitFor();
   const labels=await nav.getByRole('link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
-  assert.deepEqual(labels,['Dashboard','Tasks','Study','Classes','Flashcards','Tests & Exams','Past Papers',...(variant==='lc'?['CAO Planning']:[]),'Insights','Timetable','Tools','Fun','Chat']);
+  assert.deepEqual(labels,['Dashboard','Tasks','Study','Classes','Flashcards','Tests & Exams','Past Papers',...(variant==='lc'?['University Tools']:[]),'Insights','Timetable','Tools','Fun','Chat']);
   const range=account.page.getByRole('region',{name:'This week',exact:true}).locator('.view-range');const before=await range.textContent();
   await account.page.getByRole('button',{name:'Next week'}).click();assert.notEqual(await range.textContent(),before);
   await account.page.getByRole('button',{name:'Today',exact:true}).click();assert.equal(await range.textContent(),before);
@@ -593,7 +593,16 @@ try{
   assert.equal((await assessment.locator('.tests-exams-columns').evaluate(e=>getComputedStyle(e).gridTemplateColumns)).split(' ').length,1);
   await account.page.setViewportSize({width:1280,height:900});
   if(variant==='lc'){
-   await nav.getByRole('link',{name:'CAO Planning',exact:true}).click();
+   await nav.getByRole('link',{name:'University Tools',exact:true}).click();
+   const university=account.page.getByRole('region',{name:'University Tools',exact:true});
+   await university.getByLabel('Search courses',{exact:true}).fill('DN650');
+   await university.getByRole('button',{name:'Commerce',exact:true}).click();
+   await university.getByRole('heading',{name:'Entry requirements',exact:true}).waitFor();
+   await university.getByRole('button',{name:'Lower points ↓',exact:true}).click();
+   await university.getByRole('button',{name:'CAO resources',exact:true}).click();
+   await university.getByRole('region',{name:'Deadlines',exact:true}).waitFor();
+   await university.getByRole('button',{name:'My CAO list',exact:true}).click();
+   await university.getByRole('link',{name:'Edit notes or manually entered choices',exact:true}).click();
    const cao=account.page.getByRole('region',{name:'Saved CAO planner'});await cao.getByRole('region',{name:'Your CAO trajectory'}).waitFor();
    await cao.getByRole('region',{name:'Deadlines',exact:true}).waitFor();
    const shortlist=cao.getByRole('region',{name:'Course shortlist',exact:true});

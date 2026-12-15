@@ -9,7 +9,7 @@ import {previewTools,previewToolPath,toolAvailable} from '../preview/src/tools.t
 // publicly discoverable but the AI action requires an authorised account.
 const workspaceAccess=Object.freeze({
  'study-planner':'Local planner','timetable':'Local planner','tasks':'Local planner','study':'Local planner',
- 'flashcards':'Backup study','tests-and-exams':'Backup read','cao-planner':'Backup read',
+ 'flashcards':'Backup study','tests-and-exams':'Backup read','cao-planner':'Backup read','university-tools':'Public catalogue; saved preferences and authorised AI',
  'formula-book':'Public','classes':'Backup read','insights':'Backup read','exam-prep':'Public',
  'past-papers':'Public browse; account saves','games':'Public play; account features','tools':'Public directory',
  'sparky':'Entry; authorised AI','maths-helper':'Entry; authorised AI','sparky-closet':'Entry; account rewards',
