@@ -25,8 +25,9 @@ function wrap(text:string,size:number,bold:boolean,width:number,measure:Measure)
 /** PDF is generated locally: vector text, genuine stroke paths for answer lines,
  * and raster fallback for Unicode glyphs outside the standard PDF font. */
 export function renderGeneratedPdf(exam:GeneratedExam,source:PaperDocument,scheme:boolean):Blob{
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- if(!ctx)throw Error('PDF generation is unavailable in this browser.');
+ const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+ if(!context)throw Error('PDF generation is unavailable in this browser.');
+ const ctx=context;
  const measure:Measure=(text,size,bold)=>{ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';return ctx.measureText(text).width;};
  const pages:Page[]=[];let page:Page,y=0;
  function addPage(){if(pages.length>=180)throw Error('Generated PDF exceeds 180 pages.');page={commands:[],images:[]};pages.push(page);y=H-M;}
