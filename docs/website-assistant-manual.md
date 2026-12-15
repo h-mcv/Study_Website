@@ -431,3 +431,63 @@ Enter text, choose source/target languages and translate where service is availa
 ### leaving-cert-grade-explorer
 
 Explore available historical LC results by subject/year/level; not a prediction.
+
+## Detailed button and control journeys
+
+### Dashboard and sidebar controls
+
+**Location:** /
+
+Sidebar → select page icon/name to navigate. Search (bottom sidebar) opens Search pages and tools; type a page/tool name then select a result, or Close/Escape to dismiss. Settings opens grouped settings dialog; close after saving pending profile edits. Navigation may be collapsed to icons. Dashboard is home. Account-specific sections can be gated; don't tell a student to open admin tools.
+
+### Settings controls and effects
+
+**Location:** Settings
+
+Account and profile: First name, Last name, Date of birth, Year and Term starts/ends are editable fields; save applies reviewed profile changes. Refresh account data reloads verified state, not a reset. Appearance buttons Light/Dark/Colour select theme; Site colour picks accent in Colour mode. Timetable style buttons choose one of ten layouts; Timetable colour applies to Monochrome. Sidebar choices affect navigation width. School → Choose your school/Change school opens selection/review. Study preferences opens choices for intensity, time of day, weekend balance, session length, target and notes. Notifications, flashcard audio, focus mode and accessibility are toggles; ? opens explanatory help; permissions may be required. Replay Sparky's tour restarts walkthrough. Export account backup downloads saved study JSON; Import a study backup file previews selected file; Advanced recovery compares available copies. Add sample week and Start over require review. View privacy notice expands notice; Sign out ends session after pending changes are protected.
+
+### Timetable buttons and event editor actions
+
+**Location:** /timetable
+
+Timetable → Weekly pattern shows recurring schedule; This week's schedule shows dated occurrences. Add to timetable opens event creation; select event type, subject, dates/days, times and other details, then save. Select an event to see contextual actions: Edit this time changes a single occurrence, Edit series changes recurrence, Delete this time removes/skips that occurrence, Delete series removes eligible series. Managed school events expose Edit teacher or notes rather than unrestricted edits. Edit periods opens school-period editor. Dates away → Add holiday or day off opens name/start/end/type fields; Save dates records the range. Print timetable / Print / Save as PDF opens printable output. Close/Cancel dismiss without committing pending edits. Actions depend on protection, ownership and occurrence type.
+
+### Study page controls and session logging
+
+**Location:** /study
+
+Study → Previous day/Next day navigate dated plans, Today returns to current date. How this works opens the guidance, Got it closes. Build my timetable appears for custom mode and opens weekly subject/time allocation. Add a study block creates a timetable study slot when none are eligible. Start Study Mode opens the available guided session. Log this opens the actual study entry; edit What did you actually study?, then Save or Cancel. Logging time is not proof of mastery and doesn't complete work automatically. Mistake notebook opens the available saved-mistake view. Session-specific controls appear according to activity type and current review state; no one universal sequence of buttons.
+
+### Classes and topic controls
+
+**Location:** /classes
+
+Classes → Search subjects filters subjects; select one to open subject workspace. New topic/Topic name/Add topic create a class topic. Topic details and difficulty expands evidence/rating controls. Rename opens name edit; Save name commits, Cancel discards. Complete marks learning status done, Pause pauses, Return to learning reactivates; Delete removes eligible selected topic after review. These affect planning eligibility but do not by themselves prove mastery. Back to Classes/All subjects returns to subject list. Syllabus tracker, Oral practice and Listening practice appear only where applicable and available.
+
+### Flashcard creation, editor and recovery controls
+
+**Location:** /flashcards
+
+Flashcards → subject/deck → Create Flashcards opens the creation modal and source modes. Manual creates terms/cards; paste/import/extraction creates a reviewable draft, not automatic publication. Add card opens individual card editor. Select deck and use its contextual actions for deck name, subject, folders, sections, reorder, visibility and supported formats. Share flashcard deck / Deck privacy control publishing or access; Import shared set creates a reviewed copy. Recover flashcard drafts opens available device recovery. Close dismisses modal subject to unsaved-work checks. Study modes depend on deck type: Click Through reveals answers, Smart Test asks questions and records outcomes when supported. Do not equate imported cards with independently recalled knowledge.
+
+### Past Papers browsing, viewer and result controls
+
+**Location:** /past-papers
+
+Past Papers → select subject → year/paper row → Open loads PDF. Open marking scheme opens scheme directly; Marking Scheme opens or toggles suggested paired scheme. Paper options contains Possible marking schemes selector, original PDF link and Mark a question from this paper when available. Choose correct language/component and verify printed identity. Browse papers returns to archive; Record results opens result workflow. Recent papers → Continue reopens a recent document. Connect a folder/Change folder selects local archive files; Retry archive repeats failed load without altering account data. Viewer/answer/marking controls may differ by release and authentication.
+
+### University Tools buttons, filters and details
+
+**Location:** /university-tools
+
+University Tools → Course Explorer lists courses; open name/code for details. Favourite star toggles saved status. Compare adds/removes course from comparison (2–4); + CAO list adds it to planning choices, On CAO list indicates already added. Entry requirements and About the course sections expose details; expand research headings to read. More requirement details expands reasons. Related courses: Similar courses, Higher points, Lower points select suggestions (higher/lower unavailable for unknown comparable score). College name opens college profile; Back to colleges returns. My CAO list → Find courses, Export list, up/down moves and Remove (confirmed) manage choices. Grades for a points target → Target CAO points, include eligible HL Maths bonus, Find grade combinations. Grade Explorer is separate. AI comparison and Ask AI use catalogue context, not application submission.
+
+### Sparky and Maths Helper buttons
+
+**Location:** /sparky · /maths-helper
+
+Sparky → Ask Sparky composer, Send submits; Cancel request aborts; Clear chat/Clear conversation resets local conversation. Include a limited summary of my study data opts into relevant bounded account context; Study context and privacy explains sharing. Proposed assistant action → Confirm action commits validated change only if account revision still current; Discard proposal cancels. Close Sparky closes dock. Attach timetable photo opens reviewed import flow if available. Maths Helper → Course, Subject, Exam level and Explanation level select tutor context; Equations opens keypad; Send question submits text/photo; ask about a step for explanation. Account changes require explicit action and confirmation, unlike website help.
+
+## Technical and source-generated reference
+
+See [technical manual](website-assistant-technical-manual.md) for audited algorithms and formulas. At each Vite build, `scripts/website-control-reference.ts` enumerates static labelled controls in the public React source and supplies their feature area, component, source line and action hint to Sparky. This is a conservative static index, not an inventory of every runtime state; dynamically generated labels, icon-only controls, and conditional availability need further review. No raw JSX or private records are sent to the assistant.
