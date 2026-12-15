@@ -1,0 +1,322 @@
+{
+  "code": "DC205",
+  "checked": "2026-12-15",
+  "facts": [
+    {
+      "label": "Award",
+      "value": "BSc (Hons), NFQ 8"
+    },
+    {
+      "label": "Duration",
+      "value": "4 years; 240 ECTS for entrants from 2021/22"
+    },
+    {
+      "label": "2026 Round 1",
+      "value": "532"
+    },
+    {
+      "label": "School placements",
+      "value": "8 weeks year 3; 16 weeks year 4"
+    },
+    {
+      "label": "Maths and science",
+      "value": "O4/H6 in both mathematics and accepted science"
+    },
+    {
+      "label": "Teaching subjects",
+      "value": "PE, Leaving Cert Biology, Junior Cycle Science"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Professional route",
+      "text": "Concurrent teacher preparation; no separate PME is needed for the advertised post-primary subjects. Registration is a separate professional process.",
+      "source_url": "https://www.dcu.ie/sites/default/files/shhp_editor/2026-10/dcu_shhp_undergraduate_information_pack.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Placement calendar",
+      "text": "The October 2026 information pack specifies eight weeks in third year and sixteen in fourth year; earlier microteaching prepares students.",
+      "source_url": "https://www.dcu.ie/sites/default/files/shhp_editor/2026-10/dcu_shhp_undergraduate_information_pack.pdf",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Award weighting",
+      "text": "2026/27 regulations weight years 1–4 at 5%, 10%, 35% and 50%, respectively. Every year contributes.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Progression",
+      "text": "60 credits each year; carrying modules prohibited. Current standard cohort total is 240 credits; older entrants had a different credit total.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Attendance and compensation",
+      "text": "Twelve listed practical/teaching modules require 80% attendance. Other named modules including practical biology and placements have compulsory attendance; numerous practical and education modules cannot be compensated.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Assessment example",
+      "text": "BIO1001 How Life Works 2 takes the higher of the normal combined mark or terminal exam mark. The exact normal split is not supplied in these regulations.",
+      "source_url": "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Curriculum and laboratory work",
+      "text": "Sports pedagogy and movement learning run alongside biological science, including physiology, genetics and plant science. Advanced years include school research.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Entry",
+      "text": "O4/H6 maths and O4/H6 in physics, chemistry, biology, combined physics/chemistry or agricultural science, in addition to general requirements.",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology",
+      "kind": "verified_summary"
+    },
+    {
+      "title": "Comparison",
+      "text": "DC206 substitutes mathematics for biology; CK125 pairs PE with an arts subject. DC205 is appropriate for the biology/science teaching combination, not simply general sport science.",
+      "source_url": "https://www.dcu.ie/sites/default/files/shhp_editor/2026-10/dcu_shhp_undergraduate_information_pack.pdf",
+      "kind": "analysis"
+    }
+  ],
+  "details": [
+    {
+      "title": "Module coverage",
+      "value": "All four published indicative topic menus; regulation examples and relevant module codes in prose."
+    },
+    {
+      "title": "Points history",
+      "value": "2023 556; 2024 542; 2025 521; 2026 532 (Round 1, October 2026 pack)."
+    },
+    {
+      "title": "Progression",
+      "value": "No carrying modules; practical attendance and compensation rules are important."
+    }
+  ],
+  "caveats": [
+    "Full individual module credits and exam/coursework percentages not retrieved.",
+    "Independent student reviews not verified.",
+    "Teaching registration and placement schedules may change."
+  ],
+  "modules": [
+    {
+      "year": 1,
+      "title": "Applied Studies in Athletics, Games, and Aesthetic Activities",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Biochemistry",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Physiology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Teaching HRA in PE",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Motor Learning and Development",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Microteaching and Teaching Preparation",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Irish Education History",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 1,
+      "title": "Practical Biology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Applied Study in Games",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Microteaching and School Placement",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Developmental Psychology and Individual Differences",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Chemistry",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Physical Activity Psychology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Microbiology and Genetics",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Cell and Molecular Physiology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Pollution and Biosphere",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 2,
+      "title": "Bioscience and Society",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Applied Studies in Athletics, Aquatics and Aesthetic and Outdoor Activities",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Inclusion and Adaptation in PE and Physical Activity",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Program Decisions, Policy & Curriculum Models in PE",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Mammalian Anatomy and Physiology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Philosophical Perspectives on Education",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Access, Disadvantage, Equality in Education",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Plant Science",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Teaching Strategies and Professional Preparation",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Teaching and Assessing JC Science",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 3,
+      "title": "Professional Placement",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Sport and Exercise Physiology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Health and Fitness",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Teaching and Assessing Senior Cycle Biology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Curriculum Development and Evaluation",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Applied Studies in Teaching and Learning PE and Biology",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Teaching in Online and Blended Environments",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "Professional Placement",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    },
+    {
+      "year": 4,
+      "title": "School Research",
+      "status": "indicative",
+      "source_url": "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology"
+    }
+  ],
+  "sources": [
+    "https://www.dcu.ie/courses/undergraduate/school-health-and-human-performance/physical-education-biology",
+    "https://www.dcu.ie/sites/default/files/shhp_editor/2026-10/dcu_shhp_undergraduate_information_pack.pdf",
+    "https://www.dcu.ie/ovpaa/programme-specific-regulations-2026-2027"
+  ]
+}
