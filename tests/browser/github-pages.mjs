@@ -38,14 +38,14 @@ try{
  await explorer.getByRole('checkbox',{name:'Mathematics',exact:true}).check();
  await explorer.getByText('Listed requirement affected',{exact:true}).waitFor();
  await explorer.getByText('Mathematics: H4',{exact:true}).waitFor();
- await explorer.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).check();
+ await explorer.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).click();
  await explorer.getByText('No matching courses. Change your search or filters.',{exact:true}).waitFor();
- await explorer.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).uncheck();
+ await explorer.getByRole('switch',{name:'Hide courses I cannot take',exact:true}).click();
  await explorer.getByText('Mathematics: H4',{exact:true}).waitFor();
  await explorer.getByLabel('My current CAO points',{exact:true}).fill('550');
  await explorer.getByText('+75 above your points',{exact:true}).waitFor();
  assert.equal(await explorer.locator('.university-stretch-course').count(),1);
- await explorer.getByRole('switch',{name:'Highlight stretch courses',exact:true}).uncheck();
+ await explorer.getByRole('switch',{name:'Highlight stretch courses',exact:true}).click();
  assert.equal(await explorer.locator('.university-stretch-course').count(),0);
  await explorer.getByRole('button',{name:'Clear subject selection',exact:true}).click();
  await explorer.getByLabel('Search courses',{exact:true}).fill('DN650');
