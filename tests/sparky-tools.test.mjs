@@ -66,3 +66,38 @@ test('flashcard batch and CAO tools use existing domain writers',()=>{
 test('invalid data rejects rather than replaces a broken collection',()=>{
  assert.ok('error' in applyAssistantTool({...base,tasks:{invalid:true}},call('create_reminder',{text:'test',date:today,time:'',important:false}),today));
 });
+
+test('relevance search can target old records without sending the entire collection',()=>{
+ const state={...base,tasks:Array.from({length:200},(_,i)=>({...base.tasks[0],id:'task-'+i,title:i===199?'Specific calculus assignment':'Generic assignment '+i}))};
+ const context=assistantToolContext(state,'Rename Specific calculus assignment');
+ const target=context.tasks.find(row=>row.title==='Specific calculus assignment');
+ assert.equal(target.ref,'t200');
+ assert.ok(toolReferencesVisible(call('rename_task',{task:target.ref,title:'Calculus exercises'}),context));
+ const result=applyAssistantTool(state,call('rename_task',{task:target.ref,title:'Calculus exercises'}),today);
+ assert.ok('snapshot' in result);
+ assert.equal(result.snapshot.tasks[199].title,'Calculus exercises');
+ assert.deepEqual(result.snapshot.tasks.slice(0,199),state.tasks.slice(0,199));
+});
+test('notebook creation and append use native commands and never flatten rich documents',()=>{
+ const created=applyAssistantTool(base,call('create_note',{subject:'s1',section:'',title:'Calculus notes',text:'First line'}),today);
+ assert.ok('snapshot' in created);
+ const appended=applyAssistantTool(created.snapshot,call('append_note_text',{note:'w1',text:'Second line'}),today);
+ assert.ok('snapshot' in appended);
+ assert.equal(appended.snapshot.subjectNotes[0].html,'<p>First line</p><p>Second line</p>');
+ assert.deepEqual(appended.snapshot.flashcardDecks,base.flashcardDecks);
+ const rich={...created.snapshot,subjectNotes:[{...created.snapshot.subjectNotes[0],html:'<p><b>Original rich content</b></p>'}]};
+ assert.ok('error' in applyAssistantTool(rich,call('append_note_text',{note:'w1',text:'No'}),today));
+});
+test('subject targets, topics and vocabulary reuse their native domain validation',()=>{
+ const changed=applyAssistantTool(base,call('set_subject_target',{subject:'s1',minutes:300}),today);
+ assert.ok('snapshot' in changed);
+ assert.equal(changed.snapshot.subjects[0].target,300);
+ const topic=applyAssistantTool(base,call('create_topic',{subject:'s1',title:'Differentiation'}),today);
+ assert.ok('snapshot' in topic);
+ assert.equal(topic.snapshot.classTopics[0].label,'Differentiation');
+ const language={...base,subjects:[{id:'secret-spanish',name:'Spanish',category:'language',taxonomyId:'spanish'}]};
+ const word=applyAssistantTool(language,call('add_vocabulary',{subject:'s1',phrase:'hola',english:'hello'}),today);
+ assert.ok('snapshot' in word);
+ assert.equal(word.snapshot.wordbankVocab[0].phrase,'hola');
+ assert.ok('error' in applyAssistantTool(base,call('add_vocabulary',{subject:'s1',phrase:'hola',english:'hello'}),today));
+});
