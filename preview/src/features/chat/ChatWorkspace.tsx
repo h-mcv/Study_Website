@@ -261,7 +261,7 @@ function StudyChatWorkspace({service,owner,ownName='',unreadRooms=[],onPendingCh
 
 
 const HELLO_CHAT_URL='https://hello-private-connections.lovable.app/app/chat/';
-const HELLO_EMBED_URL='https://hello-private-connections.lovable.app/app/chat?embed=true';
+const HELLO_EMBED_URL='https://hello-private-connections.lovable.app/chat?embed=true';
 
 /** Hello is a separate service: never forward StudyLC credentials or account data. */
 function HelloChatSwitcher(props:Parameters<typeof StudyChatWorkspace>[0]){
