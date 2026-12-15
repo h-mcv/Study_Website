@@ -80,7 +80,7 @@ export async function readGoogleCalendar(token:string,now=new Date(),calendarId=
  url.search=new URLSearchParams({singleEvents:'true',orderBy:'startTime',timeMin:now.toISOString(),timeMax:end.toISOString(),maxResults:'250',fields:'nextPageToken,items(id,summary,status,visibility,transparency,recurringEventId,start(dateTime),end(dateTime))'}).toString();
  return (await pages<CalendarEvent>(token,url.href,'items',1000)).flatMap(event=>{const row=calendarActivity(event,includeOneOff);return row?[{...row,series:calendarId+':'+row.series}]:[];}).filter(row=>{const current=dublinParts(now.toISOString());return !!current&&(row.date>current.date||row.date===current.date&&row.start>current.time);});
 }
-export type GoogleTask={id:string;title:string;due:string;source:string};
+export type GoogleTask={id:string;title:string;due:string;source:string;provider?:'classroom'|'tasks'};
 type Course={id?:string;name?:string};
 type Submission={courseWorkId?:string;state?:string;assignedGrade?:number;updateTime?:string};
 type Coursework={id?:string;title?:string;maxPoints?:number;dueDate?:{year?:number;month?:number;day?:number};state?:string};
@@ -91,7 +91,7 @@ export async function readGoogleClassroom(token:string){
   const work=await pages<Coursework>(token,'https://classroom.googleapis.com/v1/courses/'+encodeURIComponent(course.id!)+'/courseWork?courseWorkStates=PUBLISHED&pageSize=50','courseWork',100);
   const submissions=await pages<Submission>(token,'https://classroom.googleapis.com/v1/courses/'+encodeURIComponent(course.id!)+'/courseWork/-/studentSubmissions?userId=me&pageSize=100','studentSubmissions',500);
   const completed=new Set(submissions.filter(row=>row.state==='TURNED_IN'||row.state==='RETURNED').map(row=>row.courseWorkId));
-  for(const item of work){const d=item.dueDate;if(item.id&&!completed.has(item.id)&&item.title&&d?.year&&d.month&&d.day)tasks.push({id:course.id+':'+item.id,title:item.title.slice(0,160),due:[d.year,String(d.month).padStart(2,'0'),String(d.day).padStart(2,'0')].join('-'),source:course.name!});}
+  for(const item of work){const d=item.dueDate;if(item.id&&!completed.has(item.id)&&item.title&&d?.year&&d.month&&d.day)tasks.push({id:course.id+':'+item.id,title:item.title.slice(0,160),due:[d.year,String(d.month).padStart(2,'0'),String(d.day).padStart(2,'0')].join('-'),source:course.name!,provider:'classroom'});}
  }
  return {subjects:[...new Set(courses.map(c=>c.name!.trim().slice(0,160)).filter(Boolean))],tasks};
 }
@@ -101,7 +101,7 @@ export async function readGoogleTasks(token:string){
  const rows:GoogleTask[]=[];
  for(const list of lists){if(!list.id)continue;
   const items=await pages<Task>(token,'https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?showCompleted=false&showHidden=false&maxResults=100','items',100);
-  for(const item of items)if(item.id&&item.title&&item.status!=='completed'&&/^\d{4}-\d{2}-\d{2}T/.test(item.due??''))rows.push({id:list.id+':'+item.id,title:item.title.slice(0,160),due:item.due!.slice(0,10),source:list.title||'Google Tasks'});
+  for(const item of items)if(item.id&&item.title&&item.status!=='completed'&&/^\d{4}-\d{2}-\d{2}T/.test(item.due??''))rows.push({id:list.id+':'+item.id,title:item.title.slice(0,160),due:item.due!.slice(0,10),source:list.title||'Google Tasks',provider:'tasks'});
  }
  return rows;
 }
