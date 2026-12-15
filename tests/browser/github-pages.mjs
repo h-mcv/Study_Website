@@ -29,6 +29,7 @@ try{
  assert.ok(page.url().startsWith(origin+base),'Primary homepage action must stay on GitHub Pages');
  await page.getByRole('link',{name:'University Tools',exact:true}).click();
  const explorer=page.getByRole('region',{name:'University Tools',exact:true});
+ await explorer.getByRole('link',{name:'Course Explorer',exact:true}).waitFor();
  assert.equal(await explorer.locator('.class-grid .class-tile').count(),12);
  await explorer.getByRole('link',{name:'Course Explorer',exact:true}).click();
  await explorer.getByLabel('Search courses',{exact:true}).fill('DN650');
