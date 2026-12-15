@@ -33,6 +33,12 @@ try{
  assert.equal(await explorer.locator('.class-grid .class-tile').count(),7);
  assert.equal(await explorer.getByRole('link',{name:'Written comparisons',exact:true}).count(),0);
  await explorer.getByRole('link',{name:'Course Explorer',exact:true}).click();
+ await explorer.getByLabel('Search courses',{exact:true}).fill('DN670');
+ await explorer.getByText('Subject requirements',{exact:true}).click();
+ await explorer.getByRole('checkbox',{name:'Mathematics',exact:true}).check();
+ await explorer.getByText('Listed requirement affected',{exact:true}).waitFor();
+ await explorer.getByText('Mathematics: H4',{exact:true}).waitFor();
+ await explorer.getByRole('button',{name:'Clear subject selection',exact:true}).click();
  await explorer.getByLabel('Search courses',{exact:true}).fill('DN650');
  await explorer.getByRole('button',{name:'Commerce',exact:true}).click();
  await explorer.getByRole('heading',{name:'Entry requirements',exact:true}).waitFor();
@@ -47,7 +53,12 @@ try{
  assert.equal(await written.locator('a[href^="https://"]').count(),0);
  assert.equal(new URL(page.url()).searchParams.get('course'),'DN650');
  await explorer.getByRole('link',{name:'University Tools',exact:true}).click();
+ assert.equal(await explorer.getByRole('link',{name:'Entry requirements checker',exact:true}).count(),0);
  await explorer.getByRole('link',{name:'CAO points calculator',exact:true}).click();
+ await explorer.getByRole('heading',{name:'Did you do Higher Level maths?',exact:true}).waitFor();
+ assert.equal(await explorer.getByLabel('Target CAO points',{exact:true}).count(),0);
+ await explorer.getByRole('link',{name:'University Tools',exact:true}).click();
+ await explorer.getByRole('link',{name:'Grades for a points target',exact:true}).click();
  await explorer.getByLabel('Target CAO points',{exact:true}).fill('550');
  await explorer.getByRole('button',{name:'Find grade combinations',exact:true}).click();
  await explorer.getByText('550 points',{exact:true}).waitFor();

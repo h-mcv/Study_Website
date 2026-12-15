@@ -94,3 +94,20 @@ test('supplemental source audit preserves admissions, comparisons and college de
  assert.equal(details.find(r=>r.id==='engineering-ireland').sections.find(s=>s.title==='Engineering disciplines and pathways').value.length,8);
  const collegeDetails=JSON.parse(readFileSync(new URL('college-details.json',supplementalDirectory),'utf8'));assert.equal(collegeDetails.length,28);assert.ok(collegeDetails.every(r=>colleges.some(c=>c.institution===r.institution)));
 });
+
+import {assessMissingSubjects} from '../preview/src/features/cao/subject-requirements.ts';
+test('subject filters distinguish compulsory subjects, alternatives and unknown data',()=>{
+ const course=code=>courses.find(c=>c.code===code);
+ assert.equal(assessMissingSubjects(course('DN670'),['maths']).status,'required');
+ assert.equal(assessMissingSubjects(course('DN670'),['third-language']).status,'required');
+ assert.equal(assessMissingSubjects(course('DN670'),['physics']).status,'not-listed');
+ assert.equal(assessMissingSubjects(course('CK701'),['chemistry']).status,'required');
+ assert.equal(assessMissingSubjects(course('CK701'),['physics']).status,'alternative');
+ assert.equal(assessMissingSubjects(course('CK701'),['physics','biology']).status,'required');
+ assert.equal(assessMissingSubjects(course('DC200'),['maths']).status,'required');
+ assert.notEqual(assessMissingSubjects(course('DC200'),['applied-maths']).status,'required');
+ assert.equal(assessMissingSubjects(course('DC112'),['french']).status,'required');
+ assert.equal(assessMissingSubjects(course('DN150'),['lab-science']).status,'unknown');
+ assert.equal(assessMissingSubjects({...course('DN670'),requirements:{entry_requirements_status:'unknown'}},['maths']).status,'unknown');
+ for(const c of courses)for(const id of ['maths','third-language','lab-science','chemistry','irish'])assert.ok(['required','alternative','unknown','not-listed'].includes(assessMissingSubjects(c,[id]).status));
+});
