@@ -3,6 +3,7 @@
 // Aggregate statistics are deliberately absent until the real authorised reader is wired.
 import type {CSSProperties} from 'react';
 import {site,variant} from '../site';
+import {pagesBase,pagesHref} from '../pages-path';
 export type LandingAuthMode='signin'|'signup';
 export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=>void;onPrivacy:()=>void}){
  return <div className="parity-landing">
@@ -15,6 +16,7 @@ export function LegacyLanding({onAuth,onPrivacy}:{onAuth:(mode:LandingAuthMode)=
                             <h1>Study smarter, not just harder.</h1>
                             <p>A timetable, a study planner, and an AI study assistant built for Irish secondary school — {site.brand} works out what to study and when, so you don't have to.</p>
                             <button type="button" className="button primary" style={{"padding":"14px 28px","fontSize":"16px"} as CSSProperties} onClick={()=>onAuth("signup")}>Get started — it's free</button>
+                            {pagesBase&&<div className="sl-stack" style={{marginTop:16}}><a className="button" href={pagesHref('/study-planner/')}>Continue as guest</a><p className="small">This backup stores study work in this browser. Sign in on the official website for account sync and AI.</p></div>}
                             <div className="landing-mock" style={{"marginTop":"32px","maxWidth":"560px","marginLeft":"auto","marginRight":"auto","textAlign":"left"} as CSSProperties}>
                                 <div className="landing-mock-label">Dashboard</div>
                                 <h1 style={{"fontSize":"21px"} as CSSProperties} aria-hidden="true">Good morning, Aoife</h1>
