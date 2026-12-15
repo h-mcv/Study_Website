@@ -64,7 +64,7 @@ export function applyBackgroundGoogle(snapshot:LegacyStudySnapshot,connections:r
    if(!linked&&(seen.has(key)||seen.size>=5000))continue;
    const result=applyGoogleImport(next,{tasks:[task]});
    if('error' in result)continue; // a changed local title/deadline is never overwritten
-   if(JSON.stringify(result.snapshot.tasks)!==JSON.stringify(next.tasks))next=result.snapshot;
+   if(JSON.stringify((result.snapshot as LegacyStudySnapshot).tasks)!==JSON.stringify(next.tasks))next=result.snapshot;
    if(seen.size<5000)seen.add(key);
   }
   for(const grade of data.grades){
