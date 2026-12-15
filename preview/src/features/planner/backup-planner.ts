@@ -111,7 +111,7 @@ export function readPlannerData(snapshot: LegacyStudySnapshot): PlannerData {
     reviewTopics:distinctRecords(snapshot.classTopics).flatMap(t=>{const id=string(t.subjectId);return activeSubjectIds.has(id)&&t.status!=='paused'&&typeof t.label==='string'&&t.label.trim()?[{id:t.id,subjectId:id,label:t.label}]:[];}),
     studyDays: readSavedStudyPlans(snapshot.studyPlans), planningMode:readPlanningMode(snapshot.settings),
     subjects: [...subjects].map(([id, name]) => ({ id, name })), subjectProfiles:subjectRows.filter(s=>subjects.has(s.id)).map(readSubjectProfile), tasks, holidays,
-    reminders: distinctRecords(snapshot.reminders).flatMap((r):PlannerReminder[]=>{const date=readDate(r.targetDate);return date&&string(r.eventId)&&string(r.text).trim()?[{id:r.id,eventId:string(r.eventId),date,text:string(r.text),important:r.importance===true,taskId:string(r.taskId),dismissed:r.dismissed===true}]:[];}),
+    reminders: distinctRecords(snapshot.reminders).flatMap((r):PlannerReminder[]=>{const date=readDate(r.targetDate);return date&&(string(r.eventId)||r.general===true)&&string(r.text).trim()?[{id:r.id,eventId:string(r.eventId),date,text:string(r.text),important:r.importance===true,taskId:string(r.taskId),dismissed:r.dismissed===true,...(r.general===true?{general:true,...(typeof r.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)?{time:r.time}:{})}:{})}]:[];}),
     events, exams: plannerExams(snapshot.exams, subjects),
     term: start && end && start <= end ? { start, end } : null
   };

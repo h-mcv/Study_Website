@@ -56,6 +56,7 @@ export type PlannerCommand = StudyPlanCommand | StudySessionLogCommand | SchoolP
       due: string; minutes: number; notes: string; online: boolean; important?:boolean }
   | { kind: 'complete-task'; id: string; done: boolean }
   | { kind: 'add-reminder'; eventId:string; date:string; text:string; important:boolean }
+  | { kind: 'save-general-reminder'; id?:string; date:string; text:string; time:string; important:boolean }
   | { kind: 'dismiss-reminder'; id:string }
   | { kind: 'reschedule-task'; id: string; due: string }
   | { kind: 'save-exam'; title: string; subjectId: string; date: string; start: string; end: string; notes: string; periodId?: string; sittingId?: string }
@@ -500,6 +501,14 @@ export function applyPlannerCommand(snapshot: LegacyStudySnapshot, command: Plan
         if(occurrence)return {snapshot:{...updated,reminders:[...reminders,{id:newId(),eventId:occurrence.eventId,targetDate:date,subjectId,text:'Bring in: '+old.title,importance:false,createdDate:today,taskId:old.id,dismissed:false}]}};
       }
       return {snapshot:updated};
+    }
+    case 'save-general-reminder': {
+      if(!readDate(today)||!readDate(command.date)||!validTitle(command.text)||typeof command.important!=='boolean'||typeof command.time!=='string'||command.time!==''&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(command.time)||snapshot.reminders!==undefined&&!Array.isArray(snapshot.reminders))return {error:'Enter a valid reminder, date and optional time.'};
+      const reminders=rowsOf(snapshot.reminders);
+      const old=command.id?findUnique(reminders,command.id):null;
+      if(command.id&&(!old||old.general!==true||old.dismissed===true))return {error:'This reminder is unavailable.'};
+      const reminder={...old,id:old?.id??newId(),general:true,eventId:'',targetDate:command.date,time:command.time,subjectId:'',text:command.text.trim(),importance:command.important,createdDate:old?.createdDate??today,taskId:null,dismissed:false};
+      return {snapshot:{...snapshot,reminders:upsert(reminders,old,reminder)}};
     }
     case 'add-reminder': {
       if(!readDate(today)||!readDate(command.date)||!validTitle(command.text)||typeof command.important!=='boolean'||snapshot.reminders!==undefined&&!Array.isArray(snapshot.reminders))return {error:'Enter a valid reminder for a scheduled occurrence.'};
